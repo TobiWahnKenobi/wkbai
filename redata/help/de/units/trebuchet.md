@@ -33,29 +33,29 @@ blueprint: Trebuchet
 
 ## Rolle <!-- #role -->
 
-The trebuchet is a huge siege catapult: 75-point stones (65 to buildings) about every 12 seconds, from 20 m out to 160 m. A [Sapper](sapper.md) builds it for 200 food and 500 wood after the [Trebuchet](../upgrades/trebuchet.md) research at the [Observatory](../buildings/observatory.md); building it takes 40 seconds. A trebuchet built this way has 400 hit points, armour 5 all round, and **can't move**.
+Der Tribok ist ein riesiges Belagerungskatapult: etwa alle 12 Sekunden ein Stein mit 75 Schaden (65 an Gebäuden), von 20 m bis 160 m Entfernung. Ein [Sappeur](sapper.md) baut ihn für 200 Nahrung und 500 Holz nach der Forschung [Tribok](../upgrades/trebuchet.md) im [Observatorium](../buildings/observatory.md); der Bau dauert 40 Sekunden. Ein so gebauter Tribok hat 400 Trefferpunkte, Rüstung 5 rundum und **kann sich nicht bewegen**.
 
-![A trebuchet throwing at an enemy tower](shot:gamedata-trebuchet)
+![Ein Tribok beschießt einen feindlichen Turm](shot:gamedata-trebuchet)
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Trebuchet)](../commands/fire-trebuchet.md):** it doesn't walk to a target that is out of range, and won't fire at anything closer than 20 m. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds four stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first four it throws about one stone every 33 seconds.
-- **[Greek Fire](../upgrades/greek-fire.md) and [Explosives](../upgrades/grapeshot.md):** after these researches it throws fire pots or grapeshot instead, one shot per full bar. Greek fire sets buildings within 10 m alight.
-- Arrows do it only a quarter of their damage.
-- Deleting a trebuchet gives back half its wood and food, less if it is damaged.
+- **[Feuer (Tribok)](../commands/fire-trebuchet.md):** Er fährt nicht zu einem Ziel außer Reichweite und schießt auf nichts, was näher als 20 m ist. Jeder Stein verletzt auch alle Einheiten im Umkreis von 8 m um den Einschlag, auch deine und die deiner Verbündeten, mit einem Zehntel seines Schadens abzüglich ihrer jeweiligen Rüstung.
+- **Munition:** Ein voller Aufladebalken fasst vier Steine; er füllt sich um etwa 1 pro Sekunde, in der Nähe eines [Vorratswagens](supply-wagon.md) viel schneller. Nach den ersten vier wirft er also etwa alle 33 Sekunden einen Stein.
+- **[Griechisches Feuer](../upgrades/greek-fire.md) und [Sprenggeschosse](../upgrades/grapeshot.md):** Nach diesen Forschungen wirft er stattdessen Feuertöpfe oder Sprenggeschosse, ein Schuss pro vollem Balken. Griechisches Feuer setzt Gebäude im Umkreis von 10 m in Brand.
+- Pfeile richten bei ihm nur ein Viertel ihres Schadens an.
+- Löschst du einen Tribok, bekommst du die Hälfte von Holz und Nahrung zurück, weniger, wenn er beschädigt ist.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Towers, forts and walls**: its 160 m range outreaches them.
-- **Other siege engines**, the game's preferred target for siege weapons.
-- **Massed troops**: 67 a stone through a [Spearman](spearman.md)'s front, 60 through an [Imperial Pikeman](man-at-arms.md)'s.
+- **Türme, Forts und Mauern**: Mit 160 m reicht er weiter als sie.
+- **Andere Belagerungsgeräte**, laut Spiel das bevorzugte Ziel von Belagerungsgeräten.
+- **Truppenmassen**: 67 pro Stein gegen die Vorderseite eines [Speerkämpfers](spearman.md), 60 gegen die eines [Imperialen Pikeniers](man-at-arms.md).
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow and it can't run or shoot back at close range.
-- **Gunners**: bullets do 15 a shot.
-- **Rocket launchers** (200 m) and enemy trebuchets outrange or match it.
+- **Kavallerie**: Ein [Ritter](knight.md) richtet 24 pro Schlag an, und der Tribok kann auf kurze Entfernung weder fliehen noch zurückschießen.
+- **Musketiere**: Kugeln richten 15 pro Schuss an.
+- **Raketenwerfer** (200 m) schießen weiter als er, feindliche Triboks genauso weit.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The trebuchet is a huge siege catapult: 75-point stones (65 to buildings) about 
 
 ## Tipps <!-- #tips -->
 
-- Its range lets it destroy towers and forts without coming within their reach.
-- It can't move once built: have the sapper build it where you mean to use it, within 160 m of the target.
-- Leave spearmen with it; it is helpless against horsemen.
+- Dank seiner Reichweite zerstört er Türme und Forts, ohne in ihre Reichweite zu kommen.
+- Einmal gebaut, kann er sich nicht bewegen: Lass ihn den Sappeur dort bauen, wo du ihn brauchst, höchstens 160 m vom Ziel entfernt.
+- Lass Speerkämpfer bei ihm; gegen Reiter ist er hilflos.

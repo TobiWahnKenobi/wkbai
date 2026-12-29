@@ -31,27 +31,27 @@ blueprint: Mounted Hand Gunner
 
 ## Rolle <!-- #role -->
 
-The Dragoon is a horseman with a firearm: speed 12, 120 hit points and a 20-point shot every 4 seconds out to 75 m, for 100 food and 20 gold at the [Stables](../buildings/stables.md). It needs [Gunpowder](../upgrades/celestial-gunpowder.md) and is not offered on the Pagan path. It is light cavalry, armoured almost nowhere (1 at the front, none elsewhere).
+Der Dragoner ist ein Reiter mit Feuerwaffe: Tempo 12, 120 Trefferpunkte und alle 4 Sekunden ein Schuss mit 20 Schaden bis zu 75 m weit, für 100 Nahrung und 20 Gold in den [Ställen](../buildings/stables.md). Er benötigt [Schießpulver](../upgrades/celestial-gunpowder.md) und wird auf dem heidnischen Weg nicht angeboten. Er ist leichte Kavallerie und fast nirgends gepanzert (1 vorn, sonst nichts).
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Bullet)](../commands/fire-bullet.md):** 13 shots on a full charge bar; the bar refills by about 1 a second, faster near a [Supply Wagon](supply-wagon.md). It needs a clear line of sight and won't fire over hills or walls.
-- **Bullets are not arrows:** units that shrug off arrows (siege engines, priests, the Archangel) take a bullet's full damage less their armour.
-- **[Skirmish](../commands/skirmish-mode.md):** when enemy heavy infantry, heavy cavalry or a fighting siege beast comes within about 37 m, it rides away to the far side and keeps shooting. It doesn't skirmish in a formation, or with your Palings or heavy infantry close in front of it. [Hold Ground](../commands/hold-ground.md) switches this off.
-- **[Follow Next Unit Selected](../commands/follow.md)** keeps it next to another unit.
+- **[Feuer (Kugel)](../commands/fire-bullet.md):** 13 Schuss bei vollem Aufladebalken; der Balken füllt sich um etwa 1 pro Sekunde, in der Nähe eines [Vorratswagens](supply-wagon.md) schneller. Er braucht freie Sicht und schießt nicht über Hügel oder Mauern.
+- **Kugeln sind keine Pfeile:** Einheiten, an denen Pfeile abprallen (Belagerungsgeräte, Priester, der Erzengel), erleiden den vollen Schaden einer Kugel abzüglich ihrer Rüstung.
+- **[Plänkeln](../commands/skirmish-mode.md):** Kommt feindliche schwere Infanterie, schwere Kavallerie oder ein kämpfendes Belagerungstier auf etwa 37 m heran, reitet er zur abgewandten Seite davon und schießt weiter. In einer Formation plänkelt er nicht, ebenso wenig, wenn dein Pfahlzaun oder deine schwere Infanterie dicht vor ihm steht. [Stellung halten](../commands/hold-ground.md) schaltet das aus.
+- **[Der nächsten gewählten Einheit folgen](../commands/follow.md)** hält ihn in der Nähe einer anderen Einheit.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Slow heavy infantry**, which light cavalry rates as its ideal target: 12 a shot through a [Spearman](spearman.md)'s front, 19 in its back, and the spearman can't catch it.
-- **Siege engines and priests**: 15 a shot to a [Mangonel](mangonel.md), where an archer does nothing.
-- **Light foot**: 18 a shot to an [Archer](archer.md).
+- **Langsame schwere Infanterie**, für leichte Kavallerie das ideale Ziel: 12 pro Schuss gegen die Vorderseite eines [Speerkämpfers](spearman.md), 19 in den Rücken, und der Speerkämpfer holt ihn nicht ein.
+- **Belagerungsgeräte und Priester**: 15 pro Schuss bei einem [Mangonel](mangonel.md), wo ein Bogenschütze nichts ausrichtet.
+- **Leichte Fußtruppen**: 18 pro Schuss bei einem [Bogenschützen](archer.md).
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 28 a blow and kills it in five.
-- **Any melee**: its own blow is 22, but with armour 1 it loses every close fight.
-- **Archers**: an [Archer](archer.md) does 14 a shot.
-- Hills, walls and woods that block its view.
+- **Schwere Kavallerie**: Ein [Ritter](knight.md) richtet 28 pro Schlag an und tötet ihn mit fünf Schlägen.
+- **Jeder Nahkampf**: Sein eigener Schlag richtet 22 an, aber mit Rüstung 1 verliert er jeden Kampf Mann gegen Mann.
+- **Bogenschützen**: Ein [Bogenschütze](archer.md) richtet 14 pro Schuss an.
+- Hügel, Mauern und Wälder, die ihm die Sicht nehmen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -92,13 +92,13 @@ The Dragoon is a horseman with a firearm: speed 12, 120 hit points and a 20-poin
 - [Formieren](../commands/formation.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Ride in, fire, ride out: it is a raider, not a line unit. Leave Skirmish on so it backs away from heavy troops by itself.
-- Shoot enemy siege engines and clergy, which archers can hardly hurt.
-- Keep your own spearmen near it to fend off cavalry.
+- Hinreiten, schießen, wegreiten: Er ist ein Plünderer, keine Einheit für die Linie. Lass Plänkeln an, dann weicht er schweren Truppen von selbst aus.
+- Schieß auf feindliche Belagerungsgeräte und Geistliche, denen Bogenschützen kaum etwas anhaben.
+- Halte eigene Speerkämpfer in seiner Nähe, die Kavallerie abwehren.

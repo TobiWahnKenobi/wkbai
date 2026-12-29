@@ -30,26 +30,26 @@ blueprint: Rocket Launcher
 
 ## Rolle <!-- #role -->
 
-The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) builds it for 500 wood and 500 gold in 80 seconds, after [Rocketry](../upgrades/rocketry.md). It has 400 hit points and armour 5, and comes out limbered: it must be unlimbered to fire, and can't move while unlimbered.
+Der Raketenwerfer verschießt Raketen, die Rüstung ignorieren. Ein [Sappeur](sapper.md) baut ihn für 500 Holz und 500 Gold in 80 Sekunden, sobald [Raketentechnik](../upgrades/rocketry.md) erforscht ist. Er hat 400 Trefferpunkte und Rüstung 5 und ist anfangs aufgeprotzt: Zum Schießen muss er abgeprotzt werden, und abgeprotzt kann er sich nicht bewegen.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Rocket](../commands/fire-rocket.md):** from 25 m out to 200 m. A rocket takes 150 hit points and 250 structure from everything within 10 m of where it hits, and 60 hit points and 80 structure from everything within 30 m. The unit or building it strikes takes another 150 and 250. Armour, research and arrow-proofing don't count, and it hits your own and allied units as well.
-- **Ammunition:** one rocket per full charge bar; the bar refills in about 38 seconds, faster near a [Supply Wagon](supply-wagon.md).
-- **[Limber](../commands/limber.md)** (5 seconds) packs it up to move at speed 3; **[Unlimber](../commands/unlimber.md)** sets it up again. It can't fire while limbered.
-- Set up, arrows do it only a quarter of their damage.
+- **[Rakete abfeuern](../commands/fire-rocket.md):** von 25 m bis 200 m Entfernung. Eine Rakete kostet alles im Umkreis von 10 m um den Einschlag 150 Trefferpunkte und 250 Festigkeit und alles im Umkreis von 30 m 60 Trefferpunkte und 80 Festigkeit. Die getroffene Einheit oder das getroffene Gebäude verliert weitere 150 und 250. Rüstung, Forschung und Pfeilschutz zählen nicht, und sie trifft auch deine eigenen und verbündete Einheiten.
+- **Munition:** eine Rakete pro vollem Aufladebalken; der Balken füllt sich in etwa 38 Sekunden, in der Nähe eines [Vorratswagens](supply-wagon.md) schneller.
+- **[Aufprotzen](../commands/limber.md)** (5 Sekunden) macht ihn fahrbereit, mit Tempo 3; **[Abprotzen](../commands/unlimber.md)** stellt ihn wieder auf. Aufgeprotzt kann er nicht schießen.
+- Ist er aufgestellt, richten Pfeile bei ihm nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Packed formations**: one rocket can wreck a whole block of men.
-- **Heavily armoured targets**: the [Archangel](michael.md), giants, elephants and the [Undead Legion](undead-legion.md) take the full damage.
-- **Buildings**: 580 structure to the building it strikes.
+- **Dichte Formationen**: Eine Rakete kann einen ganzen Block Männer zerschlagen.
+- **Schwer gepanzerte Ziele**: Der [Erzengel](michael.md), Riesen, Elefanten und die [Untote Legion](undead-legion.md) erleiden den vollen Schaden.
+- **Gebäude**: 580 Festigkeit bei dem Gebäude, das sie trifft.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow, and it can't shoot inside 25 m or run while set up.
-- **Slow fire**: one rocket every 38 seconds.
-- **Your own troops** near the target.
+- **Kavallerie**: Ein [Ritter](knight.md) richtet 24 pro Schlag an, und unter 25 m kann er nicht schießen und aufgestellt nicht davonfahren.
+- **Langsames Feuer**: alle 38 Sekunden eine Rakete.
+- **Eigene Truppen** nahe am Ziel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -82,12 +82,12 @@ The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) buil
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
 - [Abprotzen](../commands/unlimber.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- [Limber](../commands/limber.md) it to move and [Unlimber](../commands/unlimber.md) it to shoot; plan where it will stand.
-- Fire into enemy formations before your troops close in, never into a melee.
-- Guard it closely: it can't escape once set up.
+- Zum Fahren [aufprotzen](../commands/limber.md), zum Schießen [abprotzen](../commands/unlimber.md); überleg dir vorher, wo er stehen soll.
+- Schieß in feindliche Formationen, bevor deine Truppen dran sind, nie in ein Handgemenge.
+- Bewache ihn gut: Einmal aufgestellt, kann er nicht entkommen.

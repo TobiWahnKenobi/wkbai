@@ -31,7 +31,7 @@ blueprint: Behemoth
 
 ## Rolle <!-- #role -->
 
-The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit points, armour 25 on every side, 150-point blows that reach 8 m, and 70 damage to buildings per blow. It is slow (speed 2.8) and strikes once every 4 seconds. It costs 1000 food and 50 gold.
+Der Behemoth ist das riesige Ungeheuer aus dem [Steinkreis](../buildings/henge.md): 700 Trefferpunkte, Rüstung 25 auf allen Seiten, Schläge mit 150 Schaden, die 8 m weit reichen, und 70 Schaden an Gebäuden pro Schlag. Er ist langsam (Tempo 2,8) und schlägt nur einmal alle 4 Sekunden zu. Er kostet 1000 Nahrung und 50 Gold.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -63,32 +63,32 @@ The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit
 - [Munition auffüllen](../commands/resupply.md)
 - [Angreifen](../commands/attack.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Sweeping blows.** Each blow also hits up to 4 other enemy units within 5 m of its victim, for the full damage.
-- **Terror.** Peasants, and idle Militia, Spearmen, Scouts, Barbarians, Mercenaries, Javelineers, Squires and Battle Riders that see it, run away.
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
+- **Weite Hiebe.** Jeder Schlag trifft auch bis zu 4 weitere feindliche Einheiten im Umkreis von 5 m um das Opfer, und zwar mit vollem Schaden.
+- **Schrecken.** Bauern sowie untätige Milizionäre, Speerkämpfer, Späher, Barbaren, Söldner, Speerwerfer, Knappen und Schlachtreiter, die ihn sehen, laufen davon.
+- **Pfeilschutz.** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Packed infantry and formations.** 150 a blow kills a light soldier in one blow and most heavy ones in two, and the sweep hits up to 4 more each time.
-- **Buildings and walls**: 70 structure damage a blow.
-- **Archers**: their arrows do nothing against armour 25 with its arrow armour.
+- **Dicht stehende Infanterie und Formationen.** 150 pro Schlag töten einen leichten Soldaten mit einem Schlag und die meisten schweren mit zwei, und der weite Hieb trifft jedes Mal bis zu 4 weitere.
+- **Gebäude und Mauern**: 70 Schaden an Gebäuden pro Schlag.
+- **Bogenschützen**: Ihre Pfeile richten gegen Rüstung 25 samt Pfeilschutz nichts aus.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry and anything fast.** One blow every 4 s at speed 2.8: riders get away, and the game rates every kind of cavalry well against it.
-- **Siege engines and holy fire.** A [Trebuchet](trebuchet.md) stone does 50, a [Bombard](bombard.md) ball 20, an [Inquisitor](inquisitor.md)'s holy flame 35 (double against demons) and his Exorcise Demons up to 200.
-- **Heavy infantry in numbers.** A [Man-at-Arms](pikeman.md) does 10 and an [Imperial Pikeman](man-at-arms.md) 13 a blow, and three can hit it at once.
+- **Kavallerie und alles Schnelle.** Ein Schlag alle 4 s bei Tempo 2,8: Reiter entkommen ihm, und das Spiel stuft jede Art von Kavallerie als gut gegen ihn ein.
+- **Belagerungsgeräte und heiliges Feuer.** Der Stein eines [Triboks](trebuchet.md) richtet 50 an, die Kugel einer [Bombarde](bombard.md) 20, die Heilige Flamme eines [Inquisitors](inquisitor.md) 35 (gegen Dämonen doppelt), und wenn er Dämonen austreibt, sind es bis zu 200.
+- **Schwere Infanterie in Überzahl.** Ein [Waffenknecht](pikeman.md) richtet 10 und ein [Imperialer Pikenier](man-at-arms.md) 13 pro Schlag an, und drei können ihn gleichzeitig treffen.
 
 ## Tipps <!-- #tips -->
 
-- Walk it into walls, gatehouses and dense formations; that is where the sweep pays.
-- Escort it with fast troops to drive off the cavalry and inquisitors that hunt it.
-- Against a behemoth, do not crowd it: spread out and use engines and clerics.
+- Führe ihn gegen Mauern, Torhäuser und dichte Formationen; dort lohnt sich der weite Hieb.
+- Gib ihm schnelle Truppen mit, die Kavallerie und Inquisitoren vertreiben, wenn sie Jagd auf ihn machen.
+- Dräng dich nicht um einen gegnerischen Behemoth: Zieh deine Truppen auseinander und setze Belagerungsgeräte und Geistliche ein.

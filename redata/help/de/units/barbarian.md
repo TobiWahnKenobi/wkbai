@@ -30,7 +30,7 @@ blueprint: Barbarian
 
 ## Rolle <!-- #role -->
 
-The barbarian is a cheap hired raider from the [Trading Post](../buildings/trading-post.md): 50 food for a 27-point blow every 1.5 seconds, but only 50 hit points and armour 5 at the front, 0 at the rear. It needs a [Maypole](../buildings/maypole.md), is not offered with Imperial buildings and cannot form up. Hostile barbarians can also come out of barbarian huts on the map when barbarians are switched on.
+Der Barbar ist ein billiger angeheuerter Plünderer aus dem [Handelsposten](../buildings/trading-post.md): 50 Nahrung für einen Schlag mit 27 Schaden alle 1,5 Sekunden, aber nur 50 Trefferpunkte und Rüstung 5 vorn und 0 hinten. Er setzt einen [Maibaum](../buildings/maypole.md) voraus, wird bei imperialen Gebäuden nicht angeboten und kann sich nicht formieren. Feindselige Barbaren können auch aus Barbarenhütten auf der Karte kommen, wenn Barbaren eingeschaltet sind.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -67,31 +67,31 @@ The barbarian is a cheap hired raider from the [Trading Post](../buildings/tradi
 - [Munition auffüllen](../commands/resupply.md)
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Arson Attack](../commands/arson.md):** the barbarian stands at an enemy building for 15 s, then sets it on fire; fire proofing does not help. An attack order on a building becomes arson by itself.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **[Brandstiftung](../commands/arson.md):** Der Barbar steht 15 s lang an einem feindlichen Gebäude und setzt es dann in Brand; Brandschutz hilft dagegen nicht. Ein Angriffsbefehl auf ein Gebäude wird von selbst zur Brandstiftung.
+- **[Karren nehmen](../commands/take-cart.md):** Er kann einen Karren übernehmen, dessen Fahrer getötet wurde.
+- Ist er untätig, läuft er vor [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) davon.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Damage for its price.** 27 every 1.5 s for 50 food: 25 against an archer, 15 against a knight's front and 26 against its rear.
-- **Siege engines and buildings**: the game rates it very well against siege engines, and arson burns down undefended towns.
+- **Viel Schaden zum kleinen Preis.** 27 alle 1,5 s für 50 Nahrung: 25 gegen einen Bogenschützen, 15 gegen die Vorderseite eines Ritters und 26 gegen seinen Rücken.
+- **Belagerungsgeräte und Gebäude**: Das Spiel stuft ihn als sehr gut gegen Belagerungsgeräte ein, und mit Brandstiftung legt er unverteidigte Städte in Asche.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Missiles.** An arrow does it 10, a bullet 15: a few volleys kill it before it arrives.
-- **Heavy cavalry and heavy infantry.** A knight does 24 a blow, a [Man-at-Arms](pikeman.md) 30: two blows each.
-- **Light cavalry**: the game rates javelin riders and mounted archers well against it.
+- **Geschosse.** Ein Pfeil richtet bei ihm 10 an, eine Kugel 15: Ein paar Salven töten ihn, bevor er ankommt.
+- **Schwere Kavallerie und schwere Infanterie.** Ein Ritter richtet 24 pro Schlag an, ein [Waffenknecht](pikeman.md) 30: jeweils zwei Schläge.
+- **Leichte Kavallerie**: Das Spiel stuft Speerwerfer und berittene Bogenschützen als gut gegen ihn ein.
 
 ## Tipps <!-- #tips -->
 
-- Use barbarians in numbers, quickly, against enemy engines, archers' flanks and outlying buildings.
-- Send a few to burn farms and villages while your army keeps the enemy busy.
-- Against barbarians, shoot them on the way in; they have no armour to speak of.
+- Setze Barbaren in großer Zahl und schnell ein, gegen feindliche Belagerungsgeräte, die Flanken von Bogenschützen und abgelegene Gebäude.
+- Schick ein paar los, um Bauernhöfe und Dörfer niederzubrennen, während deine Armee den Feind beschäftigt.
+- Beschieße gegnerische Barbaren schon beim Anrücken; sie haben so gut wie keine Rüstung.

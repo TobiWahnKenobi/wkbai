@@ -1,21 +1,21 @@
 ---
-title: Units
+title: Einheiten
 order: 50
 translation-of: 81e63a5f89cd
 ---
 
-# Units <!-- #units -->
+# Einheiten <!-- #units -->
 
-Every unit you can train, build or call up in a normal game, grouped by what it does. Each page has the unit's numbers (in the game they are read live from the game set, so a mod's changes show), where it comes from, what it needs and the orders it takes.
+Alle Einheiten, die du in einer normalen Partie ausbilden, bauen oder herbeirufen kannst, geordnet nach ihrer Aufgabe. Jede Seite nennt die Werte der Einheit (im Spiel werden sie direkt aus den Spieldaten gelesen, Änderungen durch einen Mod sind also zu sehen), woher sie kommt, was sie voraussetzt und welche Befehle sie annimmt.
 
-![A mixed army: spearmen in front, archers behind, horsemen on the flank](shot:gamedata-army)
+![Eine gemischte Armee: vorn Speerkämpfer, dahinter Bogenschützen, Reiter an der Flanke](shot:gamedata-army)
 
-**Reading the numbers:**
-- **Armour** is given as a general value plus front, side and rear values: a unit hit from behind takes far more damage than one hit from the front, so flanking pays.
-- **Food upkeep** is what the unit eats; your farms decide how much upkeep you can carry.
-- **Speed** and **sight** are in the game's own units: compare them between pages.
+**So liest du die Werte:**
+- **Rüstung** besteht aus einem allgemeinen Wert und je einem Wert für vorn, die Seiten und hinten: Von hinten getroffen erleidet eine Einheit weit mehr Schaden als von vorn, Angriffe in die Flanke lohnen sich also.
+- **Nahrungsverbrauch** ist das, was die Einheit isst; deine Bauernhöfe bestimmen, wie viel Verbrauch du dir leisten kannst.
+- **Tempo** und **Sichtweite** sind in spieleigenen Maßeinheiten angegeben: Vergleiche sie von Seite zu Seite.
 
-**Alignment.** Your first religious building decides your side for the rest of the game. A [Church](../buildings/church-stone.md) takes you down the Imperial path, a [Maypole](../buildings/maypole.md) down the Pagan path; staying with neither keeps the Renaissance (technology) path open. Each unit page says which sides can have it.
+**Gesinnung.** Dein erstes religiöses Gebäude legt für den Rest der Partie deine Seite fest. Eine [Kirche](../buildings/church-stone.md) führt dich auf den imperialen Weg, ein [Maibaum](../buildings/maypole.md) auf den heidnischen; baust du keines von beiden, bleibt dir der Weg der Renaissance (Technik) offen. Bei jeder Einheit steht, welche Seiten sie haben können.
 
 <!-- gen:index -->
 ## Zivilisten und Arbeiter
@@ -123,9 +123,9 @@ Every unit you can train, build or call up in a normal game, grouped by what it 
 
 | Name | Kosten | Ausgebildet in / gebaut von |
 |---|---|---|
-| [Artos, der Kriegsherr](hero-pagan.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit. |
+| [Artos, der Kriegsherr](hero-pagan.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
 | [Barbar der Vandavar](vandavar.md) | 80 Nahrung | [Handelsposten](../buildings/trading-post.md) |
-| [Baron Artos](artos.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit. |
-| [Großherzog Artos](celestial-hero.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit. |
-| [König Artos](hero-technological.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit. |
+| [Baron Artos](artos.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [Großherzog Artos](celestial-hero.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [König Artos](hero-technological.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
 <!-- /gen:index -->

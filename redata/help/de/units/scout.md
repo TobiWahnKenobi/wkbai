@@ -30,24 +30,24 @@ blueprint: Scout
 
 ## Rolle <!-- #role -->
 
-The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest of any foot or horse unit, but has only 50 hit points and a 4-point blow. Train it at the [Trading Post](../buildings/trading-post.md) for 60 food. It can climb mountain slopes that other units can't.
+Der Späher erkundet. Er ist schnell (Tempo 8) und sieht 100 m weit (Sichtweite 20), weiter als jede andere Einheit zu Fuß oder zu Pferd, hat aber nur 50 Trefferpunkte und einen Schlag mit 4 Schaden. Bilde ihn im [Handelsposten](../buildings/trading-post.md) für 60 Nahrung aus. Er kommt Berghänge hinauf, die andere Einheiten nicht schaffen.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Reconnoitre](../commands/recon.md):** the scout explores on its own, heading for the enemy's least explored base. When an enemy tower, fort, gatehouse, Manor-type building, archer or light horseman first sees it, it backs off 100 m and tries another way, and it avoids places where it was scared. Below half health it goes home to heal if you have a Supply Wagon or Monastery.
-- **[Stop Exploring](../commands/stop-recon.md)** hands it back to you.
-- **Warnings:** when it is not exploring on its own, it sounds the alarm whenever it sees an enemy soldier. It can't see through a spy's disguise.
-- **[Telescope](../upgrades/telescope.md):** after this research (100 gold at the [Observatory](../buildings/observatory.md)) a scout that stands still raises its telescope and sees twice as far, 200 m.
+- **[Erkunden](../commands/recon.md):** Der Späher erkundet von selbst und nimmt Kurs auf die am wenigsten erkundete feindliche Basis. Wenn ihn ein feindlicher Turm, ein Fort, ein Torhaus, ein Gebäude von der Art des Gutshofs, ein Bogenschütze oder ein leichter Reiter erstmals sieht, zieht er sich 100 m zurück und versucht einen anderen Weg, und Orte, an denen er verschreckt wurde, meidet er. Unter der Hälfte seiner Trefferpunkte geht er zum Heilen nach Hause, wenn du einen Vorratswagen oder ein Kloster hast.
+- **[Nicht mehr erkunden](../commands/stop-recon.md)** gibt ihn wieder in deine Hand.
+- **Warnungen:** Wenn er nicht von selbst erkundet, schlägt er Alarm, sobald er einen feindlichen Soldaten sieht. Die Verkleidung eines Spions durchschaut er nicht.
+- **[Fernrohr](../upgrades/telescope.md):** Nach dieser Forschung (100 Gold im [Observatorium](../buildings/observatory.md)) hebt ein stillstehender Späher sein Fernrohr und sieht doppelt so weit, 200 m.
 
 ## Stark gegen <!-- #strong-against -->
 
-- Nothing in a fight.
+- Im Kampf nichts.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Everything.** Light cavalry rates scouts as an ideal target and is faster.
-- **Towers**, which outrange its 50 hit points.
-- The [Archangel](michael.md) and similar demons make idle scouts flee.
+- **Alles.** Für leichte Kavallerie sind Späher ein ideales Ziel, und sie ist schneller.
+- **Türme**, deren Reichweite für seine 50 Trefferpunkte zu groß ist.
+- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen untätige Späher.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -58,7 +58,7 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -85,12 +85,12 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Send it off with [Reconnoitre](../commands/recon.md) early on to find where the enemy builds.
-- With the Telescope, park scouts on hilltops near the enemy's approach as a cheap watch post.
-- Leave one standing near your border to warn you of attacks.
+- Schick ihn früh mit [Erkunden](../commands/recon.md) los, um herauszufinden, wo der Feind baut.
+- Stell Späher mit Fernrohr auf Hügelkuppen am Anmarschweg des Feindes, als billige Wachposten.
+- Lass einen nahe deiner Grenze stehen, der dich vor Angriffen warnt.

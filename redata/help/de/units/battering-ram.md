@@ -32,7 +32,7 @@ blueprint: Battering Ram
 
 ## Rolle <!-- #role -->
 
-The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the spot for 200 wood; it needs no crew. It has 150 hit points, armour 15 on every side and arrow armour, and does 40 damage to buildings with every blow, every 2 seconds, from up to 10 m away. It is slow (speed 3.5) and cannot climb slopes steeper than 30°.
+Der Rammbock bricht Tore und Mauern auf. Ein [Sappeur](sapper.md) baut ihn an Ort und Stelle für 200 Holz; eine Mannschaft braucht er nicht. Er hat 150 Trefferpunkte, Rüstung 15 auf allen Seiten und Pfeilschutz und richtet alle 2 Sekunden mit jedem Schlag 40 Schaden an Gebäuden an, aus bis zu 10 m Entfernung. Er ist langsam (Tempo 3,5) und kommt keine Hänge hinauf, die steiler als 30° sind.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -43,7 +43,7 @@ The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -63,30 +63,30 @@ The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Battering:** 40 structure damage a blow. Against soldiers it does only 15.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage, which against armour 15 is nothing.
-- It can be carried in a [Cog](cog.md); it takes the room of 5 soldiers.
+- **Rammen:** 40 Schaden an Gebäuden pro Schlag. Gegen Soldaten sind es nur 15.
+- **Pfeilschutz:** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an, und das ist gegen Rüstung 15 gar nichts.
+- Er kann auf einer [Kogge](cog.md) befördert werden und braucht dort so viel Platz wie 5 Soldaten.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Gates, walls and buildings.** That is all it is for.
-- **Archers and javelins**: they cannot hurt it at all.
+- **Tore, Mauern und Gebäude.** Nur dafür ist er da.
+- **Bogenschützen und Speerwerfer**: Sie können ihm überhaupt nichts anhaben.
 
 ## Schwach gegen <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Any soldier who reaches it.** A knight does 14 a blow, a [Man-at-Arms](pikeman.md) 20, an [Imperial Pikeman](man-at-arms.md) 23, and it has only 150 hit points. Every soldier is rated as good against it.
-- **Gunners** (5 a bullet) and siege engines.
+- **Jeder Soldat, der ihn erreicht.** Ein Ritter richtet 14 pro Schlag an, ein [Waffenknecht](pikeman.md) 20, ein [Imperialer Pikenier](man-at-arms.md) 23, und er hat nur 150 Trefferpunkte. Jeder Soldat gilt als gut gegen ihn.
+- **Musketiere** (5 pro Kugel) und Belagerungsgeräte.
 
 ## Tipps <!-- #tips -->
 
-- Escort it: it cannot defend itself against soldiers.
-- Shoot the archers off the wall first; they cannot hurt the ram, but they will hurt its escort.
-- Against a ram, send any melee troops out of the gate: even militia wear it down.
+- Gib ihm Geleitschutz: Gegen Soldaten kann er sich nicht wehren.
+- Schieß zuerst die Bogenschützen von der Mauer; dem Rammbock können sie nichts anhaben, seinem Geleit aber schon.
+- Schick gegen einen Rammbock beliebige Nahkämpfer zum Tor hinaus: Selbst Miliz macht ihn mit der Zeit klein.

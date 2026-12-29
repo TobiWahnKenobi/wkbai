@@ -30,7 +30,7 @@ blueprint: Bishop
 
 ## Rolle <!-- #role -->
 
-The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathedral-stone.md). He calls down acts of God: visions, blindness, plague, winter, lightning, the wrath of heaven, earthquake and the falling star Wormwood. He has 100 hit points, armour 5 at the front, a 20-point blow and arrow armour.
+Der Bischof ist der ranghöchste imperiale Geistliche aus der [Kathedrale](../buildings/cathedral-stone.md). Er ruft Taten Gottes herab: Visionen, Blindheit, Pest, Winter, Blitze, den Zorn des Himmels, Erdbeben und den fallenden Stern Wermut. Er hat 100 Trefferpunkte, Rüstung 5 vorn, einen Schlag mit 20 Schaden und Pfeilschutz.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -71,42 +71,42 @@ The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathe
 - [Munition auffüllen](../commands/resupply.md)
 - [An Bord gehen](../commands/board-vessel.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-**Where the power comes from.** The acts of God do not use the bishop's own charge but the charge of your Cathedrals (your allies' Cathedrals count too); a cast drains them all. Each Cathedral holds 100 at first, 400 after [Crusade](../upgrades/crusade.md), 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you finish a [Statue of the Archangel](../buildings/michael-statue.md). After Crusade each Cathedral fills by itself at about 0.7 a second. **[Pray for Righteousness](../commands/pray-for-righteousness.md)** at a Cathedral adds about 0.5 a second per bishop, before Crusade too. Acts of God reach 100 m (Blindness 200 m).
+**Woher die Kraft kommt.** Die Taten Gottes verbrauchen nicht die Aufladung des Bischofs, sondern die deiner Kathedralen (die deiner Verbündeten zählen mit); jede Tat leert sie alle. Jede Kathedrale fasst anfangs 100, nach dem [Kreuzzug](../upgrades/crusade.md) 400, nach der [Hexenjagd](../upgrades/malleus-maleficarum.md) 1000 und 1200, sobald du eine [Statue des Erzengels](../buildings/michael-statue.md) fertigstellst. Nach dem Kreuzzug füllt sich jede Kathedrale von selbst um etwa 0,7 pro Sekunde. Lässt du Bischöfe an einer Kathedrale **[um Rechtschaffenheit beten](../commands/pray-for-righteousness.md)**, kommen pro Bischof etwa 0,5 pro Sekunde dazu, auch schon vor dem Kreuzzug. Taten Gottes reichen 100 m weit (Blindheit 200 m).
 
-- **[Visions](../commands/inflict-vision.md):** 100. Shows you all the military units of the target's owner.
-- **[Inflict Blindness](../commands/inflict-blindness.md):** 400, after Crusade. Units and buildings within 5 m of the target see nothing for 45 s.
-- **[Inflict Plague](../commands/inflict-plague.md):** 300, after Crusade. The target and up to 13 units within 20 m lose 5-15 hit points every 3 s for 30 s. It can strike your own units too.
-- **[Inflict Fimbulwinter](../commands/inflict-fimblewinter.md):** 300, after Witch Hunt. Every unit within 30 m, of any side, is frozen in place for 60 s.
-- **[Inflict Lightning](../commands/inflict-lightning.md):** 700, needs the Statue. The struck unit loses 400 hit points; units within 12 m lose up to 480, more the closer they are. A struck building catches fire.
-- **[Inflict Wrath of Heaven](../commands/inflict-firestorm.md):** 1000, after Witch Hunt. For 16 s every unit within 30 m loses 8 hit points every 2 s (64 in all), and buildings within 20 m may catch fire.
-- **[Inflict Earthquake](../commands/inflict-earthquake.md):** 900, after Witch Hunt. Every unit and building within 50 m loses 30-120 hit points and 200-420 structure.
-- **[Inflict Wormwood](../commands/inflict-wormwood.md):** 1000, needs the Statue. A falling star lands near the target: buildings within 20 m are smashed, units within 10 m lose about 250 hit points, and every unit within 30 m loses a random part of its hit points, up to all of them.
-- **[Pray](../commands/pray-at-church.md):** at a Church; peasants who go there to worship bring back more (piety 3).
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **[Visionen](../commands/inflict-vision.md):** 100. Zeigt dir alle Militäreinheiten des Spielers, dem das Ziel gehört.
+- **[Mit Blindheit schlagen](../commands/inflict-blindness.md):** 400, nach dem Kreuzzug. Einheiten und Gebäude im Umkreis von 5 m um das Ziel sehen 45 s lang nichts.
+- **[Pest verbreiten](../commands/inflict-plague.md):** 300, nach dem Kreuzzug. Das Ziel und bis zu 13 Einheiten im Umkreis von 20 m verlieren 30 s lang alle 3 s 5–15 Trefferpunkte. Sie kann auch deine eigenen Einheiten treffen.
+- **[Fimbulwinter bringen](../commands/inflict-fimblewinter.md):** 300, nach der Hexenjagd. Jede Einheit im Umkreis von 30 m, gleich welcher Seite, friert für 60 s fest.
+- **[Blitzschlag herabrufen](../commands/inflict-lightning.md):** 700, benötigt die Statue. Die getroffene Einheit verliert 400 Trefferpunkte; Einheiten im Umkreis von 12 m verlieren bis zu 480, je näher, desto mehr. Ein getroffenes Gebäude fängt Feuer.
+- **[Zorn des Himmels herabrufen](../commands/inflict-firestorm.md):** 1000, nach der Hexenjagd. 16 s lang verliert jede Einheit im Umkreis von 30 m alle 2 s 8 Trefferpunkte (insgesamt 64), und Gebäude im Umkreis von 20 m können Feuer fangen.
+- **[Erdbeben auslösen](../commands/inflict-earthquake.md):** 900, nach der Hexenjagd. Jede Einheit im Umkreis von 50 m verliert 30–120 Trefferpunkte, jedes Gebäude 200–420 Festigkeit.
+- **[Wermut herabrufen](../commands/inflict-wormwood.md):** 1000, benötigt die Statue. Nahe dem Ziel schlägt ein fallender Stern ein: Gebäude im Umkreis von 20 m werden zertrümmert, Einheiten im Umkreis von 10 m verlieren etwa 250 Trefferpunkte, und jede Einheit im Umkreis von 30 m verliert einen zufälligen Teil ihrer Trefferpunkte, womöglich alle.
+- **[Beten](../commands/pray-at-church.md):** in einer Kirche; Bauern, die dort zum Gottesdienst gehen, bringen mehr mit zurück (Frömmigkeit 3).
+- **Zauber verpuffen:** Feindliche Flüche, Umschlingungen und Besessenheiten gegen Einheiten im Umkreis von 50 m um ihn schlagen fehl.
 
-> **wkbai.** Lightning only scratches a building (6% of its strength) but still sets it on fire; in the original game it took a flat 350.
+> **wkbai.** Ein Blitz kratzt ein Gebäude nur an (6 % seiner Festigkeit), setzt es aber weiterhin in Brand; im Originalspiel kostete er es pauschal 350.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Massed armies and towns.** Earthquake, Wormwood, Plague and the Wrath of Heaven hit everything in a wide circle, through armour.
-- **Archers**: his arrow armour and front armour 5 mean an arrow does him nothing from the front. The game rates him well against archers and siege engines.
+- **Große Armeen und Städte.** Erdbeben, Wermut, Pest und der Zorn des Himmels treffen alles in weitem Umkreis, durch jede Rüstung hindurch.
+- **Bogenschützen**: Dank Pfeilschutz und vorderer Rüstung 5 richtet ein Pfeil von vorn nichts bei ihm aus. Das Spiel stuft ihn als gut gegen Bogenschützen und Belagerungsgeräte ein.
 
 ## Schwach gegen <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Cavalry and gunners.** A knight does 24 a blow, a bullet 15; he has 100 hit points.
-- **Time.** The big acts need research, a Statue and a lot of prayer.
-- **Crowded fights**: Plague, Fimbulwinter, Lightning, Earthquake and Wormwood hurt your own units in the area too.
+- **Kavallerie und Musketiere.** Ein Ritter richtet 24 pro Schlag an, eine Kugel 15; er hat 100 Trefferpunkte.
+- **Zeit.** Die großen Taten brauchen Forschung, eine Statue und viel Gebet.
+- **Gedränge**: Pest, Fimbulwinter, Blitzschlag, Erdbeben und Wermut treffen auch deine eigenen Einheiten im Gebiet.
 
 ## Tipps <!-- #tips -->
 
-- Keep a bishop or two praying at a Cathedral all game; that is what fills the pool.
-- Strike before the armies meet, while only the enemy is in the area.
-- Keep bishops well behind the line: 100 hit points do not last.
+- Lass die ganze Partie über ein oder zwei Bischöfe an einer Kathedrale beten; das füllt den Vorrat.
+- Schlag zu, bevor die Armeen aufeinandertreffen, solange nur der Feind im Gebiet steht.
+- Halte Bischöfe weit hinter der Linie: 100 Trefferpunkte halten nicht lange.

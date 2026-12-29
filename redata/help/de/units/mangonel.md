@@ -32,26 +32,26 @@ blueprint: Mangonel
 
 ## Rolle <!-- #role -->
 
-The mangonel is the first siege catapult you can train, with no research: 200 hit points and a 30-point stone (40 to buildings) about every 7 seconds, from 15 m out to 90 m. It costs 200 food and 200 wood at the [Armoury](../buildings/armoury-stone.md). It can't enter forest or rocky ground.
+Das Mangonel ist das erste Belagerungskatapult, das du ausbilden kannst, ganz ohne Forschung: 200 Trefferpunkte und etwa alle 7 Sekunden ein Stein mit 30 Schaden (40 an Gebäuden), von 15 m bis 90 m Entfernung. Es kostet 200 Nahrung und 200 Holz in der [Waffenkammer](../buildings/armoury-stone.md). In Wald und felsiges Gelände kann es nicht fahren.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** a target out of range makes it walk closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first three it throws about one stone every 19 seconds.
-- **Arrows** do it only a quarter of their damage; it even swings a 30-point blow at anyone who closes in.
+- **[Feuer (Mangonel)](../commands/fire-mangonel.md):** Ist ein Ziel außer Reichweite, fährt es von selbst näher heran. Jeder Stein verletzt auch alle Einheiten im Umkreis von 8 m um den Einschlag, auch deine und die deiner Verbündeten, mit einem Zehntel seines Schadens abzüglich ihrer jeweiligen Rüstung.
+- **Munition:** Ein voller Aufladebalken fasst drei Steine; er füllt sich um etwa 1 pro Sekunde, in der Nähe eines [Vorratswagens](supply-wagon.md) viel schneller. Nach den ersten drei wirft es also etwa alle 19 Sekunden einen Stein.
+- **Pfeile** richten bei ihm nur ein Viertel ihres Schadens an; und wer ihm zu nahe kommt, bekommt sogar einen Schlag mit 30 Schaden ab.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Other siege engines**, which the game rates as a siege weapon's best targets: rams, trebuchets, rocket launchers, siege towers.
-- **Towers and walls**: 40 structure a stone from beyond most towers' reach.
-- **Packed infantry**: 22 a stone through a [Spearman](spearman.md)'s front, plus the splash on his neighbours.
-- **Archers**, whose arrows hardly hurt it.
+- **Andere Belagerungsgeräte**, die das Spiel als beste Ziele eines Belagerungsgeräts einstuft: Rammböcke, Triboks, Raketenwerfer, Belagerungstürme.
+- **Türme und Mauern**: 40 Schaden an Gebäuden pro Stein, von außerhalb der Reichweite der meisten Türme.
+- **Dicht stehende Infanterie**: 22 pro Stein gegen die Vorderseite eines [Speerkämpfers](spearman.md), dazu der Flächenschaden bei seinen Nachbarn.
+- **Bogenschützen**, deren Pfeile ihm kaum etwas anhaben.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow (armour 5 at the front, almost none behind), and it can't shoot anything closer than 15 m.
-- **Gunners and Dragoons**: bullets do 15 a shot.
-- **Its own side**: the splash hits your troops fighting near the target.
+- **Kavallerie**: Ein [Ritter](knight.md) richtet 24 pro Schlag an (Rüstung 5 vorn, hinten fast keine), und was näher als 15 m ist, kann es nicht beschießen.
+- **Musketiere und Dragoner**: Kugeln richten 15 pro Schuss an.
+- **Die eigene Seite**: Der Flächenschaden trifft deine Truppen, die nahe am Ziel kämpfen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -62,7 +62,7 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -84,12 +84,12 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Keep it behind your troops: it cannot hit anything closer than 15 m.
-- Fire the first three stones at what matters most; then it slows down until a Supply Wagon refills it.
-- Guard it with spearmen against horsemen.
+- Halte es hinter deinen Truppen: Was näher als 15 m ist, kann es nicht treffen.
+- Ziel mit den ersten drei Steinen auf das Wichtigste; danach wird es langsamer, bis ein Vorratswagen es auffüllt.
+- Schütze es mit Speerkämpfern vor Reitern.

@@ -30,20 +30,20 @@ blueprint: Pagan Pikeman
 
 ## Rolle <!-- #role -->
 
-The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-point blow every 2.5 seconds and armour 18 from the front, 9 on the sides and 3 from behind, for 70 food and 20 gold. The [Hall of Warriors](../buildings/hall-of-warriors.md) trains it once you have built [The Wickerman](../buildings/wickerman.md) (or the battle-gathering sacrifice was made).
+Der Krieger der Sonne ist der schwerste heidnische Fußsoldat: 200 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 40 Schaden und Rüstung 18 vorn, 9 an den Seiten und 3 hinten, für 70 Nahrung und 20 Gold. Die [Halle der Krieger](../buildings/hall-of-warriors.md) bildet ihn aus, sobald du den [Weidenmann](../buildings/wickerman.md) gebaut hast (oder das Opfer der Schlachtversammlung gebracht wurde).
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Cavalry from the front.** A [Knight](knight.md) does 11 a blow to it and takes 28. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Missiles from the front.** Archers and gunners do 1 or 2 a shot through armour 18.
-- **Other heavy infantry.** It hits a [Man-at-Arms](pikeman.md) for 28 and takes 17.
-- **Siege engines up close**: 35 a blow to a [Mangonel](mangonel.md).
+- **Kavallerie von vorn.** Ein [Ritter](knight.md) richtet bei ihm 11 pro Schlag an und steckt 28 ein. Schwere Kavallerie, die formierte schwere Infanterie von vorn trifft, bäumt sich auf und reitet nach einem Schlag davon, wenn sie nicht im Keil angreift.
+- **Geschosse von vorn.** Bogenschützen und Musketiere richten gegen Rüstung 18 nur 1 oder 2 pro Schuss an.
+- **Andere schwere Infanterie.** Er trifft einen [Waffenknecht](pikeman.md) mit 28 und steckt 17 ein.
+- **Belagerungsgeräte aus der Nähe**: 35 pro Schlag bei einem [Mangonel](mangonel.md).
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Flanks and rear** (armour 9 and 3): a knight from behind does 26 a blow; mounted archers that circle it do 15 to 17 a shot in the back.
-- **Heavy siege and monsters**: [Trebuchet](trebuchet.md) stones (57), rockets (armour doesn't count), the [Imperial War Elephant](war-elephant.md) (32 a blow, and it hits several men at once).
-- It is slow (speed 3).
+- **Flanken und Rücken** (Rüstung 9 und 3): Ein Ritter von hinten richtet 26 pro Schlag an; berittene Bogenschützen, die ihn umkreisen, 15 bis 17 pro Schuss in den Rücken.
+- **Schwere Belagerungsgeräte und Ungeheuer**: Steine eines [Triboks](trebuchet.md) (57), Raketen (Rüstung zählt nicht), der [Imperiale Kriegselefant](war-elephant.md) (32 pro Schlag, und er trifft mehrere Männer auf einmal).
+- Er ist langsam (Tempo 3).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -82,13 +82,13 @@ The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Use it as the anvil of a Pagan army, with [Huntresses](pagan-archer-upgrade.md) or [Mounted Huntresses](pagan-mounted-bowoman.md) behind.
-- Keep the front towards the enemy and the flanks covered by spearwomen.
-- Enemy succubi can [charm](../commands/charm.md) it: against another Pagan player, keep your own Arch Druid or holy buildings near, as they make the spell fail.
+- Setze ihn als Amboss einer heidnischen Armee ein, mit [Jägerinnen](pagan-archer-upgrade.md) oder [Berittenen Jägerinnen](pagan-mounted-bowoman.md) dahinter.
+- Halte die Vorderseite dem Feind zugewandt und lass die Flanken von Kriegerinnen decken.
+- Feindliche Sukkuben können ihn [bezaubern](../commands/charm.md): Halte gegen einen anderen heidnischen Spieler deinen eigenen Erzdruiden oder heilige Gebäude in der Nähe, denn dann schlägt der Zauber fehl.

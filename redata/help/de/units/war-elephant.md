@@ -32,28 +32,28 @@ blueprint: War Elephant
 
 ## Rolle <!-- #role -->
 
-The Imperial War Elephant is a living siege engine of the pure Imperial path: 500 hit points, armour 22 all round and 50-point blows every 4 seconds that do 100 damage to buildings. Archers ride on its back. It costs 1000 food and 50 gold at the [Armoury](../buildings/armoury-stone.md), eats 5 food, and needs a [Statue of the Archangel](../buildings/michael-statue.md).
+Der Imperiale Kriegselefant ist ein lebendes Belagerungsgerät des reinen imperialen Wegs: 500 Trefferpunkte, Rüstung 22 rundum und alle 4 Sekunden ein Schlag mit 50 Schaden, der an Gebäuden 100 anrichtet. Auf seinem Rücken reiten Bogenschützen. Er kostet 1000 Nahrung und 50 Gold in der [Waffenkammer](../buildings/armoury-stone.md), verbraucht 5 Nahrung und benötigt eine [Statue des Erzengels](../buildings/michael-statue.md).
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Trampling blows:** each blow also hits up to 4 more enemy units within 5 m of its target with the same damage. Its reach is long (about 11 m against a spearman).
-- **Archers on its back:** every 5 seconds they loose 6 arrows (15 damage each) at up to three of the nearest enemies within 45 m. You can't tell them to hold fire.
-- Enemy archers and horse archers set to skirmish back away from it.
-- Arrows do it only a quarter of their damage.
+- **Trampeln:** Jeder Schlag trifft auch bis zu 4 weitere feindliche Einheiten im Umkreis von 5 m um das Ziel mit demselben Schaden. Er reicht weit (etwa 11 m gegen einen Speerkämpfer).
+- **Bogenschützen auf dem Rücken:** Alle 5 Sekunden schießen sie 6 Pfeile (je 15 Schaden) auf bis zu drei der nächsten Feinde im Umkreis von 45 m. Das Schießen kannst du ihnen nicht verbieten.
+- Feindliche Bogenschützen und berittene Bogenschützen mit eingeschaltetem Plänkeln weichen vor ihm zurück.
+- Pfeile richten bei ihm nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Massed infantry**: 42 a blow to a [Spearman](spearman.md) and to the men around him.
-- **Cavalry**: 38 a blow to a [Knight](knight.md), which does only 7 back.
-- **Archers and gunners**: arrows do nothing, bullets 1.
-- **Walls and gates**: 100 structure a blow.
+- **Infanteriemassen**: 42 pro Schlag bei einem [Speerkämpfer](spearman.md) und den Männern um ihn herum.
+- **Kavallerie**: 38 pro Schlag bei einem [Ritter](knight.md), der nur 7 zurückgibt.
+- **Bogenschützen und Musketiere**: Pfeile richten nichts aus, Kugeln 1.
+- **Mauern und Tore**: 100 Schaden an Gebäuden pro Schlag.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy siege and rockets**: a [Trebuchet](trebuchet.md) stone does 53, rockets ignore armour.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) does 78 a blow.
-- **The heaviest pikes**: a [Warrior of the Sun](pagan-pikeman.md) does 18 a blow; a crowd of them wears it down.
-- **Your food**: it costs 1000 food and 5 upkeep.
+- **Schwere Belagerungsgeräte und Raketen**: Der Stein eines [Triboks](trebuchet.md) richtet 53 an, Raketen ignorieren Rüstung.
+- **Riesen**: Ein [Steinelementar](stone-elemental-large.md) richtet 78 pro Schlag an.
+- **Die schwersten Piken**: Ein [Krieger der Sonne](pagan-pikeman.md) richtet 18 pro Schlag an; eine ganze Schar davon zermürbt ihn.
+- **Deine Nahrung**: Er kostet 1000 Nahrung und verbraucht 5.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -85,12 +85,12 @@ The Imperial War Elephant is a living siege engine of the pure Imperial path: 50
 - [Munition auffüllen](../commands/resupply.md)
 - [Angreifen](../commands/attack.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Send it straight at walls and gates; it shrugs off the defenders' arrows.
-- Drive it into the thickest enemy block: every blow hits up to five men.
-- Escort it against enemy siege engines and rocket launchers.
+- Schick ihn geradewegs gegen Mauern und Tore; die Pfeile der Verteidiger prallen an ihm ab.
+- Treib ihn in den dichtesten Block des Feindes: Jeder Schlag trifft bis zu fünf Mann.
+- Gib ihm Geleitschutz gegen feindliche Belagerungsgeräte und Raketenwerfer.

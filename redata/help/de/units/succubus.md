@@ -30,28 +30,28 @@ blueprint: Succubus
 
 ## Rolle <!-- #role -->
 
-The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 100 food and 50 gold. She goes about disguised as a peasant woman, steals enemy soldiers, drives them into a frenzy and turns peasants into heretics. She has 100 hit points and a 15-point blow, and doesn't show on the minimap.
+Der Sukkubus ist eine heidnische Verführerin aus dem [Steinkreis](../buildings/henge.md), für 100 Nahrung und 50 Gold. Sie ist als Bäuerin verkleidet unterwegs, stiehlt feindliche Soldaten, treibt sie in Raserei und macht Bauern zu Ketzern. Sie hat 100 Trefferpunkte und einen Schlag mit 15 Schaden und erscheint nicht auf der Minikarte.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Charge:** her spells use a charge bar of 60, which refills by about 1 a second. Every spell has a range of 50 m and takes effect 4 seconds after she casts it.
-- **[Charm](../commands/charm.md)** (45 charge): an enemy soldier becomes yours for good. Most troops can be charmed, knights included; holy units, clergy, the Archangel, elementals, succubi and the Undead Legion can't.
-- **[Berserker Rage](../commands/make-baresark.md)** (60 charge): up to four soldiers near her, those closest to the target first, go berserk for 50 seconds. They leave their owner's control and attack every unit around them, friend or foe, with a quarter more hit points, damage and attack speed but a quarter less armour. Then they go back to their owner. Soldiers of any side can be caught, so keep your own troops away. Peasants can't be driven berserk.
-- **[Possess](../commands/possess.md)** (needs a full bar): an enemy peasant becomes yours, disguised as a peasant. It can [spread heresy](../commands/become-heretic.md): enemy peasants within 50 m stop work and kneel around it until a priest burns it.
-- **[Desecrate](../commands/desecrate.md):** standing at an enemy [Cathedral](../buildings/cathedral-stone.md), she drains the charge it builds up for Acts of God.
-- **Disguise:** an enemy [Priest](priest.md), Bishop, Inquisitor, High Priestess, Arch Druid or spy that sees her unmasks her; she disguises herself again when none of them can see her.
-- **Spells fail** on targets within 50 m of their own side's holy units or temple buildings (priests, monks, Holy Warriors, Arch Druids, Churches, Cathedrals, Monasteries and the like). The charge is spent all the same.
+- **Aufladung:** Ihre Zauber zehren von einem Aufladebalken mit 60 Punkten, der sich um etwa 1 pro Sekunde füllt. Jeder Zauber hat 50 m Reichweite und wirkt 4 Sekunden, nachdem sie ihn gesprochen hat.
+- **[Bezaubern](../commands/charm.md)** (45 Punkte): Ein feindlicher Soldat gehört für immer dir. Die meisten Truppen lassen sich bezaubern, auch Ritter; heilige Einheiten, Geistliche, der Erzengel, Elementare, Sukkuben und die Untote Legion nicht.
+- **[Berserkerwut](../commands/make-baresark.md)** (60 Punkte): Bis zu vier Soldaten in ihrer Nähe, zuerst die nächsten am Ziel, verfallen für 50 Sekunden in Raserei. Sie gehorchen ihrem Besitzer nicht mehr und greifen jede Einheit um sich herum an, ob Freund oder Feind, mit einem Viertel mehr Trefferpunkten, Schaden und Angriffstempo, aber einem Viertel weniger Rüstung. Danach gehören sie wieder ihrem Besitzer. Es kann Soldaten jeder Seite treffen, halte also deine eigenen Truppen fern. Bauern lassen sich nicht in Berserkerwut versetzen.
+- **[Besessenheit](../commands/possess.md)** (braucht einen vollen Balken): Ein feindlicher Bauer gehört dir, als Bauer verkleidet. Er kann [Ketzerei verbreiten](../commands/become-heretic.md): Feindliche Bauern im Umkreis von 50 m lassen die Arbeit liegen und knien um ihn herum, bis ein Priester ihn verbrennt.
+- **[Entweihen](../commands/desecrate.md):** Steht sie an einer feindlichen [Kathedrale](../buildings/cathedral-stone.md), entzieht sie ihr die Aufladung, die dort für Taten Gottes angesammelt wird.
+- **Verkleidung:** Sieht sie ein feindlicher [Priester](priest.md), Bischof, Inquisitor, Erzdruide oder Spion oder eine Hohepriesterin, wird sie entlarvt; sie verkleidet sich wieder, wenn keiner von ihnen sie mehr sehen kann.
+- **Zauber schlagen fehl** bei Zielen im Umkreis von 50 m um heilige Einheiten oder Tempelgebäude ihrer eigenen Seite (Priester, Mönche, Heilige Krieger, Erzdruiden, Kirchen, Kathedralen, Klöster und dergleichen). Die Punkte sind trotzdem verbraucht.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Expensive enemy soldiers**, which she charms one at a time from 50 m.
-- **Massed enemy troops** that a Berserker Rage turns on each other.
-- **The enemy economy**, through possessed peasants and heresy.
+- **Teure feindliche Soldaten**, die sie einen nach dem anderen aus 50 m bezaubert.
+- **Feindliche Truppenmassen**, die durch Berserkerwut aufeinander losgehen.
+- **Die feindliche Wirtschaft**, durch besessene Bauern und Ketzerei.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Clergy**, which unmask her and make her spells fail; an exorcism does 100 to her, a whole succubus.
-- **Any soldier that reaches her**: she has 100 hit points and armour 5.
+- **Geistliche**, die sie entlarven und ihre Zauber fehlschlagen lassen; eine Austreibung kostet sie 100, also einen ganzen Sukkubus.
+- **Jeder Soldat, der sie erreicht**: Sie hat 100 Trefferpunkte und Rüstung 5.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -88,13 +88,13 @@ The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 1
 - [Bezaubern](../commands/charm.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- [Charm](../commands/charm.md) the enemy's best units, away from his priests and churches.
-- Cast [Berserker Rage](../commands/make-baresark.md) into the middle of an enemy army, with your own men out of the way.
-- Possess peasants at the edge of the enemy town and set them preaching.
-- To stop a succubus, keep a priest with your army: she can't hide from him and her spells fail near him.
+- Lass sie die besten Einheiten des Feindes [bezaubern](../commands/charm.md), weit weg von seinen Priestern und Kirchen.
+- Wirke [Berserkerwut](../commands/make-baresark.md) mitten in eine feindliche Armee, wenn deine eigenen Männer aus dem Weg sind.
+- Ergreife am Rand der feindlichen Stadt Besitz von Bauern und lass sie predigen.
+- Um einen Sukkubus aufzuhalten, halte einen Priester bei deiner Armee: Vor ihm kann sie sich nicht verstecken, und in seiner Nähe schlagen ihre Zauber fehl.

@@ -30,27 +30,27 @@ blueprint: Vandavar
 
 ## Rolle <!-- #role -->
 
-Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../buildings/trading-post.md), for 80 food once you have a [Sacred Grove](../buildings/temple.md). They have 120 hit points and fast, 27-point blows every 1.5 seconds, but little armour (5 at the front, 2 on the sides, none behind) and cannot form up. Their work is stealing and burning.
+Barbaren der Vandavar sind heidnische Plünderer aus dem [Handelsposten](../buildings/trading-post.md), für 80 Nahrung, sobald du einen [Heiligen Hain](../buildings/temple.md) hast. Sie haben 120 Trefferpunkte und schnelle Schläge mit 27 Schaden alle 1,5 Sekunden, aber wenig Rüstung (5 vorn, 2 an den Seiten, hinten keine) und können sich nicht formieren. Ihr Handwerk ist Stehlen und Brandschatzen.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Plunder](../commands/plunder.md):** at an enemy [Village](../buildings/village-wood.md), Warehouse or Manor, the barbarian takes one unit of goods every 5 seconds, gold first, then wood, then food. At a Village it empties the Village's own store; at a Warehouse or Manor it takes from the enemy's whole stock. When there is nothing left it sets the building on fire. It can also plunder an abandoned cart.
-- **[Arson Attack](../commands/arson.md):** 15 seconds at a building to set it alight.
-- **[Pick Up Resource Sack](../commands/vandavar-pick-up-sack.md):** goods from a sack go straight into your stock, without carrying them home.
-- **Raiding kills:** a worker carrying goods that a barbarian kills gives its load straight to you.
+- **[Plündern](../commands/plunder.md):** An einem feindlichen [Dorf](../buildings/village-wood.md), Lagerhaus oder Gutshof nimmt der Barbar alle 5 Sekunden eine Einheit Güter, zuerst Gold, dann Holz, dann Nahrung. In einem Dorf leert er das Lager des Dorfs, in einem Lagerhaus oder Gutshof nimmt er vom Gesamtvorrat des Feindes. Ist nichts mehr übrig, zündet er das Gebäude an. Er kann auch einen herrenlosen Karren plündern.
+- **[Brandstiftung](../commands/arson.md):** 15 Sekunden an einem Gebäude, dann steht es in Flammen.
+- **[Rohstoffsack aufheben](../commands/vandavar-pick-up-sack.md):** Güter aus einem Sack gehen direkt in deinen Vorrat, ohne dass er sie heimtragen muss.
+- **Beute durch Töten:** Tötet ein Barbar einen Arbeiter, der Güter trägt, geht dessen Ladung direkt an dich.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Peasants and carts**: 26 a blow to a peasant, which dies in four.
-- **Archers and gunners** in melee: 25 a blow, twice as often as most soldiers.
-- **Undefended Villages and Warehouses**, through plunder and fire.
+- **Bauern und Karren**: 26 pro Schlag bei einem Bauern, der nach vier Schlägen stirbt.
+- **Bogenschützen und Musketiere** im Nahkampf: 25 pro Schlag, doppelt so oft wie die meisten Soldaten.
+- **Unverteidigte Dörfer und Lagerhäuser**, durch Plündern und Feuer.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 24 a blow and takes 15.
-- **Formed spears and pikes**: a [Man-at-Arms](pikeman.md) does 30 a blow.
-- **Missiles**: a [Huntress of the Dawn](pagan-archer.md) or [Gunner](gunner.md) does 15 a shot through its front.
-- The [Archangel](michael.md) and similar demons make idle barbarians flee.
+- **Schwere Kavallerie**: Ein [Ritter](knight.md) richtet 24 pro Schlag an und steckt 15 ein.
+- **Formierte Speere und Piken**: Ein [Waffenknecht](pikeman.md) richtet 30 pro Schlag an.
+- **Geschosse**: Eine [Jägerin der Morgenröte](pagan-archer.md) oder ein [Musketier](gunner.md) richtet von vorn 15 pro Schuss an.
+- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen untätige Barbaren.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -88,12 +88,12 @@ Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../build
 - [Munition auffüllen](../commands/resupply.md)
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Raid the enemy's outlying Villages and farms, not his army.
-- Plunder the Manor or a Warehouse to take from the enemy's whole stock, gold first.
-- Their 120 hit points don't last against real soldiers: hit and run.
+- Überfalle die abgelegenen Dörfer und Bauernhöfe des Feindes, nicht seine Armee.
+- Plündere den Gutshof oder ein Lagerhaus, um vom Gesamtvorrat des Feindes zu nehmen, zuerst Gold.
+- Ihre 120 Trefferpunkte halten gegen richtige Soldaten nicht lange: zuschlagen und verschwinden.

@@ -26,18 +26,18 @@ blueprint: Celestial Hero
 
 ## Rolle <!-- #role -->
 
-Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at the front, 14 at the sides and 4 at the rear, a 55-point blow every second and a sight of 15. He is not trained; the missions bring him in.
+Großherzog Artos ist der imperiale Held des Feldzugs: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 15. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
 <!-- gen:trained -->
-- In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit.
+- In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei.
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -61,28 +61,28 @@ Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at t
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Heals himself and others.** When he is idle, hurt and no enemy is within 30 m, he uses 10 points of his charge bar (90 at most) each second to heal 15 hit points (25 after [Surgery](../upgrades/surgery.md)), then heals other hurt units within 30 m. The bar refills at about 1 point a second.
-- **Heals the unit he guards** a little every 3 s.
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **Heilt sich und andere.** Wenn er untätig und verletzt ist und kein Feind im Umkreis von 30 m steht, verwendet er jede Sekunde 10 Punkte seines Aufladebalkens (höchstens 90), um 15 Trefferpunkte zu heilen (25 mit [Chirurgie](../upgrades/surgery.md)), und heilt danach andere verletzte Einheiten im Umkreis von 30 m. Der Balken füllt sich um etwa 1 Punkt pro Sekunde.
+- **Heilt die Einheit, die er bewacht**, alle 3 s ein wenig.
+- **Zauber verpuffen:** Feindliche Flüche, Umschlingungen und Besessenheiten gegen Einheiten im Umkreis von 50 m um ihn schlagen fehl.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Cavalry and missile troops.** 55 a second: 43 against a knight's front, 53 against an archer. Knights do him 5 from the front, arrows 1.
+- **Kavallerie und Schützen.** 55 pro Sekunde: 43 gegen die Vorderseite eines Ritters, 53 gegen einen Bogenschützen. Ritter richten bei ihm von vorn 5 an, Pfeile 1.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy infantry and monsters.** A [Warrior of the Sun](pagan-pikeman.md) does 16 a blow, an [Undead Legion](undead-legion.md) 13; the game rates heavy infantry as good against him.
-- **Blows from behind**: his rear armour is 4.
+- **Schwere Infanterie und Ungeheuer.** Ein [Krieger der Sonne](pagan-pikeman.md) richtet 16 pro Schlag an, eine [Untote Legion](undead-legion.md) 13; das Spiel stuft schwere Infanterie als gut gegen ihn ein.
+- **Schläge von hinten**: Seine hintere Rüstung beträgt 4.
 
 ## Tipps <!-- #tips -->
 
-- Lead with him, but pull him back before he is surrounded; out of combat he heals himself.
-- Let him guard a valuable unit to keep it topped up.
+- Führe den Angriff mit ihm an, aber zieh ihn zurück, bevor er umzingelt wird; außerhalb des Kampfes heilt er sich selbst.
+- Lass ihn eine wertvolle Einheit bewachen, damit sie immer bei Kräften bleibt.

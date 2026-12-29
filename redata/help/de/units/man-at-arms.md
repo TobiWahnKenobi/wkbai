@@ -30,20 +30,20 @@ blueprint: Man at Arms
 
 ## Rolle <!-- #role -->
 
-The Imperial Pikeman is the elite Imperial foot soldier: 180 hit points, a 38-point blow every 2.5 seconds and armour 15 from the front, 7 on the sides and 2 from behind, for 60 food and 30 wood. It appears with the pure Imperial path: building a [Statue of the Archangel](../buildings/michael-statue.md) unlocks it and turns existing [Men-at-Arms](pikeman.md) into Imperial Pikemen. It is the heaviest Imperial heavy infantry.
+Der Imperiale Pikenier ist der imperiale Elite-Fußsoldat: 180 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 38 Schaden und Rüstung 15 vorn, 7 an den Seiten und 2 hinten, für 60 Nahrung und 30 Holz. Er gehört zum reinen imperialen Weg: Der Bau einer [Statue des Erzengels](../buildings/michael-statue.md) schaltet ihn frei und macht aus vorhandenen [Waffenknechten](pikeman.md) Imperiale Pikeniere. Er ist die schwerste schwere Infanterie der Imperialen.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Cavalry from the front.** A [Knight](knight.md) does 14 a blow to it and takes 26. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Arrows and bullets from the front.** An [Archer](archer.md) does the minimum 1 a shot, a [Gunner](gunner.md) or [Huntress of the Dawn](pagan-archer.md) 5.
-- **Other foot soldiers**: it hits a [Spearman](spearman.md) for 30 and a [Warrioress of the Dawn](pagan-spearwoman.md) for 25.
+- **Kavallerie von vorn.** Ein [Ritter](knight.md) richtet bei ihm 14 pro Schlag an und steckt 26 ein. Schwere Kavallerie, die formierte schwere Infanterie von vorn trifft, bäumt sich auf und reitet nach einem Schlag davon, wenn sie nicht im Keil angreift.
+- **Pfeile und Kugeln von vorn.** Ein [Bogenschütze](archer.md) richtet nur das Minimum von 1 pro Schuss an, ein [Musketier](gunner.md) oder eine [Jägerin der Morgenröte](pagan-archer.md) 5.
+- **Andere Fußsoldaten**: Er trifft einen [Speerkämpfer](spearman.md) mit 30 und eine [Kriegerin der Morgenröte](pagan-spearwoman.md) mit 25.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Flanks and rear** (armour 7 and 2): mounted archers that ride round it, and knights from behind (27 a blow).
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 60, a rocket ignores armour altogether.
-- **Monsters**: a [Stone Elemental](stone-elemental-large.md) hits it for 85.
-- Its speed of 3 means it can never catch anything that runs.
+- **Flanken und Rücken** (Rüstung 7 und 2): berittene Bogenschützen, die ihn umkreisen, und Ritter von hinten (27 pro Schlag).
+- **Schwere Belagerungsgeräte**: Der Stein eines [Triboks](trebuchet.md) richtet 60 an, eine Rakete ignoriert Rüstung ganz.
+- **Ungeheuer**: Ein [Steinelementar](stone-elemental-large.md) trifft ihn mit 85.
+- Mit Tempo 3 holt er nichts ein, was davonläuft.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -84,12 +84,12 @@ The Imperial Pikeman is the elite Imperial foot soldier: 180 hit points, a 38-po
 - [Munition auffüllen](../commands/resupply.md)
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- A [Line](../commands/formation.md) of Imperial Pikemen holds almost anything that comes from the front; guard its flanks with cavalry.
-- At speed 3 it is the slowest Imperial foot soldier: bring it to the battle, don't send it after raiders.
-- To break it, go round it: its back is armoured 2.
+- Eine [Linie](../commands/formation.md) aus Imperialen Pikenieren hält fast alles auf, was von vorn kommt; schütze ihre Flanken mit Kavallerie.
+- Mit Tempo 3 ist er der langsamste imperiale Fußsoldat: Bring ihn zur Schlacht, aber schick ihn nicht Plünderern hinterher.
+- Um ihn zu knacken, umgehe ihn: Hinten hat er nur Rüstung 2.

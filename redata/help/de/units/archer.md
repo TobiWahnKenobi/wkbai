@@ -31,7 +31,7 @@ blueprint: Archer
 
 ## Rolle <!-- #role -->
 
-The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](../buildings/barracks-stone.md), no research needed. It shoots 15-point arrows every 3.2 seconds out to 70 m, but has only 50 hit points and armour 2 at the front, 0 at the rear.
+Der Bogenschütze ist der einfache Fernkämpfer: 60 Nahrung und 20 Holz in der [Kaserne](../buildings/barracks-stone.md), ganz ohne Forschung. Er schießt alle 3,2 Sekunden einen Pfeil mit 15 Schaden bis zu 70 m weit, hat aber nur 50 Trefferpunkte und Rüstung 2 vorn und 0 hinten.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -42,7 +42,7 @@ The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](.
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -74,35 +74,35 @@ The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](.
 - [Formieren](../commands/formation.md)
 - [Üben](../commands/train.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 15 damage, about one arrow every 3.2 s, range 70 m. When it cannot see its target directly it lobs the arrow over walls and hills, less accurately.
-- **Ammunition:** 6 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)). One arrow takes about 14 s to come back on its own.
-- **Flaming arrows.** After [Flaming Arrow](../upgrades/flaming-arrow.md) (at the [Guildhall](../buildings/guildhall-stone.md)), archers shoot burning arrows by themselves at buildings, ships and explosive carts. A burning arrow uses two arrows' worth of ammunition. A building it hits may catch fire, depending on its fire proofing, and fire spreads to buildings within 25 m.
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 30 m from approaching enemies, shooting as it goes.
-- **[Take Cart](../commands/take-cart.md)** and **[Eat Carrion](../commands/eat-carrion.md)** (a hurt archer can eat mutton).
+- **[Brandpfeil](../commands/fire-arrow.md):** 15 Schaden, etwa alle 3,2 s ein Pfeil, Reichweite 70 m. Sieht er sein Ziel nicht direkt, schießt er im hohen Bogen über Mauern und Hügel, dann aber weniger genau.
+- **Munition:** 6 Pfeile. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Von allein ist ein Pfeil nach etwa 14 s wieder da.
+- **Brandpfeile.** Sind die [Brandpfeile](../upgrades/flaming-arrow.md) erforscht (im [Gildenhaus](../buildings/guildhall-stone.md)), schießen Bogenschützen auf Gebäude, Schiffe und Sprengkarren von selbst mit brennenden Pfeilen. Ein Brandpfeil verbraucht Munition für zwei Pfeile. Ein getroffenes Gebäude kann je nach Brandschutz Feuer fangen, und das Feuer greift auf Gebäude im Umkreis von 25 m über.
+- **[Plänkeln](../commands/skirmish-mode.md):** weicht vor näher kommenden Feinden auf 30 m zurück und schießt dabei weiter.
+- **[Karren nehmen](../commands/take-cart.md)** und **[Aas fressen](../commands/eat-carrion.md)** (ein verletzter Bogenschütze kann Hammelfleisch essen).
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Unarmoured troops.** An arrow does 14 to a peasant or a javelin rider, 13 to an archer or a gunner, 13 to a mounted huntress.
-- **Gunners**: the game rates archers better against gunners than the other way round, and archers can shoot over cover, which gunners cannot.
-- **Cavalry from the side or behind**: 10 into a knight's flank, 14 into its rear, against 3 at the front.
+- **Ungepanzerte Truppen.** Ein Pfeil richtet bei einem Bauern oder Speerwerfer 14 Schaden an, bei einem Bogenschützen oder Musketier 13, bei einer Berittenen Jägerin 13.
+- **Musketiere**: Das Spiel stuft Bogenschützen gegen Musketiere besser ein als umgekehrt, und Bogenschützen können über Deckung hinwegschießen, Musketiere nicht.
+- **Kavallerie von der Seite oder von hinten**: 10 in die Flanke eines Ritters, 14 in den Rücken, gegenüber 3 von vorn.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Armour from the front.** A knight's front takes 3, a [Man-at-Arms](pikeman.md) 3, an [Imperial Pikeman](man-at-arms.md) 1.
-- **Anything with arrow armour.** Siege engines, clerics, supply wagons, elementals, the Behemoth, Abaddon and the Archangel take only a quarter of an arrow's damage: against a mangonel's front that is nothing.
-- **Heavy cavalry.** A knight kills an archer in two blows (27 each); every kind of heavy cavalry is rated well against archers.
+- **Rüstung von vorn.** Ein Ritter steckt von vorn 3 ein, ein [Waffenknecht](pikeman.md) 3, ein [Imperialer Pikenier](man-at-arms.md) 1.
+- **Alles mit Pfeilschutz.** Belagerungsgeräte, Geistliche, Vorratswagen, Elementare, der Behemoth, Abaddon und der Erzengel erleiden nur ein Viertel des Pfeilschadens: Gegen die Vorderseite eines Mangonels ist das gar nichts.
+- **Schwere Kavallerie.** Ein Ritter tötet einen Bogenschützen mit zwei Schlägen (je 27); jede Art schwerer Kavallerie gilt als gut gegen Bogenschützen.
 
 ## Tipps <!-- #tips -->
 
-- Put archers behind spearmen or pikemen and let them shoot over the line.
-- Aim at flanks and rears; from the front, armoured troops barely notice arrows.
-- Keep a Supply Wagon near them in long fights; 6 arrows run out fast.
-- Use gunners or engines, not archers, against siege weapons.
+- Stell Bogenschützen hinter Speerkämpfer oder Pikeniere und lass sie über die Linie hinwegschießen.
+- Ziele auf Flanken und Rücken; von vorn spüren gepanzerte Truppen Pfeile kaum.
+- Halte in langen Kämpfen einen Vorratswagen in ihrer Nähe; 6 Pfeile sind schnell verschossen.
+- Setze gegen Belagerungsgeräte Musketiere oder eigene Geräte ein, keine Bogenschützen.

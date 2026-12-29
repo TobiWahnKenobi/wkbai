@@ -30,7 +30,7 @@ blueprint: High Priestess
 
 ## Rolle <!-- #role -->
 
-The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temple.md). She builds the [Henge](../buildings/henge.md), turns enemy soldiers into gibbering hordes, curses the enemy, opens dark portals and can raise a ghost army. She is no fighter: 100 hit points and a 10-point blow.
+Die Hohepriesterin ist die heidnische Geistliche aus dem [Heiligen Hain](../buildings/temple.md). Sie baut den [Steinkreis](../buildings/henge.md), verwandelt feindliche Soldaten in Schnatternde Horden, verflucht den Feind, öffnet dunkle Portale und kann eine Geisterarmee heraufbeschwören. Eine Kämpferin ist sie nicht: 100 Trefferpunkte und ein Schlag mit 10 Schaden.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -70,35 +70,35 @@ The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temp
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 - [Geisterarmee](../commands/ghost-army.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-Her spells use a charge bar of 60 that starts empty and fills by itself at about 1 point a second, so about a minute from empty to full. Supply Wagons do not fill it. Spells reach 50 m.
+Ihre Zauber zehren von einem Aufladebalken mit 60 Punkten, der leer beginnt und sich von selbst um etwa 1 Punkt pro Sekunde füllt; von leer bis voll dauert es also rund eine Minute. Vorratswagen füllen ihn nicht. Die Zauber reichen 50 m weit.
 
-- **[Build](../commands/build.md):** she builds the [Henge](../buildings/henge.md). [Repair (High Priestess)](../commands/high-priestess-repair.md) helps finish a Henge under construction, at 7.5 points a second; it does not repair a finished Henge.
-- **[Polymorph to Gibbering Horde](../commands/summon-gibbering-horde.md):** a full bar (60), 60 m. The target enemy unit dies at once and a pack of [Gibbering Hordes](gibbering-horde.md) of yours appears in its place, one for every 10 hit points it had. It needs 3 free places in your population. It works on peasants, archers, spearmen, pikemen, knights, scouts, militia, monks and most other ordinary soldiers.
-- **[Curse](../commands/curse.md):** 45 charge. The target and its 7 nearest comrades within 10 m do half damage for 30 s, and lose any Bless.
-- **[Create Dark Portal](../commands/dark-portal.md):** 60 charge. A passage to one of your possessed peasants, open about 120 s or until units with 1200 hit points in all have gone through. Needs an [Arcanum](../buildings/arcanum.md).
-- **[Ghost Army](../commands/ghost-army.md)** and **[Burn Unbeliever](../commands/burn-unbeliever.md)** (burns a peasant preaching heresy).
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
-- **Fizzle:** enemy spells aimed at units within 50 m of her fail.
+- **[Bauen](../commands/build.md):** Sie baut den [Steinkreis](../buildings/henge.md). Mit [Reparieren (Hohepriesterin)](../commands/high-priestess-repair.md) hilft sie, einen Steinkreis im Bau fertigzustellen, mit 7,5 Punkten pro Sekunde; einen fertigen Steinkreis repariert der Befehl nicht.
+- **[In Schnatternde Horde verwandeln](../commands/summon-gibbering-horde.md):** ein voller Balken (60), 60 m. Die feindliche Zieleinheit stirbt sofort, und an ihrer Stelle erscheint ein Rudel eigener [Schnatternder Horden](gibbering-horde.md), eine für je 10 Trefferpunkte, die sie hatte. Dafür müssen in deiner Bevölkerung 3 Plätze frei sein. Der Zauber wirkt auf Bauern, Bogenschützen, Speerkämpfer, Pikeniere, Ritter, Späher, Miliz, Mönche und die meisten anderen gewöhnlichen Soldaten.
+- **[Fluch](../commands/curse.md):** 45 Punkte. Das Ziel und seine 7 nächsten Kameraden im Umkreis von 10 m richten 30 s lang nur halben Schaden an und verlieren jeden Segen.
+- **[Dunkles Portal erschaffen](../commands/dark-portal.md):** 60 Punkte. Ein Durchgang zu einem deiner besessenen Bauern, der etwa 120 s offen bleibt oder so lange, bis Einheiten mit zusammen 1200 Trefferpunkten hindurchgegangen sind. Benötigt ein [Arkanum](../buildings/arcanum.md).
+- **[Geisterarmee](../commands/ghost-army.md)** und **[Ungläubigen verbrennen](../commands/burn-unbeliever.md)** (verbrennt einen Bauern, der Ketzerei predigt).
+- **Pfeilschutz:** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an.
+- **Zauber verpuffen:** Feindliche Zauber gegen Einheiten im Umkreis von 50 m um sie schlagen fehl.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Big single units.** Polymorph kills a knight or a pikeman outright and gives you hordes for it: the bigger the victim, the more hordes.
-- **Archers**: her arrow armour and front armour 5 mean an arrow does her nothing from the front.
+- **Große einzelne Einheiten.** Die Verwandlung tötet einen Ritter oder Pikenier auf der Stelle und gibt dir dafür Horden: Je größer das Opfer, desto mehr Horden.
+- **Bogenschützen**: Dank Pfeilschutz und vorderer Rüstung 5 richtet ein Pfeil von vorn nichts bei ihr aus.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Gunners and cavalry.** A bullet does 15, a knight 24 a blow: she dies quickly.
-- **Enemy clerics.** A [Priest](priest.md), a [Bishop](bishop.md), a king piece, a church or a temple within 50 m of her target makes her spells fail, and the charge is lost. [Inquisitors](inquisitor.md) burn her with double damage and can exorcise her.
+- **Musketiere und Kavallerie.** Eine Kugel richtet 15 an, ein Ritter 24 pro Schlag: Sie stirbt schnell.
+- **Feindliche Geistliche.** Ein [Priester](priest.md), ein [Bischof](bishop.md), eine Königsfigur, eine Kirche oder ein Tempel im Umkreis von 50 m um ihr Ziel lässt ihre Zauber fehlschlagen, und die Punkte sind verloren. [Inquisitoren](inquisitor.md) verbrennen sie mit doppeltem Schaden und können sie austreiben.
 
 ## Tipps <!-- #tips -->
 
-- Train one early on the Pagan path: you need her for the Henge.
-- Save a full bar for the enemy's best unit, a knight or a heavy pikeman.
-- Keep her behind your line; she is slow (3.6) and easy to catch.
+- Bilde auf dem heidnischen Weg früh eine aus: Du brauchst sie für den Steinkreis.
+- Heb dir einen vollen Balken für die beste Einheit des Feindes auf, einen Ritter oder schweren Pikenier.
+- Halte sie hinter deiner Linie; sie ist langsam (3,6) und leicht einzuholen.

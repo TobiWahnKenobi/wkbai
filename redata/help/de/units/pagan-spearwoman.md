@@ -30,19 +30,19 @@ blueprint: Pagan Spearwoman
 
 ## Rolle <!-- #role -->
 
-The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of Warriors](../buildings/hall-of-warriors.md): 130 hit points, a 37-point blow every 2.5 seconds and armour 13 from the front, 4 on the sides and none from behind, for 70 food and 10 gold. She is heavy infantry: she holds a line and stops horsemen.
+Die Kriegerin der Morgenröte ist die heidnische Linieninfanterie, ausgebildet in der [Halle der Krieger](../buildings/hall-of-warriors.md): 130 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 37 Schaden und Rüstung 13 vorn, 4 an den Seiten und hinten keine, für 70 Nahrung und 10 Gold. Sie ist schwere Infanterie: Sie hält eine Linie und stoppt Reiter.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** She hits a [Knight](knight.md) for 25 a blow and takes 16. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot**: 29 a blow to a [Spearman](spearman.md), who does 17 back.
-- **Arrows from the front**: an [Archer](archer.md) does 2 a shot, a [Gunner](gunner.md) 7.
+- **Schwere Kavallerie von vorn.** Sie trifft einen [Ritter](knight.md) mit 25 pro Schlag und steckt 16 ein. Schwere Kavallerie, die formierte schwere Infanterie von vorn trifft, bäumt sich auf und reitet nach einem Schlag davon, wenn sie nicht im Keil angreift.
+- **Leichtere Fußtruppen**: 29 pro Schlag bei einem [Speerkämpfer](spearman.md), der 17 zurückgibt.
+- **Pfeile von vorn**: Ein [Bogenschütze](archer.md) richtet 2 pro Schuss an, ein [Musketier](gunner.md) 7.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Her flanks and back.** Armour 4 and 0: a knight does 25 from the side and 29 from behind.
-- **Mounted archers and gunners**, the game's natural enemy of heavy infantry: they are four times as fast.
-- **Heavier foot**: a [Warrior of the Sun](pagan-pikeman.md) or [Imperial Pikeman](man-at-arms.md) outlasts her.
+- **Ihre Flanken und ihr Rücken.** Rüstung 4 und 0: Ein Ritter richtet von der Seite 25 und von hinten 29 an.
+- **Berittene Bogenschützen und Musketiere**, laut Spiel die natürlichen Feinde schwerer Infanterie: Sie sind viermal so schnell.
+- **Schwerere Fußtruppen**: Ein [Krieger der Sonne](pagan-pikeman.md) oder [Imperialer Pikenier](man-at-arms.md) hält länger durch als sie.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -82,13 +82,13 @@ The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of W
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- She hits hard for her price; keep her facing the enemy, as her rear armour is nil.
-- Form a [Line](../commands/formation.md) to raise attack and armour by a fifth, an Orb against archers (30% less from missiles).
-- Pagan side only: building a Church hides her button.
+- Für ihren Preis schlägt sie hart zu; halte sie dem Feind zugewandt, denn hinten hat sie gar keine Rüstung.
+- Bilde eine [Linie](../commands/formation.md), um Angriff und Rüstung um ein Fünftel zu erhöhen, oder gegen Bogenschützen einen Kreis (30 % weniger Schaden durch Geschosse).
+- Nur für die heidnische Seite: Baust du eine Kirche, verschwindet ihre Schaltfläche.

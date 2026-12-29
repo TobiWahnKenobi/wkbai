@@ -30,7 +30,7 @@ blueprint: Explosive Cart
 
 ## Rolle <!-- #role -->
 
-The explosive cart is a moving bomb: drive it next to a target and [Detonate](../commands/trigger-explosives.md) it. It costs 200 food and 50 gold at the [Armoury](../buildings/armoury-stone.md) and needs an [Observatory](../buildings/observatory.md). It has 200 hit points and arrow armour, but no attack.
+Der Sprengkarren ist eine fahrende Bombe: Fahr ihn neben ein Ziel und lass ihn [sprengen](../commands/trigger-explosives.md). Er kostet 200 Nahrung und 50 Gold in der [Waffenkammer](../buildings/armoury-stone.md) und benötigt ein [Observatorium](../buildings/observatory.md). Er hat 200 Trefferpunkte und Pfeilschutz, aber keinen Angriff.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -57,32 +57,32 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Detonate](../commands/trigger-explosives.md):** lights a 30-second fuse; the charge bar counts it down. While the fuse burns the cart speeds up from 5 to 8. Then it explodes and is gone.
-- **The blast** hits every unit and building within 30 m, yours included, through any armour: up to 480 hit points and 300 structure right next to it, falling to nothing at 30 m. The ring shown when you select it is only 20 m.
-- **Flaming arrows** from archers or Fire Boats set it off at once, two times in three, lit or not.
-- **On a ship:** if it explodes aboard a [Cog](cog.md), the cog is destroyed too.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
+- **[Sprengen](../commands/trigger-explosives.md):** Entzündet eine Lunte, die 30 Sekunden brennt; der Aufladebalken zählt die Zeit herunter. Solange die Lunte brennt, steigt das Tempo des Karrens von 5 auf 8. Dann explodiert er und ist weg.
+- **Die Explosion** trifft jede Einheit und jedes Gebäude im Umkreis von 30 m, auch deine eigenen, und durchschlägt jede Rüstung: bis zu 480 Trefferpunkte und 300 Festigkeit direkt daneben, bis auf null abfallend bei 30 m. Der Ring, den du beim Auswählen siehst, misst nur 20 m.
+- **Brandpfeile** von Bogenschützen oder Brandern zünden ihn in zwei von drei Fällen sofort, ob die Lunte brennt oder nicht.
+- **Auf einem Schiff:** Explodiert er an Bord einer [Kogge](cog.md), ist auch sie zerstört.
+- **Pfeilschutz:** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Gatehouses, walls and buildings**: 300 structure at the centre.
-- **Packed formations**: 480 at the centre kills anything except the biggest monsters.
+- **Torhäuser, Mauern und Gebäude**: 300 Schaden an Gebäuden in der Mitte der Explosion.
+- **Dichte Formationen**: 480 in der Mitte töten alles außer den größten Ungeheuern.
 
 ## Schwach gegen <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Being caught on the way.** A knight does 24 a blow, and it cannot fight back.
-- **Flaming arrows**, which can blow it up among your own troops.
+- **Unterwegs erwischt werden.** Ein Ritter richtet 24 pro Schlag an, und der Karren kann sich nicht wehren.
+- **Brandpfeile**, die ihn mitten unter deinen eigenen Truppen hochgehen lassen können.
 
 ## Tipps <!-- #tips -->
 
-- Light the fuse about 30 s before it reaches the target, and keep your own troops more than 30 m away.
-- Use it on gatehouses and packed formations.
-- Keep it away from enemy archers with flaming arrows.
+- Entzünde die Lunte etwa 30 s, bevor er das Ziel erreicht, und halte deine eigenen Truppen mehr als 30 m entfernt.
+- Setze ihn gegen Torhäuser und dichte Formationen ein.
+- Halte ihn von feindlichen Bogenschützen mit Brandpfeilen fern.

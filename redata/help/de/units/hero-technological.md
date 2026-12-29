@@ -26,18 +26,18 @@ blueprint: Hero Technological
 
 ## Rolle <!-- #role -->
 
-King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the front, 14 at the sides and 4 at the rear, a 55-point blow every second and a sight of 17. Unlike the other forms of Artos he can also repair buildings and engines. He is not trained; the missions bring him in.
+König Artos ist der Renaissance-Held des Feldzugs: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 17. Anders als die übrigen Gestalten des Artos kann er auch Gebäude und Belagerungsgeräte reparieren. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
 <!-- gen:trained -->
-- In einer normalen Partie nicht auszubilden: Das Level oder der Feldzug bringt sie mit.
+- In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei.
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -61,7 +61,7 @@ King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the 
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Reparieren (Einheit)](../commands/repair-character.md)
 - [Reparieren](../commands/repair.md)
 - [Bewegen](../commands/move.md)
@@ -69,22 +69,22 @@ King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the 
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Repair](../commands/repair.md):** repairs your buildings as fast as a peasant does, at the same cost.
-- **[Repair (Character)](../commands/repair-character.md):** repairs siege engines, ships and carts from within 5 m: 3 hit points per swing of his hammer, for 1 material each.
-- **Heals himself and others.** When he is idle, hurt and no enemy is within 30 m, he uses 10 points of his charge bar (60 at most) each second to heal 15 hit points (25 after [Surgery](../upgrades/surgery.md)), then heals other hurt units within 30 m.
+- **[Reparieren](../commands/repair.md):** Er repariert deine Gebäude so schnell wie ein Bauer und zu den gleichen Kosten.
+- **[Reparieren (Einheit)](../commands/repair-character.md):** Er repariert Belagerungsgeräte, Schiffe und Karren aus bis zu 5 m Entfernung: 3 Trefferpunkte pro Hammerschlag, für je 1 Material.
+- **Heilt sich und andere.** Wenn er untätig und verletzt ist und kein Feind im Umkreis von 30 m steht, verwendet er jede Sekunde 10 Punkte seines Aufladebalkens (höchstens 60), um 15 Trefferpunkte zu heilen (25 mit [Chirurgie](../upgrades/surgery.md)), und heilt danach andere verletzte Einheiten im Umkreis von 30 m.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Cavalry and missile troops.** 55 a second: 43 against a knight's front, 53 against an archer. Knights do him 5 from the front, arrows 1.
+- **Kavallerie und Schützen.** 55 pro Sekunde: 43 gegen die Vorderseite eines Ritters, 53 gegen einen Bogenschützen. Ritter richten bei ihm von vorn 5 an, Pfeile 1.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy infantry**: a [Man-at-Arms](pikeman.md) does 11 a blow, and three at a time add up. The game rates heavy infantry as good against him.
-- **Blows from behind**: his rear armour is 4.
+- **Schwere Infanterie**: Ein [Waffenknecht](pikeman.md) richtet 11 pro Schlag an, und bei drei auf einmal summiert sich das. Das Spiel stuft schwere Infanterie als gut gegen ihn ein.
+- **Schläge von hinten**: Seine hintere Rüstung beträgt 4.
 
 ## Tipps <!-- #tips -->
 
-- Use his repair on damaged engines and walls between fights.
-- He is the only Artos who does not make enemy spells fizzle: keep a cleric near him against Pagan magic.
+- Lass ihn zwischen den Kämpfen beschädigte Belagerungsgeräte und Mauern reparieren.
+- Er ist der einzige Artos, bei dem feindliche Zauber nicht verpuffen: Halte gegen heidnische Magie einen Geistlichen in seiner Nähe.

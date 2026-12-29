@@ -25,22 +25,22 @@ blueprint: Militia
 
 ## Rolle <!-- #role -->
 
-Militia are peasants with weapons. You get them by [converting a peasant](../commands/convert-to-militia.md): it walks to your nearest Manor or [Village](../buildings/village-wood.md) and takes up arms there, at no cost. Militia eat no food. With 80 hit points, a 20-point blow every 2 seconds and armour 7 from the front (2 on the sides, none behind) they count as heavy infantry, but they hold off raiders, not a real army. They don't go back to work on their own.
+Miliz sind Bauern mit Waffen. Du bekommst sie, indem du [Bauern zur Miliz einziehst](../commands/convert-to-militia.md): Der Bauer geht zu deinem nächsten Gutshof oder [Dorf](../buildings/village-wood.md) und greift dort zu den Waffen, ohne Kosten. Miliz verbraucht keine Nahrung. Mit 80 Trefferpunkten, einem Schlag mit 20 Schaden alle 2 Sekunden und Rüstung 7 vorn (2 an den Seiten, hinten keine) zählt sie als schwere Infanterie, hält aber nur Plünderer auf, keine richtige Armee. Von allein geht sie nicht zurück an die Arbeit.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Convert to Peasant](../commands/convert-to-peasant.md):** point at your own Manor or Village. The militiaman walks there, waits 2 seconds and becomes a peasant again.
+- **[Wieder zum Bauern machen](../commands/convert-to-peasant.md):** Klicke auf deinen eigenen Gutshof oder ein eigenes Dorf. Der Milizionär geht dorthin, wartet 2 Sekunden und wird wieder zum Bauern.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Raiders and light foot**: 18 a blow to an [Archer](archer.md), 15 to a [Vandavar Barbarian](vandavar.md).
-- **Peasants and other civilians**, which have almost no armour.
+- **Plünderer und leichte Fußtruppen**: 18 pro Schlag bei einem [Bogenschützen](archer.md), 15 bei einem [Barbaren der Vandavar](vandavar.md).
+- **Bauern und andere Zivilisten**, die fast keine Rüstung haben.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Real soldiers.** A [Spearman](spearman.md) hits militia for 23 and takes 12; a [Knight](knight.md) kills one in four blows.
-- **Their back**, armour 0.
-- The [Archangel](michael.md) and similar demons make idle militia flee.
+- **Richtige Soldaten.** Ein [Speerkämpfer](spearman.md) trifft Milizionäre mit 23 und steckt 12 ein; ein [Ritter](knight.md) tötet einen mit vier Schlägen.
+- **Ihr Rücken**, Rüstung 0.
+- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen flieht untätige Miliz.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -51,7 +51,7 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -77,12 +77,12 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 - [Formieren](../commands/formation.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Call them up when the town is attacked and send them back to work with [Convert to Peasant](../commands/convert-to-peasant.md) afterwards.
-- Every peasant under arms is a peasant not gathering, so keep it short.
-- They can [form up](../commands/formation.md) like other heavy infantry; a Line makes them a little sturdier.
+- Rufe sie zusammen, wenn die Stadt angegriffen wird, und schick sie danach mit [Wieder zum Bauern machen](../commands/convert-to-peasant.md) zurück an die Arbeit.
+- Jeder Bauer unter Waffen ist ein Bauer, der nichts sammelt; halte es also kurz.
+- Sie kann sich wie andere schwere Infanterie [formieren](../commands/formation.md); eine Linie macht sie etwas widerstandsfähiger.

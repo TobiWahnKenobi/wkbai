@@ -31,24 +31,24 @@ blueprint: Siege Tower
 
 ## Rolle <!-- #role -->
 
-The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds it in 30 seconds. It has 600 hit points, armour 15 on every side while closed, and takes only a quarter of an arrow's damage.
+Der Belagerungsturm bringt Fußsoldaten über eine Mauer. Ein [Sappeur](sapper.md) baut ihn in 30 Sekunden. Er hat 600 Trefferpunkte, geschlossen auf allen Seiten Rüstung 15 und erleidet nur ein Viertel des Pfeilschadens.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Siege Tower Dock With Wall](../commands/siege-tower-dock-with-wall.md):** point at a Stockade or stone wall section. The tower drives up to it, opens and faces the wall. If another tower already uses that section, it picks the nearest free one within 25 m.
-- **While open** it can't move and its armour drops to 5 on every side.
-- **[Scale Siege Tower](../commands/scale-siege-tower.md):** your foot soldiers climb the open tower one after another and come down about 10 m beyond it, on the far side of the wall. Archers, gunners, spearmen, pikemen and spearwomen, mercenaries, barbarians, sappers and scouts can climb; horsemen can't. Only the tower's owner's troops can use it.
-- **[Close Siege Tower](../commands/close-siege-tower.md)** shuts it so it can move again.
+- **[Belagerungsturm an die Mauer stellen](../commands/siege-tower-dock-with-wall.md):** Klicke auf ein Stück Palisade oder Steinmauer. Der Turm fährt heran, öffnet sich und wendet sich der Mauer zu. Nutzt schon ein anderer Turm dieses Stück, nimmt er das nächste freie im Umkreis von 25 m.
+- **Geöffnet** kann er sich nicht bewegen, und seine Rüstung sinkt auf allen Seiten auf 5.
+- **[Belagerungsturm erklimmen](../commands/scale-siege-tower.md):** Deine Fußsoldaten steigen einer nach dem anderen auf den offenen Turm und kommen etwa 10 m dahinter wieder herunter, auf der anderen Seite der Mauer. Bogenschützen, Musketiere, Speerkämpfer, Pikeniere und Kriegerinnen, Söldner, Barbaren, Sappeure und Späher können hinaufsteigen, Reiter nicht. Nur die Truppen des Besitzers können den Turm benutzen.
+- **[Belagerungsturm schließen](../commands/close-siege-tower.md)** klappt ihn zu, damit er wieder fahren kann.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Walls**: it gets troops past a wall without breaking it.
+- **Mauern**: Er bringt Truppen über eine Mauer, ohne sie zu brechen.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Any attack while it is open** (armour 5).
-- **Heavy siege**: trebuchet stones, rockets and mines.
-- It has no real attack of its own (5 a blow).
+- **Jeder Angriff, solange er offen ist** (Rüstung 5).
+- **Schwere Belagerungsgeräte**: Steine von Triboks, Raketen und Minen.
+- Einen richtigen eigenen Angriff hat er nicht (5 pro Schlag).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -59,7 +59,7 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -78,13 +78,13 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 - [Angreifen](../commands/attack.md)
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 - [Belagerungsturm schließen](../commands/close-siege-tower.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Clear the wall's defenders with missile troops before you send men over.
-- Send the climbers in a stream and have them meet up beyond the wall before they fight.
-- [Close Siege Tower](../commands/close-siege-tower.md) as soon as the troops are across, to restore its armour.
+- Räum die Verteidiger der Mauer mit Schützen ab, bevor du Männer hinüberschickst.
+- Schick die Kletterer in stetigem Strom und sammle sie hinter der Mauer, bevor sie kämpfen.
+- [Belagerungsturm schließen](../commands/close-siege-tower.md), sobald die Truppen drüben sind, damit er seine Rüstung zurückbekommt.

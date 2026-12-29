@@ -30,7 +30,7 @@ blueprint: Celestial Knight
 
 ## Rolle <!-- #role -->
 
-The Imperial Knight is the knight of the pure Imperial path. When you finish a [Statue of the Archangel](../buildings/michael-statue.md), every [Knight](knight.md) you have, garrisoned and on board ships too, becomes an Imperial Knight, and knights trained later arrive as Imperial Knights. Compared with the knight it has 160 hit points instead of 180, but armour 16 at the front instead of 12, a 34-point blow instead of 29, and it costs 10 gold instead of 15.
+Der Imperiale Ritter ist der Ritter des reinen imperialen Wegs. Stellst du eine [Statue des Erzengels](../buildings/michael-statue.md) fertig, wird jeder deiner [Ritter](knight.md) zum Imperialen Ritter, auch in Gebäuden und an Bord von Schiffen, und später ausgebildete Ritter kommen gleich als Imperiale Ritter. Im Vergleich zum Ritter hat er 160 statt 180 Trefferpunkte, dafür vorn Rüstung 16 statt 12, einen Schlag mit 34 statt 29 Schaden, und er kostet 10 statt 15 Gold.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -70,31 +70,31 @@ The Imperial Knight is the knight of the pure Imperial path. When you finish a [
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- No special abilities beyond that.
+- **Keil.** Im [Keil](../mechanics/formations.md) richtet der erste Schlag jedes Reiters dreifachen Schaden an.
+- **Abdrehen.** Trifft ein Reiter formierte schwere Infanterie von vorn und reitet dabei nicht im Keil, dreht er nach dem Schlag ab und reitet 25–35 m weg.
+- Darüber hinaus keine besonderen Fähigkeiten.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Missile troops.** 32 a blow to an archer or a gunner: two blows each. Arrows do it only 1 from the front, bullets 4.
-- **Siege engines**: 29 a blow to a mangonel, and every engine is rated poorly against heavy cavalry.
-- **Flanks and rears of infantry.** 28 into a [Man-at-Arms](pikeman.md)'s flank, 33 into his rear.
+- **Schützen.** 32 pro Schlag bei einem Bogenschützen oder Musketier: jeweils zwei Schläge. Pfeile richten von vorn nur 1 bei ihm an, Kugeln 4.
+- **Belagerungsgeräte**: 29 pro Schlag bei einem Mangonel, und jedes Gerät gilt als schlecht gegen schwere Kavallerie.
+- **Flanken und Rücken der Infanterie.** 28 in die Flanke eines [Waffenknechts](pikeman.md), 33 in den Rücken.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 19, a [Warrior of the Sun](pagan-pikeman.md) 24, and from the front it breaks off after one blow unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it, and it cannot catch them.
-- **Being stuck in a melee**: its rear armour is 3.
+- **Piken und Speere von vorn.** Ein [Waffenknecht](pikeman.md) richtet bei ihm 19 an, ein [Krieger der Sonne](pagan-pikeman.md) 24, und von vorn dreht er nach einem Schlag ab, wenn er nicht im Keil angreift. Das Spiel stuft Piken, Speere und Miliz als gut gegen schwere Kavallerie ein.
+- **Leichte Kavallerie**: Speerwerfer und berittene Bogenschützen gelten als gut gegen ihn, und er holt sie nicht ein.
+- **Im Handgemenge festsitzen**: Seine hintere Rüstung beträgt 3.
 
 ## Tipps <!-- #tips -->
 
-- Use it like a knight: charge flanks and missile troops, and use the Wedge for the first blow.
-- Pull it out of a long melee and charge again.
+- Setze ihn wie einen Ritter ein: Stürme gegen Flanken und Schützen und nutze für den ersten Schlag den Keil.
+- Zieh ihn aus einem langen Handgemenge heraus und stürme erneut.

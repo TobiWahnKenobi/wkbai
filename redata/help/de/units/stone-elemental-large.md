@@ -24,28 +24,28 @@ blueprint: Stone Elemental Large
 
 ## Rolle <!-- #role -->
 
-The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) from a rock outcrop, once you have built an [Arcanum](../buildings/arcanum.md). At full size it has 500 hit points, 100-point blows and armour 30 on every side, but crawls along at speed 2. It is a demon: it eats nothing and can't be healed.
+Der Steinelementar ist ein Riese aus Fels, den ein [Erzdruide](arch-druid.md) aus einem Felsvorkommen erweckt, sobald du ein [Arkanum](../buildings/arcanum.md) gebaut hast. In voller Größe hat er 500 Trefferpunkte, Schläge mit 100 Schaden und Rüstung 30 auf allen Seiten, kriecht aber mit Tempo 2 dahin. Er ist ein Dämon: Er isst nichts und kann nicht geheilt werden.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Awaken Stone Elemental](../commands/awaken-stone-elemental.md):** the druid stands next to a rock outcrop and spends charge equal to the stone in it (10 to 200). The rock is used up. The elemental's size is the stone divided by 200 (at least a fifth): a small rock gives a small elemental with fewer hit points and weaker blows, but a little faster.
-- **Shrinks as it is hurt:** while it has 200 hit points or more, each wound makes it smaller, weaker and quicker.
-- **Lasts** until it is killed or its druid dies; then it falls back into small rocks (10 stone each) you can mine.
-- While it lives, its druid's charge refills a third slower; that comes back when the elemental dies.
-- It takes only a quarter of an arrow's damage, and can wade through water.
+- **[Steinelementar erwecken](../commands/awaken-stone-elemental.md):** Der Druide steht neben einem Felsvorkommen und gibt so viele Punkte aus, wie Stein darin ist (10 bis 200). Der Fels wird dabei verbraucht. Die Größe des Elementars ist der Stein geteilt durch 200 (mindestens ein Fünftel): Ein kleiner Fels ergibt einen kleinen Elementar mit weniger Trefferpunkten und schwächeren Schlägen, der dafür etwas schneller ist.
+- **Schrumpft, wenn er verletzt wird:** Solange er 200 Trefferpunkte oder mehr hat, macht ihn jede Wunde kleiner, schwächer und schneller.
+- **Bleibt**, bis er getötet wird oder sein Druide stirbt; dann zerfällt er in kleine Felsen (je 10 Stein), die du abbauen kannst.
+- Solange er lebt, füllt sich der Aufladebalken seines Druiden um ein Drittel langsamer; stirbt der Elementar, ist es damit vorbei.
+- Er erleidet nur ein Viertel des Pfeilschadens und kann durch Wasser waten.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Almost everything hand to hand.** Through armour 30, a [Knight](knight.md) or [Spearman](spearman.md) does nothing at all, a [Man-at-Arms](pikeman.md) 5. It hits a knight for 88.
-- **Missiles**: arrows and bullets do 1 or nothing; a [Mangonel](mangonel.md) stone 1.
-- **Buildings**: its blows wreck walls and towers.
+- **Fast alles im Nahkampf.** Gegen Rüstung 30 richtet ein [Ritter](knight.md) oder [Speerkämpfer](spearman.md) überhaupt nichts aus, ein [Waffenknecht](pikeman.md) 5. Er trifft einen Ritter mit 88.
+- **Geschosse**: Pfeile und Kugeln richten 1 oder nichts an, der Stein eines [Mangonels](mangonel.md) 1.
+- **Gebäude**: Seine Schläge zertrümmern Mauern und Türme.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Exorcism**: a [Priest](priest.md) does 100 to it.
-- **Rockets**, which ignore armour, and [Trebuchet](trebuchet.md) stones (45).
-- **The heaviest blows**: the [Archangel](michael.md) does 45, an [Imperial War Elephant](war-elephant.md) 20, and blessed or upgraded heavy infantry gets through.
-- **Speed**: at 2 everything can walk away from it.
+- **Austreibung**: Ein [Priester](priest.md) richtet bei ihm 100 an.
+- **Raketen**, die Rüstung ignorieren, und Steine eines [Triboks](trebuchet.md) (45).
+- **Die schwersten Schläge**: Der [Erzengel](michael.md) richtet 45 an, ein [Imperialer Kriegselefant](war-elephant.md) 20, und auch gesegnete oder verbesserte schwere Infanterie kommt durch.
+- **Tempo**: Bei 2 kann ihm alles davonlaufen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -56,7 +56,7 @@ The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) f
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -73,12 +73,12 @@ The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) f
 - [Dunkles Portal betreten](../commands/enter-dark-portal.md)
 - [Angreifen](../commands/attack.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Very slow: wake it where the fight will come to it, or next to the walls you want down.
-- Use the biggest rocks you can find: a full-size elemental is far tougher.
-- Keep the druid safe: if he dies, the elemental crumbles.
+- Sehr langsam: Erwecke ihn dort, wo der Kampf zu ihm kommt, oder neben den Mauern, die fallen sollen.
+- Nimm die größten Felsen, die du findest: Ein Elementar in voller Größe hält viel mehr aus.
+- Pass auf den Druiden auf: Stirbt er, zerfällt der Elementar.

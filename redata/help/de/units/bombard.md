@@ -31,7 +31,7 @@ blueprint: Bombard
 
 ## Rolle <!-- #role -->
 
-The bombard is an early cannon: 45 damage (50 to buildings) every 10 seconds or so, from 20 m out to about 150 m. It needs [Bombard Upgrade](../upgrades/gunpowder.md) and is hidden once you take a pure path. It has only 100 hit points, armour 5 at the front and almost none behind, and starts on Hold Fire.
+Die Bombarde ist eine frühe Kanone: 45 Schaden (50 an Gebäuden) etwa alle 10 Sekunden, von 20 m bis rund 150 m Entfernung. Sie benötigt die Forschung [Bombarde](../upgrades/gunpowder.md) und verschwindet aus der Auswahl, sobald du einen reinen Weg einschlägst. Sie hat nur 100 Trefferpunkte, Rüstung 5 vorn und hinten fast keine, und steht anfangs auf „Nicht schießen“.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -64,32 +64,32 @@ The bombard is an early cannon: 45 damage (50 to buildings) every 10 seconds or 
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Bombard)](../commands/fire-bombard.md):** 45 damage and 50 structure damage, one shot every 8-12 s. It picks targets by itself out to about 140 m and fires from up to 150 m. It cannot hit anything closer than 20 m. Every unit within 8 m of the hit, yours included, takes a tenth of the damage.
-- **Ammunition:** 3 shots. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)). One shot takes about 43 s to come back on its own.
-- **[Hold Fire](../commands/hold-fire.md):** it starts with fire held; give it [Fire at Will](../commands/fire-at-will.md) or a target.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage. It cannot climb slopes steeper than 30°.
+- **[Feuer (Bombarde)](../commands/fire-bombard.md):** 45 Schaden und 50 Schaden an Gebäuden, ein Schuss alle 8–12 s. Sie sucht sich Ziele bis etwa 140 m selbst und schießt aus bis zu 150 m Entfernung. Was näher als 20 m ist, kann sie nicht treffen. Jede Einheit im Umkreis von 8 m um den Einschlag, auch deine eigenen, erleidet ein Zehntel des Schadens.
+- **Munition:** 3 Schuss. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Von allein ist ein Schuss nach etwa 43 s wieder da.
+- **[Nicht schießen](../commands/hold-fire.md):** Anfangs hält sie das Feuer zurück; gib ihr [Feuer frei](../commands/fire-at-will.md) oder ein Ziel.
+- **Pfeilschutz:** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an. Sie kommt keine Hänge hinauf, die steiler als 30° sind.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Towers, forts and buildings**: 50 structure a shot from outside their range.
-- **Heavy targets.** A ball does 33 to a knight, 30 to an [Imperial Pikeman](man-at-arms.md) and still 20 to a [Behemoth](behemoth.md) or [Abaddon](abaddon.md), where arrows do nothing.
-- **Archers**: their arrows do it nothing from the front.
+- **Türme, Forts und Gebäude**: 50 Schaden an Gebäuden pro Schuss, von außerhalb ihrer Reichweite.
+- **Schwere Ziele.** Eine Kugel richtet bei einem Ritter 33 an, bei einem [Imperialen Pikenier](man-at-arms.md) 30 und selbst bei einem [Behemoth](behemoth.md) oder [Abaddon](abaddon.md) noch 20, wo Pfeile nichts ausrichten.
+- **Bogenschützen**: Ihre Pfeile richten von vorn nichts bei ihr aus.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry and anything that gets close.** Inside 20 m it cannot fire; a knight does 24 a blow and it has 100 hit points. Every kind of cavalry and infantry is rated well against it.
-- **Gunners**: 15 a bullet.
+- **Kavallerie und alles, was nahe herankommt.** Unter 20 m kann sie nicht schießen; ein Ritter richtet 24 pro Schlag an, und sie hat 100 Trefferpunkte. Jede Art von Kavallerie und Infanterie gilt als gut gegen sie.
+- **Musketiere**: 15 pro Kugel.
 
 ## Tipps <!-- #tips -->
 
-- Shell towers and forts from a safe distance.
-- Bring a [Supply Wagon](supply-wagon.md): three shots go fast, and refilling alone is slow.
-- Guard it with pikes or spears against cavalry.
+- Beschieße Türme und Forts aus sicherer Entfernung.
+- Nimm einen [Vorratswagen](supply-wagon.md) mit: Drei Schuss sind schnell weg, und allein lädt sie nur langsam nach.
+- Schütze sie mit Piken oder Speeren vor Kavallerie.

@@ -31,7 +31,7 @@ blueprint: Arrow Boat
 
 ## Rolle <!-- #role -->
 
-The Corsair is a warship full of archers: 300 hit points, armour 8 on every side and volleys of three bolts, each for 26. It costs 100 food and 400 wood at the [Dock](../buildings/dock-wood.md). It never runs out of bolts.
+Der Korsar ist ein Kriegsschiff voller Bogenschützen: 300 Trefferpunkte, Rüstung 8 auf allen Seiten und Salven aus drei Bolzen mit je 26 Schaden. Er kostet 100 Nahrung und 400 Holz im [Hafen](../buildings/dock-wood.md). Die Bolzen gehen ihm nie aus.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -42,7 +42,7 @@ The Corsair is a warship full of archers: 300 hit points, armour 8 on every side
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -65,26 +65,26 @@ The Corsair is a warship full of archers: 300 hit points, armour 8 on every side
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Flaming Arrow Salvo](../commands/arrow-boat-attack.md):** left to itself, it shoots 3 bolts every 4 s at up to the 3 nearest enemy units within 70 m. Given a target, it puts all 3 bolts into it every 5 s.
-- Its bolts count as arrows: anything with arrow armour takes only a quarter.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Salve aus Brandpfeilen](../commands/arrow-boat-attack.md):** Auf sich gestellt schießt er alle 4 s 3 Bolzen auf die bis zu 3 nächsten feindlichen Einheiten im Umkreis von 70 m. Gibst du ihm ein Ziel, jagt er ihm alle 5 s alle 3 Bolzen hinein.
+- Seine Bolzen zählen als Pfeile: Bei allem mit Pfeilschutz wirkt nur ein Viertel.
+- **[Reparieren (im Hafen)](../commands/docking.md):** Im Umkreis von 25 m um deinen Hafen wird das Schiff um 10 Trefferpunkte pro Sekunde repariert, für 1 Holz pro Sekunde.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Fire Boats.** Three bolts do 25 each to a Fire Boat's 70 hit points: one volley sinks it.
-- **Troops on the shore.** 24 a bolt to an archer, 14 to a knight, three bolts at a time.
-- **Cogs from the side** (16 a bolt) and anything without armour.
+- **Brander.** Drei Bolzen richten je 25 Schaden an, ein Brander hat 70 Trefferpunkte: Eine Salve versenkt ihn.
+- **Truppen am Ufer.** 24 pro Bolzen bei einem Bogenschützen, 14 bei einem Ritter, und immer drei Bolzen auf einmal.
+- **Koggen von der Seite** (16 pro Bolzen) und alles ohne Rüstung.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **[Galleasses](bombard-boat.md)**: armour 22 lets only 4 of each bolt through, while each Galleass ball does 42.
-- **Siege engines and clerics on the shore**, with their arrow armour.
-- **Massed Fire Boats** if it cannot sink them first: each one does 22 an arrow, three arrows every 2 s.
+- **[Galeassen](bombard-boat.md)**: Rüstung 22 lässt von jedem Bolzen nur 4 durch, während jede Kugel der Galeasse 42 anrichtet.
+- **Belagerungsgeräte und Geistliche am Ufer** mit ihrem Pfeilschutz.
+- **Brander in Massen**, wenn er sie nicht vorher versenkt: Jeder richtet 22 pro Pfeil an, drei Pfeile alle 2 s.
 
 ## Tipps <!-- #tips -->
 
-- Clear enemy ships and shore troops before your cogs land.
-- Hunt Fire Boats with it; leave Galleasses to your own Galleasses.
-- Send it home to the dock to repair between fights.
+- Räum feindliche Schiffe und Truppen am Ufer aus dem Weg, bevor deine Koggen anlanden.
+- Mach mit ihm Jagd auf Brander; überlass Galeassen deinen eigenen Galeassen.
+- Schick ihn zwischen den Kämpfen zum Reparieren in den Hafen zurück.

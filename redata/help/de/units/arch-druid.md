@@ -30,7 +30,7 @@ blueprint: Arch Druid
 
 ## Rolle <!-- #role -->
 
-The arch druid is the senior Pagan magic user from the [Temple of the Moon](../buildings/black-mass.md), one per player. He wakes elementals out of trees, rocks and gold, turns enemies into trees, entangles them, curses them and hardens your troops against arrows. He is a poor fighter: 60 hit points, armour 2 at the front and a 10-point blow.
+Der Erzdruide ist der ranghöchste heidnische Zauberkundige aus dem [Mondtempel](../buildings/black-mass.md); jeder Spieler kann nur einen haben. Er erweckt Elementare aus Bäumen, Felsen und Gold, verwandelt Feinde in Bäume, umschlingt und verflucht sie und macht deine Truppen gegen Pfeile fest. Im Kampf taugt er wenig: 60 Trefferpunkte, Rüstung 2 vorn und ein Schlag mit 10 Schaden.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -73,41 +73,41 @@ The arch druid is the senior Pagan magic user from the [Temple of the Moon](../b
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-His spells draw on a charge bar of 200 that starts empty and fills by itself at about 1 point a second, so about 190 s from empty to full. Supply Wagons do not fill it. Spells reach 70 m. Every elemental he has alive slows the bar: a wood elemental by a quarter, a stone elemental by a third, a gold elemental by half. With 4 wood or 2 gold elementals it stops.
+Seine Zauber zehren von einem Aufladebalken mit 200 Punkten, der leer beginnt und sich von selbst um etwa 1 Punkt pro Sekunde füllt; von leer bis voll dauert es also rund 190 s. Vorratswagen füllen ihn nicht. Die Zauber reichen 70 m weit. Jeder seiner lebenden Elementare bremst den Balken: ein Holzelementar um ein Viertel, ein Steinelementar um ein Drittel, ein Goldelementar um die Hälfte. Bei 4 Holz- oder 2 Goldelementaren steht er still.
 
-- **[Awaken Wood Elemental](../commands/awaken-wood-elemental.md):** 75 charge, on any tree. The tree shrinks for 15 s and becomes a [Wood Elemental](wood-elemental.md): 200 hit points, 40-point blows, armour 15 all round, speed 5. No building needed.
-- **[Awaken Stone Elemental](../commands/awaken-stone-elemental.md) / [Awaken Gold Elemental](../commands/awaken-gold-elemental.md):** on a rock outcrop or a gold deposit, which is used up. The cost is the stone or gold left in it, so a full 200 deposit needs a full bar. The bigger the deposit, the bigger the elemental: a full one has 500 hit points and 100-point blows. Needs an [Arcanum](../buildings/arcanum.md).
-- **[Greengrow](../commands/greengrow.md):** 100 charge, 35 m. Turns an enemy unit and up to 3 of its comrades within 7 m into trees. Needs [The Wickerman](../buildings/wickerman.md). The Spider Demon, the DeathWyrm, the Behemoth, Abaddon and the druid himself are immune.
-- **[Entangle](../commands/entangle.md):** 70 m. Enemy units within 20 m of the target stop dead and lose 4 hit points every 3 s. Units walking into the area are caught too. It lasts 30 s; units that get out move again.
-- **[Barkskin](../commands/barkskin.md):** on your own unit within 70 m, and the units next to it within 20 m. For 20 s arrows and javelins do only a quarter of their damage to them. It costs 5 charge per unit, but needs 150 in the bar to cast. Each unit can receive it only once a game.
-- **[Curse](../commands/curse.md):** 45 charge. The target and its 7 nearest comrades within 10 m do half damage, hand to hand and with missiles, for 30 s. It also removes a Bless.
-- **[Create Dark Portal](../commands/dark-portal.md):** 60 charge. Opens a passage 10 m in front of him to a possessed peasant of yours (a [Succubus](succubus.md) makes those), which becomes the exit. It stays open about 120 s, or until units with 1200 hit points in all have gone through. Needs an [Arcanum](../buildings/arcanum.md).
-- **[Burn Unbeliever](../commands/burn-unbeliever.md):** walks up to a peasant who is preaching heresy and burns him.
-- **Fizzle:** enemy curses, entangles, possessions and summons aimed at units within 50 m of him fail.
+- **[Holzelementar erwecken](../commands/awaken-wood-elemental.md):** 75 Punkte, an jedem Baum. Der Baum schrumpft 15 s lang und wird zu einem [Holzelementar](wood-elemental.md): 200 Trefferpunkte, Schläge mit 40 Schaden, Rüstung 15 rundum, Tempo 5. Ein Gebäude ist nicht nötig.
+- **[Steinelementar erwecken](../commands/awaken-stone-elemental.md) / [Goldelementar erwecken](../commands/awaken-gold-elemental.md):** an einem Fels- oder Goldvorkommen, das dabei verbraucht wird. Es kostet so viele Punkte, wie noch Stein oder Gold darin steckt; ein volles Vorkommen mit 200 braucht also einen vollen Balken. Je größer das Vorkommen, desto größer der Elementar: Ein volles ergibt 500 Trefferpunkte und Schläge mit 100 Schaden. Benötigt ein [Arkanum](../buildings/arcanum.md).
+- **[Grünwuchs](../commands/greengrow.md):** 100 Punkte, 35 m. Verwandelt eine feindliche Einheit und bis zu 3 ihrer Kameraden im Umkreis von 7 m in Bäume. Benötigt den [Weidenmann](../buildings/wickerman.md). Der Spinnendämon, der Todeswurm, der Behemoth, Abaddon und der Druide selbst sind immun.
+- **[Umschlingen](../commands/entangle.md):** 70 m. Feindliche Einheiten im Umkreis von 20 m um das Ziel bleiben wie angewurzelt stehen und verlieren alle 3 s 4 Trefferpunkte. Auch wer erst später in das Gebiet läuft, wird gefangen. Der Zauber hält 30 s; Einheiten, die herauskommen, können sich wieder bewegen.
+- **[Rindenhaut](../commands/barkskin.md):** auf eine eigene Einheit im Umkreis von 70 m und die Einheiten neben ihr im Umkreis von 20 m. 20 s lang richten Pfeile und Wurfspeere bei ihnen nur ein Viertel ihres Schadens an. Sie kostet 5 Punkte pro Einheit, zum Wirken müssen aber 150 im Balken sein. Jede Einheit kann sie nur einmal pro Partie erhalten.
+- **[Fluch](../commands/curse.md):** 45 Punkte. Das Ziel und seine 7 nächsten Kameraden im Umkreis von 10 m richten 30 s lang nur halben Schaden an, im Nahkampf wie mit Geschossen. Außerdem hebt er einen Segen auf.
+- **[Dunkles Portal erschaffen](../commands/dark-portal.md):** 60 Punkte. Öffnet 10 m vor ihm einen Durchgang zu einem besessenen Bauern von dir (dafür sorgt ein [Sukkubus](succubus.md)), der zum Ausgang wird. Das Portal bleibt etwa 120 s offen oder so lange, bis Einheiten mit zusammen 1200 Trefferpunkten hindurchgegangen sind. Benötigt ein [Arkanum](../buildings/arcanum.md).
+- **[Ungläubigen verbrennen](../commands/burn-unbeliever.md):** Er geht zu einem Bauern, der Ketzerei predigt, und verbrennt ihn.
+- **Zauber verpuffen:** Feindliche Flüche, Umschlingungen, Besessenheiten und Beschwörungen gegen Einheiten im Umkreis von 50 m um ihn schlagen fehl.
 
-When the druid dies, his elementals turn back: wood elementals into trees, stone and gold elementals into small heaps of stone or gold.
+Stirbt der Druide, verwandeln sich seine Elementare zurück: Holzelementare in Bäume, Stein- und Goldelementare in kleine Haufen aus Stein oder Gold.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Massed armies.** Entangle and Greengrow work on groups, and Curse halves a whole block's damage.
-- **Siege engines and slow troops**, which cannot get out of an Entangle; the game rates him well against siege engines.
-- **Archers**, through Barkskin on your own troops, and through his own armour against arrows: an arrow does him only about 2 damage.
+- **Große Truppenmassen.** Umschlingen und Grünwuchs wirken auf ganze Gruppen, und der Fluch halbiert den Schaden eines ganzen Blocks.
+- **Belagerungsgeräte und langsame Truppen**, die nicht aus der Umschlingung herauskommen; das Spiel stuft ihn als gut gegen Belagerungsgeräte ein.
+- **Bogenschützen**, dank der Rindenhaut für deine eigenen Truppen und dank seiner eigenen Rüstung gegen Pfeile: Ein Pfeil richtet bei ihm nur etwa 2 Schaden an.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Anything that reaches him.** 60 hit points and armour 2: a knight does 27 a blow and a gunner's bullet 18.
-- **Gunners and cavalry**: bullets ignore his arrow armour, and riders get to him before his spells do.
-- **Enemy clerics.** A [Priest](priest.md), a [Bishop](bishop.md), a king piece, a church or a temple within 50 m of his target makes Curse and Entangle fail, and the charge is lost. An [Inquisitor](inquisitor.md) does him double damage with holy fire, and can exorcise him.
+- **Alles, was an ihn herankommt.** 60 Trefferpunkte und Rüstung 2: Ein Ritter richtet 27 pro Schlag an, die Kugel eines Musketiers 18.
+- **Musketiere und Kavallerie**: Kugeln durchschlagen seinen Pfeilschutz, und Reiter sind schneller bei ihm als seine Zauber bei ihnen.
+- **Feindliche Geistliche.** Ein [Priester](priest.md), ein [Bischof](bishop.md), eine Königsfigur, eine Kirche oder ein Tempel im Umkreis von 50 m um sein Ziel lässt Fluch und Umschlingen fehlschlagen, und die Punkte sind verloren. Ein [Inquisitor](inquisitor.md) fügt ihm mit heiligem Feuer doppelten Schaden zu und kann ihn austreiben.
 
 ## Tipps <!-- #tips -->
 
-- You can have only one: keep him behind your line and out of gunner range.
-- Wake a wood elemental early; it is the cheapest and needs no research.
-- Entangle the enemy, then hit them with missiles or charge them while they stand still.
-- Greengrow and the stone, gold and portal spells need opposite buildings ([The Wickerman](../buildings/wickerman.md) shuts out the [Arcanum](../buildings/arcanum.md) and the other way round): choose your path.
+- Du kannst nur einen haben: Halte ihn hinter deiner Linie und außer Reichweite von Musketieren.
+- Erwecke früh einen Holzelementar; er ist der billigste und braucht keine Forschung.
+- Umschlinge den Feind und decke ihn dann mit Geschossen ein oder stürme los, solange er stillsteht.
+- Grünwuchs und die Zauber für Stein, Gold und Portal brauchen gegensätzliche Gebäude (der [Weidenmann](../buildings/wickerman.md) schließt das [Arkanum](../buildings/arcanum.md) aus und umgekehrt): Entscheide dich für einen Weg.

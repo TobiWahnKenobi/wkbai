@@ -30,21 +30,21 @@ blueprint: Spearman
 
 ## Rolle <!-- #role -->
 
-The spearman is the cheapest regular soldier: 60 food at the [Barracks](../buildings/barracks-stone.md), no research needed. It has 120 hit points, a 30-point blow every 2.5 seconds and armour 8 from the front, 4 on the sides and 1 from behind. It is heavy infantry: its job is to hold a line and to stop horsemen.
+Der Speerkämpfer ist der billigste reguläre Soldat: 60 Nahrung in der [Kaserne](../buildings/barracks-stone.md), ganz ohne Forschung. Er hat 120 Trefferpunkte, alle 2,5 Sekunden einen Schlag mit 30 Schaden und Rüstung 8 vorn, 4 an den Seiten und 1 hinten. Er ist schwere Infanterie: Seine Aufgabe ist es, eine Linie zu halten und Reiter zu stoppen.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** A [Knight](knight.md) hits a spearman's front for 21 (29 − 8); the spearman hits back for 18 (30 − 12). A [Battle Rider](heavy-horseman.md) takes 20 a blow.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up after its blow and rides 25 to 35 m away, unless it attacks in a Wedge. A spear line in formation therefore keeps breaking cavalry charges.
-- **Siege engines that reach it.** A [Mangonel](mangonel.md) has armour 5 at the front: 25 a blow.
-- The game itself rates horsemen and rams as the best targets for heavy infantry: the [attack cursor](../mechanics/combat.md#unit-classes) turns green over them.
+- **Schwere Kavallerie von vorn.** Ein [Ritter](knight.md) trifft die Vorderseite eines Speerkämpfers mit 21 (29 − 8); der Speerkämpfer schlägt mit 18 zurück (30 − 12). Ein [Schlachtreiter](heavy-horseman.md) steckt 20 pro Schlag ein.
+- **Kavallerie, die gegen eine formierte Linie stürmt.** Schwere Kavallerie, die formierte schwere Infanterie von vorn trifft, bäumt sich nach ihrem Schlag auf und reitet 25 bis 35 m weg, wenn sie nicht im Keil angreift. Eine formierte Speerlinie lässt Sturmangriffe der Kavallerie deshalb immer wieder scheitern.
+- **Belagerungsgeräte, an die er herankommt.** Ein [Mangonel](mangonel.md) hat vorn Rüstung 5: 25 pro Schlag.
+- Auch das Spiel selbst stuft Reiter und Rammböcke als beste Ziele für schwere Infanterie ein: Der [Angriffszeiger](../mechanics/combat.md#unit-classes) wird über ihnen grün.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Missile troops.** Light cavalry rates spearmen as its ideal target. A [Mounted Huntress](pagan-mounted-bowoman.md) or [Dragoon](mounted-hand-gunner.md) is three times as fast (speed 12 against 3.6) and its 18 to 20-point shots still do 10 to 12 through the front, 17 to 19 in the back.
-- **Heavier foot.** A [Man-at-Arms](pikeman.md) hits it for 27 and takes only 18 back.
-- **Flanks and rear.** Armour 4 on the sides and 1 behind: a knight from behind does 28 a blow.
-- **Splash.** Stones from mangonels and trebuchets hurt everyone within 8 m, so packed spearmen lose men to every shot.
+- **Berittene Schützen.** Für leichte Kavallerie sind Speerkämpfer das ideale Ziel. Eine [Berittene Jägerin](pagan-mounted-bowoman.md) oder ein [Dragoner](mounted-hand-gunner.md) ist dreimal so schnell (Tempo 12 gegen 3,6), und ihre Schüsse mit 18 bis 20 Schaden richten von vorn immer noch 10 bis 12 an, in den Rücken 17 bis 19.
+- **Schwerere Fußtruppen.** Ein [Waffenknecht](pikeman.md) trifft ihn mit 27 und steckt nur 18 ein.
+- **Flanken und Rücken.** Rüstung 4 an den Seiten und 1 hinten: Ein Ritter von hinten richtet 28 pro Schlag an.
+- **Flächenschaden.** Steine von Mangonels und Triboks verletzen alle im Umkreis von 8 m, dicht stehende Speerkämpfer verlieren also bei jedem Schuss Männer.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -55,7 +55,7 @@ The spearman is the cheapest regular soldier: 60 food at the [Barracks](../build
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -84,13 +84,13 @@ The spearman is the cheapest regular soldier: 60 food at the [Barracks](../build
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Put spearmen in a [Line](../commands/formation.md) facing the enemy horse: the Line raises attack and armour by a fifth ([formations](../mechanics/formations.md#bonuses)), and charging cavalry bounces off its front.
-- Against archers, form an Orb: heavy infantry in an Orb take 30% less from missiles.
-- Use them early; later in the game a [Man-at-Arms](pikeman.md) or [Warrioress of the Dawn](pagan-spearwoman.md) does the same job better.
-- To beat spearmen, shoot them with mounted archers or hit them from the side.
+- Stell Speerkämpfer in einer [Linie](../commands/formation.md) den feindlichen Reitern entgegen: Die Linie erhöht Angriff und Rüstung um ein Fünftel ([Formationen](../mechanics/formations.md#bonuses)), und anstürmende Kavallerie prallt an ihrer Vorderseite ab.
+- Bilde gegen Bogenschützen einen Kreis: Schwere Infanterie im Kreis erleidet durch Geschosse 30 % weniger Schaden.
+- Setze sie früh ein; später erledigt ein [Waffenknecht](pikeman.md) oder eine [Kriegerin der Morgenröte](pagan-spearwoman.md) dieselbe Aufgabe besser.
+- Um Speerkämpfer zu schlagen, beschieße sie mit berittenen Bogenschützen oder triff sie von der Seite.

@@ -31,26 +31,26 @@ blueprint: Rock Thrower
 
 ## Rolle <!-- #role -->
 
-The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../buildings/henge.md) for 400 food. It needs the [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) or a [University](../buildings/university.md). It has 500 hit points, armour 15 at the front (11.75 on the sides, 1.5 behind) and throws 35-point rocks (50 to buildings) about every 3 seconds, from 15 m out to 95 m. It is a demon, and can't enter forest or rocky ground.
+Die Fomorische Bestie ist ein heidnischer Riese, der Felsen schleudert, aus dem [Steinkreis](../buildings/henge.md) für 400 Nahrung. Sie setzt [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md) oder eine [Universität](../buildings/university.md) voraus. Sie hat 500 Trefferpunkte, Rüstung 15 vorn (11,75 an den Seiten, 1,5 hinten) und schleudert etwa alle 3 Sekunden einen Felsen mit 35 Schaden (50 an Gebäuden), von 15 m bis 95 m Entfernung. Sie ist ein Dämon und kann Wald und felsiges Gelände nicht betreten.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Throw Rock](../commands/throw-rock.md):** out of range, it walks closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three rocks; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after a quick burst of three it throws about one rock every 28 seconds.
-- It has no melee attack at all.
-- Arrows do it only a quarter of their damage.
+- **[Felsen schleudern](../commands/throw-rock.md):** Ist das Ziel außer Reichweite, geht sie von selbst näher heran. Jeder Felsen verletzt auch alle Einheiten im Umkreis von 8 m um den Einschlag, auch deine und die deiner Verbündeten, mit einem Zehntel seines Schadens abzüglich ihrer jeweiligen Rüstung.
+- **Munition:** Ein voller Aufladebalken fasst drei Felsen; er füllt sich um etwa 1 pro Sekunde, in der Nähe eines [Vorratswagens](supply-wagon.md) viel schneller. Nach drei schnellen Würfen schleudert sie also etwa alle 28 Sekunden einen Felsen.
+- Sie hat überhaupt keinen Nahkampfangriff.
+- Pfeile richten bei ihr nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Buildings and other siege engines**, as for every siege weapon.
-- **Packed infantry**: 27 a rock through a [Spearman](spearman.md)'s front, with splash.
-- **Archers**, whose arrows barely hurt it.
+- **Gebäude und andere Belagerungsgeräte**, wie bei jedem Belagerungsgerät.
+- **Dicht stehende Infanterie**: 27 pro Felsen gegen die Vorderseite eines [Speerkämpfers](spearman.md), dazu Flächenschaden.
+- **Bogenschützen**, deren Pfeile ihr kaum etwas anhaben.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Exorcism**: as a demon it takes 100 from a [Priest](priest.md)'s exorcism.
-- **Cavalry from behind** (armour 1.5): a [Knight](knight.md) does 28 a blow, and the beast can't strike back.
-- **Gunners**: bullets do 5 a shot from the front, 18 from behind.
+- **Austreibung**: Als Dämon verliert sie 100, wenn ein [Priester](priest.md) sie austreibt.
+- **Kavallerie von hinten** (Rüstung 1,5): Ein [Ritter](knight.md) richtet 28 pro Schlag an, und die Bestie kann nicht zurückschlagen.
+- **Musketiere**: Kugeln richten von vorn 5 pro Schuss an, von hinten 18.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -83,12 +83,12 @@ The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../build
 - [An Bord gehen](../commands/board-vessel.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Its first three rocks come fast: open on the most important target.
-- Keep a [Supply Wagon](supply-wagon.md) near it to keep the rocks coming.
-- It can't defend itself: always leave troops with it.
+- Ihre ersten drei Felsen kommen schnell: Eröffne damit auf das wichtigste Ziel.
+- Halte einen [Vorratswagen](supply-wagon.md) in ihrer Nähe, damit die Felsen nicht ausgehen.
+- Sie kann sich nicht verteidigen: Lass immer Truppen bei ihr.

@@ -29,20 +29,20 @@ blueprint: Undead Legion
 
 ## Rolle <!-- #role -->
 
-The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../buildings/hall-of-warriors.md): 200 hit points, a 37-point blow every 2.5 seconds and armour 23 from the front, 12 on the sides and 3 from behind. They cost 120 food, eat no food afterwards, and need the [Invoke Hecate](../upgrades/undead-legion.md) research (800 food and 200 gold, 400 seconds). They are heavy infantry, the toughest from the front in the game after the giants.
+Die Untote Legion ist eine heidnische Einheit aus auferstandenen Toten aus der [Halle der Krieger](../buildings/hall-of-warriors.md): 200 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 37 Schaden und Rüstung 23 vorn, 12 an den Seiten und 3 hinten. Sie kostet 120 Nahrung, isst danach nichts mehr und benötigt die Forschung [Hekate anrufen](../upgrades/undead-legion.md) (800 Nahrung und 200 Gold, 400 Sekunden). Sie ist schwere Infanterie und nach den Riesen von vorn die zäheste im Spiel.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Anything that comes from the front.** A [Knight](knight.md) does 6 a blow, a [Spearman](spearman.md) 7, arrows and bullets the minimum 1. The legion hits a knight for 25.
-- **Enemy succubi**: undead can't be charmed.
+- **Alles, was von vorn kommt.** Ein [Ritter](knight.md) richtet 6 pro Schlag an, ein [Speerkämpfer](spearman.md) 7, Pfeile und Kugeln das Minimum von 1. Die Legion trifft einen Ritter mit 25.
+- **Feindliche Sukkuben**: Untote lassen sich nicht bezaubern.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Flanks and rear** (armour 12 and 3): a knight from behind does 26 a blow. At speed 2.5 the legion can't turn away from horsemen.
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 52, rockets ignore armour.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) hits it for 77.
-- Its reach is short (3 m against the 6 m of spears and pikes).
-- Like siege engines, it can't enter forest or rocky ground.
+- **Flanken und Rücken** (Rüstung 12 und 3): Ein Ritter von hinten richtet 26 pro Schlag an. Mit Tempo 2,5 kann sich die Legion nicht rechtzeitig von Reitern abwenden.
+- **Schwere Belagerungsgeräte**: Der Stein eines [Triboks](trebuchet.md) richtet 52 an, Raketen ignorieren Rüstung.
+- **Riesen**: Ein [Steinelementar](stone-elemental-large.md) trifft sie mit 77.
+- Ihre Reichweite ist kurz (3 m gegenüber 6 m bei Speeren und Piken).
+- Wie Belagerungsgeräte kann sie Wald und felsiges Gelände nicht betreten.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -76,13 +76,13 @@ The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../b
 - [Formieren](../commands/formation.md)
 - [Besetzen](../commands/garrison.md)
 - [An Bord gehen](../commands/board-vessel.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Very slow (2.5) but very tough from the front: use it to hold a gap or guard a gate.
-- Put it in a [Line](../commands/formation.md) and keep cavalry on its flanks.
-- It eats nothing, so a large legion costs you no farms.
+- Sehr langsam (2,5), aber von vorn sehr zäh: Lass sie eine Lücke halten oder ein Tor bewachen.
+- Stell sie in einer [Linie](../commands/formation.md) auf und halte Kavallerie an ihren Flanken.
+- Sie isst nichts, auch eine große Legion kostet dich also keine Bauernhöfe.

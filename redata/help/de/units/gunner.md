@@ -32,7 +32,7 @@ blueprint: Gunner
 
 ## Rolle <!-- #role -->
 
-The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It costs 100 food and 15 gold at the [Barracks](../buildings/barracks-stone.md) and needs [Bombard Upgrade](../upgrades/gunpowder.md), [Gunpowder](../upgrades/celestial-gunpowder.md) or a [University](../buildings/university.md). It is hidden once you take a pure path (Statue of the Archangel or Wickerman). It has 50 hit points and armour 2 at the front.
+Der Musketier schießt etwa alle 4 Sekunden mit einer Muskete, 20 Schaden, bis zu 70 m weit. Er kostet 100 Nahrung und 15 Gold in der [Kaserne](../buildings/barracks-stone.md) und benötigt die Forschung [Bombarde](../upgrades/gunpowder.md), [Schießpulver](../upgrades/celestial-gunpowder.md) oder eine [Universität](../buildings/university.md). Er verschwindet aus der Auswahl, sobald du einen reinen Weg einschlägst (Statue des Erzengels oder Weidenmann). Er hat 50 Trefferpunkte und Rüstung 2 vorn.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -75,35 +75,35 @@ The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It c
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Bullet)](../commands/fire-bullet.md):** 20 damage, one shot every 3.4-5 s, range 70 m. It needs a clear line of sight: it does not fire over walls or hills.
-- **Bullets go through arrow armour.** Siege engines, clerics and monsters that shrug off arrows take full damage from bullets.
-- **Ammunition:** 16 shots. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Take Cart](../commands/take-cart.md).**
-- The [Bayonet](../upgrades/upgrade-to-bayonet.md) research turns every gunner into a [Gunner (with Bayonet)](gunner-bayonet.md).
+- **[Feuer (Kugel)](../commands/fire-bullet.md):** 20 Schaden, ein Schuss alle 3,4–5 s, Reichweite 70 m. Er braucht freie Sicht: Über Mauern oder Hügel schießt er nicht.
+- **Kugeln durchschlagen Pfeilschutz.** Belagerungsgeräte, Geistliche und Ungeheuer, an denen Pfeile abprallen, erleiden durch Kugeln vollen Schaden.
+- **Munition:** 16 Schuss. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **[Plänkeln](../commands/skirmish-mode.md):** weicht vor näher kommenden Feinden auf 40 m zurück.
+- **[Karren nehmen](../commands/take-cart.md).**
+- Die Forschung [Bajonett](../upgrades/upgrade-to-bayonet.md) macht aus jedem Musketier einen [Musketier mit Bajonett](gunner-bayonet.md).
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Siege engines and clerics.** 15 a bullet to a mangonel, a bombard or a bishop, where an arrow does nothing.
-- **Light troops**: 18 to an archer, 19 to a peasant or a javelin rider.
-- **Armour, better than arrows do**: 8 to a knight's or a [Man-at-Arms](pikeman.md)'s front, against 3 for an arrow.
+- **Belagerungsgeräte und Geistliche.** 15 pro Kugel bei einem Mangonel, einer Bombarde oder einem Bischof, wo ein Pfeil nichts ausrichtet.
+- **Leichte Truppen**: 18 bei einem Bogenschützen, 19 bei einem Bauern oder Speerwerfer.
+- **Rüstung, besser als Pfeile**: 8 gegen die Vorderseite eines Ritters oder [Waffenknechts](pikeman.md), gegenüber 3 bei einem Pfeil.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Archers**: the game rates archers better against gunners than the other way round, and archers can shoot over cover while the gunner needs a clear view.
-- **Heavy cavalry.** A knight does 27 a blow: two blows. Heavy cavalry is rated well against all missile troops.
-- **The heaviest armour**: 2 to a [Warrior of the Sun](pagan-pikeman.md), 1 to a [Behemoth](behemoth.md) or [Abaddon](abaddon.md).
+- **Bogenschützen**: Das Spiel stuft Bogenschützen gegen Musketiere besser ein als umgekehrt, und Bogenschützen können über Deckung hinwegschießen, während der Musketier freie Sicht braucht.
+- **Schwere Kavallerie.** Ein Ritter richtet 27 pro Schlag an: zwei Schläge. Schwere Kavallerie gilt als gut gegen alle Schützen.
+- **Die schwersten Rüstungen**: 2 bei einem [Krieger der Sonne](pagan-pikeman.md), 1 bei einem [Behemoth](behemoth.md) oder [Abaddon](abaddon.md).
 
 ## Tipps <!-- #tips -->
 
-- Gunners are fragile (50 hit points): keep them behind a line.
-- Use them against what arrows cannot hurt: engines, clerics and arrow-armoured monsters.
-- Give them open ground; behind a hedge or a crest they will not fire.
+- Musketiere sind empfindlich (50 Trefferpunkte): Halte sie hinter einer Linie.
+- Setze sie gegen alles ein, was Pfeile nicht verletzen: Belagerungsgeräte, Geistliche und Ungeheuer mit Pfeilschutz.
+- Stell sie in offenes Gelände; hinter einer Hecke oder Kuppe schießen sie nicht.

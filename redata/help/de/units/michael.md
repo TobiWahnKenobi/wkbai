@@ -26,30 +26,30 @@ blueprint: Michael
 
 ## Rolle <!-- #role -->
 
-The Archangel is the champion of the pure Imperial path. Build the [Statue of the Archangel](../buildings/michael-statue.md) (1000 food and 300 gold) and make the [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) there: it takes 600 seconds, less if priests [pray](../commands/pray-for-righteousness.md) at it. Then the statue gives way and the Archangel appears, and your enemies are warned. You can have only one at a time; if he dies you can make the sacrifice again.
+Der Erzengel ist der Streiter des reinen imperialen Wegs. Bau die [Statue des Erzengels](../buildings/michael-statue.md) (1000 Nahrung und 300 Gold) und bring dort das [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md): Es dauert 600 Sekunden, weniger, wenn Priester dort [beten](../commands/pray-for-righteousness.md). Dann weicht die Statue dem Erzengel, und deine Feinde werden gewarnt. Du kannst immer nur einen haben; stirbt er, kannst du das Opfer erneut bringen.
 
-He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point blows that do 150 damage to buildings. He eats nothing and can't be healed.
+Er hat 1000 Trefferpunkte, Rüstung 25 vorn und 13 an den übrigen Seiten und Schläge mit 75 Schaden, die an Gebäuden 150 anrichten. Er isst nichts und kann nicht geheilt werden.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **He fights on his own.** You can select him, but he can't be moved. He goes after enemy temples and Pagan buildings first, then every enemy unit and building. His only command, [Michael Attack Player Of Target](../commands/michael-attack-player-of-target.md), tells him which enemy player to go after: point at anything of that player's.
-- **Lightning:** whenever his charge bar (150, refilling by about 1 a second) is full and an enemy is in sight, he strikes at the biggest enemy he can see. Five strikes fall in a line 12 to 60 m in front of him, each hitting everything within 10 m for 75 hit points and 100 structure. The strikes don't pick sides, so keep your own troops out of the line.
-- **Lifts curses** from allies in his sight every 21 seconds.
-- **Terror:** peasants he sees, and idle light troops (spearmen, squires, scouts, mercenaries, militia, merchants and the like), flee from him.
-- He takes only a quarter of an arrow's damage.
+- **Er kämpft auf eigene Faust.** Du kannst ihn auswählen, aber nicht bewegen. Zuerst geht er auf feindliche Tempel und heidnische Gebäude los, dann auf alle feindlichen Einheiten und Gebäude. Sein einziger Befehl, [Erzengel: Spieler des Ziels angreifen](../commands/michael-attack-player-of-target.md), sagt ihm, welchen feindlichen Spieler er angreifen soll: Klicke auf irgendetwas, das diesem Spieler gehört.
+- **Blitze:** Immer wenn sein Aufladebalken voll ist (150, füllt sich um etwa 1 pro Sekunde) und ein Feind in Sicht ist, schlägt er nach dem größten Feind, den er sieht. Fünf Blitze gehen in einer Linie 12 bis 60 m vor ihm nieder, jeder trifft alles im Umkreis von 10 m mit 75 Trefferpunkten und 100 Festigkeit Schaden. Die Blitze unterscheiden nicht zwischen Freund und Feind, halte deine eigenen Truppen also aus der Linie heraus.
+- **Hebt** alle 21 Sekunden **Flüche** von Verbündeten in seiner Sichtweite auf.
+- **Schrecken:** Bauern, die er sieht, und untätige leichte Truppen (Speerkämpfer, Knappen, Späher, Söldner, Miliz, Händler und dergleichen) fliehen vor ihm.
+- Pfeile richten bei ihm nur ein Viertel ihres Schadens an.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Everything that fights hand to hand.** He hits a [Knight](knight.md) for 63 and a [Spearman](spearman.md) for 67 (two blows); a knight does 4 a blow to his front.
-- **Archers**: arrows do nothing through his armour.
-- **Buildings**: 150 structure a blow, plus the lightning.
+- **Alles, was im Nahkampf kämpft.** Er trifft einen [Ritter](knight.md) mit 63 und einen [Speerkämpfer](spearman.md) mit 67 (zwei Schläge); ein Ritter richtet von vorn 4 pro Schlag bei ihm an.
+- **Bogenschützen**: Pfeile richten gegen seine Rüstung nichts aus.
+- **Gebäude**: 150 Schaden an Gebäuden pro Schlag, dazu die Blitze.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Rockets**, which ignore armour (a direct hit takes 360).
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 50.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) or [Abaddon](abaddon.md) does 75 a blow.
-- **Many attackers on his flanks**: armour 13 there, so knights do 16 a blow.
+- **Raketen**, die Rüstung ignorieren (ein direkter Treffer kostet 360).
+- **Schwere Belagerungsgeräte**: Der Stein eines [Triboks](trebuchet.md) richtet 50 an.
+- **Riesen**: Ein [Steinelementar](stone-elemental-large.md) oder [Abaddon](abaddon.md) richtet 75 pro Schlag an.
+- **Viele Angreifer an seinen Flanken**: Dort hat er Rüstung 13, Ritter richten also 16 pro Schlag an.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -60,7 +60,7 @@ He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point bl
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -77,6 +77,6 @@ He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point bl
 
 ## Tipps <!-- #tips -->
 
-- One Archangel can break an enemy town on his own; send troops with him to deal with the small fry, out of the lightning's path.
-- Point him at the most dangerous enemy with [Michael Attack Player Of Target](../commands/michael-attack-player-of-target.md).
-- Fighting him: bring rocket launchers, trebuchets or giants, and attack his sides.
+- Ein Erzengel kann eine feindliche Stadt allein zerschlagen; schick Truppen mit, die sich um das Kleinvieh kümmern, abseits der Blitze.
+- Setze ihn mit [Erzengel: Spieler des Ziels angreifen](../commands/michael-attack-player-of-target.md) auf den gefährlichsten Feind an.
+- Kampf gegen ihn: Bring Raketenwerfer, Triboks oder Riesen mit und greif seine Seiten an.

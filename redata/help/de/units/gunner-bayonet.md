@@ -31,7 +31,7 @@ blueprint: Gunner Bayonet
 
 ## Rolle <!-- #role -->
 
-After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scriptorium](../buildings/scriptorium.md) or the [University](../buildings/university.md), 180 s), every [Gunner](gunner.md) becomes a gunner with a bayonet. It shoots like a gunner but has 80 hit points instead of 50 and armour 5 at the front. With the bayonet fixed it becomes heavy infantry: it cannot shoot, but fights hand to hand with a 35-point blow every 3 seconds and armour 10 at the front.
+Nach der Forschung [Bajonett](../upgrades/upgrade-to-bayonet.md) (im [Skriptorium](../buildings/scriptorium.md) oder in der [Universität](../buildings/university.md), 180 s) wird jeder [Musketier](gunner.md) zum Musketier mit Bajonett. Er schießt wie ein Musketier, hat aber 80 statt 50 Trefferpunkte und Rüstung 5 vorn. Mit aufgepflanztem Bajonett wird er zu schwerer Infanterie: Er kann nicht schießen, kämpft aber im Nahkampf mit einem Schlag von 35 Schaden alle 3 Sekunden und Rüstung 10 vorn.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -73,7 +73,7 @@ After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scripto
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 - [Nicht schießen](../commands/hold-fire.md)
 - [Feuer frei](../commands/fire-at-will.md)
@@ -85,25 +85,25 @@ After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scripto
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Musket (bayonet off):** [Fire (Bullet)](../commands/fire-bullet.md), 20 damage about every 4 s, range 70 m, 16 shots, a clear line of sight needed. Bullets go through arrow armour.
-- **[Convert to Bayonet](../commands/convert-to-bayonet.md):** fixes the bayonet. It now fights as heavy infantry and can no longer fire.
-- **[Convert to Gunner](../commands/convert-to-gunner.md):** takes the bayonet off again to shoot.
-- Each change takes as long as the soldier's loading animation.
+- **Muskete (Bajonett abgenommen):** [Feuer (Kugel)](../commands/fire-bullet.md), 20 Schaden etwa alle 4 s, Reichweite 70 m, 16 Schuss, braucht freie Sicht. Kugeln durchschlagen Pfeilschutz.
+- **[Bajonett aufpflanzen](../commands/convert-to-bayonet.md):** Er pflanzt das Bajonett auf. Nun kämpft er als schwere Infanterie und kann nicht mehr schießen.
+- **[Bajonett abnehmen](../commands/convert-to-gunner.md):** Er nimmt das Bajonett wieder ab, um zu schießen.
+- Jeder Wechsel dauert so lange wie die Ladebewegung des Soldaten.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Heavy cavalry, with the bayonet fixed.** 23 a blow to a knight's front, and a knight does it only 19 back. The game rates it well against heavy cavalry, and heavy cavalry that hits it in formation from the front breaks off.
-- **Siege engines and clerics, with the musket**, as the plain gunner: 15 a bullet where arrows do nothing.
+- **Schwere Kavallerie, mit aufgepflanztem Bajonett.** 23 pro Schlag gegen die Vorderseite eines Ritters, und ein Ritter richtet bei ihm nur 19 an. Das Spiel stuft ihn als gut gegen schwere Kavallerie ein, und schwere Kavallerie, die ihn in Formation von vorn trifft, dreht ab.
+- **Belagerungsgeräte und Geistliche, mit der Muskete**, wie beim einfachen Musketier: 15 pro Kugel, wo Pfeile nichts ausrichten.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Missiles, with the bayonet fixed.** It can no longer shoot back; the game rates archers and mounted archers well against it.
-- **Light cavalry**: javelin riders and mounted archers keep their distance.
-- **Real heavy infantry in a long melee**: a [Man-at-Arms](pikeman.md) does it 25 a blow.
+- **Geschosse, bei aufgepflanztem Bajonett.** Er kann nicht mehr zurückschießen; das Spiel stuft Bogenschützen und berittene Bogenschützen als gut gegen ihn ein.
+- **Leichte Kavallerie**: Speerwerfer und berittene Bogenschützen halten Abstand.
+- **Echte schwere Infanterie in einem langen Handgemenge**: Ein [Waffenknecht](pikeman.md) richtet bei ihm 25 pro Schlag an.
 
 ## Tipps <!-- #tips -->
 
-- Shoot while the enemy approaches, and fix bayonets when cavalry closes in instead of letting the gunners be ridden down.
-- Take bayonets off again once the cavalry is gone: a gunner's bullets are worth more than its blade.
+- Schieß, solange der Feind anrückt, und pflanze die Bajonette auf, wenn die Kavallerie herankommt, statt die Musketiere niederreiten zu lassen.
+- Nimm die Bajonette wieder ab, sobald die Kavallerie weg ist: Die Kugeln eines Musketiers sind mehr wert als seine Klinge.

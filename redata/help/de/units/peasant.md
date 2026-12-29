@@ -29,27 +29,27 @@ blueprint: Peasant
 
 ## Rolle <!-- #role -->
 
-The peasant is the worker of your town. Peasants gather food, wood, stone and gold, carry it to a store (10 at a time), put up every building and repair what is damaged. At 50 food each they are cheap, and they cost no food upkeep, but with 80 hit points, armour 1 at the front and none elsewhere and a 5-point blow they die quickly to any soldier.
+Der Bauer ist der Arbeiter deiner Stadt. Bauern sammeln Nahrung, Holz, Stein und Gold, tragen es ins Lager (immer 10 auf einmal), errichten jedes Gebäude und reparieren, was beschädigt ist. Mit je 50 Nahrung sind sie billig, und Nahrung verbrauchen sie keine, aber mit 80 Trefferpunkten, Rüstung 1 vorn und sonst keiner und einem Schlag mit 5 Schaden sterben sie gegen jeden Soldaten schnell.
 
-![Peasants chopping wood and farming](shot:gamedata-peasants-at-work)
+![Bauern beim Holzhacken und bei der Feldarbeit](shot:gamedata-peasants-at-work)
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Conscript Peasant into Militia](../commands/convert-to-militia.md):** the peasant walks to your nearest Manor or Village and becomes [Militia](militia.md), at no cost.
-- **[Extinguish Fire](../commands/extinguish.md):** peasants put out your burning buildings, two at most on each; a peasant picks the nearest fire within 70 m and then goes on to repair the building.
-- **[Repair (Character)](../commands/repair-character.md):** mends your siege engines, carts and boats, 3 hit points at a time for 1 wood.
-- **[Wickerman Sacrifice](../commands/wickerman-sacrifice.md):** for a Pagan rite that needs victims, the peasant dances to its death; each one adds 10 to the rite.
-- **Panic:** a peasant that is hurt, and not under an attack order, runs 15 m away from its attacker.
-- **Danger from magic:** an enemy [Succubus](succubus.md) can possess a peasant and turn it into a heretic, whose preaching makes nearby peasants stop work. A [Priest](priest.md) ends it with [Burn a Heretic](../commands/burn-heretic.md).
+- **[Bauern zur Miliz einziehen](../commands/convert-to-militia.md):** Der Bauer geht zu deinem nächsten Gutshof oder Dorf und wird zur [Miliz](militia.md), ohne Kosten.
+- **[Feuer löschen](../commands/extinguish.md):** Bauern löschen deine brennenden Gebäude, höchstens zwei an jedem; ein Bauer sucht sich das nächste Feuer im Umkreis von 70 m und repariert danach gleich das Gebäude.
+- **[Reparieren (Einheit)](../commands/repair-character.md):** Er bessert deine Belagerungsgeräte, Karren und Schiffe aus, jeweils 3 Trefferpunkte für 1 Holz.
+- **[Opfer im Weidenmann](../commands/wickerman-sacrifice.md):** Bei einem heidnischen Ritual, das Opfer verlangt, tanzt sich der Bauer zu Tode; jeder bringt dem Ritual 10.
+- **Panik:** Ein Bauer, der verletzt wird und keinen Angriffsbefehl hat, läuft 15 m von seinem Angreifer weg.
+- **Gefahr durch Magie:** Ein feindlicher [Sukkubus](succubus.md) kann von einem Bauern Besitz ergreifen und ihn zum Ketzer machen, dessen Predigten die Bauern in der Nähe von der Arbeit abhalten. Ein [Priester](priest.md) macht dem ein Ende, indem er [den Ketzer verbrennt](../commands/burn-heretic.md).
 
 ## Stark gegen <!-- #strong-against -->
 
-- Nothing. A peasant fights only to defend itself.
+- Nichts. Ein Bauer kämpft nur, um sich zu verteidigen.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Everything.** Light cavalry and raiders are the worst: a [Vandavar Barbarian](vandavar.md) kills one in four blows, and kills of loaded workers hand their goods to the raider.
-- The [Archangel](michael.md) and similar demons make peasants flee on sight.
+- **Alles.** Leichte Kavallerie und Plünderer sind am schlimmsten: Ein [Barbar der Vandavar](vandavar.md) tötet einen mit vier Schlägen, und wer beladene Arbeiter tötet, bekommt als Plünderer ihre Güter.
+- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen Bauern, sobald sie sie sehen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -61,7 +61,7 @@ The peasant is the worker of your town. Peasants gather food, wood, stone and go
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -104,7 +104,7 @@ The peasant is the worker of your town. Peasants gather food, wood, stone and go
 
 ## Tipps <!-- #tips -->
 
-- Keep the Manor and Villages training peasants early on: more workers means more of everything later.
-- When raiders come, [ring the Manor's bell](../commands/ring-bell.md) so the peasants take shelter, or arm them with [Conscript Peasant into Militia](../commands/convert-to-militia.md); bare peasants lose every fight.
-- A peasant builds every town building; the [Sapper](sapper.md) builds the siege engines and traps instead.
-- Against Pagans, keep a priest near the fields to unmask possessed peasants.
+- Lass Gutshof und Dörfer anfangs ständig Bauern ausbilden: Mehr Arbeiter bedeuten später mehr von allem.
+- Kommen Plünderer, [läute die Glocke des Gutshofs](../commands/ring-bell.md), damit die Bauern Zuflucht suchen, oder bewaffne sie mit [Bauern zur Miliz einziehen](../commands/convert-to-militia.md); unbewaffnete Bauern verlieren jeden Kampf.
+- Ein Bauer baut jedes Gebäude der Stadt; für Belagerungsgeräte und Fallen ist dagegen der [Sappeur](sapper.md) zuständig.
+- Halte gegen Heiden einen Priester in der Nähe der Felder, der besessene Bauern entlarvt.

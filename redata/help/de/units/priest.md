@@ -30,29 +30,29 @@ blueprint: Priest
 
 ## Rolle <!-- #role -->
 
-The priest is the Imperial holy man from the [Church](../buildings/church-stone.md), for 150 food and 150 wood. He doubles the damage of your troops, burns demons, unmasks spies and succubi, and makes your peasants work harder. He has only 80 hit points and a 15-point blow, but arrows hardly hurt him: he takes a quarter of an arrow's damage.
+Der Priester ist der imperiale Gottesmann aus der [Kirche](../buildings/church-stone.md), für 150 Nahrung und 150 Holz. Er verdoppelt den Schaden deiner Truppen, verbrennt Dämonen, entlarvt Spione und Sukkuben und lässt deine Bauern fleißiger arbeiten. Er hat nur 80 Trefferpunkte und einen Schlag mit 15 Schaden, aber Pfeile können ihm kaum etwas anhaben: Er erleidet nur ein Viertel ihres Schadens.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Charge:** his spells use a charge bar of 60, which refills by about 1 a second.
-- **[Bless](../commands/bless.md)** (60 charge, range 50 m): the target and up to 7 of its nearest allies within 20 m deal **double damage**, hand to hand and with missiles, for 30 seconds. A blessing also lifts a curse. A priest set to [guard](../commands/guard.md) a unit blesses it by himself when he has the charge.
-- **[Exorcise Demons](../commands/exorcism.md)** (15 charge, range 70 m): 100 damage to a demonic unit, shared out with that player's demonic units within 10 m of it. Demonic units are the [Succubus](succubus.md), [High Priestess](high-priestess.md), [Arch Druid](arch-druid.md), the elementals, the [Fomorian Beast](rock-thrower.md), [DeathWyrm](infernal-engine.md), [Spider Demon](horde-spewer.md), [Gibbering Horde](gibbering-horde.md), [Behemoth](behemoth.md) and [Abaddon](abaddon.md).
-- **[Burn a Heretic](../commands/burn-heretic.md):** burns a preaching heretic (a peasant possessed by a succubus) and frees the peasants who were listening to it. No charge needed.
-- **Unmasking:** enemy spies, succubi and possessed peasants that come within his sight (25 m) lose their disguise.
-- **Holy protection:** enemy spells (Charm, Possess, Berserker Rage) fail on your units within 50 m of him.
-- **[Pray](../commands/pray-at-church.md):** point him at a Church nobody else is using. While he prays there, your peasants stop to pray at that Church after every seventh delivery and come back able to carry 1 more unit of goods.
-- **[Pray for Righteousness](../commands/pray-for-righteousness.md):** at your Cathedral or a building making the Sacrifice for the Archangel, he speeds it up (0.3 every 1.1 seconds).
+- **Aufladung:** Seine Zauber zehren von einem Aufladebalken mit 60 Punkten, der sich um etwa 1 pro Sekunde füllt.
+- **[Segen](../commands/bless.md)** (60 Punkte, Reichweite 50 m): Das Ziel und bis zu 7 seiner nächsten Verbündeten im Umkreis von 20 m richten 30 Sekunden lang **doppelten Schaden** an, im Nahkampf wie mit Geschossen. Ein Segen hebt auch einen Fluch auf. Ein Priester, der eine Einheit [bewacht](../commands/guard.md), segnet sie von selbst, wenn er die Punkte dafür hat.
+- **[Dämonen austreiben](../commands/exorcism.md)** (15 Punkte, Reichweite 70 m): 100 Schaden bei einer dämonischen Einheit, verteilt mit den dämonischen Einheiten dieses Spielers im Umkreis von 10 m. Dämonische Einheiten sind [Sukkubus](succubus.md), [Hohepriesterin](high-priestess.md), [Erzdruide](arch-druid.md), die Elementare, [Fomorische Bestie](rock-thrower.md), [Todeswurm](infernal-engine.md), [Spinnendämon](horde-spewer.md), [Schnatternde Horde](gibbering-horde.md), [Behemoth](behemoth.md) und [Abaddon](abaddon.md).
+- **[Einen Ketzer verbrennen](../commands/burn-heretic.md):** Verbrennt einen predigenden Ketzer (einen Bauern, von dem ein Sukkubus Besitz ergriffen hat) und befreit die Bauern, die ihm zugehört haben. Kostet keine Punkte.
+- **Entlarven:** Feindliche Spione, Sukkuben und besessene Bauern, die in seine Sichtweite (25 m) kommen, verlieren ihre Verkleidung.
+- **Heiliger Schutz:** Bei deinen Einheiten im Umkreis von 50 m um ihn schlagen feindliche Zauber (Bezaubern, Besessenheit, Berserkerwut) fehl.
+- **[Beten](../commands/pray-at-church.md):** Klicke auf eine Kirche, die gerade niemand sonst nutzt. Solange er dort betet, halten deine Bauern nach jeder siebten Lieferung an dieser Kirche zum Gebet an und können danach 1 Einheit Güter mehr tragen.
+- **[Um Rechtschaffenheit beten](../commands/pray-for-righteousness.md):** An deiner Kathedrale oder an einem Gebäude, das gerade das Opfer für den Erzengel bringt, beschleunigt er den Vorgang (0,3 alle 1,1 Sekunden).
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Demons and Pagan casters**: one exorcism takes 100 hit points off a lone [Succubus](succubus.md) (who has 100).
-- **Spies and possessed peasants**, which he unmasks.
-- **Archers**: their arrows barely scratch him.
+- **Dämonen und heidnische Zauberkundige**: Eine Austreibung kostet einen einzelnen [Sukkubus](succubus.md) 100 Trefferpunkte (und mehr als 100 hat er nicht).
+- **Spione und besessene Bauern**, die er entlarvt.
+- **Bogenschützen**: Ihre Pfeile kratzen ihn kaum.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Any soldier that reaches him**, especially cavalry and gunners (bullets do their full damage less his armour 5).
-- A demon standing in a group shares the exorcism with the others, so each takes less.
+- **Jeder Soldat, der ihn erreicht**, vor allem Kavallerie und Musketiere (Kugeln richten ihren vollen Schaden abzüglich seiner Rüstung 5 an).
+- Ein Dämon in einer Gruppe teilt sich die Austreibung mit den anderen, jeder bekommt also weniger ab.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -63,7 +63,7 @@ The priest is the Imperial holy man from the [Church](../buildings/church-stone.
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -89,13 +89,13 @@ The priest is the Imperial holy man from the [Church](../buildings/church-stone.
 - [Um Rechtschaffenheit beten](../commands/pray-for-righteousness.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- [Bless](../commands/bless.md) your front line just before it meets the enemy; 30 seconds of double damage wins most fights.
-- Keep a priest with every army facing Pagans: he unmasks succubi and makes their spells fail.
-- Exorcise lone demons; against a crowd the damage is spread thin.
-- Put an idle priest to [Pray](../commands/pray-at-church.md) at home.
+- Gib deiner vordersten Linie den [Segen](../commands/bless.md), kurz bevor sie auf den Feind trifft; 30 Sekunden doppelter Schaden gewinnen die meisten Kämpfe.
+- Gib jeder Armee, die gegen Heiden kämpft, einen Priester mit: Er entlarvt Sukkuben und lässt ihre Zauber fehlschlagen.
+- Wende die Austreibung bei einzelnen Dämonen an; bei einer Menge verteilt sich der Schaden zu sehr.
+- Lass einen untätigen Priester daheim [beten](../commands/pray-at-church.md).

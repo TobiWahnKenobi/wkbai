@@ -31,24 +31,24 @@ blueprint: Pagan Mounted Bowoman
 
 ## Rolle <!-- #role -->
 
-The Mounted Huntress is the Pagan horse archer: speed 12, 140 hit points and an 18-point arrow every 4 seconds out to 75 m, for 100 food and 30 wood at the [Stables](../buildings/stables.md). She needs a [Sacred Grove](../buildings/temple.md) and is not offered on the Imperial path. She is light cavalry with almost no armour (2 at the front, 1 on the sides, none behind).
+Die Berittene Jägerin ist die heidnische Bogenschützin zu Pferd: Tempo 12, 140 Trefferpunkte und alle 4 Sekunden ein Pfeil mit 18 Schaden bis zu 75 m weit, für 100 Nahrung und 30 Holz in den [Ställen](../buildings/stables.md). Sie benötigt einen [Heiligen Hain](../buildings/temple.md) und wird auf dem imperialen Weg nicht angeboten. Sie ist leichte Kavallerie mit fast keiner Rüstung (2 vorn, 1 an den Seiten, hinten keine).
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second. Without a clear view she lobs the arrow, less accurately.
-- **[Skirmish](../commands/skirmish-mode.md):** when enemy heavy infantry, heavy cavalry or a fighting siege beast comes within about 37 m, she rides away to the far side and keeps shooting (not in a formation). [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen, dann aber weniger genau.
+- **[Plänkeln](../commands/skirmish-mode.md):** Kommt feindliche schwere Infanterie, schwere Kavallerie oder ein kämpfendes Belagerungstier auf etwa 37 m heran, reitet sie zur abgewandten Seite davon und schießt weiter (nicht in einer Formation). [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Slow heavy infantry**, the game's ideal target for light cavalry: 10 a shot through a [Spearman](spearman.md)'s front, 17 in the back.
-- **Light foot**: 16 a shot to an [Archer](archer.md) or [Gunner](gunner.md).
-- **Peasants and raiders**, which can't catch her.
+- **Langsame schwere Infanterie**, laut Spiel das ideale Ziel für leichte Kavallerie: 10 pro Schuss gegen die Vorderseite eines [Speerkämpfers](spearman.md), 17 in den Rücken.
+- **Leichte Fußtruppen**: 16 pro Schuss bei einem [Bogenschützen](archer.md) oder [Musketier](gunner.md).
+- **Bauern und Plünderer**, die sie nicht einholen können.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 27 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage, so she does nothing to a [Mangonel](mangonel.md)'s front.
-- **Heavily armoured fronts**: 1 a shot to a [Warrior of the Sun](pagan-pikeman.md) or [Undead Legion](undead-legion.md) from the front.
+- **Schwere Kavallerie**: Ein [Ritter](knight.md) richtet 27 pro Schlag an.
+- **Pfeilfeste Einheiten**: Belagerungsgeräte, Priester und der [Erzengel](michael.md) erleiden nur ein Viertel des Pfeilschadens, gegen die Vorderseite eines [Mangonels](mangonel.md) richtet sie also nichts aus.
+- **Schwer gepanzerte Vorderseiten**: 1 pro Schuss von vorn bei einem [Krieger der Sonne](pagan-pikeman.md) oder einer [Untoten Legion](undead-legion.md).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -88,13 +88,13 @@ The Mounted Huntress is the Pagan horse archer: speed 12, 140 hit points and an 
 - [An Bord gehen](../commands/board-vessel.md)
 - [Formieren](../commands/formation.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Hit the enemy's flanks and rear where his armour is thinnest.
-- Keep her moving, with Skirmish on: she is weak in a melee.
-- Send cavalry, not her, against siege engines.
+- Triff den Feind an Flanken und Rücken, wo seine Rüstung am dünnsten ist.
+- Halte sie in Bewegung, mit eingeschaltetem Plänkeln: Im Handgemenge ist sie schwach.
+- Schick gegen Belagerungsgeräte Kavallerie, nicht sie.

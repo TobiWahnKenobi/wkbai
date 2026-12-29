@@ -31,24 +31,24 @@ blueprint: Pagan Archer
 
 ## Rolle <!-- #role -->
 
-The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds out to 70 m and 60 hit points, for 100 food and 50 wood at the [Hall of Warriors](../buildings/hall-of-warriors.md). She is light infantry with almost no armour (3 at the front, 1 on the sides, none behind).
+Die Jägerin der Morgenröte ist die heidnische Bogenschützin: alle 4 Sekunden ein Pfeil mit 20 Schaden bis zu 70 m weit und 60 Trefferpunkte, für 100 Nahrung und 50 Holz in der [Halle der Krieger](../buildings/hall-of-warriors.md). Sie ist leichte Infanterie mit fast keiner Rüstung (3 vorn, 1 an den Seiten, hinten keine).
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second. Without a clear view she lobs the arrow over the obstacle, less accurately.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy infantry, heavy cavalry or a fighting siege beast within about 35 m, shooting as she goes (not in a formation, nor with your heavy infantry close in front). [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen über das Hindernis, dann aber weniger genau.
+- **[Plänkeln](../commands/skirmish-mode.md):** Sie weicht vor feindlicher schwerer Infanterie, schwerer Kavallerie oder einem kämpfenden Belagerungstier zurück, wenn sie näher als etwa 35 m kommen, und schießt dabei weiter (nicht in einer Formation und nicht, wenn deine schwere Infanterie dicht vor ihr steht). [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Light troops**: 18 a shot to an [Archer](archer.md), 19 to a peasant.
-- **Cavalry from the side or behind**: a [Knight](knight.md) takes 15 from the side and 19 from behind (8 from the front).
-- **Spearmen**: 12 a shot through a [Spearman](spearman.md)'s front.
+- **Leichte Truppen**: 18 pro Schuss bei einem [Bogenschützen](archer.md), 19 bei einem Bauern.
+- **Kavallerie von der Seite oder von hinten**: Ein [Ritter](knight.md) steckt von der Seite 15 und von hinten 19 ein (von vorn 8).
+- **Speerkämpfer**: 12 pro Schuss gegen die Vorderseite eines [Speerkämpfers](spearman.md).
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: heavy cavalry rates light infantry as one of its best targets; a [Knight](knight.md) does 26 a blow and kills her in three.
-- **Arrow-proof units**: siege engines, priests, the [Archangel](michael.md) and the giants take a quarter of an arrow's damage, which their armour usually swallows whole.
-- **Armoured fronts**: 2 a shot to a [Warrior of the Sun](pagan-pikeman.md), 1 to the [Undead Legion](undead-legion.md).
+- **Schwere Kavallerie, die sie erreicht**: Für schwere Kavallerie gehört leichte Infanterie zu den besten Zielen; ein [Ritter](knight.md) richtet 26 pro Schlag an und tötet sie mit drei Schlägen.
+- **Pfeilfeste Einheiten**: Belagerungsgeräte, Priester, der [Erzengel](michael.md) und die Riesen erleiden ein Viertel des Pfeilschadens, und das schluckt ihre Rüstung meist ganz.
+- **Gepanzerte Vorderseiten**: 2 pro Schuss bei einem [Krieger der Sonne](pagan-pikeman.md), 1 bei der [Untoten Legion](undead-legion.md).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -91,12 +91,12 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Keep her behind a line of spearwomen or pikemen and let Skirmish pull her back.
-- Shoot from high ground: each metre above the target adds 5% damage.
-- Building [The Wickerman](../buildings/wickerman.md) turns all your Huntresses of the Dawn into the stronger [Huntress of the Sun](pagan-archer-upgrade.md).
+- Halte sie hinter einer Linie aus Kriegerinnen oder Pikenieren und lass sie durch Plänkeln zurückweichen.
+- Schieß von oben herab: Jeder Meter über dem Ziel bringt 5 % mehr Schaden.
+- Baust du den [Weidenmann](../buildings/wickerman.md), werden alle deine Jägerinnen der Morgenröte zur stärkeren [Jägerin der Sonne](pagan-archer-upgrade.md).

@@ -30,21 +30,21 @@ blueprint: Pikeman
 
 ## Rolle <!-- #role -->
 
-The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points, a 35-point blow every 2.5 seconds and armour 12 from the front, 6 on the sides and 1 from behind. It costs 60 food and 30 wood and needs [Chivalry](../upgrades/chivalry.md) (or a [Statue of the Archangel](../buildings/michael-statue.md)) before the [Barracks](../buildings/barracks-stone.md) can train it. It is heavy infantry, the anvil of an Imperial army.
+Der Waffenknecht ist der schwerere Fußsoldat der imperialen Seite: 150 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 35 Schaden und Rüstung 12 vorn, 6 an den Seiten und 1 hinten. Er kostet 60 Nahrung und 30 Holz und setzt [Rittertum](../upgrades/chivalry.md) (oder eine [Statue des Erzengels](../buildings/michael-statue.md)) voraus, bevor die [Kaserne](../buildings/barracks-stone.md) ihn ausbilden kann. Er ist schwere Infanterie, der Amboss einer imperialen Armee.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** It hits a [Knight](knight.md) for 23 a blow and takes 17. Against a [Squire](mounted-spearman.md) it is 27 against 13.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot.** It hits a [Spearman](spearman.md) for 27 and takes 18; a [Militia](militia.md) man lasts three blows.
-- **Arrows from the front.** An [Archer](archer.md)'s 15-point arrow does only 3 through armour 12.
+- **Schwere Kavallerie von vorn.** Er trifft einen [Ritter](knight.md) mit 23 pro Schlag und steckt 17 ein. Gegen einen [Knappen](mounted-spearman.md) steht es 27 zu 13.
+- **Kavallerie, die gegen eine formierte Linie stürmt.** Schwere Kavallerie, die formierte schwere Infanterie von vorn trifft, bäumt sich auf und reitet nach einem Schlag davon, wenn sie nicht im Keil angreift.
+- **Leichtere Fußtruppen.** Er trifft einen [Speerkämpfer](spearman.md) mit 27 und steckt 18 ein; ein Mann der [Miliz](militia.md) hält drei Schläge aus.
+- **Pfeile von vorn.** Der Pfeil eines [Bogenschützen](archer.md) mit 15 Schaden richtet gegen Rüstung 12 nur 3 an.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Mounted archers and gunners**, which the game rates as its worst enemy: they outrun it (speed 12 against 3) and shoot it in the flank (armour 6) and back (armour 1).
-- **Flanks and rear.** A knight from behind does 28 a blow.
-- **Siege stones**: a [Mangonel](mangonel.md) does 18 through the front, and the splash hurts everyone within 8 m.
-- **Bigger heavy infantry**: a [Warrior of the Sun](pagan-pikeman.md) hits it for 28 and takes 17.
+- **Berittene Bogenschützen und Musketiere**, die das Spiel als seine schlimmsten Feinde einstuft: Sie sind schneller (Tempo 12 gegen 3) und schießen ihm in die Flanke (Rüstung 6) und den Rücken (Rüstung 1).
+- **Flanken und Rücken.** Ein Ritter von hinten richtet 28 pro Schlag an.
+- **Katapultsteine**: Ein [Mangonel](mangonel.md) richtet von vorn 18 an, und der Flächenschaden verletzt alle im Umkreis von 8 m.
+- **Stärkere schwere Infanterie**: Ein [Krieger der Sonne](pagan-pikeman.md) trifft ihn mit 28 und steckt 17 ein.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -84,13 +84,13 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Keep Men-at-Arms in a [Line](../commands/formation.md) in front of your archers; it raises attack and armour by a fifth.
-- Turn the line towards the threat: the front is armoured 12 times better than the back.
-- They are slow (speed 3): let cavalry do the chasing.
-- Building a [Statue of the Archangel](../buildings/michael-statue.md) turns your Men-at-Arms into [Imperial Pikemen](man-at-arms.md).
+- Halte Waffenknechte in einer [Linie](../commands/formation.md) vor deinen Bogenschützen; sie erhöht Angriff und Rüstung um ein Fünftel.
+- Dreh die Linie zur Gefahr hin: Vorn ist die Rüstung 12-mal besser als hinten.
+- Sie sind langsam (Tempo 3): Überlass das Verfolgen der Kavallerie.
+- Baust du eine [Statue des Erzengels](../buildings/michael-statue.md), werden deine Waffenknechte zu [Imperialen Pikenieren](man-at-arms.md).

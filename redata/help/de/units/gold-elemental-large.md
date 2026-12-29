@@ -24,7 +24,7 @@ blueprint: Gold Elemental Large
 
 ## Rolle <!-- #role -->
 
-The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gold deposit. Its size depends on the gold that was left: from a full deposit of 200 it has 500 hit points, 100-point blows and 30 damage to buildings; a smaller deposit gives a smaller, weaker but slightly faster elemental. Armour 30 on every side; speed 2.
+Der Goldelementar ist ein Riese, den ein [Erzdruide](arch-druid.md) aus einem Goldvorkommen erweckt. Seine Größe hängt davon ab, wie viel Gold noch übrig war: Aus einem vollen Vorkommen mit 200 hat er 500 Trefferpunkte, Schläge mit 100 Schaden und 30 Schaden an Gebäuden; ein kleineres Vorkommen ergibt einen kleineren, schwächeren, aber etwas schnelleren Elementar. Rüstung 30 auf allen Seiten, Tempo 2.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -35,7 +35,7 @@ The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gol
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -52,35 +52,35 @@ The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gol
 - [Dunkles Portal betreten](../commands/enter-dark-portal.md)
 - [Angreifen](../commands/attack.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
-- **Shrinks with damage.** As it loses hit points it shrinks, and its blows and its reach shrink with it, until it is down to 200 hit points.
-- **Turns back to gold.** When the druid dies, it falls apart into small gold piles of 10 each, one for every 100 hit points it had left. Killed outright, it leaves nothing.
-- It slows the druid's charge bar by half while it lives.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **Pfeilschutz.** Pfeile und Wurfspeere richten nur ein Viertel ihres Schadens an.
+- **Schrumpft bei Schaden.** Verliert er Trefferpunkte, wird er kleiner, und mit ihm schrumpfen seine Schläge und seine Reichweite, bis er noch 200 Trefferpunkte hat.
+- **Wird wieder zu Gold.** Stirbt der Druide, zerfällt er in kleine Goldhaufen zu je 10, einen für je 100 Trefferpunkte, die er noch hatte. Wird er selbst getötet, hinterlässt er nichts.
+- Solange er lebt, füllt sich der Aufladebalken des Druiden nur halb so schnell.
+- **Dämonisch:** Heiliges Feuer richtet doppelten Schaden an, und [Dämonen austreiben](../commands/exorcism.md) wirkt.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Almost everything that hits it.** Armour 30 all round: arrows, knights and spearmen do it nothing, a gunner's bullet 1.
-- **Light cavalry**: the game rates it well against riders who come close.
-- **Formations**: 100 a blow kills most soldiers outright.
+- **Fast alles, was ihn trifft.** Rüstung 30 rundum: Pfeile, Ritter und Speerkämpfer richten bei ihm nichts aus, die Kugel eines Musketiers 1.
+- **Leichte Kavallerie**: Das Spiel stuft ihn als gut gegen Reiter ein, die nahe herankommen.
+- **Formationen**: 100 pro Schlag töten die meisten Soldaten auf der Stelle.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy hitters.** A [Trebuchet](trebuchet.md) does 45, a [Bombard](bombard.md) 15, a [Warrior of the Sun](pagan-pikeman.md) 10 a blow.
-- **[Inquisitors](inquisitor.md)**: Exorcise Demons up to 200, holy flame 30.
-- **Speed.** At speed 2 it cannot catch anything; troops simply walk away from it.
-- **Its druid.** Kill the [Arch Druid](arch-druid.md) and it collapses.
+- **Wer hart zuschlägt.** Ein [Tribok](trebuchet.md) richtet 45 an, eine [Bombarde](bombard.md) 15, ein [Krieger der Sonne](pagan-pikeman.md) 10 pro Schlag.
+- **[Inquisitoren](inquisitor.md)**: Dämonen austreiben bis zu 200, Heilige Flamme 30.
+- **Tempo.** Mit Tempo 2 holt er nichts ein; Truppen gehen ihm einfach aus dem Weg.
+- **Sein Druide.** Töte den [Erzdruiden](arch-druid.md), und er zerfällt.
 
 ## Tipps <!-- #tips -->
 
-- Wake it from a full deposit; a small deposit gives a small elemental.
-- Wake it where the fight will come to it, for example in front of your gate.
-- Against it, go for the druid.
+- Erwecke ihn aus einem vollen Vorkommen; ein kleines Vorkommen ergibt nur einen kleinen Elementar.
+- Erwecke ihn dort, wo der Kampf zu ihm kommt, zum Beispiel vor deinem Tor.
+- Hat der Gegner einen, nimm dir den Druiden vor.

@@ -32,7 +32,7 @@ blueprint: Infernal Engine
 
 ## Rolle <!-- #role -->
 
-The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 500 hit points and three ranged attacks, a stone that hits for 70 (60 to buildings), a poison cloud and a patch of slime. It costs 400 food and 50 gold. It is slow (speed 3.5), has armour 5 at the front and almost none behind, and does not fire on its own until you tell it to.
+Der Todeswurm ist die heidnische Kriegsmaschine aus dem [Steinkreis](../buildings/henge.md): 500 Trefferpunkte und drei Fernangriffe, nämlich ein Stein mit 70 Schaden (60 an Gebäuden), eine Giftwolke und eine Schleimlache. Er kostet 400 Nahrung und 50 Gold. Er ist langsam (Tempo 3,5), hat Rüstung 5 vorn und hinten fast keine, und von sich aus schießt er erst, wenn du es ihm befiehlst.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -67,35 +67,35 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 - [Munition auffüllen](../commands/resupply.md)
 - [An Bord gehen](../commands/board-vessel.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-All three attacks reach 60 m and draw on a charge bar of 60 that starts empty and refills by itself at about 1 point a second.
+Alle drei Angriffe reichen 60 m weit und zehren von einem Aufladebalken mit 60 Punkten, der leer beginnt und sich von selbst um etwa 1 Punkt pro Sekunde füllt.
 
-- **[Spit Gallstone](../commands/spit-projectile.md):** 2 charge a shot. 70 damage and 60 structure damage, minus armour. Every unit within 8 m of the hit, yours included, takes a tenth of that.
-- **[Squirt Poison Bile](../commands/poison-bile.md):** 30 charge. Every unit within 15 m of where it lands, of any side, loses 10 hit points every 3 s, 8 times (up to 80 in about 24 s).
-- **[Squirt Slime](../commands/squirt-ichor.md):** 50 charge. A 15 m patch where everyone loses 2 hit points a second and slows to a crawl (speed 1) for about 31 s.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Gallenstein spucken](../commands/spit-projectile.md):** 2 Punkte pro Schuss. 70 Schaden und 60 Schaden an Gebäuden, abzüglich der Rüstung. Jede Einheit im Umkreis von 8 m um den Einschlag, auch deine eigenen, erleidet ein Zehntel davon.
+- **[Giftgalle verspritzen](../commands/poison-bile.md):** 30 Punkte. Jede Einheit im Umkreis von 15 m um den Einschlag, gleich welcher Seite, verliert 8-mal alle 3 s 10 Trefferpunkte (bis zu 80 in etwa 24 s).
+- **[Schleim verspritzen](../commands/squirt-ichor.md):** 50 Punkte. Eine Lache von 15 m, in der etwa 31 s lang alle 2 Trefferpunkte pro Sekunde verlieren und nur noch kriechen (Tempo 1).
+- **Dämonisch:** Heiliges Feuer richtet doppelten Schaden an, und [Dämonen austreiben](../commands/exorcism.md) wirkt.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Everything at range.** 70 a stone: 58 against a knight, 55 against an [Imperial Pikeman](man-at-arms.md).
-- **Blobs of troops.** Poison bile and slime hit whole formations, through armour, and the slime holds them in place for your other weapons.
-- **Buildings**: 60 structure damage a stone.
+- **Alles auf Entfernung.** 70 pro Stein: 58 gegen einen Ritter, 55 gegen einen [Imperialen Pikenier](man-at-arms.md).
+- **Truppenklumpen.** Giftgalle und Schleim treffen ganze Formationen, durch jede Rüstung hindurch, und der Schleim hält sie für deine übrigen Waffen fest.
+- **Gebäude**: 60 Schaden an Gebäuden pro Stein.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Cavalry and fast troops.** Every kind of cavalry is rated very well against it; a knight does 24 a blow from the front and 28 from behind.
-- **Archers and gunners**: it has no arrow armour, so an arrow does 10 and a bullet 15.
-- **Your own troops in the way**: bile and slime hurt your units as much as the enemy's.
+- **Kavallerie und schnelle Truppen.** Jede Art von Kavallerie gilt als sehr gut gegen ihn; ein Ritter richtet von vorn 24 pro Schlag an und von hinten 28.
+- **Bogenschützen und Musketiere**: Er hat keinen Pfeilschutz, ein Pfeil richtet also 10 an und eine Kugel 15.
+- **Eigene Truppen im Weg**: Galle und Schleim schaden deinen Einheiten genauso wie denen des Feindes.
 
 ## Tipps <!-- #tips -->
 
-- Keep it behind your line and order it to fire; it waits for orders.
-- Slime a formation, then shoot it with stones while it crawls.
-- Keep your own troops out of the bile and slime.
+- Halte ihn hinter deiner Linie und gib ihm den Befehl zum Schießen; er wartet auf Befehle.
+- Überzieh eine Formation mit Schleim und beschieße sie dann mit Steinen, während sie kriecht.
+- Halte deine eigenen Truppen aus Galle und Schleim heraus.

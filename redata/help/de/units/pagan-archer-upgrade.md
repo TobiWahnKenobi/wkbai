@@ -31,23 +31,23 @@ blueprint: Pagan Archer Upgrade
 
 ## Rolle <!-- #role -->
 
-The Huntress of the Sun is the Pagan archer after the Wickerman's battle gathering: 70 hit points, a 24-point arrow every 4 seconds out to 70 m, a little more armour at the front (4) and speed 5.5, for the same 100 food and 50 wood. When [The Wickerman](../buildings/wickerman.md) is finished, every [Huntress of the Dawn](pagan-archer.md) you own turns into one, even those in buildings or on ships, and the old button disappears.
+Die Jägerin der Sonne ist die heidnische Bogenschützin nach der Schlachtversammlung am Weidenmann: 70 Trefferpunkte, alle 4 Sekunden ein Pfeil mit 24 Schaden bis zu 70 m weit, etwas mehr Rüstung vorn (4) und Tempo 5,5, für die gleichen 100 Nahrung und 50 Holz. Ist der [Weidenmann](../buildings/wickerman.md) fertig, wird jede deiner [Jägerinnen der Morgenröte](pagan-archer.md) zu einer Jägerin der Sonne, auch in Gebäuden und auf Schiffen, und die alte Schaltfläche verschwindet.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second; lobbed over obstacles when she can't see the target.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy troops within about 35 m, shooting as she goes. [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt; im hohen Bogen über Hindernisse, wenn sie das Ziel nicht sieht.
+- **[Plänkeln](../commands/skirmish-mode.md):** Sie weicht vor feindlichen schweren Truppen zurück, die näher als etwa 35 m kommen, und schießt dabei weiter. [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Cavalry**: 12 a shot through a [Knight](knight.md)'s front, 23 from behind.
-- **Spearmen and light foot**: 16 a shot to a [Spearman](spearman.md)'s front, 22 to an [Archer](archer.md).
+- **Kavallerie**: 12 pro Schuss gegen die Vorderseite eines [Ritters](knight.md), 23 von hinten.
+- **Speerkämpfer und leichte Fußtruppen**: 16 pro Schuss gegen die Vorderseite eines [Speerkämpfers](spearman.md), 22 bei einem [Bogenschützen](archer.md).
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: a [Knight](knight.md) does 25 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage; a [Mangonel](mangonel.md)'s front takes 1.
-- **Armoured fronts**: 6 a shot to a [Warrior of the Sun](pagan-pikeman.md).
+- **Schwere Kavallerie, die sie erreicht**: Ein [Ritter](knight.md) richtet 25 pro Schlag an.
+- **Pfeilfeste Einheiten**: Belagerungsgeräte, Priester und der [Erzengel](michael.md) erleiden nur ein Viertel des Pfeilschadens; bei einem [Mangonel](mangonel.md) ist es von vorn 1.
+- **Gepanzerte Vorderseiten**: 6 pro Schuss bei einem [Krieger der Sonne](pagan-pikeman.md).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -90,13 +90,13 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Use her like any archer, behind a wall of spearwomen or pikemen.
-- Mass them: a dozen arrows a volley wear down even knights.
-- Leave enemy siege engines to cavalry or giants.
+- Setze sie wie andere Bogenschützen ein, hinter einer Mauer aus Kriegerinnen oder Pikenieren.
+- Setze sie in Massen ein: Ein Dutzend Pfeile pro Salve zermürbt selbst Ritter.
+- Überlass feindliche Belagerungsgeräte der Kavallerie oder den Riesen.

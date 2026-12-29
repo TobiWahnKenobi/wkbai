@@ -26,25 +26,25 @@ blueprint: Wood Elemental
 
 ## Rolle <!-- #role -->
 
-The Wood Elemental is a tree woken by an [Arch Druid](arch-druid.md): 200 hit points, a 40-point blow every 2 seconds with a long reach, armour 15 on every side and speed 5. It is a demon: it eats nothing and can't be healed.
+Der Holzelementar ist ein Baum, den ein [Erzdruide](arch-druid.md) erweckt hat: 200 Trefferpunkte, alle 2 Sekunden ein weit reichender Schlag mit 40 Schaden, Rüstung 15 auf allen Seiten und Tempo 5. Er ist ein Dämon: Er isst nichts und kann nicht geheilt werden.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Awaken Wood Elemental](../commands/awaken-wood-elemental.md):** the druid stands next to a tree and spends 75 charge. The tree shrinks for 15 seconds and the elemental steps out of it. No building is needed.
-- **Lasts** until it is killed or its druid dies; then it turns back into a tree.
-- While it lives, its druid's charge refills a quarter slower; that comes back when the elemental dies.
-- It takes only a quarter of an arrow's damage.
+- **[Holzelementar erwecken](../commands/awaken-wood-elemental.md):** Der Druide steht neben einem Baum und gibt 75 Punkte aus. Der Baum schrumpft 15 Sekunden lang, dann tritt der Elementar aus ihm heraus. Ein Gebäude ist nicht nötig.
+- **Bleibt**, bis er getötet wird oder sein Druide stirbt; dann wird er wieder zum Baum.
+- Solange er lebt, füllt sich der Aufladebalken seines Druiden um ein Viertel langsamer; stirbt der Elementar, ist es damit vorbei.
+- Er erleidet nur ein Viertel des Pfeilschadens.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Archers and light foot**: 38 a blow to an [Archer](archer.md), and arrows do nothing through its armour.
-- **Spearmen**: 32 a blow through a [Spearman](spearman.md)'s front, which does 15 back.
+- **Bogenschützen und leichte Fußtruppen**: 38 pro Schlag bei einem [Bogenschützen](archer.md), und Pfeile richten gegen seine Rüstung nichts aus.
+- **Speerkämpfer**: 32 pro Schlag gegen die Vorderseite eines [Speerkämpfers](spearman.md), der 15 zurückgibt.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Exorcism**: a [Priest](priest.md) does 100 to it, half its hit points.
-- **Heavy infantry**: a [Man-at-Arms](pikeman.md) does 20 a blow, a [Warrior of the Sun](pagan-pikeman.md) 25.
-- **Gunners**: bullets do 5 a shot, arrows nothing.
+- **Austreibung**: Ein [Priester](priest.md) richtet bei ihm 100 an, die Hälfte seiner Trefferpunkte.
+- **Schwere Infanterie**: Ein [Waffenknecht](pikeman.md) richtet 20 pro Schlag an, ein [Krieger der Sonne](pagan-pikeman.md) 25.
+- **Musketiere**: Kugeln richten 5 pro Schuss an, Pfeile nichts.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -55,7 +55,7 @@ The Wood Elemental is a tree woken by an [Arch Druid](arch-druid.md): 200 hit po
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -71,12 +71,12 @@ The Wood Elemental is a tree woken by an [Arch Druid](arch-druid.md): 200 hit po
 - [Verhören](../commands/interrogate.md)
 - [Angreifen](../commands/attack.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- It is cheap: wake one in any wood next to a fight, and wake more while the druid has charge.
-- Use its speed (5) and reach to catch archers.
-- Keep it away from enemy priests.
+- Er ist billig: Erwecke einen in jedem Wald nahe einem Kampf, und weitere, solange der Druide Punkte hat.
+- Nutze sein Tempo (5) und seine Reichweite, um Bogenschützen zu erwischen.
+- Halte ihn von feindlichen Priestern fern.

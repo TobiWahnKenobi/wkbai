@@ -32,7 +32,7 @@ blueprint: Bombard Boat
 
 ## Rolle <!-- #role -->
 
-The Galleass is the heaviest warship: 700 hit points, armour 22 on every side and a cannon that fires 50-point balls (35 to buildings) every 10 seconds out to about 150 m. It costs 800 wood and 100 gold. It never runs out of shot.
+Die Galeasse ist das schwerste Kriegsschiff: 700 Trefferpunkte, Rüstung 22 auf allen Seiten und eine Kanone, die alle 10 Sekunden Kugeln mit 50 Schaden (35 an Gebäuden) etwa 150 m weit schießt. Sie kostet 800 Holz und 100 Gold. Die Kugeln gehen ihr nie aus.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -66,22 +66,22 @@ The Galleass is the heaviest warship: 700 hit points, armour 22 on every side an
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire (Bombard)](../commands/fire-bombard.md):** 50 damage and 35 structure damage, every 10 s. Every unit within 8 m of the hit, yours included, takes a tenth of the damage. Unlike the land bombard it has no shortest range and no ammunition limit.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Feuer (Bombarde)](../commands/fire-bombard.md):** 50 Schaden und 35 Schaden an Gebäuden, alle 10 s. Jede Einheit im Umkreis von 8 m um den Einschlag, auch deine eigenen, erleidet ein Zehntel des Schadens. Anders als die Bombarde an Land hat sie keine Mindestreichweite und unbegrenzte Munition.
+- **[Reparieren (im Hafen)](../commands/docking.md):** Im Umkreis von 25 m um deinen Hafen wird das Schiff um 10 Trefferpunkte pro Sekunde repariert, für 1 Holz pro Sekunde.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Other ships.** 42 a ball to a [Corsair](arrow-boat.md), 25 to a [Cog](cog.md)'s bow and 40 to its side; a [Fire Boat](fire-boat.md) dies to two balls.
-- **Coastal towns and troops on the shore**, from far out of their reach.
+- **Andere Schiffe.** 42 pro Kugel bei einem [Korsaren](arrow-boat.md), 25 am Bug einer [Kogge](cog.md) und 40 an ihrer Seite; ein [Brander](fire-boat.md) sinkt nach zwei Kugeln.
+- **Küstenstädte und Truppen am Ufer**, von weit außerhalb ihrer Reichweite.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Fire Boats in numbers.** Each does 8 an arrow through its armour, three arrows every 2 s, and they are fast.
-- **Slow shots.** One ball every 10 s misses moving targets easily.
+- **Brander in großer Zahl.** Jeder richtet durch ihre Rüstung 8 pro Pfeil an, drei Pfeile alle 2 s, und sie sind schnell.
+- **Langsames Feuer.** Eine Kugel alle 10 s verfehlt bewegliche Ziele leicht.
 
 ## Tipps <!-- #tips -->
 
-- It rules the water and shells coastal towns from out of their reach.
-- Keep Corsairs with it to sink Fire Boats before they close in.
+- Sie beherrscht das Wasser und beschießt Küstenstädte von außerhalb ihrer Reichweite.
+- Gib ihr Korsaren mit, die Brander versenken, bevor sie herankommen.

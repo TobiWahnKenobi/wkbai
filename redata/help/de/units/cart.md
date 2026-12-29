@@ -29,7 +29,7 @@ blueprint: Cart
 
 ## Rolle <!-- #role -->
 
-The cart moves goods: up to 500 food, wood and gold in all, from a Village or a Dock to your stocks, or to a building that takes deliveries. It has 400 hit points and armour 5 at the front, but its 15-point blow is no real defence.
+Der Karren befördert Güter: insgesamt bis zu 500 Nahrung, Holz und Gold, von einem Dorf oder Hafen in deinen Vorrat oder zu einem Gebäude, das Lieferungen annimmt. Er hat 400 Trefferpunkte und Rüstung 5 vorn, aber sein Schlag mit 15 Schaden ist keine echte Verteidigung.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -40,7 +40,7 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Gebäude, das sie ausbildet, und den Kosten.
+- Nichts außer dem Ausbildungsgebäude und den Kosten.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
@@ -61,27 +61,27 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 - [Rohstoffe abliefern (Karren, zurück zum Dorf)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md)
 - [Rohstoffe abliefern (an ein Gebäude)](../commands/deliver-resources-to-deliverable-building.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Transport Resources from Village to Global Stocks](../commands/transport-resources-from-village-to-global-stocks.md):** right-click a Village or a Dock. The cart waits until it holds at least 50 goods, loads up, drives them to the Village's supply route or the nearest Palace, Warehouse or Village, and comes back. It keeps doing this until you give it another order.
-- **[Deliver Resources (to Deliverable Building)](../commands/deliver-resources-to-deliverable-building.md)** and **[Deliver Resources (Cart to Deliverable Building and Return to Village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** take the load to a building that accepts deliveries.
-- **Losing the driver.** When the cart is down to a quarter of its hit points (100), its driver is killed. The cart stops, keeps its load and has only 40 hit points. Any soldier with [Take Cart](../commands/take-cart.md) (archers, gunners, javelineers, barbarians, knights and others) can climb on: the cart becomes his player's, back at full hit points, with the load.
-- It can be carried in a [Cog](cog.md); it takes the room of 3 soldiers.
+- **[Rohstoffe vom Dorf in den Vorrat bringen](../commands/transport-resources-from-village-to-global-stocks.md):** Klicke mit rechts auf ein Dorf oder einen Hafen. Der Karren wartet, bis dort mindestens 50 Güter liegen, lädt auf, fährt sie zum Ziel der Nachschublinie des Dorfs oder zum nächsten Palast, Lagerhaus oder Dorf und kommt zurück. Das macht er so lange, bis du ihm einen anderen Befehl gibst.
+- **[Rohstoffe abliefern (an ein Gebäude)](../commands/deliver-resources-to-deliverable-building.md)** und **[Rohstoffe abliefern (Karren, zurück zum Dorf)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** Er bringt die Ladung zu einem Gebäude, das Lieferungen annimmt.
+- **Fahrer verloren.** Hat der Karren nur noch ein Viertel seiner Trefferpunkte (100), ist sein Fahrer tot. Der Karren bleibt stehen, behält seine Ladung und hat nur noch 40 Trefferpunkte. Jeder Soldat mit [Karren nehmen](../commands/take-cart.md) (Bogenschützen, Musketiere, Speerwerfer, Barbaren, Ritter und andere) kann aufsteigen: Der Karren gehört dann seinem Spieler, mit vollen Trefferpunkten und samt Ladung.
+- Er kann auf einer [Kogge](cog.md) befördert werden und braucht dort so viel Platz wie 3 Soldaten.
 
 ## Stark gegen <!-- #strong-against -->
 
-- Nothing: it is a transport.
+- Nichts: Er ist ein Transportmittel.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Raiders.** Cavalry, barbarians and javelin riders kill the driver quickly; an arrow does it 10.
+- **Plünderer.** Kavallerie, Barbaren und Speerwerfer töten den Fahrer schnell; ein Pfeil richtet 10 an.
 
 ## Tipps <!-- #tips -->
 
-- Villages far from the Manor need carts to get their goods home: guard the road between them.
-- If an enemy cart loses its driver, send an archer or a rider to take it, load and all.
-- Do not leave carts alone near the front.
+- Dörfer weit weg vom Gutshof brauchen Karren, um ihre Güter heimzubringen: Bewache die Straße dazwischen.
+- Verliert ein feindlicher Karren seinen Fahrer, schick einen Bogenschützen oder Reiter, der ihn samt Ladung übernimmt.
+- Lass Karren nicht allein in der Nähe der Front stehen.

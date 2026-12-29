@@ -30,7 +30,7 @@ blueprint: Heavy Horseman Upgrade
 
 ## Rolle <!-- #role -->
 
-The War Rider is the [Battle Rider](heavy-horseman.md) after the Wickerman's gathering: when you finish [The Wickerman](../buildings/wickerman.md), every Battle Rider you have becomes a War Rider, and new ones arrive as War Riders. It has 180 hit points instead of 150, armour 14 at the front, 7 at the sides and 2 at the rear, and a 32-point blow, at the same speed of 8.5.
+Der Kriegsreiter ist der [Schlachtreiter](heavy-horseman.md) nach der Versammlung am Weidenmann: Stellst du den [Weidenmann](../buildings/wickerman.md) fertig, wird jeder deiner Schlachtreiter zum Kriegsreiter, und neue kommen gleich als Kriegsreiter. Er hat 180 statt 150 Trefferpunkte, Rüstung 14 vorn, 7 an den Seiten und 2 hinten und einen Schlag mit 32 Schaden, bei gleichem Tempo von 8,5.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -69,32 +69,32 @@ The War Rider is the [Battle Rider](heavy-horseman.md) after the Wickerman's gat
 - [Formieren](../commands/formation.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Üben](../commands/train.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- No other special abilities.
+- **Keil.** Im [Keil](../mechanics/formations.md) richtet der erste Schlag jedes Reiters dreifachen Schaden an.
+- **Abdrehen.** Trifft ein Reiter formierte schwere Infanterie von vorn und reitet dabei nicht im Keil, dreht er nach dem Schlag ab und reitet 25–35 m weg.
+- Keine weiteren besonderen Fähigkeiten.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Missile troops.** 30 a blow to an archer or a gunner. Arrows do it 1 from the front, bullets 6.
-- **Siege engines**: 27 a blow to a mangonel.
-- **Flanks and rears of infantry**: 26 into a [Man-at-Arms](pikeman.md)'s flank, 31 into his rear.
+- **Schützen.** 30 pro Schlag bei einem Bogenschützen oder Musketier. Pfeile richten von vorn 1 bei ihm an, Kugeln 6.
+- **Belagerungsgeräte**: 27 pro Schlag bei einem Mangonel.
+- **Flanken und Rücken der Infanterie**: 26 in die Flanke eines [Waffenknechts](pikeman.md), 31 in den Rücken.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 21, an [Imperial Pikeman](man-at-arms.md) 24, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Light cavalry**: rated well against it.
-- **Long melees**: rear armour 2.
+- **Piken und Speere von vorn.** Ein [Waffenknecht](pikeman.md) richtet bei ihm 21 an, ein [Imperialer Pikenier](man-at-arms.md) 24, und von vorn dreht er nach einem Schlag ab, wenn er nicht im Keil reitet.
+- **Leichte Kavallerie**: gilt als gut gegen ihn.
+- **Lange Handgemenge**: hintere Rüstung 2.
 
 ## Tipps <!-- #tips -->
 
-- Use it like the Battle Rider, as the hammer of a Pagan army: hit flanks and archers, in a Wedge.
-- Its front armour makes it good at riding through arrow fire to reach the archers.
+- Setze ihn wie den Schlachtreiter ein, als Hammer einer heidnischen Armee: Triff Flanken und Bogenschützen, im Keil.
+- Dank seiner vorderen Rüstung reitet er gut durch Pfeilhagel hindurch bis zu den Bogenschützen.

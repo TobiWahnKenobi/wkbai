@@ -31,7 +31,7 @@ blueprint: Celestial Archer
 
 ## Rolle <!-- #role -->
 
-The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5 at the front, 20-point arrows and the longest reach of any archer, 125 m. It shoots slowly, about once every 6 seconds. It costs 100 food and 20 gold and needs a [Statue of the Archangel](../buildings/michael-statue.md).
+Der Imperiale Bogenschütze ist der Elite-Schütze des imperialen Wegs: 70 Trefferpunkte, Rüstung 5 vorn, Pfeile mit 20 Schaden und mit 125 m die größte Reichweite aller Bogenschützen. Er schießt langsam, etwa einmal alle 6 Sekunden. Er kostet 100 Nahrung und 20 Gold und benötigt eine [Statue des Erzengels](../buildings/michael-statue.md).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -74,33 +74,33 @@ The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5
 - [Munition auffüllen](../commands/resupply.md)
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 20 damage, about one arrow every 6 s, range 125 m. It lobs over walls and hills when it cannot see its target.
-- **Ammunition:** 10 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Hunt Missile](../commands/hunt-missile.md):** shoots sheep.
+- **[Brandpfeil](../commands/fire-arrow.md):** 20 Schaden, etwa alle 6 s ein Pfeil, Reichweite 125 m. Sieht er sein Ziel nicht, schießt er im hohen Bogen über Mauern und Hügel.
+- **Munition:** 10 Pfeile. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **[Plänkeln](../commands/skirmish-mode.md):** weicht vor näher kommenden Feinden auf 40 m zurück.
+- **[Jagen (mit Geschossen)](../commands/hunt-missile.md):** schießt Schafe.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Anything slow, from far away.** At 125 m it outranges every other archer and gunner.
-- **Unarmoured troops**: 18 a shot to a gunner or an archer, 19 to a peasant.
-- **Cavalry from the side or behind**: 15 into a knight's flank, 19 into its rear, against 8 at the front.
+- **Alles Langsame, aus weiter Ferne.** Mit 125 m schießt er weiter als alle anderen Bogenschützen und Musketiere.
+- **Ungepanzerte Truppen**: 18 pro Schuss bei einem Musketier oder Bogenschützen, 19 bei einem Bauern.
+- **Kavallerie von der Seite oder von hinten**: 15 in die Flanke eines Ritters, 19 in den Rücken, gegenüber 8 von vorn.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Anything with arrow armour** (siege engines, clerics, elementals, the Behemoth, Abaddon): a quarter of 20 against their armour does nothing.
-- **Heavy cavalry that reaches it.** A knight does 24 a blow; heavy cavalry is rated well against all archers.
-- **Heavily armoured fronts**: an [Imperial Pikeman](man-at-arms.md) takes 5, a [Warrior of the Sun](pagan-pikeman.md) 2.
+- **Alles mit Pfeilschutz** (Belagerungsgeräte, Geistliche, Elementare, der Behemoth, Abaddon): Ein Viertel von 20 richtet gegen ihre Rüstung nichts aus.
+- **Schwere Kavallerie, die ihn erreicht.** Ein Ritter richtet 24 pro Schlag an; schwere Kavallerie gilt als gut gegen alle Bogenschützen.
+- **Schwer gepanzerte Vorderseiten**: Ein [Imperialer Pikenier](man-at-arms.md) steckt 5 ein, ein [Krieger der Sonne](pagan-pikeman.md) 2.
 
 ## Tipps <!-- #tips -->
 
-- Its long sight lets it pick targets before the enemy sees it: shoot, then step back.
-- It shoots slowly, so it pays off against targets that cannot reach it.
-- Keep pikes in front of it against cavalry.
+- Dank seiner großen Sichtweite sucht er sich Ziele aus, bevor der Feind ihn sieht: schießen, dann zurückweichen.
+- Er schießt langsam und lohnt sich deshalb gegen Ziele, die ihn nicht erreichen können.
+- Stell zum Schutz vor Kavallerie Pikeniere vor ihn.

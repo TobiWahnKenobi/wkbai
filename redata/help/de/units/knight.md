@@ -30,9 +30,9 @@ blueprint: Knight
 
 ## Rolle <!-- #role -->
 
-The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front, 5 at the sides and 1 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 15 gold and needs [Chivalry](../upgrades/chivalry.md) or a [Statue of the Archangel](../buildings/michael-statue.md).
+Der Ritter ist die imperiale schwere Kavallerie: 180 Trefferpunkte, Rüstung 12 vorn, 5 an den Seiten und 1 hinten und ein Schlag mit 29 Schaden bei Tempo 8,5. Er kostet 100 Nahrung und 15 Gold und benötigt [Rittertum](../upgrades/chivalry.md) oder eine [Statue des Erzengels](../buildings/michael-statue.md).
 
-![Knights in a wedge charging enemy archers](shot:gamedata-knight-charge)
+![Ritter stürmen im Keil gegen feindliche Bogenschützen](shot:gamedata-knight-charge)
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -71,33 +71,33 @@ The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- **[Statue of the Archangel](../buildings/michael-statue.md):** finishing it turns all your knights into [Imperial Knights](celestial-knight.md).
+- **Keil.** Im [Keil](../mechanics/formations.md) richtet der erste Schlag jedes Reiters dreifachen Schaden an.
+- **Abdrehen.** Trifft ein Reiter formierte schwere Infanterie von vorn und reitet dabei nicht im Keil, dreht er nach dem Schlag ab und reitet 25–35 m weg.
+- **[Karren nehmen](../commands/take-cart.md):** Er kann einen Karren übernehmen, dessen Fahrer getötet wurde.
+- **[Statue des Erzengels](../buildings/michael-statue.md):** Ist sie fertig, werden alle deine Ritter zu [Imperialen Rittern](celestial-knight.md).
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner: two blows each. Arrows do it 3 from the front, bullets 8.
-- **Siege engines**: 24 a blow to a mangonel or a bombard; engines are rated poorly against heavy cavalry.
-- **Flanks and rears of infantry**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Schützen.** 27 pro Schlag bei einem Bogenschützen oder Musketier: jeweils zwei Schläge. Pfeile richten von vorn 3 bei ihm an, Kugeln 8.
+- **Belagerungsgeräte**: 24 pro Schlag bei einem Mangonel oder einer Bombarde; Belagerungsgeräte gelten als schlecht gegen schwere Kavallerie.
+- **Flanken und Rücken der Infanterie**: 23 in die Flanke eines [Waffenknechts](pikeman.md), 28 in den Rücken.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 23, an [Imperial Pikeman](man-at-arms.md) 26, a [Warrior of the Sun](pagan-pikeman.md) 28, and it breaks off after one blow from the front unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it and too fast to catch.
-- **Being stuck in a melee**: its rear armour is 1.
+- **Piken und Speere von vorn.** Ein [Waffenknecht](pikeman.md) richtet bei ihm 23 an, ein [Imperialer Pikenier](man-at-arms.md) 26, ein [Krieger der Sonne](pagan-pikeman.md) 28, und von vorn dreht er nach einem Schlag ab, wenn er nicht im Keil angreift. Das Spiel stuft Piken, Speere und Miliz als gut gegen schwere Kavallerie ein.
+- **Leichte Kavallerie**: Speerwerfer und berittene Bogenschützen gelten als gut gegen ihn, und er holt sie nicht ein.
+- **Im Handgemenge festsitzen**: Seine hintere Rüstung beträgt 1.
 
 ## Tipps <!-- #tips -->
 
-- Charge archers, siege engines and the flanks of infantry; avoid the front of a pike line.
-- Form a Wedge before the charge: the first blow does three times the damage.
-- Its rear armour is 1: once it is stuck in a melee, pull it out and charge again.
+- Stürme gegen Bogenschützen, Belagerungsgeräte und die Flanken der Infanterie; meide die Vorderseite einer Pikenlinie.
+- Bilde vor dem Sturm einen Keil: Der erste Schlag richtet dreifachen Schaden an.
+- Seine hintere Rüstung beträgt 1: Steckt er im Handgemenge fest, zieh ihn heraus und stürme erneut.

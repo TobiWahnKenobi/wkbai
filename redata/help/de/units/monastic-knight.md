@@ -30,26 +30,26 @@ blueprint: Monastic Knight
 
 ## Rolle <!-- #role -->
 
-The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chapter.md): 180 hit points, a 37-point blow every 2.5 seconds, speed 8.5 and good armour all round (16 at the front, 9 on the sides, 6 behind), for 100 food and 20 gold. It is heavy cavalry that also heals and fights demons.
+Der Heilige Krieger ist ein Gottesritter aus dem [Heiligen Kapitel](../buildings/holy-chapter.md): 180 Trefferpunkte, alle 2,5 Sekunden ein Schlag mit 37 Schaden, Tempo 8,5 und gute Rüstung rundum (16 vorn, 9 an den Seiten, 6 hinten), für 100 Nahrung und 20 Gold. Er ist schwere Kavallerie, die auch heilt und Dämonen bekämpft.
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Heal](../commands/monastic-knight-heal.md):** costs 10 charge a second and heals one ally within 5 m by 15 hit points a second (25 after [Surgery](../upgrades/surgery.md)). A full charge bar (30) gives three ticks, 45 hit points. When the patient is whole it moves on to the nearest wounded ally within 30 m. Siege engines and other repairable units can't be healed this way.
-- **Heals itself** when it stands idle, hurt and with no enemy within 30 m, as long as it has charge.
-- **[Exorcise Demons](../commands/exorcism.md):** 20 damage to a demonic unit within 70 m, shared with the target's demonic comrades within 10 m. It costs 15 charge.
-- **Holy protection:** enemy spells fail on your units within 50 m of a Holy Warrior (Charm, Possess, Berserker Rage). It can't be charmed itself.
-- The charge bar refills by about 1 a second.
+- **[Heilen](../commands/monastic-knight-heal.md):** Kostet 10 Punkte pro Sekunde und heilt einen Verbündeten im Umkreis von 5 m um 15 Trefferpunkte pro Sekunde (25 mit [Chirurgie](../upgrades/surgery.md)). Ein voller Aufladebalken (30) reicht für drei Durchgänge, also 45 Trefferpunkte. Ist der Patient gesund, geht es mit dem nächsten verwundeten Verbündeten im Umkreis von 30 m weiter. Belagerungsgeräte und andere Einheiten, die man repariert, lassen sich so nicht heilen.
+- **Heilt sich selbst**, wenn er untätig und verletzt ist und kein Feind im Umkreis von 30 m steht, solange er Punkte hat.
+- **[Dämonen austreiben](../commands/exorcism.md):** 20 Schaden bei einer dämonischen Einheit im Umkreis von 70 m, verteilt mit ihren dämonischen Kameraden im Umkreis von 10 m. Es kostet 15 Punkte.
+- **Heiliger Schutz:** Bei deinen Einheiten im Umkreis von 50 m um einen Heiligen Krieger schlagen feindliche Zauber fehl (Bezaubern, Besessenheit, Berserkerwut). Er selbst kann nicht bezaubert werden.
+- Der Aufladebalken füllt sich um etwa 1 pro Sekunde.
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Archers and gunners**: 35 a blow to an [Archer](archer.md); 32 to a [Mangonel](mangonel.md).
-- **Missiles**: arrows do little through armour 16 (an [Archer](archer.md) does 1, a [Huntress of the Dawn](pagan-archer.md) 4).
-- **Pagan casters and demons** such as the [Succubus](succubus.md), which it hits hard and whose spells it blocks.
+- **Bogenschützen und Musketiere**: 35 pro Schlag bei einem [Bogenschützen](archer.md), 32 bei einem [Mangonel](mangonel.md).
+- **Geschosse**: Pfeile richten gegen Rüstung 16 wenig aus (ein [Bogenschütze](archer.md) 1, eine [Jägerin der Morgenröte](pagan-archer.md) 4).
+- **Heidnische Zauberkundige und Dämonen** wie der [Sukkubus](succubus.md), die er hart trifft und deren Zauber er abwehrt.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Formed pikes from the front**: a [Warrior of the Sun](pagan-pikeman.md) does 24 a blow, and a formed line makes it break off after one blow unless it is in a Wedge.
-- **Monsters and giants**: a [Stone Elemental](stone-elemental-large.md) or the [Imperial War Elephant](war-elephant.md) outclass it.
+- **Formierte Piken von vorn**: Ein [Krieger der Sonne](pagan-pikeman.md) richtet 24 pro Schlag an, und vor einer formierten Linie dreht er nach einem Schlag ab, wenn er nicht im Keil reitet.
+- **Ungeheuer und Riesen**: Ein [Steinelementar](stone-elemental-large.md) oder der [Imperiale Kriegselefant](war-elephant.md) ist ihm überlegen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -91,12 +91,12 @@ The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chap
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Tipps <!-- #tips -->
 
-- Use [Heal](../commands/monastic-knight-heal.md) between fights to patch up the army; leave it idle out of reach of the enemy and it heals itself.
-- Ride with your army against Pagans: its presence makes enemy succubus spells fail.
-- Charge archers and engines in a [Wedge](../commands/formation.md) for a triple first blow.
+- Flicke zwischen den Kämpfen mit [Heilen](../commands/monastic-knight-heal.md) deine Armee zusammen; lass ihn außer Reichweite des Feindes untätig stehen, dann heilt er sich selbst.
+- Lass ihn gegen Heiden mit deiner Armee reiten: In seiner Nähe schlagen die Zauber feindlicher Sukkuben fehl.
+- Stürme im [Keil](../commands/formation.md) gegen Bogenschützen und Belagerungsgeräte, dann wirkt der erste Schlag dreifach.

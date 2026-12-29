@@ -30,7 +30,7 @@ blueprint: Heavy Horseman
 
 ## Rolle <!-- #role -->
 
-The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the front, 5 at the sides and 0 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 40 wood, needs a [Sacred Grove](../buildings/temple.md) or [The Wickerman](../buildings/wickerman.md) and is not offered on the Imperial path.
+Der Schlachtreiter ist die heidnische schwere Kavallerie: 150 Trefferpunkte, Rüstung 10 vorn, 5 an den Seiten und 0 hinten und ein Schlag mit 29 Schaden bei Tempo 8,5. Er kostet 100 Nahrung und 40 Holz, benötigt einen [Heiligen Hain](../buildings/temple.md) oder den [Weidenmann](../buildings/wickerman.md) und wird auf dem imperialen Weg nicht angeboten.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 
@@ -70,33 +70,33 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 - [Üben](../commands/train.md)
 - [Munition auffüllen](../commands/resupply.md)
 - [Die nächste gewählte Einheit bewachen](../commands/guard.md)
-- [Flieht](../commands/run-away.md)
+- [Fliehen](../commands/run-away.md)
 - [Bewegen](../commands/move.md)
 <!-- /gen:commands -->
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[The Wickerman](../buildings/wickerman.md):** when it is finished, all your Battle Riders become [War Riders](heavy-horseman-upgrade.md), and new ones arrive as War Riders.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **Keil.** Im [Keil](../mechanics/formations.md) richtet der erste Schlag jedes Reiters dreifachen Schaden an.
+- **Abdrehen.** Trifft ein Reiter formierte schwere Infanterie von vorn und reitet dabei nicht im Keil, dreht er nach dem Schlag ab und reitet 25–35 m weg.
+- **[Der Weidenmann](../buildings/wickerman.md):** Ist er fertig, werden alle deine Schlachtreiter zu [Kriegsreitern](heavy-horseman-upgrade.md), und neue kommen gleich als Kriegsreiter.
+- Ist er untätig, läuft er vor [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) davon.
 
 ## Stark gegen <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Forschung, Erfahrung, Höhe und Formation: Angriff minus Rüstung auf der getroffenen Seite (siehe [Kampf](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner, 26 to a [Huntress of the Dawn](pagan-archer.md): two blows each.
-- **Siege engines**: 24 a blow to a mangonel or a bombard, and engines are rated poorly against it.
-- **Flanks and rears**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Schützen.** 27 pro Schlag bei einem Bogenschützen oder Musketier, 26 bei einer [Jägerin der Morgenröte](pagan-archer.md): jeweils zwei Schläge.
+- **Belagerungsgeräte**: 24 pro Schlag bei einem Mangonel oder einer Bombarde, und Belagerungsgeräte gelten als schlecht gegen ihn.
+- **Flanken und Rücken**: 23 in die Flanke eines [Waffenknechts](pikeman.md), 28 in den Rücken.
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 25, an [Imperial Pikeman](man-at-arms.md) 28, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Missiles from behind**: rear armour 0, so an arrow in the back does the full 15.
-- **Light cavalry**: rated well against it, and too fast to catch.
+- **Piken und Speere von vorn.** Ein [Waffenknecht](pikeman.md) richtet bei ihm 25 an, ein [Imperialer Pikenier](man-at-arms.md) 28, und von vorn dreht er nach einem Schlag ab, wenn er nicht im Keil reitet.
+- **Geschosse von hinten**: hintere Rüstung 0, ein Pfeil in den Rücken richtet also die vollen 15 an.
+- **Leichte Kavallerie**: gilt als gut gegen ihn, und er holt sie nicht ein.
 
 ## Tipps <!-- #tips -->
 
-- Charge the enemy's missile troops and flanks, in a Wedge for the first blow.
-- Never leave it standing in a melee; pull it out and charge again.
-- Build The Wickerman to upgrade all your riders at once.
+- Stürme gegen die Schützen und Flanken des Feindes, für den ersten Schlag im Keil.
+- Lass ihn nie im Handgemenge stehen; zieh ihn heraus und stürme erneut.
+- Bau den Weidenmann, um alle deine Reiter auf einmal zu verbessern.
