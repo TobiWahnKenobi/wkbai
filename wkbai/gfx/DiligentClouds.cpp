@@ -161,15 +161,15 @@ float CloudCover(float2 xz, float lod)
 	// the horizon. A broad noise (32 km a tile, features of about 8 and 3 km, drifting with the clouds) raises and
 	// lowers it by region, around the weather's own as the mean: fuller banks here, nearly open sky
 	// there. (First at 25 km and stronger: the clouds are drawn out to about 6 km, so the whole sky sat
-	// in one gap, empty, or in one bank.) In proportion to a thin cover (no banks out of a clear sky), less towards a full one (an
-	// overcast stays closed, rain does not fall out of gaps); none in a fog's sheet or
+	// in one gap, empty, or in one bank.) In proportion to a thin cover (no banks out of a clear sky), none from a cover of 0.8 (rain, snow
+	// and every overcast are exactly as before: closed, no rain out of gaps); none in a fog's sheet or
 	// a storm, which stay what the weather says. The ground shadows take this function too.
 	float amount = cShape.x;
 	{
 		const float2 bp = dp / 32000;
 		const float bank = cloudNoise.SampleLevel(cloudNoiseSampler, bp + float2(0.37, 0.81), 2).a * 0.65
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, bp * 2.9 + float2(0.12, 0.45), 2).a * 0.35;
-		amount = saturate(amount + (smoothstep(0.15, 0.85, bank) - 0.5) * 2 * min(0.18, min(amount * 0.45, (1 - amount) * 1.2))
+		amount = saturate(amount + (smoothstep(0.15, 0.85, bank) - 0.5) * 2 * min(0.18, amount * 0.45) * (1 - smoothstep(0.62, 0.8, amount))
 			* (1 - saturate((cWeather.x - 0.6) * 4)) * (1 - saturate(cWeather.y * 2)));
 	}
 	float cover = min(amount, 0.62);
