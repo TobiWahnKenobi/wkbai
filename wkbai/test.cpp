@@ -8425,6 +8425,16 @@ void Test_UnitHistory()
 		auto at = [&](const Vector3& base, float x, float z) { Vector3 p = base + Vector3(x, 0, z); p.y = server.terrain->getHeight(p.x, p.z); return p; };
 		struct Fight { const char* name; std::vector<SrvGORef> own, enemy; };
 		std::vector<Fight> fights;
+		// the enemy's own people of the map: archers shoot those who come near too
+		std::vector<SrvGORef> bystanders;
+		auto collect = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) bystanders.emplace_back((ServerGameObject*)child);
+					self(child, self);
+				}
+		};
+		collect(enemy, collect);
 		auto weaken = [&](std::vector<SrvGORef>& list, float f) { for (auto& r : list) r->setItem(hp, r->getItem(hp) * f); };
 		// 1: spearmen against weakened spearmen
 		{
@@ -8527,6 +8537,8 @@ void Test_UnitHistory()
 			check(ownKills > 0, std::string(f.name) + ": our side has kills");
 			allEnemyDead += enemyDead; allOwnDead += ownDead; allOwnKills += ownKills; allEnemyKills += enemyKills;
 		}
+		printf("UNITTEST bystanders: enemy dead %d of %d\n", dead(bystanders), (int)bystanders.size());
+		allEnemyDead += dead(bystanders);
 		// (units of one fight may shoot into another: the totals must match)
 		check(allOwnKills == allEnemyDead, "every enemy death credited to our side (" + std::to_string(allOwnKills) + " of " + std::to_string(allEnemyDead) + ")");
 		check(allEnemyKills == allOwnDead, "every own death credited to the enemy (" + std::to_string(allEnemyKills) + " of " + std::to_string(allOwnDead) + ")");
