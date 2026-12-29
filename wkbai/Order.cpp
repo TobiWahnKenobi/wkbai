@@ -51,6 +51,41 @@ static void RunProximityDissatisfied(const TaskBlueprint* bp, ServerGameObject* 
 	bp->proximityDissatisfiedSequence.run(self);
 }
 
+// The tasks and orders whose sequences are running, the innermost last (WKB.exe's lists 0x8da178
+// and 0x8da124): what TERMINATE_THIS_TASK (0x49f2c0) and TERMINATE_THIS_ORDER (0x49f0b0) end. Not
+// the unit's front order: TASK "Set Skirmish Marker" gives the retreat ("Skirmish Move To Marker",
+// DO_FIRST) and then ends itself. Ending the front one ended the retreat instead; the marker task,
+// without a trigger, then ran for good, and an archer with heavy infantry or cavalry in its
+// skirmish range shot once and stood there.
+static thread_local std::vector<Task*> g_runningTasks;
+static thread_local std::vector<Order*> g_runningOrders;
+struct RunningTask {
+	RunningTask(Task* task) { g_runningTasks.push_back(task); }
+	~RunningTask() { g_runningTasks.pop_back(); }
+};
+struct RunningOrder {
+	RunningOrder(Order* order) { g_runningOrders.push_back(order); }
+	~RunningOrder() { g_runningOrders.pop_back(); }
+};
+
+// (another unit's reaction run from inside a sequence, or none running: its own current ones)
+Task* ThisTask(ServerGameObject* self)
+{
+	if (!g_runningTasks.empty() && g_runningTasks.back()->order->gameObject == self)
+		return g_runningTasks.back();
+	Order* order = self->orderConfig.getCurrentOrder();
+	return order ? order->getCurrentTask() : nullptr;
+}
+
+Order* ThisOrder(ServerGameObject* self)
+{
+	if (!g_runningOrders.empty() && g_runningOrders.back()->gameObject == self)
+		return g_runningOrders.back();
+	if (!g_runningTasks.empty() && g_runningTasks.back()->order->gameObject == self)
+		return g_runningTasks.back()->order;
+	return self->orderConfig.getCurrentOrder();
+}
+
 void Order::init()
 {
 	for (auto& task : this->tasks)
@@ -63,9 +98,9 @@ void Order::start()
 	if (isWorking()) return;
 	this->state = OTS_PROCESSING;
 	this->currentTask = 0;
-	this->blueprint->initSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->initSequence.run(this->gameObject); }
 	this->getCurrentTask()->start();
-	this->blueprint->startSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->startSequence.run(this->gameObject); }
 }
 
 void Order::suspend()
@@ -74,14 +109,16 @@ void Order::suspend()
 	this->state = OTS_SUSPENDED;
 	this->tasks[this->currentTask]->suspend();
 	// (no shipped script has a SUSPENSION_SEQUENCE; mods may, WKB.exe 0x505970 runs it)
-	this->blueprint->suspensionSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->suspensionSequence.run(this->gameObject); }
 }
 
 void Order::resume()
 {
 	this->state = OTS_PROCESSING;
-	this->tasks[this->currentTask]->resume();
-	this->blueprint->resumptionSequence.run(this->gameObject);
+	// (its running task may have ended itself while the order was put aside: the next one starts)
+	if (this->tasks[this->currentTask]->state == OTS_SUSPENDED)
+		this->tasks[this->currentTask]->resume();
+	{ RunningOrder _(this); this->blueprint->resumptionSequence.run(this->gameObject); }
 }
 
 void Order::cancel()
@@ -89,7 +126,7 @@ void Order::cancel()
 	if (isDone()) return;
 	this->state = OTS_CANCELLED;
 	this->tasks[this->currentTask]->cancel();
-	this->blueprint->cancellationSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->cancellationSequence.run(this->gameObject); }
 	this->gameObject->updateBuildingOrderCount(this->blueprint);
 }
 
@@ -98,7 +135,7 @@ void Order::terminate()
 	if (isDone()) return;
 	this->state = OTS_TERMINATED;
 	this->tasks[this->currentTask]->terminate();
-	this->blueprint->terminationSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->terminationSequence.run(this->gameObject); }
 	this->gameObject->updateBuildingOrderCount(this->blueprint);
 }
 
@@ -197,6 +234,7 @@ float Task::AnimationSpeedToFit(ServerGameObject* go, int anim) const
 void Task::start()
 {
 	if (isWorking()) return;
+	RunningTask _running(this);
 	TraceTask(this, "start");
 	this->state = OTS_PROCESSING;
 	// a fresh start: no saved arrival, and the triggers start anew on arriving (a task loaded
@@ -330,6 +368,7 @@ static void TraceTask(const Task* task, const char* what)
 void Task::suspend()
 {
 	if (!isWorking()) return;
+	RunningTask _running(this);
 	this->state = OTS_SUSPENDED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
@@ -342,6 +381,7 @@ void Task::suspend()
 
 void Task::resume()
 {
+	RunningTask _running(this);
 	TraceTask(this, "resume");
 	this->state = OTS_PROCESSING;
 	this->blueprint->resumptionSequence.run(this->order->gameObject);
@@ -356,6 +396,7 @@ void Task::resume()
 void Task::cancel()
 {
 	if (isDone()) return;
+	RunningTask _running(this);
 	this->state = OTS_CANCELLED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
@@ -370,12 +411,16 @@ void Task::terminate()
 {
 	if (isDone()) return;
 	TraceTask(this, "terminate");
+	RunningTask _running(this);
+	const bool aside = this->state == OTS_SUSPENDED; // (the walk and animation are the order's in front)
 	this->state = OTS_TERMINATED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
-	if (go->movementController.isMoving())
-		go->movementController.stopMovement();
-	go->setAnimation(0);
+	if (!aside) {
+		if (go->movementController.isMoving())
+			go->movementController.stopMovement();
+		go->setAnimation(0);
+	}
 	if (ServerGameObject* t = target.get(); t && attackPathOf == t->id && t->getPlayer() == go->getPlayer())
 		go->orderConfig.stepAwayFrom = t->id;
 	this->releaseAttackPath();
@@ -385,6 +430,7 @@ void Task::terminate()
 
 void Task::process()
 {
+	RunningTask _running(this);
 	if (this->state == OTS_SUSPENDED)
 		this->resume();
 	else if (this->state != OTS_PROCESSING)

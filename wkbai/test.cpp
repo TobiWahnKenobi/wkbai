@@ -19426,6 +19426,7 @@ void Test_MapWater();
 void Test_Tides();
 void Test_FogKinds(); // FogKindsTest.cpp
 void Test_RangedHits(); // RangedHitsTest.cpp
+void Test_OwnTask(); // OwnTaskTest.cpp
 void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
@@ -21952,6 +21953,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_SaveGap, "Save gap: a game saved between the weather's update and the AI's look at it, loaded: the shelters, the farmers indoors and the time of year there from its first step, the same game; a save without them noticed"},
 {Test_FogKinds, "Kinds of fog: the sight's rule by place, nothing changed with it off, morning fog in the valleys, sea fog on the coasts, cloud on the hills, the save and the message, how often each comes by climate (WKB_FOG_YEARS: over many years)"},
 {Test_RangedHits, "What ranged units hit: scaled objects' hit boxes, archers, gunners, siege engines and boats at standing and walking men, blocks, buildings and a hilltop"},
+{Test_OwnTask, "The task a script ends as its own: archers near a knight retreat and shoot on (a save then too), a sapper out of wood waits, no room in a tower, training done, a siege tower climbed"},
 };
 
 void LaunchTest()
@@ -21978,6 +21980,7 @@ void LaunchTest()
 		{ "SaveGap", Test_SaveGap },
 		{ "FogKinds", Test_FogKinds },
 		{ "RangedHits", Test_RangedHits },
+		{ "OwnTask", Test_OwnTask },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },
