@@ -3360,7 +3360,7 @@ void DiligentSkyRenderer::render()
 				// the local fog's own colour at dawn and dusk (AirFog.h, LocalFogTint): the light of
 				// the whole sky on level ground (the rows at 4, 22 and 50 degrees and the zenith by
 				// their share of it), most of the way to a grey-blue: the droplets scatter every
-				// colour alike, and the sky's light mixes in the fog
+				// colour alike, and the sky's light mixes in the fog. As bright as the haze away from the sun
 				float body[3] = {};
 				for (int i = 0; i < 3; i++) {
 					static const float SHARE[3] = { 0.05f, 0.295f, 0.538f };
@@ -3372,7 +3372,7 @@ void DiligentSkyRenderer::render()
 				const float bodyL = 0.3f * body[0] + 0.59f * body[1] + 0.11f * body[2];
 				static const float COOL[3] = { 0.86f, 0.97f, 1.16f };
 				for (int i = 0; i < 3; i++)
-					env.localFogColour[i] = std::clamp(0.9f * (body[i] + (bodyL * COOL[i] - body[i]) * 0.6f), 0.0f, 1.0f);
+					env.localFogColour[i] = std::clamp(1.12f * (body[i] + (bodyL * COOL[i] - body[i]) * 0.6f), 0.0f, 1.0f);
 				rainy(env.localFogColour);
 				env.localFogColour[3] = dusk;
 				for (int i = 0; i < 3; i++)
