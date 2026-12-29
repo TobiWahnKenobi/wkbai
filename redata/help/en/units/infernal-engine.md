@@ -92,7 +92,7 @@ Damage numbers below are per blow or per shot, before research, experience, heig
 
 - **Cavalry and fast troops.** Every kind of cavalry is rated very well against it; a knight does 24 a blow from the front and 28 from behind.
 - **Archers and gunners**: it has no arrow armour, so an arrow does 10 and a bullet 15.
-- **Your own troops in the way**: bile and slime hurt your units as much as the enemy's.
+- **Your own troops near the target**: bile and slime hurt your units as much as the enemy's.
 
 ## Tips
 

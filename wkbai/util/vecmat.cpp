@@ -4,6 +4,7 @@
 
 #include "vecmat.h"
 #include "DetMath.h"
+#include <cmath>
 
 Matrix Matrix::getTranslationMatrix(const Vector3 & translation)
 {
@@ -173,6 +174,15 @@ Matrix Matrix::getInverse4x3() const
 			inv.m[j][i] = m[i_1][j_1] * m[i_2][j_2] - m[i_1][j_2] * m[i_2][j_1];
 		}
 	}
+	// over the determinant, as WKB.exe's 0x5cbe10: without it the inverse of a matrix scaled by s was
+	// s^3 too large. Nearly every character has SCALE_APPEARANCE 1.5, so missiles were tested against
+	// boxes 3.4 times too small and flew through units. (A turn alone has 1, give or take rounding:
+	// left as it is, so the cameras' inverses stay the same to the bit.)
+	const float det = m[0][0] * inv.m[0][0] + m[0][1] * inv.m[1][0] + m[0][2] * inv.m[2][0];
+	if (det != 0.0f && std::abs(det - 1.0f) > 1e-5f)
+		for (int i = 0; i < 3; i++)
+			for (int j = 0; j < 3; j++)
+				inv.m[i][j] /= det;
 	return Matrix::getTranslationMatrix(-getTranslationVector()) * inv;
 }
 

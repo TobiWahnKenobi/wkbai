@@ -72,4 +72,4 @@ The formation marches at its slowest member's pace either way.
 
 ![A Line of pikemen holding against cavalry, with an Orb behind](shot:mech-formations-line-orb)
 
-> **wkbai.** In this version of wkbai a standing formation without an order turns to face an attack from its flank or rear, when the attackers are more than 50° off its front: wkbai's own rule. The original never turns a formation; its members only leave it. This version also doesn't share damage between members yet: each member takes its own hits in full. Both are being brought in line with the original. Earlier versions of wkbai let only the first three members of a formation fight while the rest stood by; now every member fights, as in the original.
+> **wkbai.** Earlier versions of wkbai let only the first three members of a formation fight while the rest stood by; now every member fights, as in the original.
