@@ -272,9 +272,12 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		const float random = WeatherCoverFor(v.weather, client->environmentWeatherEnds, &centre);
 		v.weatherCover = es.weatherCover >= 0 ? es.weatherCover / 100.0f : random;
 		coverShift = v.weatherCover - centre;
+		v.weatherBanks = WeatherBanksFor(v.weather, client->environmentWeatherEnds);
 	}
-	else
+	else {
 		v.weatherCover = -1.0f;
+		v.weatherBanks = 1.0f;
+	}
 	const float stCloud = std::clamp(st.cloudCover + coverShift, 0.0f, 1.0f);
 	// the air's humidity: the weather's, the season's shift, dew from night to mid-morning, the
 	// wet ground; eased like the rest

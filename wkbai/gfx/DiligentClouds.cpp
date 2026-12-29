@@ -73,7 +73,8 @@ cbuffer CloudBuffer
 	float4 CloudReflSun;
 	float4 CloudReflDir;
 	// the night's lights (Ultra's emitter lights, the window pools; RenderSettings::nightLightDistance):
-	// LightRegion the lights' own grid (giLightGrid): its corner x, z, 1 / its size; LightFade the
+	// LightRegion the lights' own grid (giLightGrid): its corner x, z, 1 / its size (w: the cloud cover's
+	// unevenness, CloudCover's banks: 1 the plain strength, WeatherBanksFor); LightFade the
 	// point the camera looks at (x, z), where the lights begin to fade (z) and are gone (w)
 	float4 LightRegion;
 	float4 LightFade;
@@ -162,14 +163,15 @@ float CloudCover(float2 xz, float lod)
 	// lowers it by region, around the weather's own as the mean: fuller banks here, nearly open sky
 	// there. (First at 25 km and stronger: the clouds are drawn out to about 6 km, so the whole sky sat
 	// in one gap, empty, or in one bank.) In proportion to a thin cover (no banks out of a clear sky), none from a cover of 0.8 (rain, snow
-	// and every overcast are exactly as before: closed, no rain out of gaps); none in a fog's sheet or
+	// and every overcast are exactly as before: closed, no rain out of gaps); by the spell's own strength (LightRegion.w, WeatherBanksFor:
+	// some skies even, some banked); none in a fog's sheet or
 	// a storm, which stay what the weather says. The ground shadows take this function too.
 	float amount = cShape.x;
 	{
 		const float2 bp = dp / 32000;
 		const float bank = cloudNoise.SampleLevel(cloudNoiseSampler, bp + float2(0.37, 0.81), 2).a * 0.65
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, bp * 2.9 + float2(0.12, 0.45), 2).a * 0.35;
-		amount = saturate(amount + (smoothstep(0.15, 0.85, bank) - 0.5) * 2 * min(0.18, amount * 0.45) * (1 - smoothstep(0.62, 0.8, amount))
+		amount = saturate(amount + (smoothstep(0.15, 0.85, bank) - 0.5) * 2 * min(0.18, amount * 0.45) * LightRegion.w * (1 - smoothstep(0.62, 0.8, amount))
 			* (1 - saturate((cWeather.x - 0.6) * 4)) * (1 - saturate(cWeather.y * 2)));
 	}
 	float cover = min(amount, 0.62);
@@ -975,6 +977,7 @@ const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 	{ 0.00f, 260, 110, 0.0f, 0.0f, 0.8f, 0.50f, 1.05f, 0.45f, 0.70f, 1.0f }, // drought: altocumulus stratiformis, some cirrus
 };
 
+static float s_cloudBanks = 1.0f; // the cover's unevenness now (LightRegion.w)
 static bool stormTestAnywhere = false; // (WKBAI_STORM_LIFE's growing 2)
 // the way a weather front comes: the wind's (Wind.h) as it was when the front set out (a veering
 // wind doesn't swing a front already on its way)
@@ -1073,6 +1076,13 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			const float k = 1.0f - std::exp(-dt / 15.0f);
 			for (int i = 0; i < 11; i++)
 				to[i] += (tgt[i] - to[i]) * k;
+		}
+		// how uneven the cover is (CloudCover's banks and gaps): the spell's own (WeatherBanksFor),
+		// eased like the cover; test hook WKBAI_CLOUD_BANKS=<strength> holds it
+		{
+			static const char* const hold = getenv("WKBAI_CLOUD_BANKS");
+			const float banks = hold ? (float)atof(hold) : env.cloudWeatherKind >= 0 ? g_environment.weatherBanks : 1.0f;
+			s_cloudBanks = firstWeather ? banks : s_cloudBanks + (banks - s_cloudBanks) * (1.0f - std::exp(-dt / 15.0f));
 		}
 		float tCam = 1;
 		if (env.frontActive) {
@@ -1322,7 +1332,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,
 		g_cloudReflect[0], g_cloudReflect[1], g_cloudReflect[2], g_cloudReflect[3],
 		g_cloudReflect[4], g_cloudReflect[5], g_cloudReflect[6], g_cloudReflect[7],
-		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, 0.0f,
+		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, std::clamp(s_cloudBanks, 0.0f, 2.0f),
 		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 	};
 	static_assert(sizeof(data) <= 416, "the cloud buffer's size (CreateCloudResources)");
