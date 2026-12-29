@@ -298,8 +298,8 @@ struct ActionExecuteOneAtRandom : Action {
 
 struct ActionTerminateThisTask : Action {
 	virtual void run(SrvScriptContext* ctx) override {
-		if (Order *order = ctx->getSelf()->orderConfig.getCurrentOrder())
-			order->getCurrentTask()->terminate();
+		if (Task* task = ThisTask(ctx->getSelf()))
+			task->terminate();
 	}
 	virtual void parse(GSFileParser & gsf, const GameSet & gs) override {}
 };
@@ -307,7 +307,7 @@ struct ActionTerminateThisTask : Action {
 struct ActionTerminateThisOrder : Action {
 	bool endsOrder() const override { return true; }
 	virtual void run(SrvScriptContext* ctx) override {
-		if (Order *order = ctx->getSelf()->orderConfig.getCurrentOrder())
+		if (Order* order = ThisOrder(ctx->getSelf()))
 			order->terminate();
 	}
 	virtual void parse(GSFileParser & gsf, const GameSet & gs) override {}

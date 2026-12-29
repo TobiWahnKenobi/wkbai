@@ -102,6 +102,10 @@ void GameObjBlueprint::addMadeSwim(BPAppearance& ap)
 void GameObjBlueprint::init(int i_bpClass, int i_bpId, const std::string &i_name, GameSet *i_gameSet) {
 	bpClass = i_bpClass; bpId = i_bpId; name = i_name; gameSet = i_gameSet;
 	displayOnMinimap = (bpClass == Tags::GAMEOBJCLASS_CHARACTER || bpClass == Tags::GAMEOBJCLASS_BUILDING);
+	// what WKB.exe's blueprints start with, read in the running game (docs/re/missiles-removal-siege-carts.md A):
+	// missiles pass through the characters of the firer's side and its allies, and through every prop
+	ignoreFriendlyMissileCollision = bpClass == Tags::GAMEOBJCLASS_CHARACTER;
+	ignoreAllMissileCollision = bpClass == Tags::GAMEOBJCLASS_PROP;
 }
 
 void GameObjBlueprint::parse(GSFileParser & gsf, const std::string &directory, bool isExtension) {
