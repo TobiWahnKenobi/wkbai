@@ -88,5 +88,11 @@ float SeaFogShare(int climateClass, int season);
 float HillFogShare(int climateClass, int season);
 // the fog weather comes this much less often with the kinds on (its weight), the others besides
 constexpr float FOG_KINDS_WEATHER_WEIGHT = 0.6f;
+// what the thickest fog takes off the sight ranges with the kinds on: 25 % of them left (the user,
+// 2026-12-29: "100% fog should shorten visibility more", 25 %). With the kinds off the fog weather
+// keeps its 0.5.
+constexpr float FOG_KINDS_SIGHT = 0.75f;
+// the least the sight ranges are cut to by everything together: 30 %, in a fog of the kinds 25 %
+constexpr float LeastSight(bool fogKinds, float fog) { return fogKinds && fog > 0.0f ? 0.25f : 0.3f; }
 // a local fog counts as there (its name in the top bar, the chronicle's words) from this strength
 constexpr float FOG_NAMED = 0.35f;
