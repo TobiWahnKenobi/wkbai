@@ -35,7 +35,7 @@ Die Jägerin der Morgenröte ist die heidnische Bogenschützin: alle 4 Sekunden 
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen über das Hindernis, dann aber weniger genau.
+- **[Pfeil schießen](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen über das Hindernis, dann aber weniger genau.
 - **[Plänkeln](../commands/skirmish-mode.md):** Sie weicht vor feindlicher schwerer Infanterie, schwerer Kavallerie oder einem kämpfenden Belagerungstier zurück, wenn sie näher als etwa 35 m kommen, und schießt dabei weiter (nicht in einer Formation und nicht, wenn deine schwere Infanterie dicht vor ihr steht). [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
@@ -82,7 +82,7 @@ Die Jägerin der Morgenröte ist die heidnische Bogenschützin: alle 4 Sekunden 
 - [Karren nehmen](../commands/take-cart.md)
 - [Dunkles Portal betreten](../commands/enter-dark-portal.md)
 - [Verhören](../commands/interrogate.md)
-- [Brandpfeil](../commands/fire-arrow.md)
+- [Pfeil schießen](../commands/fire-arrow.md)
 - [Truppen zu Bauern machen](../commands/military-unit-convert-to-peasant.md)
 - [Besetzen](../commands/garrison.md)
 - [An Bord gehen](../commands/board-vessel.md)

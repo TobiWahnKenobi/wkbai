@@ -64,7 +64,7 @@ Der Imperiale Bogenschütze ist der Elite-Schütze des imperialen Wegs: 70 Treff
 - [Plänkeln](../commands/skirmish-mode.md)
 - [Karren nehmen](../commands/take-cart.md)
 - [Verhören](../commands/interrogate.md)
-- [Brandpfeil](../commands/fire-arrow.md)
+- [Pfeil schießen](../commands/fire-arrow.md)
 - [Jagen (mit Geschossen)](../commands/hunt-missile.md)
 - [Truppen zu Bauern machen](../commands/military-unit-convert-to-peasant.md)
 - [Besetzen](../commands/garrison.md)
@@ -80,7 +80,7 @@ Der Imperiale Bogenschütze ist der Elite-Schütze des imperialen Wegs: 70 Treff
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Brandpfeil](../commands/fire-arrow.md):** 20 Schaden, etwa alle 6 s ein Pfeil, Reichweite 125 m. Sieht er sein Ziel nicht, schießt er im hohen Bogen über Mauern und Hügel.
+- **[Pfeil schießen](../commands/fire-arrow.md):** 20 Schaden, etwa alle 6 s ein Pfeil, Reichweite 125 m. Sieht er sein Ziel nicht, schießt er im hohen Bogen über Mauern und Hügel.
 - **Munition:** 10 Pfeile. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
 - **[Plänkeln](../commands/skirmish-mode.md):** weicht vor näher kommenden Feinden auf 40 m zurück.
 - **[Jagen (mit Geschossen)](../commands/hunt-missile.md):** schießt Schafe.

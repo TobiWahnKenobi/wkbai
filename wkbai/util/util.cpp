@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <nlohmann/json.hpp>
 #include "../settings.h"
+#include "../HostText.h"
+#include "../Localization.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -31,7 +33,23 @@ void fc_ferr(const char *f, int l, const char *s, ...)
 	puts(msg);
 #ifdef _WIN32
 	if (DialogsAllowed())
-		MessageBoxA(NULL, msg, "Fatal Error", 16);
+	{
+		// the box in the player's language, the log above in English. (Loc may not be up yet, and
+		// what it needs may be what failed: then the English, and no second failure on top)
+		static bool failing = false;
+		std::string shown = msg, title = "Fatal Error";
+		if (!failing) {
+			failing = true;
+			try {
+				if (Loc::CurrentLanguage() == "en")
+					Loc::InitForMessage();
+				shown = Tr("box.fatal", "Error: {error}\n\nPlace in the program: {file}, line {line}", { { "error", FatalErrorText(t) }, { "file", std::string(f) }, { "line", std::to_string(l) } });
+				title = Tr("box.fatal-title", "Fatal Error");
+			}
+			catch (...) {}
+		}
+		ShowErrorBox(title, shown);
+	}
 #endif
 	fflush(stdout); abort(); exit(-2);
 }

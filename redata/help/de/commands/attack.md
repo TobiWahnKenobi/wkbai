@@ -8,7 +8,7 @@ translation-of: 43351839e656
 
 ## Rolle <!-- #role -->
 
-Schickt die ausgewählten Soldaten in den Kampf gegen eine feindliche Einheit, ein Gebäude oder eine Formation. Du gibst den Befehl mit einem Rechtsklick auf den Feind. Nahkämpfer, Kavallerie, Belagerungsgeräte und die meisten Spezialeinheiten benutzen ihn; Bogenschützen, Musketiere und Speerwerfer führen beim Rechtsklick stattdessen ihre eigenen Schussbefehle aus ([Brandpfeil](fire-arrow.md), [Feuer (Kugel)](fire-bullet.md), [Speer werfen](fire-javelin.md)).
+Schickt die ausgewählten Soldaten in den Kampf gegen eine feindliche Einheit, ein Gebäude oder eine Formation. Du gibst den Befehl mit einem Rechtsklick auf den Feind. Nahkämpfer, Kavallerie, Belagerungsgeräte und die meisten Spezialeinheiten benutzen ihn; Bogenschützen, Musketiere und Speerwerfer führen beim Rechtsklick stattdessen ihre eigenen Schussbefehle aus ([Pfeil schießen](fire-arrow.md), [Feuer (Kugel)](fire-bullet.md), [Speer werfen](fire-javelin.md)).
 
 ## So funktioniert es <!-- #how-it-works -->
 

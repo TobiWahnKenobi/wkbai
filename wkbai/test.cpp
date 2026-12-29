@@ -16840,6 +16840,12 @@ void Test_Localization()
 		== "keine Antwort von http://x:7350: die Antwort ist zu gro\xC3\x9F"
 		&& HostReasonText("no answer from http://x:7350: the request failed (12029)")
 		== "keine Antwort von http://x:7350: Anfrage fehlgeschlagen (12029)");
+	check("relay's last words", HostReasonText("your connection to the spectator relay was too slow for this game").find("zu langsam") != std::string::npos
+		&& HostChatText("The game ended: the game's host left.").find("Host des Spiels") != std::string::npos);
+	check("fatal errors", FatalErrorText("The save game \"a.sav\" is damaged or not a save game: it has no level.").find("\"a.sav\"") == std::string::npos
+		&& FatalErrorText("The save game \"a.sav\" is damaged or not a save game: it has no level.").find("a.sav") != std::string::npos
+		&& FatalErrorText("Diligent: could not create the swap chain.").find("the swap chain.") != std::string::npos
+		&& FatalErrorText("OBJECT_CREATION has no object type defined!") == "OBJECT_CREATION has no object type defined!");
 	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");

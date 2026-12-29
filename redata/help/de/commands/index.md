@@ -19,7 +19,6 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 |---|---|---|
 | [Angreifen](attack.md) | nein | 40 Einheiten |
 | [Bewegen](move.md) | ja | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Tribok](../units/trebuchet.md) |
-| [Brandpfeil](fire-arrow.md) | nein | [Berittene Jägerin](../units/pagan-mounted-bowoman.md), [Bogenschütze](../units/archer.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Jägerin der Morgenröte](../units/pagan-archer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md) |
 | [Der nächsten gewählten Einheit folgen](follow.md) | nein | [Dragoner](../units/mounted-hand-gunner.md) |
 | [Die nächste gewählte Einheit bewachen](guard.md) | nein | 8 Einheiten |
 | [Erobern](capture.md) | nein | 50 Einheiten |
@@ -32,6 +31,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 | [Halt](halt.md) | nein | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Sprengkarren](../units/explosive-cart.md) |
 | [Nach Belieben angreifen](aggression.md) | ja | 22 Einheiten |
 | [Nicht schießen](hold-fire.md) | ja | 20 Einheiten und 16 Gebäude |
+| [Pfeil schießen](fire-arrow.md) | nein | [Berittene Jägerin](../units/pagan-mounted-bowoman.md), [Bogenschütze](../units/archer.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Jägerin der Morgenröte](../units/pagan-archer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md) |
 | [Plänkeln](skirmish-mode.md) | ja | 9 Einheiten |
 | [Rakete abfeuern](fire-rocket.md) | nein | [Raketenwerfer](../units/rocket-launcher.md) |
 | [Speer werfen](fire-javelin.md) | nein | [Speerwerfer](../units/javelineer.md) |

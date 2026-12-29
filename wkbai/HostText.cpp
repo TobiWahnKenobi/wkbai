@@ -29,6 +29,8 @@ namespace {
 		TrLine("host.too-slow-left", "{name} held the game back too long and left it"),
 		TrLine("host.game-stops", "The game stops: {reason}"),
 		TrLine("host.spectators", "Spectators: {reason}"),
+		TrLine("host.relay-shown-later", "(The game is shown {seconds} s late: it appears here once that long has passed.)"),
+		TrLine("host.relay-game-ended", "The game ended: {reason}."),
 	};
 
 	// why a game stopped or a host or relay turned a player away, and what the game waits for (the
@@ -131,6 +133,12 @@ namespace {
 		TrLine("host.relay-passwords", "Too many wrong passwords: wait a minute"),
 		TrLine("host.relay-no-place", "No spectator place left"),
 		TrLine("host.relay-ended", "The game ended"),
+		TrLine("host.relay-game-host-left", "the game's host left"),
+		TrLine("host.relay-lost-host", "the spectator relay lost the host for a moment: join it again from the Multiplayer menu"),
+		TrLine("host.relay-you-too-slow", "your connection to the spectator relay was too slow for this game"),
+		TrLine("host.relay-play-too-large", "the game sent more than the spectator relay keeps"),
+		TrLine("host.relay-game-too-large", "The game sent more than this relay keeps of a game ({n} MB)"),
+		TrLine("host.relay-games-too-large", "The game sent more than this relay keeps (it holds {n} MB of all games)"),
 		TrLine("host.relay-no-room", "The relay had no room for the map (it holds {n} MB of all games): watch with the map installed"),
 		TrLine("host.relay-map-too-large", "The map is larger than this relay keeps ({n} MB): watch with the map installed"),
 		// the matchmaking server's (NakamaService, HttpClient)
@@ -289,6 +297,32 @@ namespace {
 		TrLine("mapc.stage-report", "the ground: the report"),
 	};
 
+	// why the game stops at once (ferr): the log's in English, the box's translated. A fault inside
+	// the program not listed here keeps its English words in the box: they are for its report
+	constexpr Line ERRORS[] = {
+		TrLine("err.file-missing", "The file \"{file}\" is missing. It is neither in the game (data.bcp) nor in a mod.\n\nIf you use mods, one of them may need a file it doesn't bring: take the mods out of the game folder and try again. Without mods, let Steam check the game's files, and check \"gamePath\" in wkconfig.json."),
+		TrLine("err.save-no-level", "The save game \"{file}\" is damaged or not a save game: it has no level."),
+		TrLine("err.save-no-game-set", "The save game \"{file}\" is damaged or not a save game: it has no game set."),
+		TrLine("err.map-folder", "The map folder \"{file}\" could not be found or compiled (its build\\report.json says why)."),
+		TrLine("err.terrain-short", "The terrain file \"{file}\" is damaged: it ends too soon."),
+		TrLine("err.terrain-size", "The terrain file \"{file}\" is damaged: a size of {size} tiles with an edge of {edge}."),
+		TrLine("err.terrain-step", "The terrain file \"{file}\" is damaged: a height step of {step}."),
+		TrLine("err.terrain-tiles", "The terrain file \"{file}\" is damaged: its tiles don't match its texture tables."),
+		TrLine("err.terrain-kinds", "The terrain file \"{file}\" is damaged: {n} tile kinds listed after its tiles."),
+		TrLine("err.terrain-texture", "The terrain file \"{file}\" uses a texture its group \"{group}\" doesn't have ({id})."),
+		TrLine("err.data-bcp", "Cannot load BCP file."),
+		TrLine("err.no-memory", "No mem. left for reading the file \"{file}\"."),
+		TrLine("err.model-vertices", "glTF model {file} has {n} vertices; at most 65535 are supported."),
+		TrLine("err.image", "Could not read an image: {detail}"),
+		TrLine("err.image-short", "{file}: the file is too short."),
+		TrLine("err.vulkan", "Diligent: could not create the Vulkan device."),
+		TrLine("err.d3d12-dll", "Diligent: could not load d3d12.dll."),
+		TrLine("err.d3d12", "Diligent: could not create the Direct3D 12 device."),
+		TrLine("err.graphics-create", "Diligent: could not create {detail}"),
+		TrLine("err.graphics-compile", "Diligent: failed to compile {detail}"),
+		TrLine("err.exception", "Unhandled exception: {detail}"),
+	};
+
 	// the frame's passes in the timings window (Ctrl+F12): PROFILE_SCOPE's names
 	constexpr Line PASSES[] = {
 		TrLine("pass.ambient-occlusion", "Ambient occlusion"),
@@ -403,6 +437,12 @@ std::string MapCompilerText(const std::string& text)
 {
 	std::string out;
 	return Loc::CurrentLanguage() != "en" && Translate(MAP, text, out) ? out : text;
+}
+
+std::string FatalErrorText(const std::string& text)
+{
+	std::string out;
+	return Loc::CurrentLanguage() != "en" && Translate(ERRORS, text, out) ? out : text;
 }
 
 std::string PassText(const std::string& name)

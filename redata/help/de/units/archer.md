@@ -66,7 +66,7 @@ Der Bogenschütze ist der einfache Fernkämpfer: 60 Nahrung und 20 Holz in der [
 - [Munition auffüllen](../commands/resupply.md)
 - [Belagerungsturm erklimmen](../commands/scale-siege-tower.md)
 - [Karren nehmen](../commands/take-cart.md)
-- [Brandpfeil](../commands/fire-arrow.md)
+- [Pfeil schießen](../commands/fire-arrow.md)
 - [Aas fressen](../commands/eat-carrion.md)
 - [Truppen zu Bauern machen](../commands/military-unit-convert-to-peasant.md)
 - [Besetzen](../commands/garrison.md)
@@ -80,7 +80,7 @@ Der Bogenschütze ist der einfache Fernkämpfer: 60 Nahrung und 20 Holz in der [
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Brandpfeil](../commands/fire-arrow.md):** 15 Schaden, etwa alle 3,2 s ein Pfeil, Reichweite 70 m. Sieht er sein Ziel nicht direkt, schießt er im hohen Bogen über Mauern und Hügel, dann aber weniger genau.
+- **[Pfeil schießen](../commands/fire-arrow.md):** 15 Schaden, etwa alle 3,2 s ein Pfeil, Reichweite 70 m. Sieht er sein Ziel nicht direkt, schießt er im hohen Bogen über Mauern und Hügel, dann aber weniger genau.
 - **Munition:** 6 Pfeile. Munition füllt sich von selbst um etwa 1 Punkt pro Sekunde auf, schneller im Umkreis von 25 m um einen [Vorratswagen](supply-wagon.md) (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Von allein ist ein Pfeil nach etwa 14 s wieder da.
 - **Brandpfeile.** Sind die [Brandpfeile](../upgrades/flaming-arrow.md) erforscht (im [Gildenhaus](../buildings/guildhall-stone.md)), schießen Bogenschützen auf Gebäude, Schiffe und Sprengkarren von selbst mit brennenden Pfeilen. Ein Brandpfeil verbraucht Munition für zwei Pfeile. Ein getroffenes Gebäude kann je nach Brandschutz Feuer fangen, und das Feuer greift auf Gebäude im Umkreis von 25 m über.
 - **[Plänkeln](../commands/skirmish-mode.md):** weicht vor näher kommenden Feinden auf 30 m zurück und schießt dabei weiter.

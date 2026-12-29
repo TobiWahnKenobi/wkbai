@@ -11,5 +11,7 @@ std::string HostChatText(const std::string& text);
 std::string HostReasonText(const std::string& text);
 // A reason or warning of the map compiler, or the stage it is at, as a window shows it
 std::string MapCompilerText(const std::string& text);
+// Why the game stops at once (ferr), as its box shows it
+std::string FatalErrorText(const std::string& text);
 // A pass's name in the frame timings (PROFILE_SCOPE's)
 std::string PassText(const std::string& name);

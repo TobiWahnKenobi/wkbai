@@ -28,7 +28,7 @@ Spielt der Host eine Karte, die du nicht hast, oder eine gleichnamige, die sich 
 
 Die heruntergeladene Karte liegt getrennt von deinen eigenen (im Ordner `netmaps` deines Benutzerordners) und wird nur für Spiele auf der Karte dieses Hosts verwendet: Deine eigene Karte mit demselben Namen bleibt, wie sie ist. Sie wird für spätere Spiele und für deren Aufzeichnungen aufgehoben (die letzten 16 Karten). Das Verzeichnis dieser Karten wird immer als Ganzes geschrieben; stürzt dabei etwas ab oder fällt der Strom aus, bleibt es, wie es war. Solange du die Karte des Hosts nicht hast, kannst du dich nicht bereit melden und in einem laufenden Spiel keinen Platz nehmen, und der Host kann nicht starten. Trittst du einem laufenden Spiel bei, wird zuerst die Karte heruntergeladen und erst danach der Stand des Spiels.
 
-Stellt sich beim Laden des Spiels heraus, dass die Karte des Hosts beschädigt ist, lehnt dein Computer sie mit einer Fehlermeldung („Error:“) ab, und wkbai schließt sich; eine kaputte Karte spielt es nie.
+Stellt sich beim Laden des Spiels heraus, dass die Karte des Hosts beschädigt ist, lehnt dein Computer sie mit einer Fehlermeldung („Fehler: …“) ab, und wkbai schließt sich; eine kaputte Karte spielt es nie.
 
 ## Deine Farbe und dein Team <!-- #your-colour-and-team -->
 

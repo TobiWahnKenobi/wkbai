@@ -8,12 +8,12 @@ translation-of: 64bea14de2e2
 
 ## Rolle <!-- #role -->
 
-Damit schießt der [Imperiale Bogenschütze](../units/celestial-archer.md) auf Schafe. Es ist kein besonderer Pfeil: Ein Rechtsklick auf ein Schaf (Angriffszeiger) gibt dem Schützen einfach den Befehl [Brandpfeil](fire-arrow.md).
+Damit schießt der [Imperiale Bogenschütze](../units/celestial-archer.md) auf Schafe. Es ist kein besonderer Pfeil: Ein Rechtsklick auf ein Schaf (Angriffszeiger) gibt dem Schützen einfach den Befehl [Pfeil schießen](fire-arrow.md).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Ziel:** nur Schafe. Für feindliche Einheiten und Gebäude gilt der normale Befehl [Brandpfeil](fire-arrow.md).
-- **Reichweite, Tempo, Schaden, Munition:** wie bei [Brandpfeil](fire-arrow.md): 125 m, etwa alle 6 s ein Pfeil, 20 Schaden, 15 Munition pro Pfeil.
+- **Ziel:** nur Schafe. Für feindliche Einheiten und Gebäude gilt der normale Befehl [Pfeil schießen](fire-arrow.md).
+- **Reichweite, Tempo, Schaden, Munition:** wie bei [Pfeil schießen](fire-arrow.md): 125 m, etwa alle 6 s ein Pfeil, 20 Schaden, 15 Munition pro Pfeil.
 - **Was übrig bleibt:** Ein totes Schaf hinterlässt einen Kadaver mit 100 Nahrung. Verwundete [Bogenschützen](../units/archer.md) können davon essen und sich so heilen (siehe [Aas fressen](eat-carrion.md)).
 
 ## Angeboten von <!-- #offered-by -->

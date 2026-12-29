@@ -35,7 +35,7 @@ Die Jägerin der Sonne ist die heidnische Bogenschützin nach der Schlachtversam
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt; im hohen Bogen über Hindernisse, wenn sie das Ziel nicht sieht.
+- **[Pfeil schießen](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt; im hohen Bogen über Hindernisse, wenn sie das Ziel nicht sieht.
 - **[Plänkeln](../commands/skirmish-mode.md):** Sie weicht vor feindlichen schweren Truppen zurück, die näher als etwa 35 m kommen, und schießt dabei weiter. [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
@@ -82,7 +82,7 @@ Die Jägerin der Sonne ist die heidnische Bogenschützin nach der Schlachtversam
 - [Karren nehmen](../commands/take-cart.md)
 - [Dunkles Portal betreten](../commands/enter-dark-portal.md)
 - [Verhören](../commands/interrogate.md)
-- [Brandpfeil](../commands/fire-arrow.md)
+- [Pfeil schießen](../commands/fire-arrow.md)
 - [Truppen zu Bauern machen](../commands/military-unit-convert-to-peasant.md)
 - [Besetzen](../commands/garrison.md)
 - [An Bord gehen](../commands/board-vessel.md)

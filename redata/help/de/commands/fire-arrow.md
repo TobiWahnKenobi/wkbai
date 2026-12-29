@@ -1,10 +1,10 @@
 ---
-title: Brandpfeil
+title: Pfeil schießen
 order: 10
 translation-of: 7bd7a1209c4b
 ---
 
-# Brandpfeil
+# Pfeil schießen
 
 ## Rolle <!-- #role -->
 
