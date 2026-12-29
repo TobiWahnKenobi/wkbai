@@ -28,7 +28,7 @@ Quand l'hôte joue sur une carte que vous n'avez pas, ou dont le nom est le mêm
 
 La copie téléchargée est rangée à part de vos propres cartes (dans le dossier `netmaps` de votre dossier personnel) et ne sert qu'aux parties jouées sur la carte de cet hôte : votre propre carte du même nom reste telle quelle. Elle est gardée pour d'autres parties et pour leurs enregistrements (les 16 dernières cartes). La liste de ces cartes est écrite en entier : un plantage ou une coupure de courant pendant l'écriture la laisse telle qu'elle était. Tant que vous n'avez pas la carte de l'hôte, vous ne pouvez ni vous déclarer prêt ni prendre une place dans une partie en cours, et l'hôte ne peut pas commencer. Quand vous rejoignez une partie déjà lancée, le téléchargement vient d'abord, et l'état de la partie seulement ensuite.
 
-Si la carte de l'hôte se révèle endommagée au chargement de la partie, votre ordinateur la refuse avec un message « Error: » et wkbai se ferme ; il ne joue jamais sur une carte abîmée.
+Si la carte de l'hôte se révèle endommagée au chargement de la partie, votre ordinateur la refuse avec un message « Erreur : … » et wkbai se ferme ; il ne joue jamais sur une carte abîmée.
 
 ## Votre couleur et votre équipe <!-- #your-colour-and-team -->
 

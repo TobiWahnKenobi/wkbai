@@ -21,7 +21,7 @@ wkbai écrit ses sauvegardes dans le format texte de l'original, et lit celles d
 - Le plan en cours de l'IA repart de zéro après le chargement (ses villes, ses armées et ses ordres restent).
 - Les fenêtres de texte du jeu ouvertes au moment de sauvegarder ne reviennent pas.
 - Les unités et les bâtiments que les données du jeu ne connaissent pas (une sauvegarde d'une carte ou d'un mod faits pour d'autres données) sont ignorés, avec tout ce qu'ils contiennent ; le reste de la partie se charge.
-- Une sauvegarde endommagée (une ligne manquante, un nombre hors limites) se charge quand même, sans ce qui ne peut pas être lu. Une sauvegarde tronquée au point d'avoir perdu ses données du jeu ou son niveau ne peut pas être jouée : wkbai l'indique par un message (« The save game ... is damaged or not a save game ») et se ferme.
+- Une sauvegarde endommagée (une ligne manquante, un nombre hors limites) se charge quand même, sans ce qui ne peut pas être lu. Une sauvegarde tronquée au point d'avoir perdu ses données du jeu ou son niveau ne peut pas être jouée : wkbai vous le dit et se ferme.
 
 ## Enregistrements <!-- #recordings -->
 
@@ -41,6 +41,6 @@ Ouvrez **Charger une partie → Enregistrements** ([commandes de lecture](../ui/
 - **Commandes :** pause et lecture (P), vitesses de 0,5× à 16× (+ et − du pavé numérique) et un saut en avant. Un enregistrement ne peut pas revenir en arrière.
 - **La barre de progression** marque les batailles (en rouge) et les nouvelles colonies (en blanc) de la partie ; cliquez sur un repère pour y sauter.
 - **Les annonces** en haut : batailles et sièges, bâtiments terminés, détruits ou capturés, joueurs vaincus et unités formées, avec des repères sur la minicarte. **L** en ouvre la liste complète ; cliquez sur une entrée pour y déplacer la caméra.
-- Un enregistrement endommagé se joue sans ce qui ne peut pas être lu (un ordre pour une unité absente est ignoré). S'il est totalement illisible, il est refusé avec un message « Error: », et wkbai se ferme.
+- Un enregistrement endommagé se joue sans ce qui ne peut pas être lu (un ordre pour une unité absente est ignoré). S'il est totalement illisible, il est refusé avec un message « Erreur : … », et wkbai se ferme.
 
 ![Un enregistrement avec ses commandes, la barre de progression et l'annonce d'une bataille](shot:mech-replay-viewer)

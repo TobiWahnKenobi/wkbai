@@ -40,9 +40,9 @@ Si le relais refuse un spectateur, l'ordinateur de celui-ci dit toujours pourquo
 
 La partie d'un spectateur est sans cesse comparée à celle de l'hôte. Si elle vient à différer (« désynchronisé de l'hôte »), cliquez sur **Rejoindre à nouveau**.
 
-Si la connexion de l'hôte au relais est coupée, le relais garde la partie pendant une minute et le jeu de l'hôte l'y remet de lui-même. Les spectateurs sont alors invités à se reconnecter (« the spectator relay lost the host for a moment », c'est-à-dire que le relais a perdu l'hôte un instant) : regardez de nouveau la partie de la même façon.
+Si la connexion de l'hôte au relais est coupée, le relais garde la partie pendant une minute et le jeu de l'hôte l'y remet de lui-même. Les spectateurs sont alors invités à se reconnecter (« le relais des spectateurs a perdu l'hôte un instant ») : regardez de nouveau la partie de la même façon.
 
-Un spectateur dont la connexion est trop lente pour suivre la partie est déconnecté, et on le lui dit (« your connection to the spectator relay was too slow for this game »).
+Un spectateur dont la connexion est trop lente pour suivre la partie est déconnecté, et on le lui dit (« votre connexion au relais des spectateurs était trop lente pour cette partie »).
 
 Ce qu'un relais envoie est limité, pour qu'un relais défectueux ou malveillant ne puisse pas submerger un hôte ou un spectateur : son message d'accueil, le nom, l'hôte et la carte de la partie ainsi que les noms des joueurs sont coupés à 100 caractères (le nom d'un mod à 200), 1000 mods au plus sont acceptés, et ses lignes s'affichent d'abord par 300 d'un coup, puis à raison de 100 par seconde au plus. Une carte proposée avec un chemin démesurément long est laissée de côté.
 
