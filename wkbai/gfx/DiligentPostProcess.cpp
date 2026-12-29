@@ -587,6 +587,8 @@ float3 SceneLit(float2 uv)
 	return tColor.SampleLevel(sLinear, uv, 0).rgb;
 }
 
+// (only for how much of the darkening shows: half the points, every unseen pixel pays them)
+#define LOCAL_FOG_POINTS 4
 )---" WKB_FOG_AMOUNT_HLSL R"---(
 // the fog of war's darkening at a point: what none of the player's units sees is darker (1 on
 // the sky and with the fog off)
@@ -608,8 +610,8 @@ float FogDarkening(float2 uv)
 	float edge = saturate((max(outside.x, outside.y) - Taa.z) / max(Taa.w - Taa.z, 1e-3));
 	// Nor where the weather's fog, rain or snow hides it: the darkening is the land's, not the
 	// air's before it (far unseen hills stood out dark against the fog's sky). By the scene's own
-	// fog there; in clear weather (FogCamera.w 0) as it was.
-	if (FogCamera.w > 0) {
+	// fog there; in clear weather (FogCamera.w 0) as it was. (Not worked out on seen ground.)
+	[branch] if (FogCamera.w > 0 && dark < 0.999) {
 		float3 world = mul(p, TaaInverseView).xyz;
 		dark = lerp(dark, 1, saturate(FogCamera.w * FogAmount(world, distance(world, FogCamera.xyz))));
 	}

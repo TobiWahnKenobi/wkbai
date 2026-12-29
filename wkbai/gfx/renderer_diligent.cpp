@@ -1053,6 +1053,7 @@ struct DiligentRenderer : DiligentGfx
 	float fogFar = 250.0f;
 	Vector3 fogCamera;
 	bool sceneFogLocal = false; // with the local fog's grid (g_fogGrid)
+	bool localFogPaused = false; // (PauseLocalFog)
 	float sceneFog[20] = {}; // the scene's fog as last written (writeFogBuffer), for the composite
 	float fogEdge[4] = { 1e9f, 1e9f, 1e9f, 2e9f }; // no edge fog until a map sets it
 	float farGround[12] = {}; // FogBuffer.FarGround, FarLand, FarArea (SetFarGround)
@@ -1786,6 +1787,15 @@ struct DiligentRenderer : DiligentGfx
 		ctx->UnmapBuffer(transformBuffer, MAP_WRITE);
 	}
 
+	void PauseLocalFog(bool pause) override
+	{
+		if (pause == localFogPaused)
+			return;
+		localFogPaused = pause;
+		if (g_fogGrid.on && g_renderSettings.fogMap)
+			writeFogBuffer();
+	}
+
 	void writeFogBuffer()
 	{
 		float cc[384] = {};
@@ -1885,8 +1895,8 @@ struct DiligentRenderer : DiligentGfx
 		// the local fog's grid (FogKinds.h; the cells unread while it is off)
 		const bool localFog = air && g_fogGrid.on && g_renderSettings.fogMap;
 		const float noGrid[8] = {};
-		memcpy((char*)mapped + sizeof(cc), localFog ? g_fogGrid.info : noGrid, sizeof(noGrid));
-		if (localFog)
+		memcpy((char*)mapped + sizeof(cc), localFog && !localFogPaused ? g_fogGrid.info : noGrid, sizeof(noGrid));
+		if (localFog && !localFogPaused)
 			memcpy((char*)mapped + sizeof(cc) + sizeof(noGrid), g_fogGrid.cells, sizeof(g_fogGrid.cells));
 		ctx->UnmapBuffer(fogBuffer, MAP_WRITE);
 		// the same for the composite's fog of war (DiligentPostProcess::Settings::sceneFog)

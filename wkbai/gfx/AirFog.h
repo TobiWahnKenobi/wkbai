@@ -55,6 +55,9 @@
 	"	float2 out2 = max(max(-uv, uv - 1), 0) / FogGrid.yz;\n" \
 	"	return FogGrid2.y * lerp(lerp(s.x, s.y, f.x), lerp(s.z, s.w, f.x), f.y) * saturate(1 - max(out2.x, out2.y) / FOG_GRID_EDGE);\n" \
 	"}\n" \
+	"#ifndef LOCAL_FOG_POINTS /* (the composite takes fewer) */\n" \
+	"#define LOCAL_FOG_POINTS 8\n" \
+	"#endif\n" \
 	"float LocalFogDepth(float3 c, float3 p, float d)\n" \
 	"{\n" \
 	"	// the part of the ray below the highest top and over the grid's area\n" \
@@ -73,14 +76,14 @@
 	"	t1 = min(t1, min(hi.x, hi.y));\n" \
 	"	if (t1 <= t0)\n" \
 	"		return 0;\n" \
-	"	// eight points, closer together at both ends (at the eye and at the ground seen)\n" \
+	"	// a few points, closer together at both ends (at the eye and at the ground seen)\n" \
 	"	float sum = 0;\n" \
-	"	[loop] for (int k = 0; k < 8; k++)\n" \
+	"	[loop] for (int k = 0; k < LOCAL_FOG_POINTS; k++)\n" \
 	"	{\n" \
-	"		float u = (k + 0.5) / 8;\n" \
+	"		float u = (k + 0.5) / LOCAL_FOG_POINTS;\n" \
 	"		sum += u * (1 - u) * LocalFogDensity(c + v * lerp(t0, t1, u * u * (3 - 2 * u)));\n" \
 	"	}\n" \
-	"	return sum * 0.75 * (t1 - t0) * d;\n" \
+	"	return sum * (6.0 / LOCAL_FOG_POINTS) * (t1 - t0) * d;\n" \
 	"}\n" \
 	"float AirDepth(float3 c, float3 p, float d)\n" \
 	"{\n" \

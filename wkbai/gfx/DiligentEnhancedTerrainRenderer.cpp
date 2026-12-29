@@ -11198,6 +11198,7 @@ void DiligentEnhancedTerrainRenderer::render()
 		// the depth pre-pass: the ground's depth alone, into the lighting depth (which stays
 		// bound for renderWaterDepth)
 		PROFILE_SCOPE("Ground depth");
+		const DiligentGfx::LocalFogPause noFog(dgfx);
 		ctx->SetRenderTargets(0, nullptr, _impl->depthTarget, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		ctx->SetViewports(1, nullptr, 0, 0);
 		ctx->SetVertexBuffers(0, 1, &vb, &vbOffset, RESOURCE_STATE_TRANSITION_MODE_TRANSITION, SET_VERTEX_BUFFERS_FLAG_RESET);

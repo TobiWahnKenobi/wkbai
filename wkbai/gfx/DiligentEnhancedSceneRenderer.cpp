@@ -3685,6 +3685,7 @@ void DiligentEnhancedSceneRenderer::render()
 		ctx->ClearDepthStencil(dsv, CLEAR_DEPTH_FLAG, 1.0f, 0, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		gfx->SetTransformMatrix(&lightMatrix);
 		PROFILE_SCOPE("Shadow map");
+		const DiligentGfx::LocalFogPause noFog((DiligentGfx*)gfx);
 		shadows.staticShadowValid = drawMeshes(DRAW_SHADOWS);
 		shadows.staticShadowMatrix = lightMatrix;
 		gfx->SetTransformMatrix(&camera->sceneMatrix);
@@ -3978,6 +3979,7 @@ void DiligentEnhancedSceneRenderer::render()
 	if (depthOnly) {
 		if (_impl->depthTarget) {
 			PROFILE_SCOPE("Models' depth");
+			const DiligentGfx::LocalFogPause noFog((DiligentGfx*)gfx);
 			ctx->SetRenderTargets(0, nullptr, _impl->depthTarget, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			ctx->SetViewports(1, nullptr, 0, 0);
 			drawMeshes(DRAW_DEPTH);
