@@ -8,7 +8,7 @@ translation-of: 76caa1f432ce
 
 ## Rolle <!-- #role -->
 
-Raises one section of [Renaissance wall](../buildings/technological-wall.md) into a [Renaissance tower](../buildings/technological-tower-stone.md).
+Baut einen Abschnitt der [Zinnenmauer](../buildings/technological-wall.md) zum [Turm der Zinnenmauer](../buildings/technological-tower-stone.md) aus.
 
 ## Erforscht in <!-- #researched-at -->
 

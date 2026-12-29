@@ -12,18 +12,18 @@ translation-of: 2a605c9d59fe
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a sickness falls on an enemy unit and the people around it, wearing them down for 30 s. It weakens; it seldom kills.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: Eine Seuche befällt eine feindliche Einheit und die Leute um sie herum und zehrt 30 s lang an ihnen. Sie schwächt, tötet aber selten.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit (the cursor changes over one once there is enough piety). A right-click never casts it.
-- **Target:** an enemy unit. Buildings can't be struck.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the plague breaks out.
-- **Area:** the target and up to 13 other units within 20 m of it, picked at random among those with more than a quarter of their health. Anyone standing there can catch it, your own units and your allies' too.
-- **Effect:** every 3 s each sick unit loses 5 to 15 hit points. A unit that drops below a quarter of its health suffers no more (it doesn't get the hit points back).
-- **Duration:** 30 s (ten bouts of sickness). The victims are chosen when it breaks out; the plague doesn't spread to others later.
-- **Cost:** 300 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit (der Mauszeiger ändert sich über einer, sobald genug Frömmigkeit da ist). Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** eine feindliche Einheit. Gebäude können nicht getroffen werden.
+- **Reichweite:** Der Bischof geht bis auf 100 m heran. Eine Sekunde nach seiner Ankunft bricht die Pest aus.
+- **Fläche:** das Ziel und bis zu 13 weitere Einheiten im Umkreis von 20 m, zufällig ausgewählt unter denen, die noch mehr als ein Viertel ihrer Trefferpunkte haben. Anstecken kann sich jeder, der dort steht, auch deine eigenen Einheiten und die deiner Verbündeten.
+- **Wirkung:** Alle 3 s verliert jede kranke Einheit 5 bis 15 Trefferpunkte. Sinkt eine Einheit unter ein Viertel ihrer Trefferpunkte, leidet sie nicht weiter (sie bekommt die Trefferpunkte aber nicht zurück).
+- **Dauer:** 30 s (zehn Krankheitsschübe). Die Opfer stehen beim Ausbruch fest; später steckt die Pest niemanden mehr an.
+- **Kosten:** 300 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -39,5 +39,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): a sickness falls 
 
 ## Tipps <!-- #tips -->
 
-- Strike a crowd before your own troops reach it, or they may fall sick too.
-- It can leave a crowd of enemy soldiers at about a quarter of their health: attack as it ends.
+- Schlage zu, bevor deine eigenen Truppen die Menge erreichen, sonst werden auch sie krank.
+- Sie kann einen ganzen Haufen feindlicher Soldaten auf etwa ein Viertel ihrer Trefferpunkte bringen: Greif an, wenn sie endet.

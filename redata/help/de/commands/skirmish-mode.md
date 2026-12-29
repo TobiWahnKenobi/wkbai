@@ -12,14 +12,14 @@ translation-of: 61ab58ee6006
 
 ## Rolle <!-- #role -->
 
-Missile troops keep their distance: they fall back from heavy enemies that come close, then shoot again. All of them start this way; the button shows only after [Hold Ground](hold-ground.md) was pressed, and swaps back to it.
+Schützen halten Abstand: Sie weichen vor schweren Feinden zurück, die ihnen nahe kommen, und schießen dann weiter. Alle beginnen so; die Schaltfläche erscheint erst, wenn du auf [Stellung halten](hold-ground.md) geklickt hast, und wechselt danach wieder dorthin zurück.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Who they fall back from:** enemy heavy infantry, heavy cavalry, and the [Battering Ram](../units/battering-ram.md), [Behemoth](../units/behemoth.md) and [Imperial War Elephant](../units/war-elephant.md).
-- **Distance:** they react to such enemies within half their sight range: about 35 m for Archers, Gunners and Huntresses, 37 m for the Dragoon and the Mounted Huntress, 62 m for the Imperial Archer, 22 m for the Javelineer.
-- **Where to:** a spot away from the enemy that they can reach; if they can't reach one, they stay.
-- **Not when:** they are in a formation, allied heavy infantry stands within 25 m in front of them, or your [Palings](../buildings/palings.md) are within 25 m in front of them. Then they stand and shoot.
+- **Vor wem sie zurückweichen:** vor feindlicher schwerer Infanterie und schwerer Kavallerie sowie vor [Rammbock](../units/battering-ram.md), [Behemoth](../units/behemoth.md) und [Imperialem Kriegselefanten](../units/war-elephant.md).
+- **Abstand:** Sie reagieren auf solche Feinde innerhalb der halben Sichtweite: etwa 35 m bei Bogenschützen, Musketieren und Jägerinnen, 37 m beim Dragoner und bei der Berittenen Jägerin, 62 m beim Imperialen Bogenschützen, 22 m beim Speerwerfer.
+- **Wohin:** an eine erreichbare Stelle vom Feind weg; können sie keine erreichen, bleiben sie stehen.
+- **Wann nicht:** wenn sie in einer Formation sind, wenn verbündete schwere Infanterie höchstens 25 m vor ihnen steht oder wenn dein [Pfahlzaun](../buildings/palings.md) höchstens 25 m vor ihnen steht. Dann bleiben sie stehen und schießen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Missile troops keep their distance: they fall back from heavy enemies that come 
 
 ## Tipps <!-- #tips -->
 
-- Good for archers and horse archers against slow foot soldiers.
-- Put heavy infantry or palings in front of your archers when you want them to stand and shoot instead.
+- Gut für Bogenschützen und berittene Schützen gegen langsame Fußsoldaten.
+- Stelle schwere Infanterie oder einen Pfahlzaun vor deine Bogenschützen, wenn sie stattdessen stehen bleiben und schießen sollen.

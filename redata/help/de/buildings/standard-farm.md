@@ -27,22 +27,22 @@ blueprint: Standard Farm
 
 ## Rolle <!-- #role -->
 
-The farm is where your food comes from. Peasants work its fields; every soldier eats food, so the number of farmers decides how big an army you can keep. Fertile land gives more, barren land less.
+Vom Bauernhof kommt deine Nahrung. Bauern bestellen seine Felder; jeder Soldat isst Nahrung, und so bestimmt die Zahl der Feldarbeiter, wie groß deine Armee sein kann. Fruchtbares Land gibt mehr, karges weniger.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **One farmer.** Only one peasant works a farm at a time; a second goes to the nearest free farm.
-- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground a Barren Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
-- **Food support.** Each working farmer feeds 4 of your army's upkeep, more after the farming research ([food support](../mechanics/population-and-food.md#the-food-support)).
-- **Mills.** A [Windmill](windmill.md) within 40 m of the farmer's way home doubles his load. Selecting a farm shows your windmills' reach.
-- **Arrows pass over it**: it doesn't stop missiles.
+- **Ein Feldarbeiter.** Auf einem Bauernhof arbeitet immer nur ein Bauer; ein zweiter geht zum nächsten freien Bauernhof.
+- **Der Boden entscheidet.** Auf fruchtbarem Boden wird er zum Fruchtbaren Bauernhof (1,5 Nahrung pro Hackenschlag), auf kargem zum Kargen Bauernhof (0,5) ([Bauernhöfe und der Boden](../mechanics/resources.md#farms-and-the-ground)).
+- **Versorgung der Armee.** Jeder Feldarbeiter deckt 4 vom Nahrungsverbrauch deiner Armee, nach der Landwirtschaftsforschung mehr ([Versorgung mit Nahrung](../mechanics/population-and-food.md#the-food-support)).
+- **Mühlen.** Eine [Windmühle](windmill.md) im Umkreis von 40 m am Heimweg des Feldarbeiters verdoppelt seine Last. Wählst du einen Bauernhof aus, siehst du die Reichweite deiner Windmühlen.
+- **Pfeile fliegen darüber hinweg:** Er hält keine Geschosse auf.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 100. Fields are easy to burn and easy to replace.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 20% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 100. Felder sind leicht niederzubrennen und leicht zu ersetzen.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 20 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The farm is where your food comes from. Peasants work its fields; every soldier 
 
 ## Tipps <!-- #tips -->
 
-- Watch your food upkeep: a new unit that would put food in the red is refused or warned about.
-- The Guildhall's farming research ([Heavy Plough](../upgrades/heavy-plough.md), [Horse Harness](../upgrades/horse-harness.md), [Crop Rotation](../upgrades/crop-rotation.md)) makes each farmer feed more.
+- Achte auf deinen Nahrungsverbrauch: Eine neue Einheit, mit der du mehr verbrauchst, als du erzeugst, wird abgelehnt, oder du wirst gewarnt.
+- Mit der Landwirtschaftsforschung im Gildenhaus ([Schwerer Pflug](../upgrades/heavy-plough.md), [Pferdegeschirr](../upgrades/horse-harness.md), [Fruchtfolge](../upgrades/crop-rotation.md)) ernährt jeder Feldarbeiter mehr.

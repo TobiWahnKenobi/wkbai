@@ -12,20 +12,20 @@ translation-of: e58e475a5b8f
 
 ## Rolle <!-- #role -->
 
-The [Priest](../units/priest.md) blesses a group of friendly units: for half a minute they hit twice as hard. A blessing also lifts a [Curse](curse.md).
+Der [Priester](../units/priest.md) segnet eine Gruppe befreundeter Einheiten: Eine halbe Minute lang schlagen sie doppelt so hart zu. Ein Segen hebt auch einen [Fluch](curse.md) auf.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click a friendly unit (the cursor shows the blessing over a unit you can bless).
-- **Target:** one of your own or an allied unit. Buildings can't be blessed.
-- **Range:** the priest walks to within 50 m of the target, then raises his hands; the blessing lands at the height of the gesture.
-- **Area:** the target and up to seven more friendly units within 20 m of it (the ones nearest the priest).
-- **Effect:** each blessed unit does double damage: hand to hand, with missiles, and with missiles against buildings. A sparkle shows on each one.
-- **Duration:** 30 s, then the damage goes back to normal.
-- **Cost:** 60 mana, a priest's whole bar.
-- **Recharge:** a priest starts with no mana and gains 2 every 1.9 s (about 1 a second), so he can bless about once a minute. Supply wagons don't refill it. While the bar is short the button stays grey.
-- **Limits:** a unit that is already blessed isn't blessed again: blessings don't stack.
-- **Against a Curse:** a cursed unit loses the curse first and gets its full damage back, then it is blessed as well.
+- **Befehl geben:** Klicke auf die Schaltfläche und dann auf eine befreundete Einheit (über einer Einheit, die du segnen kannst, zeigt der Mauszeiger den Segen).
+- **Ziel:** Eine eigene oder verbündete Einheit. Gebäude lassen sich nicht segnen.
+- **Reichweite:** Der Priester geht bis auf 50 m an das Ziel heran und hebt dann die Hände; auf dem Höhepunkt der Geste wirkt der Segen.
+- **Umkreis:** Das Ziel und bis zu sieben weitere befreundete Einheiten im Umkreis von 20 m (die, die dem Priester am nächsten sind).
+- **Wirkung:** Jede gesegnete Einheit richtet doppelten Schaden an: im Nahkampf, mit Geschossen und mit Geschossen gegen Gebäude. Jede ist an einem Funkeln zu erkennen.
+- **Dauer:** 30 s, dann ist der Schaden wieder normal.
+- **Kosten:** 60 Mana, der ganze Balken eines Priesters.
+- **Aufladen:** Ein Priester beginnt ohne Mana und erhält alle 1,9 s 2 dazu (etwa 1 pro Sekunde); er kann also ungefähr einmal pro Minute segnen. Vorratswagen füllen ihn nicht auf. Solange das Mana nicht reicht, bleibt die Schaltfläche grau.
+- **Grenzen:** Eine schon gesegnete Einheit wird nicht noch einmal gesegnet: Segen addieren sich nicht.
+- **Gegen einen Fluch:** Eine verfluchte Einheit verliert zuerst den Fluch und erhält ihren vollen Schaden zurück, dann wird sie außerdem gesegnet.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -41,5 +41,5 @@ The [Priest](../units/priest.md) blesses a group of friendly units: for half a m
 
 ## Tipps <!-- #tips -->
 
-- Bless just before your troops meet the enemy, so the 30 s are spent fighting.
-- Pick a target in the middle of a tight group, so that all eight blessings land.
+- Segne, kurz bevor deine Truppen auf den Feind treffen, damit die 30 s dem Kampf zugutekommen.
+- Wähle ein Ziel mitten in einer dichten Gruppe, damit alle acht Segen ankommen.

@@ -12,16 +12,16 @@ translation-of: bbdd3bd2ea30
 
 ## Rolle <!-- #role -->
 
-Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md), which gives them experience without a fight, up to half the most they can have.
+Schickt Soldaten zum Üben an eine [Übungspuppe](../buildings/training-dummy.md). Dort sammeln sie ohne Kampf Erfahrung, bis zur Hälfte dessen, was sie höchstens haben können.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** right-click a dummy of yours or an ally's with a free place. With the button, they go to the nearest dummy with a free place within 350 m.
-- **Places:** four soldiers at a time per dummy.
-- **Gain:** each blow at the dummy gives 0.0025 experience. Training stops at half the unit's maximum ([Experience](../mechanics/experience.md)): 0.375 after 150 blows for the plain early troops, 0.5 after 200 for most others, 0.575 after 230 for the best. A sound tells you when one is done.
-- **Taking turns:** when a soldier is done, an idle soldier of yours within 20 m who still needs training takes its place, and the finished one steps away from the dummies.
-- **Formations** break up; members who don't get a place go near the dummy and train at the nearest one with room.
-- **Limits:** the button shows only while you own a Training Dummy. The cursor shows only for a unit not yet fully trained and not training already.
+- **Ziel:** Klicke mit der rechten Maustaste auf eine Puppe von dir oder einem Verbündeten, an der ein Platz frei ist. Mit der Schaltfläche gehen sie zur nächsten Puppe mit freiem Platz im Umkreis von 350 m.
+- **Plätze:** vier Soldaten gleichzeitig pro Puppe.
+- **Gewinn:** Jeder Schlag auf die Puppe bringt 0,0025 Erfahrung. Das Üben endet bei der Hälfte des Höchstwerts der Einheit ([Erfahrung](../mechanics/experience.md)): 0,375 nach 150 Schlägen bei den einfachen frühen Truppen, 0,5 nach 200 bei den meisten anderen, 0,575 nach 230 bei den besten. Ein Ton sagt dir, wenn einer fertig ist.
+- **Abwechseln:** Ist ein Soldat fertig, übernimmt ein untätiger eigener Soldat im Umkreis von 20 m, der noch üben muss, seinen Platz, und der fertige tritt von den Puppen weg.
+- **Formationen** lösen sich auf; Mitglieder, die keinen Platz bekommen, gehen in die Nähe der Puppe und üben an der nächsten, an der etwas frei ist.
+- **Grenzen:** Die Schaltfläche erscheint nur, solange du eine Übungspuppe besitzt. Der Mauszeiger ändert sich nur bei einer Einheit, die noch nicht ausgelernt hat und nicht schon übt.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md)
 
 ## Tipps <!-- #tips -->
 
-- Set a barracks' rally point on a dummy, so new soldiers start training at once.
+- Setze den Sammelpunkt einer Kaserne auf eine Puppe, dann üben neue Soldaten sofort.

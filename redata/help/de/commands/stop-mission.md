@@ -12,12 +12,12 @@ translation-of: e220ac18e071
 
 ## Rolle <!-- #role -->
 
-Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winning over enemy peasants.
+Beendet die [Heilige Mission](start-mission.md) eines [Spions](../units/spy.md): Er zieht keine feindlichen Bauern mehr auf deine Seite.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the spy and click the button. It shows only while his mission runs.
-- Peasants already won over carry on to your Monastery.
+- **So gibst du den Befehl:** Wähle den Spion aus und klicke auf die Schaltfläche. Sie erscheint nur, solange seine Mission läuft.
+- Bauern, die schon bekehrt sind, gehen weiter zu deinem Kloster.
 
 ## Angeboten von <!-- #offered-by -->
 

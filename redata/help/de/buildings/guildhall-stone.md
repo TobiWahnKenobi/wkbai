@@ -27,19 +27,19 @@ blueprint: Guildhall Stone
 
 ## Rolle <!-- #role -->
 
-The guildhall is the town's place of learning for crafts. It researches farming improvements, wooden forts, flaming arrows and the wall upgrades, and it unlocks the Blacksmith, Warehouse, Windmill and Sawmill.
+Im Gildenhaus lernt die Stadt ihr Handwerk. Hier erforschst du bessere Landwirtschaft, hölzerne Forts, Brandpfeile und die Ausbaustufen der Mauer, und es schaltet Schmiede, Lagerhaus, Windmühle und Sägewerk frei.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Research:** farming (more food support per farmer), the Fort, flaming arrows and the three wall upgrades (see the list below).
-- **Unlocks** the Blacksmith, Warehouse, Windmill and Sawmill.
+- **Forschung:** Landwirtschaft (jeder Feldarbeiter ernährt mehr), das Fort, Brandpfeile und die drei Ausbaustufen der Mauer (siehe Liste unten).
+- **Schaltet frei:** Schmiede, Lagerhaus, Windmühle und Sägewerk.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 600.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 2,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -68,5 +68,5 @@ The guildhall is the town's place of learning for crafts. It researches farming 
 
 ## Tipps <!-- #tips -->
 
-- Build it early: almost every later economy building needs it.
-- The wall research goes in order: [Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), then [Fortified Wall to Battlements](../upgrades/unaligned-wall-to-technological-wall.md), then [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md).
+- Bau es früh: Fast jedes spätere Wirtschaftsgebäude braucht es.
+- Die Mauerforschung läuft der Reihe nach: erst der [Ausbau zur befestigten Mauer](../upgrades/stockade-to-unaligned-wall.md), dann der [Ausbau zur Zinnenmauer](../upgrades/unaligned-wall-to-technological-wall.md), dann der [Ausbau zur Wallmauer](../upgrades/technological-wall-to-celestial-wall.md).

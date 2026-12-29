@@ -21,7 +21,7 @@ translation-of: 6b0b81c0a0e6
 
 ## Rolle <!-- #role -->
 
-A Scriptorium research that gives your engines Greek fire, a burning missile.
+Eine Forschung des Skriptoriums, die deinen Belagerungsgeräten Griechisches Feuer gibt, ein brennendes Geschoss.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Scriptorium research that gives your engines Greek fire, a burning missile.
 
 ## Tipps <!-- #tips -->
 
-- Fire spreads to nearby targets: aim at packed groups.
+- Das Feuer greift auf Ziele in der Nähe über: Ziele auf dichte Gruppen.

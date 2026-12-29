@@ -12,16 +12,16 @@ translation-of: 0982e3e19c80
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): point at one enemy unit or building, and for a few seconds you see every soldier its owner has, wherever they are on the map.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: Zeige auf eine feindliche Einheit oder ein feindliches Gebäude, und du siehst ein paar Sekunden lang jeden Soldaten des Besitzers, egal wo auf der Karte er ist.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. It only chooses which enemy player you spy on.
-- **Range:** the bishop walks to within 100 m.
-- **Effect:** every military unit of the target's owner shows through the fog of war for 10 s, with the ground 30 m around each one. Peasants and buildings are not shown.
-- **Cost:** 100 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude (der Mauszeiger ändert sich über einem Ziel, sobald genug Frömmigkeit da ist). Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation. Damit wählst du nur, welchen feindlichen Spieler du ausspähst.
+- **Reichweite:** Der Bischof geht bis auf 100 m heran.
+- **Wirkung:** Jede Militäreinheit des Zielbesitzers ist 10 s lang durch den Kriegsnebel zu sehen, dazu das Gelände 30 m um sie herum. Bauern und Gebäude werden nicht gezeigt.
+- **Kosten:** 100 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): point at one enem
 
 ## Tipps <!-- #tips -->
 
-- The cheapest Act of God, and the only one with no upgrade to wait for. Before the [Crusade](../upgrades/crusade.md) a Cathedral gains no piety by itself, but holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) can fill it to exactly 100.
-- Cast it before an attack to see where the enemy army is gathering.
+- Die billigste Tat Gottes und die einzige, für die du auf keine Forschung warten musst. Vor dem [Kreuzzug](../upgrades/crusade.md) gewinnt eine Kathedrale von selbst keine Frömmigkeit, aber Geistliche, die dort beten ([Um Rechtschaffenheit beten](pray-for-righteousness.md)), können sie auf genau 100 füllen.
+- Setze sie vor einem Angriff ein, um zu sehen, wo sich das feindliche Heer sammelt.

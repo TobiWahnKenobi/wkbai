@@ -12,16 +12,16 @@ translation-of: cb998b80a763
 
 ## Rolle <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut stone at a stone outcrop. Right-click the outcrop; the cursor shows the mining cursor. Stone isn't a stock of its own: each stone delivered adds 2 materials.
+Schickt [Bauern](../units/peasant.md) an ein Felsvorkommen, um Stein zu brechen. Klicke mit der rechten Maustaste auf das Vorkommen; der Mauszeiger zeigt das Abbausymbol. Stein hat keinen eigenen Vorrat: Jeder abgelieferte Stein bringt 2 Material.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a stone outcrop that still has stone. There is no button for it: you give it with a right-click.
-- **Speed:** 1 stone per blow of the pick. A load is full at 10 stone, which gives 20 materials on delivery.
-- **The outcrop:** it shrinks as it is mined and is gone when empty. The miner then moves to the nearest stone outcrop within 30 m of the old one, or else within 70 m of himself.
-- **Going home:** like any gatherer, to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)). There is no mill bonus for stone.
-- **Day of rest:** every seventh trip a visit to a church nearby ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Ziel:** ein Felsvorkommen, das noch Stein enthält. Eine Schaltfläche gibt es dafür nicht: Du gibst den Befehl mit einem Rechtsklick.
+- **Tempo:** 1 Stein pro Schlag mit der Spitzhacke. Eine Ladung ist mit 10 Stein voll und bringt beim Abliefern 20 Material.
+- **Das Vorkommen:** Es schrumpft beim Abbau und verschwindet, wenn es leer ist. Der Bauer geht dann zum nächsten Felsvorkommen im Umkreis von 30 m um das alte oder sonst im Umkreis von 70 m um ihn selbst.
+- **Heimweg:** wie bei allen Sammlern zu deinem nächsten Gebäude vom Typ Gutshof, [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)). Einen Mühlenbonus gibt es für Stein nicht.
+- **Ruhetag:** Bei jedem siebten Weg besucht er eine nahe Kirche ([Kirche und Maibaum](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Grenzen:** Eine Einheit unter [Besessenheit](possess.md) kann den Befehl nicht annehmen.
 
 ## Angeboten von <!-- #offered-by -->
 

@@ -20,7 +20,7 @@ translation-of: 443943abe166
 
 ## Rolle <!-- #role -->
 
-Turns a [wooden fort](../buildings/fort-wood.md) into a [stone fort](../buildings/fort-stone.md). Researched at the fort itself; it needs [Shield of God](masonry.md).
+Macht aus einem [hölzernen Fort](../buildings/fort-wood.md) eine [Heilige Festung](../buildings/fort-stone.md). Das erforschst du im Fort selbst; nötig ist [Schild Gottes](masonry.md).
 
 ## Erforscht in <!-- #researched-at -->
 

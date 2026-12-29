@@ -8,18 +8,18 @@ translation-of: 4e5329f5010f
 
 ## Rolle <!-- #role -->
 
-Stops the selected units and cancels what they were doing. Press **H**, or its button.
+Hält die gewählten Einheiten an und bricht ab, was sie gerade tun. Drücke **H** oder klicke auf die Schaltfläche.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Units:** they drop their orders, leave any attack or guard group they were part of, and stand where they are.
-- **Formations:** the formation stops and forms up again in its present shape where it stands.
+- **Einheiten:** Sie vergessen ihre Befehle, verlassen ihre Angriffs- oder Wachgruppe und bleiben stehen, wo sie sind.
+- **Formationen:** Die Formation hält an und stellt sich an Ort und Stelle in ihrer jetzigen Form neu auf.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Sprengkarren](../units/explosive-cart.md)
-- Wird mit der Taste **H** gegeben (siehe [Orders](../controls/orders.md#halt)).
+- Wird mit der Taste **H** gegeben (siehe [Befehle geben](../controls/orders.md#halt)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

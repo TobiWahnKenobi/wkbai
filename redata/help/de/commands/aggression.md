@@ -12,16 +12,16 @@ translation-of: 59730dc58a64
 
 ## Rolle <!-- #role -->
 
-Sets the selected soldiers to go after enemies that shoot at them. Most soldiers start without it, on [Stand your Ground](passivity.md); the [Barbarian](../units/barbarian.md), the [Gibbering Horde](../units/gibbering-horde.md) and the [Vandavar Barbarian](../units/vandavar.md) start with it on. The button shows while a unit stands its ground; pressed, it swaps to the Stand your Ground button.
+Die ausgewählten Soldaten gehen auf Feinde los, die auf sie schießen. Bei den meisten Soldaten ist das anfangs aus, sie stehen auf [Stellung halten](passivity.md); beim [Barbaren](../units/barbarian.md), bei der [Schnatternden Horde](../units/gibbering-horde.md) und beim [Barbaren der Vandavar](../units/vandavar.md) ist es von Anfang an ein. Die Schaltfläche erscheint, solange eine Einheit ihre Stellung hält; nach dem Klick wird sie zur Schaltfläche „Stellung halten“.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Effect:** a hand-to-hand unit hit by an arrow, a bullet, a thrown stone or a spew attack charges whoever shot it.
-- **Enemies passing by:** an idle hand-to-hand unit set to Attack at Will, not in a formation or an army, goes for the nearest enemy soldier it can reach within its sight (10 to 30 m). wkbai's rule: in the original, only enemies within a few metres set it off.
-- **The button's hint** says the setting: "Attack at will: off - click to turn on" on the red fist, "on - click to turn off" on the Stand your Ground button.
-- **Friends join in:** your other soldiers set to Attack at Will within 20 m, not in a formation or a group, join the charge. The charge also takes on the enemy soldiers within 20 m of the shooter.
-- **In a formation:** the formation is told it is under attack and deals with the shooter as a body.
-- **Close combat:** units fight back when struck hand to hand whatever the setting; this one only decides what they do about missile fire.
+- **Wirkung:** Wird ein Nahkämpfer von einem Pfeil, einer Kugel, einem geschleuderten Stein oder einem Speiangriff getroffen, stürmt er auf den Schützen los.
+- **Feinde in der Nähe:** Ein untätiger Nahkämpfer mit „Nach Belieben angreifen“, der weder in einer Formation noch in einer Armee ist, greift den nächsten feindlichen Soldaten an, den er innerhalb seiner Sichtweite (10 bis 30 m) erreichen kann. Das ist eine Regel von wkbai: Im Original lösen ihn nur Feinde aus, die wenige Meter entfernt sind.
+- **Der Tooltip der Schaltfläche** nennt die Einstellung: „Nach Belieben angreifen: aus - zum Einschalten klicken“ bei der roten Faust, „ein - zum Ausschalten klicken“ bei der Schaltfläche „Stellung halten“.
+- **Kameraden machen mit:** Deine anderen Soldaten mit „Nach Belieben angreifen“ im Umkreis von 20 m, die in keiner Formation oder Gruppe sind, stürmen mit. Der Sturm richtet sich auch gegen die feindlichen Soldaten im Umkreis von 20 m um den Schützen.
+- **In einer Formation:** Die Formation erfährt, dass sie angegriffen wird, und kümmert sich geschlossen um den Schützen.
+- **Nahkampf:** Wer im Nahkampf getroffen wird, schlägt bei jeder Einstellung zurück; diese hier entscheidet nur, wie Einheiten auf Beschuss reagieren.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ Sets the selected soldiers to go after enemies that shoot at them. Most soldiers
 
 ## Tipps <!-- #tips -->
 
-- Good for a defending army that should react without being told.
-- Leave it off for a line that must hold: enemy archers could lure your infantry out of it.
+- Gut für eine Armee in der Verteidigung, die ohne Befehl reagieren soll.
+- Lass es aus bei einer Linie, die halten muss: Feindliche Bogenschützen könnten deine Infanterie sonst herauslocken.

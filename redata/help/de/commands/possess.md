@@ -12,16 +12,16 @@ translation-of: 0e50a0084fc2
 
 ## Rolle <!-- #role -->
 
-The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes your secret agent: it still looks like the enemy's peasant, and it can [Spread Heresy](become-heretic.md), open the way for a [Dark Portal](dark-portal.md), or be sacrificed in your rites ([Wickerman Sacrifice](wickerman-sacrifice.md)).
+Der [Sukkubus](../units/succubus.md) ergreift Besitz von einem feindlichen Bauern. Dieser wird dein Geheimagent: Er sieht weiter wie ein Bauer des Feindes aus und kann [Ketzerei verbreiten](become-heretic.md), den Weg für ein [Dunkles Portal](dark-portal.md) öffnen oder in deinen Riten geopfert werden ([Opfer im Weidenmann](wickerman-sacrifice.md)).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy [Peasant](../units/peasant.md).
-- **Range:** 50 m.
-- **Effect:** 4 s after she reaches range, the peasant drops its work and becomes your possessed peasant, in the enemy's peasant clothes. Enemies see it as one of their own peasants.
-- **Cost:** you need 60 mana to cast it; it spends 45. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s. Not offered in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the peasant, the spell fizzles. Enemy priests, bishops, inquisitors, spies and Pagan casters who see a possessed peasant unmask it; it takes on its disguise again once none of them sees it (see [Disguises and spies](../mechanics/disguises-and-spies.md)).
+- **Ziel:** ein feindlicher [Bauer](../units/peasant.md).
+- **Reichweite:** 50 m.
+- **Wirkung:** 4 s nachdem der Sukkubus in Reichweite ist, lässt der Bauer seine Arbeit liegen und wird dein besessener Bauer, in der Bauerntracht des Feindes. Feinde halten ihn für einen ihrer eigenen Bauern.
+- **Kosten:** Du brauchst 60 Mana für den Zauber; er verbraucht 45. Der Manabalken des Sukkubus fasst 60 und füllt sich alle 1,9 s um 2 (von leer bis voll etwa eine Minute). Vorratswagen füllen ihn nicht auf.
+- **Grenzen:** Beim Zaubern zeigt der Sukkubus 8 s lang seine wahre Gestalt. Im [Walhalla-Modus](../mechanics/victory-conditions.md#valhalla-mode) gibt es den Zauber nicht.
+- **Gegenmittel:** Steht ein feindlicher [Mönch](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Erzdruide](../units/arch-druid.md) oder eine feindliche [Hohepriesterin](../units/high-priestess.md) im Umkreis von 50 m um den Bauern, verpufft der Zauber. Feindliche Priester, Bischöfe, Inquisitoren, Spione und heidnische Zauberkundige, die einen besessenen Bauern sehen, enttarnen ihn; er verkleidet sich wieder, sobald ihn keiner von ihnen mehr sieht (siehe [Verkleidungen und Spione](../mechanics/disguises-and-spies.md)).
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes you
 
 ## Tipps <!-- #tips -->
 
-- Walk the possessed peasant into the enemy village and start [Spread Heresy](become-heretic.md) there: it stops their peasants from working.
+- Führe den besessenen Bauern in das feindliche Dorf und lass ihn dort [Ketzerei verbreiten](become-heretic.md): Das hält die Bauern des Feindes von der Arbeit ab.

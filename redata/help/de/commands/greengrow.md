@@ -12,15 +12,15 @@ translation-of: 27f62dff0ef5
 
 ## Rolle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can use it once you have built [The Wickerman](../buildings/wickerman.md).
+Der [Erzdruide](../units/arch-druid.md) verwandelt feindliche Einheiten in Bäume. Du kannst den Zauber nutzen, sobald du den [Weidenmann](../buildings/wickerman.md) gebaut hast.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy unit that has hit points. Priests, monks, bishops, the Pagan casters, carts and wagons, siege engines, ships, big demons, the Imperial War Elephant and the stone and gold elementals can't be turned; the cursor doesn't change over them.
-- **Range:** 35 m.
-- **Effect:** the target and up to three more of its side's units within 7 m of it (picked at random, and not checked against that list) vanish and a young pine grows in each place. The new trees belong to nobody and hold 200 wood each, so anyone can chop them.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** the button appears once a Wickerman of yours is finished, and stays even if the Wickerman is later lost.
+- **Ziel:** Eine feindliche Einheit, die Trefferpunkte hat. Priester, Mönche, Bischöfe, die heidnischen Zauberkundigen, Karren und Wagen, Belagerungsgeräte, Schiffe, große Dämonen, der Imperiale Kriegselefant sowie Stein- und Goldelementare lassen sich nicht verwandeln; über ihnen ändert sich der Mauszeiger nicht.
+- **Reichweite:** 35 m.
+- **Wirkung:** Das Ziel und bis zu drei weitere Einheiten seiner Seite im Umkreis von 7 m (zufällig gewählt und nicht mit dieser Liste abgeglichen) verschwinden, und an der Stelle jeder von ihnen wächst eine junge Kiefer. Die neuen Bäume gehören niemandem und enthalten je 200 Holz; fällen kann sie also jeder.
+- **Kosten:** 100 Mana. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Grenzen:** Die Schaltfläche erscheint, sobald einer deiner Weidenmänner fertig ist, und bleibt auch dann, wenn er später verloren geht.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can u
 
 ## Tipps <!-- #tips -->
 
-- Aim at a tight group: each cast can take up to four units at once.
+- Ziele auf eine dichte Gruppe: Jeder Zauber kann bis zu vier Einheiten auf einmal erwischen.

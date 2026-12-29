@@ -8,20 +8,20 @@ translation-of: aefe7a273295
 
 ## Rolle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) burn a preaching heretic (see [Spread Heresy](become-heretic.md)) and set its listeners free. It is the Pagan version of [Burn a Heretic](burn-heretic.md).
+Der [Erzdruide](../units/arch-druid.md) und die [Hohepriesterin](../units/high-priestess.md) verbrennen einen predigenden Ketzer (siehe [Ketzerei verbreiten](become-heretic.md)) und befreien seine Zuhörer. Es ist das heidnische Gegenstück zu [Einen Ketzer verbrennen](burn-heretic.md).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a heretic that is preaching. Right-click it; the cursor changes over any preaching heretic, your own included.
-- **Range:** the caster walks up to the heretic (within 2 m).
-- **Effect:** fire bursts on the heretic, its listeners are released, and 2 s later the heretic is gone.
-- **Cost:** free: it uses no mana.
+- **Ziel:** Ein Ketzer, der gerade predigt. Rechtsklicke auf ihn; der Mauszeiger ändert sich über jedem predigenden Ketzer, auch über deinem eigenen.
+- **Reichweite:** Der Zaubernde geht zum Ketzer (bis auf 2 m).
+- **Wirkung:** Feuer lodert am Ketzer auf, seine Zuhörer kommen frei, und 2 s später ist der Ketzer verschwunden.
+- **Kosten:** Keine: Es verbraucht kein Mana.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Erzdruide](../units/arch-druid.md), [Hohepriesterin](../units/high-priestess.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

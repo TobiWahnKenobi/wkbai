@@ -12,13 +12,13 @@ translation-of: f4281feebe68
 
 ## Rolle <!-- #role -->
 
-Packs up the [Rocket Launcher](../units/rocket-launcher.md) for travel. Set up, the launcher can fire but not move; packed, it can move but not fire.
+Macht den [Raketenwerfer](../units/rocket-launcher.md) marschbereit. Aufgebaut kann er schießen, aber nicht fahren; aufgeprotzt kann er fahren, aber nicht schießen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button. The crew packs up over 5 s, then the launcher becomes its travelling form, with a Move order and the [Unlimber](unlimber.md) button instead of its firing orders.
-- **Can't be interrupted:** a Move you give while it is packing waits until packing is done, then runs.
-- **Limits:** the button is hidden while the launcher is already packing.
+- **So geht es:** Klicke auf die Schaltfläche. Die Mannschaft braucht 5 s zum Aufprotzen, dann ist der Werfer in Marschform und hat statt seiner Feuerbefehle den Befehl „Bewegen“ und die Schaltfläche [Abprotzen](unlimber.md).
+- **Nicht zu unterbrechen:** Gibst du während des Aufprotzens einen Marschbefehl, wartet er, bis alles gepackt ist, und wird dann ausgeführt.
+- **Grenzen:** Die Schaltfläche ist verborgen, solange der Werfer schon aufprotzt.
 
 ## Angeboten von <!-- #offered-by -->
 

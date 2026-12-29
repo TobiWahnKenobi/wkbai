@@ -21,7 +21,7 @@ translation-of: ca581c82b065
 
 ## Rolle <!-- #role -->
 
-A University research that improves your spies' work.
+Eine Forschung der Universität, die die Arbeit deiner Spione verbessert.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves your spies' work.
 
 ## Tipps <!-- #tips -->
 
-- Only worth it if you use [spies](../units/spy.md).
+- Lohnt sich nur, wenn du [Spione](../units/spy.md) einsetzt.

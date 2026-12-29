@@ -21,7 +21,7 @@ translation-of: 02bbb8a1f08f
 
 ## Rolle <!-- #role -->
 
-A Temple of the Moon research that allows the [Charm of Madness](../commands/charm-of-madness.md), cast from the Temple of the Moon itself.
+Eine Forschung des Mondtempels für den [Zauber des Wahnsinns](../commands/charm-of-madness.md), den der Mondtempel selbst wirkt.
 
 ## Erforscht in <!-- #researched-at -->
 

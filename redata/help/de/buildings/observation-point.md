@@ -14,13 +14,13 @@ blueprint: Observation Point
 
 ## Rolle <!-- #role -->
 
-An observation point is a lookout placed by the Observatory. It shows you the land around it.
+Ein Aussichtspunkt ist ein Ausguck, den das Observatorium setzt. Er zeigt dir das Land ringsum.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Placed by the Observatory** when its charge is full, anywhere on the map, even in the fog.
-- **What you see:** about 40 m around it at first, shrinking every 3 seconds; after about 20 seconds it is gone.
-- It can't be seen or attacked by anyone.
+- **Vom Observatorium gesetzt,** wenn es voll aufgeladen ist, an jeder Stelle der Karte, auch im Nebel.
+- **Was du siehst:** anfangs etwa 40 m ringsum, alle 3 Sekunden weniger; nach etwa 20 Sekunden ist er verschwunden.
+- Niemand kann ihn sehen oder angreifen.
 
 ## Gebaut von <!-- #built-by -->
 
@@ -48,5 +48,5 @@ An observation point is a lookout placed by the Observatory. It shows you the la
 
 ## Tipps <!-- #tips -->
 
-- Place them over roads and fords the enemy is likely to use.
-- Use one just before an attack, on the enemy's town.
+- Setz sie über Straßen und Furten, die der Feind wahrscheinlich benutzt.
+- Setz kurz vor einem Angriff einen auf die Stadt des Feindes.

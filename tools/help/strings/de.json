@@ -118,7 +118,10 @@
   "buildings": "Gebäude",
   "and": "und",
   "or": "oder",
-  "none": "keine"
+  "none": "keine",
+  "per arrow": "pro Pfeil",
+  "Offered by": "Angeboten von",
+  "Orders": "Befehle geben"
  },
  "titles": {
   "units/gunner-bayonet": "Musketier mit Bajonett",
@@ -195,6 +198,7 @@
   "commands/fire-mangonel": "Feuer (Mangonel)",
   "commands/fire-trebuchet": "Feuer (Tribok)",
   "commands/halt": "Halt",
+  "commands/run-away": "Fliehen",
   "commands/mine-gold": "Gold abbauen",
   "commands/detonate-mine": "Sprengmine",
   "commands/fort-attack": "Angreifen (Fort)",

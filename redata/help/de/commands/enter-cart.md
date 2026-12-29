@@ -8,19 +8,19 @@ translation-of: aad1782f0cbb
 
 ## Rolle <!-- #role -->
 
-The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click a cart; the cursor shows the enter cursor.
+Der [Spion](../units/spy.md) versteckt sich in einem Karren und fährt ungesehen mit. Rechtsklicke auf einen Karren; der Mauszeiger wird zum Einstiegszeiger.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any cart, yours or an enemy's, that doesn't already hide someone. One spy per cart.
-- **Inside:** the spy disappears into the cart. Every 4 seconds the land around the cart is uncovered for you, wherever the cart goes. Only you see a ghostly shimmer on the cart.
-- **Getting out:** the spy climbs out where the cart unloads its goods at a store.
+- **Ziel:** Jeder Karren, ob deiner oder ein feindlicher, in dem sich noch niemand versteckt. Pro Karren ein Spion.
+- **Im Karren:** Der Spion verschwindet im Karren. Alle 4 Sekunden wird für dich das Land um den Karren aufgedeckt, wohin er auch fährt. Nur du siehst ein geisterhaftes Schimmern am Karren.
+- **Aussteigen:** Der Spion steigt dort aus, wo der Karren seine Waren an einem Lager ablädt.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Spion](../units/spy.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -31,4 +31,4 @@ The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click
 
 ## Tipps <!-- #tips -->
 
-- An enemy's cart drives from its Village to the enemy's Manor: a spy inside sees the whole way, and gets out in the middle of the enemy's town.
+- Ein feindlicher Karren fährt von seinem Dorf zum Gutshof des Feindes: Ein Spion darin sieht den ganzen Weg und steigt mitten in der feindlichen Stadt aus.

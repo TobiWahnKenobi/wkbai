@@ -21,7 +21,7 @@ translation-of: 9adde129bacb
 
 ## Rolle <!-- #role -->
 
-A Cathedral research that calls a crusade: it allows the [Statue of the Archangel](../buildings/michael-statue.md) and the bishop's first acts of God (vision, blindness and plague).
+Eine Forschung der Kathedrale, die zum Kreuzzug aufruft: Sie ermöglicht die [Statue des Erzengels](../buildings/michael-statue.md) und die ersten Taten Gottes des Bischofs (Visionen, Blindheit und Pest).
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Cathedral research that calls a crusade: it allows the [Statue of the Archange
 
 ## Tipps <!-- #tips -->
 
-- The way into the pure Imperial path.
+- Der Einstieg in den rein imperialen Weg.

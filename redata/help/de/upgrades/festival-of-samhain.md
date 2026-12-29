@@ -21,7 +21,7 @@ translation-of: ca2dbcda316c
 
 ## Rolle <!-- #role -->
 
-The second Pagan festival at the Sacred Grove, after Beltane: farms yield more again.
+Das zweite heidnische Fest im Heiligen Hain, nach Beltane: Die Bauernhöfe bringen noch einmal mehr ein.
 
 ## Erforscht in <!-- #researched-at -->
 

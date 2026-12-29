@@ -8,21 +8,21 @@ translation-of: 43351839e656
 
 ## Rolle <!-- #role -->
 
-Sends the selected soldiers to fight an enemy unit, building or formation. You give it with a right-click on the enemy. Hand-to-hand troops, cavalry, siege engines and most special units use it; archers, gunners and javelineers right-click with their own shooting commands instead ([Fire Arrow](fire-arrow.md), [Fire Bullet](fire-bullet.md), [Fire Javelin](fire-javelin.md)).
+Schickt die ausgewählten Soldaten in den Kampf gegen eine feindliche Einheit, ein Gebäude oder eine Formation. Du gibst den Befehl mit einem Rechtsklick auf den Feind. Nahkämpfer, Kavallerie, Belagerungsgeräte und die meisten Spezialeinheiten benutzen ihn; Bogenschützen, Musketiere und Speerwerfer führen beim Rechtsklick stattdessen ihre eigenen Schussbefehle aus ([Brandpfeil](fire-arrow.md), [Feuer (Kugel)](fire-bullet.md), [Speer werfen](fire-javelin.md)).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy unit, building or formation that can still be hurt. Neutral and allied ones can't be attacked this way.
-- **Cursor:** over an enemy soldier, the attack cursor is **green** when your unit has the better of the match (the target suits it as a victim far better than it suits the target), **red** when the target has the better of it, and plain when they are about even. Over buildings it is always plain.
-- **One group:** the units you send together fight as one group. Besides your target, the group takes on the enemy soldiers within 10 m of it. Units you send later against the same target join that group.
-- **After the kill:** when the first target is dead, the group goes on with the enemy soldiers within 20 m of where the fighting was, and stops when none are left. It looks again every second.
-- **Formations:** a formation leaves any group it was in and attacks as a body (see [Fighting](../controls/formations.md#fighting)).
+- **Ziel:** Eine feindliche Einheit, ein Gebäude oder eine Formation, die noch Schaden nehmen kann. Neutrale und Verbündete lassen sich so nicht angreifen.
+- **Mauszeiger:** Über einem feindlichen Soldaten ist der Angriffszeiger **grün**, wenn deine Einheit im Vorteil ist (das Ziel liegt ihr als Gegner weit besser als sie dem Ziel), **rot**, wenn das Ziel im Vorteil ist, und farblos, wenn beide etwa gleich gut dastehen. Über Gebäuden ist er immer farblos.
+- **Eine Gruppe:** Einheiten, die du zusammen losschickst, kämpfen als eine Gruppe. Außer deinem Ziel nimmt sich die Gruppe die feindlichen Soldaten im Umkreis von 10 m um das Ziel vor. Schickst du später weitere Einheiten gegen dasselbe Ziel, schließen sie sich der Gruppe an.
+- **Nach dem Sieg:** Ist das erste Ziel tot, macht die Gruppe mit den feindlichen Soldaten im Umkreis von 20 m um den Kampfplatz weiter und hört auf, wenn keine mehr da sind. Sie sieht jede Sekunde neu nach.
+- **Formationen:** Eine Formation verlässt ihre bisherige Gruppe und greift geschlossen an (siehe [Kämpfen](../controls/formations.md#fighting)).
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Artos, der Kriegsherr](../units/hero-pagan.md), [Barbar der Vandavar](../units/vandavar.md), [Barbar](../units/barbarian.md), [Baron Artos](../units/artos.md), [Bauer](../units/peasant.md), [Behemoth](../units/behemoth.md), [Belagerungsturm](../units/siege-tower.md), [Bischof](../units/bishop.md), [Erzdruide](../units/arch-druid.md), [Goldelementar](../units/gold-elemental-large.md), [Großherzog Artos](../units/celestial-hero.md), [Heiliger Krieger](../units/monastic-knight.md), [Hohepriesterin](../units/high-priestess.md), [Holzelementar](../units/wood-elemental.md), [Imperialer Kriegselefant](../units/war-elephant.md), [Imperialer Pikenier](../units/man-at-arms.md), [Imperialer Ritter](../units/celestial-knight.md), [Knappe](../units/mounted-spearman.md), [Krieger der Sonne](../units/pagan-pikeman.md), [Kriegerin der Morgenröte](../units/pagan-spearwoman.md), [Kriegsreiter](../units/heavy-horseman-upgrade.md), [König Artos](../units/hero-technological.md), [Mangonel](../units/mangonel.md), [Miliz](../units/militia.md), [Musketier mit Bajonett](../units/gunner-bayonet.md), [Priester](../units/priest.md), [Rammbock](../units/battering-ram.md), [Ritter](../units/knight.md), [Sappeur](../units/sapper.md), [Schlachtreiter](../units/heavy-horseman.md), [Schnatternde Horde](../units/gibbering-horde.md), [Speerkämpfer](../units/spearman.md), [Spion](../units/spy.md), [Späher](../units/scout.md), [Steinelementar](../units/stone-elemental-large.md), [Sukkubus](../units/succubus.md), [Söldner](../units/mercenary.md), [Untote Legion](../units/undead-legion.md), [Waffenknecht](../units/pikeman.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -33,5 +33,5 @@ Sends the selected soldiers to fight an enemy unit, building or formation. You g
 
 ## Tipps <!-- #tips -->
 
-- Pick targets: missile troops die fast to cavalry, so send horsemen at them first.
-- Watch the cursor's colour before you click: a red cursor means the enemy is the better match for that unit, so send something else.
+- Such dir deine Ziele aus: Schützen sterben schnell durch Kavallerie, also schick zuerst Reiter gegen sie.
+- Achte vor dem Klick auf die Farbe des Mauszeigers: Rot heißt, dass der Feind dieser Einheit überlegen ist. Schick dann etwas anderes.

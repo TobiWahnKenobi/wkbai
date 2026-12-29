@@ -27,20 +27,20 @@ blueprint: Barracks Stone
 
 ## Rolle <!-- #role -->
 
-The barracks trains foot soldiers: archers and spearmen from the start, then pikemen, men at arms, Imperial archers and gunners as you research them. It also unlocks the Armoury, the Training Dummy, the Watch Tower and the Fort.
+Die Kaserne bildet Fußsoldaten aus: Bogenschützen und Speerkämpfer von Anfang an, später Waffenknechte, Imperiale Pikeniere, Imperiale Bogenschützen und Musketiere, je nachdem, was du erforschst. Sie schaltet außerdem die Waffenkammer, die Übungspuppe, den Wachturm und das Fort frei.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** foot soldiers, one after another from its queue (see the list below).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new recruits start training at once.
+- **Bildet aus:** Fußsoldaten, einen nach dem anderen aus der Warteschlange (siehe Liste unten).
+- **Nachschub:** Bogenschützen, Musketiere, Belagerungsgeräte und andere Truppen mit Munition, deine und die deiner Verbündeten, bekommen etwa alle 5 Sekunden 10 Schuss zurück, solange sie höchstens 25 m entfernt sind; mit dem [Nachschubwesen](../upgrades/logistics.md) sind es 50 m.
+- **Sammelpunkt:** Setz ihn auf eine [Übungspuppe](training-dummy.md), und neue Rekruten fangen sofort an zu üben.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 600.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 2,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -69,6 +69,6 @@ The barracks trains foot soldiers: archers and spearmen from the start, then pik
 
 ## Tipps <!-- #tips -->
 
-- Build it early; a few archers and spearmen deter the first raids.
-- Put it where your archers fight from: it refills their arrows.
-- Two or three Training Dummies next to it give every recruit some experience.
+- Bau sie früh; ein paar Bogenschützen und Speerkämpfer schrecken die ersten Überfälle ab.
+- Stell sie dorthin, wo deine Bogenschützen kämpfen: Sie füllt ihre Pfeile auf.
+- Zwei oder drei Übungspuppen daneben geben jedem Rekruten etwas Erfahrung.

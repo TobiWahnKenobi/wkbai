@@ -27,22 +27,22 @@ blueprint: Village Wood
 
 ## Rolle <!-- #role -->
 
-The Village is a small settlement of peasants away from the Manor. It trains peasants and carts, takes in goods gathered nearby and sends them home by cart. Most other buildings need a Village first.
+Das Dorf ist eine kleine Bauernsiedlung abseits des Gutshofs. Es bildet Bauern aus und baut Karren, nimmt Waren aus der Umgebung an und schickt sie mit dem Karren nach Hause. Die meisten anderen Gebäude brauchen zuerst ein Dorf.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Store:** peasants working nearby deliver here instead of walking home. The goods stay in the Village's own store.
-- **Cart:** when it is finished, the nearest Manor sends it a [Cart](../units/cart.md) for free. The cart carries up to 500 at a time to your stock ([carrying and delivering](../mechanics/resources.md#carrying-and-delivering)).
-- **Trains** peasants and carts.
-- **Losses:** destroyed while holding goods, it leaves them on the ground as sacks that anyone's peasants can pick up.
-- **Supply line:** [Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
+- **Lager:** Bauern, die in der Nähe arbeiten, liefern hier ab, statt nach Hause zu laufen. Die Waren bleiben im eigenen Lager des Dorfes.
+- **Karren:** Ist das Dorf fertig, schickt ihm der nächste Gutshof kostenlos einen [Karren](../units/cart.md). Der Karren bringt bis zu 500 auf einmal in deinen Vorrat ([tragen und abliefern](../mechanics/resources.md#carrying-and-delivering)).
+- **Bildet aus:** Bauern; baut auch Karren.
+- **Verluste:** Wird es zerstört, während Waren darin liegen, bleiben sie als Säcke am Boden, die die Bauern jedes Spielers aufheben können.
+- **Nachschublinie:** [Nachschublinie über Land einrichten](../commands/set-up-overland-supply-route.md) legt eine Karrenroute fest.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 400.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 15 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 
 ## Tipps <!-- #tips -->
 
-- Build Villages next to good farmland, woods or mines to save walking.
-- Carts carry the Village's goods to your stocks: protect the road.
-- Don't let a Village fill up far from home: what it holds is lost to the enemy if it falls.
-- Unlocks the Farm, Barracks, Stables, Church, Maypole, Guildhall, Shop and Dock.
+- Bau Dörfer neben gutes Ackerland, Wälder oder Minen, um Wege zu sparen.
+- Karren bringen die Waren des Dorfes in deinen Vorrat: Schütze die Straße.
+- Lass ein Dorf fern der Heimat nicht volllaufen: Fällt es, ist sein Inhalt an den Feind verloren.
+- Schaltet Bauernhof, Kaserne, Ställe, Kirche, Maibaum, Gildenhaus, Laden und Hafen frei.

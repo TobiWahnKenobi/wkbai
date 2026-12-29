@@ -21,7 +21,7 @@ translation-of: 717267324e37
 
 ## Rolle <!-- #role -->
 
-A Sacred Grove festival that makes your farms yield more and strengthens the Pagan faith.
+Ein Fest im Heiligen Hain, das den Ertrag deiner Bauernhöfe steigert und den heidnischen Glauben stärkt.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Sacred Grove festival that makes your farms yield more and strengthens the Pag
 
 ## Tipps <!-- #tips -->
 
-- Opens the [Festival of Samhain](festival-of-samhain.md).
+- Macht den Weg frei für das [Samhain-Fest](festival-of-samhain.md).

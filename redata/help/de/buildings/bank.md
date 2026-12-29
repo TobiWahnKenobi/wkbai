@@ -27,19 +27,19 @@ blueprint: Bank
 
 ## Rolle <!-- #role -->
 
-The bank is a late economy building of the Renaissance side. It costs 600 wood, needs an Observatory and is not offered once you take a pure path (Statue of the Archangel or Wickerman).
+Die Bank ist ein spätes Wirtschaftsgebäude der Renaissance. Sie kostet 600 Holz, braucht ein Observatorium und wird nicht mehr angeboten, sobald du einen reinen Weg einschlägst (Statue des Erzengels oder Weidenmann).
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **More gold from shops.** A shopkeeper who passes it within 60 m gets 1.5 times the gold for his trade ([gold](../mechanics/resources.md#gold)). Selecting it shows the 60 m.
-- It does nothing on its own: it needs shops around it.
+- **Mehr Gold aus den Läden.** Ein Ladenbetreiber, der im Umkreis von 60 m an ihr vorbeikommt, erhält für seinen Handel 1,5-mal so viel Gold ([Gold](../mechanics/resources.md#gold)). Wählst du die Bank aus, siehst du die 60 m.
+- Allein bewirkt sie nichts: Sie braucht Läden um sich herum.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 300.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 300.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 7,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -68,5 +68,5 @@ The bank is a late economy building of the Renaissance side. It costs 600 wood, 
 
 ## Tipps <!-- #tips -->
 
-- It is weak (strength 300): build it inside your walls.
-- Put it in the middle of a ring of shops.
+- Sie hält wenig aus (Festigkeit 300): Bau sie innerhalb deiner Mauern.
+- Stell sie in die Mitte eines Rings aus Läden.

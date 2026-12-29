@@ -12,17 +12,17 @@ translation-of: 951bb2c3f4ee
 
 ## Rolle <!-- #role -->
 
-A holy man's strike against the creatures of darkness: it hurts an enemy demon and the demons standing beside it. Ordinary soldiers are not touched.
+Der Schlag eines Geistlichen gegen die Geschöpfe der Finsternis: Er verletzt einen feindlichen Dämon und die Dämonen, die neben ihm stehen. Gewöhnlichen Soldaten geschieht nichts.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the exorcism cursor shows only over one).
-- **Target:** an enemy demonic unit: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the [Gibbering Horde](../units/gibbering-horde.md), the [Spider Demon](../units/horde-spewer.md), the [Fomorian Beast](../units/rock-thrower.md), the [DeathWyrm](../units/infernal-engine.md), the [Behemoth](../units/behemoth.md) and the [Stone](../units/stone-elemental-large.md), [Gold](../units/gold-elemental-large.md) and [Wood](../units/wood-elemental.md) Elementals.
-- **Range:** the holy man walks to within 70 m, then prays for about 3 s; the blow lands when the prayer ends.
-- **Damage:** a [Priest](../units/priest.md) deals 100, an [Inquisitor](../units/inquisitor.md) 200, a [Holy Warrior](../units/monastic-knight.md) 20. Armour doesn't help.
-- **Area:** the damage is shared between the target and every demon of the same owner within 10 m of it. The target takes two shares, each other demon one. A lone demon takes the whole blow.
-- **Cost:** 15 mana, paid as soon as the order starts, even if the prayer is then broken off.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second). A priest holds 60, an inquisitor 90, a holy warrior 30. The button stays grey below 15.
+- **Befehl geben:** Klicke auf die Schaltfläche und dann auf einen feindlichen Dämon (der Austreibungszeiger erscheint nur über Dämonen).
+- **Ziel:** Eine feindliche dämonische Einheit: [Abaddon](../units/abaddon.md), der [Sukkubus](../units/succubus.md), die [Hohepriesterin](../units/high-priestess.md), der [Erzdruide](../units/arch-druid.md), die [Schnatternde Horde](../units/gibbering-horde.md), der [Spinnendämon](../units/horde-spewer.md), die [Fomorische Bestie](../units/rock-thrower.md), der [Todeswurm](../units/infernal-engine.md), der [Behemoth](../units/behemoth.md) sowie [Steinelementar](../units/stone-elemental-large.md), [Goldelementar](../units/gold-elemental-large.md) und [Holzelementar](../units/wood-elemental.md).
+- **Reichweite:** Der Geistliche geht bis auf 70 m heran und betet dann etwa 3 s lang; der Schlag trifft am Ende des Gebets.
+- **Schaden:** Ein [Priester](../units/priest.md) richtet 100 an, ein [Inquisitor](../units/inquisitor.md) 200, ein [Heiliger Krieger](../units/monastic-knight.md) 20. Rüstung hilft nicht dagegen.
+- **Umkreis:** Der Schaden verteilt sich auf das Ziel und alle Dämonen desselben Besitzers im Umkreis von 10 m. Das Ziel bekommt zwei Anteile ab, jeder andere Dämon einen. Ein einzelner Dämon bekommt den ganzen Schlag ab.
+- **Kosten:** 15 Mana, fällig, sobald der Befehl beginnt, auch wenn das Gebet dann abgebrochen wird.
+- **Aufladen:** Das Mana füllt sich alle 1,9 s um 2 auf (etwa 1 pro Sekunde). Ein Priester fasst 60, ein Inquisitor 90, ein Heiliger Krieger 30. Unter 15 bleibt die Schaltfläche grau.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ A holy man's strike against the creatures of darkness: it hurts an enemy demon a
 
 ## Tipps <!-- #tips -->
 
-- The blow is split, so it hits hardest on a demon standing alone. Against a pack, aim at the one you most want dead: it takes a double share.
-- An inquisitor with a full bar can exorcise six times in a row.
+- Der Schlag wird aufgeteilt und trifft deshalb einen Dämon am härtesten, der allein steht. Bei einem Rudel ziele auf den, den du am dringendsten loswerden willst: Er bekommt den doppelten Anteil ab.
+- Ein Inquisitor mit vollem Balken kann sechsmal hintereinander Dämonen austreiben.

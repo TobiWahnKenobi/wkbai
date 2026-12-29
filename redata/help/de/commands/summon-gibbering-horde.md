@@ -12,16 +12,16 @@ translation-of: e5b17946ad0f
 
 ## Rolle <!-- #role -->
 
-The [High Priestess](../units/high-priestess.md) turns an enemy unit into a pack of [Gibbering Horde](../units/gibbering-horde.md) creatures that fight for you.
+Die [Hohepriesterin](../units/high-priestess.md) verwandelt eine feindliche Einheit in ein Rudel Kreaturen der [Schnatternden Horde](../units/gibbering-horde.md), die für dich kämpfen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy unit that can be turned: peasants, militia, merchants, monks, spies, scouts, sappers, mercenaries, barbarians, and the lighter soldiers of the three paths (such as the Spearman, Archer, Knight or Warrioress of the Dawn). The cursor changes only over these.
-- **Range:** 60 m.
-- **Effect:** the target is held still for a moment, then dies, and one Gibbering Horde creature appears for every 10 hit points it had left (8 from a healthy peasant), one every half second, around the spot.
-- **Cost:** 60 mana, the whole bar. The high priestess's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** you need room for more than 2 units under your population limit (see [the population limit](../mechanics/population-and-food.md#the-population-limit)); without it nothing happens. The creatures count towards your population.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the spell fizzles and the 60 mana are lost.
+- **Ziel:** eine feindliche Einheit, die sich verwandeln lässt: Bauern, Miliz, Händler, Mönche, Spione, Späher, Sappeure, Söldner, Barbaren und die leichteren Soldaten der drei Wege (etwa Speerkämpfer, Bogenschütze, Ritter oder Kriegerin der Morgenröte). Der Mauszeiger ändert sich nur über diesen.
+- **Reichweite:** 60 m.
+- **Wirkung:** Das Ziel wird einen Moment festgehalten und stirbt dann. Für je 10 Trefferpunkte, die es noch hatte, erscheint eine Kreatur der Schnatternden Horde (8 aus einem gesunden Bauern), jede halbe Sekunde eine, rings um die Stelle.
+- **Kosten:** 60 Mana, der ganze Balken. Der Manabalken der Hohepriesterin fasst 60 und füllt sich alle 1,9 s um 2 (von leer bis voll etwa eine Minute). Vorratswagen füllen ihn nicht auf.
+- **Grenzen:** Unter deiner Bevölkerungsgrenze muss noch Platz für mehr als 2 Einheiten sein (siehe [die Bevölkerungsgrenze](../mechanics/population-and-food.md#the-population-limit)), sonst geschieht nichts. Die Kreaturen zählen zu deiner Bevölkerung.
+- **Gegenmittel:** Steht ein feindlicher [Mönch](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Erzdruide](../units/arch-druid.md) oder eine feindliche [Hohepriesterin](../units/high-priestess.md) im Umkreis von 50 m um das Ziel, verpufft der Zauber, und die 60 Mana sind verloren.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [High Priestess](../units/high-priestess.md) turns an enemy unit into a pack
 
 ## Tipps <!-- #tips -->
 
-- Pick a healthy target: the more hit points it has, the bigger the horde.
+- Such dir ein gesundes Ziel: Je mehr Trefferpunkte es hat, desto größer wird die Horde.

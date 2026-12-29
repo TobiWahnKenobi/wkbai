@@ -12,14 +12,14 @@ translation-of: 9e389fb81442
 
 ## Rolle <!-- #role -->
 
-Shuts your open [Gatehouse Battlements](../buildings/technological-gatehouse-closed.md), so nobody can pass through it.
+Schließt dein offenes [Torhaus der Zinnenmauer](../buildings/technological-gatehouse-closed.md), sodass niemand mehr hindurchkommt.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the open gatehouse and click the button.
-- **What happens:** the gate plays its closing animation and sound; when that ends, the gatehouse is closed and blocks the way like the wall. Its button is now [Open](open-technological-gatehouse.md).
-- **Limits:** clicking again while it closes does nothing.
-- **Counter:** an enemy [Spy](../units/spy.md) can wreck a closed gatehouse with [Blow Open Gates](blow-open-gates.md).
+- **Befehl geben:** Wähle das offene Torhaus aus und klicke auf die Schaltfläche.
+- **Was geschieht:** Das Tor geht sichtbar und hörbar zu; danach ist das Torhaus geschlossen und versperrt den Weg wie die Mauer. Seine Schaltfläche heißt jetzt [Öffnen](open-technological-gatehouse.md).
+- **Grenzen:** Ein weiterer Klick, während es zugeht, bewirkt nichts.
+- **Gegenmittel:** Ein feindlicher [Spion](../units/spy.md) kann ein geschlossenes Torhaus mit [Tore aufsprengen](blow-open-gates.md) zerstören.
 
 ## Angeboten von <!-- #offered-by -->
 

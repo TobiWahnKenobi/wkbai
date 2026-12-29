@@ -8,26 +8,26 @@ translation-of: 418bb66fcbad
 
 ## Rolle <!-- #role -->
 
-The [Trebuchet](../units/trebuchet.md)'s throw: the longest-reaching and hardest-hitting stone in the game, made for knocking down walls and buildings. Right-click a target in range. The trebuchet must be set up: packed for travel it can't fire, and set up it can't move.
+Der Wurf des [Triboks](../units/trebuchet.md): Kein Stein im Spiel fliegt weiter und schlägt härter ein; er ist dafür gemacht, Mauern und Gebäude niederzureißen. Rechtsklicke auf ein Ziel in Reichweite. Der Tribok muss aufgebaut sein: Für die Fahrt zusammengepackt kann er nicht schießen, aufgebaut kann er nicht fahren.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 20 m and a crossed-out arrow beyond range; in both cases nothing happens.
-- **Range:** 20 m to 160 m (sight range × 13.3 m), a little more from high ground.
-- **Rate:** one throw about every 12 s, varied at random by up to 20 %.
-- **Damage:** 75 to the unit hit, minus its armour; at least 1. Buildings lose 65 structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** a ball that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way. A ball landing on a field damages the field.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). A shot at a boat isn't scattered.
-- **Ammunition:** 35 per throw from a bar of 150 (4 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **With [Greek Fire](../upgrades/greek-fire.md):** every throw is Greek fire and costs 75. The ball does its normal damage to what it hits (no 8 m blast). It sets every building within 10 m on fire and bursts into 7 burning pieces that land 10 to 20 m around. Each piece sets what it hits on fire and takes 10 to 40 hit points and 15 structure from it. A piece that lands on the ground burns there for 10 s and sets a field under it alight.
-- **With [Explosives](../upgrades/grapeshot.md) (and no Greek fire):** every throw is a shell of shot and costs 75. Besides the hit itself, every unit and building within 30 m, yours included, loses 10 to 40 hit points and 15 structure, with no armour taken off. It scatters twice as much as a stone.
-- **Hold fire:** a new Trebuchet starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** Jede feindliche Einheit, jedes Gebäude, jede Formation. Unter 20 m zeigt der Mauszeiger „zu nah“, außer Reichweite einen durchgestrichenen Pfeil; in beiden Fällen geschieht nichts.
+- **Reichweite:** 20 m bis 160 m (Sichtweite × 13,3 m), von erhöhtem Gelände etwas mehr.
+- **Schussfolge:** Etwa alle 12 s ein Wurf, mit zufälligen Abweichungen von bis zu 20 %.
+- **Schaden:** 75 bei der getroffenen Einheit, abzüglich ihrer Rüstung; mindestens 1. Gebäude verlieren 65 Festigkeit pro Treffer. Ein Schuss von oben bringt 5 % mehr pro Meter Höhe, höchstens das Doppelte.
+- **Umkreis:** Trifft eine Kugel eine Einheit an Land oder den Boden, nimmt jede Einheit im Umkreis von 8 m ein Zehntel des Schadens, abzüglich ihrer Rüstung: auch deine eigenen und die deiner Verbündeten. Trifft sie ein Gebäude, ergeht es den Einheiten genauso, die daran bauen oder es reparieren. Eine Kugel, die auf einem Feld landet, beschädigt das Feld.
+- **Zielen:** Ob ein Wurf trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, bis auf etwa 8 m nach jeder Seite bei voller Reichweite; mit [Erfahrung](../mechanics/experience.md) sinkt sie auf bis zu 2 m. Beim Schuss auf ein Schiff gibt es keine Streuung.
+- **Munition:** 35 pro Wurf aus einem Balken von 150 (4 Würfe). Er füllt sich von selbst auf, etwa alle 2 s um 2 Punkte, und alle 5 s um 10 im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **Mit [Griechischem Feuer](../upgrades/greek-fire.md):** Jeder Wurf ist Griechisches Feuer und kostet 75. Was die Kugel trifft, nimmt den normalen Schaden (ohne die Wirkung im Umkreis von 8 m). Sie setzt jedes Gebäude im Umkreis von 10 m in Brand und zerplatzt in 7 brennende Stücke, die 10 bis 20 m rundherum niedergehen. Jedes Stück setzt in Brand, was es trifft, und kostet es 10 bis 40 Trefferpunkte und 15 Festigkeit. Ein Stück, das auf den Boden fällt, brennt dort 10 s lang und entzündet ein Feld unter sich.
+- **Mit [Sprenggeschossen](../upgrades/grapeshot.md) (und ohne Griechisches Feuer):** Jeder Wurf ist ein Geschoss voller Schrot und kostet 75. Zusätzlich zum Treffer selbst verlieren alle Einheiten und Gebäude im Umkreis von 30 m, auch deine eigenen, 10 bis 40 Trefferpunkte und 15 Festigkeit, ohne Abzug für Rüstung. Es streut doppelt so stark wie ein Stein.
+- **Nicht schießen:** Ein neuer Tribok steht anfangs auf „Nicht schießen“: Er schießt nur auf deinen Befehl, bis du auf [Feuer frei](fire-at-will.md) klickst. Dieser Befehl schaltet [Nicht schießen](hold-fire.md) aus.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Tribok](../units/trebuchet.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

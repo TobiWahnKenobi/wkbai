@@ -21,7 +21,7 @@ translation-of: 29208eb1af37
 
 ## Rolle <!-- #role -->
 
-Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
+Dieses Opfer findet am [Weidenmann](../buildings/wickerman.md) statt: Danach kommt der Dämonenfürst [Abaddon](../units/abaddon.md) und kämpft für dich. Es dauert 600 Sekunden.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord
 
 ## Tipps <!-- #tips -->
 
-- Defend the Wickerman while the sacrifice runs.
+- Verteidige den Weidenmann, solange das Opfer läuft.

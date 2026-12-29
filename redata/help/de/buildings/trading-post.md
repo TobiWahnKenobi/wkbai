@@ -28,21 +28,21 @@ blueprint: Trading Post
 
 ## Rolle <!-- #role -->
 
-The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and offers the [Shared Vision](../upgrades/reconnaissance.md) research. It sees far (sight 30).
+Im Handelsposten heuerst du Späher, Barbaren und die Barbaren der Vandavar an; er bietet auch die Forschung [Gemeinsame Sicht](../upgrades/reconnaissance.md). Er sieht weit (Sichtweite 30).
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trade:** [Merchants](../units/merchant.md) load goods at a Trading Post (1 every 2 seconds, up to 10) and carry them to a Village, Warehouse or Manor-type building. Each trip brings gold: the goods × the distance ÷ 400, plus the distance ÷ 50, plus 50 if the post is an enemy's.
-- **Tributes:** while you own one, you can send food, materials or gold to other players ([tributes](../mechanics/diplomacy.md#tributes)).
-- **Lookout:** it sees far (sight 30, about 150 m).
-- **Hires** scouts, barbarians and Vandavar Barbarian raiders, and offers [Shared Vision](../upgrades/reconnaissance.md).
+- **Handel:** [Händler](../units/merchant.md) laden an einem Handelsposten Waren (1 alle 2 Sekunden, bis zu 10) und bringen sie zu einem Dorf, einem Lagerhaus oder einem Gutshof (auch Bergfried, Burg oder Palast). Jede Fahrt bringt Gold: Waren × Entfernung ÷ 400, dazu Entfernung ÷ 50, dazu 50, wenn der Handelsposten einem Feind gehört.
+- **Tribute:** Solange du einen besitzt, kannst du anderen Spielern Nahrung, Material oder Gold schicken ([Tribute](../mechanics/diplomacy.md#tributes)).
+- **Ausguck:** Er sieht weit (Sichtweite 30, etwa 150 m).
+- **Heuert an:** Späher, Barbaren und die Barbaren der Vandavar; bietet auch [Gemeinsame Sicht](../upgrades/reconnaissance.md).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 15 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and of
 
 ## Tipps <!-- #tips -->
 
-- A cheap way to get a scout out early.
-- The further the post from where the merchants deliver, the more each trip is worth: 400 m makes a full load worth about 18 gold.
-- Barbarians and Vandavar Barbarian raiders need the Pagan buildings (Maypole, Sacred Grove).
+- Ein billiger Weg, früh einen Späher loszuschicken.
+- Je weiter der Handelsposten vom Ziel der Händler entfernt ist, desto mehr bringt jede Fahrt: Bei 400 m ist eine volle Ladung etwa 18 Gold wert.
+- Barbaren und die Barbaren der Vandavar brauchen die heidnischen Gebäude (Maibaum, Heiliger Hain).

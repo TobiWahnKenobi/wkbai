@@ -12,17 +12,17 @@ translation-of: 674ef5640b89
 
 ## Rolle <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a gob of slime that leaves a sticky patch, slowing every unit near it to a crawl. Press the button and click a target, or right-click the target.
+Einer der drei Fernangriffe des [Todeswurms](../units/infernal-engine.md): ein Klumpen Schleim, der eine klebrige Lache hinterlässt, in deren Nähe alle Einheiten nur noch kriechen. Klicke auf die Schaltfläche und dann auf ein Ziel, oder klicke das Ziel mit der rechten Maustaste an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** every unit within 15 m of the unit hit is caught: its speed drops to 1 (a walking soldier normally makes about 5) and it loses 2 hit points a second, with no armour taken off. Units that come within 15 m later are caught too. A caught unit stays slowed even if it leaves the patch. Your own and allied units are caught as well.
-- **Duration:** about 31 s; then every caught unit gets its speed back.
-- **Cost:** 50 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm squirts once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** 60 m (Sichtweite × 5 m), von einer Anhöhe etwas mehr. Ist das Ziel weiter weg, kriecht der Todeswurm erst näher heran.
+- **Wirkung:** Alle Einheiten im Umkreis von 15 m um die getroffene Einheit bleiben kleben: Ihr Tempo sinkt auf 1 (ein marschierender Soldat schafft sonst etwa 5), und sie verlieren 2 Trefferpunkte pro Sekunde, ohne Abzug durch Rüstung. Auch Einheiten, die später auf 15 m herankommen, trifft es. Eine erfasste Einheit bleibt langsam, selbst wenn sie die Lache verlässt. Deine eigenen und verbündeten Einheiten sind ebenso betroffen.
+- **Dauer:** etwa 31 s; dann bekommen alle erfassten Einheiten ihr Tempo zurück.
+- **Kosten:** 50 Mana. Der Manabalken des Todeswurms fasst 60 und ist anfangs leer. Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Solange zu wenig da ist, ist die Schaltfläche grau.
+- **Ein Schuss pro Befehl:** Der Todeswurm spritzt einmal und wartet dann auf den nächsten Befehl.
+- Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf.
 
 ## Angeboten von <!-- #offered-by -->
 

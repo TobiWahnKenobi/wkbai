@@ -21,7 +21,7 @@ blueprint: Fort Stone
 | Kosten | 1000 Holz, 150 Gold |
 | Bauzeit | 60 s |
 | Festigkeit (Zustand des Gebäudes) | 900 |
-| Fernkampfangriff | 20 per arrow |
+| Fernkampfangriff | 20 pro Pfeil |
 | Reparaturkosten | 1000 Holz, 150 Gold |
 | Sichtweite | 23 |
 <!-- /facts:static -->
@@ -29,23 +29,23 @@ blueprint: Fort Stone
 
 ## Rolle <!-- #role -->
 
-The Holy Fortress is the strongest lone strongpoint: strength 900, room for 20 men and the longest reach of any building (sight 23). It needs [Shield of God](../upgrades/masonry.md) and is not offered on the Pagan path.
+Die Heilige Festung ist der stärkste einzeln stehende Stützpunkt: Festigkeit 900, Platz für 20 Mann und die größte Reichweite aller Gebäude (Sichtweite 23). Sie braucht [Schild Gottes](../upgrades/masonry.md) und wird auf dem heidnischen Weg nicht angeboten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Garrison:** 20 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow and each gunner fires a bullet (30 damage). Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (23, about 115 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 20 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it; [Ungarrison Hand to Hand Defenders](../commands/ungarrison-hand-to-hand-units.md) only those who don't shoot. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
+- **Besatzung:** 20 deiner Einheiten haben Platz, zu Fuß oder zu Pferd, auch Bauern (keine Belagerungsgeräte oder Karren). Wähle sie aus und klicke mit rechts auf das Gebäude ([Besetzen](../commands/garrison.md)).
+- **Schießen:** Geschossen wird nur, solange jemand drin ist. Etwa alle 5 Sekunden schießt jeder Bogenschütze im Innern einen Pfeil und jeder Musketier eine Kugel ab (30 Schaden). Andere Truppen finden Schutz, schießen aber nicht, bis du in der Kathedrale die [Armbrust](../upgrades/crossbow.md) erforscht hast: Von da an schießt jeder im Innern.
+- **Reichweite und Schaden:** Die Reichweite entspricht der Sichtweite (23, etwa 115 m, von einer Anhöhe etwas mehr). Ziel sind nur feindliche Einheiten, nie Gebäude: immer die nächsten, je zwei Schüsse auf ein Ziel. Pfeile richten 20 Schaden an, mehr, wenn das Ziel tiefer steht (bis zum Doppelten), und die [Waffen der leichten Infanterie](../upgrades/light-infantry-iron-tipped-weapon.md) aus der Schmiede machen sie stärker.
+- **Befehle:** [Angreifen (Fort)](../commands/fort-attack.md) wählt ein Ziel in Reichweite; [Nicht schießen](../commands/hold-fire.md) stellt das Feuer ein, [Feuer frei](../commands/fire-at-will.md) eröffnet es wieder.
+- **Verlassen:** [Besatzung herausschicken](../commands/ungarrison.md) lässt alle heraus, in einen Ring von 10 m um das Gebäude; [Nahkämpfer herausschicken](../commands/ungarrison-hand-to-hand-units.md) nur die, die nicht schießen. Sinkt die Festigkeit unter 10 %, laufen alle unverletzt heraus.
+- **Nachschub:** Bogenschützen, Musketiere, Belagerungsgeräte und andere Truppen mit Munition, deine und die deiner Verbündeten, bekommen etwa alle 5 Sekunden 10 Schuss zurück, solange sie höchstens 25 m entfernt sind; mit dem [Nachschubwesen](../upgrades/logistics.md) sind es 50 m.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 900.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 1% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 900.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 1 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -80,6 +80,6 @@ The Holy Fortress is the strongest lone strongpoint: strength 900, room for 20 m
 
 ## Tipps <!-- #tips -->
 
-- Fill it with archers or gunners: twenty shooters loose twenty shots every 5 seconds.
-- The [Crossbow](../upgrades/crossbow.md) research makes everyone inside shoot, not only archers.
-- Build it where your armies gather: it refills their ammunition.
+- Füll sie mit Bogenschützen oder Musketieren: Zwanzig Schützen geben alle 5 Sekunden zwanzig Schüsse ab.
+- Mit der Forschung [Armbrust](../upgrades/crossbow.md) schießt jeder im Innern, nicht nur Bogenschützen.
+- Bau sie dort, wo sich deine Armeen sammeln: Sie füllt ihre Munition auf.

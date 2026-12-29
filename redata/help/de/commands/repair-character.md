@@ -16,21 +16,21 @@ translation-of: 4ec66f8165d3
 
 ## Rolle <!-- #role -->
 
-Mends a damaged machine or ship with timber: carts, siege engines, artillery and boats can't be healed, so your workers repair them instead.
+Setzt eine beschädigte Maschine oder ein Schiff mit Holz instand: Karren, Belagerungsgeräte, Artillerie und Schiffe lassen sich nicht heilen, deshalb reparieren deine Arbeiter sie.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** right-click the damaged machine with a [Peasant](../units/peasant.md), [Sapper](../units/sapper.md) or [King Artos](../units/hero-technological.md) selected (the repair cursor shows only over one that needs it).
-- **Target:** one of your own or an allied machine that has lost hit points: the [Cart](../units/cart.md), [Battering Ram](../units/battering-ram.md), [Siege Tower](../units/siege-tower.md), [Mangonel](../units/mangonel.md), [Trebuchet](../units/trebuchet.md), [Bombard](../units/bombard.md), [Rocket Launcher](../units/rocket-launcher.md), and the ships: [Cog](../units/cog.md), [Corsair](../units/arrow-boat.md), [Fire Boat](../units/fire-boat.md), [Carrack](../units/mangonel-boat.md) and [Galleass](../units/bombard-boat.md).
-- **Range:** the worker comes to within 5 m and hammers away.
-- **Effect:** each stroke of the hammer gives back 3 hit points and costs 1 wood.
-- **Ends:** when the machine is whole, or when your wood runs out.
+- **So gibst du den Befehl:** Wähle einen [Bauern](../units/peasant.md), einen [Sappeur](../units/sapper.md) oder [König Artos](../units/hero-technological.md) aus und klicke mit der rechten Maustaste auf die beschädigte Maschine (das Reparatursymbol erscheint nur über einer, die es nötig hat).
+- **Ziel:** eine eigene oder verbündete Maschine, die Trefferpunkte verloren hat: [Karren](../units/cart.md), [Rammbock](../units/battering-ram.md), [Belagerungsturm](../units/siege-tower.md), [Mangonel](../units/mangonel.md), [Tribok](../units/trebuchet.md), [Bombarde](../units/bombard.md), [Raketenwerfer](../units/rocket-launcher.md) und die Schiffe [Kogge](../units/cog.md), [Korsar](../units/arrow-boat.md), [Brander](../units/fire-boat.md), [Karacke](../units/mangonel-boat.md) und [Galeasse](../units/bombard-boat.md).
+- **Reichweite:** Der Arbeiter kommt bis auf 5 m heran und hämmert los.
+- **Wirkung:** Jeder Hammerschlag bringt 3 Trefferpunkte zurück und kostet 1 Holz.
+- **Ende:** wenn die Maschine heil ist oder dir das Holz ausgeht.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bauer](../units/peasant.md), [König Artos](../units/hero-technological.md), [Sappeur](../units/sapper.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -41,4 +41,4 @@ Mends a damaged machine or ship with timber: carts, siege engines, artillery and
 
 ## Tipps <!-- #tips -->
 
-- Send several workers to a badly damaged ram or ship: each one repairs at the same time and pays its own wood.
+- Schicke mehrere Arbeiter zu einem schwer beschädigten Rammbock oder Schiff: Alle reparieren gleichzeitig, und jeder verbraucht sein eigenes Holz.

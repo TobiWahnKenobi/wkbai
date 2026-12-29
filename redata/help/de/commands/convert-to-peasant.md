@@ -20,14 +20,14 @@ translation-of: b1bbcdc6b884
 
 ## Rolle <!-- #role -->
 
-Sends [Militia](../units/militia.md) back to work as [peasants](../units/peasant.md).
+Schickt die [Miliz](../units/militia.md) als [Bauern](../units/peasant.md) zurück an die Arbeit.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select militia and click the button, or right-click one of your own Manor, Keep, Castle or Palace buildings or a [Village](../buildings/village-wood.md). The cursor shows the dismiss sign over them.
-- **Where:** each militiaman walks to the building you right-clicked (with the button, to your nearest one), waits there about 2 seconds and becomes a peasant.
-- **Back to work:** he then goes to the nearest free farm, shop or tree by himself: to the job most of your conscripted peasants had before (farming when nothing is known). Builders and miners don't go back to their old work.
-- **Cost:** nothing.
+- **Befehl geben:** Wähle Milizionäre aus und klicke auf die Schaltfläche, oder rechtsklicke auf deinen eigenen Gutshof (auch als Bergfried, Burg oder Palast) oder ein [Dorf](../buildings/village-wood.md). Der Mauszeiger zeigt darüber das Entlassungszeichen.
+- **Wo:** Jeder Milizionär geht zu dem Gebäude, auf das du rechtsgeklickt hast (bei der Schaltfläche zum nächsten), wartet dort etwa 2 Sekunden und wird zum Bauern.
+- **Zurück an die Arbeit:** Er geht dann von selbst zum nächsten freien Bauernhof, Laden oder Baum: zu der Arbeit, die die meisten deiner eingezogenen Bauern vorher hatten (aufs Feld, wenn nichts bekannt ist). Bauleute und Bergleute kehren nicht zu ihrer alten Arbeit zurück.
+- **Kosten:** Keine.
 
 ## Angeboten von <!-- #offered-by -->
 

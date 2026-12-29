@@ -12,16 +12,16 @@ translation-of: ce8dc7b472fb
 
 ## Rolle <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the battle: it vanishes and reappears at home, beside its owner's nearest [Manor](../buildings/manor.md) or other building that takes in goods (never a [Village](../buildings/village-wood.md)). It is not hurt.
+Der [Inquisitor](../units/inquisitor.md) schickt einen feindlichen Dämon aus der Schlacht: Er verschwindet und taucht zu Hause wieder auf, neben dem nächsten [Gutshof](../buildings/manor.md) seines Besitzers oder einem anderen Gebäude, das Waren annimmt (nie neben einem [Dorf](../buildings/village-wood.md)). Schaden nimmt er nicht.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the banish cursor shows only over one).
-- **Target:** an enemy demonic unit, the same kinds that [Exorcise Demons](exorcism.md) hurts: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the elementals, the [DeathWyrm](../units/infernal-engine.md) and the other dark creatures.
-- **Range:** the inquisitor walks to within 50 m.
-- **Cost:** you need at least 20 mana to give the order. The banishing then takes 1 mana for every 16.66 hit points the target has left (60 for a demon with 1000), or all your mana if that is less.
-- **Limits:** it only works if some mana is left after paying. If the target has too many hit points for the bar, the mana is spent anyway and the spell fizzles in a puff of smoke. With a full bar of 90, an inquisitor can banish a demon with up to about 1500 hit points.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar takes about a minute and a half.
+- **Befehl geben:** Klicke auf die Schaltfläche und dann auf einen feindlichen Dämon (der Verbannungszeiger erscheint nur über Dämonen).
+- **Ziel:** Eine feindliche dämonische Einheit, dieselben Arten, denen auch [Dämonen austreiben](exorcism.md) schadet: [Abaddon](../units/abaddon.md), der [Sukkubus](../units/succubus.md), die [Hohepriesterin](../units/high-priestess.md), der [Erzdruide](../units/arch-druid.md), die Elementare, der [Todeswurm](../units/infernal-engine.md) und die anderen Geschöpfe der Finsternis.
+- **Reichweite:** Der Inquisitor geht bis auf 50 m heran.
+- **Kosten:** Du brauchst mindestens 20 Mana, um den Befehl zu geben. Die Verbannung selbst kostet dann 1 Mana je 16,66 Trefferpunkte, die das Ziel noch hat (60 bei einem Dämon mit 1000), oder dein ganzes Mana, falls es weniger ist.
+- **Grenzen:** Sie gelingt nur, wenn nach dem Bezahlen noch Mana übrig ist. Hat das Ziel zu viele Trefferpunkte für den Balken, ist das Mana trotzdem weg, und der Zauber verpufft in einer Rauchwolke. Mit einem vollen Balken von 90 kann ein Inquisitor einen Dämon mit bis zu etwa 1500 Trefferpunkten verbannen.
+- **Aufladen:** Das Mana füllt sich alle 1,9 s um 2 auf (etwa 1 pro Sekunde); ein voller Balken dauert rund anderthalb Minuten.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the batt
 
 ## Tipps <!-- #tips -->
 
-- Wounded demons are cheap to banish: wear a big one down first, then send it home.
-- A banished demon keeps its orders and simply walks back, so use the time it is away to win the fight it left.
+- Verwundete Dämonen lassen sich billig verbannen: Mürbe einen großen erst, dann schick ihn nach Hause.
+- Ein verbannter Dämon behält seine Befehle und läuft einfach zurück. Nutze die Zeit, in der er fort ist, um den Kampf zu gewinnen, den er verlassen hat.

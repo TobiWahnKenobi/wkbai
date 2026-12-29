@@ -8,7 +8,7 @@ translation-of: a09ffab45296
 
 ## Rolle <!-- #role -->
 
-Raises one section of [Imperial wall](../buildings/celestial-wall.md) into an [Imperial tower](../buildings/celestial-tower.md).
+Baut einen Abschnitt der [Wallmauer](../buildings/celestial-wall.md) zum [Turm der Wallmauer](../buildings/celestial-tower.md) aus.
 
 ## Erforscht in <!-- #researched-at -->
 

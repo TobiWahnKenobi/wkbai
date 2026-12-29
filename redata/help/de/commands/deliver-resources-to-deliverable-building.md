@@ -8,21 +8,21 @@ translation-of: 29e414bb03bd
 
 ## Rolle <!-- #role -->
 
-Carries what a unit holds to a building that takes goods. Gatherers do it by themselves when their load is full; you can also right-click one of your stores while the unit carries something (the cursor shows the delivery cursor).
+Bringt die Ladung einer Einheit zu einem Gebäude, das Waren annimmt. Wer sammelt, tut das von selbst, sobald er voll beladen ist; du kannst auch auf eines deiner Lager rechtsklicken, solange die Einheit etwas trägt (der Mauszeiger wird zum Lieferzeiger).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Where to:** your [Manor](../buildings/manor.md) (or Keep, Castle, Palace), a [Warehouse](../buildings/warehouse-stone.md) or a [Village](../buildings/village-wood.md). The unit always heads for the nearest of these, whichever you clicked.
-- **Into the stock:** at a Manor-type building or a Warehouse the goods go straight into your stock. At a Village they stay in the village's own store until a [Cart](../units/cart.md) takes them on ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **What arrives:** wood and gold as they are; each stone as 2 materials; food less the share your army eats ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)). When your army eats more than your farmers support, a sign appears over the delivering peasant.
-- **Unloading:** the unit puts everything down at once. A gatherer then goes back to his work; given on its own, the order ends there.
-- **Day of rest:** each delivery counts towards a peasant's seventh trip ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Wohin:** Zu deinem [Gutshof](../buildings/manor.md) (auch als Bergfried, Burg oder Palast), einem [Lagerhaus](../buildings/warehouse-stone.md) oder einem [Dorf](../buildings/village-wood.md). Die Einheit steuert immer das nächste davon an, egal worauf du geklickt hast.
+- **In den Vorrat:** Am Gutshof (oder einer seiner Ausbaustufen) und am Lagerhaus kommen die Waren direkt in deinen Vorrat. In einem Dorf bleiben sie im Lager des Dorfes, bis ein [Karren](../units/cart.md) sie weiterbringt ([Rohstoffe vom Dorf in den Vorrat bringen](transport-resources-from-village-to-global-stocks.md)).
+- **Was ankommt:** Holz und Gold unverändert; jeder Stein als 2 Material; Nahrung abzüglich des Anteils, den deine Armee isst ([der Abzug für den Nahrungsverbrauch](../mechanics/population-and-food.md#the-upkeep-penalty)). Isst deine Armee mehr, als deine Feldarbeiter ernähren können, erscheint ein Zeichen über dem liefernden Bauern.
+- **Abladen:** Die Einheit legt alles auf einmal ab. Wer sammelt, geht dann zurück an seine Arbeit; hast du den Befehl selbst gegeben, endet er dort.
+- **Ruhetag:** Jede Lieferung zählt für den siebten Gang eines Bauern mit ([Kirche und Maibaum](../mechanics/peasants-and-work.md#church-and-maypole)).
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bauer](../units/peasant.md), [Händler](../units/merchant.md), [Karren](../units/cart.md), [Vorratswagen](../units/supply-wagon.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

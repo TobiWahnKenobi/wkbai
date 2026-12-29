@@ -26,18 +26,18 @@ blueprint: Stockade Gatehouse Closed
 
 ## Rolle <!-- #role -->
 
-The stockade gatehouse is the gate in a wooden stockade. Your units pass when it is open; close it to keep the enemy out.
+Das Palisadentorhaus ist das Tor in einer hölzernen Palisade. Ist es offen, kommen deine Einheiten hindurch; schließ es, um den Feind draußen zu halten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open (Stockade Gatehouse)](../commands/open-stockade-gatehouse.md)) your troops walk through; closed ([Close (Stockade Gatehouse)](../commands/close-stockade-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Eine Tür in der Mauer.** Offen ([Öffnen (Palisadentorhaus)](../commands/open-stockade-gatehouse.md)) gehen deine Truppen hindurch; geschlossen ([Schließen (Palisadentorhaus)](../commands/close-stockade-gatehouse.md)) versperrt es den Weg wie die Mauer.
+- **Es schießt nicht** und nimmt keine Besatzung auf. Bau die Mauerabschnitte daneben zu Türmen aus, um es zu decken.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 50. Weaker than the fence around it: it is the first thing attackers go for.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 50. Schwächer als der Zaun ringsum: Darauf gehen Angreifer zuerst los.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -66,4 +66,4 @@ The stockade gatehouse is the gate in a wooden stockade. Your units pass when it
 
 ## Tipps <!-- #tips -->
 
-- [Open (Stockade Gatehouse)](../commands/open-stockade-gatehouse.md) and [Close (Stockade Gatehouse)](../commands/close-stockade-gatehouse.md) switch it.
+- [Öffnen (Palisadentorhaus)](../commands/open-stockade-gatehouse.md) und [Schließen (Palisadentorhaus)](../commands/close-stockade-gatehouse.md) schalten es um.

@@ -8,19 +8,19 @@ translation-of: 7b0aa1eb77de
 
 ## Rolle <!-- #role -->
 
-A [Vandavar Barbarian](../units/vandavar.md) plunders the goods in a sack lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Ein [Barbar der Vandavar](../units/vandavar.md) plündert die Waren aus einem Sack am Boden. Klicke mit der rechten Maustaste auf einen Sack; der Mauszeiger zeigt das Liefersymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Straight into the stock:** the goods don't have to be carried home. Every fifth of a second, 1 of each good in the sack goes straight to your stock, however far away your town is.
-- **No load limit:** the raider empties the whole sack.
-- **Then:** an empty sack vanishes, and he moves on to the nearest sack within 30 m, until none are left.
+- **Direkt in den Vorrat:** Die Waren müssen nicht nach Hause getragen werden. Jede Fünftelsekunde wandert von jeder Ware im Sack 1 direkt in deinen Vorrat, egal wie weit deine Stadt entfernt ist.
+- **Keine Traglast:** Der Plünderer leert den ganzen Sack.
+- **Danach:** Ein leerer Sack verschwindet, und er geht zum nächsten Sack im Umkreis von 30 m, bis keiner mehr da ist.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Barbar der Vandavar](../units/vandavar.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

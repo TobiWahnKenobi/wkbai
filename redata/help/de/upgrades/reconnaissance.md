@@ -21,7 +21,7 @@ translation-of: 7eb85daca809
 
 ## Rolle <!-- #role -->
 
-A Trading Post research that improves your scouting.
+Eine Forschung des Handelspostens, die deine Aufklärung verbessert.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Trading Post research that improves your scouting.
 
 ## Tipps <!-- #tips -->
 
-- Pairs well with a few [scouts](../units/scout.md).
+- Passt gut zu ein paar [Spähern](../units/scout.md).

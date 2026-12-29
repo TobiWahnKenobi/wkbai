@@ -20,7 +20,7 @@ translation-of: 366641729dd9
 
 ## Rolle <!-- #role -->
 
-A Sacred Grove sacrifice that again improves your farms. It costs 600 food and 600 wood.
+Ein Opfer im Heiligen Hain, das deine Bauernhöfe noch einmal verbessert. Es kostet 600 Nahrung und 600 Holz.
 
 ## Erforscht in <!-- #researched-at -->
 

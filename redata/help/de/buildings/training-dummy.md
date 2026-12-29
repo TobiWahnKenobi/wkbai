@@ -27,23 +27,23 @@ blueprint: Training Dummy
 
 ## Rolle <!-- #role -->
 
-The training dummy lets soldiers practise without a fight: units sent to [Train](../commands/train.md) at it swing at it and slowly gain [experience](../mechanics/experience.md). It needs a Barracks and costs only 50 wood.
+An der Übungspuppe üben Soldaten ohne Kampf: Einheiten, die du zum [Üben](../commands/train.md) hinschickst, schlagen auf sie ein und sammeln langsam [Erfahrung](../mechanics/experience.md). Sie braucht eine Kaserne und kostet nur 50 Holz.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Four at a time.** A dummy has four places, two in front and two behind. A fifth unit sent there walks on to the nearest dummy with a free place within 350 m, yours or an ally's; with none free, it waits near the one you clicked.
-- **How much.** Every swing adds 0.0025 experience. Training stops at **half** the unit's maximum: 0.375 for the plain early troops (150 swings), 0.5 for most others (200 swings). The unit then stops by itself with a "training complete" call.
-- **Who.** Most soldiers, foot and horse: archers, spearmen, pikemen, knights, horsemen, gunners, scouts, mercenaries, the Pagan troops. Peasants, militia, holy men and siege engines can't train.
-- **The Train button** appears on your soldiers once you own a dummy. A formation sent to train breaks up and its members train one by one.
-- **Straight from training.** Put a building's rally point on a dummy: new recruits start training as soon as they come out.
-- **What it is worth.** Experience adds its share to every hand-to-hand blow (at 0.5, half as much again) and makes shots land closer ([experience](../mechanics/experience.md#what-it-does)).
+- **Vier auf einmal.** Eine Puppe hat vier Plätze, zwei vorn und zwei hinten. Eine fünfte Einheit geht weiter zur nächsten Puppe mit freiem Platz im Umkreis von 350 m, ob deine oder die eines Verbündeten; ist keine frei, wartet sie bei der, die du angeklickt hast.
+- **Wie viel.** Jeder Schlag bringt 0,0025 Erfahrung. Das Üben endet bei der **Hälfte** des Höchstwerts der Einheit: 0,375 bei den einfachen frühen Truppen (150 Schläge), 0,5 bei den meisten anderen (200 Schläge). Dann hört die Einheit von selbst auf und meldet, dass ihre Ausbildung abgeschlossen ist.
+- **Wer.** Die meisten Soldaten, zu Fuß und zu Pferd: Bogenschützen, Speerkämpfer, Waffenknechte, Ritter, Reiter, Musketiere, Späher, Söldner, die heidnischen Truppen. Bauern, Miliz, Geistliche und Belagerungsgeräte können nicht üben.
+- **Die Schaltfläche „Üben“** erscheint bei deinen Soldaten, sobald du eine Puppe besitzt. Eine Formation, die du zum Üben schickst, löst sich auf, und ihre Mitglieder üben einzeln.
+- **Gleich nach der Ausbildung.** Setz den Sammelpunkt eines Gebäudes auf eine Puppe: Neue Rekruten fangen an zu üben, sobald sie herauskommen.
+- **Was es bringt.** Erfahrung schlägt ihren Anteil auf jeden Hieb im Nahkampf auf (bei 0,5 um die Hälfte mehr) und lässt Schüsse näher am Ziel einschlagen ([Erfahrung](../mechanics/experience.md#what-it-does)).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 50.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 50.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 15 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,7 +71,7 @@ The training dummy lets soldiers practise without a fight: units sent to [Train]
 
 ## Tipps <!-- #tips -->
 
-- Build two or three next to the Barracks and set the Barracks' rally point on one of them.
-- Train cavalry too: knights and horsemen gain as much as foot soldiers.
-- The dummy only takes a unit half way; the rest of its experience must come from battle.
-- An ally's dummy works for your troops as well.
+- Bau zwei oder drei neben die Kaserne und setz den Sammelpunkt der Kaserne auf eine davon.
+- Lass auch Kavallerie üben: Ritter und Reiter gewinnen genauso viel wie Fußsoldaten.
+- Die Puppe bringt eine Einheit nur bis zur Hälfte; die restliche Erfahrung muss aus der Schlacht kommen.
+- Die Puppe eines Verbündeten taugt auch für deine Truppen.

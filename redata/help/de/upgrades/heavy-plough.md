@@ -21,7 +21,7 @@ translation-of: 112225d22324
 
 ## Rolle <!-- #role -->
 
-A Guildhall research that lets each farmer feed more people, so the same farms support a bigger army.
+Eine Forschung des Gildenhauses, mit der jeder Feldarbeiter mehr Leute ernährt; so tragen dieselben Bauernhöfe eine größere Armee.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that lets each farmer feed more people, so the same farms s
 
 ## Tipps <!-- #tips -->
 
-- One of the first researches worth buying: food limits everything.
+- Eine der ersten Forschungen, die sich lohnen: An der Nahrung hängt alles.

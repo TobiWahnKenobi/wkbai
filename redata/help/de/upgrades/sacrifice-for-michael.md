@@ -20,7 +20,7 @@ translation-of: b23f359347dc
 
 ## Rolle <!-- #role -->
 
-Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it, the archangel [Archangel](../units/michael.md) comes to fight for you. It takes 600 seconds.
+Dieses Opfer findet an der [Statue des Erzengels](../buildings/michael-statue.md) statt: Danach kommt der [Erzengel](../units/michael.md) und kämpft für dich. Es dauert 600 Sekunden.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -48,4 +48,4 @@ Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it,
 
 ## Tipps <!-- #tips -->
 
-- Defend the statue while the sacrifice runs.
+- Verteidige die Statue, solange das Opfer läuft.

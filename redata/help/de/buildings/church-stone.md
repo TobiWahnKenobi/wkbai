@@ -27,21 +27,21 @@ blueprint: Church Stone
 
 ## Rolle <!-- #role -->
 
-The church is the first Imperial building: it trains priests and lets peasants and soldiers shelter inside. Building it sets you on the Imperial path: Pagan buildings and units are no longer offered.
+Die Kirche ist das erste imperiale Gebäude: Sie bildet Priester aus, und Bauern und Soldaten finden in ihr Schutz. Mit ihrem Bau schlägst du den imperialen Weg ein: Heidnische Gebäude und Einheiten werden nicht mehr angeboten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Prayer.** On every seventh delivery a peasant rests; on the way back he visits a church of yours or an ally's within 50 m, prays, and from then on carries 12 instead of 10 ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)). Selecting it shows the 50 m.
-- **Piety.** Post one [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) at it with [Pray](../commands/pray-at-church.md): peasants who pray there then carry 13, 14 or 15.
-- **Shelter:** 20 places for your units. They don't shoot from it. Peasants run here when you ring the bell, if it is the nearest building with room.
-- **Trains** priests.
+- **Gebet.** Bei jeder siebten Lieferung ruht sich ein Bauer aus; auf dem Rückweg besucht er im Umkreis von 50 m eine Kirche von dir oder einem Verbündeten, betet und trägt von da an 12 statt 10 ([Kirche und Maibaum](../mechanics/peasants-and-work.md#church-and-maypole)). Wählst du die Kirche aus, siehst du die 50 m.
+- **Frömmigkeit.** Lass mit [Beten](../commands/pray-at-church.md) einen [Priester](../units/priest.md), [Bischof](../units/bishop.md) oder [Inquisitor](../units/inquisitor.md) in ihr beten: Bauern, die dort beten, tragen dann 13, 14 oder 15.
+- **Schutz:** 20 Plätze für deine Einheiten. Sie schießen nicht heraus. Läutest du die Glocke, laufen Bauern hierher, wenn die Kirche das nächste Gebäude mit freiem Platz ist.
+- **Bildet aus:** Priester.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 7,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The church is the first Imperial building: it trains priests and lets peasants a
 
 ## Tipps <!-- #tips -->
 
-- Think before you build it: it closes the Pagan path for the rest of the game.
-- Build it close to where your peasants work, so they pass it on their day of rest.
-- A bishop praying there is worth two more goods per trip for every peasant who visits.
-- Unlocks the Monastery.
+- Überleg es dir vor dem Bau: Sie versperrt dir den heidnischen Weg für den Rest der Partie.
+- Bau sie nahe an den Arbeitsplätzen deiner Bauern, damit sie an ihrem Ruhetag daran vorbeikommen.
+- Ein Bischof, der dort betet, bringt für jeden Bauern, der sie besucht, zwei Waren mehr pro Gang.
+- Schaltet das Kloster frei.

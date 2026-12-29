@@ -8,19 +8,19 @@ translation-of: 141cde0221dd
 
 ## Rolle <!-- #role -->
 
-How towers, forts, the Manor and keeps, castles and palaces shoot. They fire on their own at enemy units in range. Right-click an enemy with the building selected (attack cursor) to make every shot go at that one target.
+Wie Türme, Forts, der Gutshof und Bergfriede, Burgen und Paläste schießen. Sie feuern von selbst auf feindliche Einheiten in Reichweite. Rechtsklicke bei ausgewähltem Gebäude auf einen Feind (Angriffszeiger), und alle Schüsse gehen auf dieses eine Ziel.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Who shoots:** the archers inside. Each [garrisoned](garrison.md) light infantry unit fires one arrow, each garrisoned gunner one bullet. The Manor, keeps, castles and palaces also have 4 archers of their own, so they shoot even when empty; towers and forts shoot only with a garrison. With [Crossbow](../upgrades/crossbow.md) researched, every garrisoned unit fires an arrow.
-- **Rate:** one round from everyone inside every 5 s. Each shot leaves from one of the 3 arrow slits nearest the target, after a random delay of up to 2 s.
-- **Range:** the building's sight range × 5 m: Manor, keeps, castles and palaces 50 m, Watch Tower 75 m, Fort 90 m, stone towers 95 m, Holy Fortress 115 m. Height adds a little.
-- **Targets by itself:** the nearest enemy units in range that it can see, one target for every two shooters, each shot going at the one fewest shots are already aimed at. It doesn't pick buildings.
-- **Your target:** any enemy unit or building in range. All shots go at it as long as it stays an enemy within range; then the building goes back to choosing.
-- **Damage:** arrows Watch Tower 18, Holy Fortress 20, the others 15; bullets Watch Tower 28, Fort 25, Holy Fortress 30. The target's armour on the side hit is taken off, and arrow-proof targets take a quarter of an arrow. Shots from a building never harm buildings.
-- **Aim:** there is no hit roll. The scatter grows with distance: up to 4.5 m either way at full range for arrows, 5 m for bullets. Without a clear line from the slit the arrow is lobbed.
-- **Ammunition:** none: buildings never run out.
-- **Hold fire:** while a building [holds fire](hold-fire.md) it doesn't choose targets; a target you right-click is still shot (the right-click switches Hold Fire off).
+- **Wer schießt:** Die Bogenschützen im Innern. Jede leichte Infanterieeinheit in der [Besatzung](garrison.md) schießt einen Pfeil, jeder Musketier eine Kugel. Gutshof, Bergfriede, Burgen und Paläste haben außerdem 4 eigene Bogenschützen und schießen deshalb auch leer; Türme und Forts schießen nur mit einer Besatzung. Ist die [Armbrust](../upgrades/crossbow.md) erforscht, schießt jede Einheit der Besatzung einen Pfeil.
+- **Schussfolge:** Alle 5 s eine Runde von allen im Innern. Jeder Schuss kommt aus einer der 3 Schießscharten, die dem Ziel am nächsten sind, mit einer zufälligen Verzögerung von bis zu 2 s.
+- **Reichweite:** Die Sichtweite des Gebäudes × 5 m: Gutshof, Bergfriede, Burgen und Paläste 50 m, Wachturm 75 m, Fort 90 m, Steintürme 95 m, Heilige Festung 115 m. Höhe bringt etwas mehr.
+- **Eigene Zielwahl:** Die nächsten feindlichen Einheiten in Reichweite, die es sehen kann, ein Ziel je zwei Schützen; jeder Schuss geht auf das Ziel, auf das bisher am wenigsten Schüsse gerichtet sind. Gebäude sucht es sich nicht aus.
+- **Dein Ziel:** Jede feindliche Einheit und jedes feindliche Gebäude in Reichweite. Alle Schüsse gehen darauf, solange es ein Feind und in Reichweite bleibt; danach wählt das Gebäude wieder selbst.
+- **Schaden:** Pfeile: Wachturm 18, Heilige Festung 20, die anderen 15; Kugeln: Wachturm 28, Fort 25, Heilige Festung 30. Abgezogen wird die Rüstung des Ziels auf der getroffenen Seite, und pfeilfeste Ziele nehmen von einem Pfeil ein Viertel. Schüsse aus einem Gebäude schaden Gebäuden nie.
+- **Zielen:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung: bis auf 4,5 m nach jeder Seite bei voller Reichweite bei Pfeilen, 5 m bei Kugeln. Ohne freie Bahn von der Schießscharte aus fliegt der Pfeil im Bogen.
+- **Munition:** Keine nötig: Gebäuden gehen die Geschosse nie aus.
+- **Nicht schießen:** Solange ein Gebäude auf [Nicht schießen](hold-fire.md) steht, sucht es sich keine Ziele; ein Ziel, auf das du rechtsklickst, beschießt es trotzdem (der Rechtsklick schaltet „Nicht schießen“ aus).
 
 ## Angeboten von <!-- #offered-by -->
 

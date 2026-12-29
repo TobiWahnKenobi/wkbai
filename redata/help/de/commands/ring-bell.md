@@ -12,14 +12,14 @@ translation-of: 165106860f00
 
 ## Rolle <!-- #role -->
 
-Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in your buildings. Use it when raiders come.
+Läutet Alarm: Alle deine [Bauern](../units/peasant.md) lassen die Arbeit liegen und verstecken sich in deinen Gebäuden. Nutze das, wenn Plünderer kommen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Who:** every peasant you own, wherever he is, except those listening to an enemy's heresy.
-- **Where:** each one notes his job (farming, woodcutting, stone or gold mining, shop keeping, building or repairing) and goes to the nearest of your buildings within 200 m that still has room for a [Garrison](garrison.md). If it is full when he gets there, he tries the next.
-- **Sound:** an alarm plays for you.
-- **Limits:** the bell rings once: the button stays hidden until you call the peasants out with [Sanctuary (Recall Peasants)](recall-peasants.md). Not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **Wer:** alle deine Bauern, egal wo sie sind, außer denen, die gerade der Ketzerei eines Feindes lauschen.
+- **Wohin:** Jeder merkt sich seine Arbeit (Bauernhof, Holzfällen, Stein- oder Goldabbau, Laden, Bauen oder Reparieren) und geht zu deinem nächsten Gebäude im Umkreis von 200 m, in dem noch Platz ist (siehe [Besetzen](garrison.md)). Ist es bei seiner Ankunft voll, versucht er es beim nächsten.
+- **Ton:** Du hörst einen Alarm.
+- **Grenzen:** Die Glocke läutet nur einmal: Die Schaltfläche bleibt verborgen, bis du die Bauern mit [Zuflucht (Bauern zurückrufen)](recall-peasants.md) wieder herausholst. Nicht im [Walhalla-Modus](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in 
 
 ## Tipps <!-- #tips -->
 
-- Ring it when raiders appear, then use [Sanctuary (Recall Peasants)](recall-peasants.md) to send them back once the danger has passed.
-- A peasant with no building with room within 200 m stays outside.
+- Läute die Glocke, wenn Plünderer auftauchen, und schicke die Bauern mit [Zuflucht (Bauern zurückrufen)](recall-peasants.md) wieder an die Arbeit, sobald die Gefahr vorüber ist.
+- Ein Bauer, der im Umkreis von 200 m kein Gebäude mit freiem Platz hat, bleibt draußen.

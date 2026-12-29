@@ -21,7 +21,7 @@ translation-of: 623ebc993c54
 
 ## Rolle <!-- #role -->
 
-An Arcanum research that lets the Henge bring forth the [infernal engine](../units/infernal-engine.md).
+Eine Forschung des Arkanums, mit der der Steinkreis den [Todeswurm](../units/infernal-engine.md) hervorbringen kann.
 
 ## Erforscht in <!-- #researched-at -->
 

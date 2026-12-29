@@ -21,7 +21,7 @@ translation-of: 4ab49ec92de3
 
 ## Rolle <!-- #role -->
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Eine Forschung der Schmiede, die deinen leichten Fußsoldaten, den Bogenschützen und Musketieren ([Bogenschützen](../units/archer.md), [Imperialen Bogenschützen](../units/celestial-archer.md), [Jägerinnen der Morgenröte](../units/pagan-archer.md), [Musketieren](../units/gunner.md)) bessere Rüstungen gibt. Das ist die zweite von drei Stufen; sie wird angeboten, sobald dein Gutshof zum Bergfried geworden ist, und braucht die erste Stufe.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your light foot soldiers, the archers and gunne
 
 ## Tipps <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Jede Stufe kostet mehr als die vorige: Erforsche die Reihe, auf der deine Armee aufbaut.
+- Die Forschung wirkt für Einheiten im Feld genauso wie für neue.

@@ -12,14 +12,14 @@ translation-of: ded02d7f7623
 
 ## Rolle <!-- #role -->
 
-Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm of Madness](../upgrades/charm-of-madness.md) research. It doesn't touch any unit: it fills one enemy's minimap with false alarms for 40 seconds, so they can't tell where the real attacks are.
+Wird von deinem [Mondtempel](../buildings/black-mass.md) aus gewirkt, sobald du den [Zauber des Wahnsinns](../upgrades/charm-of-madness.md) erforscht hast. Er trifft keine Einheit: Er überschwemmt 40 Sekunden lang die Minikarte eines Feindes mit falschem Alarm, sodass er nicht erkennt, wo die echten Angriffe sind.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy building or unit. Click the button, then the target. There is no range limit.
-- **Effect:** every 2 s the target's owner sees five blinking dots in your colour at random places up to 200 m around the target on their minimap, and now and then hears a false alarm (a fire or a scout's warning).
-- **Duration:** 40 s.
-- **Cost:** 300 mana, the temple's whole bar. The temple's bar holds 300 and refills by 2 every 1.9 s (almost 5 minutes from empty to full).
+- **Ziel:** Ein feindliches Gebäude oder eine feindliche Einheit. Klicke auf die Schaltfläche, dann auf das Ziel. Die Reichweite ist unbegrenzt.
+- **Wirkung:** Alle 2 s sieht der Besitzer des Ziels auf seiner Minikarte fünf blinkende Punkte in deiner Farbe, an zufälligen Stellen bis zu 200 m um das Ziel. Ab und zu hört er einen falschen Alarm (ein Feuer oder die Warnung eines Spähers).
+- **Dauer:** 40 s.
+- **Kosten:** 300 Mana, der ganze Balken des Tempels. Der Balken fasst 300 und füllt sich alle 1,9 s um 2 auf (fast 5 Minuten von leer bis voll).
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm
 
 ## Tipps <!-- #tips -->
 
-- Cast it on a building far from your real attack, just before the attack starts.
+- Wirke ihn auf ein Gebäude weit weg von deinem echten Angriff, kurz bevor dieser beginnt.

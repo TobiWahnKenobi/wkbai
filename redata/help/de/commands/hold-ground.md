@@ -12,13 +12,13 @@ translation-of: 5a8f98d07782
 
 ## Rolle <!-- #role -->
 
-Missile troops stay where they stand: they don't walk towards their targets and don't step back from enemies that come close. The button shows while a unit [skirmishes](skirmish-mode.md), as all of them do at first; pressed, it swaps to the Skirmish button.
+Schützen bleiben, wo sie stehen: Sie gehen nicht auf ihre Ziele zu und weichen nicht vor Feinden zurück, die ihnen nahe kommen. Die Schaltfläche erscheint, solange eine Einheit auf [Plänkeln](skirmish-mode.md) steht, wie es anfangs bei allen der Fall ist; nach dem Klick steht dort „Plänkeln“.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Targets:** they pick only targets already in range. A target that moves out of range is dropped, not followed.
-- **No falling back:** they stop skirmishing until you press [Skirmish](skirmish-mode.md).
-- **Who:** archers, gunners, javelineers and mounted archers and gunners.
+- **Ziele:** Sie wählen nur Ziele, die schon in Reichweite sind. Verlässt ein Ziel die Reichweite, lassen sie es ziehen und folgen ihm nicht.
+- **Kein Zurückweichen:** Sie plänkeln nicht mehr, bis du auf [Plänkeln](skirmish-mode.md) klickst.
+- **Wer:** Bogenschützen, Musketiere, Speerwerfer sowie berittene Bogenschützen und Musketiere.
 
 ## Angeboten von <!-- #offered-by -->
 

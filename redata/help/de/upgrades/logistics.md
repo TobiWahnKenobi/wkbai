@@ -21,7 +21,7 @@ translation-of: 03b088d97524
 
 ## Rolle <!-- #role -->
 
-A Warehouse research that improves how your goods are moved and stored.
+Eine Forschung des Lagerhauses, die Transport und Lagerung deiner Waren verbessert.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Warehouse research that improves how your goods are moved and stored.
 
 ## Tipps <!-- #tips -->
 
-- Cheap (100 gold): pick it up once the Warehouse stands.
+- Billig (100 Gold): Nimm sie mit, sobald das Lagerhaus steht.

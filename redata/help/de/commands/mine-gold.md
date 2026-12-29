@@ -12,16 +12,16 @@ translation-of: d2da4cf50ad8
 
 ## Rolle <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to mine gold at a gold outcrop. Right-click the outcrop; the cursor shows the mining cursor.
+Schickt [Bauern](../units/peasant.md) an ein Goldvorkommen, um Gold abzubauen. Klicke mit der rechten Maustaste auf das Vorkommen; der Mauszeiger zeigt das Abbausymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a gold outcrop that still has gold. There is no button for it: you give it with a right-click.
-- **Speed:** 1 gold per blow of the pick. A load is full at 10 gold.
-- **The outcrop:** it shrinks as it is mined and is gone when empty. The miner then moves to the nearest gold outcrop within 30 m of the old one, or else within 70 m of himself.
-- **Going home:** to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)). Gold reaches your stock as it is; no building multiplies it.
-- **Day of rest:** every seventh trip a visit to a church nearby ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Ziel:** ein Goldvorkommen, das noch Gold enthält. Eine Schaltfläche gibt es dafür nicht: Du gibst den Befehl mit einem Rechtsklick.
+- **Tempo:** 1 Gold pro Schlag mit der Spitzhacke. Eine Ladung ist mit 10 Gold voll.
+- **Das Vorkommen:** Es schrumpft beim Abbau und verschwindet, wenn es leer ist. Der Bauer geht dann zum nächsten Goldvorkommen im Umkreis von 30 m um das alte oder sonst im Umkreis von 70 m um ihn selbst.
+- **Heimweg:** zu deinem nächsten Gebäude vom Typ Gutshof, [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)). Gold kommt unverändert in deinen Vorrat; kein Gebäude vermehrt es.
+- **Ruhetag:** Bei jedem siebten Weg besucht er eine nahe Kirche ([Kirche und Maibaum](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Grenzen:** Eine Einheit unter [Besessenheit](possess.md) kann den Befehl nicht annehmen.
 
 ## Angeboten von <!-- #offered-by -->
 

@@ -21,7 +21,7 @@ translation-of: 2b0d809ddc16
 
 ## Rolle <!-- #role -->
 
-A University research that unlocks the [rocket launcher](../units/rocket-launcher.md), built by sappers.
+Eine Forschung der Universität, die den [Raketenwerfer](../units/rocket-launcher.md) freischaltet; Sappeure bauen ihn.
 
 ## Erforscht in <!-- #researched-at -->
 

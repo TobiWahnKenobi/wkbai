@@ -12,16 +12,16 @@ translation-of: 350ae47e192f
 
 ## Rolle <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. Select the wagon and right-click a wounded unit of yours or an ally's; the cursor shows the heal cursor.
+Ein [Vorratswagen](../units/supply-wagon.md) verteilt Nahrung und heilt damit deine Verwundeten. Wähle den Wagen aus und klicke mit der rechten Maustaste auf eine verwundete Einheit von dir oder einem Verbündeten; der Mauszeiger zeigt das Heilsymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a wounded unit of yours or an ally's. Machines, elementals and units that can't be healed don't count.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked, then heals all around it.
-- **Area:** every wounded unit of yours or your allies within 30 m of the wagon.
-- **Effect:** each second, every one of them gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full.
-- **Cost:** 1 food from your stock for every unit healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody within 30 m is wounded any more.
+- **Ziel:** eine verwundete Einheit von dir oder einem Verbündeten. Maschinen, Elementare und Einheiten, die sich nicht heilen lassen, zählen nicht.
+- **Reichweite:** Der Wagen fährt bis auf 5 m an die angeklickte Einheit heran und heilt dann alle um sich herum.
+- **Fläche:** alle verwundeten Einheiten von dir und deinen Verbündeten im Umkreis von 30 m um den Wagen.
+- **Wirkung:** Jede von ihnen bekommt pro Sekunde 5 Trefferpunkte zurück (etwa 8 nach der [Chirurgie](../upgrades/surgery.md)), nie mehr als bis zum vollen Wert.
+- **Kosten:** 1 Nahrung aus deinem Vorrat pro geheilte Einheit und Sekunde. Ist keine Nahrung mehr da, hört der Wagen auf zu heilen.
+- **Ende:** wenn im Umkreis von 30 m niemand mehr verwundet ist.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. 
 
 ## Tipps <!-- #tips -->
 
-- Many wounded units around the wagon cost food fast: one food each per second.
+- Viele Verwundete um den Wagen verbrauchen schnell Nahrung: für jeden eine pro Sekunde.

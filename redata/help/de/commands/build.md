@@ -12,20 +12,20 @@ translation-of: de00c4b31f3e
 
 ## Rolle <!-- #role -->
 
-Build is the work of raising a building from its foundation. In wkbai you don't press a button called Build: the builder's build menu shows one button per building it can put up. Pick one, place it ([placing buildings](../controls/building-placement.md)), and the selected builders walk over and start work.
+Bauen ist die Arbeit, mit der ein Gebäude aus seinem Fundament emporwächst. In wkbai klickst du nicht auf eine Schaltfläche namens „Bauen“: Das Baumenü zeigt für jedes Gebäude, das die Einheit errichten kann, eine eigene Schaltfläche. Wähle eines, setze es ([Gebäude platzieren](../controls/building-placement.md)), und die ausgewählten Bauleute gehen hin und fangen an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Who builds what:** [Peasants](../units/peasant.md) raise your town's buildings. The [Sapper](../units/sapper.md) is the only one who may build siege engine sites and [Explosive Mines](../buildings/explosive-mine.md); the [High Priestess](../units/high-priestess.md) is the only one who may raise the [Henge](../buildings/henge.md).
-- **Reach:** a builder works from up to 6.5 m from the site.
-- **Progress:** every stroke of the builder's work animation adds the same share of the building's strength. The share is set by the building's construction time, so big buildings need many more strokes than small ones (a [Cathedral](../buildings/cathedral-stone.md) needs ten times the work of a [Dock](../buildings/dock-wood.md)).
-- **Several builders:** their strokes simply add up. Two builders finish twice as fast, three three times; there is no cap.
-- **Cost:** the price is paid when you place the foundation. Building it costs nothing more.
-- **Damaged during building:** if the site was hit while it was going up, it is still short of full strength when the work is done. It then counts as a damaged building and the builders switch to [Repair](repair.md), which costs resources.
-- **When it is finished:** the frame turns into the finished building and every builder stops. Each then goes on to the nearest unfinished foundation within 50 m; wall builders go on to the next wall piece ([Build Wall](build-wall.md)).
-- **Limits:** a unit under [Possess](possess.md) can't build.
+- **Wer was baut:** [Bauern](../units/peasant.md) errichten die Gebäude deiner Stadt. Nur der [Sappeur](../units/sapper.md) darf Belagerungsgeräte und [Sprengminen](../buildings/explosive-mine.md) bauen; nur die [Hohepriesterin](../units/high-priestess.md) darf den [Steinkreis](../buildings/henge.md) errichten.
+- **Abstand:** Gebaut wird aus bis zu 6,5 m Entfernung von der Baustelle.
+- **Fortschritt:** Jeder Schlag in der Arbeitsbewegung fügt den gleichen Anteil der Festigkeit hinzu. Wie groß er ist, bestimmt die Bauzeit des Gebäudes; große Gebäude brauchen also viel mehr Schläge als kleine (eine [Kathedrale](../buildings/cathedral-stone.md) macht zehnmal so viel Arbeit wie ein [Hafen](../buildings/dock-wood.md)).
+- **Mehrere Bauleute:** Ihre Schläge zählen einfach zusammen. Zu zweit geht es doppelt so schnell, zu dritt dreimal; eine Obergrenze gibt es nicht.
+- **Kosten:** Den Preis bezahlst du, wenn du das Fundament setzt. Das Bauen selbst kostet nichts mehr.
+- **Schäden während des Baus:** Wurde die Baustelle getroffen, während sie wuchs, fehlt ihr am Ende der Arbeit noch Festigkeit. Sie gilt dann als beschädigtes Gebäude, und die Bauleute gehen zum [Reparieren](repair.md) über, das Rohstoffe kostet.
+- **Wenn es fertig ist:** Aus dem Gerüst wird das fertige Gebäude, und alle Bauleute hören auf. Jeder geht dann zum nächsten unfertigen Fundament im Umkreis von 50 m weiter; wer an einer Mauer baut, geht zum nächsten Mauerstück ([Mauer bauen](build-wall.md)).
+- **Grenzen:** Eine besessene Einheit (siehe [Besessenheit](possess.md)) kann nicht bauen.
 
-> **wkbai.** The game set has a plain "Build" button too; wkbai's command panel leaves it out and shows only the "Build <building>" buttons.
+> **wkbai.** In den Spieldaten gibt es auch eine einfache Schaltfläche „Bauen“; das Befehlsfeld von wkbai lässt sie weg und zeigt nur die Schaltflächen „<Gebäude> bauen“.
 
 ## Angeboten von <!-- #offered-by -->
 

@@ -27,16 +27,16 @@ blueprint: Palings
 
 ## Rolle <!-- #role -->
 
-Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to block the way and break up charges.
+Ein Pfahlzaun besteht aus angespitzten Pfählen, die ein Sappeur in den Boden rammt, 20 Holz pro Stück, um den Weg zu versperren und Sturmangriffe zu brechen.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **A barrier.** Each paling blocks its piece of ground. A sapper lays them in a line like a wall; each takes about 5 seconds to put up.
-- **Can't be attacked.** Enemy units can't hit palings; they have to go around them.
+- **Eine Sperre.** Jeder Pfahlzaun versperrt sein Stück Boden. Ein Sappeur setzt sie in einer Linie wie eine Mauer; jedes Stück dauert etwa 5 Sekunden.
+- **Nicht angreifbar.** Feindliche Einheiten können Pfahlzäune nicht treffen; sie müssen um sie herumgehen.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 20.
+- **Festigkeit:** 20.
 
 ## Gebaut von <!-- #built-by -->
 
@@ -64,5 +64,5 @@ Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to 
 
 ## Tipps <!-- #tips -->
 
-- Plant them in front of your archers where cavalry will come.
-- Leave a gap for your own troops: palings block them too.
+- Setz sie vor deine Bogenschützen, wo Kavallerie kommen wird.
+- Lass eine Lücke für deine eigenen Truppen: Auch sie kommen an Pfahlzäunen nicht vorbei.

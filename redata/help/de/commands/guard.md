@@ -8,25 +8,25 @@ translation-of: 694c6b421000
 
 ## Rolle <!-- #role -->
 
-Your units stay close to a unit, building or formation and fight the enemy soldiers that come near it. Hold **G** and right-click the one to guard; the cursor shows the guard sign over something you may guard.
+Deine Einheiten bleiben dicht bei einer Einheit, einem Gebäude oder einer Formation und bekämpfen die feindlichen Soldaten, die in die Nähe kommen. Halte **G** und rechtsklicke auf den Schützling; über allem, was du bewachen kannst, zeigt der Mauszeiger das Wachzeichen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a unit, building or formation of yours or of an ally.
-- **Staying close:** each guard follows the guarded at its own spot, up to 10 m to its side and front, so they don't all crowd onto it.
-- **Range:** about every 3 seconds the guards look for enemy soldiers within 120 m of the one they guard and attack them. Guards that chase too far (beyond 180 m) are called back.
-- **Soldiers only:** they go after enemy units, not enemy buildings.
-- **Helpers in the group:** a [Supply Wagon](../units/supply-wagon.md) heals the guarded and allied soldiers within 15 m of it when they are hurt; the [Bishop](../units/bishop.md) and Artos heal them too. A [Priest](../units/priest.md) casts [Bless](bless.md) and an [Arch Druid](../units/arch-druid.md) casts [Barkskin](barkskin.md) on the guarded when they have the charge for it.
-- **Joining:** units sent to guard what one of your guard groups already guards join that group.
-- **Formations:** a formation sent to guard forms a Column and follows the guarded.
-- **Mark:** the guarded, and the allied soldiers within 15 m of it, show a guard sign when you give the order.
-- **End:** the guard ends when the guarded is destroyed.
+- **Ziel:** Eine Einheit, ein Gebäude oder eine Formation von dir oder einem Verbündeten.
+- **Nah dranbleiben:** Jeder Wächter folgt dem Schützling an seinem eigenen Platz, bis zu 10 m seitlich und vor ihm, damit sich nicht alle auf ihn drängen.
+- **Reichweite:** Etwa alle 3 Sekunden halten die Wächter Ausschau nach feindlichen Soldaten im Umkreis von 120 m um ihren Schützling und greifen sie an. Wächter, die einen Feind zu weit verfolgen (über 180 m), werden zurückgerufen.
+- **Nur Soldaten:** Sie gehen auf feindliche Einheiten los, nicht auf feindliche Gebäude.
+- **Helfer in der Gruppe:** Ein [Vorratswagen](../units/supply-wagon.md) heilt den Schützling und die verbündeten Soldaten im Umkreis von 15 m um ihn, wenn sie verletzt sind; auch der [Bischof](../units/bishop.md) und Artos heilen sie. Ein [Priester](../units/priest.md) wirkt [Segen](bless.md) und ein [Erzdruide](../units/arch-druid.md) [Rindenhaut](barkskin.md) auf den Schützling, wenn sie genug Mana dafür haben.
+- **Anschließen:** Einheiten, die etwas bewachen sollen, das eine deiner Wachgruppen schon bewacht, schließen sich dieser Gruppe an.
+- **Formationen:** Eine Formation, die etwas bewachen soll, bildet eine Kolonne und folgt dem Schützling.
+- **Kennzeichen:** Wenn du den Befehl gibst, erscheint über dem Schützling und den verbündeten Soldaten im Umkreis von 15 m ein Wachzeichen.
+- **Ende:** Die Wache endet, wenn der Schützling vernichtet ist.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** alle Einheiten außer [Abaddon](../units/abaddon.md), [Belagerungsturm](../units/siege-tower.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Spion](../units/spy.md), [Tribok](../units/trebuchet.md), [Untote Legion](../units/undead-legion.md)
-- Halte **G** und klicke mit der rechten Maustaste auf eine Einheit oder ein Gebäude (siehe [Orders](../controls/orders.md#follow-and-guard)).
+- Halte **G** und klicke mit der rechten Maustaste auf eine Einheit oder ein Gebäude (siehe [Befehle geben](../controls/orders.md#follow-and-guard)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -37,5 +37,5 @@ Your units stay close to a unit, building or formation and fight the enemy soldi
 
 ## Tipps <!-- #tips -->
 
-- Guard siege engines and supply wagons on the march.
-- Put a Supply Wagon into the guard group: it heals the guarded on the way.
+- Bewache Belagerungsgeräte und Vorratswagen auf dem Marsch.
+- Nimm einen Vorratswagen in die Wachgruppe auf: Er heilt den Schützling unterwegs.

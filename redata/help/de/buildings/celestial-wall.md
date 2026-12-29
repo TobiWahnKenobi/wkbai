@@ -23,18 +23,18 @@ blueprint: Celestial Wall
 
 ## Rolle <!-- #role -->
 
-The Imperial (celestial) wall is the strongest wall, after [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md): strength 1100 per section.
+Die Wallmauer der Imperialen ist die stärkste Mauer; sie kommt mit dem [Ausbau zur Wallmauer](../upgrades/technological-wall-to-celestial-wall.md): Festigkeit 1100 pro Abschnitt.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md) to raise it into a tower for five archers.
+- **Versperrt den Weg:** Feinde müssen durchbrechen oder durch ein Tor hereinkommen.
+- **Türme:** Wähle einen Abschnitt aus und baue ihn mit [Mauer zum Turm (Wallmauer) ausbauen](../upgrades/upgrade-to-celestial-tower.md) zum Turm für fünf Bogenschützen aus.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 1100.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 1100.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -63,4 +63,4 @@ The Imperial (celestial) wall is the strongest wall, after [Battlements to Rampa
 
 ## Tipps <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md).
+- Mit [Mauer zum Turm (Wallmauer) ausbauen](../upgrades/upgrade-to-celestial-tower.md) machst du aus Abschnitten Türme.

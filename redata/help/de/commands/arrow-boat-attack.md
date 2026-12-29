@@ -8,24 +8,24 @@ translation-of: 9333fc3271ea
 
 ## Rolle <!-- #role -->
 
-The volley of the [Corsair](../units/arrow-boat.md) (ballista bolts) and the [Fire Boat](../units/fire-boat.md) (flaming arrows). The boats shoot by themselves at enemy units they see; right-click a target to make them concentrate on it.
+Die Salve des [Korsaren](../units/arrow-boat.md) (Ballistenbolzen) und des [Branders](../units/fire-boat.md) (Brandpfeile). Die Schiffe schießen von selbst auf feindliche Einheiten, die sie sehen; mit einem Rechtsklick auf ein Ziel nehmen sie nur dieses unter Feuer.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **By itself:** when the boat sees enemies and isn't already shooting, it looses 3 shots every 4 s (Fire Boat every 2 s), spread over the 3 nearest enemy units in range, the least-targeted first.
-- **Right-click:** the boat moves into range of the target (unit or building) and puts all 3 shots into it every 5 s, until it is dead or out of range.
-- **Range:** 70 m for the Corsair, 35 m for the Fire Boat (sight range × 5 m).
-- **Damage:** Corsair 26, Fire Boat 30 per shot, minus the target's armour on the side it strikes; at least 1. Buildings lose 0.1 (Corsair) or 5 (Fire Boat) structure per shot. Arrow-proof targets take only a quarter of a Corsair bolt; Fire Boat arrows ignore that.
-- **Flaming arrows:** despite the fire, the Fire Boat's arrows do ordinary damage. They don't set buildings alight.
-- **Aim:** each shot leaves after a random delay of up to 2 s. The scatter grows with distance, up to about 4 m either way at full range, down to 1 m with [experience](../mechanics/experience.md).
-- **Ammunition:** none: the boats never run out.
-- **Hold fire:** [Hold Fire](hold-fire.md) stops the volleys, even a right-click target. This order switches Hold Fire off.
+- **Von selbst:** Sieht das Schiff Feinde und schießt nicht schon, feuert es alle 4 s 3 Schüsse ab (Brander alle 2 s), verteilt auf die 3 nächsten feindlichen Einheiten in Reichweite, zuerst auf die, die am wenigsten beschossen werden.
+- **Rechtsklick:** Das Schiff fährt auf Schussweite an das Ziel heran (Einheit oder Gebäude) und schickt ihm alle 5 s alle 3 Schüsse, bis es tot oder außer Reichweite ist.
+- **Reichweite:** 70 m beim Korsaren, 35 m beim Brander (Sichtweite × 5 m).
+- **Schaden:** Korsar 26, Brander 30 pro Schuss, abzüglich der Rüstung des Ziels auf der getroffenen Seite; mindestens 1. Gebäude verlieren 0,1 (Korsar) oder 5 (Brander) Festigkeit pro Schuss. Pfeilfeste Ziele nehmen von einem Bolzen des Korsaren nur ein Viertel; die Pfeile des Branders kümmert das nicht.
+- **Brandpfeile:** Trotz des Feuers richten die Pfeile des Branders gewöhnlichen Schaden an. Gebäude setzen sie nicht in Brand.
+- **Zielen:** Jeder Schuss fällt mit einer zufälligen Verzögerung von bis zu 2 s. Die Streuung wächst mit der Entfernung, bis auf etwa 4 m nach jeder Seite bei voller Reichweite; mit [Erfahrung](../mechanics/experience.md) sinkt sie auf bis zu 1 m.
+- **Munition:** Keine nötig: Den Schiffen gehen die Geschosse nie aus.
+- **Nicht schießen:** [Nicht schießen](hold-fire.md) beendet die Salven, auch die auf ein mit Rechtsklick gewähltes Ziel. Dieser Befehl hier schaltet „Nicht schießen“ aus.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Brander](../units/fire-boat.md), [Korsar](../units/arrow-boat.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

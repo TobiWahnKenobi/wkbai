@@ -12,15 +12,15 @@ translation-of: 0006de284864
 
 ## Rolle <!-- #role -->
 
-Stops ranged units and shooting buildings from opening fire on their own, until you give the word with [Fire at Will](fire-at-will.md).
+Schützen und schießende Gebäude eröffnen das Feuer nicht mehr von selbst, bis du es ihnen mit [Feuer frei](fire-at-will.md) erlaubst.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button. It shows only while the unit or building is not holding fire; [Fire at Will](fire-at-will.md) takes its place.
-- **Units:** a unit holding fire doesn't shoot at enemies it sees, and stops an attack it is making the next time it would shoot. Any attack order you give it switches Hold Fire off again.
-- **Buildings:** a building holding fire stops choosing targets. One you right-click is still shot, as the right-click switches Hold Fire off.
-- **Siege engines start this way:** a new Mangonel, Trebuchet, Bombard, Rocket Launcher, [Fomorian Beast](../units/rock-thrower.md) or [DeathWyrm](../units/infernal-engine.md) holds fire until you press Fire at Will or order an attack.
-- **Limits:** only your own orders count: computer players' units ignore Hold Fire.
+- **So geht es:** Klicke auf die Schaltfläche. Sie erscheint nur, solange die Einheit oder das Gebäude schießen darf; danach steht dort [Feuer frei](fire-at-will.md).
+- **Einheiten:** Eine Einheit mit diesem Befehl schießt nicht auf Feinde, die sie sieht, und bricht einen laufenden Angriff vor dem nächsten Schuss ab. Jeder Angriffsbefehl hebt „Nicht schießen“ wieder auf.
+- **Gebäude:** Ein Gebäude mit diesem Befehl sucht sich keine Ziele mehr. Klickst du ein Ziel mit der rechten Maustaste an, beschießt es dieses trotzdem, denn der Rechtsklick hebt „Nicht schießen“ auf.
+- **Belagerungsgeräte beginnen so:** Neue Mangonels, Triboke, Bombarden, Raketenwerfer, [Fomorische Bestien](../units/rock-thrower.md) und [Todeswürmer](../units/infernal-engine.md) schießen nicht, bis du auf „Feuer frei“ klickst oder einen Angriff befiehlst.
+- **Grenzen:** Nur deine eigenen Befehle zählen: Die Einheiten von Computergenerälen beachten „Nicht schießen“ nicht.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -36,6 +36,6 @@ Stops ranged units and shooting buildings from opening fire on their own, until 
 
 ## Tipps <!-- #tips -->
 
-- Hold fire to keep hidden or to let the enemy come into a trap.
-- Holding fire keeps ammunition for the target you choose: archers and gunners won't spend arrows on a passing scout.
-- Press [Fire at Will](fire-at-will.md) on new siege engines once they are in place, or they stand idle while enemies walk past.
+- Halte das Feuer zurück, um verborgen zu bleiben oder den Feind in eine Falle laufen zu lassen.
+- So sparst du Munition für das Ziel, das du selbst bestimmst: Bogenschützen und Musketiere verschwenden nichts an einen vorbeiziehenden Späher.
+- Klicke bei neuen Belagerungsgeräten auf [Feuer frei](fire-at-will.md), sobald sie an ihrem Platz stehen. Sonst sehen sie untätig zu, wie Feinde vorbeimarschieren.

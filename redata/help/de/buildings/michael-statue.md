@@ -27,20 +27,20 @@ blueprint: Michael Statue
 
 ## Rolle <!-- #role -->
 
-The Statue of the Archangel is the crown of the pure Imperial path. Building it unlocks men at arms, celestial knights and archers and war elephants, turns your pikemen and knights into their elite forms, and lets you make the [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) that brings the archangel himself.
+Die Statue des Erzengels ist die Krönung des rein imperialen Weges. Ihr Bau schaltet Imperiale Pikeniere, Imperiale Ritter, Imperiale Bogenschützen und Kriegselefanten frei, macht aus deinen Waffenknechten und Rittern ihre Eliteformen und ermöglicht das [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md), das den Erzengel selbst herbeiruft.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **When it is finished:** pikemen and knights become Imperial Pikemen and Imperial Knights (those you have and those you train), Imperial archers and war elephants open up, the Inquisitor and the acts [Inflict Wormwood](../commands/inflict-wormwood.md) and [Inflict Lightning](../commands/inflict-lightning.md) become possible, and each Cathedral holds up to 1200 piety.
-- **The Archangel:** [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) (600 seconds) brings the [Archangel](../units/michael.md).
-- **Imperial Palace:** finishing it turns your Castle into the Imperial Palace.
+- **Wenn sie fertig ist:** Waffenknechte und Ritter werden zu Imperialen Pikenieren und Imperialen Rittern (die vorhandenen und die neu ausgebildeten), Imperiale Bogenschützen und Kriegselefanten stehen bereit, der Inquisitor und die Taten [Wermut herabrufen](../commands/inflict-wormwood.md) und [Blitzschlag herabrufen](../commands/inflict-lightning.md) werden möglich, und jede Kathedrale fasst bis zu 1200 Frömmigkeit.
+- **Der Erzengel:** Das [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md) (600 Sekunden) ruft den [Erzengel](../units/michael.md) herbei.
+- **Imperialer Palast:** Ist die Statue fertig, wird deine Burg zum Imperialen Palast.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 1000.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,5 +71,5 @@ The Statue of the Archangel is the crown of the pure Imperial path. Building it 
 
 ## Tipps <!-- #tips -->
 
-- It costs 1000 food and 300 gold: save up first.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Sie kostet 1000 Nahrung und 300 Gold: Spare rechtzeitig.
+- Musketiere, Bombarden, die Bank und die Universität werden danach nicht mehr angeboten.

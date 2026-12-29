@@ -24,13 +24,13 @@ blueprint: Explosive Mine
 
 ## Rolle <!-- #role -->
 
-An explosive mine is a hidden charge that a sapper buries after the [Explosive Mine](../upgrades/explosive-mine.md) research. It goes off under the enemy.
+Eine Sprengmine ist eine versteckte Ladung, die ein Sappeur nach der Forschung [Sprengmine](../upgrades/explosive-mine.md) vergräbt. Sie geht unter dem Feind hoch.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Planting.** After the [Explosive Mine](../upgrades/explosive-mine.md) research at the Armoury, a [Sapper](../units/sapper.md) buries a mine where you place it. Each sapper has one mine at a time.
-- **Setting it off.** The sapper's [Explosive Mine](../commands/detonate-mine.md) button lights a fuse that runs to the mine. When it gets there, everything within 30 m is hit: buildings lose up to 300 strength and units up to 480 hit points at the centre, less further out, nothing at 30 m.
-- **Defusing.** An enemy sapper can [Defuse](../commands/defuse-mine.md) it.
+- **Legen.** Nach der Forschung [Sprengmine](../upgrades/explosive-mine.md) in der Waffenkammer vergräbt ein [Sappeur](../units/sapper.md) eine Mine dort, wo du sie hinsetzt. Jeder Sappeur hat immer nur eine Mine.
+- **Zünden.** Die Schaltfläche [Sprengmine](../commands/detonate-mine.md) des Sappeurs zündet eine Lunte, die zur Mine läuft. Kommt sie dort an, trifft es alles im Umkreis von 30 m: Im Zentrum verlieren Gebäude bis zu 300 Festigkeit und Einheiten bis zu 480 Trefferpunkte, weiter außen weniger, bei 30 m nichts mehr.
+- **Entschärfen.** Ein feindlicher Sappeur kann sie [entschärfen](../commands/defuse-mine.md).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -58,6 +58,6 @@ An explosive mine is a hidden charge that a sapper buries after the [Explosive M
 
 ## Tipps <!-- #tips -->
 
-- Bury mines on the paths the enemy uses to reach your town.
-- Under a wall or a gatehouse, a mine opens a breach no ordinary soldier could make.
-- Keep your own men 30 m away when you set it off.
+- Vergrab Minen auf den Wegen, die der Feind zu deiner Stadt nimmt.
+- Unter einer Mauer oder einem Torhaus reißt eine Mine eine Bresche, die kein gewöhnlicher Soldat schlagen könnte.
+- Halte deine eigenen Leute 30 m fern, wenn du sie zündest.

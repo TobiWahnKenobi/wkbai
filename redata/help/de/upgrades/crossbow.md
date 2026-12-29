@@ -21,7 +21,7 @@ translation-of: 8b12c2ff733a
 
 ## Rolle <!-- #role -->
 
-A Cathedral research that arms your forts with crossbows.
+Eine Forschung der Kathedrale, die deine Forts mit Armbrüsten ausstattet.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Cathedral research that arms your forts with crossbows.
 
 ## Tipps <!-- #tips -->
 
-- Worth it if you rely on forts to hold the border.
+- Lohnt sich, wenn du die Grenze mit Forts hältst.

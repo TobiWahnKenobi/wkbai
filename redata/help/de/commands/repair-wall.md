@@ -8,21 +8,21 @@ translation-of: af224aa61494
 
 ## Rolle <!-- #role -->
 
-The [Sapper](../units/sapper.md)'s way of mending damaged walls and gatehouses. Right-click a damaged wall piece or gatehouse; the cursor shows the repair cursor.
+So setzt der [Sappeur](../units/sapper.md) beschädigte Mauern und Torhäuser instand. Klicke mit der rechten Maustaste auf ein beschädigtes Mauerstück oder Torhaus; der Mauszeiger zeigt das Reparatursymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a finished, damaged wall piece, corner or gatehouse that isn't burning.
-- **Speed:** each sapper adds 3 strength a second. A [Stockade](../buildings/stockade.md) piece (100 strength) takes a lone sapper about 33 seconds from nothing.
-- **Cost:** like [Repair](repair.md): a full repair costs half of the piece's repair price, paid step by step from your stock (a Stockade piece: 15 materials).
-- **Short of wood:** the sapper then waits, checks every 5 seconds, and goes back to work once you have more than 50 materials.
-- **Afterwards:** he goes on to the nearest damaged wall piece or gatehouse within 100 m that has fewer than two workers, and stops when none is left.
+- **Ziel:** ein fertiges, beschädigtes Mauerstück, Eckstück oder Torhaus, das nicht brennt.
+- **Tempo:** Jeder Sappeur bringt 3 Festigkeit pro Sekunde. Für ein Stück [Palisade](../buildings/stockade.md) (100 Festigkeit) braucht ein einzelner Sappeur von null an etwa 33 Sekunden.
+- **Kosten:** wie bei [Reparieren](repair.md): Eine volle Reparatur kostet die Hälfte des Reparaturpreises, Schritt für Schritt aus deinem Vorrat bezahlt (ein Stück Palisade: 15 Material).
+- **Zu wenig Holz:** Der Sappeur wartet, sieht alle 5 Sekunden nach und arbeitet weiter, sobald du mehr als 50 Material hast.
+- **Danach:** Er geht zum nächsten beschädigten Mauerstück oder Torhaus im Umkreis von 100 m, an dem weniger als zwei Arbeiter sind, und hört auf, wenn es keines mehr gibt.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Sappeur](../units/sapper.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

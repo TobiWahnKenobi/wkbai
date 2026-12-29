@@ -21,7 +21,7 @@ translation-of: faad7a133d7b
 
 ## Rolle <!-- #role -->
 
-An Observatory research that lets sappers build the [trebuchet](../units/trebuchet.md).
+Eine Forschung des Observatoriums, mit der Sappeure den [Tribok](../units/trebuchet.md) bauen können.
 
 ## Erforscht in <!-- #researched-at -->
 

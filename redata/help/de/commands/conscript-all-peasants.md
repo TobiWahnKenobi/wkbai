@@ -12,14 +12,14 @@ translation-of: 1dedbdef60ff
 
 ## Rolle <!-- #role -->
 
-Arms every peasant you have as [Militia](../units/militia.md) at once, from your Manor, Keep, Castle or Palace.
+Bewaffnet alle deine Bauern auf einmal als [Miliz](../units/militia.md), von deinem Gutshof aus (auch als Bergfried, Burg oder Palast).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Button:** it appears only once your player is allowed militia, and in the shipped game set nothing grants that (the research that would is offered by no building). So in a normal game you won't see this button unless a map or mod unlocks it. Arm selected peasants with [Conscript Peasant into Militia](convert-to-militia.md) instead.
-- **Confirm:** a box asks first; *Yes* goes ahead.
-- **Who:** every [Peasant](../units/peasant.md) you own, wherever he is. Each drops his work, walks to his nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md), and after about 2 seconds there becomes militia.
-- **Their jobs:** the game counts how many were farming, woodcutting, keeping shop or building. When the militia go back to work, they are shared out over farms, shops and trees by those counts.
+- **Schaltfläche:** Sie erscheint erst, wenn deinem Spieler die Miliz erlaubt ist, und in den mitgelieferten Spieldaten erlaubt das nichts (die Forschung dafür bietet kein Gebäude an). In einer normalen Partie siehst du diese Schaltfläche also nicht, außer eine Karte oder Mod schaltet sie frei. Bewaffne stattdessen ausgewählte Bauern mit [Bauern zur Miliz einziehen](convert-to-militia.md).
+- **Bestätigung:** Zuerst fragt ein Fenster nach; mit *Ja* geht es los.
+- **Wer:** Alle [Bauern](../units/peasant.md), die dir gehören, wo sie auch sind. Jeder lässt seine Arbeit liegen und geht zum nächsten Gutshof (auch als Bergfried, Burg oder Palast) oder [Dorf](../buildings/village-wood.md); dort wird er nach etwa 2 Sekunden zum Milizionär.
+- **Ihre Arbeit:** Das Spiel zählt, wie viele auf dem Feld, beim Holzfällen, im Laden oder auf dem Bau waren. Geht die Miliz wieder an die Arbeit, wird sie nach diesen Zahlen auf Bauernhöfe, Läden und Bäume verteilt.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Arms every peasant you have as [Militia](../units/militia.md) at once, from your
 
 ## Tipps <!-- #tips -->
 
-- A last resort: while the town is under arms, nobody gathers resources.
-- [Convert all Militia into Peasants](demob-all-militia.md) sends them all back.
+- Ein letzter Ausweg: Solange die Stadt unter Waffen steht, sammelt niemand Rohstoffe.
+- [Alle Milizionäre wieder zu Bauern machen](demob-all-militia.md) schickt sie alle zurück.

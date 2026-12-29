@@ -12,15 +12,15 @@ translation-of: dc19f2d882f5
 
 ## Rolle <!-- #role -->
 
-Turns a [Peasant](../units/peasant.md) into a [Militia](../units/militia.md) fighter. Use it when raiders reach your town and your soldiers are elsewhere.
+Macht aus einem [Bauern](../units/peasant.md) einen Kämpfer der [Miliz](../units/militia.md). Nutze das, wenn Plünderer deine Stadt erreichen und deine Soldaten anderswo sind.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select one or more peasants and click the button.
-- **Where:** each peasant drops his work and walks to your nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md). He becomes militia as soon as he gets there.
-- **Cost:** nothing.
-- **Limits:** a peasant under the [Possess](possess.md) spell has no button.
-- **Back to work:** [Convert to Peasant](convert-to-peasant.md) turns militia back into peasants.
+- **Befehl geben:** Wähle einen oder mehrere Bauern aus und klicke auf die Schaltfläche.
+- **Wo:** Jeder Bauer lässt seine Arbeit liegen und geht zu deinem nächsten Gutshof (auch als Bergfried, Burg oder Palast) oder [Dorf](../buildings/village-wood.md). Sobald er dort ist, wird er zum Milizionär.
+- **Kosten:** Keine.
+- **Grenzen:** Ein Bauer, auf dem der Zauber [Besessenheit](possess.md) liegt, hat die Schaltfläche nicht.
+- **Zurück an die Arbeit:** [Wieder zum Bauern machen](convert-to-peasant.md) verwandelt Milizionäre zurück in Bauern.
 
 ## Angeboten von <!-- #offered-by -->
 

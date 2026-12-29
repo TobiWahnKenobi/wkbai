@@ -12,17 +12,17 @@ translation-of: 01e0bf5c06d0
 
 ## Rolle <!-- #role -->
 
-Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../units/sapper.md) has laid.
+Zündet die [Sprengmine](../buildings/explosive-mine.md), die dein [Sappeur](../units/sapper.md) gelegt hat.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Button:** it shows once the sapper's mine is laid. Each sapper has one mine at a time.
-- **What happens:** the sapper lights a fuse. After 1 second a burning fuse appears 2 m in front of him and runs along the ground to the mine. When it stops within 10 m of the mine, the mine explodes.
-- **Damage:** every unit and building within 30 m, yours and your allies' too. The closer, the harder: next to the mine about 480 damage to units and 300 to buildings, falling to nothing at 30 m.
-- **Sight:** the blast lights up 40 m around it for 5 seconds.
-- **Failure:** if the fuse can't get within 10 m of the mine, it goes out and the button comes back.
-- **Afterwards:** the sapper can lay a new mine.
-- **Counter:** an enemy sapper can [Defuse Mine](defuse-mine.md) first. If the mine is removed while the fuse runs, the fuse goes out too.
+- **Schaltfläche:** Sie erscheint, sobald die Mine des Sappeurs liegt. Jeder Sappeur hat nur eine Mine zugleich.
+- **Was geschieht:** Der Sappeur steckt eine Lunte an. Nach 1 Sekunde erscheint 2 m vor ihm die brennende Lunte und läuft am Boden entlang zur Mine. Kommt sie näher als 10 m an der Mine zum Stehen, geht die Mine hoch.
+- **Schaden:** Alle Einheiten und Gebäude im Umkreis von 30 m, auch deine eigenen und die deiner Verbündeten. Je näher, desto schlimmer: direkt an der Mine etwa 480 Schaden bei Einheiten und 300 bei Gebäuden, bei 30 m nichts mehr.
+- **Sicht:** Die Explosion deckt 5 Sekunden lang 40 m im Umkreis auf.
+- **Fehlschlag:** Kommt die Lunte nicht näher als 10 m an die Mine heran, geht sie aus, und die Schaltfläche erscheint wieder.
+- **Danach:** Der Sappeur kann eine neue Mine legen.
+- **Gegenmittel:** Ein feindlicher Sappeur kann die Mine vorher [entschärfen](defuse-mine.md). Wird die Mine entfernt, während die Lunte läuft, geht auch die Lunte aus.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../u
 
 ## Tipps <!-- #tips -->
 
-- Keep the sapper and your own troops more than 30 m from the mine when you set it off.
+- Halte den Sappeur und deine eigenen Truppen mehr als 30 m von der Mine entfernt, wenn du sie zündest.

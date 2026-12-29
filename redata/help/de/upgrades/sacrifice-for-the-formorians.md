@@ -16,7 +16,7 @@ translation-of: cdf78b53ac5f
 
 ## Rolle <!-- #role -->
 
-A Temple of the Moon sacrifice that unlocks the [rock thrower](../units/rock-thrower.md) at the Henge.
+Ein Opfer im Mondtempel, das am Steinkreis die [Fomorische Bestie](../units/rock-thrower.md) freischaltet.
 
 ## Erforscht in <!-- #researched-at -->
 

@@ -21,7 +21,7 @@ translation-of: f12def4f67e4
 
 ## Rolle <!-- #role -->
 
-A Blacksmith research that gives your light cavalry ([javelineers](../units/javelineer.md), [mounted bowwomen](../units/pagan-mounted-bowoman.md), [mounted hand gunners](../units/mounted-hand-gunner.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Eine Forschung der Schmiede, die deiner leichten Kavallerie ([Speerwerfern](../units/javelineer.md), [Berittenen Jägerinnen](../units/pagan-mounted-bowoman.md), [Dragonern](../units/mounted-hand-gunner.md)) bessere Rüstungen gibt. Das ist die zweite von drei Stufen; sie wird angeboten, sobald dein Gutshof zum Bergfried geworden ist, und braucht die erste Stufe.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your light cavalry ([javelineers](../units/jave
 
 ## Tipps <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Jede Stufe kostet mehr als die vorige: Erforsche die Reihe, auf der deine Armee aufbaut.
+- Die Forschung wirkt für Einheiten im Feld genauso wie für neue.

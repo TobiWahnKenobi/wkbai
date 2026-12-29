@@ -27,19 +27,19 @@ blueprint: Hall of Warriors
 
 ## Rolle <!-- #role -->
 
-The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and later the undead legion. It needs a Temple of the Moon and is not offered on the Imperial path.
+Die Halle der Krieger bildet das heidnische Fußvolk aus: Kriegerinnen der Morgenröte, Jägerinnen und Krieger der Sonne, später auch die Untote Legion. Sie braucht einen Mondtempel und wird auf dem imperialen Weg nicht angeboten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** the Pagan foot soldiers (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new warriors start training at once.
+- **Bildet aus:** die heidnischen Fußsoldaten (siehe Liste unten).
+- **Sammelpunkt:** Setz ihn auf eine [Übungspuppe](training-dummy.md), und neue Krieger fangen sofort an zu üben.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 600.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -69,4 +69,4 @@ The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and
 
 ## Tipps <!-- #tips -->
 
-- It needs the Temple of the Moon: protect that too, it also makes your Castle.
+- Sie braucht den Mondtempel: Schütze auch ihn, denn er macht außerdem deine Burg.

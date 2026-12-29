@@ -12,18 +12,18 @@ translation-of: 0707e5a27131
 
 ## Rolle <!-- #role -->
 
-The [Fomorian Beast](../units/rock-thrower.md) hurls a boulder that works like a trebuchet stone: it smashes buildings and hurts units near where it lands. Press the button and click a target, or right-click it.
+Die [Fomorische Bestie](../units/rock-thrower.md) schleudert einen Felsbrocken, der wie der Stein eines Triboks wirkt: Er zertrümmert Gebäude und verletzt Einheiten rings um den Aufschlag. Klicke auf die Schaltfläche und dann auf ein Ziel, oder klicke es mit der rechten Maustaste an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 15 m and the order is refused.
-- **Range:** 15 m to about 95 m (sight range × 7.9 m), a little more from high ground. A target further away: the beast walks into range first.
-- **Rate:** one rock about every 3 s, varied at random by up to 20 %.
-- **Damage:** 35 to the unit hit, minus its armour; at least 1. Buildings lose 50 structure per hit. Throwing from above adds 5 % per metre of height, up to double.
-- **Area:** a rock that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md).
-- **Ammunition:** 30 per rock from a bar of 100 (3 rocks). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new Fomorian Beast starts out holding fire: it only throws when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off. Once it is attacking a target you gave it, Hold Fire doesn't stop it.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation. Unter 15 m zeigt der Mauszeiger „zu nah“, und der Befehl wird verweigert.
+- **Reichweite:** 15 m bis etwa 95 m (Sichtweite × 7,9 m), von einer Anhöhe etwas mehr. Ist das Ziel weiter weg, geht die Bestie erst in Reichweite.
+- **Tempo:** etwa alle 3 s ein Felsen, zufällig um bis zu 20 % schwankend.
+- **Schaden:** 35 bei der getroffenen Einheit, abzüglich ihrer Rüstung; mindestens 1. Gebäude verlieren 50 Festigkeit pro Treffer. Von oben geworfen kommen pro Meter Höhe 5 % dazu, bis zum Doppelten.
+- **Fläche:** Ein Felsen, der eine Einheit an Land oder den Boden trifft, verletzt alle Einheiten im Umkreis von 8 m mit einem Zehntel des Schadens, abzüglich ihrer Rüstung: auch deine eigenen und die deiner Verbündeten. Trifft er ein Gebäude, verletzt er ebenso die Einheiten, die daran bauen oder es reparieren.
+- **Zielgenauigkeit:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, auf volle Reichweite bis zu etwa 8 m in jede Richtung, mit [Erfahrung](../mechanics/experience.md) nur noch bis zu 2 m.
+- **Munition:** 30 pro Felsen aus einem Balken von 100 (3 Felsen). Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **Nicht schießen:** Eine neue Fomorische Bestie beginnt mit „Nicht schießen“: Sie wirft nur auf deinen Befehl, bis du auf [Feuer frei](fire-at-will.md) klickst. Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf. Greift sie erst einmal ein Ziel an, das du ihr gegeben hast, hält „Nicht schießen“ sie nicht mehr auf.
 
 ## Angeboten von <!-- #offered-by -->
 

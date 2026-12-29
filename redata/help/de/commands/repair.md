@@ -12,18 +12,18 @@ translation-of: 32c791aae526
 
 ## Rolle <!-- #role -->
 
-Peasants mend a damaged building and pay for the repair from your stock. Select them and right-click a damaged building; the cursor shows the repair cursor. [King Artos](../units/hero-technological.md) can repair too.
+Bauern setzen ein beschädigtes Gebäude instand, bezahlt wird aus deinem Vorrat. Wähle sie aus und klicke mit der rechten Maustaste auf ein beschädigtes Gebäude; der Mauszeiger zeigt das Reparatursymbol. Auch [König Artos](../units/hero-technological.md) kann reparieren.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a finished, damaged building of yours or an ally's that isn't burning (walls and gatehouses too). Units and unfinished foundations can't be repaired this way.
-- **Reach:** the repairer works from up to 6.5 m away.
-- **Speed:** each repairer adds 3 strength a second. Manors, Keeps, Castles and Palaces take 2 a second, the [Fort](../buildings/fort-wood.md) and the [Holy Fortress](../buildings/fort-stone.md) 1 a second. Several repairers add up.
-- **Cost:** a full repair from nothing costs half of the building's repair price, and every second's step costs its share. The repair price is in wood (materials); a few buildings also ask food. The gold part of a repair price is not charged. Example: a [Village](../buildings/village-wood.md) has a repair price of 300, so mending it from rubble to whole takes about 150 materials.
-- **Out of resources:** a repairer who can't pay the next step stops and checks again every 3 seconds.
-- **Fire:** if the building is burning, the repairer drops the repair and goes to [put the fire out](extinguish.md).
-- **Afterwards:** when the building is whole, the repairer goes on to the nearest damaged building of yours within 50 m that has no more than two others repairing it. When none is left, he stops.
-- **Limits:** a unit under [Possess](possess.md) can't repair.
+- **Ziel:** ein fertiges, beschädigtes Gebäude von dir oder einem Verbündeten, das nicht brennt (auch Mauern und Torhäuser). Einheiten und unfertige Fundamente lassen sich so nicht reparieren.
+- **Reichweite:** Repariert wird aus bis zu 6,5 m Entfernung.
+- **Tempo:** Jeder Arbeiter bringt 3 Festigkeit pro Sekunde. Bei Gutshöfen, Bergfrieden, Burgen und Palästen sind es 2 pro Sekunde, beim [Fort](../buildings/fort-wood.md) und bei der [Heiligen Festung](../buildings/fort-stone.md) 1 pro Sekunde. Mehrere Arbeiter ergänzen sich.
+- **Kosten:** Eine volle Reparatur von null an kostet die Hälfte des Reparaturpreises des Gebäudes, und jede Sekunde wird der passende Anteil fällig. Der Reparaturpreis besteht aus Holz (Material); einige Gebäude verlangen auch Nahrung. Ein Goldanteil wird nicht berechnet. Beispiel: Ein [Dorf](../buildings/village-wood.md) hat einen Reparaturpreis von 300, es vom Trümmerhaufen ganz wiederherzustellen kostet also etwa 150 Material.
+- **Keine Rohstoffe mehr:** Kann ein Arbeiter den nächsten Schritt nicht bezahlen, hält er inne und sieht alle 3 Sekunden wieder nach.
+- **Feuer:** Brennt das Gebäude, bricht der Arbeiter die Reparatur ab und geht das [Feuer löschen](extinguish.md).
+- **Danach:** Ist das Gebäude heil, geht der Arbeiter zu deinem nächsten beschädigten Gebäude im Umkreis von 50 m, an dem höchstens zwei andere reparieren. Gibt es keines mehr, hört er auf.
+- **Grenzen:** Eine Einheit unter [Besessenheit](possess.md) kann nicht reparieren.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ Peasants mend a damaged building and pay for the repair from your stock. Select 
 
 ## Tipps <!-- #tips -->
 
-- Three repairers on one building mend it three times as fast for the same total price, so send several to an important building under attack.
+- Drei Arbeiter reparieren ein Gebäude dreimal so schnell und zahlen zusammen denselben Preis. Schicke also mehrere zu einem wichtigen Gebäude, das angegriffen wird.

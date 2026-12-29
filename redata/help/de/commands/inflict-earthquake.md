@@ -12,19 +12,19 @@ translation-of: 99b7f001c560
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves once around the target, battering every building and wounding every unit over a wide area. No other Act of God strikes so wide an area.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: Rund um das Ziel bebt einmal die Erde, beschädigt weithin jedes Gebäude und verwundet jede Einheit. Keine andere Tat Gottes trifft eine so große Fläche.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building. A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the earth shakes.
-- **Area:** every unit and building within 50 m of the target, whoever it belongs to: your own and your allies' too.
-- **Effect:** each building there loses about 200 to 420 of its structure, each unit about 30 to 120 hit points (a random amount for each one). The target itself is struck twice.
-- **Duration:** a single shock.
-- **Cost:** 900 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude. Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** Der Bischof geht bis auf 100 m heran. Eine Sekunde nach seiner Ankunft bebt die Erde.
+- **Fläche:** alle Einheiten und Gebäude im Umkreis von 50 m um das Ziel, egal wem sie gehören: auch deine eigenen und die deiner Verbündeten.
+- **Wirkung:** Jedes Gebäude dort verliert etwa 200 bis 420 Festigkeit, jede Einheit etwa 30 bis 120 Trefferpunkte (jeweils ein zufälliger Wert). Das Ziel selbst wird zweimal getroffen.
+- **Dauer:** ein einziger Erdstoß.
+- **Kosten:** 900 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Eine einzelne Kathedrale fasst so viel erst nach der [Hexenjagd](../upgrades/malleus-maleficarum.md). Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Ein Blick auf das Ziel:** Der Kriegsnebel über dem Ziel öffnet sich für etwa 6 s, damit du siehst, was du triffst.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves
 
 ## Tipps <!-- #tips -->
 
-- Aim at the middle of a crowded town or castle: the shock reaches every building within 50 m.
-- Pull your own troops back first; the earthquake doesn't spare them.
+- Ziele auf die Mitte einer dicht bebauten Stadt oder Burg: Der Erdstoß erreicht jedes Gebäude im Umkreis von 50 m.
+- Zieh vorher deine eigenen Truppen zurück; das Erdbeben verschont sie nicht.

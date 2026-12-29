@@ -12,16 +12,16 @@ translation-of: 18debb2faf1c
 
 ## Rolle <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to put out a burning building. Right-click a building on fire; the cursor shows the extinguish cursor.
+Schickt [Bauern](../units/peasant.md) los, um ein brennendes Gebäude zu löschen. Rechtsklicke auf ein Gebäude in Flammen; der Mauszeiger wird zum Löschzeiger.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a burning building of yours or an ally's.
-- **The fire:** it starts small and burns away 3 strength about every 3 seconds. Each time it may grow by 1.5, up to 27; the better the building's fire proofing, the less often it grows ([fire](../mechanics/buildings-and-construction.md#fire)).
-- **Effect:** each throw of water by a peasant takes 1 off the fire's strength. When it reaches nothing, the fire is out.
-- **Several peasants:** their throws add up, so a big fire needs many.
-- **Afterwards:** every peasant who fought that fire goes on to the nearest burning building of yours or an ally's within 70 m that has fewer than two peasants at it. With no fire left, they start [repairing](repair.md) the nearest damaged building of yours within 50 m.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Ziel:** Ein brennendes Gebäude von dir oder einem Verbündeten.
+- **Das Feuer:** Es beginnt klein und frisst etwa alle 3 Sekunden 3 Festigkeit. Jedes Mal kann es um 1,5 wachsen, bis auf 27; je besser der Brandschutz des Gebäudes, desto seltener wächst es ([Feuer](../mechanics/buildings-and-construction.md#fire)).
+- **Wirkung:** Jeder Wasserguss eines Bauern nimmt dem Feuer 1 von seiner Stärke. Bei null ist das Feuer aus.
+- **Mehrere Bauern:** Ihre Wassergüsse zählen zusammen; ein großes Feuer braucht also viele Bauern.
+- **Danach:** Alle Bauern, die dieses Feuer bekämpft haben, gehen zum nächsten brennenden Gebäude von dir oder einem Verbündeten im Umkreis von 70 m, an dem weniger als zwei Bauern löschen. Brennt nichts mehr, fangen sie an, dein nächstes beschädigtes Gebäude im Umkreis von 50 m zu [reparieren](repair.md).
+- **Grenzen:** Eine besessene Einheit (siehe [Besessenheit](possess.md)) kann den Befehl nicht ausführen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ Sends [peasants](../units/peasant.md) to put out a burning building. Right-click
 
 ## Tipps <!-- #tips -->
 
-- Act early: a young fire needs only a few throws, a full one 27.
+- Handle früh: Ein junges Feuer braucht nur ein paar Wassergüsse, ein ausgewachsenes 27.

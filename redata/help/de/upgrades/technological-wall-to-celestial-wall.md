@@ -16,7 +16,7 @@ translation-of: bf16a3ee390f
 
 ## Rolle <!-- #role -->
 
-The last wall research at the Guildhall: your walls become the strongest kind, the [Imperial walls](../buildings/celestial-wall.md). It needs a Cathedral.
+Die letzte Mauerforschung im Gildenhaus: Deine Mauern werden zur stärksten Art, der [Wallmauer](../buildings/celestial-wall.md). Sie braucht eine Kathedrale.
 
 ## Erforscht in <!-- #researched-at -->
 

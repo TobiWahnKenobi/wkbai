@@ -8,20 +8,20 @@ translation-of: 07b4b94cd43f
 
 ## Rolle <!-- #role -->
 
-A [peasant](../units/peasant.md) picks up the goods in a sack lying on the ground and carries them home. Sacks are what is left when a Village or a cart is destroyed with goods inside, and anyone's sacks can be taken. Right-click a sack; the cursor shows the delivery cursor.
+Ein [Bauer](../units/peasant.md) hebt die Waren aus einem Sack am Boden auf und trägt sie nach Hause. Säcke bleiben zurück, wenn ein Dorf oder ein Karren mitsamt seinen Waren zerstört wird, und jeder darf sie nehmen. Klicke mit der rechten Maustaste auf einen Sack; der Mauszeiger zeigt das Liefersymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a sack with something in it, while the peasant has room in his load.
-- **Speed:** every fifth of a second he takes 1 of each good the sack holds, until his load is full (10) or the sack is empty.
-- **Then:** he delivers to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)) and comes back for more. An empty sack vanishes, and he moves on to the nearest sack within 30 m.
-- **What arrives:** as with any delivery, stone counts as 2 materials and food is cut for upkeep.
+- **Ziel:** ein Sack, in dem noch etwas ist, solange der Bauer noch etwas tragen kann.
+- **Tempo:** Jede Fünftelsekunde nimmt er von jeder Ware im Sack 1, bis er voll beladen ist (10) oder der Sack leer ist.
+- **Danach:** Er liefert an dein nächstes Gebäude vom Typ Gutshof, [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)) und kommt zurück, um mehr zu holen. Ein leerer Sack verschwindet, und er geht zum nächsten Sack im Umkreis von 30 m.
+- **Was ankommt:** Wie bei jeder Lieferung zählt Stein als 2 Material, und von der Nahrung geht der Verbrauch deiner Truppen ab.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bauer](../units/peasant.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

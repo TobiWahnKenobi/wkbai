@@ -8,26 +8,26 @@ translation-of: 7bd7a1209c4b
 
 ## Rolle <!-- #role -->
 
-The bow troops' shot. Select [Archers](../units/archer.md), Huntresses, [Imperial Archers](../units/celestial-archer.md) or [Mounted Huntresses](../units/pagan-mounted-bowoman.md) and right-click an enemy. They also shoot at enemies they see by themselves, unless you told them to [Hold Fire](hold-fire.md).
+Der Schuss der Bogentruppen. Wähle [Bogenschützen](../units/archer.md), Jägerinnen, [Imperiale Bogenschützen](../units/celestial-archer.md) oder [Berittene Jägerinnen](../units/pagan-mounted-bowoman.md) aus und rechtsklicke auf einen Feind. Sie schießen auch von selbst auf Feinde, die sie sehen, außer du hast ihnen [Nicht schießen](hold-fire.md) befohlen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor is an arrow. Once you have researched [Flaming Arrow](../upgrades/flaming-arrow.md), it shows a burning arrow over enemy buildings, boats, [Explosive Carts](../units/explosive-cart.md) and [Wood Elementals](../units/wood-elemental.md), and your archers shoot flaming arrows at them (see below).
-- **Range:** the archer's sight range × 5 m: 70 m for the Archer and both Huntresses, 75 m for the Mounted Huntress, 125 m for the Imperial Archer. Standing higher adds range (about 0.6 m for each metre above the map's lowest ground). If the target is further away, the archer walks into range first. On [Hold Ground](hold-ground.md) or in a formation it gives up instead.
-- **Rate:** one arrow per shooting animation. It takes about 3.2 s for the Archer, 4 s for the Huntresses and the Mounted Huntress and 6 s for the Imperial Archer, each varied at random by up to 20 %.
-- **Damage:** Archer 15, Huntress of the Dawn 20, Huntress of the Sun 24, Imperial Archer 20, Mounted Huntress 18. The target's armour on the side the arrow strikes (front, flanks or rear) is taken off; at least 1 always gets through. Shooting from above adds 5 % per metre of height, up to double. A formation's attack bonus multiplies it.
-- **Arrow-proof targets:** most siege engines and carts, boats, priests, elementals, Abaddon and Michael take only a quarter of an arrow's damage. A building loses only 0.1 per arrow.
-- **Aim:** there is no hit roll. An arrow hits whatever its flight path meets. The scatter grows with distance: up to about 3 m either way at full range for a new archer, less with [experience](../mechanics/experience.md). With a clear line to the target the arrow flies flat. Over a wall or a hill crest the archer lobs it in a high, slow arc that scatters three times as much.
-- **Who gets hit:** arrows pass through your own and your allies' units, and through trees and fields. Other units, and any building in the way, stop them.
-- **Ammunition:** each arrow costs 15 from the ammunition bar: 100 for the Archer (6 arrows), 150 for the others (10 arrows). With less than 15 left the archer stops shooting. The bar refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Flaming arrows:** each costs 30 ammunition. A building it hits catches fire unless it is fire-proofed. A unit it hits loses the archer's damage, more if the unit burns easily, with no armour taken off.
-- Giving this order also switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** Jede feindliche Einheit, jedes Gebäude, jede Formation. Der Mauszeiger ist ein Pfeil. Sind [Brandpfeile](../upgrades/flaming-arrow.md) erforscht, zeigt er über feindlichen Gebäuden, Schiffen, [Sprengkarren](../units/explosive-cart.md) und [Holzelementaren](../units/wood-elemental.md) einen brennenden Pfeil, und deine Bogenschützen schießen mit Brandpfeilen auf sie (siehe unten).
+- **Reichweite:** Die Sichtweite des Schützen × 5 m: 70 m beim Bogenschützen und bei beiden Jägerinnen, 75 m bei der Berittenen Jägerin, 125 m beim Imperialen Bogenschützen. Ein höherer Standort bringt zusätzliche Reichweite (etwa 0,6 m für jeden Meter über dem tiefsten Punkt der Karte). Ist das Ziel weiter weg, geht der Schütze erst auf Schussweite heran. Bei [Stellung halten](hold-ground.md) oder in einer Formation gibt er stattdessen auf.
+- **Schussfolge:** Ein Pfeil pro Schussbewegung. Sie dauert etwa 3,2 s beim Bogenschützen, 4 s bei den Jägerinnen und der Berittenen Jägerin und 6 s beim Imperialen Bogenschützen, mit zufälligen Abweichungen von bis zu 20 %.
+- **Schaden:** Bogenschütze 15, Jägerin der Morgenröte 20, Jägerin der Sonne 24, Imperialer Bogenschütze 20, Berittene Jägerin 18. Abgezogen wird die Rüstung des Ziels auf der Seite, die der Pfeil trifft (vorn, Flanken oder hinten); mindestens 1 kommt immer durch. Ein Schuss von oben bringt 5 % mehr pro Meter Höhe, höchstens das Doppelte. Der Angriffsbonus einer Formation vervielfacht den Schaden noch einmal.
+- **Pfeilfeste Ziele:** Die meisten Belagerungsgeräte und Karren, Schiffe, Priester, Elementare, Abaddon und der Erzengel nehmen von einem Pfeil nur ein Viertel des Schadens. Ein Gebäude verliert nur 0,1 pro Pfeil.
+- **Zielen:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Ein Pfeil trifft, was ihm auf seiner Flugbahn begegnet. Die Streuung wächst mit der Entfernung: bis auf etwa 3 m nach jeder Seite bei voller Reichweite bei einem neuen Bogenschützen, weniger mit [Erfahrung](../mechanics/experience.md). Bei freier Sicht auf das Ziel fliegt der Pfeil flach. Über eine Mauer oder Hügelkuppe schießt der Bogenschütze ihn in hohem, langsamem Bogen, und der streut dreimal so stark.
+- **Wer getroffen wird:** Pfeile fliegen durch deine eigenen und verbündete Einheiten hindurch, ebenso durch Bäume und Felder. Andere Einheiten und jedes Gebäude im Weg halten sie auf.
+- **Munition:** Jeder Pfeil kostet 15 vom Munitionsbalken: 100 beim Bogenschützen (6 Pfeile), 150 bei den anderen (10 Pfeile). Sind weniger als 15 übrig, hört der Schütze auf zu schießen. Er füllt sich von selbst auf, etwa alle 2 s um 2 Punkte, und alle 5 s um 10 im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **Brandpfeile:** Jeder kostet 30 Munition. Ein getroffenes Gebäude fängt Feuer, sofern es nicht feuerfest gemacht ist. Eine getroffene Einheit verliert so viel, wie der Bogenschütze Schaden anrichtet, und mehr, wenn sie leicht brennt; Rüstung wird nicht abgezogen.
+- Dieser Befehl schaltet außerdem [Nicht schießen](hold-fire.md) aus.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Berittene Jägerin](../units/pagan-mounted-bowoman.md), [Bogenschütze](../units/archer.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Jägerin der Morgenröte](../units/pagan-archer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

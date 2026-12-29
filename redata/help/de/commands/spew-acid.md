@@ -8,22 +8,22 @@ translation-of: df08dfcacf80
 
 ## Rolle <!-- #role -->
 
-The [Spider Demon](../units/horde-spewer.md)'s attack: a cone of acid that burns every enemy unit and building in front of it. Right-click an enemy (slime cursor).
+Der Angriff des [Spinnendämons](../units/horde-spewer.md): ein Kegel aus Säure, der alle feindlichen Einheiten und Gebäude vor ihm verätzt. Klicke mit der rechten Maustaste auf einen Feind (Schleimsymbol).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Range:** the Spider Demon closes to 30 m of its target (sight range × 5 m).
-- **Area:** each spray hits every enemy unit and building within 35 m inside a 45° arc in front of the Spider Demon, not only the target. Your own and allied units are safe.
-- **Damage:** 30 hit points and 50 structure to each, with no armour taken off.
-- **Rate:** one spray about every 4 s, varied at random by up to 20 %.
-- **Ammunition:** 25 per spray from a bar of 150 (6 sprays). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Reichweite:** Der Spinnendämon geht bis auf 30 m an sein Ziel heran (Sichtweite × 5 m).
+- **Fläche:** Jeder Strahl trifft alle feindlichen Einheiten und Gebäude im Umkreis von 35 m in einem Bogen von 45° vor dem Spinnendämon, nicht nur das Ziel. Deine eigenen und verbündeten Einheiten sind sicher.
+- **Schaden:** jeweils 30 Trefferpunkte und 50 Festigkeit, ohne Abzug durch Rüstung.
+- **Tempo:** etwa alle 4 s ein Strahl, zufällig um bis zu 20 % schwankend.
+- **Munition:** 25 pro Strahl aus einem Balken von 150 (6 Strahlen). Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Spinnendämon](../units/horde-spewer.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

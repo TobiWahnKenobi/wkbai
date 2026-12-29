@@ -12,14 +12,14 @@ translation-of: 332011917c90
 
 ## Rolle <!-- #role -->
 
-Sends builders back to work on an unfinished building site. Select them and right-click the site; the cursor turns into the repair cursor when the order fits.
+Schickt Bauleute zurück an eine unfertige Baustelle. Wähle sie aus und rechtsklicke auf die Baustelle; passt der Befehl, wird der Mauszeiger zum Reparaturzeiger.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an unfinished foundation that isn't burning. Wall pieces and gatehouses use [Finish Wall](finish-wall.md) instead.
-- **Who may work on what:** a [Peasant](../units/peasant.md) on any site except siege engines and [Explosive Mines](../buildings/explosive-mine.md) (sapper work) and the [Henge](../buildings/henge.md) (High Priestess work). A [Sapper](../units/sapper.md) only on the sapper sites.
-- **The work:** the same as [Build](build.md): every stroke adds a fixed share of the building's strength, several builders add up, and nothing more is paid.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Ziel:** Ein unfertiges Fundament, das nicht brennt. Für Mauerstücke und Torhäuser gibt es stattdessen [Mauer fertigstellen](finish-wall.md).
+- **Wer woran arbeiten darf:** Ein [Bauer](../units/peasant.md) an jeder Baustelle außer Belagerungsgeräten und [Sprengminen](../buildings/explosive-mine.md) (Sache des Sappeurs) und dem [Steinkreis](../buildings/henge.md) (Sache der Hohepriesterin). Ein [Sappeur](../units/sapper.md) nur an den Baustellen für Sappeure.
+- **Die Arbeit:** Wie beim [Bauen](build.md): Jeder Schlag fügt einen festen Anteil der Festigkeit hinzu, mehrere Bauleute arbeiten zusammen schneller, und bezahlt wird nichts mehr.
+- **Grenzen:** Eine besessene Einheit (siehe [Besessenheit](possess.md)) kann den Befehl nicht ausführen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Sends builders back to work on an unfinished building site. Select them and righ
 
 ## Tipps <!-- #tips -->
 
-- Set a building's rally point on an unfinished site: the new peasants go straight to building it.
+- Setze den Sammelpunkt eines Gebäudes auf eine unfertige Baustelle: Die neuen Bauern gehen direkt dorthin und bauen mit.

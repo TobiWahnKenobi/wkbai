@@ -12,15 +12,15 @@ translation-of: e40f7687b32d
 
 ## Rolle <!-- #role -->
 
-The [High Priestess](../units/high-priestess.md) conjures a fake army of 40 Pagan soldiers to fool the enemy. It needs the [Ghost Army](../upgrades/ghost-army.md) research. You can move the ghosts like real troops, but they never shoot, and they vanish as soon as an enemy unit walks into them.
+Die [Hohepriesterin](../units/high-priestess.md) beschwört eine Scheinarmee aus 40 heidnischen Soldaten, um den Feind zu täuschen. Dafür muss die [Geisterarmee](../upgrades/ghost-army.md) erforscht sein. Du kannst die Geister bewegen wie echte Truppen, aber sie schießen nie, und sie verschwinden, sobald eine feindliche Einheit in sie hineinläuft.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** a button; no target. The ghosts appear 10 to 20 m in front of her, in a line formation that you can move like any other.
-- **Effect:** 40 ghost soldiers, either all [Warrioress of the Dawn](../units/pagan-spearwoman.md) or all [Huntress of the Dawn](../units/pagan-archer.md) (at random). They eat no food, never shoot, and missiles pass through them without harm. They can't be charmed, enraged or turned into a horde. Only you see the shimmer that gives them away.
-- **Duration:** until an enemy unit walks into any one of them; then the whole army disappears.
-- **Cost:** 60 mana, the whole bar. The high priestess's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** one ghost army per high priestess at a time. The button comes back when her army has vanished.
+- **Befehl geben:** Eine Schaltfläche; ein Ziel braucht es nicht. Die Geister erscheinen 10 bis 20 m vor der Hohepriesterin, als Linie, die du bewegen kannst wie jede andere Formation.
+- **Wirkung:** 40 Geistersoldaten, entweder lauter [Kriegerinnen der Morgenröte](../units/pagan-spearwoman.md) oder lauter [Jägerinnen der Morgenröte](../units/pagan-archer.md) (der Zufall entscheidet). Sie essen keine Nahrung, schießen nie, und Geschosse fliegen durch sie hindurch, ohne ihnen zu schaden. Man kann sie nicht bezaubern, nicht in Raserei versetzen und nicht in eine Horde verwandeln. Nur du siehst das Schimmern, das sie verrät.
+- **Dauer:** Bis eine feindliche Einheit in einen der Geister hineinläuft; dann verschwindet die ganze Armee.
+- **Kosten:** 60 Mana, der ganze Balken. Der Manabalken der Hohepriesterin fasst 60 und füllt sich alle 1,9 s um 2 auf (etwa eine Minute von leer bis voll). Vorratswagen füllen ihn nicht auf.
+- **Grenzen:** Jede Hohepriesterin kann nur eine Geisterarmee zugleich haben. Die Schaltfläche erscheint wieder, wenn ihre Armee verschwunden ist.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [High Priestess](../units/high-priestess.md) conjures a fake army of 40 Paga
 
 ## Tipps <!-- #tips -->
 
-- March the ghosts at one gate while your real army attacks another.
+- Lass die Geister auf ein Tor marschieren, während deine echte Armee ein anderes angreift.

@@ -12,18 +12,18 @@ translation-of: 29e281ffd439
 
 ## Rolle <!-- #role -->
 
-The Pagan casters' answer to an enemy army: a curse that halves the damage of the target and the units around it for 30 seconds. The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) both know it.
+Die Antwort der heidnischen Zauberkundigen auf eine feindliche Armee: ein Fluch, der den Schaden des Ziels und der Einheiten um es herum 30 Sekunden lang halbiert. Der [Erzdruide](../units/arch-druid.md) und die [Hohepriesterin](../units/high-priestess.md) beherrschen ihn beide.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character).
-- **Range:** 70 m for the arch druid, 50 m for the high priestess.
-- **Area:** the target and up to 7 more of its side's units within 10 m of it.
-- **Effect:** their melee damage, missile damage and damage to buildings are halved. A unit that was blessed loses the blessing first (see [Bless](bless.md)).
-- **Duration:** 30 s.
-- **Cost:** 45 mana. The high priestess's mana bar holds 60, the arch druid's 200; both refill by 2 every 1.9 s (about a minute and about 3 minutes from empty to full), the druid's less while his elementals live. Supply wagons don't refill them.
-- **Limits:** a unit already cursed isn't cursed again.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the curse fizzles and the 45 mana are lost.
+- **Ziel:** Eine feindliche Einheit (eine Figur).
+- **Reichweite:** 70 m beim Erzdruiden, 50 m bei der Hohepriesterin.
+- **Umkreis:** Das Ziel und bis zu 7 weitere Einheiten seiner Seite im Umkreis von 10 m.
+- **Wirkung:** Ihr Schaden im Nahkampf, mit Geschossen und an Gebäuden wird halbiert. Eine gesegnete Einheit verliert zuerst den Segen (siehe [Segen](bless.md)).
+- **Dauer:** 30 s.
+- **Kosten:** 45 Mana. Der Manabalken der Hohepriesterin fasst 60, der des Erzdruiden 200. Beide füllen sich alle 1,9 s um 2 auf (von leer bis voll etwa eine Minute und etwa 3 Minuten), der des Druiden langsamer, solange seine Elementare leben. Vorratswagen füllen sie nicht auf.
+- **Grenzen:** Eine schon verfluchte Einheit wird nicht noch einmal verflucht.
+- **Gegenmittel:** Steht ein feindlicher [Mönch](../units/monk.md), [Inquisitor](../units/inquisitor.md) oder [Erzdruide](../units/arch-druid.md) oder eine feindliche [Hohepriesterin](../units/high-priestess.md) näher als 50 m beim Ziel, verpufft der Fluch, und die 45 Mana sind verloren.
 
 ## Angeboten von <!-- #offered-by -->
 

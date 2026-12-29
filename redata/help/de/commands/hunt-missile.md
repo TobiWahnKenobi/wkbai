@@ -8,19 +8,19 @@ translation-of: 64bea14de2e2
 
 ## Rolle <!-- #role -->
 
-Lets the [Imperial Archer](../units/celestial-archer.md) shoot sheep. It is not a special arrow: right-clicking a sheep (attack cursor) gives the archer its ordinary [Fire Arrow](fire-arrow.md) order at it.
+Damit schießt der [Imperiale Bogenschütze](../units/celestial-archer.md) auf Schafe. Es ist kein besonderer Pfeil: Ein Rechtsklick auf ein Schaf (Angriffszeiger) gibt dem Schützen einfach den Befehl [Brandpfeil](fire-arrow.md).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** sheep only. Enemy units and buildings take the normal [Fire Arrow](fire-arrow.md) order.
-- **Range, rate, damage, ammunition:** as for [Fire Arrow](fire-arrow.md): 125 m, one arrow about every 6 s, 20 damage, 15 ammunition per arrow.
-- **What is left:** a sheep that dies leaves a carcass holding 100 food. Wounded [Archers](../units/archer.md) can eat it to heal (see [Eat Carrion](eat-carrion.md)).
+- **Ziel:** nur Schafe. Für feindliche Einheiten und Gebäude gilt der normale Befehl [Brandpfeil](fire-arrow.md).
+- **Reichweite, Tempo, Schaden, Munition:** wie bei [Brandpfeil](fire-arrow.md): 125 m, etwa alle 6 s ein Pfeil, 20 Schaden, 15 Munition pro Pfeil.
+- **Was übrig bleibt:** Ein totes Schaf hinterlässt einen Kadaver mit 100 Nahrung. Verwundete [Bogenschützen](../units/archer.md) können davon essen und sich so heilen (siehe [Aas fressen](eat-carrion.md)).
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Imperialer Bogenschütze](../units/celestial-archer.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

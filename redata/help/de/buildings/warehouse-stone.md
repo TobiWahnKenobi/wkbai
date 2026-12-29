@@ -27,19 +27,19 @@ blueprint: Warehouse Stone
 
 ## Rolle <!-- #role -->
 
-The warehouse stores goods and trains merchants and supply wagons. It needs a Guildhall.
+Das Lagerhaus lagert Waren, bildet Händler aus und baut Vorratswagen. Es braucht ein Gildenhaus.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Store:** peasants and carts deliver here, straight into your stock, as at the Manor. A warehouse near distant work saves long walks.
-- **Trains** merchants and supply wagons.
-- **Losses:** if an enemy destroys it, they take a share of your stock, as with a Manor ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
+- **Lager:** Bauern und Karren liefern hier ab, direkt in deinen Vorrat, wie beim Gutshof. Ein Lagerhaus nahe an entfernten Arbeitsplätzen spart lange Wege.
+- **Bildet aus:** Händler; baut auch Vorratswagen.
+- **Verluste:** Zerstört es ein Feind, nimmt er sich einen Teil deines Vorrats, wie bei einem Gutshof ([Säcke und Verluste](../mechanics/resources.md#sacks-and-losses)).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 800.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -68,6 +68,6 @@ The warehouse stores goods and trains merchants and supply wagons. It needs a Gu
 
 ## Tipps <!-- #tips -->
 
-- Supply wagons from here keep an army in the field fed and supplied.
-- Research [Logistics](../upgrades/logistics.md) here.
-- Merchants coming back from a Trading Post can deliver here.
+- Vorratswagen von hier versorgen eine Armee im Feld mit Nahrung und Munition.
+- Erforsche hier das [Nachschubwesen](../upgrades/logistics.md).
+- Händler, die von einem Handelsposten kommen, können hier abliefern.

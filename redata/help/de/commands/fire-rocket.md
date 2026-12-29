@@ -8,22 +8,22 @@ translation-of: c55f09d9c746
 
 ## Rolle <!-- #role -->
 
-The [Rocket Launcher](../units/rocket-launcher.md)'s volley: one huge blast that hurts everything around the impact, friend or foe. Right-click a target. The launcher must be set up ([Unlimber](unlimber.md)); packed up it can't fire.
+Die Salve des [Raketenwerfers](../units/rocket-launcher.md): eine gewaltige Explosion, die rings um den Einschlag alles verletzt, Freund wie Feind. Rechtsklicke auf ein Ziel. Der Werfer muss aufgebaut sein ([Abprotzen](unlimber.md)); zusammengepackt kann er nicht feuern.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation, 25 m to 200 m away (sight range × 12.5 m). The cursor shows "too close" or a crossed-out arrow outside that band, and the order is then not given at all.
-- **One volley per order:** the launcher fires once, then waits. Right-click again for the next one.
-- **Damage:** armour doesn't help. Every unit and building within 10 m of the impact loses 150 hit points and 250 structure; everything within 30 m loses 60 and 80 more (so 210 and 330 close in). The unit or building hit directly takes another 150 and 250. This is the same for a rocket that lands on the ground. Your own and your allies' units and buildings are hurt too.
-- **Aim:** there is no hit roll, and rockets scatter a lot: up to about 15 m either way at full range for a new crew, down to 4 m with [experience](../mechanics/experience.md).
-- **Ammunition:** a volley uses the whole bar of 40. It refills by itself, 2 points about every 2 s (about 40 s for a full bar), and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new launcher starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** Jede feindliche Einheit, jedes Gebäude, jede Formation in 25 m bis 200 m Entfernung (Sichtweite × 12,5 m). Außerhalb davon zeigt der Mauszeiger „zu nah“ oder einen durchgestrichenen Pfeil, und der Befehl wird gar nicht erst gegeben.
+- **Eine Salve pro Befehl:** Der Werfer feuert einmal und wartet dann. Für die nächste Salve rechtsklicke noch einmal.
+- **Schaden:** Rüstung hilft nicht. Jede Einheit und jedes Gebäude im Umkreis von 10 m um den Einschlag verliert 150 Trefferpunkte oder 250 Festigkeit; im Umkreis von 30 m sind es für alle noch einmal 60 und 80 (nahe am Einschlag also 210 und 330). Die direkt getroffene Einheit oder das direkt getroffene Gebäude nimmt weitere 150 und 250. Das gilt auch für eine Rakete, die auf dem Boden einschlägt. Deine eigenen Einheiten und Gebäude und die deiner Verbündeten nehmen ebenfalls Schaden.
+- **Zielen:** Ob ein Schuss trifft, wird nicht ausgewürfelt, und Raketen streuen stark: bis auf etwa 15 m nach jeder Seite bei voller Reichweite bei einer neuen Mannschaft; mit [Erfahrung](../mechanics/experience.md) sinkt die Streuung auf bis zu 4 m.
+- **Munition:** Eine Salve verbraucht den ganzen Balken von 40. Er füllt sich von selbst auf, etwa alle 2 s um 2 Punkte (rund 40 s für einen vollen Balken), und alle 5 s um 10 im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)).
+- **Nicht schießen:** Ein neuer Werfer steht anfangs auf „Nicht schießen“: Er schießt nur auf deinen Befehl, bis du auf [Feuer frei](fire-at-will.md) klickst. Dieser Befehl schaltet [Nicht schießen](hold-fire.md) aus.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Raketenwerfer](../units/rocket-launcher.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

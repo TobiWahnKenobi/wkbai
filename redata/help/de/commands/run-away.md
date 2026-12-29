@@ -1,26 +1,26 @@
 ---
-title: Flieht
+title: Fliehen
 order: 10
 translation-of: ab4439e5fb1d
 ---
 
-# Flieht
+# Fliehen
 
 <!-- gen:icon -->
-![Flieht](game:interface/icons/sic_run_away.tga)
+![Fliehen](game:interface/icons/sic_run_away.tga)
 <!-- /gen:icon -->
 
 ## Rolle <!-- #role -->
 
-The selected units break off and run back towards your base.
+Die gewählten Einheiten brechen den Kampf ab und laufen zurück in Richtung deiner Basis.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Where to:** towards your nearest Manor, keep, castle, palace or [Warehouse](../buildings/warehouse-stone.md) they can reach. Within 100 m of it they stop 20 m short of it; farther away they run to a point 100 m out from it, on their side.
-- **Speed:** they run 10% faster than their normal pace while they flee.
-- **Orders:** fleeing cancels what they were doing, and they leave any attack group.
-- **Formations:** the formation breaks up, and every member flees on its own.
-- **Recharge:** the button is gone for 10 s after use. Experienced units get it back sooner: 3 s sooner per point of experience, so about 6.5 s for the most experienced ([Experience](../mechanics/experience.md)).
+- **Wohin:** zu deinem nächsten erreichbaren Gutshof, Bergfried, Palast, deiner nächsten Burg oder deinem nächsten [Lagerhaus](../buildings/warehouse-stone.md). Sind sie höchstens 100 m davon entfernt, halten sie 20 m davor an; sind sie weiter weg, laufen sie bis zu einem Punkt 100 m davor, auf ihrer Seite.
+- **Tempo:** Auf der Flucht laufen sie 10 % schneller als sonst.
+- **Befehle:** Die Flucht bricht ab, was sie gerade getan haben, und sie verlassen ihre Angriffsgruppe.
+- **Formationen:** Die Formation löst sich auf, und jedes Mitglied flieht für sich.
+- **Aufladen:** Nach dem Einsatz ist die Schaltfläche 10 s lang weg. Erfahrene Einheiten bekommen sie früher zurück: 3 s früher pro Punkt Erfahrung, die erfahrensten also nach etwa 6,5 s ([Erfahrung](../mechanics/experience.md)).
 
 ## Angeboten von <!-- #offered-by -->
 

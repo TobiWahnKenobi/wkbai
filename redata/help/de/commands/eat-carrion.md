@@ -8,20 +8,20 @@ translation-of: 93f9f0b396d6
 
 ## Rolle <!-- #role -->
 
-Lets a wounded [Archer](../units/archer.md) heal by eating the carcass a dead sheep leaves behind.
+Ein verwundeter [Bogenschütze](../units/archer.md) heilt sich, indem er den Kadaver eines toten Schafs isst.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a sheep carcass. The eating cursor shows only while the archer has lost hit points.
-- **Range:** the archer walks up to within 6 m.
-- **Effect:** each round of its eating animation the archer gains 5 hit points and the carcass loses 5 of its 100 food. It stops when the archer is back to full health.
-- **Limits:** a carcass is gone once all its food is eaten, so one carcass heals at most 100 hit points in all.
+- **Ziel:** Ein Schafskadaver. Der Esszeiger erscheint nur, wenn der Bogenschütze Trefferpunkte verloren hat.
+- **Reichweite:** Der Bogenschütze geht bis auf 6 m heran.
+- **Wirkung:** Mit jedem Durchgang der Essbewegung gewinnt der Bogenschütze 5 Trefferpunkte, und der Kadaver verliert 5 von seinen 100 Nahrung. Ist der Bogenschütze wieder ganz gesund, hört er auf.
+- **Grenzen:** Ein Kadaver verschwindet, wenn seine Nahrung aufgegessen ist; einer heilt also insgesamt höchstens 100 Trefferpunkte.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bogenschütze](../units/archer.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

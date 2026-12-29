@@ -21,7 +21,7 @@ translation-of: 3bfdc1a766cd
 
 ## Rolle <!-- #role -->
 
-A Guildhall research that gives your archers burning arrows.
+Eine Forschung des Gildenhauses, die deinen Bogenschützen brennende Pfeile gibt.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that gives your archers burning arrows.
 
 ## Tipps <!-- #tips -->
 
-- Burning arrows are good against wooden buildings and engines.
+- Brennende Pfeile sind gut gegen Holzgebäude und Belagerungsgeräte.

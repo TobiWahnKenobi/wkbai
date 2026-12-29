@@ -8,20 +8,20 @@ translation-of: 7b1f15473d01
 
 ## Rolle <!-- #role -->
 
-The [Gibbering Horde](../units/gibbering-horde.md) eats the land bare: trees, farms, stone and gold. As it feeds it multiplies.
+Die [Schnatternde Horde](../units/gibbering-horde.md) frisst das Land kahl: Bäume, Bauernhöfe, Stein und Gold. Und je mehr sie frisst, desto zahlreicher wird sie.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a tree, a farm, a rock outcrop or a gold deposit. Right-click it; the cursor changes over these.
-- **Effect:** every 3 s the creature takes 1 wood, 1 point of a farm's strength, 1 stone or 1 gold from it. That feeds it 1 point for wood, 2 for a farm or stone, 3 for gold; its bar shows how full it is.
-- **Splitting:** at 40 points it splits off a new Gibbering Horde creature, which goes straight for the nearest resource within 100 m. At your population limit no new one appears and the points are lost.
-- **Cost:** free.
+- **Ziel:** Ein Baum, ein Bauernhof, ein Felsvorkommen oder ein Goldvorkommen. Rechtsklicke darauf; der Mauszeiger ändert sich darüber.
+- **Wirkung:** Alle 3 s nimmt sich die Kreatur davon 1 Holz, 1 Punkt der Festigkeit eines Bauernhofs, 1 Stein oder 1 Gold. Holz macht sie um 1 Punkt satter, Bauernhof oder Stein um 2, Gold um 3; ihr Balken zeigt, wie voll sie ist.
+- **Teilung:** Bei 40 Punkten spaltet sich eine neue Kreatur der Schnatternden Horde ab, die sich sofort auf den nächsten Rohstoff im Umkreis von 100 m stürzt. Ist deine Bevölkerungsgrenze erreicht, erscheint keine neue, und die Punkte sind verloren.
+- **Kosten:** Keine.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Schnatternde Horde](../units/gibbering-horde.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -32,4 +32,4 @@ The [Gibbering Horde](../units/gibbering-horde.md) eats the land bare: trees, fa
 
 ## Tipps <!-- #tips -->
 
-- Gold feeds it fastest: a few creatures on a gold deposit soon become a crowd.
+- Gold macht am schnellsten satt: Aus ein paar Kreaturen an einem Goldvorkommen wird bald eine Meute.

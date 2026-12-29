@@ -8,22 +8,22 @@ translation-of: e3f70df3f407
 
 ## Rolle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a rock outcrop and turns it into a [Stone Elemental](../units/stone-elemental-large.md). It needs an [Arcanum](../buildings/arcanum.md).
+Der [Erzdruide](../units/arch-druid.md) erweckt ein Felsvorkommen und verwandelt es in einen [Steinelementar](../units/stone-elemental-large.md). Dafür brauchst du ein [Arkanum](../buildings/arcanum.md).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a rock outcrop. Right-click it; the cursor changes over it when you have built an Arcanum and he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the rock outcrop is gone and the elemental rises there. Its size depends on how much stone was left: a full rock outcrop (200) gives a full-size elemental, a nearly empty one a small one (at least a fifth of full size). Hit points, reach, melee damage and damage to buildings grow with the size; small elementals are a little faster. As it is hurt, it shrinks.
-- **Cost:** as much mana as there is stone left in the rock outcrop: 10 to 200. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a third slower (1.34 instead of 2 every 1.9 s). The full rate comes back when it dies.
-- **Limits:** if the arch druid dies, his stone elementals crumble into stone that peasants can gather.
+- **Ziel:** Ein Felsvorkommen. Rechtsklicke darauf; der Mauszeiger ändert sich darüber, wenn du ein Arkanum gebaut hast und der Druide genug Mana hat.
+- **Reichweite:** Er geht heran (bis auf 5 m).
+- **Wirkung:** Das Felsvorkommen verschwindet, und an seiner Stelle erhebt sich der Elementar. Seine Größe hängt davon ab, wie viel Stein noch da war: Ein volles Felsvorkommen (200) ergibt einen ausgewachsenen Elementar, ein fast leeres einen kleinen (mindestens ein Fünftel der vollen Größe). Trefferpunkte, Reichweite, Nahkampfschaden und Schaden an Gebäuden wachsen mit der Größe; kleine Elementare sind etwas schneller. Je mehr Schaden er nimmt, desto kleiner wird er.
+- **Kosten:** So viel Mana, wie noch Stein im Felsvorkommen ist: 10 bis 200. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Unterhalt:** Solange er lebt, füllt sich der Balken des Druiden um ein Drittel langsamer (alle 1,9 s um 1,34 statt 2). Stirbt der Elementar, gilt wieder das volle Tempo.
+- **Grenzen:** Stirbt der Erzdruide, zerfallen seine Steinelementare zu Stein, den Bauern einsammeln können.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Erzdruide](../units/arch-druid.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

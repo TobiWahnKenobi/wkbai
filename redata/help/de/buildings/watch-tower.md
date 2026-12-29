@@ -21,7 +21,7 @@ blueprint: Watch Tower
 | Kosten | 400 Holz |
 | Bauzeit | 15 s |
 | Festigkeit (Zustand des Gebäudes) | 150 |
-| Fernkampfangriff | 18 per arrow |
+| Fernkampfangriff | 18 pro Pfeil |
 | Reparaturkosten | 400 Holz |
 | Sichtweite | 15 |
 <!-- /facts:static -->
@@ -29,25 +29,25 @@ blueprint: Watch Tower
 
 ## Rolle <!-- #role -->
 
-The watch tower is a lone wooden lookout. It sees far, warns you of enemies and, with troops inside, shoots at them. It needs a Barracks and can be upgraded into a [Fort](fort-wood.md).
+Der Wachturm ist ein einzeln stehender Ausguck aus Holz. Er sieht weit, warnt dich vor Feinden und schießt auf sie, wenn Truppen darin sind. Er braucht eine Kaserne und lässt sich zu einem [Fort](fort-wood.md) ausbauen.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Garrison:** 5 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow and each gunner fires a bullet (28 damage). Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (15, about 75 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 18 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it; [Ungarrison Hand to Hand Defenders](../commands/ungarrison-hand-to-hand-units.md) only those who don't shoot. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Lookout:** it alerts you when it spots enemies, like a scout.
-- **Upgrade:** [Upgrade Watch Tower to Fort](../upgrades/upgrade-to-wooden-fort.md) turns it into a [Fort](fort-wood.md) (10 places, more strength), once the Guildhall has the [Fort Upgrade](../upgrades/fort-wood.md).
+- **Besatzung:** 5 deiner Einheiten haben Platz, zu Fuß oder zu Pferd, auch Bauern (keine Belagerungsgeräte oder Karren). Wähle sie aus und klicke mit rechts auf das Gebäude ([Besetzen](../commands/garrison.md)).
+- **Schießen:** Geschossen wird nur, solange jemand drin ist. Etwa alle 5 Sekunden schießt jeder Bogenschütze im Innern einen Pfeil und jeder Musketier eine Kugel ab (28 Schaden). Andere Truppen finden Schutz, schießen aber nicht, bis du in der Kathedrale die [Armbrust](../upgrades/crossbow.md) erforscht hast: Von da an schießt jeder im Innern.
+- **Reichweite und Schaden:** Die Reichweite entspricht der Sichtweite (15, etwa 75 m, von einer Anhöhe etwas mehr). Ziel sind nur feindliche Einheiten, nie Gebäude: immer die nächsten, je zwei Schüsse auf ein Ziel. Pfeile richten 18 Schaden an, mehr, wenn das Ziel tiefer steht (bis zum Doppelten), und die [Waffen der leichten Infanterie](../upgrades/light-infantry-iron-tipped-weapon.md) aus der Schmiede machen sie stärker.
+- **Befehle:** [Angreifen (Fort)](../commands/fort-attack.md) wählt ein Ziel in Reichweite; [Nicht schießen](../commands/hold-fire.md) stellt das Feuer ein, [Feuer frei](../commands/fire-at-will.md) eröffnet es wieder.
+- **Verlassen:** [Besatzung herausschicken](../commands/ungarrison.md) lässt alle heraus, in einen Ring von 10 m um das Gebäude; [Nahkämpfer herausschicken](../commands/ungarrison-hand-to-hand-units.md) nur die, die nicht schießen. Sinkt die Festigkeit unter 10 %, laufen alle unverletzt heraus.
+- **Nachschub:** Bogenschützen, Musketiere, Belagerungsgeräte und andere Truppen mit Munition, deine und die deiner Verbündeten, bekommen etwa alle 5 Sekunden 10 Schuss zurück, solange sie höchstens 25 m entfernt sind; mit dem [Nachschubwesen](../upgrades/logistics.md) sind es 50 m.
+- **Ausguck:** Er warnt dich wie ein Späher, wenn er Feinde entdeckt.
+- **Ausbau:** [Wachturm zum Fort ausbauen](../upgrades/upgrade-to-wooden-fort.md) macht aus ihm ein [Fort](fort-wood.md) (10 Plätze, mehr Festigkeit), sobald im Gildenhaus das [Fort](../upgrades/fort-wood.md) erforscht ist.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 150. Weak for a strongpoint: a few siege shots bring it down.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 150. Schwach für einen Stützpunkt: Ein paar Treffer von Belagerungsgeräten bringen ihn zu Fall.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 7,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -79,7 +79,7 @@ The watch tower is a lone wooden lookout. It sees far, warns you of enemies and,
 
 ## Tipps <!-- #tips -->
 
-- An empty watch tower doesn't shoot. Put five archers in it.
-- Put one on each approach to an outlying Village: its warning buys time.
-- Build it on high ground: it sees and shoots further, and its arrows hit harder.
-- [Upgrade Watch Tower to Fort](../upgrades/upgrade-to-wooden-fort.md) after the Guildhall's fort research.
+- Ein leerer Wachturm schießt nicht. Steck fünf Bogenschützen hinein.
+- Stell an jeden Zugang zu einem abgelegenen Dorf einen: Seine Warnung verschafft dir Zeit.
+- Bau ihn auf eine Anhöhe: Er sieht und schießt weiter, und seine Pfeile treffen härter.
+- [Wachturm zum Fort ausbauen](../upgrades/upgrade-to-wooden-fort.md) nach der Fort-Forschung im Gildenhaus.

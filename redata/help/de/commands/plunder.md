@@ -8,21 +8,21 @@ translation-of: d8cd636d4c38
 
 ## Rolle <!-- #role -->
 
-Lets [Vandavar Barbarian](../units/vandavar.md) raiders steal resources from enemy towns, then burn what they have emptied.
+Damit stehlen plündernde [Barbaren der Vandavar](../units/vandavar.md) Rohstoffe aus feindlichen Städten und brennen dann nieder, was sie geleert haben.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the raiders and right-click the target. The cursor shows the plunder sign.
-- **Targets:** an enemy [Village](../buildings/village-wood.md) that holds resources; an enemy [Warehouse](../buildings/warehouse-stone.md), Manor, Keep, Castle or Palace; or a [Cart](../units/cart.md) whose driver has been killed.
-- **Range:** within 5 m.
-- **Haul:** every 5 seconds, one unit of gold, or wood when there is no gold, or food when there is neither. From a Village or a cart it comes out of what that one holds; from a Warehouse or a Manor-type building, out of its owner's stocks. It goes straight into your stocks.
-- **When it's empty:** the raider sets the building on fire ([Arson Attack](arson.md)). An empty cart is just left.
+- **So gibst du den Befehl:** Wähle die Plünderer aus und klicke mit der rechten Maustaste auf das Ziel. Der Mauszeiger zeigt das Plünderungssymbol.
+- **Ziele:** ein feindliches [Dorf](../buildings/village-wood.md), in dem Rohstoffe lagern; ein feindliches [Lagerhaus](../buildings/warehouse-stone.md), ein feindlicher Gutshof, Bergfried oder Palast oder eine feindliche Burg; oder ein [Karren](../units/cart.md), dessen Fahrer getötet wurde.
+- **Reichweite:** bis 5 m.
+- **Beute:** alle 5 Sekunden eine Einheit Gold, oder Holz, wenn kein Gold da ist, oder Nahrung, wenn beides fehlt. Bei einem Dorf oder Karren stammt sie aus dem, was dort lagert, bei einem Lagerhaus oder einem Gebäude vom Typ Gutshof aus den Vorräten des Besitzers. Sie wandert direkt in deine Vorräte.
+- **Wenn nichts mehr da ist:** Der Plünderer setzt das Gebäude in Brand ([Brandstiftung](arson.md)). Einen leeren Karren lässt er einfach stehen.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Barbar der Vandavar](../units/vandavar.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

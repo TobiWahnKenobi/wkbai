@@ -16,7 +16,7 @@ translation-of: 34d36f8b1546
 
 ## Rolle <!-- #role -->
 
-The second wall research at the Guildhall: your stone walls, towers and gates are rebuilt as stronger [Renaissance walls](../buildings/technological-wall.md). It needs a Monastery or an Observatory.
+Die zweite Mauerforschung im Gildenhaus: Deine Steinmauern, Türme und Tore werden als stärkere [Zinnenmauer](../buildings/technological-wall.md) neu gebaut. Sie braucht ein Kloster oder ein Observatorium.
 
 ## Erforscht in <!-- #researched-at -->
 

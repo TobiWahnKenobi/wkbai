@@ -28,21 +28,21 @@ blueprint: Monastery
 
 ## Rolle <!-- #role -->
 
-The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pikemen and knights) and can be raised into a Holy Chapter. It turns your Manor into the Imperial Keep.
+Das Kloster bildet Mönche aus, erforscht das [Rittertum](../upgrades/chivalry.md) (Waffenknechte und Ritter) und lässt sich zum Heiligen Kapitel ausbauen. Es macht aus deinem Gutshof den Imperialen Bergfried.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Its own monk.** A Monastery comes with a monk who heals your and your allies' wounded within 50 m of it. When enemies come within 50 m, he goes inside and the bell rings; he comes out again when they have gone. Selecting it shows the 50 m.
-- **Trains** monks; researches [Chivalry](../upgrades/chivalry.md).
-- **Imperial Keep:** finishing it turns your Manor into the Imperial Keep.
-- **Holy Chapter:** [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md) raises it into a [Holy Chapter](holy-chapter.md).
+- **Ein eigener Mönch.** Zu jedem Kloster gehört ein Mönch, der im Umkreis von 50 m deine Verwundeten und die deiner Verbündeten heilt. Kommen Feinde näher als 50 m, geht er hinein, und die Glocke läutet; sind sie fort, kommt er wieder heraus. Wählst du das Kloster aus, siehst du die 50 m.
+- **Bildet aus:** Mönche; erforscht das [Rittertum](../upgrades/chivalry.md).
+- **Imperialer Bergfried:** Ist das Kloster fertig, wird dein Gutshof zum Imperialen Bergfried.
+- **Heiliges Kapitel:** Der [Ausbau zum Heiligen Kapitel](../upgrades/upgrade-holy-chapter.md) macht es zum [Heiligen Kapitel](holy-chapter.md).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 2,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -74,6 +74,6 @@ The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pike
 
 ## Tipps <!-- #tips -->
 
-- Research Chivalry early if you want pikemen and knights.
-- Build it where your army falls back to: wounded troops near it are healed.
-- Unlocks the Cathedral.
+- Erforsche das Rittertum früh, wenn du Waffenknechte und Ritter willst.
+- Bau es dort, wohin sich deine Armee zurückzieht: Verwundete Truppen in seiner Nähe werden geheilt.
+- Schaltet die Kathedrale frei.

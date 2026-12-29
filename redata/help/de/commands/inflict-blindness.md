@@ -12,18 +12,18 @@ translation-of: bc1c42ffae79
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the target and the enemy units and buildings packed around it lose their sight for 45 s.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: Das Ziel und die feindlichen Einheiten und Gebäude dicht um es herum verlieren für 45 s ihr Augenlicht.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 200 m, the longest reach of all the Acts of God. One second after he gets there, the blindness falls.
-- **Area:** every unit and building of the target's owner within 5 m of the target. Its allies' units are spared.
-- **Effect:** their sight drops to nothing, so they no longer show their owner anything around them. Red flashes play over them while it lasts.
-- **Duration:** 45 s, then their sight comes back.
-- **Cost:** 400 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude (der Mauszeiger ändert sich über einem Ziel, sobald genug Frömmigkeit da ist). Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** Der Bischof geht bis auf 200 m heran, die größte Reichweite aller Taten Gottes. Eine Sekunde nach seiner Ankunft schlägt die Blindheit zu.
+- **Fläche:** alle Einheiten und Gebäude des Zielbesitzers im Umkreis von 5 m um das Ziel. Einheiten seiner Verbündeten bleiben verschont.
+- **Wirkung:** Ihre Sichtweite sinkt auf null, sie zeigen ihrem Besitzer also nichts mehr von ihrer Umgebung. Solange das anhält, zucken rote Blitze über sie.
+- **Dauer:** 45 s, dann sehen sie wieder.
+- **Kosten:** 400 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -39,5 +39,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the target and th
 
 ## Tipps <!-- #tips -->
 
-- 400 piety is the whole store of a Cathedral after the [Crusade](../upgrades/crusade.md). Holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) fill it sooner.
-- The area is small: aim at a tower or a unit in a tight crowd, not at a lone scout.
+- 400 Frömmigkeit sind der ganze Vorrat einer Kathedrale nach dem [Kreuzzug](../upgrades/crusade.md). Geistliche, die dort beten ([Um Rechtschaffenheit beten](pray-for-righteousness.md)), füllen ihn schneller.
+- Die Fläche ist klein: Ziele auf einen Turm oder eine Einheit im dichten Gedränge, nicht auf einen einzelnen Späher.

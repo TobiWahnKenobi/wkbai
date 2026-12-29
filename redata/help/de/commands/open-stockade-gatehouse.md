@@ -12,14 +12,14 @@ translation-of: 7a46009a8d69
 
 ## Rolle <!-- #role -->
 
-Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md) so units can pass through the wall.
+Öffnet dein geschlossenes [Palisadentorhaus](../buildings/stockade-gatehouse-closed.md), damit Einheiten durch die Mauer kommen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the closed gatehouse and click the button.
-- **What happens:** the gate plays its opening animation and sound; when that ends, the gatehouse is open and the way through is clear. Its button is now [Close](close-stockade-gatehouse.md).
-- **Limits:** clicking again while it opens does nothing.
-- A newly built gatehouse starts open.
+- **So gibst du den Befehl:** Wähle das geschlossene Torhaus aus und klicke auf die Schaltfläche.
+- **Was geschieht:** Das Tor öffnet sich mit einem Geräusch; sobald es ganz offen steht, ist der Weg frei. Die Schaltfläche heißt jetzt [Schließen](close-stockade-gatehouse.md).
+- **Grenzen:** Ein weiterer Klick, während es sich öffnet, bewirkt nichts.
+- Ein neu gebautes Torhaus ist zunächst offen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md
 
 ## Tipps <!-- #tips -->
 
-- An open gate lets the enemy in too: close it when he is near.
+- Durch ein offenes Tor kommt auch der Feind herein: Schließe es, wenn er in der Nähe ist.

@@ -21,7 +21,7 @@ translation-of: 0a82df650587
 
 ## Rolle <!-- #role -->
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better weapons. This is the first of three steps; it is offered from the start.
+Eine Forschung der Schmiede, die deinen schweren Fußsoldaten ([Speerkämpfern](../units/spearman.md), [Waffenknechten](../units/pikeman.md), [Imperialen Pikenieren](../units/man-at-arms.md), den heidnischen Kriegerinnen der Morgenröte und Kriegern der Sonne, Barbaren, Söldnern und Miliz) bessere Waffen gibt. Das ist die erste von drei Stufen; sie steht dir von Anfang an offen.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/s
 
 ## Tipps <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Jede Stufe kostet mehr als die vorige: Erforsche die Reihe, auf der deine Armee aufbaut.
+- Die Forschung wirkt für Einheiten im Feld genauso wie für neue.

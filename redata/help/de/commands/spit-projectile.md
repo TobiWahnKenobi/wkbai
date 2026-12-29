@@ -12,18 +12,18 @@ translation-of: 2a6df723ab5c
 
 ## Rolle <!-- #role -->
 
-The cheapest of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a heavy gallstone that hits buildings hard and splashes the units around where it lands. Press the button and click a target, or right-click the target.
+Der billigste der drei Fernangriffe des [Todeswurms](../units/infernal-engine.md): ein schwerer Gallenstein, der Gebäude hart trifft und auch die Einheiten rings um den Aufschlag verletzt. Klicke auf die Schaltfläche und dann auf ein Ziel, oder klicke das Ziel mit der rechten Maustaste an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Damage:** 70 to the unit hit, minus its armour; at least 1. Buildings lose 60 structure per hit. Spitting from above adds 5 % per metre of height, up to double.
-- **Area:** a gallstone that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too.
-- **Cost:** 2 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm spits once (its animation takes about 5 s), then waits for the next order.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md).
-- Giving this order switches [Hold Fire](hold-fire.md) off. A new DeathWyrm starts out holding fire.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** 60 m (Sichtweite × 5 m), von einer Anhöhe etwas mehr. Ist das Ziel weiter weg, kriecht der Todeswurm erst näher heran.
+- **Schaden:** 70 bei der getroffenen Einheit, abzüglich ihrer Rüstung; mindestens 1. Gebäude verlieren 60 Festigkeit pro Treffer. Von oben gespuckt kommen pro Meter Höhe 5 % dazu, bis zum Doppelten.
+- **Fläche:** Ein Gallenstein, der eine Einheit an Land oder den Boden trifft, verletzt alle Einheiten im Umkreis von 8 m mit einem Zehntel des Schadens, abzüglich ihrer Rüstung: auch deine eigenen und die deiner Verbündeten.
+- **Kosten:** 2 Mana. Der Manabalken des Todeswurms fasst 60 und ist anfangs leer. Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Solange zu wenig da ist, ist die Schaltfläche grau.
+- **Ein Schuss pro Befehl:** Der Todeswurm spuckt einmal (die Bewegung dauert etwa 5 s) und wartet dann auf den nächsten Befehl.
+- **Zielgenauigkeit:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, auf volle Reichweite bis zu etwa 8 m in jede Richtung, mit [Erfahrung](../mechanics/experience.md) nur noch bis zu 2 m.
+- Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf. Ein neuer Todeswurm beginnt mit „Nicht schießen“.
 
 ## Angeboten von <!-- #offered-by -->
 

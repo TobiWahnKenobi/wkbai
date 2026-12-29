@@ -12,17 +12,17 @@ translation-of: 7b4b277f3cef
 
 ## Rolle <!-- #role -->
 
-Lights the [Explosive Cart](../units/explosive-cart.md)'s fuse. 30 seconds later the cart blows up, wrecking everything around it.
+Zündet die Lunte des [Sprengkarrens](../units/explosive-cart.md). 30 Sekunden später fliegt der Karren in die Luft und verwüstet alles um sich herum.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button. The cart lights its fuse; its bar then counts the 30 s down.
-- **While the fuse burns:** the cart speeds up from 5 to 8, so you can still drive it into place.
-- **Area and damage:** every unit and building within 30 m, yours and your allies' included, is hit. Armour doesn't help. The damage falls off with distance: at the cart, 480 hit points and 300 structure; at 15 m, 240 and 150; nothing at 30 m.
-- **On a ship:** if the cart goes off while aboard, the ship is destroyed and the blast hits everything around it.
-- **The cart itself:** it is destroyed in the blast, which also uncovers the land 40 m around for a moment.
-- **Limits:** the button is greyed out once the fuse is lit; you can't put it out.
-- **Counter:** a cart destroyed before its fuse burns down doesn't explode. A flaming arrow that hits a cart has two chances in three of setting it off at once.
+- **So geht es:** Klicke auf die Schaltfläche. Die Lunte brennt, und der Balken des Karrens zählt die 30 s herunter.
+- **Solange die Lunte brennt:** Der Karren fährt schneller, mit 8 statt 5, du kannst ihn also noch an sein Ziel lenken.
+- **Fläche und Schaden:** Es trifft alle Einheiten und Gebäude im Umkreis von 30 m, auch deine eigenen und die deiner Verbündeten. Rüstung hilft nicht. Der Schaden nimmt mit der Entfernung ab: direkt am Karren 480 Trefferpunkte und 300 Festigkeit, bei 15 m 240 und 150, bei 30 m nichts mehr.
+- **Auf einem Schiff:** Explodiert der Karren an Bord, wird das Schiff zerstört, und die Druckwelle trifft alles ringsum.
+- **Der Karren selbst:** Er wird bei der Explosion zerstört, die außerdem für einen Moment das Land im Umkreis von 40 m aufdeckt.
+- **Grenzen:** Brennt die Lunte, ist die Schaltfläche grau; löschen kannst du sie nicht.
+- **Gegenmittel:** Ein Karren, der zerstört wird, bevor die Lunte abgebrannt ist, explodiert nicht. Trifft ihn ein Brandpfeil, geht er in zwei von drei Fällen sofort hoch.
 
 ## Angeboten von <!-- #offered-by -->
 

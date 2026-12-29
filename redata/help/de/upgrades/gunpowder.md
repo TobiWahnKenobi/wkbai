@@ -21,7 +21,7 @@ translation-of: 1ec1b0f3fc04
 
 ## Rolle <!-- #role -->
 
-The University's gunpowder: it unlocks [gunners](../units/gunner.md), [bombards](../units/bombard.md) and [bombard boats](../units/bombard-boat.md).
+Das Schießpulver der Universität: Es schaltet [Musketiere](../units/gunner.md), [Bombarden](../units/bombard.md) und [Galeassen](../units/bombard-boat.md) frei.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The University's gunpowder: it unlocks [gunners](../units/gunner.md), [bombards]
 
 ## Tipps <!-- #tips -->
 
-- Not offered on the pure paths (Statue of the Archangel or Wickerman).
+- Auf den reinen Wegen (Statue des Erzengels oder Weidenmann) nicht angeboten.

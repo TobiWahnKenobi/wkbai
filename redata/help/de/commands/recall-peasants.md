@@ -12,14 +12,14 @@ translation-of: 9bc7172afc60
 
 ## Rolle <!-- #role -->
 
-Ends the alarm of [Sanctuary (Ring Bell)](ring-bell.md): the sheltering [peasants](../units/peasant.md) come out and go back to work.
+Beendet den Alarm der [Zuflucht (Glocke läuten)](ring-bell.md): Die [Bauern](../units/peasant.md) kommen aus ihrem Versteck und gehen wieder an die Arbeit.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Button:** it shows only after the bell has rung, on the same buildings.
-- **Who:** every peasant inside any of your buildings comes out, and those still on their way turn back.
-- **Back to work:** each goes back to the job he had when the bell rang: his farm, the trees, the stone or gold, his shop, or the building he was putting up or repairing. A peasant who had no job just leaves the building.
-- **Sound:** the alarm plays again.
+- **Schaltfläche:** Sie erscheint erst, wenn die Glocke geläutet hat, und zwar an denselben Gebäuden.
+- **Wer:** Alle Bauern in deinen Gebäuden kommen heraus, und wer noch unterwegs ist, kehrt um.
+- **Zurück an die Arbeit:** Jeder kehrt zu der Arbeit zurück, die er beim Läuten der Glocke hatte: zu seinem Bauernhof, den Bäumen, dem Stein oder Gold, seinem Laden oder dem Gebäude, das er gerade gebaut oder repariert hat. Ein Bauer ohne Arbeit verlässt einfach das Gebäude.
+- **Ton:** Der Alarm erklingt noch einmal.
 
 ## Angeboten von <!-- #offered-by -->
 

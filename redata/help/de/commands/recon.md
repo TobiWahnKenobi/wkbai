@@ -12,15 +12,15 @@ translation-of: bd007e8e63c3
 
 ## Rolle <!-- #role -->
 
-Sends a [Scout](../units/scout.md) off to explore the enemy's lands by himself, keeping out of harm's way.
+Schickt einen [Späher](../units/scout.md) los, der die Ländereien des Feindes auf eigene Faust erkundet und dabei Gefahren aus dem Weg geht.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the scout and click the button. While he explores, the button is [Stop Recon](stop-recon.md).
-- **Where he goes:** he picks an enemy Manor, Keep, Castle, Palace or [Warehouse](../buildings/warehouse-stone.md) at random and goes there. When he has reached it, he picks the next. With more than one enemy, he doesn't go to the player he looked at last.
-- **Danger:** when he sees an enemy able to kill him (light infantry, light cavalry, towers, forts, gatehouses, Manors and palaces), or when he is hurt, he backs off about 100 m away from it and the enemies within 50 m of it, then carries on.
-- **Healing:** below half his health, if you have a manned [Monastery](../buildings/monastery.md), he goes to heal before he carries on.
-- **Limits:** not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **So gibst du den Befehl:** Wähle den Späher aus und klicke auf die Schaltfläche. Während er erkundet, heißt sie [Nicht mehr erkunden](stop-recon.md).
+- **Wohin er geht:** Er wählt zufällig einen feindlichen Gutshof, Bergfried oder Palast, eine feindliche Burg oder ein feindliches [Lagerhaus](../buildings/warehouse-stone.md) und geht dorthin. Ist er angekommen, wählt er das nächste Ziel. Bei mehreren Feinden geht er nicht zu dem Spieler, den er zuletzt ausgespäht hat.
+- **Gefahr:** Sieht er einen Feind, der ihn töten kann (leichte Infanterie, leichte Kavallerie, Türme, Forts, Torhäuser, Gutshöfe und Paläste), oder wird er verletzt, weicht er etwa 100 m vor diesem und den Feinden im Umkreis von 50 m um ihn zurück und macht dann weiter.
+- **Heilung:** Hat er weniger als die Hälfte seiner Trefferpunkte und besitzt du ein besetztes [Kloster](../buildings/monastery.md), lässt er sich dort erst heilen, bevor er weitermacht.
+- **Grenzen:** nicht im [Walhalla-Modus](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Angeboten von <!-- #offered-by -->
 

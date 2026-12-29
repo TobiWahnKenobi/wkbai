@@ -8,19 +8,19 @@ translation-of: 632f4828f886
 
 ## Rolle <!-- #role -->
 
-A peasant gives its life to speed up one of the rites: [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) at the Temple of the Moon, [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) at the Sacred Grove or [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) at the Wickerman. The [Witch Hunt](../upgrades/malleus-maleficarum.md) research takes sacrifices too.
+Ein Bauer gibt sein Leben, um einen der Riten zu beschleunigen: [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md) am Mondtempel, [Segen der Göttin](../upgrades/sacrifice-for-fertility.md) am Heiligen Hain oder [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md) am Weidenmann. Auch die Forschung [Hexenjagd](../upgrades/malleus-maleficarum.md) nimmt Opfer an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** your building while it performs one of these rites. Right-click it with peasants selected; the cursor changes only over a building that asks for a sacrifice.
-- **Effect:** each peasant walks to a spot 8 to 12 m in front of the building and dances. Each dance cuts 10 s off the rite (a rite otherwise advances one second at a time), and the peasant goes up in flames and dies 3 s later.
-- **Limits:** peasants who arrive after the rite is complete simply stop. Possessed peasants can be sacrificed too.
+- **Ziel:** dein Gebäude, während es einen dieser Riten vollzieht. Wähle Bauern aus und klicke mit der rechten Maustaste darauf; der Mauszeiger ändert sich nur über einem Gebäude, das ein Opfer verlangt.
+- **Wirkung:** Jeder Bauer geht an eine Stelle 8 bis 12 m vor dem Gebäude und tanzt. Jeder Tanz verkürzt den Ritus um 10 s (sonst schreitet er Sekunde für Sekunde voran), und der Bauer geht in Flammen auf und stirbt 3 s später.
+- **Grenzen:** Bauern, die erst nach dem Ende des Ritus ankommen, hören einfach auf. Auch besessene Bauern können geopfert werden.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bauer](../units/peasant.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

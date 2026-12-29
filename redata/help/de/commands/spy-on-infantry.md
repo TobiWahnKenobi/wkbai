@@ -8,21 +8,21 @@ translation-of: 6f8e83945ff9
 
 ## Rolle <!-- #role -->
 
-A [Spy](../units/spy.md) studies an enemy [Barracks](../buildings/barracks-stone.md) or [Hall of Warriors](../buildings/hall-of-warriors.md) and then shows you all that player's foot soldiers.
+Ein [Spion](../units/spy.md) beobachtet eine feindliche [Kaserne](../buildings/barracks-stone.md) oder [Halle der Krieger](../buildings/hall-of-warriors.md) und zeigt dir dann alle Fußsoldaten dieses Spielers.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click an enemy Barracks or Hall of Warriors. The cursor shows the spy sign over them.
-- **Range and time:** he goes within 5 m of the building and watches it for 5 seconds; a bar counts down.
-- **Effect:** every heavy and light infantry unit of the building's owner, wherever it is on the map, is shown to you through the fog of war for 10 seconds (see [Fog of war](../mechanics/fog-of-war.md#brief-reveals)).
-- **Cost:** nothing. The spy is free again afterwards.
-- **Cavalry:** right-clicking an enemy [Stables](../buildings/stables.md) does the same for his cavalry (Spy on Cavalry).
+- **So gibst du den Befehl:** Wähle den Spion aus und klicke mit der rechten Maustaste auf eine feindliche Kaserne oder Halle der Krieger. Der Mauszeiger zeigt darüber das Spionagesymbol.
+- **Reichweite und Zeit:** Er geht bis auf 5 m an das Gebäude heran und beobachtet es 5 Sekunden lang; ein Balken zählt herunter.
+- **Wirkung:** Alle Einheiten der schweren und leichten Infanterie des Gebäudebesitzers, egal wo auf der Karte, siehst du 10 Sekunden lang durch den Kriegsnebel (siehe [Kriegsnebel](../mechanics/fog-of-war.md#brief-reveals)).
+- **Kosten:** keine. Danach ist der Spion wieder frei.
+- **Kavallerie:** Ein Rechtsklick auf feindliche [Ställe](../buildings/stables.md) bewirkt dasselbe für die Kavallerie des Feindes (Kavallerie ausspionieren).
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Spion](../units/spy.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

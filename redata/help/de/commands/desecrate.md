@@ -8,20 +8,20 @@ translation-of: 749ad1bda5ce
 
 ## Rolle <!-- #role -->
 
-The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/cathedral-stone.md) and empties its store of piety, which the [Bishop](../units/bishop.md) needs for his acts of God (such as [Inflict Lightning](inflict-lightning.md)).
+Der [Sukkubus](../units/succubus.md) schändet eine feindliche [Kathedrale](../buildings/cathedral-stone.md) und leert ihren Vorrat an Frömmigkeit, den der [Bischof](../units/bishop.md) für seine Taten Gottes braucht (etwa [Blitzschlag herabrufen](inflict-lightning.md)).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an enemy Cathedral. Right-click it with a succubus selected; the cursor changes over an enemy Cathedral.
-- **Range:** she walks up to it (within 5 m).
-- **Effect:** when her spell ends, the Cathedral's piety bar drops to zero. A Cathedral only gathers piety after the [Crusade](../upgrades/crusade.md) research.
-- **Cost:** free: it uses no mana.
+- **Ziel:** Eine feindliche Kathedrale. Rechtsklicke mit einem ausgewählten Sukkubus darauf; der Mauszeiger ändert sich über einer feindlichen Kathedrale.
+- **Reichweite:** Er geht heran (bis auf 5 m).
+- **Wirkung:** Ist sein Zauber beendet, fällt der Frömmigkeitsbalken der Kathedrale auf null. Eine Kathedrale sammelt überhaupt erst Frömmigkeit, wenn der [Kreuzzug](../upgrades/crusade.md) erforscht ist.
+- **Kosten:** Keine: Es verbraucht kein Mana.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Sukkubus](../units/succubus.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -32,4 +32,4 @@ The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/c
 
 ## Tipps <!-- #tips -->
 
-- Do it just before you attack: the bishop then has nothing to strike back with until the bar fills again.
+- Tu es kurz vor deinem Angriff: Dann kann der Bischof nicht zurückschlagen, bis der Balken wieder voll ist.

@@ -8,22 +8,22 @@ translation-of: 853386072fa9
 
 ## Rolle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a tree and turns it into a [Wood Elemental](../units/wood-elemental.md) that fights for you.
+Der [Erzdruide](../units/arch-druid.md) erweckt einen Baum und verwandelt ihn in einen [Holzelementar](../units/wood-elemental.md), der für dich kämpft.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a standing tree (pine or broadleaf). Right-click it; the cursor changes over a tree when he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the tree shrinks away over about 15 s, and the elemental rises in its place.
-- **Cost:** 75 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a quarter slower (1.5 instead of 2 every 1.9 s). The full rate comes back when it dies. A stone elemental slows the refill by 0.66 and a gold one by 1, so with enough elementals his bar stops filling.
-- **Limits:** if the arch druid dies, his wood elementals turn back into trees.
+- **Ziel:** Ein stehender Baum (Kiefer oder Laubbaum). Rechtsklicke darauf; der Mauszeiger ändert sich über einem Baum, wenn der Druide genug Mana hat.
+- **Reichweite:** Er geht heran (bis auf 5 m).
+- **Wirkung:** Der Baum schrumpft in etwa 15 s dahin, und an seiner Stelle erhebt sich der Elementar.
+- **Kosten:** 75 Mana. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Unterhalt:** Solange er lebt, füllt sich der Balken des Druiden um ein Viertel langsamer (alle 1,9 s um 1,5 statt 2). Stirbt der Elementar, gilt wieder das volle Tempo. Ein Steinelementar bremst das Auffüllen um 0,66 und ein Goldelementar um 1; mit genug Elementaren füllt sich der Balken also gar nicht mehr.
+- **Grenzen:** Stirbt der Erzdruide, werden seine Holzelementare wieder zu Bäumen.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Erzdruide](../units/arch-druid.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

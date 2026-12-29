@@ -27,21 +27,21 @@ blueprint: Black Mass
 
 ## Rolle <!-- #role -->
 
-The Temple of the Moon trains arch druids and researches the [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md), the [Ghost Army](../upgrades/ghost-army.md) and the [Charm of Madness](../upgrades/charm-of-madness.md). It turns your Keep into the Pagan Castle and unlocks the Hall of Warriors, the Arcanum and the Wickerman.
+Der Mondtempel bildet Erzdruiden aus. Hier erforschst du [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md), die [Geisterarmee](../upgrades/ghost-army.md) und den [Zauber des Wahnsinns](../upgrades/charm-of-madness.md). Er macht aus deinem Bergfried die Heidnische Burg und schaltet die Halle der Krieger, das Arkanum und den Weidenmann frei.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** arch druids; researches the Fomorians, the Ghost Army and the Charm of Madness (see the list below).
-- **Charge.** It gathers power, 2 every 1.9 seconds, up to 300 (about 5 minutes from empty). [Charm of Madness](../commands/charm-of-madness.md) uses all 300.
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time. [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) takes 300 seconds.
-- **Pagan Castle:** finishing it turns your Keep into the Pagan Castle.
+- **Bildet aus:** Erzdruiden; erforscht werden hier die Fomorer, die Geisterarmee und der Zauber des Wahnsinns (siehe Liste unten).
+- **Aufladung.** Der Tempel sammelt Kraft, 2 alle 1,9 Sekunden, bis höchstens 300 (von leer an etwa 5 Minuten). Der [Zauber des Wahnsinns](../commands/charm-of-madness.md) verbraucht alle 300.
+- **Opfer:** Während hier ein Opfer läuft, wähle Bauern aus und klicke mit rechts auf den Tempel ([Opfer im Weidenmann](../commands/wickerman-sacrifice.md)). Jeder verbrannte Bauer verkürzt die Zeit um 10 Sekunden. [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md) dauert 300 Sekunden.
+- **Heidnische Burg:** Ist der Tempel fertig, wird dein Bergfried zur Heidnischen Burg.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 1000.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -72,4 +72,4 @@ The Temple of the Moon trains arch druids and researches the [Summon the Fomoria
 
 ## Tipps <!-- #tips -->
 
-- [Charm of Madness](../commands/charm-of-madness.md) is cast from the building itself once researched.
+- Den [Zauber des Wahnsinns](../commands/charm-of-madness.md) wirkt nach der Forschung das Gebäude selbst.

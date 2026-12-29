@@ -8,20 +8,20 @@ translation-of: 1c86dab7e97b
 
 ## Rolle <!-- #role -->
 
-A [Spy](../units/spy.md) blows up a closed enemy gatehouse, opening a way through the wall.
+Ein [Spion](../units/spy.md) sprengt ein geschlossenes feindliches Torhaus und öffnet so einen Weg durch die Mauer.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click a closed enemy gatehouse. The cursor shows the blast sign. An open gatehouse can't be picked.
-- **Range and time:** he goes within 5 m of it and works for 10 seconds; a bar counts down.
-- **Effect:** explosions go off around him and the gatehouse is destroyed outright, however strong it was.
-- **Cost:** nothing; the spy survives and can do it again.
+- **Befehl geben:** Wähle den Spion aus und rechtsklicke auf ein geschlossenes feindliches Torhaus. Der Mauszeiger zeigt das Sprengzeichen. Ein offenes Torhaus kannst du nicht wählen.
+- **Reichweite und Dauer:** Er geht bis auf 5 m heran und arbeitet 10 Sekunden lang; ein Balken zählt herunter.
+- **Wirkung:** Rings um ihn krachen Explosionen, und das Torhaus wird auf einen Schlag zerstört, egal wie fest es war.
+- **Kosten:** Keine; der Spion überlebt und kann es wieder tun.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Spion](../units/spy.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

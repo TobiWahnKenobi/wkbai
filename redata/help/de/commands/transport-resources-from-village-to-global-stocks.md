@@ -8,21 +8,21 @@ translation-of: 6d1b5568772a
 
 ## Rolle <!-- #role -->
 
-The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your stock, over and over. Right-click a [Village](../buildings/village-wood.md) or a [Dock](../buildings/dock-wood.md) with the cart; the cursor shows the delivery cursor. A new Village asks for a cart by itself when it is finished.
+Die Hauptaufgabe des [Karrens](../units/cart.md): Er bringt immer wieder die Waren eines Dorfs in deinen Vorrat. Klicke bei ausgewähltem Karren mit der rechten Maustaste auf ein [Dorf](../buildings/village-wood.md) oder einen [Hafen](../buildings/dock-wood.md); der Mauszeiger zeigt das Liefersymbol. Ein neues Dorf fordert von selbst einen Karren an, sobald es fertig ist.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Loading:** the cart waits at the Village until it holds at least 50 goods and no other cart is loading there (checking every 5 seconds), then takes up to 500, a share of each good the village holds.
-- **Unloading:** at the nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md) of yours it can reach, or at a Village of yours on the way that lies nearer to it. Wood, food and gold arrive as they are, each stone as 2 materials.
-- **Supply lines:** if the Village has a [supply line](set-up-overland-supply-route.md), the cart takes its goods there instead. If no Manor-type building can be reached over land (a village on an island), the Village's goods go to your nearest Dock, for a [Cog](../units/cog.md) to ship ([Set Up Overseas Supply Line](set-up-oversea-supply-route.md)).
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
-- **It keeps going** until you give the cart another order or the Village is gone.
+- **Laden:** Der Karren wartet am Dorf, bis dort mindestens 50 Waren lagern und kein anderer Karren lädt (er sieht alle 5 Sekunden nach). Dann nimmt er bis zu 500, von jeder Ware im Dorf einen Anteil.
+- **Entladen:** am nächsten erreichbaren eigenen Gebäude vom Typ Gutshof oder [Lagerhaus](../buildings/warehouse-stone.md) oder in einem eigenen Dorf auf dem Weg, das näher daran liegt. Holz, Nahrung und Gold kommen unverändert an, jeder Stein als 2 Material.
+- **Nachschublinien:** Hat das Dorf eine [Nachschublinie](set-up-overland-supply-route.md), bringt der Karren seine Waren stattdessen dorthin. Ist über Land kein Gebäude vom Typ Gutshof zu erreichen (bei einem Dorf auf einer Insel), gehen die Waren des Dorfs an deinen nächsten Hafen, wo eine [Kogge](../units/cog.md) sie verschifft ([Nachschublinie übers Meer einrichten](set-up-oversea-supply-route.md)).
+- **Ein Spion darin:** Ein Spion, der sich im Karren versteckt ([Karren besteigen](enter-cart.md)), steigt beim Entladen aus.
+- **Er macht weiter**, bis du ihm einen anderen Befehl gibst oder das Dorf nicht mehr steht.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Karren](../units/cart.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -33,4 +33,4 @@ The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your st
 
 ## Tipps <!-- #tips -->
 
-- Carts are slow and easy prey. Keep the road between a far Village and your Manor guarded, or put a [Warehouse](../buildings/warehouse-stone.md) closer.
+- Karren sind langsam und leichte Beute. Bewache den Weg zwischen einem entlegenen Dorf und deinem Gutshof, oder baue ein [Lagerhaus](../buildings/warehouse-stone.md) in der Nähe.

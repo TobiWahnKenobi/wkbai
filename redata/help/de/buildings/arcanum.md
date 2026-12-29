@@ -27,20 +27,20 @@ blueprint: Arcanum
 
 ## Rolle <!-- #role -->
 
-The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](../upgrades/infernal-engine.md) and the [Invoke Hecate](../upgrades/undead-legion.md). It needs a Temple of the Moon and an Observatory, and it turns your Castle into a Palace.
+Im Arkanum erforschst du [Sprenggeschosse](../upgrades/grapeshot.md), den [Todeswurm](../upgrades/infernal-engine.md) und [Hekate anrufen](../upgrades/undead-legion.md). Es braucht einen Mondtempel und ein Observatorium und macht aus deiner Burg einen Palast.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Research:** Explosives, the DeathWyrm and Invoke Hecate (see the list below).
-- **Dark portals:** with an Arcanum, druids and priestesses can open dark portals.
-- **Palace:** finishing it turns your Castle into a Palace: Pagan if your Castle is Pagan, else Renaissance ([the five paths](../mechanics/alignment.md#the-five-paths)).
+- **Forschung:** Sprenggeschosse, Todeswurm und Hekate anrufen (siehe Liste unten).
+- **Dunkle Portale:** Mit einem Arkanum können Druiden und Priesterinnen dunkle Portale öffnen.
+- **Palast:** Ist das Arkanum fertig, wird deine Burg zum Palast: heidnisch, wenn deine Burg heidnisch ist, sonst Renaissance ([die fünf Wege](../mechanics/alignment.md#the-five-paths)).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 2000. As strong as a Castle.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 2000. So stark wie eine Burg.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** feuerfest. Brandpfeile setzen das Gebäude nicht in Brand; die Brandstiftung eines Spions, Griechisches Feuer und Blitzschlag können es trotzdem.
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](.
 
 ## Tipps <!-- #tips -->
 
-- With an Arcanum, druids and priestesses can open dark portals.
+- Mit einem Arkanum können Druiden und Priesterinnen dunkle Portale öffnen.

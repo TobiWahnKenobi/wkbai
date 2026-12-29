@@ -27,20 +27,20 @@ blueprint: Cathedral Stone
 
 ## Rolle <!-- #role -->
 
-The cathedral trains bishops and inquisitors and researches [Shield of God](../upgrades/masonry.md), [Surgery](../upgrades/surgery.md), the [Crusade](../upgrades/crusade.md) and the [Crossbow](../upgrades/crossbow.md). It turns your Keep into the Imperial Castle.
+Die Kathedrale bildet Bischöfe und Inquisitoren aus. Hier erforschst du [Schild Gottes](../upgrades/masonry.md), [Chirurgie](../upgrades/surgery.md), den [Kreuzzug](../upgrades/crusade.md) und die [Armbrust](../upgrades/crossbow.md). Sie macht aus deinem Bergfried die Imperiale Burg.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Piety.** After the Crusade every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute), up to 400 each; 1200 each once you build the [Statue of the Archangel](michael-statue.md).
-- **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Lightning](../commands/inflict-lightning.md) 700, [Inflict Earthquake](../commands/inflict-earthquake.md) 900.
-- **Imperial Castle:** finishing it turns your Keep into the Imperial Castle.
+- **Frömmigkeit.** Nach dem Kreuzzug sammelt jede Kathedrale Frömmigkeit: 1,4 alle 1,9 Sekunden (etwa 44 pro Minute), bis zu 400 je Kathedrale; bis zu 1200, sobald du die [Statue des Erzengels](michael-statue.md) gebaut hast.
+- **Taten Gottes.** [Bischöfe](../units/bishop.md) verbrauchen die Frömmigkeit aller deiner Kathedralen zusammen: [Visionen](../commands/inflict-vision.md) 100, [Pest verbreiten](../commands/inflict-plague.md) 300, [Mit Blindheit schlagen](../commands/inflict-blindness.md) 400, [Blitzschlag herabrufen](../commands/inflict-lightning.md) 700, [Erdbeben auslösen](../commands/inflict-earthquake.md) 900.
+- **Imperiale Burg:** Ist die Kathedrale fertig, wird dein Bergfried zur Imperialen Burg.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 1000.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** feuerfest. Brandpfeile setzen das Gebäude nicht in Brand; die Brandstiftung eines Spions, Griechisches Feuer und Blitzschlag können es trotzdem.
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 
 ## Tipps <!-- #tips -->
 
-- The Crusade opens the Statue of the Archangel and the first acts of God.
-- One Cathedral holds 400 piety: build more to save up for the great acts.
-- The [Crossbow](../upgrades/crossbow.md) makes everyone in your forts and towers shoot.
+- Der Kreuzzug macht den Weg frei für die Statue des Erzengels und die ersten Taten Gottes.
+- Eine Kathedrale fasst 400 Frömmigkeit: Bau mehrere, um für die großen Taten zu sparen.
+- Mit der [Armbrust](../upgrades/crossbow.md) schießt jeder in deinen Forts und Türmen.

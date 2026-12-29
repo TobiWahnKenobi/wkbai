@@ -12,14 +12,14 @@ translation-of: 5810d7ce037c
 
 ## Rolle <!-- #role -->
 
-Tells the carts of this [Village](../buildings/village-wood.md) (or [Dock](../buildings/dock-wood.md)) where to take its goods. Press the button, then click the building that should receive them; the cursor shows the delivery cursor over one that fits.
+Sagt den Karren dieses [Dorfs](../buildings/village-wood.md) (oder [Hafens](../buildings/dock-wood.md)), wohin sie seine Waren bringen sollen. Klicke auf die Schaltfläche und dann auf das Gebäude, das sie bekommen soll; über einem passenden zeigt der Mauszeiger das Liefersymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a Manor-type building, Village, Dock or [Warehouse](../buildings/warehouse-stone.md) of yours, other than this building.
-- **Effect:** from then on the carts that work for this building take their loads to the chosen building, instead of the nearest store ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **Over the sea:** point the line at a Dock, then give that Dock an [overseas supply line](set-up-oversea-supply-route.md) so a [Cog](../units/cog.md) ships the goods on.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Ziel:** ein anderes eigenes Gebäude: ein Gebäude vom Typ Gutshof, ein Dorf, ein Hafen oder ein [Lagerhaus](../buildings/warehouse-stone.md).
+- **Wirkung:** Von nun an bringen die Karren, die für dieses Gebäude arbeiten, ihre Ladung zum gewählten Gebäude statt zum nächsten Lager ([Rohstoffe in den Vorrat bringen](transport-resources-from-village-to-global-stocks.md)).
+- **Übers Meer:** Richte die Linie auf einen Hafen und gib diesem Hafen dann eine [Nachschublinie übers Meer](set-up-oversea-supply-route.md), damit eine [Kogge](../units/cog.md) die Waren weiterbringt.
+- **Rückgängig machen:** [Nachschublinie aufheben](clear-supply-route.md).
 
 ## Angeboten von <!-- #offered-by -->
 

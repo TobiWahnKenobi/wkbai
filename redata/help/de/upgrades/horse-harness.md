@@ -21,7 +21,7 @@ translation-of: 26952e1e54b4
 
 ## Rolle <!-- #role -->
 
-A Guildhall research that again raises how many people each farmer feeds. It needs a Windmill or a Sawmill.
+Eine Forschung des Gildenhauses, mit der jeder Feldarbeiter noch einmal mehr Leute ernährt. Sie braucht eine Windmühle oder ein Sägewerk.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that again raises how many people each farmer feeds. It nee
 
 ## Tipps <!-- #tips -->
 
-- Research it after the [Heavy Plough](heavy-plough.md) when your army outgrows your farms.
+- Erforsche es nach dem [Schweren Pflug](heavy-plough.md), wenn deine Armee deinen Bauernhöfen über den Kopf wächst.

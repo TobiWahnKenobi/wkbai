@@ -23,18 +23,18 @@ blueprint: Unaligned Gatehouse Closed
 
 ## Rolle <!-- #role -->
 
-The Fortified Gatehouse is the gate in a Fortified Wall. It opens for your own units and blocks the way when closed.
+Das Befestigte Torhaus ist das Tor in einer befestigten Mauer. Es öffnet sich für deine eigenen Einheiten und versperrt geschlossen den Weg.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-unaligned-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-unaligned-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Eine Tür in der Mauer.** Offen ([Öffnen](../commands/open-unaligned-gatehouse.md)) gehen deine Truppen hindurch; geschlossen ([Schließen](../commands/close-unaligned-gatehouse.md)) versperrt es den Weg wie die Mauer.
+- **Es schießt nicht** und nimmt keine Besatzung auf. Bau die Mauerabschnitte daneben zu Türmen aus, um es zu decken.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 400. Weaker than the wall (500).
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 400. Schwächer als die Mauer (500).
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -64,4 +64,4 @@ The Fortified Gatehouse is the gate in a Fortified Wall. It opens for your own u
 
 ## Tipps <!-- #tips -->
 
-- Keep it closed when the enemy is near.
+- Halte es geschlossen, wenn der Feind in der Nähe ist.

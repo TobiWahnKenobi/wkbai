@@ -12,17 +12,17 @@ translation-of: 1f10e4cf3e27
 
 ## Rolle <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials. Right-click a tree; the cursor shows the wood-cutting cursor.
+Schickt [Bauern](../units/peasant.md) zum Holzfällen; aus dem Holz wird dein Material. Rechtsklicke auf einen Baum; der Mauszeiger wird zum Holzfällerzeiger.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a tree that still has wood and fewer than five woodcutters.
-- **Speed:** 1 wood per stroke, one stroke every 2 seconds. A peasant fills his load of 10 in about 20 seconds.
-- **Trees run out:** a tree that has no wood left is gone. The woodcutter then takes the nearest tree with room for him, within 25 m of where he was cutting.
-- **Going home:** with a full load he walks to the nearest [Manor](../buildings/manor.md) (or Keep, Castle, Palace), [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours, and comes back for more ([Deliver Resources](deliver-resources-to-deliverable-building.md)).
-- **Sawmill:** if a [Sawmill](../buildings/sawmill.md) of yours or an ally's stands within 40 m on the way, he stops there for 6 seconds and his load counts double (×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md)).
-- **Day of rest:** every seventh trip he visits a church or maypole nearby, if there is one ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** at most five woodcutters on one tree. A unit under [Possess](possess.md) can't take the order.
+- **Ziel:** Ein Baum, der noch Holz hat und an dem weniger als fünf Holzfäller arbeiten.
+- **Tempo:** 1 Holz pro Hieb, ein Hieb alle 2 Sekunden. Seine Traglast von 10 hat ein Bauer nach etwa 20 Sekunden beisammen.
+- **Bäume gehen zur Neige:** Ein Baum ohne Holz verschwindet. Der Holzfäller nimmt sich dann den nächsten Baum vor, an dem noch Platz ist, im Umkreis von 25 m um seinen letzten.
+- **Heimweg:** Voll beladen geht er zum nächsten [Gutshof](../buildings/manor.md) (auch als Bergfried, Burg oder Palast), [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) von dir und kommt dann zurück, um mehr zu holen ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)).
+- **Sägewerk:** Steht auf dem Weg im Umkreis von 40 m ein [Sägewerk](../buildings/sawmill.md) von dir oder einem Verbündeten, hält er dort 6 Sekunden an, und seine Ladung zählt doppelt (×2,5 mit [Verbessertes Sägewerk](../upgrades/advanced-sawmill.md)).
+- **Ruhetag:** Bei jedem siebten Gang besucht er eine Kirche oder einen Maibaum in der Nähe, falls es dort so etwas gibt ([Kirche und Maibaum](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Grenzen:** Höchstens fünf Holzfäller an einem Baum. Eine besessene Einheit (siehe [Besessenheit](possess.md)) kann den Befehl nicht ausführen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials.
 
 ## Tipps <!-- #tips -->
 
-- Woods close to a Village or the Manor save walking time; a Sawmill at the edge of the wood doubles every load.
-- A building's rally point on a tree sends its new peasants straight to work there.
+- Wälder nahe an einem Dorf oder am Gutshof sparen Laufzeit; ein Sägewerk am Waldrand verdoppelt jede Ladung.
+- Setzt du den Sammelpunkt eines Gebäudes auf einen Baum, gehen neue Bauern von dort direkt zum Holzfällen.

@@ -12,12 +12,12 @@ translation-of: 5ea1b6e24422
 
 ## Rolle <!-- #role -->
 
-The selected soldiers stay put when they are shot at, instead of charging the shooters. This is how most soldiers start. The button shows while a unit is set to [Attack at Will](aggression.md); pressed, it swaps back.
+Die gewählten Soldaten bleiben unter Beschuss stehen, statt auf die Schützen loszustürmen. Mit dieser Einstellung beginnen die meisten Soldaten. Die Schaltfläche erscheint, solange eine Einheit auf [Nach Belieben angreifen](aggression.md) steht; nach dem Klick wechselt sie zurück.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Effect:** hit by arrows, bullets, thrown stones or spew attacks, they don't go after the shooter.
-- **Still fighting:** struck hand to hand they fight back, and when idle they still attack enemies near them.
+- **Wirkung:** Werden sie von Pfeilen, Kugeln, geschleuderten Steinen oder Speiangriffen getroffen, verfolgen sie den Schützen nicht.
+- **Sie kämpfen weiterhin:** Im Nahkampf schlagen sie zurück, und wenn sie nichts zu tun haben, greifen sie Feinde in ihrer Nähe an.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -33,4 +33,4 @@ The selected soldiers stay put when they are shot at, instead of charging the sh
 
 ## Tipps <!-- #tips -->
 
-- Use it to keep a line in place, or to stop troops being lured away.
+- Nutze den Befehl, um eine Schlachtreihe zu halten oder zu verhindern, dass Truppen weggelockt werden.

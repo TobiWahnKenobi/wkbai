@@ -8,19 +8,19 @@ translation-of: a00e0c8566e3
 
 ## Rolle <!-- #role -->
 
-Pushes a [Siege Tower](../units/siege-tower.md) up against a wall and lowers its ramp, so your foot soldiers can climb over with [Scale Siege Tower](scale-siege-tower.md). Right-click a wall section with the tower selected (the cursor shows a tower against a wall).
+Schiebt einen [Belagerungsturm](../units/siege-tower.md) an eine Mauer und lässt seine Rampe herunter, damit deine Fußsoldaten mit [Belagerungsturm erklimmen](scale-siege-tower.md) hinüberklettern können. Wähle den Turm aus und klicke mit der rechten Maustaste auf einen Mauerabschnitt (der Mauszeiger zeigt einen Turm an einer Mauer).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a section of [Stockade](../buildings/stockade.md), [Fortified Wall](../buildings/unaligned-wall.md), [Battlements](../buildings/technological-wall.md) or [Ramparts](../buildings/celestial-wall.md). Gatehouses and towers don't count.
-- **One tower per section:** the cursor only offers sections with no tower against them. If the section is taken, or another tower is already heading there, the tower goes to the nearest free section within 25 m of the one you clicked.
-- **Effect:** the tower drives right up to the wall, lowers its ramp and turns to face the wall. It is then an open tower, which can't move until you press [Close Siege Tower](close-siege-tower.md).
+- **Ziel:** ein Abschnitt einer [Palisade](../buildings/stockade.md), [Befestigten Mauer](../buildings/unaligned-wall.md), [Zinnenmauer](../buildings/technological-wall.md) oder [Wallmauer](../buildings/celestial-wall.md). Torhäuser und Türme zählen nicht.
+- **Ein Turm pro Abschnitt:** Der Mauszeiger bietet nur Abschnitte an, an denen kein Turm steht. Ist der Abschnitt belegt oder schon ein anderer Turm dorthin unterwegs, fährt der Turm zum nächsten freien Abschnitt im Umkreis von 25 m um den angeklickten.
+- **Wirkung:** Der Turm fährt dicht an die Mauer, lässt die Rampe herunter und dreht sich zur Mauer. Danach ist er ein offener Turm und kann nicht mehr fahren, bis du auf [Belagerungsturm schließen](close-siege-tower.md) klickst.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Belagerungsturm](../units/siege-tower.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

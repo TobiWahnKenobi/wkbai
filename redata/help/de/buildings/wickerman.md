@@ -27,21 +27,21 @@ blueprint: Wickerman
 
 ## Rolle <!-- #role -->
 
-The Wickerman is the crown of the pure Pagan path. Building it strengthens your heavy horsemen and Pagan archers, unlocks Pagan pikemen, and lets you make the [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) that brings the demon lord.
+Der Weidenmann ist die Krönung des rein heidnischen Weges. Sein Bau stärkt deine Schlachtreiter und Jägerinnen der Morgenröte, schaltet Krieger der Sonne frei und ermöglicht dir, [Abaddon zu beschwören](../upgrades/sacrifice-for-abaddon.md), den Dämonenfürsten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **When it is finished:** heavy horsemen and Pagan archers grow stronger and Pagan pikemen open up.
-- **Abaddon:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 seconds) brings the demon lord [Abaddon](../units/abaddon.md).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Palace:** finishing it turns your Castle into the Pagan Palace.
+- **Wenn er fertig ist:** Schlachtreiter und Jägerinnen der Morgenröte werden stärker, und Krieger der Sonne stehen bereit.
+- **Abaddon:** [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md) (600 Sekunden) ruft den Dämonenfürsten [Abaddon](../units/abaddon.md) herbei.
+- **Opfer:** Während hier ein Opfer läuft, wähle Bauern aus und klicke mit rechts auf das Gebäude ([Opfer im Weidenmann](../commands/wickerman-sacrifice.md)). Jeder verbrannte Bauer verkürzt die Zeit um 10 Sekunden.
+- **Heidnischer Palast:** Ist der Weidenmann fertig, wird deine Burg zum Heidnischen Palast.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500. A straw giant: weak, and it burns easily.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 30% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500. Ein Riese aus Stroh: schwach, und er brennt leicht.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 30 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -73,5 +73,5 @@ The Wickerman is the crown of the pure Pagan path. Building it strengthens your 
 
 ## Tipps <!-- #tips -->
 
-- It costs 1000 wood and 100 gold and takes 200 seconds to build: defend it while it goes up.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Er kostet 1000 Holz und 100 Gold, und sein Bau dauert 200 Sekunden: Verteidige ihn, solange er entsteht.
+- Musketiere, Bombarden, die Bank und die Universität werden danach nicht mehr angeboten.

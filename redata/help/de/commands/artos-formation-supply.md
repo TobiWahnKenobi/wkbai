@@ -8,22 +8,22 @@ translation-of: 778101973113
 
 ## Rolle <!-- #role -->
 
-The [Holy Warrior](../units/monastic-knight.md) hands out food to one of your [formations](../controls/formations.md): every wounded soldier in it gets back a few hit points for each ration, paid from your food store.
+Der [Heilige Krieger](../units/monastic-knight.md) verteilt Nahrung an eine deiner [Formationen](../controls/formations.md): Jeder verwundete Soldat darin erhält pro Ration ein paar Trefferpunkte zurück, bezahlt aus deinem Nahrungsvorrat.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** right-click a unit of one of your formations in which someone is wounded (the healing cursor shows only then).
-- **Target:** your own formations only, not an ally's.
-- **Range:** he comes to within 5 m of the unit you clicked and keeps handing out rations from there.
-- **Effect:** each ration gives a wounded member of the formation back a third of your medicine: 5 hit points, about 8 after [Surgery](../upgrades/surgery.md), never more than it has lost. Machines in the formation are left out.
-- **Cost:** 1 food for every ration handed out. It uses no mana.
-- **Ends:** when nobody in the formation is wounded any more, or when your food runs out.
+- **Befehl geben:** Rechtsklicke auf eine Einheit in einer deiner Formationen, in der jemand verwundet ist (nur dann erscheint der Heilzeiger).
+- **Ziel:** Nur deine eigenen Formationen, nicht die eines Verbündeten.
+- **Reichweite:** Er kommt bis auf 5 m an die angeklickte Einheit heran und verteilt von dort aus Rationen.
+- **Wirkung:** Jede Ration gibt einem verwundeten Mitglied der Formation ein Drittel deiner Heilkunst zurück: 5 Trefferpunkte, etwa 8 mit [Chirurgie](../upgrades/surgery.md), nie mehr, als es verloren hat. Maschinen in der Formation gehen leer aus.
+- **Kosten:** 1 Nahrung für jede verteilte Ration. Mana kostet es nicht.
+- **Ende:** Wenn in der Formation niemand mehr verwundet ist oder dir die Nahrung ausgeht.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Heiliger Krieger](../units/monastic-knight.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -34,4 +34,4 @@ The [Holy Warrior](../units/monastic-knight.md) hands out food to one of your [f
 
 ## Tipps <!-- #tips -->
 
-- It heals the whole formation, not one soldier at a time like [Heal](monastic-knight-heal.md), and it saves his mana for healing and [Exorcise Demons](exorcism.md). Keep an eye on your food while he works.
+- Es heilt die ganze Formation und nicht einen Soldaten nach dem anderen wie [Heilen](monastic-knight-heal.md), und es spart sein Mana für das Heilen und für [Dämonen austreiben](exorcism.md). Behalte deine Nahrung im Auge, während er am Werk ist.

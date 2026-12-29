@@ -12,15 +12,15 @@ translation-of: b79ccfaf240a
 
 ## Rolle <!-- #role -->
 
-Puts peasants or sappers to work on your unfinished walls. With the button, they look for the nearest wall piece or gatehouse still under construction and keep going from piece to piece until none are left nearby. (You lay out the wall itself with the wall's own build button, such as [Stockade](../buildings/stockade.md).)
+Setzt Bauern oder Sappeure an deine unfertigen Mauern. Nach einem Klick auf die Schaltfläche suchen sie das nächste Mauerstück oder Torhaus, das noch im Bau ist, und arbeiten sich von Stück zu Stück weiter, bis in der Nähe keines mehr übrig ist. (Die Mauer selbst legst du mit ihrer eigenen Bauschaltfläche an, etwa [Palisade](../buildings/stockade.md).)
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** the nearest unfinished wall piece, corner or gatehouse within 50 m that has fewer than two builders. They check again after every piece, so they may move on to a nearer piece first.
-- **Speed:** each builder adds a fixed share every second. One builder finishes a piece of [Stockade](../buildings/stockade.md) or [Palings](../buildings/palings.md) in 5 s, of [Fortified Wall](../buildings/unaligned-wall.md) or [Battlements](../buildings/technological-wall.md) in 10 s, of [Ramparts](../buildings/celestial-wall.md) in 15 s, and any gatehouse in 20 s. Two builders take half as long.
-- **Limits:** at most two builders on one piece; the others pick the next piece.
-- **Cost:** nothing more; the wall is paid when you place it.
-- **When it ends:** when no unfinished piece is left within 50 m, the order ends and the workers stand idle.
+- **Ziel:** Das nächste unfertige Mauerstück, Eckstück oder Torhaus im Umkreis von 50 m, an dem weniger als zwei Leute bauen. Nach jedem Stück sehen sie neu nach und gehen deshalb vielleicht erst zu einem näheren Stück.
+- **Tempo:** Jeder Bauende fügt pro Sekunde einen festen Anteil hinzu. Allein stellt er ein Stück [Palisade](../buildings/stockade.md) oder [Pfahlzaun](../buildings/palings.md) in 5 s fertig, ein Stück [Befestigte Mauer](../buildings/unaligned-wall.md) oder [Zinnenmauer](../buildings/technological-wall.md) in 10 s, ein Stück [Wallmauer](../buildings/celestial-wall.md) in 15 s und jedes Torhaus in 20 s. Zu zweit geht es doppelt so schnell.
+- **Grenzen:** Höchstens zwei Leute bauen an einem Stück; die anderen nehmen sich das nächste vor.
+- **Kosten:** Nichts weiter; die Mauer bezahlst du, wenn du sie anlegst.
+- **Ende:** Ist im Umkreis von 50 m kein unfertiges Stück mehr übrig, endet der Befehl, und die Arbeiter stehen untätig herum.
 
 ## Angeboten von <!-- #offered-by -->
 

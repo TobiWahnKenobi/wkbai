@@ -12,17 +12,17 @@ translation-of: 5a54ea973109
 
 ## Rolle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bark for 20 seconds, so arrows and javelins barely hurt them.
+Der [Erzdruide](../units/arch-druid.md) verwandelt die Haut befreundeter Einheiten für 20 Sekunden in Rinde, sodass Pfeile und Wurfspeere ihnen kaum etwas anhaben.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** one of your or an ally's units (a character). Click the button, then the unit.
-- **Range:** 70 m.
-- **Area:** the target and friendly units around it, within 20 m of it.
-- **Effect:** arrows, ballista bolts and javelins do only a quarter of their damage to them. Bullets, cannon balls, rocks and melee blows are not reduced.
-- **Duration:** 20 s.
-- **Cost:** you need 150 mana to cast it; it then takes 5 mana for each unit it hardens. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** a unit gets bark skin only once in its life: units that have had it, and units that already resist arrows (such as the [High Priestess](../units/high-priestess.md) and the elementals), are passed over.
+- **Ziel:** Eine eigene oder verbündete Einheit (eine Figur). Klicke auf die Schaltfläche, dann auf die Einheit.
+- **Reichweite:** 70 m.
+- **Umkreis:** Das Ziel und die befreundeten Einheiten im Umkreis von 20 m.
+- **Wirkung:** Pfeile, Ballistenbolzen und Wurfspeere richten bei ihnen nur ein Viertel ihres Schadens an. Gewehrkugeln, Kanonenkugeln, Felsen und Nahkampfhiebe schwächt die Rinde nicht ab.
+- **Dauer:** 20 s.
+- **Kosten:** Du brauchst 150 Mana zum Wirken; abgezogen werden dann 5 Mana für jede Einheit, die er abhärtet. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Grenzen:** Eine Einheit bekommt nur einmal im Leben eine Rindenhaut: Wer sie schon hatte und wer ohnehin pfeilfest ist (etwa die [Hohepriesterin](../units/high-priestess.md) und die Elementare), wird übergangen.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bar
 
 ## Tipps <!-- #tips -->
 
-- Cast it just before your soldiers walk into enemy archers or a tower's arrows.
+- Wirke sie, kurz bevor deine Soldaten in die Pfeile feindlicher Bogenschützen oder eines Turms laufen.

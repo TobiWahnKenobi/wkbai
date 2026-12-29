@@ -27,19 +27,19 @@ blueprint: University
 
 ## Rolle <!-- #role -->
 
-The university is the Renaissance centre of research: gunpowder, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
+Die Universität ist das Forschungszentrum der Renaissance: Bombarde, Raketentechnik, Spionage, das Bajonett und die verbesserten Mühlen. Sie ist teuer (1000 Holz, 400 Gold) und auf den reinen Wegen ausgeblendet.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Research:** gunpowder, rocketry, espionage, the bayonet and the advanced mills (see the list below).
-- **Renaissance Palace:** finishing it turns your Castle into the Renaissance Palace.
+- **Forschung:** Bombarde, Raketentechnik, Spionage, das Bajonett und die verbesserten Mühlen (siehe Liste unten).
+- **Renaissance-Palast:** Ist die Universität fertig, wird deine Burg zum Renaissance-Palast.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -69,5 +69,5 @@ The university is the Renaissance centre of research: gunpowder, rocketry, espio
 
 ## Tipps <!-- #tips -->
 
-- Gunpowder here unlocks gunners, bombards and bombard boats.
-- Finishing it also turns your Manor into the Renaissance Palace.
+- Das Schießpulver von hier schaltet Musketiere, Bombarden und Galeassen frei.
+- Ist sie fertig, wird auch dein Gutshof zum Renaissance-Palast.

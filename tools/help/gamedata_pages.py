@@ -1332,10 +1332,10 @@ SENTENCES = [
 LABELS = [
     "Cost", "Build time", "Train time", "Food upkeep", "Hit points", "Armour", "Melee attack",
     "Missile attack", "Damage to buildings", "Speed", "Sight", "Strength (structural integrity)",
-    "Repair cost", "Research time", "Name", "Trained at / built by", "Built by", "Research", "Where",
+    "Repair cost", "Research time", "Offered by", "Orders", "Name", "Trained at / built by", "Built by", "Research", "Where",
     "Command", "Button",
 ]
-WORDS = ["food", "wood", "gold", "stone", "every", "s", "per missile", "per blow", "range", "front",
+WORDS = ["food", "wood", "gold", "stone", "every", "s", "per missile", "per blow", "per arrow", "range", "front",
          "sides", "rear", "yes", "no", "units", "buildings", "and", "or", "none"]
 
 LANG = {"code": "en", "phrases": {}}   # set by --lang
@@ -1383,6 +1383,8 @@ def _translate_text(text, table):
     text = rx.sub(lambda m: table[m.group(1)], text)
     if LANG.get("decimal", ".") != ".":          # 2.5 -> 2,5
         text = re.sub(r"(?<=\d)\.(?=\d)", LANG["decimal"], text)
+    # (the one page the notes link to that is no page of ours: its title is a phrase)
+    links = [re.sub(r"^\[Orders\]", lambda m: "[" + table.get("Orders", "Orders") + "]", link) for link in links]
     it = iter(links)
     return re.sub(r"\{0\}", lambda m: next(it, "{0}"), text)
 

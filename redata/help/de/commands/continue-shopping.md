@@ -12,7 +12,7 @@ translation-of: 0d535457c693
 
 ## Rolle <!-- #role -->
 
-Starts trade again at a [paused](pause-shopping.md) [Shop](../buildings/shop-stone.md). Its keeper goes back to turning materials into gold ([Trade at Shop](shop.md)). The button shows only while the shop is paused.
+Nimmt den Handel in einem [angehaltenen](pause-shopping.md) [Laden](../buildings/shop-stone.md) wieder auf. Der Ladenbesitzer macht wieder Gold aus Material ([Im Laden handeln](shop.md)). Die Schaltfläche erscheint nur, solange der Laden angehalten ist.
 
 ## Angeboten von <!-- #offered-by -->
 

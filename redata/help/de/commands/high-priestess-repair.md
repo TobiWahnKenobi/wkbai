@@ -8,21 +8,21 @@ translation-of: 6307b151664a
 
 ## Rolle <!-- #role -->
 
-How the [High Priestess](../units/high-priestess.md) and the [Arch Druid](../units/arch-druid.md) raise a [Henge](../buildings/henge.md): they finish its construction with magic instead of tools.
+So errichten die [Hohepriesterin](../units/high-priestess.md) und der [Erzdruide](../units/arch-druid.md) einen [Steinkreis](../buildings/henge.md): Sie vollenden den Bau mit Magie statt mit Werkzeug.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an unfinished Henge of yours or an ally's. Right-click it; the cursor changes only over a Henge that is still being built.
-- **Range:** the caster stands next to it (6.5 m).
-- **Effect:** every second the Henge gains a fortieth of its full strength, so a fresh one is finished in about 40 s. More casters build it faster.
-- **Cost:** no mana and no resources.
-- **Limits:** only Henge foundations. A finished Henge that is damaged is [repaired](repair.md) by peasants.
+- **Ziel:** ein unfertiger Steinkreis von dir oder einem Verbündeten. Klicke mit der rechten Maustaste darauf; der Mauszeiger ändert sich nur über einem Steinkreis, der noch im Bau ist.
+- **Reichweite:** Der Zauberkundige steht direkt daneben (6,5 m).
+- **Wirkung:** Jede Sekunde gewinnt der Steinkreis ein Vierzigstel seiner vollen Festigkeit, ein frisch begonnener ist also nach etwa 40 s fertig. Mehrere Zauberkundige bauen schneller.
+- **Kosten:** weder Mana noch Rohstoffe.
+- **Grenzen:** nur für Fundamente von Steinkreisen. Einen fertigen, aber beschädigten Steinkreis [reparieren](repair.md) die Bauern.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Erzdruide](../units/arch-druid.md), [Hohepriesterin](../units/high-priestess.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

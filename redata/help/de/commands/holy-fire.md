@@ -12,19 +12,19 @@ translation-of: 01f923c65b8c
 
 ## Rolle <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy fire at an enemy, one after another, while his mana lasts.
+Der Fernangriff des [Inquisitors](../units/inquisitor.md): Er schleudert einen Ball aus heiligem Feuer nach dem anderen auf einen Feind, solange sein Mana reicht.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the inquisitor's sight, 70 m. He needs a clear line of sight; if something blocks it, he shows that he can't see the target and doesn't throw.
-- **Rate:** one fireball about every 5 s (4 to 6 s).
-- **Damage:** each fireball carries the inquisitor's missile damage, 30 against units and 25 against buildings, before armour. A fireball that hits a unit also singes the units within 8 m of it, friend or foe, for a tenth of that.
-- **Accuracy:** fireballs miss less at short range and as the inquisitor gains experience.
-- **Cost:** 15 mana a fireball. He keeps throwing until the target is gone or his mana runs short.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar of 90 is six fireballs. The button stays grey below 15.
-- **Hold Fire:** giving this order lifts [Hold Fire](hold-fire.md).
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** die Sichtweite des Inquisitors, 70 m. Er braucht freie Sicht; steht etwas im Weg, zeigt er an, dass er das Ziel nicht sieht, und wirft nicht.
+- **Tempo:** etwa alle 5 s ein Feuerball (4 bis 6 s).
+- **Schaden:** Jeder Feuerball richtet den Geschossschaden des Inquisitors an, 30 bei Einheiten und 25 bei Gebäuden, vor Abzug der Rüstung. Trifft ein Feuerball eine Einheit, versengt er auch alle Einheiten im Umkreis von 8 m um sie, Freund wie Feind, mit einem Zehntel davon.
+- **Treffsicherheit:** Auf kurze Entfernung und mit wachsender Erfahrung des Inquisitors gehen weniger Feuerbälle daneben.
+- **Kosten:** 15 Mana pro Feuerball. Er wirft weiter, bis das Ziel vernichtet ist oder sein Mana nicht mehr reicht.
+- **Aufladen:** Das Mana steigt alle 1,9 s um 2 (etwa 1 pro Sekunde); ein voller Balken von 90 reicht für sechs Feuerbälle. Unter 15 bleibt die Schaltfläche grau.
+- **Nicht schießen:** Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy
 
 ## Tipps <!-- #tips -->
 
-- Six fireballs and then a long wait: save the mana for [Exorcise Demons](exorcism.md) or [Banish Demon](banish.md) when demons are about.
+- Nach sechs Feuerbällen heißt es lange warten: Spare das Mana für [Dämonen austreiben](exorcism.md) oder [Dämon verbannen](banish.md), wenn Dämonen in der Nähe sind.

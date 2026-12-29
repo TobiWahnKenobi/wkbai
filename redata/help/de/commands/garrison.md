@@ -12,18 +12,18 @@ translation-of: cbd8273e3b58
 
 ## Rolle <!-- #role -->
 
-Sends units into one of your buildings: inside they are safe, and archers and gunners shoot from it. There is no button: right-click the building; the cursor shows the entry sign while it has room.
+Schickt Einheiten in eines deiner Gebäude: Drinnen sind sie sicher, und Bogenschützen und Musketiere schießen heraus. Eine Schaltfläche gibt es nicht: Rechtsklicke auf das Gebäude; der Mauszeiger zeigt das Eintrittszeichen, solange Platz ist.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a building of your own with room: [Fort](../buildings/fort-wood.md) 10, [Holy Fortress](../buildings/fort-stone.md) 20, [Church](../buildings/church-stone.md) 20, and 5 in a tower ([Watch Tower](../buildings/watch-tower.md), [Battlement Tower](../buildings/technological-tower-stone.md), [Fortified Tower](../buildings/unaligned-tower-stone.md), [Ramparts Tower](../buildings/celestial-tower.md)). The building shows how many are inside.
-- **Manor, keeps, castles and palaces:** the right-click takes only your king there, in a King Piece game; going into one makes it his new seat ([King Piece](../mechanics/victory-conditions.md#king-piece)).
-- **Shooting:** when a fort, tower, Manor, keep, castle or palace shoots, every archer inside adds an arrow and every gunner a bullet. Javelineers and hand-to-hand troops add nothing, until you research the [Crossbow](../upgrades/crossbow.md): then everyone inside shoots an arrow.
-- **Full:** a unit that arrives when the building is full waits outside.
-- **Danger:** when the building falls below a tenth of its strength under attack, everyone inside runs out, 10 to 20 m away. If you delete the building yourself, the units inside are lost with it.
-- **Changing sides:** when a Fort, Holy Fortress or Watch Tower changes owner, the units inside change sides with it.
-- **Formations** break up, and every member goes in.
-- **Getting out:** [Ungarrison](ungarrison.md), or [Ungarrison Hand to Hand Defenders](ungarrison-hand-to-hand-units.md).
+- **Ziel:** Ein eigenes Gebäude mit freiem Platz: [Fort](../buildings/fort-wood.md) 10, [Heilige Festung](../buildings/fort-stone.md) 20, [Kirche](../buildings/church-stone.md) 20 und 5 in einem Turm ([Wachturm](../buildings/watch-tower.md), [Turm der Zinnenmauer](../buildings/technological-tower-stone.md), [Befestigter Turm](../buildings/unaligned-tower-stone.md), [Turm der Wallmauer](../buildings/celestial-tower.md)). Das Gebäude zeigt an, wie viele darin sind.
+- **Gutshof, Bergfriede, Burgen und Paläste:** Der Rechtsklick schickt nur deinen König hinein, und zwar in einer Partie „Königsfigur“; geht er in eines hinein, wird es sein neuer Sitz ([Königsfigur](../mechanics/victory-conditions.md#king-piece)).
+- **Schießen:** Schießt ein Fort, Turm, Gutshof, Bergfried, eine Burg oder ein Palast, steuert jeder Bogenschütze darin einen Pfeil bei und jeder Musketier eine Kugel. Speerwerfer und Nahkämpfer tragen nichts bei, bis du die [Armbrust](../upgrades/crossbow.md) erforschst: Dann schießt jeder darin einen Pfeil.
+- **Voll:** Eine Einheit, die ankommt, wenn das Gebäude voll ist, wartet draußen.
+- **Gefahr:** Fällt das Gebäude bei einem Angriff unter ein Zehntel seiner Festigkeit, laufen alle hinaus, 10 bis 20 m weit. Löschst du das Gebäude selbst, sind die Einheiten darin mit verloren.
+- **Seitenwechsel:** Wechselt ein Fort, eine Heilige Festung oder ein Wachturm den Besitzer, wechseln die Einheiten darin mit die Seite.
+- **Formationen** lösen sich auf, und alle Mitglieder gehen hinein.
+- **Herauskommen:** [Besatzung herausschicken](ungarrison.md) oder [Nahkämpfer herausschicken](ungarrison-hand-to-hand-units.md).
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ Sends units into one of your buildings: inside they are safe, and archers and gu
 
 ## Tipps <!-- #tips -->
 
-- A garrisoned building shoots harder, but only archers and gunners add shots: put them in towers, and keep spearmen and cavalry outside.
+- Ein besetztes Gebäude schießt stärker, aber nur Bogenschützen und Musketiere steuern Schüsse bei: Stecke sie in Türme und lass Speerkämpfer und Kavallerie draußen.

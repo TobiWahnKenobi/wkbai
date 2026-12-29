@@ -21,7 +21,7 @@ translation-of: a81ee7e31d6d
 
 ## Rolle <!-- #role -->
 
-A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [knights](../units/knight.md) at the Stables and [pikemen](../units/pikeman.md) at the Barracks.
+Eine Forschung des Klosters (oder des Heiligen Kapitels) über den Kodex der Ritter: Sie schaltet [Ritter](../units/knight.md) in den Ställen und [Waffenknechte](../units/pikeman.md) in der Kaserne frei.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [kn
 
 ## Tipps <!-- #tips -->
 
-- The key early research for an Imperial army.
+- Die wichtigste frühe Forschung für eine imperiale Armee.

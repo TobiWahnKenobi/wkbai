@@ -12,15 +12,15 @@ translation-of: fd845ac1b620
 
 ## Rolle <!-- #role -->
 
-A holy man takes charge of a [Church](../buildings/church-stone.md). Your peasants who worship there come away able to carry more, and the higher the holy man, the bigger the gain.
+Ein Geistlicher übernimmt eine [Kirche](../buildings/church-stone.md). Deine Bauern, die dort beten, können danach mehr tragen, und je höher der Rang des Geistlichen, desto größer der Gewinn.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** right-click a Church with a [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) selected (the prayer cursor shows over a Church that has no holy man yet). On a building that trains holy men, the button sends each new one to pray (see [A building's new units](../controls/orders.md#a-buildings-new-units)).
-- **Limits:** one holy man per Church. He walks to it and stays there, praying, until you give him another order.
-- **Effect:** every seventh delivery, a peasant with a Church within 50 m goes there to worship. Without a holy man it then carries 12 instead of 10. With a priest it carries 13, a bishop 14, an inquisitor 15.
-- **Ends:** when the holy man leaves, the Church goes back to the plain bonus.
-- **Cost:** none.
+- **So gibst du den Befehl:** Wähle einen [Priester](../units/priest.md), [Bischof](../units/bishop.md) oder [Inquisitor](../units/inquisitor.md) aus und klicke mit der rechten Maustaste auf eine Kirche (das Gebetssymbol erscheint über einer Kirche, die noch keinen Geistlichen hat). Bei einem Gebäude, das Geistliche ausbildet, schickt die Schaltfläche jeden neuen zum Beten (siehe [Neue Einheiten eines Gebäudes](../controls/orders.md#a-buildings-new-units)).
+- **Grenzen:** ein Geistlicher pro Kirche. Er geht hin und bleibt dort beim Gebet, bis du ihm einen anderen Befehl gibst.
+- **Wirkung:** Bei jeder siebten Lieferung geht ein Bauer, der im Umkreis von 50 m eine Kirche hat, dorthin zum Gebet. Ohne Geistlichen trägt er danach 12 statt 10, mit einem Priester 13, mit einem Bischof 14, mit einem Inquisitor 15.
+- **Ende:** Geht der Geistliche, gibt die Kirche wieder nur den einfachen Bonus.
+- **Kosten:** keine.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -36,5 +36,5 @@ A holy man takes charge of a [Church](../buildings/church-stone.md). Your peasan
 
 ## Tipps <!-- #tips -->
 
-- A priest who has nothing else to do earns his keep at the Church nearest your busiest fields and woods.
-- Not to be confused with [Pray for Righteousness](pray-for-righteousness.md), which fills the Cathedral's piety for the Acts of God.
+- Ein Priester, der sonst nichts zu tun hat, macht sich in der Kirche nützlich, die deinen belebtesten Feldern und Wäldern am nächsten liegt.
+- Nicht zu verwechseln mit [Um Rechtschaffenheit beten](pray-for-righteousness.md): Das füllt die Frömmigkeit der Kathedrale für die Taten Gottes.

@@ -12,21 +12,21 @@ translation-of: 4116c3a4049d
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the sky strikes one target. It kills almost any unit outright, hurts everyone standing near it, and sets a building on fire.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: Ein Blitz vom Himmel trifft ein einzelnes Ziel. Er tötet fast jede Einheit auf der Stelle, verletzt alle, die in der Nähe stehen, und setzt ein Gebäude in Brand.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the bolt falls.
-- **On a unit:** it loses 400 hit points.
-- **On a building:** it loses 350 of its structure and catches fire. The fire then burns and spreads like any other, until peasants put it out.
-- **Around it:** every unit within 12 m loses up to 480 hit points, the most at the centre and less with distance (40 less for every metre), whoever it belongs to: your own and your allies' too. A struck unit takes this as well. Smaller bolts flash over a few of them.
-- **Cost:** 700 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude (der Mauszeiger ändert sich über einem Ziel, sobald genug Frömmigkeit da ist). Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** Der Bischof geht bis auf 100 m heran. Eine Sekunde nach seiner Ankunft schlägt der Blitz ein.
+- **Bei einer Einheit:** Sie verliert 400 Trefferpunkte.
+- **Bei einem Gebäude:** Es verliert 350 Festigkeit und fängt Feuer. Der Brand wütet und breitet sich aus wie jeder andere, bis Bauern ihn löschen.
+- **Ringsum:** Jede Einheit im Umkreis von 12 m verliert bis zu 480 Trefferpunkte, am meisten in der Mitte und mit der Entfernung weniger (40 weniger pro Meter), egal wem sie gehört: auch deine eigenen und die deiner Verbündeten. Eine direkt getroffene Einheit erleidet auch diesen Schaden. Über einige von ihnen zucken kleinere Blitze.
+- **Kosten:** 700 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Mit der Statue, die diese Tat freischaltet, fasst außerdem jede Kathedrale 1200. Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Ein Blick auf das Ziel:** Der Kriegsnebel über dem Ziel öffnet sich für etwa 6 s, damit du siehst, was du triffst.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
-**wkbai:** a struck building loses 6% of its full structure instead of 350 (a house about 23, a barracks 41) and is set on fire; the fire does the real harm. In the original game, 350 was more than a whole house. Units are struck as before. The same bolt falls in wkbai's [thunderstorms](../mechanics/seasons-weather.md#thunderstorms). A mod can change this with its own copy of wkbai's Lightning patch to the game set.
+**wkbai:** Ein getroffenes Gebäude verliert statt 350 nur 6 % seiner vollen Festigkeit (ein Haus etwa 23, eine Kaserne 41) und gerät in Brand; den eigentlichen Schaden richtet das Feuer an. Im Originalspiel waren 350 mehr, als ein ganzes Haus aushält. Einheiten trifft es wie zuvor. Derselbe Blitz schlägt auch in wkbais [Gewittern](../mechanics/seasons-weather.md#thunderstorms) ein. Eine Mod kann das ändern, wenn sie eine eigene Fassung von wkbais Blitz-Anpassung der Spieldaten mitbringt.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -42,4 +42,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the s
 
 ## Tipps <!-- #tips -->
 
-- Use it on the enemy's strongest unit, a hero or a great demon: the bolt and the blast together take up to 880 hit points.
+- Setze ihn gegen die stärkste Einheit des Feindes ein, einen Helden oder einen großen Dämon: Blitz und Druckwelle zusammen kosten bis zu 880 Trefferpunkte.

@@ -12,14 +12,14 @@ translation-of: a0153a7f849f
 
 ## Rolle <!-- #role -->
 
-The sapper's way of speeding up a line of [Palings](../buildings/palings.md) that is still being put up. Despite the name, it doesn't mend damaged siege engines.
+So hilft der Sappeur, einen [Pfahlzaun](../buildings/palings.md), der noch im Bau ist, schneller fertigzustellen. Trotz des Namens repariert er damit keine beschädigten Belagerungsgeräte.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** an unfinished line of Palings of yours or an ally's. The cursor shows the repair cursor only over one.
-- **Speed:** a fixed share each second; one sapper alone finishes a piece in 5 s.
-- **Cost:** none.
-- **When it ends:** when the piece is whole, the sapper stops.
+- **Ziel:** ein unfertiger Pfahlzaun von dir oder einem Verbündeten. Nur darüber zeigt der Mauszeiger das Reparatursymbol.
+- **Tempo:** ein fester Anteil pro Sekunde; ein einzelner Sappeur stellt ein Stück in 5 s fertig.
+- **Kosten:** keine.
+- **Ende:** Ist das Stück fertig, hört der Sappeur auf.
 
 ## Angeboten von <!-- #offered-by -->
 

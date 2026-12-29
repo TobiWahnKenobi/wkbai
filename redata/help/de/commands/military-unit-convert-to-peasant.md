@@ -8,20 +8,20 @@ translation-of: 6883fd96a23d
 
 ## Rolle <!-- #role -->
 
-Dismisses soldiers and most other trained units: they walk home and become [peasants](../units/peasant.md). Use it to turn an army you no longer need back into workers.
+Entlässt Soldaten und die meisten anderen ausgebildeten Einheiten: Sie gehen nach Hause und werden zu [Bauern](../units/peasant.md). So machst du aus einem Heer, das du nicht mehr brauchst, wieder Arbeiter.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click one of your own Manor, Keep, Castle or Palace buildings or a [Village](../buildings/village-wood.md). The cursor shows the dismiss sign over them.
-- **Confirm:** a box asks whether to dismiss the troops. *Yes* sends them; *No* cancels. Only one box is open at a time: units you send while it is open wait for the same answer.
-- **Where:** each unit walks to the building you clicked and becomes a peasant once within 6 m of it.
-- **Limits:** not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode) or in the tutorial.
+- **So gibst du den Befehl:** Wähle die Einheiten aus und klicke mit der rechten Maustaste auf einen eigenen Gutshof, einen Bergfried, eine Burg, einen Palast oder ein [Dorf](../buildings/village-wood.md). Der Mauszeiger zeigt darüber das Entlassungssymbol.
+- **Bestätigen:** Ein Fenster fragt, ob die Truppen entlassen werden sollen. *Ja* schickt sie los, *Nein* bricht ab. Es ist immer nur ein Fenster offen: Einheiten, die du inzwischen schickst, warten auf dieselbe Antwort.
+- **Wo:** Jede Einheit geht zu dem angeklickten Gebäude und wird zum Bauern, sobald sie bis auf 6 m heran ist.
+- **Grenzen:** nicht im [Walhalla-Modus](../mechanics/victory-conditions.md#valhalla-mode) und nicht im Tutorial.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Berittene Jägerin](../units/pagan-mounted-bowoman.md), [Bogenschütze](../units/archer.md), [Dragoner](../units/mounted-hand-gunner.md), [Erzdruide](../units/arch-druid.md), [Heiliger Krieger](../units/monastic-knight.md), [Hohepriesterin](../units/high-priestess.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Imperialer Pikenier](../units/man-at-arms.md), [Imperialer Ritter](../units/celestial-knight.md), [Inquisitor](../units/inquisitor.md), [Jägerin der Morgenröte](../units/pagan-archer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md), [Knappe](../units/mounted-spearman.md), [Kriegerin der Morgenröte](../units/pagan-spearwoman.md), [Kriegsreiter](../units/heavy-horseman-upgrade.md), [Musketier mit Bajonett](../units/gunner-bayonet.md), [Musketier](../units/gunner.md), [Priester](../units/priest.md), [Ritter](../units/knight.md), [Sappeur](../units/sapper.md), [Schlachtreiter](../units/heavy-horseman.md), [Speerkämpfer](../units/spearman.md), [Speerwerfer](../units/javelineer.md), [Späher](../units/scout.md), [Sukkubus](../units/succubus.md), [Söldner](../units/mercenary.md), [Waffenknecht](../units/pikeman.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->
@@ -32,4 +32,4 @@ Dismisses soldiers and most other trained units: they walk home and become [peas
 
 ## Tipps <!-- #tips -->
 
-- Each unit becomes one peasant. Nothing you paid for it comes back.
+- Aus jeder Einheit wird ein Bauer. Von dem, was du für sie bezahlt hast, bekommst du nichts zurück.

@@ -27,20 +27,20 @@ blueprint: Temple
 
 ## Rolle <!-- #role -->
 
-The temple trains high priestesses and holds the Pagan festivals ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)) and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md). It turns your Manor into the Pagan Keep and unlocks heavy horsemen, mounted bowwomen and Vandavar Barbarian raiders.
+Der Heilige Hain bildet Hohepriesterinnen aus und richtet die heidnischen Feste aus ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)); auch den [Segen der Göttin](../upgrades/sacrifice-for-fertility.md) bekommst du hier. Er macht aus deinem Gutshof den Heidnischen Bergfried und schaltet Schlachtreiter, Berittene Jägerinnen und die Barbaren der Vandavar frei.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** high priestesses; holds the festivals and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) (300 seconds).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Keep:** finishing it turns your Manor into the Pagan Keep.
+- **Bildet aus:** Hohepriesterinnen; hier finden auch die Feste und der [Segen der Göttin](../upgrades/sacrifice-for-fertility.md) (300 Sekunden) statt.
+- **Opfer:** Während hier ein Opfer läuft, wähle Bauern aus und klicke mit rechts auf das Gebäude ([Opfer im Weidenmann](../commands/wickerman-sacrifice.md)). Jeder verbrannte Bauer verkürzt die Zeit um 10 Sekunden.
+- **Heidnischer Bergfried:** Ist der Heilige Hain fertig, wird dein Gutshof zum Heidnischen Bergfried.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 2,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The temple trains high priestesses and holds the Pagan festivals ([Beltane](../u
 
 ## Tipps <!-- #tips -->
 
-- The festivals make your farms yield more.
+- Die Feste steigern den Ertrag deiner Bauernhöfe.

@@ -21,7 +21,7 @@ translation-of: 34701c5b3e18
 
 ## Rolle <!-- #role -->
 
-A University research that improves the [Windmill](../buildings/windmill.md).
+Eine Forschung der Universität, die die [Windmühle](../buildings/windmill.md) verbessert.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Windmill](../buildings/windmill.md).
 
 ## Tipps <!-- #tips -->
 
-- Worth it when food is what holds you back.
+- Lohnt sich, wenn dich vor allem die Nahrung bremst.

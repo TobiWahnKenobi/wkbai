@@ -12,13 +12,13 @@ translation-of: 40bd3a5d1e9f
 
 ## Rolle <!-- #role -->
 
-Sends out everyone but the archers and gunners, who stay inside and keep shooting. Use it to throw the hand-to-hand troops at enemies below the walls.
+Schickt alle hinaus außer Bogenschützen und Musketieren, die drinnen bleiben und weiterschießen. So wirfst du die Nahkämpfer den Feinden vor den Mauern entgegen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Who leaves:** every unit that isn't light infantry: spearmen, pikemen, cavalry, javelineers, peasants.
-- **Order:** one every 0.3 s, set down in a ring 10 m around the building.
-- **Limits:** the button shows only while such units are inside. [Ungarrison](ungarrison.md) empties the building.
+- **Wer hinausgeht:** alle Einheiten, die keine leichte Infanterie sind: Speerkämpfer, Pikeniere, Kavallerie, Speerwerfer, Bauern.
+- **Reihenfolge:** alle 0,3 s eine, abgesetzt in einem Ring von 10 m um das Gebäude.
+- **Grenzen:** Die Schaltfläche erscheint nur, solange solche Einheiten im Gebäude sind. [Besatzung herausschicken](ungarrison.md) leert das ganze Gebäude.
 
 ## Angeboten von <!-- #offered-by -->
 

@@ -23,18 +23,18 @@ blueprint: Technological Gatehouse Closed
 
 ## Rolle <!-- #role -->
 
-The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for your own units and blocks the way when closed.
+Das Torhaus der Zinnenmauer ist das Tor in der Zinnenmauer: Festigkeit 700. Es öffnet sich für deine eigenen Einheiten und versperrt geschlossen den Weg.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-technological-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-technological-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Eine Tür in der Mauer.** Offen ([Öffnen](../commands/open-technological-gatehouse.md)) gehen deine Truppen hindurch; geschlossen ([Schließen](../commands/close-technological-gatehouse.md)) versperrt es den Weg wie die Mauer.
+- **Es schießt nicht** und nimmt keine Besatzung auf. Bau die Mauerabschnitte daneben zu Türmen aus, um es zu decken.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 700.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 700.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -64,5 +64,5 @@ The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for
 
 ## Tipps <!-- #tips -->
 
-- Keep it closed when the enemy is near.
-- Raise the sections on either side into Battlement Towers.
+- Halte es geschlossen, wenn der Feind in der Nähe ist.
+- Bau die Abschnitte links und rechts zu Türmen der Zinnenmauer aus.

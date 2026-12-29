@@ -12,14 +12,14 @@ translation-of: c27e960ac14f
 
 ## Rolle <!-- #role -->
 
-Ends [Hold Fire](hold-fire.md): ranged units and shooting buildings fire at enemies they see by themselves again.
+Beendet [Nicht schießen](hold-fire.md): Schützen und schießende Gebäude feuern wieder von selbst auf Feinde, die sie sehen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button. It shows only while the unit or building is holding fire, and never for members of a Ghost Army.
-- **Effect:** the unit looks for a target straight away, as if it had just become idle.
-- **Who needs it most:** a new Mangonel, Trebuchet, Bombard, Rocket Launcher, [Fomorian Beast](../units/rock-thrower.md) or [DeathWyrm](../units/infernal-engine.md) starts out holding fire. Press this to let it pick its own targets.
-- Any attack order you give also switches Hold Fire off, so you don't need this button before a right-click attack.
+- **Befehl geben:** Klicke auf die Schaltfläche. Sie erscheint nur, solange die Einheit oder das Gebäude nicht schießt, und nie bei Mitgliedern einer Geisterarmee.
+- **Wirkung:** Die Einheit sucht sofort nach einem Ziel, als wäre sie gerade untätig geworden.
+- **Wer es am nötigsten hat:** Neue Mangonel, Triboke, Bombarden und Raketenwerfer, eine neue [Fomorische Bestie](../units/rock-thrower.md) und ein neuer [Todeswurm](../units/infernal-engine.md) stehen anfangs auf „Nicht schießen“. Mit dieser Schaltfläche suchen sie sich ihre Ziele selbst.
+- Auch jeder Angriffsbefehl schaltet „Nicht schießen“ aus; vor einem Angriff per Rechtsklick brauchst du diese Schaltfläche also nicht.
 
 ## Angeboten von <!-- #offered-by -->
 

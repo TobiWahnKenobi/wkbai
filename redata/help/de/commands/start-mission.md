@@ -12,16 +12,16 @@ translation-of: 4822f0d58c4b
 
 ## Rolle <!-- #role -->
 
-Sends a [Spy](../units/spy.md) to win enemy [peasants](../units/peasant.md) over to your side. They walk to your Monastery and take up arms for you.
+Schickt einen [Spion](../units/spy.md) aus, um feindliche [Bauern](../units/peasant.md) auf deine Seite zu ziehen. Sie gehen zu deinem Kloster und greifen für dich zu den Waffen.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Button:** it appears once you have built a [Monastery](../buildings/monastery.md). While the mission runs, the button is [Stop Mission](stop-mission.md).
-- **Who:** at once, and then every 20 seconds, the nearest enemy peasant within 25 m of the spy. Move the spy close to enemy workers first: he stays where he is.
-- **What happens to the peasant:** he goes to the spy and prays with him, and his owner can no longer select him. Then he walks to the nearest of your Monasteries or [Holy Chapters](../buildings/holy-chapter.md) and prays again within 10 m of it. If you are below your population limit, he joins you as an [Archer](../units/archer.md), a [Squire](../units/mounted-spearman.md) or a [Spearman](../units/spearman.md), at random. If you are at the limit, he stays his owner's and goes free.
-- **Cost:** nothing.
-- **Exposure:** after each try, computer players' defences can notice the spy for 8 seconds, disguise or not.
-- **Limits:** any other order you give the spy ends the mission.
+- **Schaltfläche:** Sie erscheint, sobald du ein [Kloster](../buildings/monastery.md) gebaut hast. Während die Mission läuft, heißt sie [Feindliche Bauern nicht mehr bekehren](stop-mission.md).
+- **Wer:** sofort und danach alle 20 Sekunden der nächste feindliche Bauer im Umkreis von 25 m um den Spion. Bringe den Spion vorher nahe an feindliche Arbeiter heran: Er bleibt, wo er ist.
+- **Was mit dem Bauern geschieht:** Er geht zum Spion und betet mit ihm, und sein Besitzer kann ihn nicht mehr auswählen. Dann geht er zu deinem nächsten Kloster oder [Heiligen Kapitel](../buildings/holy-chapter.md) und betet dort im Umkreis von 10 m noch einmal. Liegst du unter deiner Bevölkerungsgrenze, schließt er sich dir an, zufällig als [Bogenschütze](../units/archer.md), [Knappe](../units/mounted-spearman.md) oder [Speerkämpfer](../units/spearman.md). Hast du die Grenze erreicht, bleibt er bei seinem Besitzer und kommt frei.
+- **Kosten:** keine.
+- **Entdeckung:** Nach jedem Versuch kann die Verteidigung von Computergenerälen den Spion 8 Sekunden lang bemerken, ob verkleidet oder nicht.
+- **Grenzen:** Jeder andere Befehl an den Spion beendet die Mission.
 
 ## Angeboten von <!-- #offered-by -->
 

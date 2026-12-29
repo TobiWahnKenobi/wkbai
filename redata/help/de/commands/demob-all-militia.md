@@ -12,14 +12,14 @@ translation-of: 05aa6c533dea
 
 ## Rolle <!-- #role -->
 
-Sends all your [Militia](../units/militia.md) back to work as [peasants](../units/peasant.md), from your Manor, Keep, Castle or Palace.
+Schickt deine ganze [Miliz](../units/militia.md) als [Bauern](../units/peasant.md) zurück an die Arbeit, von deinem Gutshof aus (auch als Bergfried, Burg oder Palast).
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Button:** it appears only once your player is allowed militia, and in the shipped game set nothing grants that (the research that would is offered by no building). So in a normal game you won't see this button unless a map or mod unlocks it.
-- **Confirm:** a box asks first; *Yes* goes ahead.
-- **Who:** every militiaman you own walks to his nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md), and after about 2 seconds there becomes a peasant.
-- **Back to work:** they go to the nearest free farms, shops and trees, shared out by how many did each job before they were conscripted. Builders don't go back to their building site.
+- **Schaltfläche:** Sie erscheint erst, wenn deinem Spieler die Miliz erlaubt ist, und in den mitgelieferten Spieldaten erlaubt das nichts (die Forschung dafür bietet kein Gebäude an). In einer normalen Partie siehst du diese Schaltfläche also nicht, außer eine Karte oder Mod schaltet sie frei.
+- **Bestätigung:** Zuerst fragt ein Fenster nach; mit *Ja* geht es los.
+- **Wer:** Jeder Milizionär, der dir gehört, geht zum nächsten Gutshof (auch als Bergfried, Burg oder Palast) oder [Dorf](../buildings/village-wood.md) und wird dort nach etwa 2 Sekunden zum Bauern.
+- **Zurück an die Arbeit:** Sie gehen zu den nächsten freien Bauernhöfen, Läden und Bäumen, verteilt danach, wie viele vor dem Einziehen welche Arbeit hatten. Bauleute kehren nicht auf ihre Baustelle zurück.
 
 ## Angeboten von <!-- #offered-by -->
 

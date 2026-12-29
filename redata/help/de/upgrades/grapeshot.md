@@ -21,7 +21,7 @@ translation-of: 879761c64960
 
 ## Rolle <!-- #role -->
 
-An Arcanum research that gives your [trebuchets](../units/trebuchet.md) grapeshot against troops: when one shoots at units rather than buildings, it fires grapeshot, which costs it more charge. (The game data has a grapeshot button for the bombard too, but it is switched off, so bombards don't use it.)
+Eine Forschung des Arkanums, die deinen [Triboken](../units/trebuchet.md) Kartätschen gegen Truppen gibt: Schießt einer auf Einheiten statt auf Gebäude, verschießt er Kartätschen, und das kostet ihn mehr Aufladung. (In den Spieldaten gibt es auch für die Bombarde eine Schaltfläche für Kartätschen, sie ist aber abgeschaltet; Bombarden benutzen sie also nicht.)
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Arcanum research that gives your [trebuchets](../units/trebuchet.md) grapesho
 
 ## Tipps <!-- #tips -->
 
-- Makes trebuchets a weapon against massed troops, not only against walls.
+- Macht Triboke zur Waffe gegen dicht gedrängte Truppen, nicht nur gegen Mauern.

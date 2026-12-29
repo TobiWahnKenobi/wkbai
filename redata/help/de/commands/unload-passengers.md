@@ -12,12 +12,12 @@ translation-of: 73633a491cd6
 
 ## Rolle <!-- #role -->
 
-Sets everyone on board a [Cog](../units/cog.md) ashore.
+Setzt alle, die an Bord einer [Kogge](../units/cog.md) sind, an Land ab.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Limits:** the button shows only while the Cog carries passengers and there is land they can walk on right next to it. Bring the Cog to the shore first.
-- **Effect:** all passengers get off at once, at the nearest free places around the Cog, and its load goes back to 0.
+- **Grenzen:** Die Schaltfläche erscheint nur, solange die Kogge Passagiere hat und direkt neben ihr begehbares Land liegt. Bring die Kogge also erst ans Ufer.
+- **Wirkung:** Alle Passagiere gehen auf einmal von Bord, auf die nächsten freien Stellen rund um die Kogge, und ihre Ladung ist wieder 0.
 
 ## Angeboten von <!-- #offered-by -->
 

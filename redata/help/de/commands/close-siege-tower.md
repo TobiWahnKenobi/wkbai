@@ -12,13 +12,13 @@ translation-of: 33053f2f838d
 
 ## Rolle <!-- #role -->
 
-Raises the ramp of a [Siege Tower](../units/siege-tower.md) docked at a wall, so the tower can move again.
+Zieht die Rampe eines [Belagerungsturms](../units/siege-tower.md) ein, der an einer Mauer steht, damit er wieder fahren kann.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button on the open tower. It is the open tower's only command: docked, it can't move.
-- **Effect:** the tower plays its closing animation, then is a normal siege tower again, with Move and [Siege Tower Dock With Wall](siege-tower-dock-with-wall.md).
-- **Limits:** troops can no longer climb over with [Scale Siege Tower](scale-siege-tower.md) once it is closed.
+- **Befehl geben:** Klicke beim offenen Turm auf die Schaltfläche. Es ist sein einziger Befehl: Solange er an der Mauer steht, kann er sich nicht bewegen.
+- **Wirkung:** Der Turm schließt sich sichtbar und ist dann wieder ein gewöhnlicher Belagerungsturm mit den Befehlen „Bewegen“ und [Belagerungsturm an die Mauer stellen](siege-tower-dock-with-wall.md).
+- **Grenzen:** Ist er geschlossen, können keine Truppen mehr mit [Belagerungsturm erklimmen](scale-siege-tower.md) hinüberklettern.
 
 ## Angeboten von <!-- #offered-by -->
 

@@ -12,13 +12,13 @@ translation-of: bcf466ab17d1
 
 ## Rolle <!-- #role -->
 
-Sets up a packed [Rocket Launcher](../units/rocket-launcher.md) so it can fire again. Set up, it can't move until you [Limber](limber.md) it; a Move given while it is setting up is dropped, and it stays where it set up.
+Baut einen aufgeprotzten [Raketenwerfer](../units/rocket-launcher.md) auf, damit er wieder schießen kann. Aufgebaut kann er nicht fahren, bis du ihn [aufprotzt](limber.md); ein Marschbefehl während des Aufbaus verfällt, und er bleibt, wo er aufgebaut wurde.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How:** press the button where you want the launcher to stand. The crew plays its setting-up animation once, then the launcher is ready, with [Fire Rocket](fire-rocket.md) and [Hold Fire](hold-fire.md) / [Fire at Will](fire-at-will.md).
-- **Can't be interrupted:** an order you give while it is setting up waits until it is done.
-- **Limits:** the button is hidden while the launcher is already setting up.
+- **So geht es:** Klicke auf die Schaltfläche, wo der Werfer stehen soll. Die Mannschaft baut ihn einmal auf, dann ist er bereit, mit [Rakete abfeuern](fire-rocket.md) und [Nicht schießen](hold-fire.md) / [Feuer frei](fire-at-will.md).
+- **Nicht zu unterbrechen:** Ein Befehl, den du während des Aufbaus gibst, wartet, bis der Werfer steht.
+- **Grenzen:** Die Schaltfläche ist verborgen, solange der Werfer schon aufgebaut wird.
 
 ## Angeboten von <!-- #offered-by -->
 

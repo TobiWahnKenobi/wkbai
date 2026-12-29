@@ -12,19 +12,19 @@ translation-of: e710d8faf846
 
 ## Rolle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): fire pours from the sky on the target for 16 s, burning the people caught under it and setting the buildings around it alight.
+Eine Tat Gottes, die der [Bischof](../units/bishop.md) herabruft: 16 s lang regnet Feuer vom Himmel auf das Ziel, verbrennt alle, die darunter stehen, und setzt die Gebäude ringsum in Brand.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. The storm stays where the target stood.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the storm breaks.
-- **Units:** every 2 s, every unit within 30 m loses 8 hit points, whoever it belongs to: your own and your allies' too. A unit that stays the whole time loses 64.
-- **Buildings:** every 2 s, each building within 20 m may catch fire. The chance depends on how fireproof it is: 1 in 5 each time for a house or a farm, 1 in 20 for a manor, almost none for a castle or a palace, and none at all for a Cathedral. A building already burning burns harder. A fire it starts burns on after the storm, until it burns out or peasants put it out.
-- **Duration:** 16 s.
-- **Cost:** 1000 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **So gibst du den Befehl:** Klicke auf die Schaltfläche und dann auf eine feindliche Einheit oder ein feindliches Gebäude (der Mauszeiger ändert sich über einem Ziel, sobald genug Frömmigkeit da ist). Mit einem Rechtsklick wird die Tat nie ausgelöst.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation. Der Sturm bleibt dort, wo das Ziel stand.
+- **Reichweite:** Der Bischof geht bis auf 100 m heran. Eine Sekunde nach seiner Ankunft bricht der Sturm los.
+- **Einheiten:** Alle 2 s verliert jede Einheit im Umkreis von 30 m 8 Trefferpunkte, egal wem sie gehört: auch deine eigenen und die deiner Verbündeten. Wer die ganze Zeit darin bleibt, verliert 64.
+- **Gebäude:** Alle 2 s kann jedes Gebäude im Umkreis von 20 m Feuer fangen. Wie leicht das geschieht, hängt davon ab, wie feuerfest es ist: jedes Mal 1 zu 5 bei einem Haus oder Bauernhof, 1 zu 20 bei einem Gutshof, fast nie bei einer Burg oder einem Palast und nie bei einer Kathedrale. Ein Gebäude, das schon brennt, brennt stärker. Die Brände lodern nach dem Sturm weiter, bis sie ausgebrannt sind oder Bauern sie löschen.
+- **Dauer:** 16 s.
+- **Kosten:** 1000 Frömmigkeit, bezahlt von deinen Kathedralen und denen deiner Verbündeten (siehe [Frömmigkeit](pray-for-righteousness.md#piety)). Eine einzelne Kathedrale fasst so viel erst nach der [Hexenjagd](../upgrades/malleus-maleficarum.md). Die Schaltfläche bleibt grau, bis sie zusammen so viel haben.
+- **Ein Blick auf das Ziel:** Der Kriegsnebel über dem Ziel öffnet sich für etwa 6 s, damit du siehst, was du triffst.
+- **Verrät dich:** Der Besitzer des Ziels sieht deinen Bischof nach der Tat 10 s lang.
 
 ## Angeboten von <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): fire pours from t
 
 ## Tipps <!-- #tips -->
 
-- Its real harm is the fires it leaves behind: use it on a close-packed wooden town, and keep your own peasants and soldiers out of the 30 m.
+- Den größten Schaden richten die Brände an, die er hinterlässt: Setze ihn gegen eine eng gebaute Stadt aus Holz ein und halte deine eigenen Bauern und Soldaten aus den 30 m heraus.

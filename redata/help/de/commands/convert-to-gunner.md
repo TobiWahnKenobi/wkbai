@@ -12,14 +12,14 @@ translation-of: 7dccaf6cffab
 
 ## Rolle <!-- #role -->
 
-The selected [Gunners (with Bayonet)](../units/gunner-bayonet.md) take their bayonets off and become missile troops again. [Convert to Bayonet](convert-to-bayonet.md) fixes them.
+Die ausgewählten [Musketiere mit Bajonett](../units/gunner-bayonet.md) nehmen ihre Bajonette ab und werden wieder zu Schützen. [Bajonett aufpflanzen](convert-to-bayonet.md) steckt sie wieder auf.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Effect:** they can shoot again ([Fire Bullet](fire-bullet.md)) and get Hold Fire, Fire at Will, Hold Ground and Skirmish back. A hand-to-hand blow drops back to 10 damage.
-- **Light infantry:** they count as light infantry again, so enemies, and the attack cursor's colours, treat them as such.
-- **Time:** the swap takes as long as removing the bayonet takes on screen, and they drop whatever they were doing.
-- **Formations:** a formation of bayonet gunners stays formed while they swap. A formation with other troops in it breaks up first.
+- **Wirkung:** Sie können wieder schießen ([Feuer (Kugel)](fire-bullet.md)) und erhalten „Nicht schießen“, „Feuer frei“, „Stellung halten (Formation)“ und „Plänkeln“ zurück. Ein Hieb im Nahkampf richtet nur noch 10 Schaden an.
+- **Leichte Infanterie:** Sie zählen wieder als leichte Infanterie, und so behandeln sie auch die Feinde und die Farben des Angriffszeigers.
+- **Dauer:** Der Wechsel dauert so lange, wie das Abnehmen auf dem Bildschirm zu sehen ist, und sie lassen dafür alles stehen und liegen.
+- **Formationen:** Eine Formation aus Musketieren mit Bajonett bleibt beim Wechsel bestehen. Sind andere Truppen darin, löst sie sich vorher auf.
 
 ## Angeboten von <!-- #offered-by -->
 

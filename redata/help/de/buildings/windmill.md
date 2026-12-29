@@ -27,19 +27,19 @@ blueprint: Windmill
 
 ## Rolle <!-- #role -->
 
-The windmill improves your food production and is one of the buildings that turn your Manor into the Renaissance Keep.
+Die Windmühle verbessert deine Nahrungsproduktion und ist eines der Gebäude, die aus deinem Gutshof den Renaissance-Bergfried machen.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Doubles the harvest.** A farmer who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
-- **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
+- **Verdoppelt die Ernte.** Ein Feldarbeiter, der auf dem Weg zum Abliefern im Umkreis von 40 m an ihr vorbeikommt, verdoppelt seine Last; ×2,5 mit der [Verbesserten Windmühle](../upgrades/advanced-windmill.md). Wählst du die Windmühle aus, siehst du die 40 m. Der Arbeiter geht erst an der Mühle vorbei, und das kostet Zeit; insgesamt wächst der Ertrag deshalb um etwa ein Viertel (wenn die Mühle 30 m vom Lager entfernt ist).
+- **Renaissance-Bergfried:** Die erste Windmühle oder das erste Sägewerk, das du fertigstellst, macht aus deinem Gutshof den Renaissance-Bergfried.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 400.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 15 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -67,5 +67,5 @@ The windmill improves your food production and is one of the buildings that turn
 
 ## Tipps <!-- #tips -->
 
-- Research [Advanced Windmill](../upgrades/advanced-windmill.md) at the University for more.
-- With a Sawmill or a Windmill, the Observatory can be built.
+- Noch mehr bringt die [Verbesserte Windmühle](../upgrades/advanced-windmill.md), die du in der Universität erforschst.
+- Mit einem Sägewerk oder einer Windmühle kannst du das Observatorium bauen.

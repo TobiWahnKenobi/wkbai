@@ -8,24 +8,24 @@ translation-of: a0c9f45b08ba
 
 ## Rolle <!-- #role -->
 
-The cannon shot of the [Bombard](../units/bombard.md) and the [Galleass](../units/bombard-boat.md): an iron ball against buildings and massed troops. Right-click an enemy unit or building.
+Der Kanonenschuss der [Bombarde](../units/bombard.md) und der [Galeasse](../units/bombard-boat.md): eine Eisenkugel gegen Gebäude und dicht gedrängte Truppen. Rechtsklicke auf eine feindliche Einheit oder ein feindliches Gebäude.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. For the Bombard, the cursor shows "too close" under 20 m and the order is refused.
-- **Range:** 150 m for both (sight range × 12.5 m for the Bombard, × 7.5 m for the Galleass), a little more from high ground; the Bombard needs at least 20 m. A target further away: the cannon moves into range first.
-- **Rate:** one shot about every 10 s, varied at random by up to 20 %.
-- **Damage:** Bombard 45, Galleass 50 to the unit hit, minus its armour; at least 1. Buildings lose 50 (Galleass 35) structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** a ball that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 1 m with [experience](../mechanics/experience.md).
-- **Ammunition:** the Bombard uses 45 per shot from a bar of 150 (3 shots). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The Galleass's shots cost nothing.
-- **Hold fire:** a new Bombard starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off; pressing Hold Fire later ends the attack.
+- **Ziel:** Jede feindliche Einheit, jedes Gebäude, jede Formation. Bei der Bombarde zeigt der Mauszeiger unter 20 m „zu nah“, und der Befehl wird verweigert.
+- **Reichweite:** 150 m bei beiden (Sichtweite × 12,5 m bei der Bombarde, × 7,5 m bei der Galeasse), von erhöhtem Gelände etwas mehr; die Bombarde braucht mindestens 20 m. Ist das Ziel weiter weg, rückt das Geschütz erst auf Schussweite heran.
+- **Schussfolge:** Etwa alle 10 s ein Schuss, mit zufälligen Abweichungen von bis zu 20 %.
+- **Schaden:** Bombarde 45, Galeasse 50 bei der getroffenen Einheit, abzüglich ihrer Rüstung; mindestens 1. Gebäude verlieren 50 (Galeasse 35) Festigkeit pro Treffer. Ein Schuss von oben bringt 5 % mehr pro Meter Höhe, höchstens das Doppelte.
+- **Umkreis:** Trifft eine Kugel eine Einheit an Land oder den Boden, nimmt jede Einheit im Umkreis von 8 m ein Zehntel des Schadens, abzüglich ihrer Rüstung: auch deine eigenen und die deiner Verbündeten. Trifft sie ein Gebäude, ergeht es den Einheiten genauso, die daran bauen oder es reparieren.
+- **Zielen:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, bis auf etwa 8 m nach jeder Seite bei voller Reichweite; mit [Erfahrung](../mechanics/experience.md) sinkt sie auf bis zu 1 m.
+- **Munition:** Die Bombarde verbraucht 45 pro Schuss aus einem Balken von 150 (3 Schüsse). Er füllt sich von selbst auf, etwa alle 2 s um 2 Punkte, und alle 5 s um 10 im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Die Schüsse der Galeasse kosten nichts.
+- **Nicht schießen:** Eine neue Bombarde steht anfangs auf „Nicht schießen“: Sie schießt nur auf deinen Befehl, bis du auf [Feuer frei](fire-at-will.md) klickst. Dieser Befehl schaltet [Nicht schießen](hold-fire.md) aus; klickst du später auf „Nicht schießen“, endet der Angriff.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Bombarde](../units/bombard.md), [Galeasse](../units/bombard-boat.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

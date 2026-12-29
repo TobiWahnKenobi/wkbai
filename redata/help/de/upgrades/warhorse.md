@@ -21,7 +21,7 @@ translation-of: 8303075dab36
 
 ## Rolle <!-- #role -->
 
-The last step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Stirrups](stirrup.md)), offered once your Manor has grown into a Castle. It costs 800 food and 150 gold.
+Die letzte Stufe der Waffenreihe für die schwere Kavallerie in der Schmiede (nach den [Steigbügeln](stirrup.md)); sie wird angeboten, sobald dein Gutshof zur Burg geworden ist. Sie kostet 800 Nahrung und 150 Gold.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The last step of the heavy cavalry's weapon line at the Blacksmith (after the [H
 
 ## Tipps <!-- #tips -->
 
-- Expensive, so worth it only for a large cavalry army.
+- Teuer, lohnt sich also nur für eine große Reiterarmee.

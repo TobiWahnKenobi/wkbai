@@ -21,7 +21,7 @@ translation-of: 56bb6000f632
 
 ## Rolle <!-- #role -->
 
-An Observatory research that lets your people see further.
+Eine Forschung des Observatoriums, mit der deine Leute weiter sehen.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Observatory research that lets your people see further.
 
 ## Tipps <!-- #tips -->
 
-- Cheap (100 gold) and useful on large maps.
+- Billig (100 Gold) und nützlich auf großen Karten.

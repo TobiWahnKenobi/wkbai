@@ -21,7 +21,7 @@ translation-of: d19de4f90025
 
 ## Rolle <!-- #role -->
 
-A Cathedral research in stonework that unlocks the [stone fort](../buildings/fort-stone.md) and the upgrade from wooden to stone fort.
+Eine Forschung der Kathedrale zur Baukunst, die die [Heilige Festung](../buildings/fort-stone.md) und den Ausbau vom hölzernen Fort zur Heiligen Festung freischaltet.
 
 ## Erforscht in <!-- #researched-at -->
 

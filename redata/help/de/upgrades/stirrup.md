@@ -21,7 +21,7 @@ translation-of: a22306f4efd4
 
 ## Rolle <!-- #role -->
 
-The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
+Die zweite Stufe der Waffenreihe für die schwere Kavallerie in der Schmiede (nach den [Hufeisen](horse-shoe.md)): Deine schwere Kavallerie ([Knappen](../units/mounted-spearman.md), [Ritter](../units/knight.md), [Schlachtreiter](../units/heavy-horseman.md), [Heilige Krieger](../units/monastic-knight.md)) schlägt noch härter zu. Sie wird angeboten, sobald dein Gutshof zum Bergfried geworden ist.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The second step of the heavy cavalry's weapon line at the Blacksmith (after the 
 
 ## Tipps <!-- #tips -->
 
-- Stirrups make the most of a cavalry charge: research them before a big push.
+- Steigbügel holen das Beste aus einem Sturmangriff der Kavallerie heraus: Erforsche sie vor einem großen Vorstoß.

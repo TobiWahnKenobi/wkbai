@@ -8,21 +8,21 @@ translation-of: 45324b0fec79
 
 ## Rolle <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) heals the wounded men of one of your formations with food. Right-click a unit in a formation of yours that has wounded men; the cursor shows the heal cursor.
+Ein [Vorratswagen](../units/supply-wagon.md) heilt die Verwundeten einer deiner Formationen mit Nahrung. Rechtsklicke auf eine Einheit in einer deiner Formationen, in der es Verwundete gibt; der Mauszeiger wird zum Heilzeiger.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** a formation of yours with at least one wounded member.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked.
-- **Effect:** each second, every wounded member of that formation gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full. Machines and elementals in it don't count.
-- **Cost:** 1 food from your stock for every man healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody in the formation is wounded any more.
+- **Ziel:** Eine deiner Formationen mit mindestens einem Verwundeten.
+- **Abstand:** Der Wagen fährt bis auf 5 m an die angeklickte Einheit heran.
+- **Wirkung:** Jede Sekunde erhält jedes verwundete Mitglied der Formation 5 Trefferpunkte zurück (etwa 8 mit [Chirurgie](../upgrades/surgery.md)), nie über den vollen Wert hinaus. Maschinen und Elementare darin zählen nicht.
+- **Kosten:** 1 Nahrung aus deinem Vorrat für jeden Geheilten, jede Sekunde. Ist keine Nahrung mehr da, hört der Wagen auf zu heilen.
+- **Ende:** Wenn in der Formation niemand mehr verwundet ist.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Vorratswagen](../units/supply-wagon.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

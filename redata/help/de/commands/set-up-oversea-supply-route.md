@@ -12,15 +12,15 @@ translation-of: b61601326bef
 
 ## Rolle <!-- #role -->
 
-Tells the cogs of this [Dock](../buildings/dock-wood.md) which Dock to ship its goods to. Press the button, then click the other Dock; the cursor shows the delivery cursor over a Dock.
+Sagt den Koggen dieses [Hafens](../buildings/dock-wood.md), in welchen Hafen sie seine Waren bringen sollen. Klicke auf die Schaltfläche und dann auf den anderen Hafen; über einem Hafen zeigt der Mauszeiger das Liefersymbol.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** another Dock.
-- **Effect:** a [Cog](../units/cog.md) set to work at this Dock ([Deliver Resources (Cog)](cog-set-up-drop-off-dock.md)) loads up to 500 of the goods stored here, once at least 50 are waiting, sails them to the chosen Dock and unloads them there.
-- **Filling the Dock:** give a Village an [overland supply line](set-up-overland-supply-route.md) to this Dock, so its carts bring their goods here.
-- **Without a line:** a cog takes the goods to your Dock nearest to a Manor-type building that a cart can reach.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Ziel:** ein anderer Hafen.
+- **Wirkung:** Eine [Kogge](../units/cog.md), die für diesen Hafen arbeitet ([Rohstoffe abliefern (Kogge)](cog-set-up-drop-off-dock.md)), lädt bis zu 500 der hier gelagerten Waren, sobald mindestens 50 bereitliegen, segelt damit zum gewählten Hafen und lädt sie dort aus.
+- **Den Hafen füllen:** Gib einem Dorf eine [Nachschublinie über Land](set-up-overland-supply-route.md) zu diesem Hafen, dann bringen seine Karren ihre Waren hierher.
+- **Ohne Linie:** Eine Kogge bringt die Waren zu dem deiner Häfen, der einem Gebäude vom Typ Gutshof am nächsten liegt und von dem aus ein Karren es erreichen kann.
+- **Rückgängig machen:** [Nachschublinie aufheben](clear-supply-route.md).
 
 ## Angeboten von <!-- #offered-by -->
 

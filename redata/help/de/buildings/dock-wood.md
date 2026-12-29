@@ -27,20 +27,20 @@ blueprint: Dock Wood
 
 ## Rolle <!-- #role -->
 
-The dock builds ships: cogs to carry troops and goods, and warships (arrow boats, fire boats, mangonel boats, bombard boats). It can also run supply routes over sea or land.
+Der Hafen baut Schiffe: Koggen, die Truppen und Waren befördern, und Kriegsschiffe (Korsaren, Brander, Karacken, Galeassen). Er kann auch Nachschublinien über See oder über Land betreiben.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Builds ships** (see the list below; [ships](../mechanics/naval.md)).
-- **Repairs ships:** a damaged boat is mended at a dock ([Repair (Docking)](../commands/docking.md)).
-- **Supply lines:** cogs carry goods between docks, carts overland ([supply routes](../mechanics/naval.md#supply-routes)).
-- **Only without AI Generals:** it is offered only when no AI plays ([docks](../mechanics/naval.md#docks-only-without-ai-generals)).
+- **Baut Schiffe** (siehe Liste unten; [Schiffe](../mechanics/naval.md)).
+- **Repariert Schiffe:** Ein beschädigtes Schiff wird in einem Hafen ausgebessert ([Reparieren (im Hafen)](../commands/docking.md)).
+- **Nachschublinien:** Koggen bringen Waren von Hafen zu Hafen, Karren über Land ([Nachschublinien](../mechanics/naval.md#supply-routes)).
+- **Nur ohne Computergeneräle:** Er wird nur angeboten, wenn kein Computergeneral mitspielt ([Häfen](../mechanics/naval.md#docks-only-without-ai-generals)).
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 600.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The dock builds ships: cogs to carry troops and goods, and warships (arrow boats
 
 ## Tipps <!-- #tips -->
 
-- Only maps with water need one.
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.
+- Nur Karten mit Wasser brauchen einen.
+- Mit [Nachschublinie übers Meer einrichten](../commands/set-up-oversea-supply-route.md) bringen Koggen Waren von weit her nach Hause.

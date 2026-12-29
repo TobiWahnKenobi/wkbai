@@ -21,7 +21,7 @@ translation-of: 9f6fa620924c
 
 ## Rolle <!-- #role -->
 
-A University research that improves the [Sawmill](../buildings/sawmill.md).
+Eine Forschung der Universität, die das [Sägewerk](../buildings/sawmill.md) verbessert.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Sawmill](../buildings/sawmill.md).
 
 ## Tipps <!-- #tips -->
 
-- Worth it when you need a lot of wood for walls, forts and engines.
+- Lohnt sich, wenn du viel Holz für Mauern, Forts und Belagerungsgeräte brauchst.

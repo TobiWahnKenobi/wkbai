@@ -12,17 +12,17 @@ translation-of: a4545faf2c13
 
 ## Rolle <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a ball of bile that leaves a poison cloud, wearing down every unit around where it lands. Press the button and click a target, or right-click the target.
+Einer der drei Fernangriffe des [Todeswurms](../units/infernal-engine.md): ein Ball aus Galle, der eine Giftwolke hinterlässt und allen Einheiten rings um den Aufschlag zusetzt. Klicke auf die Schaltfläche und dann auf ein Ziel, oder klicke das Ziel mit der rechten Maustaste an.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** where the bile lands, every unit within 15 m loses 10 hit points every 3 s. Armour doesn't help, and your own and allied units are hurt too.
-- **Duration:** 8 ticks, about 24 s: up to 80 hit points for a unit that stays in the cloud.
-- **Cost:** 30 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm spits once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** jede feindliche Einheit, jedes feindliche Gebäude und jede feindliche Formation.
+- **Reichweite:** 60 m (Sichtweite × 5 m), von einer Anhöhe etwas mehr. Ist das Ziel weiter weg, kriecht der Todeswurm erst näher heran.
+- **Wirkung:** Wo die Galle aufschlägt, verliert jede Einheit im Umkreis von 15 m alle 3 s 10 Trefferpunkte. Rüstung hilft nicht, und auch deine eigenen und verbündeten Einheiten nehmen Schaden.
+- **Dauer:** 8 Schübe, etwa 24 s: bis zu 80 Trefferpunkte für eine Einheit, die in der Wolke bleibt.
+- **Kosten:** 30 Mana. Der Manabalken des Todeswurms fasst 60 und ist anfangs leer. Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Solange zu wenig da ist, ist die Schaltfläche grau.
+- **Ein Schuss pro Befehl:** Der Todeswurm spuckt einmal und wartet dann auf den nächsten Befehl.
+- Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf.
 
 ## Angeboten von <!-- #offered-by -->
 

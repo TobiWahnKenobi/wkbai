@@ -27,20 +27,20 @@ blueprint: Armoury Stone
 
 ## Rolle <!-- #role -->
 
-The armoury trains sappers and siege engines (mangonels, bombards, explosive carts and, on the Imperial path, war elephants). It needs a Barracks.
+Die Waffenkammer bildet Sappeure aus und baut Belagerungsgeräte (Mangonels, Bombarden, Sprengkarren und auf dem imperialen Weg Kriegselefanten). Sie braucht eine Kaserne.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** sappers and siege engines (see the list below).
-- **Research:** [Explosive Mine](../upgrades/explosive-mine.md), which lets sappers bury [explosive mines](explosive-mine.md).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
+- **Bildet aus:** Sappeure und Belagerungsgeräte (siehe Liste unten).
+- **Forschung:** [Sprengmine](../upgrades/explosive-mine.md); damit können Sappeure [Sprengminen](explosive-mine.md) vergraben.
+- **Nachschub:** Bogenschützen, Musketiere, Belagerungsgeräte und andere Truppen mit Munition, deine und die deiner Verbündeten, bekommen etwa alle 5 Sekunden 10 Schuss zurück, solange sie höchstens 25 m entfernt sind; mit dem [Nachschubwesen](../upgrades/logistics.md) sind es 50 m.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 800.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -70,6 +70,6 @@ The armoury trains sappers and siege engines (mangonels, bombards, explosive car
 
 ## Tipps <!-- #tips -->
 
-- Train sappers here to build battering rams, siege towers and trebuchets in the field.
-- Siege engines parked next to it refill their ammunition.
-- Research [Explosive Mine](../upgrades/explosive-mine.md) here.
+- Bilde hier Sappeure aus, die im Feld Rammböcke, Belagerungstürme und Triboke bauen.
+- Belagerungsgeräte, die neben ihr stehen, füllen ihre Munition auf.
+- Erforsche hier die [Sprengmine](../upgrades/explosive-mine.md).

@@ -8,24 +8,24 @@ translation-of: 092c87de0906
 
 ## Rolle <!-- #role -->
 
-The stone throw of the [Mangonel](../units/mangonel.md) and the [Carrack](../units/mangonel-boat.md): a heavy ball that smashes buildings and hurts every unit near where it lands. Right-click an enemy unit or building.
+Der Steinwurf des [Mangonels](../units/mangonel.md) und der [Karacke](../units/mangonel-boat.md): eine schwere Kugel, die Gebäude zertrümmert und jede Einheit nahe der Einschlagstelle verletzt. Rechtsklicke auf eine feindliche Einheit oder ein feindliches Gebäude.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" for a target nearer than 15 m, and the order is refused.
-- **Range:** 90 m for the Mangonel, 150 m for the Carrack (sight range × 7.5 m), a little more from high ground; at least 15 m. A target further away: the engine moves closer first. If the target then gets out of range, it stops.
-- **Rate:** one throw about every 7 s (Carrack 8 s), varied at random by up to 20 %.
-- **Damage:** Mangonel 30, Carrack 35 to the unit hit, minus its armour; at least 1. Buildings lose 40 (Carrack 25) structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** when the ball hits a unit on land, or the ground, every unit within 8 m takes a tenth of the damage, minus its own armour. That includes your own and your allies' units. When it hits a building, the units building or repairing it take that tenth. A ball landing on a field damages the field.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). The Carrack always scatters at least 5 m, even close in. A Mangonel's shot at a boat isn't scattered.
-- **Ammunition:** the Mangonel uses 20 per throw from a bar of 75 (3 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The Carrack's throws cost nothing.
-- **Hold fire:** a new Mangonel starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Ziel:** Jede feindliche Einheit, jedes Gebäude, jede Formation. Ist das Ziel näher als 15 m, zeigt der Mauszeiger „zu nah“, und der Befehl wird verweigert.
+- **Reichweite:** 90 m beim Mangonel, 150 m bei der Karacke (Sichtweite × 7,5 m), von erhöhtem Gelände etwas mehr; mindestens 15 m. Ist das Ziel weiter weg, rückt das Geschütz erst näher heran. Gerät das Ziel danach außer Reichweite, hört es auf.
+- **Schussfolge:** Etwa alle 7 s ein Wurf (Karacke 8 s), mit zufälligen Abweichungen von bis zu 20 %.
+- **Schaden:** Mangonel 30, Karacke 35 bei der getroffenen Einheit, abzüglich ihrer Rüstung; mindestens 1. Gebäude verlieren 40 (Karacke 25) Festigkeit pro Treffer. Ein Schuss von oben bringt 5 % mehr pro Meter Höhe, höchstens das Doppelte.
+- **Umkreis:** Trifft die Kugel eine Einheit an Land oder den Boden, nimmt jede Einheit im Umkreis von 8 m ein Zehntel des Schadens, abzüglich ihrer eigenen Rüstung. Das gilt auch für deine eigenen Einheiten und die deiner Verbündeten. Trifft sie ein Gebäude, bekommen die Einheiten dieses Zehntel ab, die daran bauen oder es reparieren. Eine Kugel, die auf einem Feld landet, beschädigt das Feld.
+- **Zielen:** Ob ein Wurf trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, bis auf etwa 8 m nach jeder Seite bei voller Reichweite; mit [Erfahrung](../mechanics/experience.md) sinkt sie auf bis zu 2 m. Die Karacke streut immer mindestens 5 m, selbst aus der Nähe. Schießt ein Mangonel auf ein Schiff, gibt es keine Streuung.
+- **Munition:** Der Mangonel verbraucht 20 pro Wurf aus einem Balken von 75 (3 Würfe). Er füllt sich von selbst auf, etwa alle 2 s um 2 Punkte, und alle 5 s um 10 im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Die Würfe der Karacke kosten nichts.
+- **Nicht schießen:** Ein neuer Mangonel steht anfangs auf „Nicht schießen“: Er schießt nur auf deinen Befehl, bis du auf [Feuer frei](fire-at-will.md) klickst. Dieser Befehl schaltet [Nicht schießen](hold-fire.md) aus.
 
 ## Angeboten von <!-- #offered-by -->
 
 <!-- gen:trained -->
 - **Angeboten von:** [Karacke](../units/mangonel-boat.md), [Mangonel](../units/mangonel.md)
-- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Orders](../controls/orders.md#the-right-click)).
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
 <!-- /gen:trained -->
 
 ## Voraussetzungen <!-- #needs -->

@@ -21,7 +21,7 @@ translation-of: ddd5d264a64e
 
 ## Rolle <!-- #role -->
 
-A Cathedral research in medicine: wounded troops recover better.
+Eine medizinische Forschung der Kathedrale: Verwundete Truppen erholen sich besser.
 
 ## Erforscht in <!-- #researched-at -->
 

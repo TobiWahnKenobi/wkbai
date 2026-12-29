@@ -15,7 +15,7 @@ blueprint: Keep_Celestial
 | | |
 |---|---|
 | Festigkeit (Zustand des Gebäudes) | 1500 |
-| Fernkampfangriff | 15 per arrow |
+| Fernkampfangriff | 15 pro Pfeil |
 | Reparaturkosten | 750 Holz, 150 Gold |
 | Sichtweite | 10 |
 <!-- /facts:static -->
@@ -23,23 +23,23 @@ blueprint: Keep_Celestial
 
 ## Rolle <!-- #role -->
 
-The Imperial Keep is your Manor's second level. The Manor becomes this Keep by itself when you finish a Monastery. It is stronger (structural integrity 1500), still trains peasants and carts, and opens the second tier of research at the Blacksmith.
+Der Imperiale Bergfried ist die zweite Ausbaustufe deines Gutshofs. Der Gutshof wird von selbst zu diesem Bergfried, wenn du ein Kloster fertigstellst. Er ist stärker (Festigkeit 1500), bildet weiter Bauern aus und baut Karren und öffnet die zweite Forschungsstufe in der Schmiede.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Its own archers:** four archers live inside. About every 5 seconds each looses an arrow. Its range is its sight (10, about 50 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Shelter for peasants:** 50 places. [Sanctuary (Ring Bell)](../commands/ring-bell.md) sends every peasant to the nearest of your buildings with room within 200 m; [Sanctuary (Recall Peasants)](../commands/recall-peasants.md) sends them back to the work they left. Soldiers can't be ordered inside (only Artos can enter). After the [Crossbow](../upgrades/crossbow.md) research everyone inside shoots too, sheltering peasants included.
-- **Stores goods:** peasants and carts deliver here, straight into your stock. If an enemy destroys it, they take a share of your stock ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
-- **Militia:** [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms every peasant at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Falling:** below 10% of its strength, everyone inside runs out unhurt.
+- **Eigene Bogenschützen:** Im Innern leben vier Bogenschützen. Etwa alle 5 Sekunden schießt jeder einen Pfeil ab. Die Reichweite entspricht der Sichtweite (10, etwa 50 m, von einer Anhöhe etwas mehr). Ziel sind nur feindliche Einheiten, nie Gebäude: immer die nächsten, je zwei Schüsse auf ein Ziel. Pfeile richten 15 Schaden an, mehr, wenn das Ziel tiefer steht (bis zum Doppelten), und die [Waffen der leichten Infanterie](../upgrades/light-infantry-iron-tipped-weapon.md) aus der Schmiede machen sie stärker.
+- **Schutz für Bauern:** 50 Plätze. [Zuflucht (Glocke läuten)](../commands/ring-bell.md) schickt jeden Bauern in das nächste deiner Gebäude, das im Umkreis von 200 m noch Platz hat; [Zuflucht (Bauern zurückrufen)](../commands/recall-peasants.md) schickt sie zurück an die Arbeit, die sie verlassen haben. Soldaten kannst du nicht hineinschicken (nur Artos kann hinein). Nach der Forschung [Armbrust](../upgrades/crossbow.md) schießt jeder im Innern mit, auch die Bauern, die hier Schutz suchen.
+- **Lagert Waren:** Bauern und Karren liefern hier ab, direkt in deinen Vorrat. Zerstört ein Feind das Gebäude, nimmt er sich einen Teil deines Vorrats ([Säcke und Verluste](../mechanics/resources.md#sacks-and-losses)).
+- **Miliz:** [Alle Bauern zur Miliz einziehen](../commands/conscript-all-peasants.md) bewaffnet alle Bauern auf einmal; [Alle Milizionäre wieder zu Bauern machen](../commands/demob-all-militia.md) schickt sie zurück an die Arbeit.
+- **Nachschub:** Bogenschützen, Musketiere, Belagerungsgeräte und andere Truppen mit Munition, deine und die deiner Verbündeten, bekommen etwa alle 5 Sekunden 10 Schuss zurück, solange sie höchstens 25 m entfernt sind; mit dem [Nachschubwesen](../upgrades/logistics.md) sind es 50 m.
+- **Kurz vor dem Fall:** Sinkt die Festigkeit unter 10 %, laufen alle unverletzt heraus.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 1500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 1500.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Feuer:** Jeder Brandpfeil, der trifft, setzt das Gebäude mit 2,5 % Wahrscheinlichkeit in Brand. Kümmert sich niemand darum, wächst das Feuer, bis das Gebäude niedergebrannt ist, und es kann auf Gebäude im Umkreis von 25 m überspringen. Lass Bauern das [Feuer löschen](../commands/extinguish.md).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -74,6 +74,6 @@ The Imperial Keep is your Manor's second level. The Manor becomes this Keep by i
 
 ## Tipps <!-- #tips -->
 
-- Use [Sanctuary (Ring Bell)](../commands/ring-bell.md) to send peasants into shelter during a raid.
-- Unlike the Manor, it refills the ammunition of archers and siege engines near it.
-- Researches marked for the second Manor level now show up.
+- Mit [Zuflucht (Glocke läuten)](../commands/ring-bell.md) bringst du deine Bauern bei einem Überfall in Sicherheit.
+- Anders als der Gutshof füllt er die Munition von Bogenschützen und Belagerungsgeräten in seiner Nähe auf.
+- Forschungen, die die zweite Ausbaustufe des Gutshofs verlangen, erscheinen jetzt.

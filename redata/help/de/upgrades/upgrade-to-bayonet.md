@@ -21,7 +21,7 @@ translation-of: 72b07f47b80e
 
 ## Rolle <!-- #role -->
 
-A research at the University or Scriptorium that gives your gunners a plug bayonet, so they can fight hand to hand as well as shoot. Existing gunners get it too.
+Eine Forschung der Universität oder des Skriptoriums, die deinen Musketieren ein Spundbajonett gibt, sodass sie nicht nur schießen, sondern auch im Nahkampf bestehen können. Auch vorhandene Musketiere bekommen es.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -50,4 +50,4 @@ A research at the University or Scriptorium that gives your gunners a plug bayon
 
 ## Tipps <!-- #tips -->
 
-- See the [Gunner (with Bayonet)](../units/gunner-bayonet.md) page for switching between the two.
+- Wie du zwischen beiden wechselst, steht auf der Seite [Musketier mit Bajonett](../units/gunner-bayonet.md).

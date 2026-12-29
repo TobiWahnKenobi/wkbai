@@ -17,7 +17,7 @@ translation-of: 9ebe927a909b
 
 ## Rolle <!-- #role -->
 
-The Guildhall's fort plans: after this research, peasants can build the [wooden fort](../buildings/fort-wood.md) (a Barracks is needed too), and watch towers can be turned into forts.
+Die Baupläne des Gildenhauses für Forts: Nach dieser Forschung können Bauern das [hölzerne Fort](../buildings/fort-wood.md) bauen (eine Kaserne ist auch nötig), und Wachtürme lassen sich zu Forts ausbauen.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -45,4 +45,4 @@ The Guildhall's fort plans: after this research, peasants can build the [wooden 
 
 ## Tipps <!-- #tips -->
 
-- Forts guard outlying Villages well.
+- Forts schützen abgelegene Dörfer gut.

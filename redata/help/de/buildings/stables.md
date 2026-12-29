@@ -27,18 +27,18 @@ blueprint: Stables
 
 ## Rolle <!-- #role -->
 
-The stables train every horseman: mounted spearmen and javelineers from the start, then knights, heavy horsemen, mounted bowwomen and hand gunners depending on your path and research.
+Die Ställe bilden alle Reiter aus: Knappen und Speerwerfer von Anfang an, dann je nach Weg und Forschung Ritter, Schlachtreiter, Berittene Jägerinnen und Dragoner.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Trains** every kind of horseman (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new riders start training at once.
+- **Bilden aus:** Reiter aller Art (siehe Liste unten).
+- **Sammelpunkt:** Setz ihn auf eine [Übungspuppe](training-dummy.md), und neue Reiter fangen sofort an zu üben.
 
 ## Verteidigung <!-- #defence -->
 
-- **Strength:** 200. Weak: keep it inside your walls.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Festigkeit:** 200. Schwach: Halte sie innerhalb deiner Mauern.
+- **Was Schaden macht:** Soldaten richten kaum etwas aus (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](../mechanics/siege.md#structural-damage)).
+- **Reparatur:** Bauern [reparieren](../commands/repair.md) das Gebäude und bezahlen dabei Schritt für Schritt ([Festigkeit und Reparatur](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Gebaut von <!-- #built-by -->
 
@@ -66,5 +66,5 @@ The stables train every horseman: mounted spearmen and javelineers from the star
 
 ## Tipps <!-- #tips -->
 
-- Fast cavalry from here answers raids on outlying Villages.
-- It is fragile for its price: don't build it on the edge of town.
+- Schnelle Kavallerie von hier hilft gegen Überfälle auf abgelegene Dörfer.
+- Für ihren Preis halten sie wenig aus: Bau sie nicht an den Stadtrand.

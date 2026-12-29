@@ -12,12 +12,12 @@ translation-of: aaaca02e1016
 
 ## Rolle <!-- #role -->
 
-Ends a [Scout](../units/scout.md)'s [Recon](recon.md): he stops exploring and waits for your orders.
+Beendet das [Erkunden](recon.md) eines [Spähers](../units/scout.md): Er hört damit auf und wartet auf deine Befehle.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **How to give it:** select the exploring scout and click the button. It shows only while he is on recon.
-- **What happens:** he stops where he is, no longer runs from enemies by himself, and is under your direct command again. The button turns back into Recon.
+- **So gibst du den Befehl:** Wähle den Späher aus, der gerade erkundet, und klicke auf die Schaltfläche. Sie erscheint nur, solange er erkundet.
+- **Was geschieht:** Er bleibt stehen, wo er ist, läuft nicht mehr von selbst vor Feinden weg und hört wieder direkt auf dich. Die Schaltfläche heißt wieder „Erkunden“.
 
 ## Angeboten von <!-- #offered-by -->
 

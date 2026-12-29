@@ -21,7 +21,7 @@ translation-of: b387327124dd
 
 ## Rolle <!-- #role -->
 
-The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [mounted hand gunners](../units/mounted-hand-gunner.md).
+Der imperiale Weg zum Schießpulver, erforscht im Skriptorium: Er schaltet [Musketiere](../units/gunner.md) und [Dragoner](../units/mounted-hand-gunner.md) frei.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunner
 
 ## Tipps <!-- #tips -->
 
-- Mounted hand gunners come only from this research.
+- Dragoner bekommst du nur durch diese Forschung.

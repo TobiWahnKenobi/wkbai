@@ -1,21 +1,21 @@
 ---
-title: Commands
+title: Befehle
 order: 53
 translation-of: 05cb4a3f7d5d
 ---
 
-# Commands <!-- #commands -->
+# Befehle <!-- #commands -->
 
-Every order and button that units and buildings offer. Some have a button of their own; others are given with the mouse, usually a right-click on the target (see [Orders](../controls/orders.md)). Training a unit, putting up a building and buying research are buttons too: their pages are the [unit](../units/index.md), [building](../buildings/index.md) and [upgrade](../upgrades/index.md) pages.
+Alle Befehle und Schaltflächen, die Einheiten und Gebäude anbieten. Manche haben eine eigene Schaltfläche, andere gibst du mit der Maus, meist mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md)). Auch das Ausbilden einer Einheit, der Bau eines Gebäudes und das Erforschen einer Verbesserung sind Schaltflächen; sie stehen auf den Seiten der [Einheiten](../units/index.md), [Gebäude](../buildings/index.md) und [Verbesserungen](../upgrades/index.md).
 
-![An archer selected: its command buttons round the selection panel](shot:gamedata-commands)
+![Ein ausgewählter Bogenschütze mit seinen Befehlsschaltflächen rings um das Auswahlfeld](shot:gamedata-commands)
 
-Spells, prayers and acts of God draw on a charge that refills over time; their buttons stay grey until there is enough.
+Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit wieder füllt; ihre Schaltflächen bleiben grau, bis genug da ist.
 
 <!-- gen:index -->
 ## Bewegung und Kampf
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Angreifen](attack.md) | nein | 40 Einheiten |
 | [Bewegen](move.md) | ja | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Tribok](../units/trebuchet.md) |
@@ -28,7 +28,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Feuer (Mangonel)](fire-mangonel.md) | nein | [Karacke](../units/mangonel-boat.md), [Mangonel](../units/mangonel.md) |
 | [Feuer (Tribok)](fire-trebuchet.md) | nein | [Tribok](../units/trebuchet.md) |
 | [Feuer frei](fire-at-will.md) | ja | 19 Einheiten und 16 Gebäude |
-| [Flieht](run-away.md) | ja | 11 Einheiten |
+| [Fliehen](run-away.md) | ja | 11 Einheiten |
 | [Halt](halt.md) | nein | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Sprengkarren](../units/explosive-cart.md) |
 | [Nach Belieben angreifen](aggression.md) | ja | 22 Einheiten |
 | [Nicht schießen](hold-fire.md) | ja | 20 Einheiten und 16 Gebäude |
@@ -40,7 +40,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 ## Formationen
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Formieren](formation.md) | ja | 28 Einheiten |
 | [In Formation gehen](join-formation.md) | nein | 28 Einheiten |
@@ -49,7 +49,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 ## Arbeit und Versorgung
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Bauernhof](farm.md) | ja | [Bauer](../units/peasant.md) |
 | [Entschärfen](defuse-mine.md) | nein | [Sappeur](../units/sapper.md) |
@@ -78,7 +78,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 ## Gebäude und Garnisonen
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Alle Bauern zur Miliz einziehen](conscript-all-peasants.md) | ja | 10 Gebäude |
 | [Alle Milizionäre wieder zu Bauern machen](demob-all-militia.md) | ja | 10 Gebäude |
@@ -112,7 +112,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 ## Gebete und Zauber
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Berserkerwut](make-baresark.md) | ja | [Sukkubus](../units/succubus.md) |
 | [Besessenheit](possess.md) | ja | [Sukkubus](../units/succubus.md) |
@@ -149,7 +149,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 ## Besondere Fähigkeiten
 
-| Befehl | Schaltfläche | Offered by |
+| Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Aas fressen](eat-carrion.md) | nein | [Bogenschütze](../units/archer.md) |
 | [Abaddon: Spieler des Ziels angreifen](abaddon-attack-player-of-target.md) | nein | [Abaddon](../units/abaddon.md) |

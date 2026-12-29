@@ -12,13 +12,13 @@ translation-of: 5162aebf22a1
 
 ## Rolle <!-- #role -->
 
-Sends every unit out of the building. The button shows while anyone is inside.
+Schickt alle Einheiten aus dem Gebäude. Die Schaltfläche erscheint, solange jemand darin ist.
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Order:** one unit leaves every 0.3 s, heavy infantry and cavalry first.
-- **Where to:** a Fort, Holy Fortress or Watch Tower sets them down in a ring 10 m around it; other buildings at the nearest free spot. Peasants who work go back to their work.
-- **Late comers:** units that go in after you pressed it stay inside.
+- **Reihenfolge:** Alle 0,3 s kommt eine Einheit heraus, schwere Infanterie und Kavallerie zuerst.
+- **Wohin:** Fort, Heilige Festung und Wachturm setzen sie in einem Ring von 10 m um sich ab, andere Gebäude an der nächsten freien Stelle. Bauern, die Arbeit haben, gehen wieder an ihre Arbeit.
+- **Nachzügler:** Einheiten, die erst nach deinem Klick hineingehen, bleiben drin.
 
 ## Angeboten von <!-- #offered-by -->
 

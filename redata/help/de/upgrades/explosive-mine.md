@@ -21,7 +21,7 @@ translation-of: 37e46016ed8b
 
 ## Rolle <!-- #role -->
 
-An Armoury research that lets sappers bury [explosive mines](../buildings/explosive-mine.md).
+Eine Forschung der Waffenkammer, mit der Sappeure [Sprengminen](../buildings/explosive-mine.md) vergraben können.
 
 ## Erforscht in <!-- #researched-at -->
 
