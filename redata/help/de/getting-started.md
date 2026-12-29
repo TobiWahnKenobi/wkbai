@@ -1,42 +1,42 @@
 ---
-title: Your first skirmish
+title: Dein erstes Gefecht
 order: 1
 translation-of: 0e4053db2722
 ---
 
-# Your first skirmish <!-- #your-first-skirmish -->
+# Dein erstes Gefecht <!-- #your-first-skirmish -->
 
-A skirmish is a single game against the computer on a map of your choice. This page walks through the first ten minutes.
+Ein Gefecht ist eine einzelne Partie gegen den Computer auf einer Karte deiner Wahl. Diese Seite führt dich durch die ersten zehn Minuten.
 
-![A skirmish just started: your manor, its palisade and four peasants](shot:core-game-start)
+![Ein Gefecht hat gerade begonnen: dein Gutshof, seine Palisade und vier Bauern](shot:core-game-start)
 
-## Start a game <!-- #start-a-game -->
+## Eine Partie beginnen <!-- #start-a-game -->
 
-1. In the [main menu](ui/frontend/main.md) choose **Skirmish**.
-2. On the [Players tab](ui/frontend/skirmish/players.md) pick a map; *2 Player 4 Peaks* is a good first one. Put an AI General in the second position.
-3. Leave the [Settings](ui/frontend/skirmish/settings.md) as they are and press **Start**.
+1. Wähle im [Hauptmenü](ui/frontend/main.md) **Gefecht**.
+2. Such dir im [Reiter „Spieler“](ui/frontend/skirmish/players.md) eine Karte aus; *4 Peaks (2)* ist gut für den Anfang. Setze einen Computergeneral auf den zweiten Platz.
+3. Lass die [Einstellungen](ui/frontend/skirmish/settings.md), wie sie sind, und klicke auf **Starten**.
 
-## What you see <!-- #what-you-see -->
+## Was du siehst <!-- #what-you-see -->
 
-- **The top bar** shows your population and your food, wood and gold ([top bar](ui/hud/top-bar.md)).
-- **The lower left** is the [selection panel](ui/hud/selection-panel.md): what you have selected, and the [command buttons](ui/hud/command-panel.md) round its rim.
-- **The lower right** is the [minimap](ui/hud/minimap.md).
-- In the middle is your [Manor](buildings/manor.md) inside its palisade, with a few [peasants](units/peasant.md) in front of it.
+- **Die obere Leiste** zeigt deine Bevölkerung, deine Nahrung, dein Holz und dein Gold ([obere Leiste](ui/hud/top-bar.md)).
+- **Unten links** liegt die [Auswahlanzeige](ui/hud/selection-panel.md): Es zeigt, was du ausgewählt hast, und an seinem Rand sitzen die [Befehlsschaltflächen](ui/hud/command-panel.md).
+- **Unten rechts** liegt die [Minikarte](ui/hud/minimap.md).
+- In der Mitte steht dein [Gutshof](buildings/manor.md) hinter seiner Palisade, davor ein paar [Bauern](units/peasant.md).
 
-## The first minutes <!-- #the-first-minutes -->
+## Die ersten Minuten <!-- #the-first-minutes -->
 
-1. **Put the peasants to work.** Select a peasant with a left click, then right-click a tree for wood, or a field for food. See [peasants and work](mechanics/peasants-and-work.md).
-2. **Train more peasants.** Select the manor and press its peasant button a few times. More hands are the fastest way to grow ([resources](mechanics/resources.md)).
-3. **Build farms** for food: select a peasant, open the Economic tab of the build menu and place a farm on flat land near the manor ([placing buildings](controls/building-placement.md)).
-4. **Build a barracks** once wood comes in, and train a few [spearmen](units/spearman.md) and [archers](units/archer.md) to guard your town.
-5. **Look around.** Drag the minimap or move the mouse to the screen's edge to move the [camera](controls/camera.md); the dark parts of the map are under the [fog of war](mechanics/fog-of-war.md).
+1. **Schick die Bauern an die Arbeit.** Wähle einen Bauern mit einem Linksklick aus und klicke dann mit rechts auf einen Baum für Holz oder auf ein Feld für Nahrung. Siehe [Bauern und Arbeit](mechanics/peasants-and-work.md).
+2. **Bilde weitere Bauern aus.** Wähle den Gutshof aus und klicke ein paarmal auf seine Schaltfläche für Bauern. Mit mehr Händen wächst du am schnellsten ([Rohstoffe](mechanics/resources.md)).
+3. **Baue Bauernhöfe** für Nahrung: Wähle einen Bauern aus, öffne im Baumenü den Reiter „Wirtschaftsgebäude“ und setze einen Bauernhof auf flaches Land nahe beim Gutshof ([Gebäude platzieren](controls/building-placement.md)).
+4. **Baue eine Kaserne,** sobald Holz hereinkommt, und bilde ein paar [Speerkämpfer](units/spearman.md) und [Bogenschützen](units/archer.md) aus, die deine Stadt bewachen.
+5. **Sieh dich um.** Ziehe mit der Maus über die Minikarte oder fahre an den Bildschirmrand, um die [Kamera](controls/camera.md) zu bewegen; die dunklen Teile der Karte liegen im [Kriegsnebel](mechanics/fog-of-war.md).
 
-## Winning <!-- #winning -->
+## Gewinnen <!-- #winning -->
 
-You win when no enemy can fight on; the [victory conditions](mechanics/victory-conditions.md) page explains the details and the other game modes. Press **Esc** at any time for the [game menu](ui/frontend/ingame-menu.md): save, options or leave.
+Du gewinnst, wenn kein Feind mehr weiterkämpfen kann; die Seite [Siegbedingungen](mechanics/victory-conditions.md) erklärt die Einzelheiten und die anderen Spielarten. Mit **Esc** öffnest du jederzeit das [Spielmenü](ui/frontend/ingame-menu.md): speichern, Optionen oder das Spiel verlassen.
 
-## Learn more <!-- #learn-more -->
+## Mehr erfahren <!-- #learn-more -->
 
-- [Mouse and keys](controls/index.md): selection, orders, control groups, formations.
-- [Units](units/index.md) and [buildings](buildings/index.md): what each one does and costs.
-- [Alignment](mechanics/alignment.md): the three paths your realm can take later in the game.
+- [Maus und Tasten](controls/index.md): Auswahl, Befehle, Gruppen, Formationen.
+- [Einheiten](units/index.md) und [Gebäude](buildings/index.md): was sie können und was sie kosten.
+- [Gesinnung](mechanics/alignment.md): die drei Wege, die dein Reich später einschlagen kann.

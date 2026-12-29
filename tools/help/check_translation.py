@@ -43,7 +43,7 @@ def facts(text):
         "generated parts": collections.Counter(re.findall(r"<!-- gen:.*? -->", rest)),
         "bullets": collections.Counter({"-": len(re.findall(r"^\s*(?:-|\d+\.) ", rest, re.M))}),
         "table rows": collections.Counter({"|": len(re.findall(r"^\|", rest, re.M))}),
-        "numbers": collections.Counter(n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)*", plain)),
+        "numbers": collections.Counter(n.replace(",", ".") for n in re.findall(r"(?<![A-Za-z])\d+(?:[.,]\d+)*", plain)),
     }
 
 

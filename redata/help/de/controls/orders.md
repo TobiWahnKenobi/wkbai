@@ -1,77 +1,77 @@
 ---
-title: Orders
+title: Befehle
 order: 40
 translation-of: 839cd6ef24e1
 ---
 
-# Orders <!-- #orders -->
+# Befehle <!-- #orders -->
 
-## The right-click <!-- #the-right-click -->
+## Der Rechtsklick <!-- #the-right-click -->
 
-With units selected, **right-click** where you want them to act. The [cursor](../ui/hud/cursors.md) shows in advance which order you will give: move over open ground, attack over an enemy, chop over a tree, deliver over your storehouse, and so on. Each selected unit that can carry out that order gets it; the others are left alone.
+Sind Einheiten ausgewählt, klicke mit **rechts** dorthin, wo sie etwas tun sollen. Der [Mauszeiger](../ui/hud/cursors.md) zeigt vorher, welchen Befehl du geben wirst: bewegen auf freiem Gelände, angreifen über einem Feind, fällen über einem Baum, abliefern über deinem Lagerhaus und so weiter. Jede ausgewählte Einheit, die den Befehl ausführen kann, bekommt ihn; die anderen bleiben unbehelligt.
 
-When several orders fit, **E** picks the next one before you click ([More than one order](../ui/hud/cursors.md#more-than-one-order)).
+Passen mehrere Befehle, wählt **E** vor dem Klick den nächsten ([Mehr als ein Befehl](../ui/hud/cursors.md#more-than-one-order)).
 
-Orders that need no target come from the [command buttons](../ui/hud/command-panel.md).
+Befehle, die kein Ziel brauchen, gibst du mit den [Befehlsschaltflächen](../ui/hud/command-panel.md).
 
-## Now, after or first <!-- #now-after-or-first -->
+## Jetzt, danach oder zuerst <!-- #now-after-or-first -->
 
-| Hold | The order |
+| Du hältst | Der Befehl |
 |---|---|
-| Nothing | Replaces everything the units were doing |
-| **Shift** | Joins the end of their queue: a route of several moves, or "build this, then that" |
-| **Ctrl** | Is done first; then they go back to what they were doing |
+| Nichts | Ersetzt alles, was die Einheiten gerade getan haben |
+| **Umschalt** | Kommt ans Ende ihrer Warteschlange: ein Weg über mehrere Punkte oder „erst dies bauen, dann das“ |
+| **Strg** | Wird zuerst ausgeführt; danach machen sie weiter, wo sie waren |
 
-The same keys work with the command buttons and when placing buildings.
+Dieselben Tasten wirken bei den Befehlsschaltflächen und beim Platzieren von Gebäuden.
 
-## A group sent to one place <!-- #a-group-sent-to-one-place -->
+## Eine Gruppe an einen Ort schicken <!-- #a-group-sent-to-one-place -->
 
-Several units sent to one point don't all stand on it: they spread round it in rings 3 m apart. Formations keep their shape instead (see [Formations](formations.md)).
+Schickst du mehrere Einheiten zu einem Punkt, stehen sie nicht alle darauf: Sie verteilen sich in Ringen mit 3 m Abstand darum. Formationen behalten stattdessen ihre Form (siehe [Formationen](formations.md)).
 
-## Facing with a right-drag <!-- #facing-with-a-right-drag -->
+## Blickrichtung durch Ziehen mit rechts <!-- #facing-with-a-right-drag -->
 
-![A right-drag: the flag at the destination, the white line showing the facing](shot:controls-right-drag)
+![Ziehen mit rechts: die Fahne am Ziel, die weiße Linie zeigt die Blickrichtung](shot:controls-right-drag)
 
-Press the right button on the ground, hold it and drag the way the units should face:
+Drücke auf dem Boden die rechte Maustaste, halte sie und ziehe dorthin, wohin die Einheiten blicken sollen:
 
-- the order's flag stands at the point from the moment you press;
-- after 2.5 m of dragging a short white line from the flag shows the facing;
-- let go: the units go there and turn that way. A formation wheels into the facing as it marches in.
+- die Fahne des Befehls steht vom Drücken an auf dem Punkt;
+- nach 2,5 m Ziehen zeigt eine kurze weiße Linie von der Fahne aus die Blickrichtung;
+- lass los: Die Einheiten gehen hin und drehen sich in diese Richtung. Eine Formation schwenkt schon beim Einmarsch.
 
-Without a drag, they face the way they walked.
+Ohne Ziehen blicken sie in die Richtung, in die sie gelaufen sind.
 
-## Flags <!-- #flags -->
+## Fahnen <!-- #flags -->
 
-A move to the ground plants a flag where the units go (a buoy on water). It stays until they are there or stop. With Shift every point of the route gets its flag; a unit sent off with a new plain order forgets its old flags.
+Eine Bewegung auf den Boden steckt dort, wo die Einheiten hingehen, eine Fahne (auf Wasser eine Boje). Sie bleibt, bis die Einheiten da sind oder anhalten. Mit Umschalt bekommt jeder Punkt des Weges seine Fahne; schickst du eine Einheit mit einem neuen einfachen Befehl los, vergisst sie ihre alten Fahnen.
 
-## A building's new units <!-- #a-buildings-new-units -->
+## Die neuen Einheiten eines Gebäudes <!-- #a-buildings-new-units -->
 
-Select a building that trains units and right-click:
+Wähle ein Gebäude aus, das Einheiten ausbildet, und klicke mit rechts:
 
-- **the ground:** its new units walk there. Its rally flag shows where while it is selected;
-- **a target** (a tree, a mine, an enemy): its new units go and do that.
+- **auf den Boden:** Seine neuen Einheiten laufen dorthin. Solange es ausgewählt ist, zeigt seine Sammelfahne die Stelle;
+- **auf ein Ziel** (einen Baum, eine Mine, einen Feind): Seine neuen Einheiten gehen hin und tun das Passende.
 
-The order's picture shows in the screen's bottom left corner while the building is selected.
+Solange das Gebäude ausgewählt ist, siehst du das Bild des Befehls unten links in der Bildschirmecke.
 
-## Patrol <!-- #patrol -->
+## Patrouille <!-- #patrol -->
 
-Hold **R** and right-click: the selected units walk back and forth between where each of them stands and that point, until given another order. **Shift + R** + right-click adds one more point to the patrol they walk. The cursor shows a patrol (or waypoint) sign while R is held.
+Halte **R** und klicke mit rechts: Die ausgewählten Einheiten laufen zwischen ihrem jetzigen Standort und diesem Punkt hin und her, bis sie einen anderen Befehl bekommen. **Umschalt + R** + Rechtsklick fügt ihrer Patrouille einen weiteren Punkt hinzu. Solange du R hältst, zeigt der Mauszeiger ein Patrouillenzeichen (oder Wegpunktzeichen).
 
-Patrols are for units and formations, not buildings. A saved game forgets the patrol points: loaded, the units just finish their present walk.
+Patrouillen gibt es für Einheiten und Formationen, nicht für Gebäude. Ein Spielstand vergisst die Patrouillenpunkte: Nach dem Laden beenden die Einheiten nur noch ihren jetzigen Weg.
 
-## Follow and guard <!-- #follow-and-guard -->
+## Folgen und bewachen <!-- #follow-and-guard -->
 
-- **Hold F** and right-click a unit: the selection follows it.
-- **Hold G** and right-click a unit or building: the selection guards it.
+- **Halte F** und klicke mit rechts auf eine Einheit: Die Auswahl folgt ihr.
+- **Halte G** und klicke mit rechts auf eine Einheit oder ein Gebäude: Die Auswahl bewacht sie oder es.
 
-They are the game set's Follow and Guard orders, given where the target allows them.
+Das sind die Befehle „Folgen“ und „Bewachen“ aus den Spieldaten; sie werden gegeben, wo das Ziel sie zulässt.
 
 ## Halt <!-- #halt -->
 
-**H** stops the selection at once, as its Halt button does. A formation halted forms up again where it stands.
+**H** hält die Auswahl sofort an, wie ihre Schaltfläche „Halt“. Eine angehaltene Formation stellt sich dort, wo sie steht, neu auf.
 
-## Destroying your own <!-- #destroying-your-own -->
+## Eigenes zerstören <!-- #destroying-your-own -->
 
-**Delete** destroys everything selected, at once, without asking. Use it to clear a misplaced foundation, or with care.
+**Entf** zerstört alles, was ausgewählt ist, sofort und ohne Nachfrage. Räume damit ein falsch gesetztes Fundament weg, und sonst sei vorsichtig.
 
-> wkbai: each unit plays its own answer to an attack or other order, so a big group can sound like a chorus.
+> wkbai: Jede Einheit spielt ihre eigene Antwort auf einen Angriffs- oder anderen Befehl, deshalb kann eine große Gruppe wie ein Chor klingen.

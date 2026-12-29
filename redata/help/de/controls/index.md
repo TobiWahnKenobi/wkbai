@@ -1,41 +1,41 @@
 ---
-title: Controls
+title: Steuerung
 order: 20
 translation-of: 4c3635be6375
 ---
 
-# Controls <!-- #controls -->
+# Steuerung <!-- #controls -->
 
-wkbai plays with the mouse and the keyboard together: the mouse selects and orders, the keys move the camera and reach things quickly.
+In wkbai spielst du mit Maus und Tastatur zusammen: Mit der Maus wählst du aus und befiehlst, mit den Tasten bewegst du die Kamera und erreichst vieles schnell.
 
-## The short version <!-- #the-short-version -->
+## Kurz gefasst <!-- #the-short-version -->
 
-| To | Do |
+| Was du willst | Was du tust |
 |---|---|
-| Select a unit or building | Left-click it |
-| Select several | Drag a box round them, or Shift-click each |
-| Select all of one kind nearby | Double-click one (some soldiers: a single click; see [Selecting](selection.md#all-of-a-kind)) |
-| Give an order | Right-click where or what: the cursor shows which order |
-| Queue an order after the present ones | Shift + right-click |
-| Face a direction on arrival | Right-click the ground and drag the way to face |
-| Move the camera | Arrow keys or W A S D; Shift goes faster |
-| Turn the camera | Hold the middle mouse button and move the mouse |
-| Raise or lower the camera | Mouse wheel |
-| Jump to the selection | Space (again: the next unit) |
-| Look somewhere on the map | Click the minimap |
-| Store / recall a group | Ctrl+1 ... Ctrl+0 / 1 ... 0 (twice: go there) |
+| Eine Einheit oder ein Gebäude auswählen | Linksklick darauf |
+| Mehrere auswählen | Einen Rahmen um sie ziehen oder jede mit Umschalt anklicken |
+| Alle einer Art in der Nähe auswählen | Eine davon doppelklicken (bei manchen Soldaten ein einfacher Klick; siehe [Auswählen](selection.md#all-of-a-kind)) |
+| Einen Befehl geben | Rechtsklick auf den Ort oder das Ziel: Der Mauszeiger zeigt, welcher Befehl es wird |
+| Einen Befehl hinten anstellen | Umschalt + Rechtsklick |
+| Bei der Ankunft in eine Richtung blicken | Mit rechts auf den Boden klicken und in die Blickrichtung ziehen |
+| Die Kamera bewegen | Pfeiltasten oder W A S D; mit Umschalt schneller |
+| Die Kamera drehen | Mittlere Maustaste halten und die Maus bewegen |
+| Die Kamera heben oder senken | Mausrad |
+| Zur Auswahl springen | Leertaste (nochmals: die nächste Einheit) |
+| Eine Stelle der Karte ansehen | Auf die Minikarte klicken |
+| Eine Gruppe speichern / aufrufen | Strg+1 ... Strg+0 / 1 ... 0 (zweimal: hinspringen) |
 | Pause | P |
-| Game menu | Esc |
+| Spielmenü | Esc |
 
-## The pages <!-- #the-pages -->
+## Die Seiten <!-- #the-pages -->
 
-- [Mouse](mouse.md): every button and click.
-- [Camera](camera.md): moving, turning, the fixed camera.
-- [Selecting](selection.md): clicks, boxes, groups and the selection keys.
-- [Orders](orders.md): right-click orders, queues, facing, patrols.
-- [Formations](formations.md): making them and their four shapes.
-- [Placing buildings](building-placement.md).
-- [Keys](keys.md): every key action, its default keys and how to change them.
-- [Developer and cheat tools](developer-tools.md).
+- [Maus](mouse.md): jede Taste und jeder Klick.
+- [Kamera](camera.md): bewegen, drehen, die feste Kamera.
+- [Auswählen](selection.md): Klicks, Rahmen, Gruppen und die Auswahltasten.
+- [Befehle](orders.md): Befehle per Rechtsklick, Warteschlangen, Blickrichtung, Patrouillen.
+- [Formationen](formations.md): wie du sie bildest, und ihre vier Formen.
+- [Gebäude platzieren](building-placement.md).
+- [Tasten](keys.md): jede Tastenaktion, ihre voreingestellten Tasten und wie du sie änderst.
+- [Entwickler- und Cheat-Werkzeuge](developer-tools.md).
 
-All keys can be changed in **Options > Controls > Keyboard**; the mouse and camera have their own pages there too.
+Alle Tasten lassen sich unter **Optionen > Steuerung > Tastatur** ändern; Maus und Kamera haben dort ihre eigenen Seiten.

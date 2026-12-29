@@ -1,82 +1,82 @@
 ---
-title: The spectator relay
+title: Das Zuschauer-Relay
 order: 62
 parent: options
 translation-of: 19e05ce0d9c1
 ---
 
-# The spectator relay <!-- #the-spectator-relay -->
+# Das Zuschauer-Relay <!-- #the-spectator-relay -->
 
-A spectator relay is a small program, `wkbai-relay`, that passes a game on to its spectators. The host sends the game to the relay once; the relay sends it to every spectator, up to 200. The host's connection and computer carry no more for 200 spectators than for one.
+Ein Zuschauer-Relay ist ein kleines Programm, `wkbai-relay`, das ein Spiel an seine Zuschauer weitergibt. Der Host schickt das Spiel einmal an das Relay; das Relay schickt es an jeden Zuschauer, bis zu 200. Verbindung und Computer des Hosts haben mit 200 Zuschauern nicht mehr zu tun als mit einem.
 
-The relay shows the game **late**: by two minutes at first. So a player can't open a second copy of wkbai as a spectator, or ask a friend who watches, to see where the enemy is now.
+Das Relay zeigt das Spiel **verzögert**: zu Beginn um zwei Minuten. So kann kein Spieler ein zweites wkbai als Zuschauer öffnen oder einen zuschauenden Freund fragen, um zu sehen, wo der Feind gerade ist.
 
-## Watching through a relay <!-- #watching-through-a-relay -->
+## Über ein Relay zuschauen <!-- #watching-through-a-relay -->
 
-In the host's lobby, with **Allow spectators** on, the button beside **at most** chooses where spectators watch:
+Ist in der Lobby des Hosts **Zuschauer erlauben** an, legt die Schaltfläche neben **höchstens** fest, wo die Zuschauer zusehen:
 
-- **Spectators: as guests** (at first): they join the host as guests do, up to 12. They see the game live.
-- **Spectators: through the relay**: they watch on the relay set in the host's [Options > Online](../options/online.md#spectator-relay), up to 200, and late by **the delay**. Guests of the host can't watch then; the host's places screen sends them to the relay instead.
+- **Zuschauer: als Gäste** (zu Beginn): Sie treten dem Host bei wie Gäste, bis zu 12. Sie sehen das Spiel live.
+- **Zuschauer: über das Relay**: Sie sehen auf dem Relay zu, das beim Host unter [Optionen > Online](../options/online.md#spectator-relay) eingestellt ist, bis zu 200 und um **die Verzögerung** später. Gäste des Hosts können dann nicht zuschauen; der Bildschirm mit den Plätzen des Hosts schickt sie stattdessen zum Relay.
 
-When the game starts, the host's computer connects to the relay and puts the game on it. If the relay can't be reached, the game goes on without it, and the host tries again every 10 seconds. If the relay is full, the host tries again a minute later; if the game id it asks for is still in use there (a rematch under the same id while the last game still plays out its delay), the host tries again once that game is over; if it refuses the game for good (a wrong relay key), the host's chat says why and the game goes on without spectators. A relay that stays away or refuses is said once in the host's chat, not again at every try (the log has every try). The players' game never waits for the relay: not to find it, not to say goodbye; at the game's end the host waits at most 4 seconds for a relay that doesn't answer.
+Beginnt das Spiel, verbindet sich der Computer des Hosts mit dem Relay und stellt das Spiel dort ein. Ist das Relay nicht erreichbar, geht das Spiel ohne es weiter, und der Host versucht es alle 10 Sekunden erneut. Ist das Relay voll, versucht es der Host eine Minute später wieder. Wird die gewünschte Spielkennung dort noch benutzt (bei einer Revanche unter derselben Kennung, während das letzte Spiel noch seine Verzögerung abspielt), versucht es der Host wieder, sobald jenes Spiel vorbei ist. Lehnt das Relay das Spiel endgültig ab (falscher Relay-Schlüssel), sagt der Chat des Hosts, warum, und das Spiel geht ohne Zuschauer weiter. Bleibt ein Relay weg oder lehnt es ab, steht das einmal im Chat des Hosts und nicht bei jedem Versuch (im Protokoll steht jeder). Das Spiel der Spieler wartet nie auf das Relay, weder beim Suchen noch beim Verabschieden; am Ende des Spiels wartet der Host höchstens 4 Sekunden auf ein Relay, das nicht antwortet.
 
-## The delay <!-- #the-delay -->
+## Die Verzögerung <!-- #the-delay -->
 
-**Delay: 120 s** (at first): how far behind the players the spectators see the game. Click it to step through 0, 30, 60, 120, 180, 300 and 600 seconds. With 0 a spectator sees the game live, which the lobby warns about.
+**Verzögerung: 120 s** (zu Beginn): wie weit die Zuschauer hinter den Spielern zurückliegen. Mit jedem Klick geht es durch 0, 30, 60, 120, 180, 300 und 600 Sekunden. Bei 0 sieht ein Zuschauer das Spiel live; davor warnt die Lobby.
 
-The host's computer keeps the game back for that long before it sends anything to the relay. So even whoever runs the relay never sees the game live. When the game ends, or the host leaves it for the menu, the host sends the last minutes at once, and the relay holds them back for the rest of the delay: the spectators see the end too.
+Der Computer des Hosts hält das Spiel so lange zurück, bevor er irgendetwas an das Relay schickt. Darum sieht selbst der Betreiber des Relays das Spiel nie live. Endet das Spiel oder verlässt es der Host ins Menü, schickt der Host die letzten Minuten sofort, und das Relay hält sie für den Rest der Verzögerung zurück: Die Zuschauer sehen auch das Ende.
 
-## Watching <!-- #watching -->
+## Zuschauen <!-- #watching -->
 
-A spectator can watch a game on a relay in three ways:
+Ein Zuschauer kann ein Spiel auf einem Relay auf drei Arten ansehen:
 
-- In **Multiplayer > Find Games**, select a running game that says "(relay)" in its players column, and click **Watch game**.
-- Join the host: the places screen shows **Watch through the relay** instead of **Watch the game**.
-- Type `relay address/game id/host key` into **Host address** (for example `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) and click **Watch (relay)**, or press Enter. The host's chat shows the whole line once the game is on the relay ("watch it as ..."): pass it on as it is.
+- Wähle unter **Mehrspieler > Spiele suchen** ein laufendes Spiel, in dessen Spalte für die Spieler „(Relay)“ steht, und klicke auf **Zuschauen**.
+- Tritt dem Host bei: Der Bildschirm mit den Plätzen zeigt **Über das Relay zuschauen** statt **Beim Spiel zuschauen**.
+- Gib `relay address/game id/host key` (Relay-Adresse, Spielkennung, Schlüssel des Hosts) bei **Host-Adresse** ein (zum Beispiel `relay.example.org/k7mq2xpa/3f9c0a5e71b2d4c86e10`) und klicke auf **Zuschauen (Relay)** oder drücke die Eingabetaste. Der Chat des Hosts zeigt die ganze Zeile, sobald das Spiel auf dem Relay ist („Zum Zuschauen ... eingeben“): Gib sie so weiter, wie sie dasteht.
 
-If the game has a spectator password, type it into **Password** first. If the host sends its mods to its guests (**Mods: the host sends its own**), the relay sends them to spectators too, for that game only, as the host does for a guest. A file among them named as Windows names a device (`CON`, `NUL`, `COM1.lua` and the like), or as Windows can't make, is left out, and no more than 100000 files are taken from one game. Your computer loads the game as it was some minutes ago and catches up. Then it plays on at the game's pace, always the delay behind. Spectators see the whole map and every player's statistics, as other spectators do. They write to the other spectators of the relay only. They can't give orders: the relay passes nothing from a spectator to the host.
+Hat das Spiel ein Passwort für Zuschauer, gib es zuerst bei **Passwort** ein. Schickt der Host seine Mods an seine Gäste (**Mods: Der Host schickt seine**), schickt sie das Relay auch an die Zuschauer, nur für dieses Spiel, so wie der Host an einen Gast. Weggelassen werden dabei Dateien, die so heißen wie ein Gerät unter Windows (`CON`, `NUL`, `COM1.lua` und Ähnliches) oder deren Namen Windows nicht anlegen kann, und aus einem Spiel werden höchstens 100000 Dateien übernommen. Dein Computer lädt das Spiel, wie es vor einigen Minuten war, und holt auf. Danach läuft es im Tempo des Spiels weiter, immer um die Verzögerung zurück. Zuschauer sehen die ganze Karte und die Statistik jedes Spielers, wie andere Zuschauer auch. Sie schreiben nur den anderen Zuschauern des Relays. Befehle geben können sie nicht: Das Relay leitet nichts von einem Zuschauer an den Host weiter.
 
-If the relay turns a spectator away, the spectator's computer always says why before it stops: a wrong password, no such game on the relay (it may not have started yet), the host away for a moment, another game version, no spectator place left, too many tries or connections from one address, or the host's own map larger than the relay keeps (install the map, then watch again).
+Weist das Relay einen Zuschauer ab, sagt dessen Computer immer, warum, bevor er aufhört: falsches Passwort, kein solches Spiel auf dem Relay (vielleicht hat es noch nicht begonnen), der Host ist kurz weg, eine andere Spielversion, kein Zuschauerplatz mehr frei, zu viele Versuche oder Verbindungen von einer Adresse, oder die eigene Karte des Hosts ist größer, als das Relay annimmt (installiere die Karte und schau dann wieder zu).
 
-A spectator's game is checked against the host's as it goes. If it ever differs ("out of sync with the host"), click **Join again**.
+Das Spiel eines Zuschauers wird laufend mit dem des Hosts verglichen. Weicht es je ab („nicht mehr synchron mit dem Host“), klicke auf **Wieder beitreten**.
 
-If the host's connection to the relay drops, the relay keeps the game for a minute and the host's game puts it back by itself. The spectators are then told to join again ("the spectator relay lost the host for a moment"): watch it again the same way.
+Bricht die Verbindung des Hosts zum Relay ab, behält das Relay das Spiel noch eine Minute, und das Spiel des Hosts stellt es von selbst wieder ein. Die Zuschauer werden dann gebeten, wieder beizutreten („the spectator relay lost the host for a moment“, das Relay hatte den Host kurz verloren): Sieh auf demselben Weg wieder zu.
 
-A spectator whose connection is too slow to keep up with the game is dropped, and told so ("your connection to the spectator relay was too slow for this game").
+Ein Zuschauer, dessen Verbindung für das Spiel zu langsam ist, wird getrennt und erfährt den Grund („your connection to the spectator relay was too slow for this game“, deine Verbindung zum Zuschauer-Relay war zu langsam für dieses Spiel).
 
-What a relay sends has limits, so that a broken or hostile relay can't flood a host or a spectator: its welcome, the game's name, host and map and the players' names are cut to 100 characters (a mod's name to 200), no more than 1000 mods are taken, and its lines are shown 300 at once, then 100 a second at most. A map offered with an absurdly long path is left out.
+Was ein Relay schickt, hat Grenzen, damit ein defektes oder böswilliges Relay weder Host noch Zuschauer überfluten kann: Seine Begrüßung, Name, Host und Karte des Spiels und die Namen der Spieler werden auf 100 Zeichen gekürzt (der Name eines Mods auf 200), mehr als 1000 Mods werden nicht angenommen, und von seinen Zeilen erscheinen 300 auf einmal, danach höchstens 100 pro Sekunde. Eine Karte mit einem absurd langen Pfad wird weggelassen.
 
-## The host's key <!-- #the-hosts-key -->
+## Der Schlüssel des Hosts <!-- #the-hosts-key -->
 
-The host's computer makes a key of its own for each game and signs its checks of the game with it. Only the host has that key, so a relay can't show its spectators another game, or change this one, without their computers noticing. The relay never decides which key is the host's: a spectator's computer is told outside the relay, by Find Games, by the host's places screen, or by the last part of the typed address (`/host key`).
+Der Computer des Hosts erzeugt für jedes Spiel einen eigenen Schlüssel und signiert damit seine Prüfsummen des Spiels. Nur der Host hat diesen Schlüssel. Ein Relay kann seinen Zuschauern also kein anderes Spiel zeigen und dieses nicht verändern, ohne dass ihre Computer es merken. Das Relay entscheidet nie, welcher Schlüssel der des Hosts ist: Der Computer eines Zuschauers erfährt ihn außerhalb des Relays, durch „Spiele suchen“, durch den Bildschirm mit den Plätzen des Hosts oder durch den letzten Teil der eingetippten Adresse (`/host key`).
 
-If a spectator's computer finds the game isn't the host's, it stops watching and says so ("not the host's game"). If the relay stops passing the host's signed checks on, it stops too, after about 20 seconds. Typed without the `/host key` part, the address still works, but the game is then only as trustworthy as the relay: the chat says so.
+Stellt der Computer eines Zuschauers fest, dass es nicht das Spiel des Hosts ist, hört er auf zuzuschauen und sagt es („nicht das Spiel des Hosts“). Gibt das Relay die signierten Prüfsummen des Hosts nicht mehr weiter, hört er ebenfalls auf, nach etwa 20 Sekunden. Ohne den Teil `/host key` funktioniert die eingetippte Adresse auch, aber dann ist das Spiel nur so vertrauenswürdig wie das Relay: Der Chat weist darauf hin.
 
-## Passwords <!-- #passwords -->
+## Passwörter <!-- #passwords -->
 
-The host has two passwords on the Multiplayer screen:
+Der Host hat auf dem Mehrspieler-Bildschirm zwei Passwörter:
 
-- **Password**: what players must give. Empty: anyone may play.
-- **Spectators**: what spectators must give (empty: the same as Password). A guest who gives it, and not the players' password, may only watch: they get no position in the lobby and no place in a running game. This works in both modes.
+- **Passwort**: was Spieler eingeben müssen. Leer: Jeder darf mitspielen.
+- **Zuschauer**: was Zuschauer eingeben müssen (leer: dasselbe wie „Passwort“). Ein Gast, der dieses und nicht das Passwort der Spieler eingibt, darf nur zuschauen: Er bekommt keinen Platz in der Lobby und keinen in einem laufenden Spiel. Das gilt auf beiden Wegen.
 
-The relay never gets the password, only a check value made from it, and a spectator's computer proves it knows the password without sending it.
+Das Relay bekommt das Passwort nie, nur einen daraus gebildeten Prüfwert, und der Computer eines Zuschauers beweist, dass er das Passwort kennt, ohne es zu schicken.
 
-## The host's settings <!-- #the-hosts-settings -->
+## Die Einstellungen des Hosts <!-- #the-hosts-settings -->
 
-In [Options > Online](../options/online.md#spectator-relay):
+Unter [Optionen > Online](../options/online.md#spectator-relay):
 
-- **Spectator relay**: the relay's address, with `:port` if it isn't 1235. Spectators get it as you write it: with `localhost` or an address in your own network (as `192.168.1.5`), only computers there can watch, and your chat says so.
-- **Spectator relay key**: the key its operator gives you. A relay with no key takes any host.
+- **Zuschauer-Relay**: die Adresse des Relays, mit `:port`, wenn es nicht 1235 ist. Zuschauer bekommen sie so, wie du sie schreibst: Mit `localhost` oder einer Adresse in deinem eigenen Netzwerk (wie `192.168.1.5`) können nur Computer dort zuschauen, und dein Chat sagt es dir.
+- **Schlüssel des Zuschauer-Relays**: der Schlüssel, den dir sein Betreiber gibt. Ein Relay ohne Schlüssel nimmt jeden Host an.
 
-## Running a relay <!-- #running-a-relay -->
+## Ein Relay betreiben <!-- #running-a-relay -->
 
-`wkbai-relay` runs on Windows, Linux and macOS and needs none of the game's files. It comes with wkbai on Windows; for Windows (x64, ARM), Linux (x86_64, arm64; Ubuntu 22.04, Debian 12 or newer) and macOS (one program for Apple silicon and Intel, macOS 11 or later), wkbai's GitHub builds it on its own as a download that needs nothing else installed (a .zip for Windows, a .tar.gz for Linux and macOS, each with the relay and its licences). Start it with:
+`wkbai-relay` läuft unter Windows, Linux und macOS und braucht keine Dateien des Spiels. Unter Windows liegt es wkbai bei; für Windows (x64, ARM), Linux (x86_64, arm64; Ubuntu 22.04, Debian 12 oder neuer) und macOS (ein Programm für Apple-Chips und Intel, macOS 11 oder neuer) baut wkbais GitHub es auch einzeln als Download, für den sonst nichts installiert sein muss (eine .zip für Windows, eine .tar.gz für Linux und macOS, jeweils mit dem Relay und seinen Lizenzen). Starte es so:
 
 ```
 wkbai-relay --port 1235 --key <a long random text>
 ```
 
-or put the settings into `relay.json`, in the folder you start it from or beside the relay itself (so it finds them as a service, too):
+Oder schreibe die Einstellungen in `relay.json`, in den Ordner, aus dem du es startest, oder neben das Relay selbst (so findet es sie auch als Dienst):
 
 ```
 { "port": 1235, "key": "<a long random text>", "maxGames": 50,
@@ -85,19 +85,19 @@ or put the settings into `relay.json`, in the folder you start it from or beside
   "snapshotAgeSeconds": 300, "hostReturnSeconds": 60, "logLinesPerMinute": 30 }
 ```
 
-`maxMapMB`: the largest map of the host's own the relay keeps for spectators who don't have it; a spectator who lacks a larger one is told to install it. `maxModMB`: the same for the host's mods. `maxGameMB`: the most the relay keeps of one game's play (a real game needs a few MB an hour); a game that sends more ends on the relay, and its spectators are told why. `maxTotalMB`: the most the relay keeps of all its games together, so that it fits the computer's memory: when 7/8 of it is used, new games are turned away ("The relay is full") until some end; past it a new map or mods are not kept (their spectators are told to install them), and the game that keeps the most of its play ends.
+`maxMapMB`: die größte eigene Karte des Hosts, die das Relay für Zuschauer aufhebt, die sie nicht haben; wem eine größere fehlt, der wird gebeten, sie zu installieren. `maxModMB`: dasselbe für die Mods des Hosts. `maxGameMB`: wie viel das Relay vom Verlauf eines Spiels höchstens aufhebt (ein echtes Spiel braucht einige MB pro Stunde); schickt ein Spiel mehr, endet es auf dem Relay, und seine Zuschauer erfahren den Grund. `maxTotalMB`: wie viel das Relay von allen Spielen zusammen höchstens aufhebt, damit es in den Arbeitsspeicher des Computers passt: Sind 7/8 davon belegt, werden neue Spiele abgewiesen („Das Relay ist voll“), bis andere enden; ist die Grenze überschritten, hebt es keine neue Karte und keine neuen Mods mehr auf (die Zuschauer werden gebeten, sie zu installieren), und das Spiel mit dem größten aufgehobenen Verlauf endet.
 
-`snapshotAgeSeconds` (`--snapshot-age`): a spectator who comes when the game the relay keeps is older than this asks the host for a fresh copy, so that they catch up sooner. `hostReturnSeconds` (`--host-return`): how long the relay keeps a game whose host's connection dropped, waiting for the host to come back; then the game ends.
+`snapshotAgeSeconds` (`--snapshot-age`): Kommt ein Zuschauer, wenn der aufgehobene Stand des Spiels älter ist als dieser Wert, bittet das Relay den Host um einen frischen, damit der Zuschauer schneller aufholt. `hostReturnSeconds` (`--host-return`): wie lange das Relay ein Spiel behält, dessen Host die Verbindung verloren hat, und auf dessen Rückkehr wartet; danach endet das Spiel.
 
-`wkbai-relay --help` lists its options and every `relay.json` setting with its range and default; it refuses an option it doesn't know, a setting of the wrong kind or out of range (the limits at most 4095, the seconds at most 86400), and a `--config` file, or a `relay.json` beside it, that it can't read, and says why. Its first lines show which relay it is (the commit it was built from) and every setting it runs with, so you can see that `relay.json` was read; `wkbai-relay --version` shows the first alone. A name in `relay.json` it doesn't know is reported and left out. On macOS, a relay downloaded with a browser may be stopped as from an unidentified developer: `xattr -d com.apple.quarantine wkbai-relay` lets it run.
+`wkbai-relay --help` nennt seine Optionen und jede Einstellung der `relay.json` mit Bereich und Standardwert. Es verweigert eine unbekannte Option, eine Einstellung der falschen Art oder außerhalb ihres Bereichs (die Grenzen höchstens 4095, die Sekunden höchstens 86400) und eine `--config`-Datei oder eine `relay.json` daneben, die es nicht lesen kann, und sagt, warum. Seine ersten Zeilen zeigen, welches Relay es ist (den Commit, aus dem es gebaut wurde), und jede Einstellung, mit der es läuft; so siehst du, dass `relay.json` gelesen wurde. `wkbai-relay --version` zeigt nur die erste. Ein unbekannter Name in `relay.json` wird gemeldet und übergangen. Unter macOS wird ein mit dem Browser heruntergeladenes Relay womöglich blockiert, weil es von einem nicht verifizierten Entwickler stammt: `xattr -d com.apple.quarantine wkbai-relay` lässt es laufen.
 
-It needs UDP port 1235 (or yours) open. Give the key only to the hosts who may use your relay; without a key, anyone can put games on it. It writes what happens to its console: games registered and ended, spectators who come and go, refusals, spectators whose connection is too slow for the game (they are told so), and once a minute each game with how much of the relay's memory it takes (beside `maxGameMB`). What one IP address's connections do (refused, watching, leaving) is written `logLinesPerMinute` lines a minute at most, and what the games it hosts for that address do as many again, so that no one can fill your disk by connecting again and again; the rest is counted in one line a minute. Ctrl+C or Ctrl+Break stops it, and on Windows so does closing its window: it first tells the spectators the relay is shutting down.
+Es braucht einen offenen UDP-Port 1235 (oder deinen eigenen). Gib den Schlüssel nur den Hosts, die dein Relay benutzen dürfen; ohne Schlüssel kann jeder Spiele darauf stellen. Was passiert, schreibt es in seine Konsole: angemeldete und beendete Spiele, Zuschauer, die kommen und gehen, Ablehnungen, Zuschauer, deren Verbindung für das Spiel zu langsam ist (sie erfahren es), und einmal pro Minute jedes Spiel mit dem Speicher, den es auf dem Relay belegt (neben `maxGameMB`). Was die Verbindungen einer IP-Adresse tun (abgelehnt, schaut zu, geht), schreibt es mit höchstens `logLinesPerMinute` Zeilen pro Minute, und für die Spiele, die es für diese Adresse bereithält, noch einmal so viele. So kann niemand deine Festplatte füllen, indem er sich immer wieder verbindet; der Rest wird in einer Zeile pro Minute zusammengezählt. Strg+C oder Strg+Untbr beendet es, unter Windows auch das Schließen seines Fensters: Vorher sagt es den Zuschauern, dass das Relay herunterfährt.
 
-`wkbai-relay --new-key` prints a good key (32 random letters and digits) to copy into `relay.json`; a key shorter than 16 characters works, but the relay warns that it can be guessed. Put the key into `relay.json` rather than on the command line: other users of the machine can see a program's command line, but not a file only you may read.
+`wkbai-relay --new-key` gibt einen guten Schlüssel aus (32 zufällige Buchstaben und Ziffern), den du in `relay.json` kopierst; ein Schlüssel mit weniger als 16 Zeichen funktioniert, aber das Relay warnt, dass man ihn erraten kann. Schreibe den Schlüssel lieber in `relay.json` als in die Befehlszeile: Andere Benutzer des Rechners können die Befehlszeile eines Programms sehen, aber keine Datei, die nur du lesen darfst.
 
-### As a service on Linux <!-- #as-a-service-on-linux -->
+### Als Dienst unter Linux <!-- #as-a-service-on-linux -->
 
-To have it start with the server and come back if it stops, give it a user of its own and a systemd unit, `/etc/systemd/system/wkbai-relay.service` (here the relay and its `relay.json` are in `/opt/wkbai-relay`):
+Soll es mit dem Server starten und wiederkommen, wenn es anhält, gib ihm einen eigenen Benutzer und eine systemd-Unit, `/etc/systemd/system/wkbai-relay.service` (hier liegen das Relay und seine `relay.json` in `/opt/wkbai-relay`):
 
 ```
 [Unit]
@@ -122,8 +122,8 @@ sudo systemctl enable --now wkbai-relay
 journalctl -u wkbai-relay -f
 ```
 
-It finds `relay.json` beside itself. `systemctl stop` tells the spectators the relay is shutting down and stops it within a few seconds; `journalctl -u wkbai-relay -f` follows what it writes. As its own user it can't open a port below 1024; for one, add `AmbientCapabilities=CAP_NET_BIND_SERVICE` under `[Service]`.
+Es findet `relay.json` neben sich selbst. `systemctl stop` sagt den Zuschauern, dass das Relay herunterfährt, und beendet es innerhalb weniger Sekunden; `journalctl -u wkbai-relay -f` zeigt laufend, was es schreibt. Unter seinem eigenen Benutzer kann es keinen Port unter 1024 öffnen; brauchst du einen, füge unter `[Service]` `AmbientCapabilities=CAP_NET_BIND_SERVICE` hinzu.
 
-The relay asks for 4 MB socket buffers, so that bursts to many spectators aren't lost; Linux gives at most `net.core.rmem_max` and `net.core.wmem_max` (often 208 kB), and the relay says so when it starts. To allow it, put `net.core.rmem_max = 4194304` and `net.core.wmem_max = 4194304` in `/etc/sysctl.d/90-wkbai-relay.conf` and run `sudo sysctl --system`.
+Das Relay verlangt 4 MB große Socket-Puffer, damit Datenschübe an viele Zuschauer nicht verloren gehen. Linux gewährt höchstens `net.core.rmem_max` und `net.core.wmem_max` (oft 208 kB); reicht das nicht, sagt es das Relay beim Start. Um mehr zu erlauben, schreibe `net.core.rmem_max = 4194304` und `net.core.wmem_max = 4194304` in `/etc/sysctl.d/90-wkbai-relay.conf` und führe `sudo sysctl --system` aus.
 
-> wkbai: the spectator relay is wkbai's own.
+> wkbai: Das Zuschauer-Relay stammt von wkbai selbst.

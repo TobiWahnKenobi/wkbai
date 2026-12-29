@@ -1,88 +1,88 @@
 ---
-title: Questions and answers
+title: Fragen und Antworten
 order: 920
 translation-of: aec137de788a
 ---
 
-# Questions and answers <!-- #questions-and-answers -->
+# Fragen und Antworten <!-- #questions-and-answers -->
 
-Short answers to common questions, each with a link to the full story.
+Kurze Antworten auf häufige Fragen, jeweils mit einem Link zur ausführlichen Erklärung.
 
-## Getting started <!-- #getting-started -->
+## Erste Schritte <!-- #getting-started -->
 
-**Do I need the original game?**
-Yes. wkbai contains no part of *Warrior Kings: Battles*; it reads the files of your own copy ([installing wkbai](install.md)).
+**Brauche ich das Originalspiel?**
+Ja. wkbai enthält keinen Teil von *Warrior Kings: Battles*; es liest die Dateien deines eigenen Exemplars ([wkbai installieren](install.md)).
 
-**Does wkbai change my game's folder?**
-No. It only reads from it. Saves, settings and everything else go to wkbai's folder and your own folder ([files and folders](files.md)).
+**Verändert wkbai den Ordner meines Spiels?**
+Nein. Es liest nur daraus. Spielstände, Einstellungen und alles andere landen in wkbais Ordner und in deinem eigenen Ordner ([Dateien und Ordner](files.md)).
 
-**Does it run on Linux or a Mac?**
-Not yet: wkbai runs on 64-bit Windows only for now.
+**Läuft es unter Linux oder auf einem Mac?**
+Noch nicht: wkbai läuft vorerst nur unter 64-Bit-Windows.
 
-**Why is the first start so slow?**
-wkbai prepares its shaders for your graphics card once and keeps them. Later starts are much quicker ([troubleshooting](troubleshooting.md#the-game-runs-slowly)).
+**Warum dauert der erste Start so lange?**
+wkbai bereitet seine Shader einmal für deine Grafikkarte vor und behält sie. Spätere Starts gehen viel schneller ([Fehlerbehebung](troubleshooting.md#the-game-runs-slowly)).
 
-**How do I go back to the default settings?**
-Close wkbai and delete `wkconfig.json` in its folder. You lose your keys too, and wkbai looks for the game again ([troubleshooting](troubleshooting.md#wkbai-doesnt-start)).
+**Wie komme ich zu den Standardeinstellungen zurück?**
+Beende wkbai und lösche `wkconfig.json` in seinem Ordner. Damit verlierst du auch deine Tastenbelegung, und wkbai sucht das Spiel neu ([Fehlerbehebung](troubleshooting.md#wkbai-doesnt-start)).
 
-## Playing <!-- #playing -->
+## Spielen <!-- #playing -->
 
-**Where do I start?**
-With [your first skirmish](getting-started.md), or the [tutorials](ui/frontend/tutorial.md).
+**Womit fange ich an?**
+Mit [deinem ersten Gefecht](getting-started.md) oder den [Tutorials](ui/frontend/tutorial.md).
 
-**How do I get help for a button or a unit?**
-Point at it and press F1, or right-click it and choose Help ([using the help](using-help.md)).
+**Wie bekomme ich Hilfe zu einer Schaltfläche oder einer Einheit?**
+Zeige darauf und drücke F1, oder klicke sie mit rechts an und wähle „Hilfe“ ([die Hilfe benutzen](using-help.md)).
 
-**Can I change the keys?**
-Yes, every one, with two keys per action ([Keyboard](options/controls/keyboard.md)).
+**Kann ich die Tasten ändern?**
+Ja, jede einzelne, mit zwei Tasten je Aktion ([Tastatur](options/controls/keyboard.md)).
 
-**Can I load my saves from the original game?**
-Yes. wkbai reads and writes saves in the original's format ([saves and replays](mechanics/saves-and-replays.md)).
+**Kann ich meine Spielstände aus dem Originalspiel laden?**
+Ja. wkbai liest und schreibt Spielstände im Format des Originals ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md)).
 
-**Can I go on with a campaign I started in the original game?**
-No. wkbai keeps campaigns in its own files and can't read the original's profiles ([Campaign](ui/frontend/campaign.md)).
+**Kann ich einen Feldzug fortsetzen, den ich im Originalspiel begonnen habe?**
+Nein. wkbai speichert Feldzüge in eigenen Dateien und kann die Profile des Originals nicht lesen ([Kampagne](ui/frontend/campaign.md)).
 
-**Why is it night? Why are my fields bare?**
-You switched on day and night or the seasons in the lobby's [Seasons & Weather tab](ui/frontend/skirmish/weather.md). They are off at first. See [day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md).
+**Warum ist es Nacht? Warum sind meine Felder kahl?**
+Du hast in der Lobby im [Reiter „Jahreszeiten & Wetter“](ui/frontend/skirmish/weather.md) Tag und Nacht oder die Jahreszeiten eingeschaltet. Zu Beginn sind sie aus. Siehe [Tag und Nacht](mechanics/day-night.md) und [Jahreszeiten und Wetter](mechanics/seasons-weather.md).
 
-**Why do my peasants stop working in the evening?**
-With day and night on, they may sleep indoors at night, and farmers may spend the winter inside ([peasants at night and in winter](mechanics/peasant-lodging.md)).
+**Warum hören meine Bauern abends auf zu arbeiten?**
+Sind Tag und Nacht eingeschaltet, schlafen sie nachts vielleicht drinnen, und Feldarbeiter verbringen womöglich den Winter im Haus ([Bauern bei Nacht und im Winter](mechanics/peasant-lodging.md)).
 
-**Are there cheats?**
-Not the original's chat codes. A skirmish can switch on [Cheat mode](ui/frontend/skirmish/weather.md#cheat-mode), which opens the [developer and cheat tools](controls/developer-tools.md). It is never available in multiplayer.
+**Gibt es Cheats?**
+Nicht die Chatcodes des Originals. In einem Gefecht kannst du den [Cheat-Modus](ui/frontend/skirmish/weather.md#cheat-mode) einschalten, der dir die [Entwickler- und Cheat-Werkzeuge](controls/developer-tools.md) öffnet. Im Mehrspieler gibt es ihn nie.
 
-**Can I make the game faster or slower?**
-Yes, with keypad + and −: each press doubles or halves the speed ([top bar](ui/hud/top-bar.md)).
+**Kann ich das Spiel schneller oder langsamer machen?**
+Ja, mit + und − auf dem Ziffernblock: Jeder Druck verdoppelt oder halbiert das Tempo ([obere Leiste](ui/hud/top-bar.md)).
 
-**Can I watch a game again?**
-Switch on Record game in the lobby's settings before the start, then open Load Game > Replays afterwards ([saves and replays](mechanics/saves-and-replays.md#recordings)).
+**Kann ich mir eine Partie noch einmal ansehen?**
+Schalte vor dem Start in den Einstellungen der Lobby „Spiel aufzeichnen“ ein und öffne danach Spiel laden > Aufzeichnungen ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md#recordings)).
 
-## Opponents and multiplayer <!-- #opponents-and-multiplayer -->
+## Gegner und Mehrspieler <!-- #opponents-and-multiplayer -->
 
-**The AI Generals are too passive, or too hard. What can I change?**
-Their tier, Aggressive AI, the ministry AI or a Lua AI in the lobby ([AI opponents](mechanics/ai-opponents.md)).
+**Die Computergeneräle sind zu passiv oder zu stark. Was kann ich ändern?**
+Ihre Stufe, Aggressive KI, die Ministerien-KI oder eine Lua-KI, alles in der Lobby ([Computergegner](mechanics/ai-opponents.md)).
 
-**Can I play against people with the original game?**
-No. wkbai has its own network play; the original's online service, GameSpy, is gone ([Multiplayer](mechanics/multiplayer.md)).
+**Kann ich gegen Leute mit dem Originalspiel antreten?**
+Nein. wkbai hat sein eigenes Netzwerkspiel, und GameSpy, den Onlinedienst des Originals, gibt es nicht mehr ([Mehrspieler](mechanics/multiplayer.md)).
 
-**How do I play over the Internet?**
-Host a game and give your friends your address, or use a matchmaking server ([Multiplayer](ui/frontend/multiplayer/index.md), [Online options](options/online.md), [running a Nakama server](multiplayer/nakama-server.md)).
+**Wie spiele ich über das Internet?**
+Eröffne ein Spiel und gib deinen Freunden deine Adresse, oder nutze einen Vermittlungsserver ([Mehrspieler](ui/frontend/multiplayer/index.md), [Optionen „Online“](options/online.md), [einen Nakama-Server betreiben](multiplayer/nakama-server.md)).
 
-## Mods and the look <!-- #mods-and-the-look -->
+## Mods und Aussehen <!-- #mods-and-the-look -->
 
-**Can I use mods such as WKB Plus?**
-Yes. wkbai loads them the way the original does, and its Mods screen can switch them on and off and set their order ([Mods](ui/frontend/mods.md)).
+**Kann ich Mods wie WKB Plus benutzen?**
+Ja. wkbai lädt sie so wie das Original, und auf dem Bildschirm „Mods“ kannst du sie ein- und ausschalten und ihre Reihenfolge festlegen ([Mods](ui/frontend/mods.md)).
 
-**Can it look like the original?**
-Yes. Set `enhancedGraphics` to `false` in `wkconfig.json` ([settings without a menu](options/config-file.md#enhancedgraphics)), or set the graphics options to their Original levels ([graphics](options/graphics/index.md)).
+**Kann es aussehen wie das Original?**
+Ja. Setze `enhancedGraphics` in `wkconfig.json` auf `false` ([Einstellungen ohne Menü](options/config-file.md#enhancedgraphics)) oder stelle die Grafikoptionen auf ihre Stufe „Original“ ([Grafik](options/graphics/index.md)).
 
-**My computer is slow. What should I turn down?**
-[On a slower computer](options/graphics/index.md#on-a-slower-computer) lists the settings in the order that helps most.
+**Mein Computer ist langsam. Was sollte ich herunterstellen?**
+[Auf einem langsameren Computer](options/graphics/index.md#on-a-slower-computer) nennt die Einstellungen in der Reihenfolge, in der sie am meisten bringen.
 
-## Problems <!-- #problems -->
+## Probleme <!-- #problems -->
 
-**wkbai crashed. What now?**
-It saved a crash report and told you where. See [when wkbai crashes](troubleshooting.md#when-wkbai-crashes).
+**wkbai ist abgestürzt. Was nun?**
+Es hat einen Absturzbericht gespeichert und dir gesagt, wo er liegt. Siehe [wenn wkbai abstürzt](troubleshooting.md#when-wkbai-crashes).
 
-**Is wkbai made by the makers of the game?**
-No. It is an independent fan project, not affiliated with Black Cactus Games or the owners of the rights to *Warrior Kings* ([about wkbai](about.md)).
+**Ist wkbai von den Machern des Spiels?**
+Nein. Es ist ein unabhängiges Fanprojekt ohne Verbindung zu Black Cactus Games oder den Rechteinhabern von *Warrior Kings* ([über wkbai](about.md)).

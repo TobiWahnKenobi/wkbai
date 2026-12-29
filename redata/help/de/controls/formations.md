@@ -1,58 +1,58 @@
 ---
-title: Formations
+title: Formationen
 order: 50
 translation-of: 351a8abd5fb3
 ---
 
-# Formations <!-- #formations -->
+# Formationen <!-- #formations -->
 
-![Twelve spearmen in a Line, wheeling to the dragged facing](shot:controls-formation-line)
+![Zwölf Speerkämpfer in Linie schwenken in die gezogene Blickrichtung](shot:controls-formation-line)
 
-A formation is a block of soldiers that moves and turns as one. See [Formations](help:mechanic/formations) for what they are good for.
+Eine Formation ist ein Block von Soldaten, der sich geschlossen bewegt und dreht. Wofür Formationen gut sind, steht unter [Formationen](help:mechanic/formations).
 
-## Making a formation <!-- #making-a-formation -->
+## Eine Formation bilden <!-- #making-a-formation -->
 
-1. Select **8 or more** soldiers.
-2. Click their **Formation** button.
+1. Wähle **8 oder mehr** Soldaten aus.
+2. Klicke auf ihre Schaltfläche **Formieren**.
 
-They take their places, facing the way most of them faced. With fewer than 8, nothing happens.
+Sie nehmen ihre Plätze ein und blicken dorthin, wohin die meisten von ihnen geblickt haben. Mit weniger als 8 passiert nichts.
 
-## The four shapes <!-- #the-four-shapes -->
+## Die vier Formen <!-- #the-four-shapes -->
 
-With a formation selected, the [formation pad](../ui/hud/command-panel.md#formation-buttons) in the selection panel's window changes its shape: Column top left, Line top right, Wedge bottom left, Orb bottom right.
+Ist eine Formation ausgewählt, änderst du ihre Form mit dem [Formationsfeld](../ui/hud/command-panel.md#formation-buttons) im Fenster der Auswahlanzeige: Kolonne oben links, Linie oben rechts, Keil unten links, Kreis unten rechts.
 
-| Shape | Layout |
+| Form | Aufstellung |
 |---|---|
-| **Line** | Wide and shallow: at least two rows, about a dozen side by side. |
-| **Column** | Narrow and deep, for marching. |
-| **Wedge** | One in front, then two, three, ...: a point leading. |
-| **Orb** | Rings round a hollow middle, everyone facing outwards. |
+| **Linie** | Breit und flach: mindestens zwei Reihen, etwa ein Dutzend nebeneinander. |
+| **Kolonne** | Schmal und tief, zum Marschieren. |
+| **Keil** | Einer vorn, dahinter zwei, drei, ...: mit der Spitze voran. |
+| **Kreis** | Ringe um eine hohle Mitte, alle blicken nach außen. |
 
-## Selecting a formation <!-- #selecting-a-formation -->
+## Eine Formation auswählen <!-- #selecting-a-formation -->
 
-- Pointing at one member lights the whole formation; clicking selects the formation. A click on a single soldier near a formation selects that soldier's kind around it, but never the members of a formation.
-- **Right-click inside your own selected formation** is a move to that point, not an order on its member. An enemy under the cursor is still attacked.
-- A box over its members selects the formation, not them.
-- **Space** goes to its centre.
-- Over the panel, a line gives its kill tally and its heroes.
+- Zeigst du auf ein Mitglied, leuchtet die ganze Formation auf; ein Klick wählt sie aus. Ein Klick auf einen einzelnen Soldaten neben einer Formation wählt die Soldaten seiner Art ringsum aus, aber nie die Mitglieder einer Formation.
+- **Ein Rechtsklick in die eigene ausgewählte Formation** ist eine Bewegung zu diesem Punkt und kein Befehl an das Mitglied dort. Ein Feind unter dem Mauszeiger wird trotzdem angegriffen.
+- Ein Rahmen über ihren Mitgliedern wählt die Formation aus, nicht die Einzelnen.
+- **Leertaste** springt zu ihrer Mitte.
+- Über der Anzeige steht in einer Zeile, wie viele Gegner sie getötet hat und welche Helden in ihr stehen.
 
-## Moving <!-- #moving -->
+## Bewegen <!-- #moving -->
 
-- **Right-click** the ground: the front row's middle ends on the point.
-- **Right-drag**: it also ends facing the way you dragged, wheeling round as it marches in ([Facing with a right-drag](orders.md#facing-with-a-right-drag)).
-- A formation marches at three quarters of its slowest member's pace. Rear rows follow where the front went, so it turns corners as a block.
-- Setting off in a very different direction, it first forms up facing the way, then marches.
+- **Rechtsklick** auf den Boden: Die Mitte der vordersten Reihe endet auf dem Punkt.
+- **Rechts ziehen**: Sie blickt am Ende auch in die gezogene Richtung und schwenkt beim Einmarsch dorthin ([Blickrichtung durch Ziehen mit rechts](orders.md#facing-with-a-right-drag)).
+- Eine Formation marschiert mit drei Vierteln des Tempos ihres langsamsten Mitglieds. Die hinteren Reihen folgen dem Weg der vorderen, deshalb biegt sie als Block um Ecken.
+- Geht es in eine ganz andere Richtung, stellt sie sich erst in Marschrichtung auf und marschiert dann los.
 
-## Fighting <!-- #fighting -->
+## Kämpfen <!-- #fighting -->
 
-A member that gets into a fight leaves its place; the others close up round it. A plain move is stopped when the fighting starts. When nobody is out of place any more, everyone goes back to their places.
+Ein Mitglied, das in einen Kampf gerät, verlässt seinen Platz; die anderen schließen die Lücke. Eine einfache Bewegung endet, wenn der Kampf beginnt. Ist niemand mehr außerhalb seines Platzes, kehren alle auf ihre Plätze zurück.
 
-## Breaking up <!-- #breaking-up -->
+## Auflösen <!-- #breaking-up -->
 
-- **Halt (H)** on a formation: it forms up again where it stands.
-- A formation left with **fewer than 8** members breaks up.
-- Its **Disband** button breaks it up at once.
-- **Formation** with a formation and loose units selected: the formation's members join the new one.
-- **Training:** a formation or its members can't be sent to train at a [Training Dummy](../buildings/training-dummy.md). A soldier who is training stops when it joins a formation.
+- **Halt (H)** bei einer Formation: Sie stellt sich dort, wo sie steht, neu auf.
+- Eine Formation mit **weniger als 8** verbliebenen Mitgliedern löst sich auf.
+- Ihre Schaltfläche **Entlassen** löst sie sofort auf.
+- **Formieren** mit einer Formation und einzelnen Einheiten in der Auswahl: Die Mitglieder der Formation gehen in die neue über.
+- **Üben:** Eine Formation oder ihre Mitglieder kannst du nicht zum Üben an eine [Übungspuppe](../buildings/training-dummy.md) schicken. Ein übender Soldat hört auf, wenn er in eine Formation eintritt.
 
-> wkbai: the formations' places are the original's; the march along one shared track and the wheeling are wkbai's close copy of the original's behaviour.
+> wkbai: Die Plätze in den Formationen sind die des Originals; der Marsch auf einer gemeinsamen Spur und das Schwenken hat wkbai dem Original genau nachgebildet.

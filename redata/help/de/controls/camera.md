@@ -1,59 +1,59 @@
 ---
-title: Camera
+title: Kamera
 order: 20
 translation-of: 4ba5dce521a4
 ---
 
-# Camera <!-- #camera -->
+# Kamera <!-- #camera -->
 
-## Scrolling <!-- #scrolling -->
+## Scrollen <!-- #scrolling -->
 
-- **Arrow keys** or **W A S D:** move the camera forwards, back, left and right, along the ground the way it looks.
-- **Shift** held: three times as fast (option [Held faster (Shift)](help:option/shiftScrollFactor)).
-- **The window's edge:** with [Scroll at the window's edge](help:option/edgeScroll) on, the mouse at the edge scrolls too.
-- **Movement speed** ([option](help:option/scrollSpeed)) sets the speed of both.
+- **Pfeiltasten** oder **W A S D:** bewegen die Kamera in Blickrichtung über den Boden, vor, zurück, nach links und nach rechts.
+- **Umschalt** gehalten: dreimal so schnell (Option [Schneller mit Umschalttaste](help:option/shiftScrollFactor)).
+- **Der Fensterrand:** Ist [Scrollen am Fensterrand](help:option/edgeScroll) an, scrollt auch die Maus am Rand.
+- **Bewegungstempo** ([Option](help:option/scrollSpeed)) legt für beides fest, wie schnell es geht.
 
-## Turning <!-- #turning -->
+## Drehen <!-- #turning -->
 
-Hold the **middle mouse button** (or **Keypad 0**) and move the mouse:
+Halte die **mittlere Maustaste** (oder **0 auf dem Ziffernblock**) gedrückt und bewege die Maus:
 
-- left and right turns the camera round;
-- up and down tilts it, from straight down to straight up (not with the fixed camera).
+- links und rechts dreht die Kamera im Kreis;
+- hoch und runter neigt sie, von senkrecht nach unten bis senkrecht nach oben (nicht mit der festen Kamera).
 
-Its speed is **Camera rotation speed** ([option](help:option/cameraRotationSpeed)).
+Wie schnell, bestimmt **Drehtempo der Kamera** ([Option](help:option/cameraRotationSpeed)).
 
-## Height and zoom <!-- #height-and-zoom -->
+## Höhe und Zoom <!-- #height-and-zoom -->
 
-- **Mouse wheel:** up and down, 2 metres a notch.
-- **Shift** held while turning the wheel: three times as far a notch (the same [Held faster (Shift)](help:option/shiftScrollFactor) as for scrolling).
-- **Scroll speed (mouse wheel)** ([option](help:option/wheelSpeed)) sets how far a notch goes, with or without Shift.
-- **Side button held** and the mouse moved up or down: up and down smoothly.
+- **Mausrad:** hoch und runter, 2 Meter je Raste.
+- **Umschalt** gehalten, während du am Rad drehst: dreimal so weit je Raste (dieselbe Option [Schneller mit Umschalttaste](help:option/shiftScrollFactor) wie beim Scrollen).
+- **Zoomtempo (Mausrad)** ([Option](help:option/wheelSpeed)) legt fest, wie weit eine Raste reicht, mit und ohne Umschalt.
+- **Seitentaste gehalten** und die Maus hoch oder runter bewegt: stufenlos hoch und runter.
 
-## The fixed camera <!-- #the-fixed-camera -->
+## Die feste Kamera <!-- #the-fixed-camera -->
 
-With **Fixed camera** on ([option](help:option/fixedCamera), off at first) the camera behaves like the original's default view:
+Ist **Feste Kamera** an ([Option](help:option/fixedCamera), zu Beginn aus), verhält sich die Kamera wie die Standardansicht des Originals:
 
-- the wheel **zooms** (in bigger steps with Shift, and by its own speed option) between near (12 m over the ground, looking 35° down) and far (110 m, 62° down);
-- it keeps its height over hills and valleys as it scrolls, easing smoothly;
-- the middle button only turns it round, never tilts it.
+- das Mausrad **zoomt** (mit Umschalt in größeren Schritten und mit eigener Tempo-Option) zwischen nah (12 m über dem Boden, Blick 35° nach unten) und fern (110 m, 62° nach unten);
+- beim Scrollen hält sie ihre Höhe über Hügeln und Tälern und gleicht sich dabei weich an;
+- die mittlere Maustaste dreht sie nur im Kreis und neigt sie nie.
 
-Without it, the camera is free: any height, any angle.
+Ohne diese Option ist die Kamera frei: jede Höhe, jeder Winkel.
 
-## Jumping <!-- #jumping -->
+## Springen <!-- #jumping -->
 
-| Key or click | The camera goes to |
+| Taste oder Klick | Die Kamera springt zu |
 |---|---|
-| **Space** | The selection. Press again for the next selected unit (a formation is one stop, at its centre). |
-| **Click the minimap** | That point (gliding, or at once with [Camera Snapping](help:option/cameraSnapping)) |
-| A **group key twice** (1 ... 0 within 0.4 s) | The middle of that group |
-| A [selection key](selection.md#selection-keys) (V, I, B, ...) | The unit or building it picked |
-| **Home** | The last warning's place; again, the one before (up to four) |
-| An entry of the **timeline** (F7), the **replay log** or the replay bar | That event's place |
+| **Leertaste** | deiner Auswahl. Noch ein Druck: zur nächsten ausgewählten Einheit (eine Formation zählt als ein Ziel, in ihrer Mitte). |
+| **Klick auf die Minikarte** | diesem Punkt (gleitend, oder sofort mit [Kamera rastet ein](help:option/cameraSnapping)) |
+| Eine **Gruppentaste zweimal** (1 ... 0 innerhalb von 0,4 s) | der Mitte dieser Gruppe |
+| Eine [Auswahltaste](selection.md#selection-keys) (V, I, B, ...) | der Einheit oder dem Gebäude, das sie ausgewählt hat |
+| **Pos1** | dem Ort der letzten Warnung; noch einmal: zur vorigen (bis zu vier) |
+| Ein Eintrag der **Zeitleiste** (F7), des **Protokolls der Wiederholung** oder der Wiederholungsleiste | dem Ort dieses Ereignisses |
 
-Each jump keeps the camera's height and angle and moves it so the place is in the middle of the view.
+Bei jedem Sprung behält die Kamera Höhe und Winkel und rückt so, dass der Ort in der Bildmitte liegt.
 
-## Limits <!-- #limits -->
+## Grenzen <!-- #limits -->
 
-- The camera stays over the playable map.
-- It never goes lower than **3 m** above the ground under it ([Lowest height above ground](help:option/minHeight)) nor higher than **1000 m** ([Highest camera height](help:option/maxHeight)).
-- How far you see is set in the graphics options (view distance).
+- Die Kamera bleibt über der spielbaren Karte.
+- Sie sinkt nie tiefer als **3 m** über den Boden unter ihr ([Niedrigste Höhe über dem Boden](help:option/minHeight)) und steigt nie höher als **1000 m** ([Größte Kamerahöhe](help:option/maxHeight)).
+- Wie weit du siehst, stellst du in den Grafikoptionen ein (Sichtweite).

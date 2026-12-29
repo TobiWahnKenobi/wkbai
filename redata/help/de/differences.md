@@ -1,68 +1,68 @@
 ---
-title: wkbai and the original game
+title: wkbai und das Originalspiel
 order: 5
 translation-of: 24d6123b356e
 ---
 
-# wkbai and the original game <!-- #wkbai-and-the-original-game -->
+# wkbai und das Originalspiel <!-- #wkbai-and-the-original-game -->
 
-wkbai plays *Warrior Kings: Battles* with a new engine. The game itself, its maps, units, buildings and rules, comes from your copy of the game. This page sums up what stays the same, what wkbai adds, and where it still differs. Each point links to its page; the pages mark wkbai's own parts with a "wkbai" note.
+wkbai spielt *Warrior Kings: Battles* mit einer neuen Engine. Das Spiel selbst, seine Karten, Einheiten, Gebäude und Regeln, kommt aus deinem Exemplar. Diese Seite fasst zusammen, was gleich bleibt, was wkbai hinzufügt und wo es noch abweicht. Jeder Punkt führt zu seiner Seite; dort sind wkbais eigene Zutaten mit einem Hinweis „wkbai“ gekennzeichnet.
 
-## What stays the same <!-- #what-stays-the-same -->
+## Was gleich bleibt <!-- #what-stays-the-same -->
 
-- **The rules.** wkbai runs the game's own scripts (the game set): costs, hit points, damage, research, alignment, the AI Generals' Kingmaker scripts and the victory conditions. A few fixes are kept as patches beside the game set ([mods](mechanics/mods.md#what-a-mod-can-change)).
-- **The game modes:** skirmish in Standard and Valhalla mode, King Piece, the Kingmaker [campaign](mechanics/campaign.md), the [tutorials](ui/frontend/tutorial.md) and multiplayer.
-- **The interface:** the original's layout, menus, buttons, cursors and windows ([the in-game screen](ui/hud/index.md)).
-- **The original's keys,** as the defaults ([keys](controls/keys.md)).
-- **Saved games** are written in the original's format, and the original's saves can be loaded ([saves and replays](mechanics/saves-and-replays.md)).
-- **Mods** made for the original, such as WKB Plus, load as the original loads them ([the Mods screen](ui/frontend/mods.md)).
-- **With wkbai's extras switched off** (no seasons, no day and night, the original's graphics settings), a game plays like the original.
+- **Die Regeln.** wkbai führt die eigenen Skripte des Spiels aus (die Spieldaten): Kosten, Trefferpunkte, Schaden, Forschung, Gesinnung, die Kingmaker-Skripte der Computergeneräle und die Siegbedingungen. Einige Korrekturen liegen als Patches neben den Spieldaten ([Mods](mechanics/mods.md#what-a-mod-can-change)).
+- **Die Spielarten:** Gefechte im Standard- und im Walhalla-Modus, Königsfigur, der [Kingmaker-Feldzug](mechanics/campaign.md), die [Tutorials](ui/frontend/tutorial.md) und Mehrspieler.
+- **Die Oberfläche:** Aufteilung, Menüs, Schaltflächen, Mauszeiger und Fenster des Originals ([der Spielbildschirm](ui/hud/index.md)).
+- **Die Tasten des Originals** als Voreinstellung ([Tasten](controls/keys.md)).
+- **Spielstände** werden im Format des Originals gespeichert, und Spielstände des Originals lassen sich laden ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md)).
+- **Mods** für das Original, etwa WKB Plus, werden so geladen wie dort ([der Bildschirm „Mods“](ui/frontend/mods.md)).
+- **Ohne wkbais Zusätze** (keine Jahreszeiten, kein Tag und keine Nacht, Grafikeinstellungen des Originals) spielt sich eine Partie wie im Original.
 
-## What wkbai adds <!-- #what-wkbai-adds -->
+## Was wkbai hinzufügt <!-- #what-wkbai-adds -->
 
-**Graphics**
+**Grafik**
 
-- Direct3D 12 or Vulkan, any window size, high-resolution screens ([System](options/system.md)).
-- A view as far as the whole map, land beyond the map's edge, new water, flowing rivers and waterfalls, straight cliffs across the grid's diagonal on wkbai's own maps ([cliffs across the diagonal](ui/editor/map-format.md#cliffs-across-the-diagonal)), clouds, grass, shadows, light from fires and the sky, ray tracing, anti-aliasing and upscaling ([graphics](options/graphics/index.md)).
+- Direct3D 12 oder Vulkan, jede Fenstergröße, hochauflösende Bildschirme ([System](options/system.md)).
+- Sicht über die ganze Karte, Land jenseits des Kartenrands, neues Wasser, strömende Flüsse und Wasserfälle, gerade Klippen schräg durch das Raster auf wkbais eigenen Karten ([schräge Klippen](ui/editor/map-format.md#cliffs-across-the-diagonal)), Wolken, Gras, Schatten, Licht von Feuern und vom Himmel, Raytracing, Kantenglättung und Hochskalierung ([Grafik](options/graphics/index.md)).
 
-**The world**
+**Die Welt**
 
-- [Day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md): snow, rain, floods, frozen rivers, lightning and wildfires; peasants who sleep at night and winter indoors ([peasants at night and in winter](mechanics/peasant-lodging.md)); rain that puts burning buildings out; [river currents](mechanics/water-and-currents.md) that carry units off and make them swim. All of it is off until you switch it on in the lobby. With the seasons, each map has a [climate](mechanics/climate.md) from its latitude and land: oceanic to subarctic, desert, monsoon, a river oasis's annual flood.
-- A [wind](ui/frontend/skirmish/wind.md) that moves the clouds, rain, smoke, waves, trees and grass, raises the sea's waves, fans wildfires, chills units and speeds or slows boats. It is on at first; its lobby tab switches it off.
-- [Ebb and tide](mechanics/tides.md) on the open sea: flats that open at low water, units cut off by the flood, boats aground. On at first, on the same tab.
-- The fog of war remembers the trees as you last saw them ([fog of war](mechanics/fog-of-war.md#trees)).
+- [Tag und Nacht](mechanics/day-night.md) sowie [Jahreszeiten und Wetter](mechanics/seasons-weather.md): Schnee, Regen, Überschwemmungen, zugefrorene Flüsse, Blitze und Waldbrände; Bauern, die nachts schlafen und im Winter drinnen bleiben ([Bauern bei Nacht und im Winter](mechanics/peasant-lodging.md)); Regen, der brennende Gebäude löscht; [Flussströmungen](mechanics/water-and-currents.md), die Einheiten mitreißen und schwimmen lassen. All das ist aus, bis du es in der Lobby einschaltest. Mit den Jahreszeiten hat jede Karte ein [Klima](mechanics/climate.md), das sich aus Breitengrad und Land ergibt: von ozeanisch bis subarktisch, Wüste, Monsun oder die jährliche Flut einer Flussoase.
+- [Wind](ui/frontend/skirmish/wind.md), der Wolken, Regen, Rauch, Wellen, Bäume und Gras bewegt, das Meer aufwühlt, Waldbrände anfacht, Einheiten auskühlt und Boote schneller oder langsamer macht. Er ist zu Beginn eingeschaltet; sein Reiter in der Lobby schaltet ihn aus.
+- [Ebbe und Flut](mechanics/tides.md) auf dem offenen Meer: Watt, das bei Niedrigwasser frei liegt, Einheiten, denen die Flut den Weg abschneidet, Boote, die auf Grund laufen. Zu Beginn eingeschaltet, im selben Reiter.
+- Der Kriegsnebel merkt sich die Bäume so, wie du sie zuletzt gesehen hast ([Kriegsnebel](mechanics/fog-of-war.md#trees)).
 
-**Playing**
+**Spielen**
 
-- Every key can be changed, and each action has two keys ([Keyboard](options/controls/keyboard.md)).
-- Larger games: up to 10,000 people per player ([Population Limit](ui/frontend/skirmish/settings.md#population-limit)), and fast path finding, so eight-player games stay smooth.
-- Any game speed: each press halves or doubles it ([top bar](ui/hud/top-bar.md)).
-- [Unit history and heroes](mechanics/unit-history.md), [statistics and the timeline](ui/hud/chronicle.md), building health bars and hero names.
-- [Recordings and replays](ui/hud/replay-controls.md) of whole games, with a progress bar of the battles.
+- Jede Taste lässt sich ändern, und jede Aktion hat zwei Tasten ([Tastatur](options/controls/keyboard.md)).
+- Größere Partien: bis zu 10.000 Leute je Spieler ([Bevölkerungsgrenze](ui/frontend/skirmish/settings.md#population-limit)) und eine schnelle Wegsuche, damit auch Partien mit acht Spielern flüssig bleiben.
+- Jedes Spieltempo: Jeder Tastendruck halbiert oder verdoppelt es ([obere Leiste](ui/hud/top-bar.md)).
+- [Werdegang der Einheiten und Helden](mechanics/unit-history.md), [Statistik und Zeitleiste](ui/hud/chronicle.md), Lebensbalken an Gebäuden und Heldennamen.
+- [Aufzeichnungen und Wiederholungen](ui/hud/replay-controls.md) ganzer Partien, mit einem Fortschrittsbalken, der die Schlachten zeigt.
 
-**Opponents**
+**Gegner**
 
-- New choices for the AI Generals: Aggressive AI, the ministry AI and Lua AIs ([AI opponents](mechanics/ai-opponents.md)).
-- [Agent control](options/agent-control.md): a program on your computer may play in your place, visible to everyone.
+- Neue Möglichkeiten für die Computergeneräle: Aggressive KI, die Ministerien-KI und Lua-KIs ([Computergegner](mechanics/ai-opponents.md)).
+- [Agentensteuerung](options/agent-control.md): Ein Programm auf deinem Computer darf an deiner Stelle spielen, für alle sichtbar.
 
-**Menus and tools**
+**Menüs und Werkzeuge**
 
-- A [Mods screen](ui/frontend/mods.md) with your own load order, a [Map Editor](ui/frontend/map-editor.md), the [AI General Editor](ui/frontend/general-editor.md) and this help.
-- [A map format of its own](ui/editor/map-format.md): map folders that keep a map maker's hand edits, any number of lakes and river speeds, with tools to import the original's maps, list what can go on a map and describe a map, and a server for AI assistants that design maps.
-- [Many more options](options/index.md).
-- Multiplayer with its own network play, a local game list, passwords, spectators, joining running games and AI takeover for players who leave ([Multiplayer](mechanics/multiplayer.md)).
+- Ein [Bildschirm „Mods“](ui/frontend/mods.md) mit eigener Ladereihenfolge, ein [Karteneditor](ui/frontend/map-editor.md), der [KI-General-Editor](ui/frontend/general-editor.md) und diese Hilfe.
+- [Ein eigenes Kartenformat](ui/editor/map-format.md): Kartenordner, die die Handarbeit des Kartenbauers bewahren, mit beliebig vielen Seen und Fließgeschwindigkeiten; dazu Werkzeuge, die Karten des Originals importieren, auflisten, was auf eine Karte passt, und eine Karte beschreiben, und ein Server für KI-Assistenten, die Karten entwerfen.
+- [Viele weitere Optionen](options/index.md).
+- Mehrspieler mit eigenem Netzwerkspiel, einer Spieleliste im lokalen Netzwerk, Passwörtern, Zuschauern, Beitritt zu laufenden Partien und einer KI, die Spieler ersetzt, die gehen ([Mehrspieler](mechanics/multiplayer.md)).
 
-## Not yet as in the original <!-- #not-yet-as-in-the-original -->
+## Noch nicht wie im Original <!-- #not-yet-as-in-the-original -->
 
-wkbai is still being worked on. In this version:
+An wkbai wird noch gearbeitet. In dieser Version gilt:
 
-- **Online play:** the original's GameSpy service is gone. wkbai has its own network play and can't play against the original game ([Multiplayer](mechanics/multiplayer.md)).
-- **Cheat codes:** the original's chat cheat codes don't exist. wkbai has a cheat mode in the skirmish lobby instead ([Cheat mode](ui/frontend/skirmish/weather.md#cheat-mode)).
-- **Campaigns** are kept in wkbai's own files: the original's campaign profiles can't be loaded ([Campaign](ui/frontend/campaign.md)).
-- **Movement:** every land unit follows the same land rules ([movement and terrain](mechanics/movement.md)).
-- **Combat:** missiles can still hit allied units ([combat](mechanics/combat.md)).
-- **Formations** don't share damage among their members, and a standing formation turns to face an attack on its flank ([formations](mechanics/formations.md)).
-- **Voices:** units don't answer with a voice when selected ([selecting](controls/selection.md)).
-- **Disguises:** the tooltip of a disguised unit names what it really is ([disguises and spies](mechanics/disguises-and-spies.md)).
-- **Saves:** the AI's plan in progress starts again after loading ([saves and replays](mechanics/saves-and-replays.md#not-kept-by-a-save)).
-- **Lobby defaults:** Clear Fog Of War is off at first ([Settings tab](ui/frontend/skirmish/settings.md)).
+- **Onlinespiel:** GameSpy, den Dienst des Originals, gibt es nicht mehr. wkbai hat sein eigenes Netzwerkspiel und kann nicht mit dem Originalspiel zusammen spielen ([Mehrspieler](mechanics/multiplayer.md)).
+- **Cheatcodes:** Die Codes, die man im Original in den Chat tippt, gibt es nicht. Dafür hat wkbai einen Cheat-Modus in der Gefechtslobby ([Cheat-Modus](ui/frontend/skirmish/weather.md#cheat-mode)).
+- **Feldzüge** speichert wkbai in eigenen Dateien: Die Feldzugprofile des Originals lassen sich nicht laden ([Kampagne](ui/frontend/campaign.md)).
+- **Bewegung:** Für alle Landeinheiten gelten dieselben Regeln an Land ([Bewegung und Gelände](mechanics/movement.md)).
+- **Kampf:** Geschosse können noch verbündete Einheiten treffen ([Kampf](mechanics/combat.md)).
+- **Formationen** verteilen Schaden nicht auf ihre Mitglieder, und eine stehende Formation dreht sich einem Angriff auf ihre Flanke entgegen ([Formationen](mechanics/formations.md)).
+- **Stimmen:** Einheiten antworten nicht, wenn du sie auswählst ([Auswählen](controls/selection.md)).
+- **Verkleidungen:** Der Tooltip einer verkleideten Einheit verrät, was sie wirklich ist ([Verkleidungen und Spione](mechanics/disguises-and-spies.md)).
+- **Spielstände:** Was die KI gerade vorhat, beginnt nach dem Laden von vorn ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md#not-kept-by-a-save)).
+- **Voreinstellungen der Lobby:** „Ohne Nebel des Krieges“ ist zu Beginn aus ([Reiter „Einstellungen“](ui/frontend/skirmish/settings.md)).
