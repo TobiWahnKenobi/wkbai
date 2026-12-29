@@ -3016,7 +3016,7 @@ void DiligentEnhancedSceneRenderer::render()
 		shadows.cloudFlash[0] = flashAt.x;
 		// (a strike's light low in the cloud, where its bolt comes out (EnvironmentView.cpp's bolt:
 		// from 25 above the base): the base lit round it from inside, brightest there)
-		shadows.cloudFlash[1] = shadows.cloudPreset.base + 30.0f;
+		shadows.cloudFlash[1] = g_cloudBaseDrawn + 30.0f;
 		shadows.cloudFlash[2] = flashAt.z;
 	}
 	else {

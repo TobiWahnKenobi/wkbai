@@ -345,6 +345,9 @@ extern Vector3 g_cloudSunDirection;
 extern uint32_t g_cloudSunColor;
 extern bool g_cloudSunValid;
 extern uint64_t g_cloudFrontArrivalTicks;
+// the height of the clouds' base overhead as drawn, a storm's towers' while they stand: where the
+// lightning comes out (the bolt, the flash inside the cloud, its thunder)
+extern float g_cloudBaseDrawn;
 // the day fraction / year fraction at a game time
 float EnvDayFraction(const EnvironmentSettings& s, float time);
 float EnvYearFraction(const EnvironmentSettings& s, float time);

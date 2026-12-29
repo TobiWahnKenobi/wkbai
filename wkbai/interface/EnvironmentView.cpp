@@ -61,9 +61,6 @@ namespace {
 		}
 		return out;
 	}
-	// the thunderstorm's cloud base (DiligentClouds.cpp's g_cloudPresets), absolute height
-	constexpr float STORM_CLOUD_BASE = 170.0f;
-
 	float Hash(uint32_t n) {
 		n = (n << 13) ^ n;
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
@@ -496,7 +493,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			glowStart = t;
 			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
 			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
-				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, STORM_CLOUD_BASE + 200.0f, 0.0f)); // (its rumble)
+				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, g_cloudBaseDrawn + 200.0f, 0.0f)); // (its rumble)
 		}
 		const float age = t - glowStart;
 		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
@@ -1169,8 +1166,8 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 	}
 	if (bolt) {
-		// A jagged bolt from inside the storm's cloud base (DiligentClouds' thunderstorm preset: its
-		// base at 170, absolute) to the strike: its path by midpoint displacement (each half's
+		// A jagged bolt from inside the storm's cloud base (as drawn: g_cloudBaseDrawn,
+		// absolute) to the strike: its path by midpoint displacement (each half's
 		// middle moved aside by a share of its length: big bends and small kinks), its light by the
 		// bolt's own shader (BeginBolt). Most strikes fork: a few branches off the channel, reaching
 		// down and out and ending in the air, thinner and fainter, some forking again. All from the
@@ -1180,7 +1177,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		batch->flush();
 		gfx->BeginBolt();
 		const Vector3 ground = v.lightningPos;
-		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
+		const float top = std::max(g_cloudBaseDrawn + 25.0f, ground.y + 80.0f);
 		// (beyond the camera's far plane it was cut away, thunder without a bolt: drawn nearer and as
 		// much smaller, just inside it, the same on the screen; what stands nearer still hides it)
 		const float reach = std::max((ground - camera.position).len3(), (Vector3(ground.x, top, ground.z) - camera.position).len3()) + 60.0f;

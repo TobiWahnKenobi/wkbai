@@ -1226,7 +1226,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 				const float a = (r & 1023) / 1023.0f * 6.2831853f, d = 150.0f + ((r >> 10) & 1023) / 1023.0f * 650.0f;
 				const Vector3 at = camera.position + camera.direction.normal() * 400.0f;
 				env.cloudFlash[0] = at.x + std::cos(a) * d;
-				env.cloudFlash[1] = env.cloudPreset.base + std::min(env.cloudPreset.thickness * 0.35f, 150.0f); // in the low deck
+				env.cloudFlash[1] = g_cloudBaseDrawn + 30.0f; // (as the weather's strikes)
 				env.cloudFlash[2] = at.z + std::sin(a) * d;
 				env.cloudFlashStart = t;
 				env.cloudFlashNext = t + 4.0f + ((r >> 20) & 1023) / 1023.0f * 10.0f;
@@ -1266,6 +1266,10 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 				p->cover = std::clamp(p->cover + 0.35f * hs, 0.0f, 1.0f);
 		}
 	}
+	// the storm's towers on the same base as their weather's low deck (the humidity moved the deck
+	// alone, up to 24 units off its towers), and the base overhead for the lightning
+	const float stormBase = env.stormBase + (preset.storm > 0.01f ? preset.base - env.cloudTo.base : old.storm > 0.01f ? old.base - env.cloudFrom.base : 0.0f);
+	g_cloudBaseDrawn = env.stormLife > 0.05f ? stormBase : old.base + (preset.base - old.base) * g_cloudFrontArrival;
 	// the sky light's map: around the point the camera looks at, snapped to its texels
 	const float size = 2.0f * DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS;
 	const float texel = size / DiligentGfx::ShadowEnvironment::SKY_OCC_SIZE;
@@ -1421,7 +1425,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		std::clamp(rs.dynamicGIStrength, 0.0f, 3.0f), (float)s_cloudDrift[0], (float)s_cloudDrift[1], s_streetAngle,
 		lightDir.x, lightDir.y, lightDir.z, 1.0f,
 		lightCol[0], lightCol[1], lightCol[2], g_cloudReflectOn && rs.cloudReflections ? (cloudReflectTest ? 2.0f : 1.0f) : 0.0f,
-		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,
+		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, stormBase, env.stormThickness,
 		g_cloudReflect[0], g_cloudReflect[1], g_cloudReflect[2], g_cloudReflect[3],
 		g_cloudReflect[4], g_cloudReflect[5], g_cloudReflect[6], g_cloudReflect[7],
 		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, std::clamp(s_cloudBanks, 0.0f, 2.0f),

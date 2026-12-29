@@ -37,6 +37,7 @@ Vector3 g_cloudSunDirection(0, 1, 0);
 uint32_t g_cloudSunColor = 0xFFFFFFFF;
 bool g_cloudSunValid = false;
 uint64_t g_cloudFrontArrivalTicks = 0;
+float g_cloudBaseDrawn = 170.0f;
 
 float EnvironmentSettings::seasonLengthS() const
 {
