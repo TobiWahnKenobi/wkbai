@@ -1,52 +1,52 @@
 ---
-title: Sun and latitude
+title: Soleil et latitude
 order: 85
 translation-of: a8c1599f2a59
 ---
 
-# Sun and latitude <!-- #sun-and-latitude -->
+# Soleil et latitude <!-- #sun-and-latitude -->
 
-The **Sun and latitude** section sets how far north or south of the equator your map lies. It is shown in every mode of the [map editor](index.md), above the map's name.
+La section **Soleil et latitude** règle à quelle distance de l'équateur se trouve votre carte, au nord ou au sud. Elle s'affiche dans tous les modes de l'[éditeur de cartes](index.md), au-dessus du nom de la carte.
 
-The latitude drives the sun's path and the length of the day by the season, in games with [day and night](../../mechanics/day-night.md) or [the seasons](../../mechanics/seasons-weather.md). The further from the equator, the lower the sun and the longer the summer days and winter nights. It also sets how high the night sky's pole stands, and the [climate](climate.md) worked out for the map.
+La latitude détermine la course du soleil et la durée du jour selon la saison, dans les parties avec [jour et nuit](../../mechanics/day-night.md) ou [saisons](../../mechanics/seasons-weather.md). Plus on s'éloigne de l'équateur, plus le soleil est bas et plus les jours d'été et les nuits d'hiver sont longs. Elle fixe aussi la hauteur du pôle céleste dans le ciel nocturne, et le [climat](climate.md) déduit pour la carte.
 
-## The latitude <!-- #the-latitude -->
+## La latitude <!-- #the-latitude -->
 
-- **Latitude:** the slider, from 75° S to 75° N.
-- **Britain:** sets 53° N. A map that has no latitude of its own opens at Britain's; an original map opens at its latitude from wkbai's table ([the original maps](../../mechanics/climate.md#the-original-maps)).
-- **Like...:** a list of places to start from: the Equator, the Sahara, Rome, Central Europe, London, Edinburgh, Oslo and the Arctic Circle.
+- **Latitude :** le curseur, de 75° S à 75° N.
+- **Grande-Bretagne :** règle 53° N. Une carte sans latitude propre s'ouvre à celle de la Grande-Bretagne ; une carte d'origine s'ouvre à sa latitude dans la table de wkbai ([les cartes d'origine](../../mechanics/climate.md#the-original-maps)).
+- **Comme… :** une liste de lieux pour commencer : l'équateur, le Sahara, Rome, l'Europe centrale, Londres, Édimbourg, Oslo et le cercle arctique.
 
-South of the equator the game's summer is still the season of long days; the noon sun then stands in the north.
+Au sud de l'équateur, l'été du jeu reste la saison des longues journées ; à midi, le soleil est alors au nord.
 
-## The three days <!-- #the-three-days -->
+## Les trois journées <!-- #the-three-days -->
 
-A picture shows the sun's height over 24 hours at midsummer, at the equinox and at midwinter, against the horizon. Below it, for each of those days:
+Une image montre la hauteur du soleil au-dessus de l'horizon sur 24 heures au solstice d'été, à l'équinoxe et au solstice d'hiver. En dessous, pour chacune de ces journées :
 
-- **the day's length,** or **midnight sun** when the sun doesn't set, or **polar night** when it doesn't rise;
-- **the noon sun's height.**
+- **la durée du jour,** ou **soleil de minuit** quand le soleil ne se couche pas, ou **nuit polaire** quand il ne se lève pas ;
+- **la hauteur du soleil à midi.**
 
-The last line turns the hours into the game's clock: how many minutes of daylight a game day has at midsummer and at midwinter.
+La dernière ligne convertit les heures en temps de jeu : combien de minutes de clarté compte un jour de jeu au solstice d'été et au solstice d'hiver.
 
-| Latitude | Midsummer day | Midwinter day | Noon sun at midsummer |
+| Latitude | Jour au solstice d'été | Jour au solstice d'hiver | Soleil à midi au solstice d'été |
 |---|---|---|---|
-| 0° (the equator) | 12 h | 12 h | 67° |
-| 47° N (Central Europe) | 15.7 h | 8.3 h | 66° |
-| 53° N (Britain) | 16.7 h | 7.3 h | 60° |
-| 70° N | midnight sun | polar night | 43° |
+| 0° (l'équateur) | 12 h | 12 h | 67° |
+| 47° N (Europe centrale) | 15,7 h | 8,3 h | 66° |
+| 53° N (Grande-Bretagne) | 16,7 h | 7,3 h | 60° |
+| 70° N | soleil de minuit | nuit polaire | 43° |
 
-With a 20-minute game day at 53° N, that is about 14 minutes of daylight at midsummer and 6 at midwinter.
+Avec un jour de jeu de 20 minutes à 53° N, cela fait environ 14 minutes de clarté au solstice d'été et 6 au solstice d'hiver.
 
-## Preview the day here <!-- #preview-the-day-here -->
+## Aperçu de la journée ici <!-- #preview-the-day-here -->
 
-**Preview the day here** turns on day and night and the seasons, with clear weather, so you can see the sun on your map. Two controls come with it:
+**Aperçu de la journée ici** active le jour et la nuit ainsi que les saisons, par temps clair, pour que vous voyiez le soleil sur votre carte. Deux réglages apparaissent alors :
 
-- **Season:** spring, summer (midsummer), autumn or winter (midwinter).
-- **Hour:** the time of day, 0 to 24 h.
+- **Saison :** printemps, été (solstice d'été), automne ou hiver (solstice d'hiver).
+- **Heure :** l'heure du jour, de 0 à 24 h.
 
-The clock runs on from the hour you set. Turn the box off and the settings from before come back; the map is saved without the preview.
+L'horloge repart de l'heure que vous réglez. Décochez la case, et les réglages d'avant reviennent ; la carte est enregistrée sans l'aperçu.
 
-## Saving <!-- #saving -->
+## Enregistrement <!-- #saving -->
 
-[Save](saving.md#save-map) writes the latitude into the map's `map.json`, as `environment.latitude` ([wkbai's map format](map-format.md)). It takes effect in every game started on the map.
+[L'enregistrement](saving.md#save-map) écrit la latitude dans le `map.json` de la carte, sous `environment.latitude` ([le format de carte de wkbai](map-format.md)). Elle prend effet dans toutes les parties lancées sur la carte.
 
-> wkbai: the original game's sun always runs as at 47° N. wkbai gives the original maps latitudes of their own (35° to 62° N); maps of your own without a latitude keep 47° N. The lobby's [Latitude](../frontend/skirmish/weather.md#latitude) can set another for a game.
+> wkbai : dans le jeu d'origine, le soleil suit toujours sa course à 47° N. wkbai donne aux cartes d'origine leurs propres latitudes (de 35° à 62° N) ; vos cartes sans latitude gardent 47° N. La [Latitude](../frontend/skirmish/weather.md#latitude) du salon peut en choisir une autre pour une partie.

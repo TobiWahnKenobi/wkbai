@@ -1,39 +1,39 @@
 ---
-title: Tides
+title: Marées
 order: 87
 translation-of: 78214bfd01bc
 ---
 
-# Tides <!-- #tides -->
+# Marées <!-- #tides -->
 
-The **Tides** section sets how far the open sea falls at low tide on your map, in games with the lobby's [Ebb and tide](../frontend/skirmish/wind.md#ebb-and-tide). It is shown in every mode of the [map editor](index.md), under [Climate](climate.md); click its title to open it.
+La section **Marées** règle de combien la mer ouverte descend à marée basse sur votre carte, dans les parties où l'option [Flux et reflux](../frontend/skirmish/wind.md#ebb-and-tide) du salon est activée. Elle s'affiche dans tous les modes de l'[éditeur de cartes](index.md), sous [Climat](climate.md) ; cliquez sur son titre pour l'ouvrir.
 
-The map's water line is the spring high water: the tide only lowers the sea from there, by the range at springs and by 37 % of it at neaps ([Ebb and tide](../../mechanics/tides.md)). Lakes and rivers have no tide.
+Le niveau de l'eau sur la carte est la pleine mer de vive-eau : la marée ne fait que l'abaisser à partir de là, de tout le marnage en vive-eau et de 37 % de celui-ci en morte-eau ([Flux et reflux](../../mechanics/tides.md)). Les lacs et les rivières n'ont pas de marée.
 
-## The range <!-- #the-range -->
+## Le marnage <!-- #the-range -->
 
-- **Automatic range** (on at first): the game works the range out from the map: 1.5 m on an open coast, less in a sea mostly closed in by land, more over shallow shelves and in bays (at most 3 m).
-- **Open coast's spring range:** with the automatic range off, the range of an open coast at springs, 0 to 3 m. Shelves and bays still get more than it.
+- **Marnage automatique** (activé au départ) : le jeu déduit le marnage de la carte : 1,5 m sur une côte ouverte, moins dans une mer presque fermée par les terres, plus sur les hauts-fonds et dans les baies (3 m au plus).
+- **Marnage de vive-eau en côte ouverte :** quand le marnage automatique est désactivé, le marnage d'une côte ouverte en vive-eau, de 0 à 3 m. Les hauts-fonds et les baies en ont toujours davantage.
 
-## Time of high water <!-- #time-of-high-water -->
+## Heure de la pleine mer <!-- #time-of-high-water -->
 
-When in the day the high waters come, as a share of a half day (0 to 0.99). The tide's two highs a day move by this much.
+Le moment de la journée où viennent les pleines mers, en fraction de demi-journée (de 0 à 0,99). Les deux pleines mers du jour se décalent d'autant.
 
-## Each region's own range <!-- #each-regions-own-range -->
+## Le marnage propre à chaque région <!-- #each-regions-own-range -->
 
-When the map has more than one sea region ([sea regions](water.md#sea-regions-wind)), each has a line with its letter (A to H) and name: tick **own range** to give that region a range of its own with the slider beside it. Unticked, it takes the map's.
+Quand la carte a plus d'une région de mer ([régions de mer](water.md#sea-regions-wind)), chacune a une ligne avec sa lettre (de A à H) et son nom : cochez **marnage propre** pour lui donner le sien avec le curseur voisin. Si la case n'est pas cochée, elle prend celui de la carte.
 
-## Preview high and low water <!-- #preview-high-and-low-water -->
+## Aperçu de pleine et de basse mer <!-- #preview-high-and-low-water -->
 
-- **Preview high water** and **Preview low water** switch the tides on in the editor, at springs, and set the hour to that high or low water, so you see where the flats open and which water boats lose.
-- **Tides off** puts the sea back at the map's line.
+- **Aperçu de pleine mer** et **Aperçu de basse mer** activent les marées dans l'éditeur, en vive-eau, et règlent l'heure sur cette pleine ou basse mer : vous voyez ainsi où l'estran se découvre et quelles eaux les bateaux perdent.
+- **Sans marées** ramène la mer au niveau de la carte.
 
-## The report <!-- #the-report -->
+## Le rapport <!-- #the-report -->
 
-Under the buttons, for each sea region: its spring and neap range (and "(enclosed)" for a sea closed in by land), and what spring low water does on the map: how many tiles of flats it opens (too deep to wade at high water, wadeable at low), how much sea bed it leaves dry and where boats lose their water. A map without open sea says it has no tides.
+Sous les boutons, pour chaque région de mer : son marnage de vive-eau et de morte-eau (et « (enclavée) » pour une mer fermée par les terres), et l'effet d'une basse mer de vive-eau sur la carte : combien de cases d'estran elle découvre (trop profondes pour être traversées à pleine mer, guéables à basse mer), combien de fond marin elle laisse à sec et où les bateaux n'ont plus assez d'eau. Pour une carte sans mer ouverte, il dit qu'il n'y a pas de marées.
 
-## Saving <!-- #saving -->
+## Enregistrement <!-- #saving -->
 
-[Save](saving.md#save-map) writes the tides into the map's `map.json`, as `environment.tides` ([wkbai's map format](map-format.md)), once you have changed them.
+[L'enregistrement](saving.md#save-map) écrit les marées dans le `map.json` de la carte, sous `environment.tides` ([le format de carte de wkbai](map-format.md)), dès que vous les avez modifiées.
 
-> wkbai: the original game has no tides.
+> wkbai : le jeu d'origine n'a pas de marées.

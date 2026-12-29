@@ -1,105 +1,105 @@
 ---
-title: Water
+title: Eau
 order: 30
 translation-of: dc06514a59af
 ---
 
-# Water <!-- #water -->
+# Eau <!-- #water -->
 
-The **Water** mode puts water on the map and says what kind of water it is. Its first two tools make the water itself: lakes and seas. The other three only change how the water looks and moves: rivers that flow, the waves of the seas, and waterfalls.
+Le mode **Eau** met de l'eau sur la carte et dit de quelle sorte d'eau il s'agit. Ses deux premiers outils créent l'eau elle-même : lacs et mers. Les trois autres ne changent que son aspect et son mouvement : les rivières avec du courant, les vagues des mers et les cascades.
 
-![The Water mode with a waterway and two sea regions drawn over the map](shot:editor-water)
+![Le mode Eau, avec un cours d'eau et deux régions de mer dessinés sur la carte](shot:editor-water)
 
-## How water works <!-- #how-water-works -->
+## Comment fonctionne l'eau <!-- #how-water-works -->
 
-A map's water comes from **lake points**. From each point the water spreads over every tile around it that is lower than the water's level, as far as the ground stays lower. So:
+L'eau d'une carte vient de **points de lac**. À partir de chaque point, elle se répand sur toutes les cases alentour plus basses que son niveau, aussi loin que le sol reste plus bas. Donc :
 
-- **Make the hollow first.** Lower the ground in the [Terrain](terrain.md) mode, then add a lake in the hollow. On flat ground even 1 m of water floods far.
-- **A sea** is a lake point at sea level in low ground that is open to the map's edge.
-- **The water follows the ground.** After every height stroke the lakes fill again. Dig a channel from a lake and the water runs into it, as long as the channel stays below the water.
-- **Water blocks land units.** Units walk round it; only ships sail on it ([ships](../../mechanics/naval.md)).
+- **Creusez d'abord.** Abaissez le sol dans le mode [Terrain](terrain.md), puis ajoutez un lac dans le creux. Sur un sol plat, 1 m d'eau suffit à inonder loin alentour.
+- **Une mer** est un point de lac au niveau de la mer, dans un terrain bas ouvert sur le bord de la carte.
+- **L'eau suit le sol.** Après chaque trait sur le relief, les lacs se remplissent de nouveau. Creusez un canal à partir d'un lac, et l'eau y coule tant que le canal reste plus bas que l'eau.
+- **L'eau arrête les unités terrestres.** Elles la contournent ; seuls les navires y circulent ([navires](../../mechanics/naval.md)).
 
-## Add a lake <!-- #add-a-lake -->
+## Ajouter un lac <!-- #add-a-lake -->
 
-Click the ground: a lake point goes there, with its water level the ground's height at the click plus the **Depth**. The water fills everything around it that is lower.
+Cliquez sur le sol : un point de lac s'y place, dont le niveau d'eau est la hauteur du sol à cet endroit plus la **Profondeur**. L'eau remplit tout ce qui est plus bas alentour.
 
-## Depth (m) <!-- #depth-m -->
+## Profondeur (m) <!-- #depth-m -->
 
-How far above the clicked ground the water stands: 0.5 to 30 metres (3 at first). Below the tool, the editor counts the map's lakes.
+La hauteur de l'eau au-dessus du sol cliqué : de 0,5 à 30 mètres (3 au départ). Sous l'outil, l'éditeur compte les lacs de la carte.
 
-## Remove a lake <!-- #remove-a-lake -->
+## Supprimer un lac <!-- #remove-a-lake -->
 
-Click on water: the lake that made it goes, and its water drains. Where two lakes of the same level meet, a second click removes the other one. A click on dry ground says "No water here".
+Cliquez sur l'eau : le lac qui l'a créée disparaît, et son eau s'écoule. Là où deux lacs de même niveau se rejoignent, un second clic supprime l'autre. Un clic sur la terre ferme affiche « Pas d'eau ici ».
 
 ## Surface <!-- #surface -->
 
-A brush that says what the water under it is. Hold the left button and paint; it changes water tiles only, never land.
+Un pinceau qui dit ce qu'est l'eau qu'il recouvre. Maintenez le bouton gauche et peignez ; il ne modifie que les cases d'eau, jamais la terre.
 
-- **Automatic:** wkbai decides from the shape of the water, as it does on maps without a design.
-- **River:** flowing water with the river look.
-- **Lake:** calm water with small waves.
-- **Sea:** the waves of a sea region. Choose the region under **Sea region** (see [Sea regions](#sea-regions-wind)).
-- **Radius (m):** the brush's size, 2.5 to 100 metres.
+- **Automatique :** wkbai décide d'après la forme de l'eau, comme sur les cartes sans tracé des eaux.
+- **Rivière :** une eau avec du courant et l'aspect d'une rivière.
+- **Lac :** une eau calme aux petites vagues.
+- **Mer :** les vagues d'une région de mer. Choisissez la région sous **Région de mer** (voir [Régions de mer](#sea-regions-wind)).
+- **Rayon (m) :** la taille du pinceau, de 2,5 à 100 mètres.
 
-Painted tiles show over the map in colour: rivers light blue, lakes green, seas in their region's colour.
+Les cases peintes apparaissent en couleur sur la carte : les rivières en bleu clair, les lacs en vert, les mers dans la couleur de leur région.
 
-## Waterways <!-- #waterways -->
+## Cours d'eau <!-- #waterways -->
 
-A waterway is a river's course, from its source to its mouth. The water within its width flows along it.
+Un cours d'eau est le tracé d'une rivière, de sa source à son embouchure. L'eau comprise dans sa largeur s'écoule le long de ce tracé.
 
-1. Click **New waterway**.
-2. Click the ground at the river's source, then at points along its course, ending at its mouth. Each click adds a point.
-3. A right click takes the last point away.
-4. Set its **Width (m)** (2.5 to 100).
+1. Cliquez sur **Nouveau cours d'eau**.
+2. Cliquez sur le sol à la source de la rivière, puis en plusieurs points le long de son cours, jusqu'à l'embouchure. Chaque clic ajoute un point.
+3. Un clic droit retire le dernier point.
+4. Réglez sa **Largeur (m)** (de 2,5 à 100).
 
-The list shows the map's waterways and their points. Click one to add points to it, change its width, or remove it with **Delete waterway**. Over the map, waterways are drawn as lines with arrows showing the flow; the chosen one is white.
+La liste montre les cours d'eau de la carte et leurs points. Cliquez sur l'un d'eux pour lui ajouter des points, changer sa largeur ou l'enlever avec **Supprimer le cours d'eau**. Sur la carte, les cours d'eau sont des lignes dont les flèches montrent le courant ; celui qui est choisi est blanc.
 
-A waterway only steers water that is there. To make the river itself, dig its bed below a lake's level, or paint river textures.
+Un cours d'eau ne fait que diriger l'eau déjà présente. Pour créer la rivière elle-même, creusez son lit plus bas que le niveau d'un lac, ou peignez des textures de rivière.
 
-## Waterway speeds <!-- #waterway-speeds -->
+## Vitesse des cours d'eau <!-- #waterway-speeds -->
 
-With the [river currents](../../mechanics/water-and-currents.md) on, a river's flow pushes and hurts the units in it. Without a speed of its own, a waterway's water flows as fast as wkbai finds it from the land. A map maker can give a waterway a speed in metres a second: below 0.5 m/s it counts as slow, below 1.2 m/s as normal, above that as fast. A waterway can also have a speed for each of its points (`speeds`), for a lazy river in the plain that runs fast through a gorge; a 0 there takes the waterway's own speed. Rain and floods speed it up, as they do any river.
+Quand les [courants des rivières](../../mechanics/water-and-currents.md) sont activés, le courant pousse et blesse les unités qui s'y trouvent. Sans vitesse propre, l'eau d'un cours d'eau s'écoule aussi vite que wkbai le déduit du terrain. Un créateur de cartes peut lui donner une vitesse en mètres par seconde : en dessous de 0,5 m/s, il est réputé lent, en dessous de 1,2 m/s normal, au-delà rapide. Un cours d'eau peut aussi avoir une vitesse pour chacun de ses points (`speeds`), pour une rivière paresseuse en plaine qui file dans une gorge ; un 0 y signifie la vitesse du cours d'eau lui-même. La pluie et les crues l'accélèrent, comme toute rivière.
 
-The speed shows too: the water's ripples and foam move as fast as the river flows, and from 2 m/s on it is drawn tight and broken, as rapids. A waterway without a speed looks as before.
+La vitesse se voit aussi : les rides et l'écume de l'eau avancent aussi vite que coule la rivière, et à partir de 2 m/s l'eau est dessinée tendue et brisée, comme des rapides. Un cours d'eau sans vitesse garde son aspect habituel.
 
-The editor has no field for it yet. Set it in the map folder's `water.json` ([wkbai's map format](map-format.md#whats-in-a-map-folder)): `"speed": 1.5` beside the waterway's `"points"` and `"width"`, or `"speeds": [0.5, 0.5, 3.5, 1.8]`, one for each point. The editor's **Save map** keeps it.
+L'éditeur n'a pas encore de champ pour cela. Réglez-la dans le `water.json` du dossier de carte ([le format de carte de wkbai](map-format.md#whats-in-a-map-folder)) : `"speed": 1.5` à côté des `"points"` et de la `"width"` du cours d'eau, ou `"speeds": [0.5, 0.5, 3.5, 1.8]`, une valeur par point. **Enregistrer la carte**, dans l'éditeur, la conserve.
 
-## Waterfalls <!-- #waterfalls -->
+## Cascades <!-- #waterfalls -->
 
-1. Click one end of the lip the water pours over, then the other end. The lip follows the tile edges along that line.
-2. The water falls to the lower side: from the water above, or from a spring if there is none, into the water below or onto the ground at the foot of the slope.
-3. A right click near a waterfall removes it.
+1. Cliquez à une extrémité du rebord par-dessus lequel l'eau se déverse, puis à l'autre. Le rebord suit les bords des cases le long de cette ligne.
+2. L'eau tombe du côté le plus bas : depuis l'eau située au-dessus, ou une source s'il n'y en a pas, dans l'eau en contrebas ou sur le sol au pied de la pente.
+3. Un clic droit près d'une cascade la supprime.
 
-Placed waterfalls are drawn as orange lines over the map.
+Les cascades placées sont dessinées sur la carte par des lignes orange.
 
-**Also the waterfalls found in the map:** on at first. wkbai finds waterfalls by itself, where a pond lies behind a low ridge at a cliff's edge and the ground drops steeply to water below. Turn it off to keep only the ones you placed.
+**Aussi les cascades trouvées sur la carte :** activé au départ. wkbai trouve lui-même des cascades, là où un étang se trouve derrière une crête basse au bord d'une falaise et où le sol tombe à pic vers l'eau en contrebas. Désactivez l'option pour ne garder que celles que vous avez placées.
 
-You see waterfalls only with the [Waterfalls](help:option/waterfalls) graphics setting above Off.
+Vous ne voyez les cascades que si le paramètre graphique [Cascades](help:option/waterfalls) n'est pas sur Désactivé.
 
-## Sea regions (wind) <!-- #sea-regions-wind -->
+## Régions de mer (vent) <!-- #sea-regions-wind -->
 
-Each sea region has its own wind, and so its own waves. A map can have up to 8. Each row shows:
+Chaque région de mer a son propre vent, et donc ses propres vagues. Une carte peut en avoir jusqu'à 8. Chaque ligne montre :
 
-- **its colour,** used for its painted sea over the map;
-- **its name;**
-- **its wind:** the way its waves run, in degrees (0 runs east, 90 south). An arrow over its sea shows it;
-- **its waves:** their height, from x0 (calm) to x3;
-- **x:** removes the region. Its sea goes back to the first region. The first region can't be removed.
+- **sa couleur,** utilisée sur la carte pour la mer que vous lui avez peinte ;
+- **son nom ;**
+- **son vent :** le sens dans lequel vont ses vagues, en degrés (0 va vers l'est, 90 vers le sud). Une flèche sur sa mer l'indique ;
+- **ses vagues :** leur hauteur, de x0 (calme) à x3 ;
+- **x :** supprime la région. Sa mer revient à la première région. Celle-ci ne peut pas être supprimée.
 
-**Add a region** adds one and selects it for the **Surface** brush. Paint a region's sea with **Surface** and **Sea**. Where two regions meet, their waves blend. The first region is also the wind of the seas left automatic, and of the lakes.
+**Ajouter une région** en ajoute une et la choisit pour le pinceau **Surface**. Peignez la mer d'une région avec **Surface** et **Mer**. Là où deux régions se touchent, leurs vagues se fondent. La première région donne aussi le vent des mers laissées en automatique et des lacs.
 
-In a game with the lobby's [wind](../frontend/skirmish/wind.md) on, the waves run with the game's wind instead, and its strength and the open water upwind set their height and length; the regions still keep apart how far the wind blows over open water, and each has its own [tide](tides.md).
+Dans une partie où le [vent](../frontend/skirmish/wind.md) du salon est activé, les vagues suivent le vent de la partie ; sa force et l'étendue d'eau libre au vent fixent leur hauteur et leur longueur. Les régions continuent de distinguer la distance sur laquelle le vent souffle sur l'eau libre, et chacune a sa propre [marée](tides.md).
 
-## Save water design <!-- #save-water-design -->
+## Enregistrer le tracé des eaux <!-- #save-water-design -->
 
-Writes the design (the surface, waterways, waterfalls and sea regions) for the map that is open now, as `Maps\<map>\<map>.water` in your user folder (shown below the button). This works for the game's own maps too, without changing them. **Save map** also writes the design, under your map's new name ([saving](saving.md#save-map)).
+Écrit le tracé (la surface, les cours d'eau, les cascades et les régions de mer) de la carte ouverte en ce moment, dans `Maps\<map>\<map>.water`, dans votre dossier utilisateur (indiqué sous le bouton). Cela marche aussi pour les cartes du jeu, sans les modifier. **Enregistrer la carte** écrit aussi le tracé, sous le nouveau nom de votre carte ([l'enregistrement](saving.md#save-map)).
 
-## Clear design <!-- #clear-design -->
+## Effacer le tracé <!-- #clear-design -->
 
-Removes the whole design: surface, waterways, waterfalls and regions. Lakes stay. Save afterwards to remove the file too. Undo brings the design back.
+Supprime tout le tracé : surface, cours d'eau, cascades et régions. Les lacs restent. Enregistrez ensuite pour supprimer aussi le fichier. Une annulation ramène le tracé.
 
-## Seasons change the water <!-- #seasons-change-the-water -->
+## Les saisons changent l'eau <!-- #seasons-change-the-water -->
 
-With seasons on, the water you design lives through the year: floods swell rivers and waterfalls, droughts dry them, and winter freezes them so units can walk on the ice. In a drought a river shrinks to a trickle a metre or two wide down the middle of its bed, a wide river to about a third of its width; a sloped stream's trickle runs on without a gap to the lip of its fall, or to the lake it flows into. Its waterfall thins in a dry spell to a few faint strands; in a hard drought only the trickle runs down the rock. River mouths near the sea stay full. See [seasons and weather](../../mechanics/seasons-weather.md).
+Quand les saisons sont activées, l'eau que vous tracez vit au rythme de l'année : les crues gonflent les rivières et les cascades, les sécheresses les tarissent, et l'hiver les gèle, si bien que les unités peuvent marcher sur la glace. En période de sécheresse, une rivière se réduit à un filet d'un ou deux mètres de large au milieu de son lit, un large fleuve au tiers environ de sa largeur ; le filet d'un cours d'eau en pente continue sans interruption jusqu'au rebord de sa cascade, ou jusqu'au lac où il se jette. Par temps sec, sa cascade s'amincit en quelques fils ténus ; lors d'une forte sécheresse, seul le filet ruisselle sur la roche. Les embouchures proches de la mer restent pleines. Voir [saisons et météo](../../mechanics/seasons-weather.md).
 
-> wkbai: the original game has no water designs, waterfalls or sea regions. It reads a map's lakes, but only the first 63.
+> wkbai : le jeu d'origine n'a ni tracé des eaux, ni cascades, ni régions de mer. Il lit les lacs d'une carte, mais les 63 premiers seulement.

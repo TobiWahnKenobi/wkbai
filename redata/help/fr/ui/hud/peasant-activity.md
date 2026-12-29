@@ -1,31 +1,31 @@
 ---
-title: Peasant activity
+title: Activité des paysans
 order: 55
 translation-of: 815994497f2b
 ---
 
-# Peasant activity <!-- #peasant-activity -->
+# Activité des paysans <!-- #peasant-activity -->
 
-![All five peasant activity tubes above the minimap](shot:hud-peasant-activity)
+![Les cinq tubes d'activité des paysans au-dessus de la minicarte](shot:hud-peasant-activity)
 
-The top arc of the [minimap](minimap.md#the-four-buttons) opens a column of glass tubes above the minimap that count what your peasants are doing. Click the arc to go through its three steps:
+L'arc du haut de la [minicarte](minimap.md#the-four-buttons) ouvre au-dessus d'elle une colonne de tubes de verre qui comptent ce que font vos paysans. Cliquez sur l'arc pour passer par ses trois étapes :
 
-1. **the idle peasants' tube** only;
-2. **all five tubes**, framed by two rods;
-3. **closed** again.
+1. **le tube des paysans inactifs** seul ;
+2. **les cinq tubes**, encadrés par deux tiges ;
+3. **fermé** de nouveau.
 
-## The five tubes <!-- #the-five-tubes -->
+## Les cinq tubes <!-- #the-five-tubes -->
 
-Each tube has the activity's icon at its right end, the count in cyan, and a red bar that grows from the right with the count.
+Chaque tube porte à son extrémité droite l'icône de l'activité, avec le nombre en cyan et une barre rouge qui s'allonge depuis la droite à mesure que ce nombre augmente.
 
-| Tube | Counts |
+| Tube | Compte |
 |---|---|
-| Shop | Shop keepers + gold miners ("3 + 5") |
-| Farm | Farmers |
-| Wood | Wood choppers + stone miners |
-| Build | Builders (repairers included) |
-| Idle | Peasants with nothing to do |
+| Boutiques | Boutiquiers + mineurs d'or (« 3 + 5 ») |
+| Ferme | Fermiers |
+| Bois | Bûcherons + tailleurs de pierre |
+| Construction | Bâtisseurs (y compris ceux qui réparent) |
+| Inactifs | Paysans qui n'ont rien à faire |
 
-## Selecting by activity <!-- #selecting-by-activity -->
+## Sélectionner par activité <!-- #selecting-by-activity -->
 
-Click a tube's **icon**: the peasants doing that activity become the selection. **Shift-click** adds them to it. The idle tube is the quickest way to find lazy peasants; **I** does the same one at a time ([selection keys](../../controls/selection.md#selection-keys)).
+Cliquez sur l'**icône** d'un tube : les paysans qui exercent cette activité deviennent la sélection. **Maj + clic** les ajoute à la sélection. Le tube des inactifs est le moyen le plus rapide de trouver les paresseux ; **I** fait la même chose, un paysan à la fois ([touches de sélection](../../controls/selection.md#selection-keys)).

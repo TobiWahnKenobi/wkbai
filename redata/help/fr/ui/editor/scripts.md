@@ -6,32 +6,32 @@ translation-of: 1b8c1e8feba3
 
 # Scripts <!-- #scripts -->
 
-The **Scripts** mode links the map to a mission's scripts. A skirmish map doesn't need it.
+Le mode **Scripts** relie la carte aux scripts d'une mission. Une carte d'escarmouche n'en a pas besoin.
 
-A level has no triggers of its own. It names a **game set file**, and that file holds the mission's triggers. The triggers find the level's objects through **aliases**: named lists of objects that the game set declares and the level fills.
+Un niveau n'a pas de déclencheurs à lui. Il nomme un **fichier de données du jeu**, et c'est ce fichier qui contient les déclencheurs de la mission. Ceux-ci trouvent les objets du niveau par des **alias** : des listes d'objets nommées, que les données du jeu déclarent et que le niveau remplit.
 
-The editor doesn't write triggers. You write them in the game set file, outside the game.
+L'éditeur n'écrit pas de déclencheurs. Vous les écrivez dans le fichier de données du jeu, en dehors du jeu.
 
-## Game set file <!-- #game-set-file -->
+## Fichier de données du jeu <!-- #game-set-file -->
 
-The file the level is saved with. To change it, type the new file and click **Use for the saved level**. The game set in use doesn't change now: the new one is loaded the next time the saved level is loaded.
+Le fichier avec lequel le niveau est enregistré. Pour en changer, tapez le nouveau fichier et cliquez sur **Utiliser pour le niveau enregistré**. Les données du jeu en cours ne changent pas tout de suite : les nouvelles sont chargées la prochaine fois que le niveau enregistré est chargé.
 
-## Aliases <!-- #aliases -->
+## Alias <!-- #aliases -->
 
-"Aliases (31 declared by the game set)": every alias the game set declares, each with the number of objects in it. **Alias filter** shortens the list. Click an alias to choose it; the line below says how many objects it holds and how many are selected.
+« Alias (31 déclarés par les données du jeu) » : tous les alias que déclarent les données du jeu, chacun avec son nombre d'objets. **Filtre des alias** raccourcit la liste. Cliquez sur un alias pour le choisir ; la ligne en dessous dit combien d'objets il contient et combien sont sélectionnés.
 
-Select the objects first, with the [Objects](objects.md#select-move-turn) mode's **Select, move, turn** tool or by clicking them on the map.
+Sélectionnez d'abord les objets, avec l'outil **Sélectionner, déplacer, tourner** du mode [Objets](objects.md#select-move-turn) ou en cliquant dessus sur la carte.
 
-## Add the selection and Take the selection out <!-- #add-the-selection-and-take-the-selection-out -->
+## Ajouter la sélection et Retirer la sélection <!-- #add-the-selection-and-take-the-selection-out -->
 
-Put the selected objects into the chosen alias, or take them out of it.
+Mettent les objets sélectionnés dans l'alias choisi, ou les en retirent.
 
-## Select its objects <!-- #select-its-objects -->
+## Sélectionner ses objets <!-- #select-its-objects -->
 
-Makes the alias's objects the selection, so you can see them.
+Fait des objets de l'alias la sélection, pour que vous les voyiez.
 
-## Empty it <!-- #empty-it -->
+## Vider <!-- #empty-it -->
 
-Takes every object out of the chosen alias.
+Retire tous les objets de l'alias choisi.
 
-Alias changes are part of undo, and are saved with the map.
+Les modifications d'alias peuvent être annulées et sont enregistrées avec la carte.

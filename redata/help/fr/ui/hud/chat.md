@@ -1,38 +1,38 @@
 ---
-title: Chat and notices
+title: Discussion et annonces
 order: 60
 translation-of: 85f8d130b2d5
 ---
 
-# Chat and notices <!-- #chat-and-notices -->
+# Discussion et annonces <!-- #chat-and-notices -->
 
-![Chat lines at the left, the typing line open](shot:hud-chat)
+![Les messages à gauche, la ligne de saisie ouverte](shot:hud-chat)
 
-## Chat <!-- #chat -->
+## Discussion <!-- #chat -->
 
-In a multiplayer game the last messages show at the left of the screen, under the game speed, in pale gold on a dim band: up to eight lines, each with the sender's name in front ("Anna: ready?"). The host puts that name there itself, so nobody can write in another player's name: a line typed as "Anna: I give up" by Ben reads "Ben: Anna: I give up". A line fades away 15 seconds after it came. In single player there is no chat.
+Dans une partie multijoueur, les derniers messages s'affichent à gauche de l'écran, sous la vitesse du jeu, en or pâle sur une bande sombre : jusqu'à huit lignes, chacune précédée du nom de son auteur (« Anna : prêt ? »). C'est l'hôte qui y inscrit ce nom, si bien que personne ne peut écrire au nom d'un autre joueur : si Ben tape « Anna : J'abandonne », on lit « Ben : Anna : J'abandonne ». Une ligne s'efface 15 secondes après son arrivée. En solo, il n'y a pas de discussion.
 
-### Typing a message <!-- #typing-a-message -->
+### Écrire un message <!-- #typing-a-message -->
 
-1. Press **Tab** or **Enter** (key action [Chat](../../controls/keys.md#game)). A "Say:" line opens under the messages, and every recent message shows again while it is open.
-2. Type the message.
-3. **Tab** switches who it goes to: "Say:" is every player, "To allies:" (in blue) only the players allied with you. The choice stays for your next message.
-4. **Enter** sends it; **Esc** closes the line without sending.
+1. Appuyez sur **Tab** ou **Entrée** (raccourci [Discussion](../../controls/keys.md#game)). Une ligne « Dire : » s'ouvre sous les messages, et tous les messages récents réapparaissent tant qu'elle est ouverte.
+2. Tapez le message.
+3. **Tab** change de destinataires : « Dire : » s'adresse à tous les joueurs, « Aux alliés : » (en bleu) seulement à vos alliés. Ce choix reste valable pour le message suivant.
+4. **Entrée** envoie le message ; **Échap** ferme la ligne sans l'envoyer.
 
-A message holds up to about 200 letters (fewer with accents and other scripts). Five can go at once, then one a second: the host drops any more and tells you "(Too many lines at once: wait a moment.)".
+Un message peut compter environ 200 lettres (un peu moins avec des accents ou d'autres écritures). Vous pouvez en envoyer cinq d'un coup, puis un par seconde : l'hôte écarte les suivants et vous répond « (Trop de lignes à la fois : attendez un instant.) ».
 
-A message to the allies shows in pale blue, with "(to allies)" after the sender's name, and only on the screens of the sender and the players allied with the sender at that moment. Spectators don't see it, nor do beaten players who stay to watch (while others still play, a watcher's own chat reaches only other watchers).
+Un message aux alliés s'affiche en bleu pâle, avec « (aux alliés) » après le nom de l'auteur, et seulement sur l'écran de l'auteur et des joueurs qui sont ses alliés à ce moment-là. Les spectateurs ne le voient pas, ni les joueurs vaincus restés pour regarder (tant que d'autres jouent encore, les messages de ceux qui regardent n'atteignent que les autres spectateurs).
 
-### Spectators' chat <!-- #spectators-chat -->
+### La discussion des spectateurs <!-- #spectators-chat -->
 
-Spectators read the messages to every player (not those to allies), but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings. Spectators who watch through a [spectator relay](../../multiplayer/spectator-relay.md) write to the relay's other spectators only.
+Les spectateurs lisent les messages adressés à tous les joueurs (pas ceux destinés aux alliés), mais ce qu'écrit un spectateur ne va qu'aux autres spectateurs. Leur ligne indique « Aux spectateurs : » (Tab n'y change rien), et leurs messages s'affichent en gris pâle avec « (spectateurs) » après le nom. L'hôte les transmet de l'ordinateur d'un spectateur à ceux des autres : ils n'arrivent jamais sur l'ordinateur d'un joueur et ne sont pas conservés dans les enregistrements. Les spectateurs qui passent par un [relais de spectateurs](../../multiplayer/spectator-relay.md) n'écrivent qu'aux autres spectateurs de ce relais.
 
-While the line is open the game takes no keys: W, Esc and the rest go into the text.
+Tant que la ligne est ouverte, le jeu ne réagit plus aux touches : W, Échap et les autres vont dans le texte.
 
-## Notices <!-- #notices -->
+## Annonces <!-- #notices -->
 
-Diplomacy news shows in the middle of the screen, under the top bar, in the colour of the player it is about: an offer received or withdrawn, a change of status, a tribute received. Each notice stays 8 seconds and fades over two more.
+Les nouvelles diplomatiques s'affichent au milieu de l'écran, sous la barre supérieure, dans la couleur du joueur concerné : une offre reçue ou retirée, un changement de statut, un tribut reçu. Chaque annonce reste 8 secondes, puis s'efface en deux secondes.
 
-## Messages from AI Generals <!-- #messages-from-ai-generals -->
+## Messages des généraux IA <!-- #messages-from-ai-generals -->
 
-The computer's Generals write to you: threats, demands, offers. Their messages come in a framed window with the General's portrait and name in its colour. One shows at a time; press **OK** for the next. See [Text windows](text-windows.md#ai-generals-messages).
+Les généraux de l'ordinateur vous écrivent : menaces, exigences, offres. Leurs messages arrivent dans une fenêtre encadrée, avec le portrait et le nom du général dans sa couleur. Il ne s'en affiche qu'un à la fois ; appuyez sur **OK** pour voir le suivant. Voir [Fenêtres de texte](text-windows.md#ai-generals-messages).

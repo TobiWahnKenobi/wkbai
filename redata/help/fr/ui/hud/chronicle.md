@@ -1,67 +1,67 @@
 ---
-title: Statistics and timeline
+title: Statistiques et chronologie
 order: 90
 translation-of: dead1560f9b0
 ---
 
-# Statistics and timeline <!-- #statistics-and-timeline -->
+# Statistiques et chronologie <!-- #statistics-and-timeline -->
 
-Two windows of wkbai's own follow the game as it goes. Open and close them with **F6** and **F7**, or with the [Statistics and Timeline buttons](top-bar.md#statistics-and-timeline) on the top bar. You can move them and change their size.
+Deux fenêtres propres à wkbai suivent la partie en direct. Ouvrez-les et fermez-les avec **F6** et **F7**, ou avec les [boutons Statistiques et Chronologie](top-bar.md#statistics-and-timeline) de la barre supérieure. Vous pouvez les déplacer et changer leur taille.
 
-## Statistics <!-- #statistics -->
+## Statistiques <!-- #statistics -->
 
-![The statistics window with the gold graph](shot:hud-statistics)
+![La fenêtre des statistiques avec le graphique de l'or](shot:hud-statistics)
 
-**F6.** A table of the latest numbers, one row per player:
+**F6.** Un tableau des derniers chiffres, une ligne par joueur :
 
-| Column | What |
+| Colonne | Contenu |
 |---|---|
-| Food, Wood, Gold | In store |
-| Peasants, Soldiers, Buildings | How many it has |
-| Units lost, Buildings lost | Since the start (killed, destroyed or taken) |
+| Nourriture, Bois, Or | En réserve |
+| Paysans, Soldats, Bâtiments | Combien il en possède |
+| Unités perdues, Bât. perdus | Depuis le début (tués, détruits ou pris) |
 
-The numbers are taken every 10 game seconds.
+Les chiffres sont relevés toutes les 10 secondes de jeu.
 
-### The graph <!-- #the-graph -->
+### Le graphique <!-- #the-graph -->
 
-Under the table, pick one value in **Graph** (Food, Wood, Gold, Peasants, Soldiers or Buildings). Each player's line is drawn in its colour over the game so far. The highest value is at the top left, the game time at the bottom right.
+Sous le tableau, choisissez une valeur dans **Graphique** (Nourriture, Bois, Or, Paysans, Soldats ou Bâtiments). La courbe de chaque joueur est tracée dans sa couleur depuis le début de la partie. La valeur la plus haute est indiquée en haut à gauche, le temps de jeu en bas à droite.
 
-**Who is shown:** you and your allies. Once you have won or been defeated (still watching), and in a replay, every player.
+**Qui est affiché :** vous et vos alliés. Une fois que vous avez gagné ou perdu (et que vous regardez encore), et pendant la lecture d'un enregistrement, tous les joueurs.
 
-## Timeline <!-- #timeline -->
+## Chronologie <!-- #timeline -->
 
-![The timeline told as a chronicle](shot:hud-timeline)
+![La chronologie racontée comme une chronique](shot:hud-timeline)
 
-**F7.** The events of the game: battles, sieges, raids, villages founded and destroyed. Each is named after the region it happened in ("Battle of Ergor", "Siege of Karak Ungor", "Raid on Fenmoor"). wkbai gives every map's regions names of their own.
+**F7.** Les événements de la partie : batailles, sièges, raids, villages fondés et détruits. Chacun porte le nom de la région où il s'est produit (« Bataille d'Ergor », « Siège de Karak Ungor », « Raid sur Fenmoor »). wkbai donne aux régions de chaque carte des noms qui leur sont propres.
 
-In a game you see only the events you saw (with fog of war on): in sight, or with your own units in them. In a replay, and after the game's end, all of them.
+En cours de partie, vous ne voyez que les événements dont vous avez été témoin (avec le brouillard de guerre) : à portée de vue, ou avec vos propres unités dans la mêlée. Dans un enregistrement, et après la fin de la partie, vous les voyez tous.
 
-Two views, switched at the top of the window (the choice is kept, option [Timeline told as a chronicle](help:option/timelineChronicle)):
+Il existe deux vues, à choisir en haut de la fenêtre (votre choix est conservé, option [Chronologie (F7) racontée comme une chronique](help:option/timelineChronicle)) :
 
-**In your language:** both views, the export and the announcements are told in the [language](help:option/language) you chose, and the open timeline changes with it at once. The regions' names stay as they are. A language whose chronicle isn't complete has it in English.
+**Dans votre langue :** les deux vues, l'exportation et les annonces sont dans la [langue](help:option/language) que vous avez choisie, et une chronologie ouverte change aussitôt avec elle. Les noms des régions restent tels quels. Si la chronique d'une langue n'est pas complète, elle s'affiche en anglais.
 
-### Chronicle view <!-- #chronicle-view -->
+### La vue Chronique <!-- #chronicle-view -->
 
-A historian's account, oldest first, like a journal. Each entry has its date, its title and a paragraph with the players in their colours. The window follows the newest entry while you read at its end.
+Le récit d'un historien, du plus ancien au plus récent, comme un journal. Chaque entrée comporte sa date, son titre et un paragraphe où les joueurs apparaissent dans leur couleur. La fenêtre suit la dernière entrée tant que vous lisez à la fin du texte.
 
-### Statistics view <!-- #statistics-view -->
+### La vue Statistiques <!-- #statistics-view -->
 
-The plain numbers, newest first: the time, the event, and for each side how many fought and what it lost by type ("Saint Jane: 23 fighting, lost 7 (4 Spearman, 3 Archer)"). Below, where they apply: **Most kills**, **Razed by**, **Present** (heroes there) and **Fallen** (heroes who died there).
+Les chiffres bruts, du plus récent au plus ancien : l'heure, l'événement et, pour chaque camp, le nombre de combattants et les pertes par type (« Sainte Jane : 23 au combat, pertes : 7 (4 lanciers, 3 archers) »). En dessous, s'il y a lieu : **Le plus d'ennemis tués**, **Rasé par**, **Présents** (les héros qui étaient là) et **Pertes** (les héros qui y sont morts).
 
-### Clicking <!-- #clicking -->
+### Cliquer <!-- #clicking -->
 
-- **An entry's title:** the camera looks at the place.
-- **A unit's name** (a link): your own unit, still alive, is selected and looked at; another's is looked at when you can see it; else the camera goes to where it happened.
+- **Sur le titre d'une entrée :** la caméra se tourne vers le lieu.
+- **Sur le nom d'une unité** (un lien) : si elle est à vous et encore en vie, elle est sélectionnée et la caméra va la voir ; si elle est à un autre joueur, la caméra va la voir quand elle vous est visible ; sinon, la caméra va là où l'événement s'est produit.
 
-### Export <!-- #export -->
+### Exporter <!-- #export -->
 
-**Export...** at the right of the view switch saves the timeline as a file, to keep or to share:
+**Exporter…**, à droite du choix de la vue, enregistre la chronologie dans un fichier, à garder ou à partager :
 
-- **Markdown (.md):** plain text with light marks (names in bold, units in italics), for forums, wikis and notes;
-- **Web page (.html):** opens in any browser, with the players in their colours on a dark page.
+- **Markdown (.md) :** du texte brut avec quelques signes de mise en forme (noms en gras, unités en italique), pour les forums, les wikis et les notes ;
+- **Page web (.html) :** s'ouvre dans n'importe quel navigateur, avec les joueurs dans leur couleur sur une page sombre.
 
-The file holds what the window shows (the events you saw, or all of them in a replay and after the game), and both views in one: each event's date, title and paragraph, then its numbers. It goes to the **chronicles** folder in [wkbai's own folder](../../files.md#your-own-folder) (`%APPDATA%\wkbai\chronicles`), named after the date and time ("Chronicle 2026-11-24 21-05-12.html"). The line under the switch then names it: **Open** shows the file, **Folder** the folder, **x** hides the line.
+Le fichier contient ce que montre la fenêtre (les événements que vous avez vus, ou tous dans un enregistrement et après la partie), et les deux vues à la fois : pour chaque événement, sa date, son titre et son paragraphe, puis ses chiffres. Il va dans le dossier **chronicles** du [dossier propre à wkbai](../../files.md#your-own-folder) (`%APPDATA%\wkbai\chronicles`), et son nom reprend la date et l'heure (« Chronicle 2026-11-24 21-05-12.html »). La ligne sous le choix de la vue indique alors son nom : **Ouvrir** affiche le fichier, **Dossier** le dossier, **x** masque la ligne.
 
-## Announcements <!-- #announcements -->
+## Annonces <!-- #announcements -->
 
-When a hero rises or falls on your side (or an ally's), a line slides in at the top of the screen with its name, and fades after 6 seconds. In a replay every event is announced this way: see [Replay controls](replay-controls.md#events).
+Quand un héros se révèle ou tombe dans votre camp (ou celui d'un allié), une ligne portant son nom glisse en haut de l'écran et s'efface au bout de 6 secondes. Dans un enregistrement, tous les événements sont annoncés ainsi : voir [Commandes de lecture](replay-controls.md#events).

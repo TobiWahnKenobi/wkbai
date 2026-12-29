@@ -1,115 +1,115 @@
 ---
-title: Saving, testing and sharing
+title: Enregistrer, tester et partager
 order: 90
 translation-of: 04e6e4562abe
 ---
 
-# Saving, testing and sharing <!-- #saving-testing-and-sharing -->
+# Enregistrer, tester et partager <!-- #saving-testing-and-sharing -->
 
-The buttons at the bottom of the [map editor's window](index.md#the-map-editor-window) keep your work, test it and start new maps. They work the same in every mode.
+Les boutons au bas de la [fenêtre de l'éditeur de cartes](index.md#the-map-editor-window) conservent votre travail, le mettent à l'épreuve et créent de nouvelles cartes. Ils fonctionnent de la même façon dans tous les modes.
 
-## Save map <!-- #save-map -->
+## Enregistrer la carte <!-- #save-map -->
 
-Saves the map under the **Map name** as a map of your own, in wkbai's own [map format](map-format.md): one folder, `My map.wkbai`, that holds the map and its level. "Saved Maps\My map.wkbai (in Skirmish)" confirms it.
+Enregistre la carte sous le **Nom de la carte**, comme une carte à vous, dans le [format de carte](map-format.md) propre à wkbai : un seul dossier, `My map.wkbai`, qui contient la carte et son niveau. « Maps\My map.wkbai enregistré (dans Escarmouche) » le confirme.
 
-- The map you opened stays as it was. Saving again under the same name updates your earlier save.
-- The folder keeps what you changed by hand apart from what the map started as: your height strokes, the tiles you painted, the objects you placed, moved or removed, and the water. A map maker's tools that rebuild the map from its rules keep your hand edits.
-- A name can't contain `\ / : * ? " < > |`; the editor then says "Not a valid name".
-- If the save can't be written (a full disk, a file that can't be replaced), the editor says "Saving failed" and why, and the map you saved before is kept as it was. Parts that couldn't be written beside it (the regions you edited by hand, the latitude, the climate, the tides) are listed in orange under the buttons.
-- From then on the saved map is listed in the [Map Editor](../frontend/map-editor.md) list and in Skirmish.
-- To work on it again later: main menu, **Editors**, **Map Editor**, your map, **Edit**.
-- The original game can't read this format. To save the original's files instead, see [saving in the original format](#saving-in-the-original-format); to play your map in the original, see [Export for the original](#export-for-the-original).
+- La carte que vous avez ouverte reste telle quelle. Enregistrer de nouveau sous le même nom met à jour votre enregistrement précédent.
+- Le dossier garde ce que vous avez modifié à la main séparé de ce dont la carte est partie : vos coups de pinceau sur le relief, les cases que vous avez peintes, les objets que vous avez placés, déplacés ou supprimés, et l'eau. Les outils qui reconstruisent la carte d'après ses règles conservent vos retouches.
+- Un nom ne peut pas contenir `\ / : * ? " < > |` ; sinon, l'éditeur répond « Nom non valide ».
+- Si l'enregistrement ne peut pas être écrit (disque plein, fichier impossible à remplacer), l'éditeur affiche « Échec de l'enregistrement » et la raison, et la carte enregistrée auparavant est conservée telle quelle. Les parties annexes qui n'ont pas pu être écrites (les régions modifiées à la main, la latitude, le climat, les marées) sont énumérées en orange sous les boutons.
+- Dès lors, la carte enregistrée figure dans la liste de l'[éditeur de cartes](../frontend/map-editor.md) et en escarmouche.
+- Pour y retravailler plus tard : menu principal, **Éditeurs**, **Éditeur de cartes**, votre carte, **Modifier**.
+- Le jeu d'origine ne sait pas lire ce format. Pour enregistrer plutôt les fichiers de l'original, voir [enregistrer au format d'origine](#saving-in-the-original-format) ; pour jouer votre carte dans l'original, voir [Exporter pour l'original](#export-for-the-original).
 
-## Save and play <!-- #save-and-play -->
+## Enregistrer et jouer <!-- #save-and-play -->
 
-Saves, then starts your map as a single-player game, so you can try it at once. The editor is off in that game. To edit again, go back to the main menu and open your map from the Map Editor list.
+Enregistre votre carte, puis la lance en partie solo, pour que vous puissiez l'essayer aussitôt. L'éditeur est désactivé dans cette partie. Pour reprendre les modifications, revenez au menu principal et ouvrez votre carte depuis la liste de l'éditeur de cartes.
 
-To play it against AI Generals with your own settings, start it from [Skirmish](../frontend/skirmish/index.md) instead.
+Pour y affronter des généraux IA avec vos propres réglages, lancez-la plutôt depuis [Escarmouche](../frontend/skirmish/index.md).
 
-## Check <!-- #check -->
+## Vérifier <!-- #check -->
 
-Looks for the mistakes that spoil a game, and lists them in orange under the buttons:
+Cherche les erreurs qui gâchent une partie et les énumère en orange sous les boutons :
 
-- **"no start camera":** a player whose view would begin at the map's corner;
-- **"no units or buildings":** a player who starts with nothing;
-- **"can't be reached by land":** a player whose start a peasant can't walk to from the first player's start. Water, mountains and other ground land units can't cross are in the way. On an island map that is meant to be; elsewhere, open a path.
+- **« pas de caméra de départ » :** un joueur dont la vue commencerait dans le coin de la carte ;
+- **« ni unités ni bâtiments » :** un joueur qui commence sans rien ;
+- **« inaccessible par voie de terre » :** un joueur dont un paysan ne peut pas atteindre le départ à pied depuis celui du premier joueur. De l'eau, des montagnes ou d'autres sols infranchissables pour les unités terrestres barrent le chemin. Sur une carte d'îles, c'est voulu ; ailleurs, ouvrez un passage.
 
-The Neutral Player and the barbarians' player are left out. "No problems found" means all is well.
+Le joueur neutre et celui des barbares ne sont pas pris en compte. « Aucun problème trouvé » signifie que tout va bien.
 
-## New blank map <!-- #new-blank-map -->
+## Nouvelle carte vierge <!-- #new-blank-map -->
 
-Asks first, then turns the open map into an empty one of the same size:
+Demande d'abord confirmation, puis transforme la carte ouverte en une carte vide de même taille :
 
-- flat ground, all of one texture: the one chosen in the [Textures](textures.md) mode, or plain grass if none is chosen;
-- no lakes;
-- no objects but the players. Their start cameras and resources stay.
+- un sol plat, d'une seule texture : celle qui est choisie dans le mode [Textures](textures.md), ou de l'herbe simple si aucune ne l'est ;
+- pas de lacs ;
+- pas d'objets, hormis les joueurs. Leurs caméras de départ et leurs ressources restent.
 
-The map keeps its size, its sky and its textures. **Make it blank** does it; **Cancel** doesn't. Undo can't bring the old map back, but the file you opened is unchanged: save the blank map under a new name.
+La carte garde sa taille, son ciel et ses textures. **Vider la carte** le fait ; **Annuler** y renonce. L'annulation ne peut pas ramener l'ancienne carte, mais le fichier que vous avez ouvert est intact : enregistrez la carte vierge sous un nouveau nom.
 
-## New map of another size <!-- #new-map-of-another-size -->
+## Nouvelle carte d'une autre taille <!-- #new-map-of-another-size -->
 
-Makes a new, empty map of any size and opens it in the editor.
+Crée une nouvelle carte vide de n'importe quelle taille et l'ouvre dans l'éditeur.
 
-1. Type the map's name in **Map name** first: the new map is saved under it.
-2. Click **New map of another size...**
-3. Set **Width (tiles of 5 m)** and **Height (tiles of 5 m)**: 16 to 1024 tiles each (the open map's size at first). 128 tiles are 640 m.
-4. Click **Make it**.
+1. Tapez d'abord le nom de la carte dans **Nom de la carte** : la nouvelle carte est enregistrée sous ce nom.
+2. Cliquez sur **Nouvelle carte d'une autre taille…**
+3. Réglez **Largeur (cases de 5 m)** et **Hauteur (cases de 5 m)** : de 16 à 1024 cases chacune (au départ, la taille de la carte ouverte). 128 cases font 640 m.
+4. Cliquez sur **Créer**.
 
-The new map is like a [blank map](#new-blank-map): flat, one texture, no lakes, only the players. Their start cameras are moved inside the new area if they were outside it. The game goes back to the menu for a moment and opens the new map with the editor. The map you had open stays as it was saved.
+La nouvelle carte ressemble à une [carte vierge](#new-blank-map) : plate, une seule texture, sans lacs, avec les joueurs seulement. Leurs caméras de départ sont ramenées à l'intérieur de la nouvelle surface si elles étaient en dehors. Le jeu revient un instant au menu et ouvre la nouvelle carte avec l'éditeur. La carte qui était ouverte reste telle qu'elle a été enregistrée.
 
-The new map is first written in the original's format (`<name>.lvl`). **Save map** then saves it as a map folder of the same name, and the lists show only the folder from then on.
+La nouvelle carte est d'abord écrite au format de l'original (`<name>.lvl`). **Enregistrer la carte** l'enregistre ensuite comme un dossier de carte du même nom, et les listes ne montrent plus dès lors que le dossier.
 
-## Name it for Skirmish <!-- #name-it-for-skirmish -->
+## Un nom pour l'escarmouche <!-- #name-it-for-skirmish -->
 
-The skirmish lobby finds out how many start positions a map has from its name. A name that starts with the number of players and the word "Player", such as **"2 Player Green Vale"**, gets that many; any other name, such as "Green Vale", gets two.
+Le salon d'escarmouche déduit du nom d'une carte son nombre de positions de départ. Un nom qui commence par le nombre de joueurs et le mot « Player », comme **« 2 Player Green Vale »**, en donne autant ; tout autre nom, comme « Green Vale », en donne deux.
 
-Where the map is listed depends on how it was saved:
+La place de la carte dans la liste dépend de la façon dont elle a été enregistrée :
 
-- **Named "2 Player Green Vale"** (a map folder or a map in the [original format](#saving-in-the-original-format)): it is listed among the skirmish maps as "Green Vale (2)", and the [Players filter](../frontend/skirmish/settings.md#players-filter) finds it.
-- **Under any other name:** at the end of the list, under its own name, only with the filter on All.
+- **Avec le nom « 2 Player Green Vale »** (un dossier de carte ou une carte au [format d'origine](#saving-in-the-original-format)) : elle figure parmi les cartes d'escarmouche sous « Green Vale (2) », et le [filtre des joueurs](../frontend/skirmish/settings.md#players-filter) la trouve.
+- **Avec tout autre nom :** à la fin de la liste, sous son propre nom, seulement si le filtre est sur Toutes.
 
-Use the number of players your map really has: those listed in the [Players](players.md) mode as **Human Player**. It is the number the map you started from had.
+Indiquez le nombre de joueurs que votre carte a réellement : ceux que le mode [Joueurs](players.md) présente comme **Human Player**. C'est le nombre de la carte dont vous êtes parti.
 
-## Where the files go <!-- #where-the-files-go -->
+## Où vont les fichiers <!-- #where-the-files-go -->
 
-Everything goes into your user folder, `%APPDATA%\wkbai\saved`, never into the game's folder:
+Tout va dans votre dossier utilisateur, `%APPDATA%\wkbai\saved`, jamais dans celui du jeu :
 
-| File | What |
+| Fichier | Contenu |
 |---|---|
-| `Maps\<name>.wkbai\` | The map folder: the map, its level and its water ([map format](map-format.md#whats-in-a-map-folder)) |
-| `Regions\<name>.json` | The timeline's regions (only if you edited them) |
+| `Maps\<name>.wkbai\` | Le dossier de carte : la carte, son niveau et son eau ([format de carte](map-format.md#whats-in-a-map-folder)) |
+| `Regions\<name>.json` | Les régions de la chronologie (seulement si vous les avez modifiées) |
 
-## Sharing a map <!-- #sharing-a-map -->
+## Partager une carte <!-- #sharing-a-map -->
 
-To give your map to a friend who plays wkbai, send the whole `<name>.wkbai` folder (and the regions file, if there is one). It goes into `saved\Maps` of their user folder, or into a mod's `Maps` folder. The `build` folder inside can be left out: wkbai makes it again when the map is first loaded.
+Pour donner votre carte à un ami qui joue à wkbai, envoyez-lui tout le dossier `<name>.wkbai` (et le fichier des régions, s'il y en a un). Il se place dans le dossier `saved\Maps` de son dossier utilisateur, ou dans le dossier `Maps` d'un mod. Vous pouvez omettre le dossier `build` qu'il contient : wkbai le recrée au premier chargement de la carte.
 
-In multiplayer a map folder counts as game logic, like a level: every player needs the same copy ([mods in multiplayer](../../mechanics/mods.md#mods-in-multiplayer)).
+En multijoueur, un dossier de carte compte comme une règle du jeu, au même titre qu'un niveau : tous les joueurs doivent avoir la même copie ([les mods en multijoueur](../../mechanics/mods.md#mods-in-multiplayer)).
 
-## Saving in the original format <!-- #saving-in-the-original-format -->
+## Enregistrer au format d'origine <!-- #saving-in-the-original-format -->
 
-With `"editorSaveFormat": "original"` in `wkconfig.json` ([settings without a menu](../../options/config-file.md#editorsaveformat)), **Save map** and **Save and play** save the original game's files instead of a map folder, as earlier versions of wkbai did:
+Avec `"editorSaveFormat": "original"` dans `wkconfig.json` ([paramètres sans menu](../../options/config-file.md#editorsaveformat)), **Enregistrer la carte** et **Enregistrer et jouer** écrivent les fichiers du jeu d'origine au lieu d'un dossier de carte, comme le faisaient les versions précédentes de wkbai :
 
-| File | What |
+| Fichier | Contenu |
 |---|---|
-| `Save_Games\<name>.lvl` | The level: players, objects, zones, aliases |
-| `Maps\<name>\<name>.bcm` | The map: heights, tiles, lakes, sky and the minimap |
-| `Maps\<name>\<name>.wkbmap` | wkbai's extras: fine heights and lakes past the 63rd (only when needed) |
-| `Maps\<name>\<name>.water` | The water design (only when there is one) |
-| `Maps\Map_Textures\<name>.lttt` | The map's texture translation, copied from the map you started from (if it has one) |
+| `Save_Games\<name>.lvl` | Le niveau : joueurs, objets, zones, alias |
+| `Maps\<name>\<name>.bcm` | La carte : hauteurs, cases, lacs, ciel et minicarte |
+| `Maps\<name>\<name>.wkbmap` | Les ajouts de wkbai : hauteurs fines et lacs au-delà du 63e (seulement si nécessaire) |
+| `Maps\<name>\<name>.water` | Le tracé des eaux (seulement s'il y en a un) |
+| `Maps\Map_Textures\<name>.lttt` | La table de correspondance des textures de la carte, copiée de la carte dont vous êtes parti (si elle en a une) |
 
-"Saved My map.lvl (in Skirmish)" confirms it. To share such a map, send these files; they go into the same folders of the other player's user folder.
+« My map.lvl enregistré (dans Escarmouche) » le confirme. Pour partager une telle carte, envoyez ces fichiers ; ils vont dans les mêmes dossiers du dossier utilisateur de l'autre joueur.
 
-## Export for the original <!-- #export-for-the-original -->
+## Exporter pour l'original <!-- #export-for-the-original -->
 
-The original *Warrior Kings: Battles* can play maps made in wkbai's editor, but it only reads maps packed in archives in its own folder, and its Skirmish screen lists only its own maps. **Export for the original...** packs your map for it:
+Le jeu *Warrior Kings: Battles* d'origine peut jouer les cartes de l'éditeur de wkbai, mais il ne lit que les cartes emballées dans des archives placées dans son propre dossier, et son écran Escarmouche n'énumère que ses propres cartes. **Exporter pour l'original…** emballe la vôtre pour lui :
 
-1. Click **Export for the original...**
-2. Under **Also replace in Skirmish**, choose:
-   - **None (Load Game only):** you start the map from the original's Load Game screen;
-   - **one of the original's skirmish maps:** your map then takes that map's place in the original's Skirmish list, under that map's name. Take one with the same number of players as yours.
-3. Click **Export**. It saves your map first, in the original format, then writes two files to `saved\Export` in your user folder: `<name>.bcp` (the map) and `<name>.sav` (the level).
-4. Copy `<name>.bcp` into the original game's folder, next to its `data.bcp`, and `<name>.sav` into its `saved\Save_Games` folder.
+1. Cliquez sur **Exporter pour l'original…**
+2. Sous **Remplacer aussi en escarmouche**, choisissez :
+   - **Aucun (« Charger une partie » seul) :** vous lancez la carte depuis l'écran « Charger une partie » de l'original ;
+   - **une des cartes d'escarmouche de l'original :** votre carte prend alors sa place dans la liste Escarmouche de l'original, sous le nom de cette carte. Prenez-en une qui a le même nombre de joueurs que la vôtre.
+3. Cliquez sur **Exporter**. L'éditeur enregistre d'abord votre carte au format d'origine, puis écrit deux fichiers dans `saved\Export`, dans votre dossier utilisateur : `<name>.bcp` (la carte) et `<name>.sav` (le niveau).
+4. Copiez `<name>.bcp` dans le dossier du jeu d'origine, à côté de son `data.bcp`, et `<name>.sav` dans son dossier `saved\Save_Games`.
 
-To undo a replaced skirmish map, remove the `.bcp` file from the original's folder.
+Pour rétablir une carte d'escarmouche remplacée, retirez le fichier `.bcp` du dossier de l'original.
 
-**What the original sees:** heights in whole steps (your hills slightly rounded down), the first 63 lakes, and your ground, objects, players, zones and aliases. It has no water designs, waterfalls, sea regions or timeline regions.
+**Ce que voit l'original :** des hauteurs en paliers entiers (vos collines légèrement arrondies vers le bas), les 63 premiers lacs, ainsi que votre sol, vos objets, vos joueurs, vos zones et vos alias. Il ne connaît ni tracé des eaux, ni cascades, ni régions de mer, ni régions de la chronologie.

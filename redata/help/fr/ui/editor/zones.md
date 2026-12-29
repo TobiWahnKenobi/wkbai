@@ -6,30 +6,30 @@ translation-of: aa51302a317a
 
 # Zones <!-- #zones -->
 
-A zone is a named area of tiles. A mission's scripts use zones: they notice when a unit enters or leaves one, and find the things inside it. A skirmish map doesn't need any.
+Une zone est un groupe de cases qui porte un nom. Les scripts d'une mission s'en servent : ils remarquent quand une unité y entre ou en sort, et trouvent ce qui s'y trouve. Une carte d'escarmouche n'en a pas besoin.
 
-## Type and New zone <!-- #type-and-new-zone -->
+## Type et Nouvelle zone <!-- #type-and-new-zone -->
 
-Choose a zone type from **Type** (the game set's types), then click **New zone**. It is named "Zone 1", "Zone 2"... and selected, ready to paint.
+Choisissez un type de zone dans **Type** (les types des données du jeu), puis cliquez sur **Nouvelle zone**. Elle s'appelle « Zone 1 », « Zone 2 »… et devient la zone sélectionnée, prête à être peinte.
 
-## The zone list <!-- #the-zone-list -->
+## La liste des zones <!-- #the-zone-list -->
 
-The map's zones, each with its name, type and number of tiles. Click one to select it. Its tiles are drawn over the ground in light blue.
+Les zones de la carte, chacune avec son nom, son type et son nombre de cases. Cliquez sur l'une d'elles pour la sélectionner. Ses cases sont dessinées en bleu clair sur le sol.
 
-## Name <!-- #name -->
+## Nom <!-- #name -->
 
-The selected zone's name. Scripts find a zone by its name, so it must be the name the script uses.
+Le nom de la zone sélectionnée. Les scripts trouvent une zone par son nom ; ce doit donc être celui qu'utilise le script.
 
-## Add tiles and Remove tiles <!-- #add-tiles-and-remove-tiles -->
+## Ajouter des cases et Retirer des cases <!-- #add-tiles-and-remove-tiles -->
 
-Choose one, then hold the left mouse button on the ground: the tiles under the brush join the zone, or leave it. A tile belongs to one zone at most, so adding it to this zone takes it out of any other.
+Choisissez l'un des deux, puis maintenez le bouton gauche sur le sol : les cases sous le pinceau rejoignent la zone ou la quittent. Une case appartient à une seule zone au plus : l'ajouter à celle-ci la retire de toute autre.
 
-## Radius (m) <!-- #radius-m -->
+## Rayon (m) <!-- #radius-m -->
 
-The brush's size: 2.5 to 100 metres.
+La taille du pinceau : de 2,5 à 100 mètres.
 
-## Delete zone <!-- #delete-zone -->
+## Supprimer la zone <!-- #delete-zone -->
 
-Removes the selected zone and frees its tiles.
+Supprime la zone sélectionnée et libère ses cases.
 
-Zones are saved with the map. Zone changes are not part of undo.
+Les zones sont enregistrées avec la carte. Les modifications de zones ne peuvent pas être annulées.

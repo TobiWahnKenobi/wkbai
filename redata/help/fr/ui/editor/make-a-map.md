@@ -1,113 +1,113 @@
 ---
-title: Make a skirmish map
+title: Créer une carte d'escarmouche
 order: 5
 translation-of: 90d8be1924fd
 ---
 
-# Make a skirmish map <!-- #make-a-skirmish-map -->
+# Créer une carte d'escarmouche <!-- #make-a-skirmish-map -->
 
-This walk-through takes you from an empty map to one you can play against AI Generals in Skirmish. Save often: **Save map** never changes the map you started from.
+Ce guide vous mène d'une carte vide à une carte que vous pouvez jouer contre des généraux IA en escarmouche. Enregistrez souvent : **Enregistrer la carte** ne modifie jamais la carte dont vous êtes parti.
 
-## 1. Choose a map to start from <!-- #1-choose-a-map-to-start-from -->
+## 1. Choisir une carte de départ <!-- #1-choose-a-map-to-start-from -->
 
-The editor can't add or remove players, so your map has the players of the map you start from. Choose one with the number of players you want.
+L'éditeur ne peut ni ajouter ni supprimer de joueurs : votre carte a donc ceux de la carte dont vous partez. Choisissez-en une qui a le nombre de joueurs voulu.
 
-1. In the main menu, click **Editors**, then **Map Editor**.
-2. Choose a map. The number in brackets is its number of players: "4 Peaks (2)" has two.
-3. Click **Edit**. The map opens paused, with the **Map editor (F8)** window on the left.
+1. Dans le menu principal, cliquez sur **Éditeurs**, puis sur **Éditeur de cartes**.
+2. Choisissez une carte. Le nombre entre parenthèses est son nombre de joueurs : « 4 Peaks (2) » en a deux.
+3. Cliquez sur **Modifier**. La carte s'ouvre en pause, avec la fenêtre **Éditeur de cartes (F8)** à gauche.
 
-## 2. Name your map <!-- #2-name-your-map -->
+## 2. Nommer votre carte <!-- #2-name-your-map -->
 
-At the bottom of the window, type a name in **Map name**. Start it with the number of players and the word "Player", for example **2 Player Green Vale**. Skirmish then gives it two start positions ([why](saving.md#name-it-for-skirmish)).
+En bas de la fenêtre, tapez un nom dans **Nom de la carte**. Commencez-le par le nombre de joueurs et le mot « Player », par exemple **2 Player Green Vale**. En escarmouche, la carte a alors deux positions de départ ([pourquoi](saving.md#name-it-for-skirmish)).
 
-## 3. Clear the land <!-- #3-clear-the-land -->
+## 3. Dégager le terrain <!-- #3-clear-the-land -->
 
-You can build on the map as it is, or start from empty ground:
+Vous pouvez bâtir sur la carte telle qu'elle est, ou partir d'un sol vide :
 
-- **Same size:** click **New blank map...**, then **Make it blank**. The ground goes flat and bare, and every object but the players goes.
-- **Another size:** click **New map of another size...**, set **Width** and **Height** in tiles (128 tiles are 640 m), then **Make it**. The new map opens in the editor.
+- **Même taille :** cliquez sur **Nouvelle carte vierge…**, puis sur **Vider la carte**. Le sol devient plat et nu, et tous les objets disparaissent, sauf les joueurs.
+- **Autre taille :** cliquez sur **Nouvelle carte d'une autre taille…**, réglez **Largeur** et **Hauteur** en cases (128 cases font 640 m), puis cliquez sur **Créer**. La nouvelle carte s'ouvre dans l'éditeur.
 
-The players' start cameras, where their views begin, stay where they are. Before you clear the map, note where each player's town stands, so you can build the new towns in the same places (see [step 7](#7-set-up-the-start-positions)).
+Les caméras de départ des joueurs, là où leur vue commence, ne bougent pas. Avant de vider la carte, notez où se trouve la ville de chaque joueur, pour bâtir les nouvelles villes aux mêmes endroits (voir [l'étape 7](#7-set-up-the-start-positions)).
 
-## 4. Shape the land <!-- #4-shape-the-land -->
+## 4. Modeler le relief <!-- #4-shape-the-land -->
 
-Click **Terrain**.
+Cliquez sur **Terrain**.
 
-1. Choose **Raise**, set **Radius (m)** to about 40 and **Strength** to about 20.
-2. Hold the left mouse button and move over the ground to build hills. Let go and start again: each stroke is one step of undo (**Ctrl+Z**).
-3. Use **Lower** for valleys and the hollows that lakes will fill.
-4. Use **Smooth** to round off the hills, and **Flatten** for level ground where towns will stand. Flatten keeps the height where your stroke began.
+1. Choisissez **Élever**, réglez **Rayon (m)** sur environ 40 et **Intensité** sur environ 20.
+2. Maintenez le bouton gauche et déplacez la souris sur le sol pour former des collines. Relâchez et recommencez : chaque trait est une étape que vous pouvez annuler (**Ctrl+Z**).
+3. Servez-vous d'**Abaisser** pour les vallées et les creux que rempliront les lacs.
+4. Servez-vous de **Lisser** pour arrondir les collines, et d'**Aplanir** pour obtenir un sol plat là où se dresseront les villes. Aplanir conserve la hauteur du début du trait.
 
-Leave each start area wide and level: a town needs room. Keep slopes gentle where armies should pass. See [Terrain](terrain.md).
+Laissez chaque zone de départ vaste et plane : une ville a besoin de place. Gardez des pentes douces là où les armées doivent passer. Voir [Terrain](terrain.md).
 
-## 5. Add water <!-- #5-add-water -->
+## 5. Ajouter de l'eau <!-- #5-add-water -->
 
-Click **Water**, then **Add a lake**.
+Cliquez sur **Eau**, puis sur **Ajouter un lac**.
 
-1. Set **Depth (m)**: 2 or 3 m is a pond, more is a deep lake.
-2. Click the bottom of a hollow. The water fills it up to that height above the ground there.
-3. Too much water? **Ctrl+Z**, then click higher up or with less depth. On flat ground even 1 m of water spreads far.
-4. **Remove a lake** and a click on water takes a lake away.
+1. Réglez **Profondeur (m)** : 2 ou 3 m donnent un étang, davantage un lac profond.
+2. Cliquez au fond d'un creux. L'eau le remplit jusqu'à cette hauteur au-dessus du sol à cet endroit.
+3. Trop d'eau ? **Ctrl+Z**, puis cliquez plus haut ou avec moins de profondeur. Sur un sol plat, même 1 m d'eau s'étend loin.
+4. **Supprimer un lac** et un clic sur l'eau font disparaître un lac.
 
-For flowing rivers, sea waves and waterfalls, see [Water](water.md).
+Pour les rivières avec du courant, les vagues de la mer et les cascades, voir [Eau](water.md).
 
-## 6. Paint the ground <!-- #6-paint-the-ground -->
+## 6. Peindre le sol <!-- #6-paint-the-ground -->
 
-Click **Textures**.
+Cliquez sur **Textures**.
 
-1. Choose a **Group** (for example a grass group) and a texture in the list.
-2. Tick **Random turn**, so the tiles don't repeat in a pattern.
-3. Hold the left mouse button and paint. **Radius (m)** sets the brush's size.
-4. Paint rock or mountain on steep slopes, sand on shores, and a transition group (two names joined by "-") along each border.
+1. Choisissez un **Groupe** (par exemple un groupe d'herbe) et une texture dans la liste.
+2. Cochez **Rotation aléatoire**, pour que les cases ne forment pas de motif répétitif.
+3. Maintenez le bouton gauche et peignez. **Rayon (m)** règle la taille du pinceau.
+4. Peignez de la roche ou de la montagne sur les pentes raides, du sable sur les rivages, et un groupe de transition (deux noms reliés par « - ») le long de chaque limite.
 
-Mountain and water ground blocks land units: use it for walls and passes. See [Textures](textures.md).
+Les unités terrestres ne passent pas sur un sol de montagne ou d'eau : servez-vous-en pour créer des barrières et des cols. Voir [Textures](textures.md).
 
-## 7. Set up the start positions <!-- #7-set-up-the-start-positions -->
+## 7. Préparer les positions de départ <!-- #7-set-up-the-start-positions -->
 
-A start position is a player of the kind **Human Player** with a town to start from. Each needs at least a Manor and a few peasants.
+Une position de départ est un joueur du type **Human Player** (joueur humain) avec une ville pour commencer. Il faut à chacun au moins un manoir et quelques paysans.
 
-1. Click **Objects**, then **Place**.
-2. **Class:** Buildings. **Player:** the first player ("1027 Human Player", the numbers differ). **Filter:** type "manor". Click **Manor** in the list.
-3. Click the ground where this player's town is to be.
-4. **Class:** Characters, **Filter:** "peasant", click **Peasant**, then click a few times beside the Manor: one peasant each click.
-5. Repeat for every Human Player, with the same buildings and units, so the start is fair.
+1. Cliquez sur **Objets**, puis sur **Placer**.
+2. **Classe :** Bâtiments. **Joueur :** le premier joueur (« 1027 Human Player », les numéros varient). **Filtre :** tapez « manor ». Cliquez sur **Manor** (manoir) dans la liste.
+3. Cliquez sur le sol, là où doit se trouver la ville de ce joueur.
+4. **Classe :** Personnages, **Filtre :** « peasant », cliquez sur **Peasant** (paysan), puis plusieurs fois à côté du manoir : un paysan par clic.
+5. Recommencez pour chaque « Human Player », avec les mêmes bâtiments et les mêmes unités, pour que le départ soit équitable.
 
-**The start cameras:** the editor can't move a player's start camera, the place their view begins. It stays where the map you started from had it (on a new map of another size it is moved inside the map if it was outside). So build each player's town where that player's town stood on the map you started from. To check, use **Save and play**: your view starts at the first player's camera.
+**Les caméras de départ :** l'éditeur ne peut pas déplacer la caméra de départ d'un joueur, c'est-à-dire l'endroit où sa vue commence. Elle reste là où l'avait la carte dont vous êtes parti (sur une nouvelle carte d'une autre taille, elle est ramenée à l'intérieur si elle était en dehors). Bâtissez donc la ville de chaque joueur là où elle se trouvait sur la carte de départ. Pour vérifier, utilisez **Enregistrer et jouer** : votre vue commence à la caméra du premier joueur.
 
-To move a building or unit you placed, choose **Select, move, turn**, click it, press **G**, move the mouse and click. Only your own player's things can be selected unless you turn on **Dev mode** ([Objects](objects.md#select-move-turn)).
+Pour déplacer un bâtiment ou une unité que vous avez placé, choisissez **Sélectionner, déplacer, tourner**, cliquez dessus, appuyez sur **G**, déplacez la souris et cliquez. Vous ne pouvez sélectionner que ce qui appartient à votre propre joueur, sauf si vous activez le **Mode développeur** ([Objets](objects.md#select-move-turn)).
 
-## 8. Add trees, stone and gold <!-- #8-add-trees-stone-and-gold -->
+## 8. Ajouter des arbres, de la pierre et de l'or <!-- #8-add-trees-stone-and-gold -->
 
-Still in **Objects** and **Place**:
+Toujours dans **Objets** et **Placer** :
 
-1. **Class:** Containers (trees, ...).
-2. **Filter:** "tree" for trees, "stone" for stone outcrops, "gold" for gold.
-3. Click the ground for each one. Woods are many trees close together.
-4. Give every start the same: a wood nearby, and stone and gold within a short walk.
+1. **Classe :** Gisements (arbres…).
+2. **Filtre :** « tree » pour les arbres, « stone » pour les gisements de pierre, « gold » pour l'or.
+3. Cliquez sur le sol pour chacun. Un bois, c'est beaucoup d'arbres serrés les uns contre les autres.
+4. Donnez la même chose à chaque départ : un bois tout près, de la pierre et de l'or à quelques pas.
 
-For their owner (**Player**), use the one the map you started from used for its trees ([Objects](objects.md#player)).
+Comme propriétaire (**Joueur**), prenez celui qu'avaient les arbres de la carte dont vous êtes parti ([Objets](objects.md#player)).
 
-Note that in Skirmish the **Randomise Resource** setting (Medium unless you change it) replaces the map's stone and gold outcrops with new ones. Set it to Off to play with yours ([Settings tab](../frontend/skirmish/settings.md#randomise-resource)).
+Attention : en escarmouche, le réglage **Ressources aléatoires** (Moyen si vous n'y touchez pas) remplace les gisements de pierre et d'or de la carte par de nouveaux. Mettez-le sur Désactivé pour jouer avec les vôtres ([onglet Paramètres](../frontend/skirmish/settings.md#randomise-resource)).
 
-## 9. Set the players <!-- #9-set-the-players -->
+## 9. Régler les joueurs <!-- #9-set-the-players -->
 
-Click **Players**. For each player, set its starting **Food**, **Wood**, **Gold** and **Stone**, and whether it is **Allied**, **Neutral** or **Enemy** towards each other player. In a skirmish the lobby's settings and teams take over, so the defaults are fine for most maps. See [Players](players.md).
+Cliquez sur **Joueurs**. Pour chacun, réglez ses réserves de départ (**Nourriture**, **Bois**, **Or** et **Pierre**) et s'il est **Allié**, **Neutre** ou **Ennemi** envers chaque autre joueur. En escarmouche, les paramètres et les équipes du salon prennent le relais ; les valeurs par défaut conviennent donc à la plupart des cartes. Voir [Joueurs](players.md).
 
-## 10. Check and save <!-- #10-check-and-save -->
+## 10. Vérifier et enregistrer <!-- #10-check-and-save -->
 
-1. Click **Check**. Fix what it lists in orange: a player with no units or buildings, or a start that can't be reached by land. "No problems found" means all is well.
-2. Click **Save map**. The message says "Saved Maps\2 Player Green Vale.wkbai (in Skirmish)".
-3. Click **Save and play** to try it at once.
+1. Cliquez sur **Vérifier**. Corrigez ce qui est signalé en orange : un joueur sans unités ni bâtiments, ou un départ inaccessible par voie de terre. « Aucun problème trouvé » signifie que tout va bien.
+2. Cliquez sur **Enregistrer la carte**. Le message indique « Maps\2 Player Green Vale.wkbai enregistré (dans Escarmouche) ».
+3. Cliquez sur **Enregistrer et jouer** pour l'essayer aussitôt.
 
-## 11. Play it in Skirmish <!-- #11-play-it-in-skirmish -->
+## 11. La jouer en escarmouche <!-- #11-play-it-in-skirmish -->
 
-1. Leave the game and go back to the main menu.
-2. Click **Skirmish**. With the Players filter on **All**, your map is at the end of the map list as "2 Player Green Vale".
-3. Choose it, set up the players and settings, and click **Start**.
+1. Quittez la partie et revenez au menu principal.
+2. Cliquez sur **Escarmouche**. Si le filtre des joueurs est sur **Toutes**, votre carte se trouve à la fin de la liste sous le nom « 2 Player Green Vale ».
+3. Choisissez-la, réglez les joueurs et les paramètres, puis cliquez sur **Commencer**.
 
-To change it again: main menu, **Editors**, **Map Editor**, your map, **Edit**. Save under the same name to update it.
+Pour la modifier de nouveau : menu principal, **Éditeurs**, **Éditeur de cartes**, votre carte, **Modifier**. Enregistrez-la sous le même nom pour la mettre à jour.
 
-## 12. Share it <!-- #12-share-it -->
+## 12. La partager <!-- #12-share-it -->
 
-- **With wkbai players:** send them your map's folder, `2 Player Green Vale.wkbai` ([sharing a map](saving.md#sharing-a-map)).
-- **With players of the original game:** use [Export for the original](saving.md#export-for-the-original).
+- **Avec des joueurs de wkbai :** envoyez-leur le dossier de votre carte, `2 Player Green Vale.wkbai` ([partager une carte](saving.md#sharing-a-map)).
+- **Avec des joueurs du jeu d'origine :** utilisez [Exporter pour l'original](saving.md#export-for-the-original).
