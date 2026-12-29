@@ -263,6 +263,8 @@ namespace {
 		list.push_back(slider("nightLightDistance", "lighting", "Night light distance", rs.nightLightDistance, 100.0f, 600.0f, "%.0f"));
 		// the haze and the weather's fog by the air (AirFog.h); off: the original's fog
 		list.push_back(toggle("airFog", "lighting", "Weather haze (air fog)", rs.airFog));
+		// the local fog where it lies (the game setting "Kinds of fog")
+		list.push_back(withEnabled(toggle("fogMap", "lighting", "Fog banks (kinds of fog)", rs.fogMap), [&rs]() { return rs.airFog; }));
 		list.push_back(withEnabled(toggle("ssReflections", "water", "Screen-space water reflections", rs.ssReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		list.push_back(withEnabled(toggle("rtReflections", "water", "Ray-traced water reflections", rs.rtReflections), [&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW; }));
 		// the clouds' own shapes in the water's mirror (the volumetric clouds; WaterCloudsAlong)

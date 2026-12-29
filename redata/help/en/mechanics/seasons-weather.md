@@ -1,6 +1,6 @@
 ---
 title: Seasons and weather
-ids: [mechanics/seasons-weather, mechanic/weather-fog#fog, mechanic/weather-sight#sight-in-bad-weather, mechanic/seasons-weather, mechanic/seasons, mechanic/weather, mechanic/temperature, mechanic/cold, mechanic/snow, mechanic/rain, mechanic/floods, mechanic/ice, mechanic/ice-holes#breaking-the-ice, mechanic/breaking-ice#breaking-the-ice, mechanic/lightning, mechanic/wildfires, mechanic/winter, mechanic/wind#wind, mechanic/wind-chill#wind, mechanic/rain-on-fires#rain-and-snow-on-burning-buildings, mechanic/building-fires-weather#rain-and-snow-on-burning-buildings]
+ids: [mechanics/seasons-weather, mechanic/weather-fog#fog, mechanic/fog-kinds#the-kinds-of-fog, mechanic/morning-fog#the-kinds-of-fog, mechanic/sea-fog#the-kinds-of-fog, mechanic/weather-sight#sight-in-bad-weather, mechanic/seasons-weather, mechanic/seasons, mechanic/weather, mechanic/temperature, mechanic/cold, mechanic/snow, mechanic/rain, mechanic/floods, mechanic/ice, mechanic/ice-holes#breaking-the-ice, mechanic/breaking-ice#breaking-the-ice, mechanic/lightning, mechanic/wildfires, mechanic/winter, mechanic/wind#wind, mechanic/wind-chill#wind, mechanic/rain-on-fires#rain-and-snow-on-burning-buildings, mechanic/building-fires-weather#rain-and-snow-on-burning-buildings]
 order: 140
 ---
 
@@ -61,7 +61,18 @@ Bad weather shortens every player's sight ranges, the AI's included, and the lit
 - **Wildfires** spread about half as fast in the damp air, and slower still without wind. Fog doesn't put them out.
 - **Temperature:** about 1 °C cooler in the classic seasons, and days and nights differ less.
 - **It doesn't** slow, hurt or freeze anyone. (The Bishop's freezing fog does: [Inflict Fimblewinter](../commands/inflict-fimblewinter.md).)
-- **How it comes:** it thickens and clears over about half a minute and is always equally dense. It is thickest on the low ground and thins out with height. It is most common in autumn and winter, and with a climate by the sea, in forests and in the mountains.
+- **How it comes:** it thickens and clears over about half a minute and is always equally dense (unless the lobby has the [kinds of fog](#the-kinds-of-fog) on). It is thickest on the low ground and thins out with height. It is most common in autumn and winter, and with a climate by the sea, in forests and in the mountains.
+
+### The kinds of fog
+
+The lobby's [Kinds of fog](../ui/frontend/skirmish/weather.md#kinds-of-fog) switch, off at first, makes the fog weather vary and adds three fogs that lie only in some places:
+
+- **The fog weather** is a different fog each time: from mist, which hardly shortens sight, to dense fog, which cuts it to about half. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
+- **Morning fog** lies in the valleys, in hollows and near water after a clear or cloudy, calm night. It gathers from about three hours before sunrise, is thickest at sunrise and is gone about three hours after. Autumn has the most of it. It needs day and night on.
+- **Sea fog** comes in over the coast with a light wind off the open sea, up to about 350 m inland, mostly in spring and summer. The midday sun thins it and drives it back to the shore; a strong wind or rain ends it.
+- **Cloud on the hills** covers the hilltops of a map with high ones, in rain, snow and damp weather. The heavier the rain, the lower it hangs.
+
+**Sight** is shorter wherever such a fog lies between two units: the thicker of the fog around the one who looks and the fog around the one looked at counts. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near buildings and fires is seen at the full range, as at night. The bar at the top names the fog, for example "Clear, morning fog". The AI's sight is cut in the same way.
 
 The [distance fog](../options/graphics/view-fog.md) and the [weather haze](../options/graphics/shadows-light.md#weather-haze-air-fog) of the graphics options are only drawn: they change nothing in what a unit sees.
 

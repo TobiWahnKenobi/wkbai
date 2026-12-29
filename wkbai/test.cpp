@@ -18263,7 +18263,8 @@ void Test_CouldReach()
 
 // A long game's simulation over time (does a step cost more the longer it goes?): all AI Generals on a
 // skirmish map (WKB_LONG_MAP, default 4 Player Fields Of Blood; WKB_LONG_PLAYERS of its places, default
-// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7).
+// all up to 4), played WKB_LONG_MINUTES game minutes (default 120) at 20 ms steps, WKB_LONG_SEED (7);
+// WKB_LONG_ENV: the lobby's environment settings ("seasons=1,fogKinds=1,...").
 // Every 5 game minutes a line "LONGGAME <minute> ..." with that window's ms per step (avg, p95, max),
 // its parts (sequences, object tree, AI, orders, movement, sight), the objects, the pending commands
 // and this process's memory; at the end "LONGGAME done".
@@ -18293,6 +18294,12 @@ void Test_LongGame()
 	server.timeManager.unpause();
 	server.timeManager.stepMs = 20;
 	skirmish.applySettings(server);
+	if (const char* env = getenv("WKB_LONG_ENV")) {
+		std::istringstream pairs(env);
+		for (std::string pair; std::getline(pairs, pair, ',');)
+			if (const size_t eq = pair.find('='); eq != std::string::npos && !server.environment.settings.apply(pair.substr(0, eq), (float)atof(pair.c_str() + eq + 1)))
+				printf("LONGGAME unknown setting %s\n", pair.c_str());
+	}
 	printf("LONGGAME %s, %d of %d places, %d minutes, seed %u\n", map.c_str(), players, places, minutes, seed);
 	fflush(stdout);
 	g_simProfileQuiet = true;
@@ -18734,7 +18741,18 @@ void Test_ReplayFuzz()
 	}
 	Server server;
 	server.addClient(&own);
+	// (a recording from an exact save, start.json: loaded so, as Test_LockstepSnapshot, or it differs from step 0)
+	nlohmann::json start;
+	if (std::ifstream in(PathFromUtf8(folder) / "start.json"); in)
+		start = nlohmann::json::parse(in, nullptr, false);
+	const bool exact = start.is_object() && start.contains("exact") && start["exact"].is_boolean() && start["exact"].get<bool>();
+	server.exactPositions = exact;
 	server.loadSaveGame(PathToUtf8(PathFromUtf8(folder) / "start.sav").c_str());
+	server.exactPositions = false;
+	if (exact && start.contains("psTime") && start["psTime"].is_number()) {
+		server.timeManager.psCurrentTime = start["psTime"].get<decltype(server.timeManager.psCurrentTime)>();
+		server.timeManager.currentTime = (float)server.timeManager.psCurrentTime / 1000.0f;
+	}
 	if (!server.startReplay(PathFromUtf8(folder))) {
 		printf("SAVEFUZZ replay refused\n");
 		fflush(stdout);
@@ -18742,7 +18760,7 @@ void Test_ReplayFuzz()
 	}
 	const size_t events = server.replay->events.size();
 	while (server.replay->steps < 5000 && server.replayEvent()) {}
-	printf("SAVEFUZZ replayed %u steps, %zu events, desync at %d\n", server.replay->steps, events,
+	printf("SAVEFUZZ replayed %u steps, %zu events, %u hashes checked, desync at %d\n", server.replay->steps, events, server.replay->hashesChecked,
 		server.replay->desyncStep == UINT32_MAX ? -1 : (int)server.replay->desyncStep);
 	fflush(stdout);
 }
@@ -19406,6 +19424,7 @@ void Test_MapWaterObjects();
 // Water by intent (map authoring 17.6): MapWaterTest.cpp
 void Test_MapWater();
 void Test_Tides();
+void Test_FogKinds(); // FogKindsTest.cpp
 void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
@@ -21930,6 +21949,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_Lifeline, "The AI's free peasants (the same for each AI, an option) and its lifeline: food for a peasant only with fewer than 4 peasants, a city's and a town's counted too"},
 {Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
 {Test_SaveGap, "Save gap: a game saved between the weather's update and the AI's look at it, loaded: the shelters, the farmers indoors and the time of year there from its first step, the same game; a save without them noticed"},
+{Test_FogKinds, "Kinds of fog: the sight's rule by place, nothing changed with it off, morning fog in the valleys, sea fog on the coasts, cloud on the hills, the save and the message, how often each comes by climate (WKB_FOG_YEARS: over many years)"},
 };
 
 void LaunchTest()
@@ -21954,6 +21974,7 @@ void LaunchTest()
 		{ "LockstepGuest", Test_LockstepGuest },
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "SaveGap", Test_SaveGap },
+		{ "FogKinds", Test_FogKinds },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },

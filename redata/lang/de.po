@@ -2690,6 +2690,12 @@ msgstr "Flussströmung"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.fog-kinds"
+msgid "Kinds of fog"
+msgstr "Nebelarten"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.run-the-graphics-benchmark-it-plays-a-short"
 msgid "Run the graphics benchmark? It plays a short scene for up to a minute, then suggests a quality. Changes on this screen that you have not saved with OK are undone."
 msgstr "Grafik-Benchmark starten? Er zeigt bis zu einer Minute lang eine kurze Szene und schlägt dann eine Qualitätsstufe vor. Änderungen auf dieser Seite, die nicht mit OK gespeichert sind, gehen verloren."
@@ -5227,6 +5233,12 @@ msgstr "z. B. 200"
 msgctxt "option.airFog"
 msgid "Weather haze (air fog)"
 msgstr "Wetterdunst (Luftnebel)"
+
+#: the options and keys
+#, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Nebelbänke (Nebelarten)"
 
 #: the options and keys
 #, machine
@@ -8030,6 +8042,24 @@ msgstr "Nebel"
 msgctxt "weather.gale"
 msgid "Gale"
 msgstr "Sturm"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-morning-fog"
+msgid "{weather}, morning fog"
+msgstr "{weather}, Morgennebel"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-sea-fog"
+msgid "{weather}, sea fog"
+msgstr "{weather}, Seenebel"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-hill-cloud"
+msgid "{weather}, cloud on the hills"
+msgstr "{weather}, Wolken auf den Bergen"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp

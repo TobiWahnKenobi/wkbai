@@ -21,6 +21,7 @@
 #include <cassert>
 #include <algorithm>
 #include "terrain.h"
+#include "FogKinds.h"
 #include "interface/ClientInterface.h"
 #include "interface/FogOfWar.h"
 #include <SDL3/SDL_timer.h>
@@ -492,8 +493,11 @@ void Client::tick()
 				for (uint32_t k = 0; k < count; k++) {
 					const uint32_t i = br.readUint32();
 					// a local server's terrain is the client's own only if it is the same object
-					if (terrain && i < terrain->vertices.size() && !(Server::instance && Server::instance->terrain == terrain))
+					if (terrain && i < terrain->vertices.size() && !(Server::instance && Server::instance->terrain == terrain)) {
+						// (as the server keeps them: the fog's blocks are the map's as it was read, FogKinds.h)
+						terrain->levelledFrom.try_emplace((int)i, terrain->heightSteps((int)i));
 						terrain->setHeightSteps((int)i, steps);
+					}
 					// (the vertices that changed: only their tiles drawn anew)
 					if (cliInterface && terrain && i < terrain->vertices.size())
 						cliInterface->heightChanged((int)(i % (terrain->width + 1)), (int)(i / (terrain->width + 1)), terrain->width + 1, terrain->height + 1);
@@ -1381,8 +1385,15 @@ void Client::tick()
 				es.seasonAnchor = br.readFloat();
 				environmentSkyKnown = true;
 				environment.read(br);
+				// the kinds of fog (sent only with them on: ServerEnvironment::send)
+				es.fogKinds = (flags & 4) != 0;
+				if (es.fogKinds)
+					environment.readFogKinds(br, es);
+				else
+					environment.clearFogKinds();
 				environmentActive = es.active();
 				nightSight.factor = environment.sightFactor;
+				FogToSight(nightSight, environment, terrain);
 				if (terrain) {
 					const bool frozen = environmentActive && environment.ice >= ICE_WALKABLE;
 					const float reach = frozen ? SeaIceReach(environment.severity, environment.ice) : 0.0f;

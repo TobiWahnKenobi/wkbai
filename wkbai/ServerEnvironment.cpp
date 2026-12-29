@@ -16,6 +16,7 @@
 #include "MovementController.h"
 #include "gfx/EnhancedTerrainData.h"
 #include "WaterDesign.h"
+#include "FogKinds.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -1304,6 +1305,9 @@ void ServerEnvironment::restoreOnTerrain(Server& server)
 {
 	const Restore was = restore;
 	restore = Restore();
+	// (the fog in the sight ranges from the first step on, not only from the next update)
+	if (state.fogKinds)
+		FogToSight(server.nightSight, state, server.terrain);
 	if (!was.there || !server.terrain || !server.tiles)
 		return;
 	if (was.floods && !floodPrepared)
@@ -2029,6 +2033,9 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 			wt = 0.0f;
 		if (IsHarshWeather(w))
 			wt *= state.severity == 0 ? 0.25f : state.severity == 2 ? 2.0f : 1.0f;
+		// (the kinds of fog: the local ones come besides it)
+		if (w == WEATHER_FOG && settings.kindsOfFog())
+			wt *= FOG_KINDS_WEATHER_WEIGHT;
 		weights[w] = wt;
 		total += wt;
 	}
@@ -2181,6 +2188,120 @@ bool ServerEnvironment::scriptClimate(Server& server, const std::string& field, 
 	return true;
 }
 
+float ServerEnvironment::fogWeather() const
+{
+	if (settings.fogStrength >= 0)
+		return settings.fogStrength / 100.0f;
+	return FogSpellStrength(climate.active() ? climate.cls : (int)CLIMATE_CLASSIC, state.season, fogSpellDraw[0], fogSpellDraw[1]);
+}
+
+int ServerEnvironment::weatherAt(Server& server, const Vector3& at) const
+{
+	if (state.fogKinds && (state.weather == WEATHER_CLEAR || state.weather == WEATHER_CLOUDY || state.weather == WEATHER_HEATWAVE || state.weather == WEATHER_DROUGHT))
+		if (const FogMap* m = PrepareFogMap(server.terrain))
+			if (LocalFogAt(*m, state, m->blockAt(at.x, at.z)).most() >= FOG_NAMED)
+				return WEATHER_FOG;
+	return state.weather;
+}
+
+void ServerEnvironment::updateFogKinds(Server& server, const SunState& sun, float dt)
+{
+	const FogMap* map = PrepareFogMap(server.terrain);
+	if (!map)
+		return;
+	const int cls = climate.active() ? climate.cls : (int)CLIMATE_CLASSIC;
+	const float now = state.time;
+	// a new spell of weather: its numbers (the fog's strength twice, its depth, the sea's and the hills' chance)
+	if (weatherEnds != fogSpellEnds) {
+		fogSpellEnds = weatherEnds;
+		for (float& d : fogSpellDraw)
+			d = Rand01();
+	}
+	if (state.weather == WEATHER_FOG)
+		state.fogDepth = dt > 0.0f ? Approach(state.fogDepth, FogSpellDepth(fogSpellDraw[2]), 1.0f, 1.0f) : FogSpellDepth(fogSpellDraw[2]);
+	const bool windy = windOn();
+	const float speed = windy ? wind.speed : 2.0f;
+	const int w = state.weather;
+	const float hour = state.dayFraction * 24.0f;
+	const float hourS = settings.dayLengthS() / 24.0f; // an hour of the game's day, seconds
+
+	// ---- morning fog: from three hours before sunrise, thickest at it, gone within three after
+	float morning = 0.0f;
+	const float dayHours = sun.sunset - sun.sunrise;
+	if (settings.dayNight && dayHours > 1.0f && dayHours < 23.0f) {
+		const int day = (int)std::floor(settings.startHour / 24.0f + settings.dayShift + now / settings.dayLengthS() + 0.25f);
+		if (day != fogMorningDay) {
+			fogMorningDay = day;
+			fogMorningDraw = Rand01();
+		}
+		float h = hour - sun.sunrise;
+		h -= 24.0f * std::floor((h + 12.0f) / 24.0f); // -12..12 hours from sunrise
+		const float up = std::clamp((h + 3.0f) / 2.7f, 0.0f, 1.0f), down = std::clamp((h - 0.4f) / 2.3f, 0.0f, 1.0f);
+		const float clock = up * up * (3.0f - 2.0f * up) * (1.0f - down * down * (3.0f - 2.0f * down));
+		// (the wind down in a valley by night is a good deal lighter than the weather's)
+		const float calm = 1.0f - std::clamp((0.6f * speed - 2.4f) / 3.0f, 0.0f, 1.0f);
+		const float sky = w == WEATHER_CLEAR ? 1.0f : w == WEATHER_CLOUDY ? 0.8f : 0.0f;
+		const float damp = 0.9f + 0.2f * state.wetness;
+		const float share = MorningFogShare(cls, state.season);
+		// (the night's own number: some mornings stay clear, more of them where fog is rare)
+		const float night = std::clamp((share - 0.75f * fogMorningDraw) / 0.35f, 0.0f, 1.0f) * (1.0f - 0.45f * fogMorningDraw);
+		morning = std::clamp(clock * calm * sky * damp * night, 0.0f, 1.0f);
+	}
+	// ---- sea fog: a light wind off the sea, by the season, some spells of dry weather
+	float seaStrength = 0.0f, reach = 0.0f;
+	if (map->sea) {
+		// how far the wind comes off the sea: any wind where the sea lies all round
+		const float off = windy ? -(wind.dirX * map->seaDirX + wind.dirZ * map->seaDirZ) : 1.0f;
+		const float straight = std::clamp((off + 0.1f) / 0.6f, 0.0f, 1.0f);
+		const float onshore = 0.8f + (straight - 0.8f) * map->seaOneWay;
+		const float light = std::clamp((speed - 0.5f) / 1.5f, 0.0f, 1.0f) * (1.0f - std::clamp((speed - 6.0f) / 3.0f, 0.0f, 1.0f));
+		const float sky = w == WEATHER_CLEAR ? 1.0f : w == WEATHER_CLOUDY ? 0.9f : w == WEATHER_FOG ? 0.7f : w == WEATHER_HEATWAVE ? 0.6f : 0.0f;
+		const float spell = std::clamp((SeaFogShare(cls, state.season) * 0.55f - fogSpellDraw[2]) / 0.2f, 0.0f, 1.0f) * (0.6f + 0.4f * fogSpellDraw[1]);
+		seaStrength = std::clamp(onshore * light * sky * spell, 0.0f, 1.0f);
+		// the midday sun burns it back to the shore
+		const float noon = settings.dayNight ? std::clamp(1.0f - std::fabs(hour - 13.5f) / 4.5f, 0.0f, 1.0f) : 0.3f;
+		reach = std::clamp(60.0f + 50.0f * speed * onshore, 60.0f, 350.0f) * (1.0f - 0.65f * noon);
+		seaStrength *= 1.0f - 0.35f * noon;
+	}
+	// ---- cloud on the hills: rain and damp air, on a map with high hills
+	float hill = 0.0f, base = map->low + 0.75f * map->relief();
+	if (map->relief() > 45.0f) {
+		static const float WET[WEATHER_COUNT] = { 0.0f, 0.5f, 0.9f, 1.0f, 0.9f, 0.0f, 0.75f, 0.6f, 0.0f, 0.0f, 0.65f, 0.9f, 0.3f };
+		// (some spells go without it, more of the dry ones)
+		const float spell = std::clamp((HillFogShare(cls, state.season) * (w == WEATHER_CLOUDY ? 0.4f : 0.7f) - fogSpellDraw[3]) / 0.2f, 0.0f, 1.0f);
+		const float high = std::clamp((map->relief() - 45.0f) / 20.0f, 0.0f, 1.0f);
+		hill = std::clamp(WET[std::clamp(w, 0, WEATHER_COUNT - 1)] * HillFogShare(cls, state.season) * spell * high, 0.0f, 1.0f);
+		// the heavier the rain, the lower it hangs; never down in the valleys (50 m over them at least)
+		base = map->low + std::max(50.0f, map->relief() * (0.82f - 0.22f * state.rain - 0.15f * fogSpellDraw[0]));
+	}
+	// held (map.json, a script, the F9 panel)
+	if (settings.fogMorning >= 0)
+		morning = settings.fogMorning / 100.0f;
+	if (settings.fogSea >= 0 && map->sea) {
+		seaStrength = settings.fogSea / 100.0f;
+		reach = std::max(reach, 200.0f);
+	}
+	if (settings.fogHills >= 0 && map->relief() > 30.0f)
+		hill = settings.fogHills / 100.0f;
+	if (dt <= 0.0f || !started || snapFog) {
+		snapFog = false;
+		state.morningFog = morning;
+		state.seaFog = seaStrength;
+		state.seaReach = reach;
+		state.hillFog = hill;
+		state.cloudBase = base;
+		return;
+	}
+	// it comes and goes: morning fog within half an hour of the game's day, the others over a
+	// minute and a half; the sea fog's edge and the cloud's base drift
+	const float quick = std::clamp(2.0f / std::max(hourS, 1.0f), 1.0f / 60.0f, 1.0f);
+	state.morningFog = Approach(state.morningFog, morning, quick, quick);
+	state.seaFog = Approach(state.seaFog, seaStrength, 1.0f / 90.0f, 1.0f / 60.0f);
+	state.seaReach = Approach(state.seaReach, reach, 3.0f, 3.0f);
+	state.hillFog = Approach(state.hillFog, hill, 1.0f / 90.0f, 1.0f / 90.0f);
+	state.cloudBase = Approach(state.cloudBase, base, 0.5f, 0.5f);
+}
+
 void ServerEnvironment::pickWeather(Server& server, float now)
 {
 	if (climate.active() && settings.seasons && !legacyWeather) {
@@ -2198,6 +2319,8 @@ void ServerEnvironment::pickWeather(Server& server, float now)
 			wt = 0.0f;
 		if (IsHarshWeather(w))
 			wt *= state.severity == 0 ? 0.25f : state.severity == 2 ? 2.0f : 1.0f;
+		if (w == WEATHER_FOG && settings.kindsOfFog())
+			wt *= FOG_KINDS_WEATHER_WEIGHT;
 		// not the same storm twice running
 		if (w == state.weather && IsHarshWeather(w))
 			wt *= 0.3f;
@@ -2833,7 +2956,13 @@ void ServerEnvironment::update(Server& server)
 		state.cloudCover = Approach(state.cloudCover, cloud, step, step);
 		state.rain = Approach(state.rain, precip * (1.0f - snowShare), step, step);
 		state.snowfall = Approach(state.snowfall, precip * snowShare, step, step);
-		state.fog = Approach(state.fog, look.fog, step * 0.5f, step * 0.5f);
+		const bool ownStrength = settings.kindsOfFog() && state.weather == WEATHER_FOG;
+		state.fogKinds = settings.kindsOfFog();
+		if (state.fogKinds)
+			updateFogKinds(server, sun, dt);
+		else
+			state.clearFogKinds();
+		state.fog = Approach(state.fog, ownStrength ? fogWeather() : look.fog, step * 0.5f, step * 0.5f);
 	}
 
 	// the ground and the water
@@ -2892,6 +3021,8 @@ void ServerEnvironment::update(Server& server)
 		const float moonSeen = sun.moonLight * (1.0f - 0.85f * state.cloudCover);
 		const float night = settings.dayNight ? sun.daylight + (1.0f - sun.daylight) * (0.40f + 0.30f * moonSeen) : 1.0f;
 		const float weather = (1.0f - 0.5f * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
+		if (state.fogKinds)
+			state.sightClear = night * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
 		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), 0.3f, 1.0f);
 		state.speedFactor = std::clamp(Quantize(1.0f - 0.25f * state.wetness - 0.35f * state.snowCover, 0.05f), 0.55f, 1.0f);
 	}
@@ -2926,6 +3057,7 @@ void ServerEnvironment::update(Server& server)
 	}
 
 	server.nightSight.factor = state.sightFactor;
+	FogToSight(server.nightSight, state, server.terrain);
 	if (server.nightSight.active())
 		server.nightSight.rebuild(&server);
 	else
@@ -2936,7 +3068,8 @@ void ServerEnvironment::update(Server& server)
 void ServerEnvironment::send(Server& server, NetLink* only)
 {
 	NetPacketWriter msg(NETCLIMSG_ENVIRONMENT);
-	msg.writeUint8((uint8_t)((settings.dayNight ? 1 : 0) | (settings.seasons ? 2 : 0)));
+	// (4: the kinds of fog, their values at the end; without them the message is as it was)
+	msg.writeUint8((uint8_t)((settings.dayNight ? 1 : 0) | (settings.seasons ? 2 : 0) | (settings.kindsOfFog() ? 4 : 0)));
 	msg.writeUint16((uint16_t)settings.dayLengthMin);
 	msg.writeUint8((uint8_t)settings.startHour);
 	msg.writeUint16((uint16_t)settings.seasonLengthMin);
@@ -2969,6 +3102,8 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 		msg.writeFloat(settings.seasonShare[s]);
 	msg.writeFloat(settings.seasonAnchor);
 	state.write(msg);
+	if (settings.kindsOfFog())
+		state.writeFogKinds(msg, settings);
 	if (only)
 		only->send(msg);
 	else
@@ -3092,6 +3227,14 @@ std::string ServerEnvironment::saveText() const
 		o << "roof " << id << ' ' << r.peak << ' ' << r.melt << ' ' << r.share << '\n';
 	if (snowProofed)
 		o << "snowproofed 1\n";
+	// the kinds of fog (a save from before them, or a game without: none)
+	if (settings.kindsOfFog()) {
+		o << "fogkinds " << state.morningFog << ' ' << state.seaFog << ' ' << state.seaReach << ' ' << state.hillFog << ' ' << state.cloudBase << ' '
+			<< state.fogDepth << ' ' << state.sightClear << ' ' << fogSpellEnds;
+		for (float d : fogSpellDraw)
+			o << ' ' << d;
+		o << ' ' << fogMorningDay << ' ' << fogMorningDraw << '\n';
+	}
 	// the units the river currents carry (a save from before them: none)
 	for (const auto& [id, s] : swimmers)
 		o << "swim " << id << ' ' << (int)s.pathing << ' ' << s.node.x << ' ' << s.node.y << ' ' << s.node.z << ' '
@@ -3220,6 +3363,13 @@ void ServerEnvironment::loadText(const std::string& text)
 		}
 		else if (tag == "snowproofed")
 			snowProofed = true;
+		else if (tag == "fogkinds") {
+			l >> state.morningFog >> state.seaFog >> state.seaReach >> state.hillFog >> state.cloudBase >> state.fogDepth >> state.sightClear >> fogSpellEnds;
+			for (float& d : fogSpellDraw)
+				l >> d;
+			l >> fogMorningDay >> fogMorningDraw;
+			state.fogKinds = true;
+		}
 		else if (tag == "swim") {
 			uint32_t id = 0;
 			int pathing = 0;
@@ -3412,5 +3562,7 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 	nextUpdate = now; // worked out at the next step, and sent
 	if (name == "hour" || name == "season" || name == "weather")
 		snapTemperature = true;
+	if (name == "hour" || name == "season" || name.compare(0, 3, "fog") == 0)
+		snapFog = true; // (the kinds of fog at once as the clock or the panel has them)
 	send(server);
 }

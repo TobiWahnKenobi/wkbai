@@ -15,6 +15,7 @@
 // object's colour and depth targets (same formats as the swap chain, so every pipeline fits;
 // smaller than the window with upscaling), then apply() writes the result into the back buffer,
 // where the HUD is drawn on top.
+struct FogGridView; // (FogKinds.h)
 struct DiligentPostProcess {
 	// the fog of war: per 5 m tile of the playable area (row z, column x), 255 where the player's
 	// units see; version: changes with the data
@@ -34,6 +35,7 @@ struct DiligentPostProcess {
 		// camera and the weather's share of the fog (0: none), then the FogBuffer's EdgeFog,
 		// AirHaze, AirInfo, FogStartDist and FogEndDist (the shader's PostBuffer from FogCamera on)
 		float sceneFog[20] = {};
+		const FogGridView* sceneFogGrid = nullptr; // and the local fog's grid (null: none)
 		bool ssao = true, bloom = true;
 		float ssaoRadius = 2.5f;    // world units
 		float ssaoStrength = 0.7f;  // 0: none, 1: fully dark where occluded

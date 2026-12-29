@@ -35,6 +35,7 @@
 
 #include "DiligentPostProcess.h"
 #include "AirFog.h"
+#include "../FogKinds.h"
 #include "ShaderCache.h"
 #include "../settings.h"
 #include "../util/LoadingProgress.h"
@@ -95,6 +96,9 @@ cbuffer PostBuffer
 	float FogStartDist;
 	float FogEndDist;
 	float2 FogFree;
+	float4 FogGrid;
+	float4 FogGrid2;
+	uint4 FogCells[512];
 };
 Texture2D tColor;
 Texture2D tDepth;
@@ -583,6 +587,8 @@ float3 SceneLit(float2 uv)
 	return tColor.SampleLevel(sLinear, uv, 0).rgb;
 }
 
+// (only for how much of the darkening shows: half the points, every unseen pixel pays them)
+#define LOCAL_FOG_POINTS 4
 )---" WKB_FOG_AMOUNT_HLSL R"---(
 // the fog of war's darkening at a point: what none of the player's units sees is darker (1 on
 // the sky and with the fog off)
@@ -604,8 +610,8 @@ float FogDarkening(float2 uv)
 	float edge = saturate((max(outside.x, outside.y) - Taa.z) / max(Taa.w - Taa.z, 1e-3));
 	// Nor where the weather's fog, rain or snow hides it: the darkening is the land's, not the
 	// air's before it (far unseen hills stood out dark against the fog's sky). By the scene's own
-	// fog there; in clear weather (FogCamera.w 0) as it was.
-	if (FogCamera.w > 0) {
+	// fog there; in clear weather (FogCamera.w 0) as it was. (Not worked out on seen ground.)
+	[branch] if (FogCamera.w > 0 && dark < 0.999) {
 		float3 world = mul(p, TaaInverseView).xyz;
 		dark = lerp(dark, 1, saturate(FogCamera.w * FogAmount(world, distance(world, FogCamera.xyz))));
 	}
@@ -1136,7 +1142,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->depthFormat = depthFormat;
 	BufferDesc cb;
 	cb.Name = "Post-processing";
-	cb.Size = 512; // (PostBuffer: 128 floats)
+	cb.Size = 512 + sizeof(FogGridView::info) + sizeof(FogGridView::cells); // (PostBuffer: 128 floats, the local fog's grid)
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DYNAMIC;
 	cb.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -1476,6 +1482,10 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 		const float late[4] = { taaOn || (settings.fsr3 && !settings.ortho && _impl->fsr3Frame && (_impl->fsr3 || settings.upscalerPlugin)) ? 1.0f : 0.0f, 0, 0, 0 };
 		memcpy((float*)mapped + 104, late, sizeof(late));
 		memcpy((float*)mapped + 108, settings.sceneFog, sizeof(settings.sceneFog));
+		const float noGrid[8] = {};
+		memcpy((float*)mapped + 128, settings.sceneFogGrid ? settings.sceneFogGrid->info : noGrid, sizeof(noGrid));
+		if (settings.sceneFogGrid)
+			memcpy((float*)mapped + 136, settings.sceneFogGrid->cells, sizeof(settings.sceneFogGrid->cells));
 		ctx->UnmapBuffer(_impl->buffer, MAP_WRITE);
 	};
 	write(0, 0, w, h);

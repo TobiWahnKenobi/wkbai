@@ -1933,6 +1933,9 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			ImGui::EndDisabled();
 			ImGui::SliderFloat("Night light distance", &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
 			ImGui::Checkbox("Weather haze (air fog)", &s.airFog);
+			ImGui::BeginDisabled(!s.airFog);
+			ImGui::Checkbox("Fog banks (kinds of fog)", &s.fogMap);
+			ImGui::EndDisabled();
 		}
 		ImGui::Checkbox("Fires light their surroundings", &s.fireLights);
 		{
@@ -3344,6 +3347,9 @@ void ClientInterface::drawEnvironmentDebug()
 		ImGui::Text("clouds %.2f (drawn %.2f)  rain %.2f  snowfall %.2f  fog %.2f", st.cloudCover, g_environment.weatherCover, st.rain, st.snowfall, st.fog);
 		ImGui::Text("humidity %.0f%% (the light shafts' strength)", g_environment.humidity * 100.0f);
 		ImGui::Text("wet %.2f  snow cover %.2f  ice %.2f%s  water %+.1f m", st.wetness, st.snowCover, st.ice, st.ice >= ICE_WALKABLE ? " (walkable)" : "", st.waterRise);
+		if (st.fogKinds)
+			ImGui::Text("morning fog %.2f  sea fog %.2f (%.0f m inland)  hills %.2f (from %.0f m)  fog's depth %.0f m", st.morningFog, st.seaFog, st.seaReach,
+				st.hillFog, st.cloudBase, st.fogDepth);
 		ImGui::Text("sight %.2f  ground speed %.2f  daylight %.2f", st.sightFactor, st.speedFactor, g_environment.sun.daylight);
 		{
 			// the moon: its phase (the setting's, or natural), how much is lit, its light now
@@ -3449,6 +3455,23 @@ void ClientInterface::drawEnvironmentDebug()
 		const std::string label = std::string(SeasonName(s)) + "##severity";
 		if (ImGui::Combo(label.c_str(), &v, severities, 4))
 			send(severityNames[s], (float)v);
+	}
+	// the kinds of fog, and each held at a strength (-1: as the weather has it)
+	bool fogKinds = es.fogKinds;
+	if (ImGui::Checkbox("Kinds of fog", &fogKinds))
+		send("fogKinds", fogKinds ? 1.0f : 0.0f);
+	if (es.kindsOfFog()) {
+		static const std::pair<const char*, const char*> holds[] = { { "Fog weather's strength", "fogStrength" }, { "Morning fog", "fogMorning" }, { "Sea fog", "fogSea" }, { "Cloud on the hills", "fogHills" } };
+		const int now[] = { es.fogStrength, es.fogMorning, es.fogSea, es.fogHills };
+		static int held[4] = { -1, -1, -1, -1 };
+		for (int i = 0; i < 4; i++) {
+			if (!ImGui::IsAnyItemActive())
+				held[i] = now[i];
+			ImGui::SetNextItemWidth(200);
+			ImGui::SliderInt(holds[i].first, &held[i], -1, 100, held[i] < 0 ? "as the weather" : "%d%%");
+			if (ImGui::IsItemDeactivatedAfterEdit())
+				send(holds[i].second, (float)held[i]);
+		}
 	}
 	ImGui::EndDisabled();
 	ImGui::Separator();

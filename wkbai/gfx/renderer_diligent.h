@@ -47,6 +47,16 @@ struct DiligentGfx : IRenderer
 	//   float4 LightMasks; float4 FogSun; float4 FogToward; float4 FogAway; } (LightMasks: the depth pre-pass's masks in
 	//   this frame's shading, FinishLightingPrepass; FogSun, FogToward, FogAway: the haze's tint, shadows.fogTint)
 	Diligent::RefCntAutoPtr<Diligent::IBuffer> transformBuffer, fogBuffer;
+	// The local fog's grid (FogKinds.h) left out of the FogBuffer while a pass draws depth alone
+	// (its vertex shaders are the scene's and would work the fog out for nothing); nothing on a
+	// day without local fog
+	virtual void PauseLocalFog(bool pause) = 0;
+	struct LocalFogPause {
+		DiligentGfx* gfx;
+		explicit LocalFogPause(DiligentGfx* gfx) : gfx(gfx) { gfx->PauseLocalFog(true); }
+		~LocalFogPause() { gfx->PauseLocalFog(false); }
+		LocalFogPause(const LocalFogPause&) = delete;
+	};
 
 	// Shader resource view of a texture from CreateTexture (a white texture for nullptr).
 	virtual Diligent::ITextureView* GetTextureView(texture t) = 0;

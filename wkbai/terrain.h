@@ -47,6 +47,7 @@ struct BitReader
 
 struct TerrainTexture;
 struct TideMap;
+struct FogMap;
 
 struct TerrainTile {
 	TerrainTexture *texture;
@@ -217,6 +218,8 @@ struct Terrain
 	// PrepareSeaIce in Environment.h); per tile in row order, empty: all the water freezes
 	std::vector<uint8_t> seaTiles, coastTiles;
 	float seaIceReach = 0.0f;
+	// what the map gives each kind of fog, by 20 m blocks (FogKinds.h, PrepareFogMap; null: not asked for yet)
+	std::shared_ptr<const FogMap> fogMap;
 	// ebb and tide (Tide.h; the lobby's "tides"): the map of the tidal water and its regions'
 	// shapes now (the server's once a game second, a client's every frame; null: no tide, the sea
 	// at the map's level as always). The water's surface on a tidal tile (waterSurfaceAt, the

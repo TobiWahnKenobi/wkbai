@@ -3234,6 +3234,14 @@ std::vector<std::pair<std::string, float>> EnvironmentBlock(const nlohmann::json
 		if (e.contains("warmCurrent") && e["warmCurrent"].is_boolean())
 			out.emplace_back("warmCurrent", e["warmCurrent"].get<bool>() ? 1.0f : 0.0f);
 		TideDefaults(e, out);
+		// the kinds of fog (FogKinds.h), each held at a strength from 0 to 1; whether a game has
+		// them at all is the lobby's (off by default), not the map's
+		if (const json f = e.value("fog", json::object()); f.is_object()) {
+			static const std::pair<const char*, const char*> kinds[] = { { "strength", "fogStrength" }, { "morning", "fogMorning" }, { "sea", "fogSea" }, { "hills", "fogHills" } };
+			for (const auto& [key, name] : kinds)
+				if (f.contains(key) && f[key].is_number())
+					out.emplace_back(name, std::round(std::clamp(f[key].get<float>(), 0.0f, 1.0f) * 100.0f));
+		}
 		if (const json s = e.value("seasons", json::object()); s.is_object()) {
 			if (s.contains("on"))
 				out.emplace_back("seasons", s["on"].get<bool>() ? 1.0f : 0.0f);
@@ -3329,6 +3337,10 @@ int ApplyEnvironmentDefaults(const std::string& mapPath, EnvironmentSettings& se
 		if (n == "weatherTypes") return (float)s.weatherTypes;
 		if (n == "latitude") return s.latitude;
 		if (n == "tides") return (float)s.tides;
+		if (n == "fogStrength") return (float)s.fogStrength;
+		if (n == "fogMorning") return (float)s.fogMorning;
+		if (n == "fogSea") return (float)s.fogSea;
+		if (n == "fogHills") return (float)s.fogHills;
 		if (n == "tideRange") return s.tideRange;
 		if (n == "tideLag") return s.tideLag;
 		if (n.size() == 10 && n.compare(0, 9, "tideRange") == 0) return s.tideRegionRange[std::clamp(n[9] - '0', 0, 7)];

@@ -6,6 +6,7 @@
 #include <functional>
 #include "AmbientAudio.h"
 #include "../Climate.h"
+#include "../FogKinds.h"
 #include "../client.h"
 #include "../terrain.h"
 #include "../scene.h"
@@ -240,6 +241,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			g_mapLook.changed = false;
 		}
 		g_environment = EnvironmentView();
+		g_fogGrid.on = false;
 		g_environment.wind = g_wind.particle();
 		if (client->environmentSkyKnown && terrain) {
 			g_environment.skyWeather = client->environmentSettings.skyWeather;
@@ -318,6 +320,47 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.rainShown = v.rain * shown;
 	v.snowShown = v.snowfall * shown;
 	ease(v.fog, st.fog);
+	// the local fogs (FogKinds.h): their own eased copy, and the grid the shaders draw them from,
+	// worked out again up to ten times a second while something changes
+	static EnvironmentState fogs;
+	static const Terrain* fogsOf = nullptr;
+	const FogMap* fogMap = st.fogKinds ? PrepareFogMap(terrain) : nullptr;
+	const bool fogBanks = fogMap && g_renderSettings.fogMap && g_renderSettings.airFog;
+	float thinFog = 0.0f; // without the banks: a low layer all over, about as strong as half of them
+	if (!fogMap) {
+		g_fogGrid.on = false;
+		fogsOf = nullptr;
+	}
+	else {
+		static uint64_t filled = 0;
+		static float last[5] = {};
+		const bool snap = fogsOf != terrain || !g_lightningKnown;
+		float* const mine[5] = { &fogs.morningFog, &fogs.seaFog, &fogs.seaReach, &fogs.hillFog, &fogs.cloudBase };
+		const float theirs[5] = { st.morningFog, st.seaFog, st.seaReach, st.hillFog, st.cloudBase };
+		static const float SMALL[5] = { 0.002f, 0.002f, 0.5f, 0.002f, 0.2f };
+		bool changed = snap;
+		for (int i = 0; i < 5; i++) {
+			if (snap)
+				*mine[i] = theirs[i];
+			else
+				ease(*mine[i], theirs[i]);
+			if (theirs[i] <= 0.0f && *mine[i] < SMALL[i])
+				*mine[i] = theirs[i];
+			changed |= std::fabs(*mine[i] - last[i]) >= SMALL[i] || (*mine[i] == 0.0f) != (last[i] == 0.0f);
+		}
+		fogsOf = terrain;
+		if (!fogBanks) {
+			g_fogGrid.on = false;
+			filled = 0;
+			thinFog = std::max(fogs.morningFog, 0.8f * fogs.seaFog);
+		}
+		else if (const uint64_t ms = SDL_GetTicks(); snap || filled == 0 || (changed && ms - filled >= 100)) {
+			filled = std::max<uint64_t>(ms, 1);
+			for (int i = 0; i < 5; i++)
+				last[i] = *mine[i];
+			FillFogGrid(g_fogGrid, *fogMap, fogs);
+		}
+	}
 	ease(v.wetness, st.wetness);
 	ease(v.snowCover, st.snowCover);
 	static const char* testSnow = getenv("WKB_TEST_SNOWCOVER"); // (a test hook: the snow lying, 0-1)
@@ -470,7 +513,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	v.exposure = (0.42f + 0.58f * gradeLight) * (1.0f - 0.18f * v.cloudCover) * (1.0f + v.flashLight);
 	v.saturation = (0.50f + 0.50f * gradeLight) * (1.0f - 0.2f * v.fog);
 	v.saturation += (0.9f - v.saturation) * std::clamp(v.flashLight / 1.2f, 0.0f, 1.0f) * (1.0f - gradeLight); // (the night's grey grade gives way: a flash is blue)
-	v.fogDistance = std::clamp(1.0f - 0.95f * v.fog - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
+	v.fogDistance = std::clamp(1.0f - 0.95f * std::max(v.fog, 0.5f * thinFog) - 0.35f * std::max(v.rainShown, v.snowShown * 1.3f), 0.08f, 1.0f);
 	// The air (EnvironmentView::Air; the haze-fog-weather concept of 2026-12-14, after the user's
 	// play test 18 of 17.9: "should the horizon haze be dependent on the cloud cover (and rain and
 	// snow)? ... research what is needed to make the horizon look as realistically as possible").
@@ -506,7 +549,18 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		const float precip = (rainRate > 0.01f ? 0.16f * std::pow(rainRate, 0.74f) : 0.0f)
 			+ std::clamp(v.snowShown, 0.0f, 1.0f) * (w == WEATHER_BLIZZARD ? 14.0f : 2.5f);
 		// the fog weather: the low layer, 12 per km at its full strength (330 m)
-		const float low = std::clamp(v.fog, 0.0f, 1.0f) * 12.0f;
+		float low = std::clamp(v.fog, 0.0f, 1.0f) * 12.0f;
+		float lowHeight = 90.0f;
+		if (st.fogKinds) {
+			// (with the kinds of fog: from mist, 1.1 km of sight, to dense fog, 140 m; the spell's own depth)
+			const float s = std::clamp(v.fog, 0.0f, 1.0f), in = std::clamp(s / 0.2f, 0.0f, 1.0f);
+			low = in * in * (3.0f - 2.0f * in) * 3.5f * std::exp(std::max(s - 0.25f, 0.0f) / 0.75f * 2.0794f);
+			lowHeight = std::clamp(st.fogDepth, 25.0f, 200.0f);
+			if (thinFog * 6.0f > low) { // the morning's or the sea's fog without its banks
+				low = thinFog * 6.0f;
+				lowHeight = 30.0f;
+			}
+		}
 		// the haze layer's depth: shallower in winter's inversions, deeper on a summer afternoon
 		const float hour = v.dayFraction * 24.0f;
 		const float afternoon = std::clamp(1.0f - std::abs(hour - 15.0f) / 6.0f, 0.0f, 1.0f);
@@ -516,7 +570,10 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		ease(a.hazeBeta, (haze + precip) * 1e-3f);
 		ease(a.hazeHeight, height);
 		ease(a.lowBeta, low * 1e-3f);
-		a.lowHeight = 90.0f;
+		if (st.fogKinds)
+			ease(a.lowHeight, lowHeight);
+		else
+			a.lowHeight = lowHeight;
 		// the sky's aerosol: the haze against a normal clear day's (0.1 per km), dust and smoke
 		// absorbing (warm: the blue most), the swollen droplets not
 		ease(a.mieScale, std::clamp(haze / 0.10f, 0.5f, 8.0f));
@@ -716,7 +773,17 @@ std::string EnvironmentHudText(Client* client)
 			add(Tr("season.harsh", "{season} (harsh)", { { "season", season } }));
 		else
 			add(season);
-		add(WeatherText(st.weather));
+		// (with the kinds of fog the local ones there now: "Clear, morning fog")
+		std::string weather = WeatherText(st.weather);
+		if (st.fogKinds) {
+			if (st.morningFog >= FOG_NAMED)
+				weather = Tr("weather.with-morning-fog", "{weather}, morning fog", { { "weather", weather } });
+			if (st.seaFog >= FOG_NAMED)
+				weather = Tr("weather.with-sea-fog", "{weather}, sea fog", { { "weather", weather } });
+			if (st.hillFog >= FOG_NAMED)
+				weather = Tr("weather.with-hill-cloud", "{weather}, cloud on the hills", { { "weather", weather } });
+		}
+		add(weather);
 		add(FormatTemperature(st.temperatureC, es.tempScale));
 		if (st.waterRise > 0.3f)
 			add(Tr("hud.flood", "Flood {metres} m", { { "metres", LocalNumber(st.waterRise, 1, true) } }));

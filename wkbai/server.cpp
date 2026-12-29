@@ -3409,6 +3409,7 @@ void ServerGameObject::sightScan(float dist, SightScan& out) const
 	const int bx0 = std::max(0, (int)std::floor((position.x - radius) / blockSize)), bx1 = std::min(server->sightBlocksWidth - 1, (int)std::floor((position.x + radius) / blockSize));
 	const int bz0 = std::max(0, (int)std::floor((position.z - radius) / blockSize)), bz1 = std::min(server->sightBlocksHeight - 1, (int)std::floor((position.z + radius) / blockSize));
 	const float mx = position.x, my = position.y, mz = position.z;
+	const uint8_t viewerFog = server->nightSight.fogAt(position); // (the local fog it stands in, FogKinds.h)
 	// a fingerprint of the objects found, in any order: two sums of the ids, each mixed its own
 	// way (splitmix64). The same count and fingerprint as last time is taken for the same
 	// objects (a chance of 2^-128 to be wrong), and then the list isn't sorted: an army walking
@@ -3434,7 +3435,7 @@ void ServerGameObject::sightScan(float dist, SightScan& out) const
 					const float d2 = dx * dx + dy * dy + dz * dz;
 					if (d2 > radius2)
 						continue;
-					const float r = server->nightSight.radiusFor(radius, Vector3(e.x, e.y, e.z));
+					const float r = server->nightSight.radiusFor(radius, viewerFog, Vector3(e.x, e.y, e.z));
 					if (d2 <= r * r)
 						found.resize(std::max(found.size(), n + 1)), found[n++] = e.id;
 				}
