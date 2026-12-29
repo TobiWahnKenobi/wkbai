@@ -1,30 +1,30 @@
 ---
-title: Using the help
+title: Utiliser l'aide
 order: 900
 translation-of: 3a57d8d9132d
 ---
 
-# Using the help <!-- #using-the-help -->
+# Utiliser l'aide <!-- #using-the-help -->
 
-## Help for anything on screen <!-- #help-for-anything-on-screen -->
+## De l'aide sur tout ce qui est à l'écran <!-- #help-for-anything-on-screen -->
 
-- **Right-click > Help:** right-click any button, list, switch or panel and choose **Help**. The help opens at that thing's own entry.
-- **Alt+right-click:** the same menu on parts where a right-click already does something: train and build buttons (a right-click takes one off the queue), the minimap and the battlefield (a right-click gives orders). Alt+right-click on a unit or building opens its page.
-- **F1:** help for whatever is under the cursor. Over nothing, it opens the help for the screen you are on. (The server window's cheat key, F1 in earlier versions, is Ctrl+F1.)
-- **"?" buttons:** the in-game menu, the options and every settings window have one in their title bar.
+- **Clic droit > Aide :** faites un clic droit sur un bouton, une liste, un interrupteur ou un panneau et choisissez **Aide**. L'aide s'ouvre à l'endroit qui en parle.
+- **Alt + clic droit :** le même menu là où un clic droit a déjà un effet : les boutons de formation et de construction (un clic droit retire un élément de la file), la minicarte et le champ de bataille (un clic droit donne des ordres). Alt + clic droit sur une unité ou un bâtiment ouvre sa page.
+- **F1 :** l'aide sur ce qui se trouve sous le curseur. S'il n'y a rien, elle s'ouvre à la page de l'écran où vous êtes. (La touche de triche de la fenêtre du serveur, F1 dans les versions précédentes, est désormais Ctrl+F1.)
+- **Les boutons « ? » :** le menu en jeu, les options et toutes les fenêtres de paramètres en ont un dans leur barre de titre.
 
-## What's this? <!-- #whats-this -->
+## Qu'est-ce que c'est ? <!-- #whats-this -->
 
-Press **Shift+F1** and the cursor turns into a question mark. The next click opens the help for what you click on and does nothing else. Esc leaves this mode.
+Appuyez sur **Maj+F1** : le curseur devient un point d'interrogation. Le clic suivant ouvre l'aide sur l'élément cliqué et n'a aucun autre effet. Échap quitte ce mode.
 
-## The help window <!-- #the-help-window -->
+## La fenêtre d'aide <!-- #the-help-window -->
 
-- **Contents** on the left, the page on the right.
-- **Search** at the top finds words in titles, headings and text; titles come first.
-- **Back, Forward, Home:** the buttons at the top, or the mouse's side buttons while the cursor is over the help window (elsewhere they keep moving the camera).
-- **Show me** links flash the part of the screen a page talks about.
-- **Live numbers:** the tables of costs, hit points and attack on unit and building pages come from the game you are playing, mods included.
-- **Screenshots:** wkbai takes them on your computer from your own copy of the game, the first time you open the help, or with the tool that comes with wkbai's sources. Until then a frame with a description stands in their place.
-- **Language:** the help opens in the language set in [Options > System](options/system.md#language) when the help has been translated into it, else in the language of your copy of the game, else in English. Pages not translated yet are shown in English. **Help language** in the help window's menu chooses another one.
+- Le **sommaire** à gauche, la page à droite.
+- La **recherche**, en haut, trouve des mots dans les titres, les intertitres et le texte ; les titres viennent en premier.
+- **Retour, Avancer, Accueil :** les boutons du haut, ou les boutons latéraux de la souris quand le curseur est sur la fenêtre d'aide (ailleurs, ils continuent de déplacer la caméra).
+- Les liens **Montrer** font clignoter la partie de l'écran dont parle la page.
+- **Chiffres actuels :** les tableaux de coûts, de points de vie et d'attaque des pages d'unités et de bâtiments viennent de la partie en cours, mods compris.
+- **Captures d'écran :** wkbai les prend sur votre ordinateur, à partir de votre propre exemplaire du jeu, la première fois que vous ouvrez l'aide, ou avec l'outil fourni avec les sources de wkbai. En attendant, un cadre avec une description les remplace.
+- **Langue :** l'aide s'ouvre dans la langue choisie dans [Options > Système](options/system.md#language) si elle y est traduite, sinon dans celle de votre exemplaire du jeu, sinon en anglais. Les pages pas encore traduites s'affichent en anglais. **Langue de l'aide**, dans le menu de la fenêtre d'aide, permet d'en choisir une autre.
 
-> wkbai: videos in pages don't play yet, and the help doesn't take its screenshots itself yet; `tools/help/capture_shots.py` takes them. The game doesn't pause while the help is open.
+> wkbai : les vidéos des pages ne se lisent pas encore, et l'aide ne prend pas encore elle-même ses captures d'écran ; c'est `tools/help/capture_shots.py` qui les prend. Le jeu ne se met pas en pause quand l'aide est ouverte.

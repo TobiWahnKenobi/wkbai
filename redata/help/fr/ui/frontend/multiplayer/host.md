@@ -1,97 +1,97 @@
 ---
-title: Hosting a game
+title: Héberger une partie
 order: 10
 translation-of: 20be6c3ceda5
 ---
 
-# Hosting a game <!-- #hosting-a-game -->
+# Héberger une partie <!-- #hosting-a-game -->
 
-The host's lobby is the [skirmish lobby](../skirmish/index.md) with the guests who have joined, a chat and a few more settings. The game runs on the host's computer; the guests' computers show it and send their orders.
+Le salon de l'hôte est le [salon d'escarmouche](../skirmish/index.md) avec, en plus, les invités qui l'ont rejoint, une discussion et quelques paramètres. La partie tourne sur l'ordinateur de l'hôte ; ceux des invités l'affichent et envoient leurs ordres.
 
-![The host's lobby with two guests](shot:frontend-mphost)
+![Le salon de l'hôte avec deux invités](shot:frontend-mphost)
 
-## The guests <!-- #the-guests -->
+## Les invités <!-- #the-guests -->
 
-The list beside the general's story, under "Player (your name, host)": every guest who has joined. A guest at a position shows its number and whether the guest is **ready** or **not ready**; one without a position shows its name alone. "Waiting for players to join ..." means nobody has come yet.
+La liste à côté de l'histoire du général, sous « Joueur (votre nom, hôte) » : tous les invités présents. Pour un invité qui occupe une position, elle indique son numéro et s'il est **prêt** ou **pas prêt** ; pour un invité sans position, son nom seulement. « En attente de joueurs… » signifie que personne n'est encore venu.
 
-- **Placing a guest:** select a position in the list of start positions, then click the guest. A guest can also take a free position (an AI General's or an empty one) from their own screen.
-- **Remove:** appears at the end of the row under the mouse; a click disconnects that guest.
+- **Placer un invité :** sélectionnez une position dans la liste des positions de départ, puis cliquez sur l'invité. Un invité peut aussi prendre lui-même une position libre (celle d'un général IA ou une position vide) depuis son écran.
+- **Retirer :** apparaît au bout de la ligne sous la souris ; un clic déconnecte cet invité.
 
-## Chat <!-- #chat -->
+## Discussion <!-- #chat -->
 
-Under the guests: the lobby's messages. Type in the line at the bottom and press Enter to send.
+Sous les invités : les messages du salon. Écrivez dans la ligne du bas et appuyez sur Entrée pour envoyer.
 
-## Offer on <!-- #offer-on -->
+## Proposer sur <!-- #offer-on -->
 
-The row at the bottom left: where the game is offered. The local network is always ticked. Each online matchmaking service you have set up can be ticked to list the game there too; one that isn't ready shows its state, and the mouse over it shows more. If a service loses its connection, wkbai signs in again and lists your game again by itself. Setting up a service: the [Online](../../../options/online.md) options and [Hosting a Nakama server](../../../multiplayer/nakama-server.md).
+La rangée en bas à gauche : où la partie est proposée. Le réseau local est toujours coché. Vous pouvez cocher chaque service de mise en relation en ligne que vous avez configuré pour que la partie y figure aussi ; un service qui n'est pas prêt indique son état, et la souris dessus en montre davantage. Si un service perd sa connexion, wkbai s'identifie de nouveau et y remet votre partie de lui-même. Pour configurer un service : les options [En ligne](../../../options/online.md) et [Héberger un serveur Nakama](../../../multiplayer/nakama-server.md).
 
-## Agent players in the game <!-- #agent-players-in-the-game -->
+## Agents joueurs dans la partie <!-- #agent-players-in-the-game -->
 
-When a guest (or you) lets a program play through agent control, a yellow line at the bottom names them, on every tab. Everyone in the lobby sees it.
+Quand un invité (ou vous) laisse un programme jouer grâce au contrôle par agent, une ligne jaune en bas de tous les onglets donne leurs noms. Tout le monde la voit dans le salon.
 
-## The host's settings <!-- #the-hosts-settings -->
+## Les paramètres de l'hôte <!-- #the-hosts-settings -->
 
-On the [Settings tab](../skirmish/settings.md), the host has these as well:
+Dans l'[onglet « Paramètres »](../skirmish/settings.md), l'hôte dispose aussi de ceux-ci :
 
-## Lock Server <!-- #lock-server -->
+## Verrouiller <!-- #lock-server -->
 
-On: no more guests can join. Those already in stay. Hosting anew unlocks it.
+Activé : plus aucun invité ne peut entrer. Ceux qui sont déjà là restent. Héberger une nouvelle partie lève le verrou.
 
-## AI takes over players who leave <!-- #ai-takes-over-players-who-leave -->
+## L'IA remplace les joueurs qui partent <!-- #ai-takes-over-players-who-leave -->
 
-On at first: when a guest leaves a running game, an AI General takes over their side, with " (AI)" after the name. Another guest can later take that place. Off: nobody plays that side any more.
+Activé au départ : quand un invité quitte une partie en cours, un général IA reprend son camp, avec « (AI) » après le nom. Un autre invité peut ensuite prendre cette place. Désactivé : plus personne ne joue ce camp.
 
-## Allow spectators <!-- #allow-spectators -->
+## Autoriser les spectateurs <!-- #allow-spectators -->
 
-Off at first. On: guests without a position may watch the game, and guests may join a running game to watch. **at most** sets how many: 1 to 12, at first 4 (up to 200 through a relay). Spectators see the whole map and read the chat to every player; what they write goes to the other spectators only.
+Désactivé au départ. Activé : les invités sans position peuvent regarder la partie, et des invités peuvent rejoindre une partie en cours pour la regarder. **au plus** fixe leur nombre : de 1 à 12, 4 au départ (jusqu'à 200 par un relais). Les spectateurs voient toute la carte et lisent la discussion destinée à tous les joueurs ; ce qu'ils écrivent ne va qu'aux autres spectateurs.
 
-**Spectators: as guests** or **through the relay** chooses where they watch: as your guests, live, or on a [spectator relay](../../../multiplayer/spectator-relay.md), which shows them the game late (**Delay**) and carries them instead of your computer. The **Spectators** password on the Multiplayer screen lets people watch without letting them play ([passwords](../../../multiplayer/spectator-relay.md#passwords)).
+**Spectateurs : comme invités** ou **par le relais** choisit où ils regardent : comme vos invités, en direct, ou sur un [relais des spectateurs](../../../multiplayer/spectator-relay.md), qui leur montre la partie en retard (**Délai**) et les prend en charge à la place de votre ordinateur. Le mot de passe **Spectateurs**, dans l'écran Multijoueur, permet de laisser des gens regarder sans les laisser jouer ([mots de passe](../../../multiplayer/spectator-relay.md#passwords)).
 
-## Pause time <!-- #pause-time -->
+## Temps de pause <!-- #pause-time -->
 
-**Pause: 5 min each** and **in every 30 min** (at first): each player, the host too, may pause the game for that many minutes in every so many minutes of game time. Click either button to step through the choices; **Pause: off** means nobody can pause.
+**Pause : 5 min chacun** et **toutes les 30 min** (au départ) : chaque joueur, l'hôte aussi, peut mettre la partie en pause pendant ce nombre de minutes, par tranche de tant de minutes de jeu. Cliquez sur l'un ou l'autre bouton pour faire défiler les choix ; **Pause : désactivée** signifie que personne ne peut mettre en pause.
 
-- The time counts against whoever paused. Anyone may press P to go on, and that costs nothing.
-- Once a player's pause time is used up, the game goes on by itself, and that player can't pause again until the next window starts. Game time stands still while paused, so a long pause never makes a window pass sooner.
-- A player who leaves while the game is paused for them doesn't keep it waiting: the game goes on at once.
-- When the game goes on by itself, every player's chat says why ("Anna's pause time is used up (5 min in every 30): the game goes on", or that Anna left while the game was paused).
-- While paused, the line under the top panel says who paused and how much of their pause time is left.
-- The game speed can't be changed in a multiplayer game: it stays at normal speed, and Keypad + and − do nothing.
+- Le temps est décompté à celui qui a demandé la pause. N'importe qui peut appuyer sur P pour reprendre, et cela ne coûte rien.
+- Quand un joueur a épuisé son temps de pause, la partie reprend d'elle-même, et il ne peut plus demander de pause avant le début de la tranche suivante. Le temps de jeu ne s'écoule pas pendant une pause : une longue pause ne rapproche donc jamais la tranche suivante.
+- Un joueur qui part alors que la partie est en pause à sa demande ne la fait pas attendre : elle reprend aussitôt.
+- Quand la partie reprend d'elle-même, la discussion de chaque joueur dit pourquoi (« Temps de pause épuisé pour Anna (5 min par tranche de 30) : la partie continue », ou qu'Anna est partie pendant la pause).
+- Pendant une pause, la ligne sous le panneau du haut dit qui l'a demandée et combien de temps de pause il lui reste.
+- La vitesse du jeu ne peut pas être changée dans une partie multijoueur : elle reste normale, et + et − du pavé numérique ne font rien.
 
 ## Mods <!-- #mods -->
 
-What the guests' mods must be (a click takes the next):
+Ce que doivent être les mods des invités (un clic passe au choix suivant) :
 
-- **Mods: same game logic as the host** (at first): mods that change the rules must be the same as yours; mods that only change looks or sounds are free.
-- **Mods: the host sends its own:** a guest who lacks your rule-changing mods gets their files from you for this game, and is back to their own mods afterwards.
-- **Mods: none allowed:** guests may have no mods at all.
-- **Mods: only the host's:** guests may only have mods you have on (or those named in the setting [`modAllowList`](../../../options/config-file.md#modallowlist)).
+- **Mods : mêmes règles de jeu que l'hôte** (au départ) : les mods qui changent les règles doivent être les mêmes que les vôtres ; ceux qui ne changent que l'aspect ou les sons sont libres.
+- **Mods : l'hôte envoie les siens :** un invité à qui il manque vos mods qui changent les règles en reçoit les fichiers pour cette partie, et retrouve ses propres mods ensuite.
+- **Mods : aucun autorisé :** les invités ne peuvent avoir aucun mod.
+- **Mods : ceux de l'hôte seulement :** les invités ne peuvent avoir que des mods que vous avez activés (ou ceux que nomme le paramètre [`modAllowList`](../../../options/config-file.md#modallowlist)).
 
-A guest who doesn't fit is turned away with the reason.
+Un invité qui ne remplit pas la condition se voit refuser l'entrée, avec la raison.
 
-## Builds <!-- #builds -->
+## Versions <!-- #builds -->
 
-Which wkbai the guests must run (a click takes the next):
+Quel wkbai les invités doivent utiliser (un clic passe au choix suivant) :
 
-- **Builds: any of this network version:** any wkbai that speaks the same network version. It is the least that is needed: a guest with another network version is always turned away, with the reason.
-- **Builds: the host's version** (at first): the same version as yours, unchanged.
-- **Builds: identical to the host's:** a program identical to yours, checked by a challenge when the guest connects.
+- **Versions : toutes celles de ce protocole réseau :** n'importe quel wkbai qui parle la même version du protocole réseau. C'est le minimum : un invité dont la version réseau est différente est toujours refusé, avec la raison.
+- **Versions : celle de l'hôte** (au départ) : la même version que la vôtre, non modifiée.
+- **Versions : strictement identiques à l'hôte :** un programme identique au vôtre, vérifié par une épreuve à la connexion de l'invité.
 
-## Agent players <!-- #agent-players -->
+## Agents joueurs <!-- #agent-players -->
 
-**Agent players: allowed** (at first) or **not allowed**: whether guests may join whose game a program plays through [agent control](../../../options/agent-control.md).
+**Agents joueurs : autorisés** (au départ) ou **interdits** : si des invités peuvent entrer alors qu'un programme joue à leur place grâce au [contrôle par agent](../../../options/agent-control.md).
 
-## Start <!-- #start -->
+## Commencer <!-- #start -->
 
-Starts the game once every guest has a position (or may watch) and is ready; see [why Start is grey](../skirmish/index.md#why-start-is-grey).
+Lance la partie dès que tous les invités ont une position (ou le droit de regarder) et sont prêts ; voir [pourquoi Commencer est grisé](../skirmish/index.md#why-start-is-grey).
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Closes the lobby and stops hosting: every guest is disconnected. Esc does the same.
+Ferme le salon et met fin à l'hébergement : tous les invités sont déconnectés. Échap fait de même.
 
 ## Conseils <!-- #tips -->
 
-- Cheat mode is never available in multiplayer.
-- A saved multiplayer game is hosted from the Multiplayer screen's Load Game tab, see [the saved game's lobby](mpload.md).
+- Le mode triche n'est jamais disponible en multijoueur.
+- Une partie multijoueur sauvegardée s'héberge depuis l'onglet « Charger une partie » de l'écran Multijoueur, voir [le salon de la partie sauvegardée](mpload.md).
 
-> wkbai: Lock Server is the original's. Spectators, AI takeover, joining running games and the mod and build checks are wkbai's own.
+> wkbai : Verrouiller vient de l'original. Les spectateurs, le remplacement par l'IA, l'entrée dans une partie en cours et les contrôles des mods et des versions sont propres à wkbai.

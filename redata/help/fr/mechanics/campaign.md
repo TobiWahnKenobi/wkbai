@@ -1,48 +1,48 @@
 ---
-title: The Kingmaker campaign
+title: La campagne Kingmaker
 order: 200
 translation-of: fc7443968517
 ---
 
-# The Kingmaker campaign <!-- #the-kingmaker-campaign -->
+# La campagne Kingmaker <!-- #the-kingmaker-campaign -->
 
-The campaign is a conquest of the land of Orbis, province by province. Each province is a battle on its own map against one or more AI Generals. What you win in one province you carry into the next. The screens are described in [the campaign screens](help:ui/frontend/campaign).
+La campagne est la conquête du pays d'Orbis, province après province. Chaque province est une bataille sur sa propre carte contre un ou plusieurs généraux IA. Ce que vous gagnez dans une province vous suit dans la suivante. Les écrans sont décrits dans [les écrans de campagne](help:ui/frontend/campaign).
 
-## Starting a campaign <!-- #starting-a-campaign -->
+## Commencer une campagne <!-- #starting-a-campaign -->
 
-- **New campaign:** give it a name. You may set its start: starting food, materials and gold, and up to 3 **Advances** each of Pagan, Imperial and Renaissance. A new campaign begins with the story and Angland chosen.
-- **Load campaign:** carry on with a saved one. Each campaign keeps its conquered provinces, what it carries over and its own random seed.
+- **Nouvelle campagne :** donnez-lui un nom. Vous pouvez régler son départ : nourriture, matériaux et or de départ, et jusqu'à 3 **progrès** de chaque sorte, païens, impériaux et de la Renaissance. Une nouvelle campagne s'ouvre sur l'histoire, avec Angland sélectionnée.
+- **Charger une campagne :** reprenez une campagne sauvegardée. Chaque campagne garde ses provinces conquises, ce qu'elle emporte d'une province à l'autre et sa propre graine aléatoire.
 
-## The map <!-- #the-map -->
+## La carte <!-- #the-map -->
 
-- **Where you can attack:** at first only the starting province; after that, any province next to one you hold. Those carry the target marker.
-- **Conquered** provinces are shown in their region's colours. You can play one again, but it gives no bonus a second time.
-- **The panel** shows the province under the mouse (or the chosen one): its AI Generals and their tiers, what you win by conquering it, and its story.
-- **The Generals** you meet are dealt from the campaign's seed: the story's own Generals in their provinces, the others by tier (Conscript, Veteran, Elite; [AI opponents](ai-opponents.md)).
+- **Où vous pouvez attaquer :** au début, seulement la province de départ ; ensuite, toute province voisine d'une des vôtres. Celles-ci portent le repère de cible.
+- **Les provinces conquises** prennent les couleurs de leur région. Vous pouvez les rejouer, mais elles ne donnent pas de bonus une seconde fois.
+- **Le panneau** montre la province sous la souris (ou celle que vous avez choisie) : ses généraux IA et leur niveau, ce que rapporte sa conquête, et son histoire.
+- **Les généraux** que vous rencontrez sont tirés de la graine de la campagne : ceux de l'histoire dans leurs provinces, les autres selon leur niveau (Conscrit, Vétéran, Élite ; [adversaires IA](ai-opponents.md)).
 
-## Playing a province <!-- #playing-a-province -->
+## Jouer une province <!-- #playing-a-province -->
 
-- You start at position 1 with what your campaign carries: its **food, materials and gold**, its **population limit** and its **Advances**.
-- **Angland**, the first province, sets its own start the first time you play it: 600 food, 600 materials, 300 gold and a population limit of 100. Your Advances are kept.
-- **Advances** decide which buildings you may build: a building needs enough Advances of its kind ([alignment](alignment.md#in-the-campaign)).
-- **Each province has its own goals** and story scenes. Its briefing comes as a window at the start; the mission objectives (O, or the top bar's button) list what to do, and a gold ring on the minimap may show where.
-- The fog of war is always on. wkbai's day and night, seasons and weather are off.
-- **Losing** sends you back to the main menu; the province stays unconquered, and you can try again.
+- Vous commencez à la position 1 avec ce que votre campagne emporte : sa **nourriture, ses matériaux et son or**, sa **limite de population** et ses **progrès**.
+- **Angland**, la première province, fixe son propre départ la première fois que vous la jouez : 600 de nourriture, 600 de matériaux, 300 d'or et une limite de population de 100. Vos progrès sont conservés.
+- **Les progrès** décident des bâtiments que vous pouvez construire : un bâtiment demande assez de progrès de son allégeance ([allégeance](alignment.md#in-the-campaign)).
+- **Chaque province a ses propres objectifs** et ses scènes d'histoire. Le briefing apparaît dans une fenêtre au début ; les objectifs de mission (O, ou le bouton de la barre du haut) énumèrent ce qu'il faut faire, et un anneau doré sur la minicarte peut montrer où.
+- Le brouillard de guerre est toujours actif. Le jour et la nuit, les saisons et la météo de wkbai sont désactivés.
+- **Une défaite** vous ramène au menu principal ; la province reste à conquérir, et vous pouvez réessayer.
 
-## Spoils of war <!-- #spoils-of-war -->
+## Butin de guerre <!-- #spoils-of-war -->
 
-Winning a province conquers it and gives its bonus. The bonuses are mostly:
+Gagner une province la conquiert et donne son bonus. Il s'agit le plus souvent :
 
-- a larger **population limit** (+20 or +40 for most provinces);
-- an **Advance** (Pagan, Imperial or Renaissance);
-- extra **food** or **materials** (+50 or +100) for later provinces.
+- d'une **limite de population** plus élevée (+20 ou +40 dans la plupart des provinces) ;
+- d'un **progrès** (païen, impérial ou de la Renaissance) ;
+- de **nourriture** ou de **matériaux** en plus (+50 ou +100) pour les provinces suivantes.
 
-Your stock at the end of a province isn't kept; what carries over is the campaign's own record, raised by each bonus.
+Vos réserves à la fin d'une province ne sont pas conservées ; ce qui vous suit, c'est le registre propre à la campagne, que chaque bonus augmente.
 
-![The campaign map with conquered provinces and the next targets](shot:mech-campaign-map)
+![La carte de campagne avec les provinces conquises et les prochaines cibles](shot:mech-campaign-map)
 
-## Other campaigns <!-- #other-campaigns -->
+## Autres campagnes <!-- #other-campaigns -->
 
-Kingmaker is read from the original's campaign file when it is loaded and plays as it always has. A mod can bring other campaigns, or change Kingmaker, as `campaign.json` files: a conquest map like Kingmaker's, chapters in order, or a branching campaign whose next mission depends on how you won the last one. How they are made is in [making campaigns and missions](campaigns-and-missions.md).
+Kingmaker est lue dans le fichier de campagne d'origine à son chargement et se joue comme elle l'a toujours fait. Un mod peut apporter d'autres campagnes, ou modifier Kingmaker, sous forme de fichiers `campaign.json` : une carte de conquête comme celle de Kingmaker, des chapitres à la suite, ou une campagne à embranchements dont la prochaine mission dépend de la façon dont vous avez gagné la précédente. La page [créer des campagnes et des missions](campaigns-and-missions.md) explique comment les faire.
 
-> **wkbai.** Campaigns are kept as wkbai's own files; the original's `.usr` profiles can't be loaded. Every province's map is also in the skirmish list from the start.
+> **wkbai.** Les campagnes sont gardées dans les fichiers propres à wkbai ; les profils `.usr` de l'original ne peuvent pas être chargés. La carte de chaque province figure aussi dès le début dans la liste des escarmouches.

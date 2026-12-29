@@ -1,69 +1,69 @@
 ---
-title: Installing and starting wkbai
+title: Installer et lancer wkbai
 order: 2
 translation-of: 42aa9ded49f7
 ---
 
-# Installing and starting wkbai <!-- #installing-and-starting-wkbai -->
+# Installer et lancer wkbai <!-- #installing-and-starting-wkbai -->
 
-wkbai is a new engine for *Warrior Kings: Battles*. It brings no game of its own: it reads the maps, models, sounds and rules from your copy of the game.
+wkbai est un nouveau moteur pour *Warrior Kings: Battles*. Il ne contient pas de jeu : il lit les cartes, les modèles, les sons et les règles de votre exemplaire du jeu.
 
-## What you need <!-- #what-you-need -->
+## Ce qu'il vous faut <!-- #what-you-need -->
 
-- **Your own copy of *Warrior Kings: Battles*.** wkbai needs its file `data.bcp`. wkbai never changes the game's folder; it only reads from it.
-- **64-bit Windows.** wkbai runs only on Windows for now.
-- **A graphics card and driver for Direct3D 12 or Vulkan.** wkbai draws with one of them (see [Renderer](options/system.md#renderer)).
-- **For ray tracing (optional):** a graphics card that can trace rays from its shaders. Without one, the ray-traced settings fall back to the ordinary way ([ray tracing](options/graphics/index.md#ray-tracing)).
+- **Votre propre exemplaire de *Warrior Kings: Battles*.** wkbai a besoin de son fichier `data.bcp`. wkbai ne modifie jamais le dossier du jeu, il ne fait qu'y lire.
+- **Windows 64 bits.** Pour l'instant, wkbai ne fonctionne que sous Windows.
+- **Une carte graphique et un pilote compatibles avec Direct3D 12 ou Vulkan.** wkbai utilise l'un des deux pour l'affichage (voir [Moteur de rendu](options/system.md#renderer)).
+- **Pour le ray tracing (facultatif) :** une carte graphique capable de lancer des rayons depuis ses shaders. Sans elle, les réglages en ray tracing reviennent à la méthode ordinaire ([ray tracing](options/graphics/index.md#ray-tracing)).
 
-## What's in the package <!-- #whats-in-the-package -->
+## Ce que contient wkbai <!-- #whats-in-the-package -->
 
-wkbai comes with an installer. It asks where your game is and suggests the Steam copy if it finds one. It installs wkbai for your Windows user only, without administrator rights, normally into `%LOCALAPPDATA%\Programs\wkbai`; it refuses the game's own folder. The Start menu then has **wkbai** and **wkbai help** (these pages in your web browser).
+wkbai est livré avec un installateur. Il demande où se trouve votre jeu et propose l'exemplaire de Steam s'il en trouve un. Il installe wkbai pour votre seul compte Windows, sans droits d'administrateur, normalement dans `%LOCALAPPDATA%\Programs\wkbai` ; il refuse le dossier du jeu lui-même. Le menu Démarrer contient ensuite **wkbai** et **Aide de wkbai** (ces pages dans votre navigateur web).
 
-wkbai's folder holds:
+Le dossier de wkbai contient :
 
-- `wkbai.exe`, the program, and the DLL files it needs;
-- the `redata` folder: the menus, the interface scripts, the Lua AIs and this help;
-- `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.md`, the `licenses` folder and `SOURCE.txt`: the licences and where the source code is ([about wkbai](about.md)).
+- `wkbai.exe`, le programme, et les fichiers DLL dont il a besoin ;
+- le dossier `redata` : les menus, les scripts de l'interface, les IA Lua et cette aide ;
+- `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.md`, le dossier `licenses` et `SOURCE.txt` : les licences et l'emplacement du code source ([à propos de wkbai](about.md)).
 
-If you got wkbai as a zip file instead, unpack it into a folder of its own that you can write to, for example in your documents, and start it from there. Either way, keep all these files together.
+Si vous avez reçu wkbai sous forme de fichier zip, décompressez-le dans un dossier à part où vous pouvez écrire, par exemple dans vos documents, et lancez-le de là. Dans les deux cas, gardez tous ces fichiers ensemble.
 
-## The first start <!-- #the-first-start -->
+## Le premier lancement <!-- #the-first-start -->
 
-Start **wkbai** from the Start menu, or `wkbai.exe` in its folder. On the first start wkbai:
+Lancez **wkbai** depuis le menu Démarrer, ou `wkbai.exe` dans son dossier. Au premier lancement, wkbai :
 
-1. **Looks for the game.** If the folder named in its settings has no `data.bcp`, it looks for the Steam installation of *Warrior Kings: Battles*, in Steam's own folder and in every Steam library folder. When it finds it, it remembers that folder.
-2. **Finds out which game it is.** A folder with the *Battles* program or its `WKB_Plus.bcp` counts as *Warrior Kings: Battles*.
-3. **Writes its settings file** `wkconfig.json` in the folder it was started from ([settings without a menu](options/config-file.md)).
-4. **Makes your own folder,** `%APPDATA%\wkbai`, for saves, replays, campaigns and crash reports ([files and folders](files.md)).
-5. **Plays the game's intro video**, if it is in the game folder, then shows the [main menu](ui/frontend/main.md). Esc, Space, Enter or a left click skips the video.
+1. **Recherche le jeu.** Si le dossier indiqué dans ses paramètres ne contient pas `data.bcp`, il recherche l'installation Steam de *Warrior Kings: Battles*, dans le dossier de Steam et dans toutes ses bibliothèques. Quand il la trouve, il retient ce dossier.
+2. **Détermine de quel jeu il s'agit.** Un dossier qui contient le programme de *Battles* ou son fichier `WKB_Plus.bcp` est considéré comme *Warrior Kings: Battles*.
+3. **Écrit son fichier de paramètres** `wkconfig.json` dans le dossier depuis lequel il a été lancé ([paramètres sans menu](options/config-file.md)).
+4. **Crée votre dossier personnel,** `%APPDATA%\wkbai`, pour les sauvegardes, les enregistrements, les campagnes et les rapports d'erreur ([fichiers et dossiers](files.md)).
+5. **Joue la vidéo d'introduction du jeu**, si elle se trouve dans le dossier du jeu, puis affiche le [menu principal](ui/frontend/main.md). Échap, Espace, Entrée ou un clic gauche passe la vidéo.
 
-### The language <!-- #the-language -->
+### La langue <!-- #the-language -->
 
-A wkbai that came with more than one language takes Windows' language on a new installation, if its translation is complete. Otherwise **Choose the language** comes before the main menu: click one. Those marked "Not complete: parts are in English" are still being translated. You can change it at any time in [Options > System > Language](options/system.md#language). Releases have English only so far, so they don't ask.
+Sur une nouvelle installation, un wkbai livré avec plusieurs langues prend celle de Windows si sa traduction est complète. Sinon, **Choisissez la langue** s'affiche avant le menu principal : cliquez sur l'une d'elles. Celles qui portent la mention « Incomplète : certaines parties sont en anglais » sont encore en cours de traduction. Vous pouvez en changer à tout moment dans [Options > Système > Langue](options/system.md#language). Pour l'instant, les versions publiées ne contiennent que l'anglais et ne posent donc pas la question.
 
-### Graphics and shaders <!-- #graphics-and-shaders -->
+### Graphismes et shaders <!-- #graphics-and-shaders -->
 
-On the first start wkbai also chooses a [graphics quality](options/graphics/quality.md#on-the-first-start) for your graphics card; the [benchmark](options/graphics/quality.md#benchmark) in the Options finds the best one by measuring.
+Au premier lancement, wkbai choisit aussi une [qualité graphique](options/graphics/quality.md#on-the-first-start) adaptée à votre carte ; le [test de performances](options/graphics/quality.md#benchmark) des options trouve la meilleure en la mesurant.
 
-The first start, and the first time you load a map, take longer: wkbai prepares its shaders for your graphics card. It keeps them, so later starts are much quicker. After a driver update it prepares them once more.
+Le premier lancement et le premier chargement d'une carte sont plus longs : wkbai prépare ses shaders pour votre carte graphique. Il les conserve, si bien que les lancements suivants sont bien plus rapides. Après une mise à jour du pilote, il les prépare une nouvelle fois.
 
-Along with the game window, a text window opens. It shows what wkbai is doing (its log). Leave it open; closing it closes wkbai.
+Une fenêtre de texte s'ouvre en même temps que la fenêtre du jeu. Elle montre ce que fait wkbai (son journal). Laissez-la ouverte : la fermer ferme wkbai.
 
-Then set up the game the way you like it in the [Options](options/index.md), or go straight to [your first skirmish](getting-started.md).
+Réglez ensuite le jeu à votre goût dans les [options](options/index.md), ou passez directement à [votre première escarmouche](getting-started.md).
 
-## When wkbai can't find the game <!-- #when-wkbai-cant-find-the-game -->
+## Quand wkbai ne trouve pas le jeu <!-- #when-wkbai-cant-find-the-game -->
 
-If the game isn't in a Steam folder, wkbai says that it can't find `data.bcp`, and closes. Then tell it where the game is:
+Si le jeu n'est pas dans un dossier Steam, wkbai signale qu'il ne trouve pas `data.bcp` et se ferme. Indiquez-lui alors où se trouve le jeu :
 
-1. Close wkbai.
-2. Open `wkconfig.json` (in wkbai's folder) with a text editor, such as Notepad.
-3. Set `gamePath` to the game's folder, the one that holds `data.bcp`. Write every backslash twice: `"gamePath": "D:\\Games\\Warrior Kings Battles",`
-4. Save the file and start wkbai again.
+1. Fermez wkbai.
+2. Ouvrez `wkconfig.json` (dans le dossier de wkbai) avec un éditeur de texte, par exemple le Bloc-notes.
+3. Donnez à `gamePath` le dossier du jeu, celui qui contient `data.bcp`. Doublez chaque barre oblique inverse : `"gamePath": "D:\\Games\\Warrior Kings Battles",`
+4. Enregistrez le fichier et relancez wkbai.
 
-You can also copy `data.bcp` (with the rest of the game's folder) into wkbai's own folder: the default `gamePath` is wkbai's folder itself.
+Vous pouvez aussi copier `data.bcp` (avec le reste du dossier du jeu) dans le dossier de wkbai : par défaut, `gamePath` désigne le dossier de wkbai lui-même.
 
-## Updating wkbai <!-- #updating-wkbai -->
+## Mettre wkbai à jour <!-- #updating-wkbai -->
 
-Run the new version's installer and keep the folder it suggests: your settings and the game's folder stay as they are. With a zip file, unpack the new version over the old one or into a new folder. Your saves, replays, campaigns and armies stay in your own folder and are found by every version. Copy `wkconfig.json` across if you unpack into a new folder and want to keep your settings.
+Lancez l'installateur de la nouvelle version et gardez le dossier qu'il propose : vos paramètres et le dossier du jeu restent tels quels. Avec un fichier zip, décompressez la nouvelle version par-dessus l'ancienne ou dans un nouveau dossier. Vos sauvegardes, enregistrements, campagnes et armées restent dans votre dossier personnel, et toutes les versions les retrouvent. Si vous choisissez un nouveau dossier et voulez garder vos paramètres, copiez-y `wkconfig.json`.
 
-> wkbai: the original game comes with a launcher, "Game Starter.exe". wkbai doesn't need it: its main menu has all the options and the [mod manager](ui/frontend/mods.md).
+> wkbai : le jeu d'origine est livré avec un lanceur, « Game Starter.exe ». wkbai n'en a pas besoin : son menu principal donne accès à toutes les options et au [gestionnaire de mods](ui/frontend/mods.md).

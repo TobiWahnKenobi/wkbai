@@ -6,79 +6,79 @@ translation-of: c8309472a8cb
 
 # Combat <!-- #combat -->
 
-## Unit classes <!-- #unit-classes -->
+## Classes d'unités <!-- #unit-classes -->
 
-Every fighting unit belongs to a class, and the classes beat one another in a circle:
+Toute unité combattante appartient à une classe, et chaque classe en domine une autre, en cercle :
 
-| Class | Examples | Typical role |
+| Classe | Exemples | Rôle habituel |
 |---|---|---|
-| **Heavy infantry** (HI) | [Man-at-Arms](../units/pikeman.md), [Imperial Pikeman](../units/man-at-arms.md) | holds a line; stops cavalry from the front |
-| **Light infantry** (LI) | [Archer](../units/archer.md), [Gunner](../units/gunner.md), [Javelineer](../units/javelineer.md) | wears the enemy down from a distance |
-| **Heavy cavalry** (HC) | [Knight](../units/knight.md), [Battle Rider](../units/heavy-horseman.md) | rides down missile troops; strikes flanks and rears |
-| **Light cavalry** (LC) | [Squire](../units/mounted-spearman.md), [Scout](../units/scout.md) | scouting, raids, chasing |
-| **Siege weapons** (SW) | [Mangonel](../units/mangonel.md), [Trebuchet](../units/trebuchet.md) | buildings, packed troops |
+| **Infanterie lourde** (HI) | [Homme d'armes](../units/pikeman.md), [piquier impérial](../units/man-at-arms.md) | tient une ligne ; arrête la cavalerie de front |
+| **Infanterie légère** (LI) | [Archer](../units/archer.md), [mousquetaire](../units/gunner.md), [lanceur de javelot](../units/javelineer.md) | use l'ennemi à distance |
+| **Cavalerie lourde** (HC) | [Chevalier](../units/knight.md), [cavalier de bataille](../units/heavy-horseman.md) | écrase les troupes de tir ; frappe les flancs et les arrières |
+| **Cavalerie légère** (LC) | [Écuyer](../units/mounted-spearman.md), [éclaireur](../units/scout.md) | reconnaissance, raids, poursuite |
+| **Engins de siège** (SW) | [Mangonneau](../units/mangonel.md), [trébuchet](../units/trebuchet.md) | bâtiments, troupes serrées |
 
-Each unit type also rates how well it does against each class; that rating is what the attack cursor shows.
+Chaque type d'unité a aussi une note d'efficacité contre chaque classe ; c'est elle que montre le curseur d'attaque.
 
-The attack cursor tells you how a match-up looks: **green** when your unit suits this target clearly better than the target suits it, **red** when it is the other way round, plain otherwise.
+Le curseur d'attaque vous dit comment s'annonce un duel : **vert** quand votre unité est nettement plus adaptée à cette cible que l'inverse, **rouge** dans le cas contraire, neutre sinon.
 
-## Hand-to-hand damage <!-- #hand-to-hand-damage -->
+## Dégâts au corps à corps <!-- #hand-to-hand-damage -->
 
-Each blow does:
+Chaque coup inflige :
 
-> (attack × weapon research + attack × height bonus + attack × experience) × formation attack bonus
-> − armour on the side that was hit × armour research × formation armour bonus
+> (attaque × recherche d'armes + attaque × bonus de hauteur + attaque × expérience) × bonus d'attaque de la formation
+> − armure du côté touché × recherche d'armure × bonus d'armure de la formation
 
-and never less than 0.
+et jamais moins de 0.
 
-- **Armour by side.** Every unit has a front, left, right and rear armour value. A blow counts the side of the victim that faces the attacker. Most units are armoured mainly at the front, so a hit in the flank or the back often goes through whole.
-- **Height.** Striking down from above adds up to half the attack again; on level ground or from below, nothing.
-- **Experience** adds its own share of the attack (up to +75% or +100%, see [experience](experience.md)).
-- **Research** multiplies attack and armour (×1.15, ×1.3, ×1.45; [training and research](upgrades-and-research.md#armour-and-weapons)).
-- **Formations** multiply both again ([formations](formations.md#bonuses)).
-- **Three at a time.** At most three units fight one enemy hand to hand; others look for another victim nearby.
-- **Charge.** Cavalry gallop at their target, but a charge does no extra damage by itself. In a [Wedge](formations.md) the first blow does three times the damage. Heavy cavalry that hits formed heavy infantry from the front, outside a Wedge, breaks off after one blow and rides back.
-- **The Wedge's first blow** does three times the damage ([formations](formations.md)). Every rider takes part in a charge, in a Wedge and in a Line, Column or Orb alike, not only those in front ([fighting in formation](formations.md#fighting)).
-- **Cavalry against pikes.** Heavy cavalry that strikes formed heavy infantry from the front breaks off after its blow and rides away, unless it attacks in a Wedge.
+- **L'armure par côté.** Chaque unité a une valeur d'armure à l'avant, à gauche, à droite et à l'arrière. Un coup compte celle du côté que la victime tourne vers l'attaquant. La plupart des unités sont surtout protégées à l'avant : un coup de flanc ou dans le dos passe donc souvent en entier.
+- **La hauteur.** Frapper de haut en bas ajoute jusqu'à la moitié de l'attaque ; à niveau égal ou d'en bas, rien.
+- **L'expérience** ajoute sa propre part de l'attaque (jusqu'à +75 % ou +100 %, voir [expérience](experience.md)).
+- **La recherche** multiplie l'attaque et l'armure (×1,15, ×1,3, ×1,45 ; [formation et recherche](upgrades-and-research.md#armour-and-weapons)).
+- **Les formations** multiplient encore les deux ([formations](formations.md#bonuses)).
+- **Trois à la fois.** Trois unités au plus combattent un même ennemi au corps à corps ; les autres cherchent une autre victime à proximité.
+- **La charge.** La cavalerie galope vers sa cible, mais une charge n'inflige pas de dégâts supplémentaires par elle-même. En [Coin](formations.md), le premier coup fait trois fois plus de dégâts. La cavalerie lourde qui heurte de front une infanterie lourde en formation, hors d'un Coin, rompt après un seul coup et repart.
+- **Le premier coup du Coin** fait trois fois plus de dégâts ([formations](formations.md)). Tous les cavaliers participent à une charge, en Coin comme en Ligne, en Colonne ou en Cercle, et pas seulement ceux de devant ([combattre en formation](formations.md#fighting)).
+- **La cavalerie contre les piques.** La cavalerie lourde qui frappe de front une infanterie lourde en formation rompt après son coup et s'éloigne, sauf si elle attaque en Coin.
 
-## Missiles <!-- #missiles -->
+## Projectiles <!-- #missiles -->
 
-- **Range** is the unit's sight in metres (sight range × 5): an archer sees and shoots 70 m. Higher ground lengthens both ([fog of war and sight](fog-of-war.md#how-far-a-unit-sees)).
-- **Rate:** about one shot every 3 s for an archer, 4 s for a gunner, 7 s for a mangonel, 12 s for a trebuchet; each time a little faster or slower at random.
-- **Aim, not dice.** There is no hit roll: a missile hits whatever its flight path meets. Each shot scatters around its target, more the further away and less the more experienced the shooter. An inexperienced archer at full range misses by up to 3 m, a gunner by up to 5 m. Shots at buildings go straight at them.
-- **Over obstacles.** Archers and javelin throwers lob over walls and hills when they can't see their target directly, but much less accurately (three times the scatter). **Gunners need a clear line of sight** and don't fire without one.
-- **Damage:** the missile's damage × research, less the armour on the side it strikes, but always at least 1. Shooting from above adds 5% a metre of height, up to double. Heavy infantry in an Orb take 30% less from missiles.
-- **Minimum range.** Mangonels can't shoot closer than 15 m, trebuchets and bombards 20 m, rocket launchers 25 m.
-- **Ammunition.** Missile units carry a limited supply (an archer 6 shots, a gunner 16); siege engines a few. Their supply refills by itself, slowly. A [Supply Wagon](../units/supply-wagon.md), a tower, a fort, the Barracks or the Armoury refills them faster. Flaming arrows use ammunition fast.
+- **La portée** est le champ de vision de l'unité en mètres (champ de vision × 5) : un archer voit et tire à 70 m. Un terrain plus élevé allonge les deux ([brouillard de guerre et champ de vision](fog-of-war.md#how-far-a-unit-sees)).
+- **La cadence :** environ un tir toutes les 3 s pour un archer, 4 s pour un mousquetaire, 7 s pour un mangonneau, 12 s pour un trébuchet ; chaque fois un peu plus vite ou plus lentement, au hasard.
+- **La visée, pas les dés.** Aucun tirage ne décide si un coup porte : un projectile touche ce que rencontre sa trajectoire. Chaque tir se disperse autour de sa cible, d'autant plus qu'elle est loin et d'autant moins que le tireur est expérimenté. Un archer inexpérimenté à portée maximale manque de 3 m au plus, un mousquetaire de 5 m au plus. Les tirs contre les bâtiments vont droit dessus.
+- **Par-dessus les obstacles.** Les archers et les lanceurs de javelot tirent en cloche par-dessus les murs et les collines quand ils ne voient pas directement leur cible, mais avec bien moins de précision (trois fois la dispersion). **Les mousquetaires ont besoin d'une ligne de vue dégagée** et ne tirent pas sans elle.
+- **Les dégâts :** ceux du projectile × la recherche, moins l'armure du côté touché, mais toujours au moins 1. Tirer d'en haut ajoute 5 % par mètre de hauteur, jusqu'au double. L'infanterie lourde en Cercle subit 30 % de moins des projectiles.
+- **La portée minimale.** Les mangonneaux ne peuvent pas tirer à moins de 15 m, les trébuchets et les bombardes à moins de 20 m, les lance-fusées à moins de 25 m.
+- **Les munitions.** Les unités de tir en portent une quantité limitée (un archer 6 tirs, un mousquetaire 16) ; les engins de siège quelques-uns. Leur réserve se refait d'elle-même, lentement. Un [chariot de ravitaillement](../units/supply-wagon.md), une tour, un fort, la caserne ou l'armurerie la refont plus vite. Les flèches enflammées épuisent vite les munitions.
 
-## Splash and friendly fire <!-- #splash-and-friendly-fire -->
+## Dégâts de zone et tirs amis <!-- #splash-and-friendly-fire -->
 
-- **Arrows, bolts and javelins** fly through trees and through your and your allies' units, but **buildings stop them**, allied ones too (see the wkbai note below).
-- **Stones from mangonels, trebuchets and bombards** hurt **everyone within 8 m** of where they land, by a tenth of their damage: your own units and allies as well.
-- **Rockets** ignore armour and hurt everything within 30 m, much more within 10 m.
-- Being shot reveals the shooter to its target's owner for a few seconds, even in the fog of war.
+- **Les flèches, les carreaux et les javelots** traversent les arbres ainsi que vos unités et celles de vos alliés, mais **les bâtiments les arrêtent**, même alliés (voir la note wkbai plus bas).
+- **Les pierres des mangonneaux, des trébuchets et des bombardes** blessent **tout le monde dans un rayon de 8 m** autour de leur point de chute, à hauteur d'un dixième de leurs dégâts : vos propres unités et vos alliés aussi.
+- **Les fusées** ignorent l'armure et blessent tout dans un rayon de 30 m, bien davantage à moins de 10 m.
+- Un tir révèle le tireur au propriétaire de la cible pendant quelques secondes, même dans le brouillard de guerre.
 
-## Stances <!-- #stances -->
+## Postures <!-- #stances -->
 
-Set on the unit's command panel ([commands](../commands/index.md)):
+Elles se règlent sur le panneau de commandes de l'unité ([ordres](../commands/index.md)) :
 
-- **[Hold Fire](../commands/hold-fire.md)** / **[Fire at Will](../commands/fire-at-will.md)**: missile units wait for an order, or shoot what comes in range.
-- **[Hold Ground](../commands/hold-ground.md)**: the unit doesn't walk to its targets.
-- **[Skirmish](../commands/skirmish-mode.md)**: archers and gunners step back from approaching enemies, keeping about half their shooting range away (an archer about 35 m), and shoot as they go.
-- Missile units forced into hand-to-hand fight back with a dagger.
+- **[Ne pas tirer](../commands/hold-fire.md)** / **[Tirer à volonté](../commands/fire-at-will.md)** : les unités de tir attendent un ordre, ou tirent sur ce qui arrive à portée.
+- **[Tenir la position](../commands/hold-ground.md)** : l'unité ne va pas vers ses cibles.
+- **[Harceler](../commands/skirmish-mode.md)** : les archers et les mousquetaires reculent devant les ennemis qui approchent, en gardant environ la moitié de leur portée de tir (environ 35 m pour un archer), et tirent en reculant.
+- Les unités de tir contraintes au corps à corps se défendent à la dague.
 
-## Wounded and dying <!-- #wounded-and-dying -->
+## Blessés et mourants <!-- #wounded-and-dying -->
 
-- A unit in a formation that falls to **15%** of its hit points leaves the formation and runs to the nearest Village or Manor-type building.
-- Peasants panic when hit ([peasants](peasants-and-work.md#danger)).
-- There is no morale: soldiers don't rout.
+- Une unité en formation qui tombe à **15 %** de ses points de vie quitte la formation et court vers le village ou la résidence les plus proches.
+- Les paysans paniquent quand ils sont touchés ([les paysans](peasants-and-work.md#danger)).
+- Il n'y a pas de moral : les soldats ne s'enfuient pas en déroute.
 
-## Healing <!-- #healing -->
+## Soins <!-- #healing -->
 
-- **[Supply Wagons](../units/supply-wagon.md)** heal and resupply nearby allied units.
-- **[Monks](../units/monk.md)** and some holy units heal.
-- A slain sheep leaves mutton: a hurt unit can eat it, 5 hit points a bite.
+- **Les [chariots de ravitaillement](../units/supply-wagon.md)** soignent et réapprovisionnent les unités alliées proches.
+- **Les [moines](../units/monk.md)** et certaines unités saintes soignent.
+- Un mouton abattu laisse de la viande : une unité blessée peut en manger, 5 points de vie par bouchée.
 
-![Archers in a line firing down on cavalry from a hill](shot:mech-combat-archers-hill)
+![Des archers en ligne tirent d'une colline sur de la cavalerie](shot:mech-combat-archers-hill)
 
-> **wkbai.** In this version of wkbai, arrows, bolts and javelins can still hit allied units and fly into farms, and a blocked path doesn't yet make soldiers attack the wall in their way. Matching the original here is work in progress. Kills are counted per unit for [unit history](unit-history.md).
+> **wkbai.** Dans cette version de wkbai, les flèches, les carreaux et les javelots peuvent encore toucher des unités alliées et entrer dans les fermes, et un chemin bloqué n'amène pas encore les soldats à attaquer le mur qui les gêne. L'alignement sur l'original est en cours. Les ennemis tués sont comptés par unité pour [l'histoire des unités](unit-history.md).

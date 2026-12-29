@@ -1,34 +1,34 @@
 ---
-title: Save Game As
+title: Sauvegarder sous
 order: 35
 translation-of: 930477d27d97
 ---
 
-# Save Game As <!-- #save-game-as -->
+# Sauvegarder sous <!-- #save-game-as -->
 
-Saves the game you are playing under a name. It opens from the [in-game menu](ingame-menu.md) (Esc) with **Save Game As**, and with **Save Game** the first time you save a game.
+Sauvegarde la partie en cours sous un nom. L'écran s'ouvre depuis le [menu en jeu](ingame-menu.md) (Échap) avec **Sauvegarder sous**, ou avec **Sauvegarder** la première fois que vous sauvegardez une partie.
 
-![The Save Game As window](shot:frontend-save)
+![La fenêtre Sauvegarder sous](shot:frontend-save)
 
-## The list of saves <!-- #the-list-of-saves -->
+## La liste des sauvegardes <!-- #the-list-of-saves -->
 
-Your saved games so far. Clicking one fills in its name below, so that you can save over it. A double click saves over it straight away (after the question).
+Vos sauvegardes jusqu'ici. Un clic sur l'une d'elles inscrit son nom en bas, pour que vous puissiez l'écraser. Un double clic l'écrase directement (après confirmation).
 
-## Filename <!-- #filename -->
+## Nom du fichier <!-- #filename -->
 
-The name to save under. It starts with the name this game was last saved as. Characters a file name can't hold (`\ / : * ? " < > |`) are ignored, and a name of dots only isn't accepted.
+Le nom de la sauvegarde. Le champ contient au départ le dernier nom sous lequel cette partie a été sauvegardée. Les caractères interdits dans un nom de fichier (`\ / : * ? " < > |`) sont ignorés, et un nom fait uniquement de points n'est pas accepté.
 
-## Save <!-- #save -->
+## Sauvegarder <!-- #save -->
 
-Saves the game. If a save of that name exists, you are asked whether to overwrite it. Enter in the name field does the same. When the save is written, "Game saved successfully" appears and you are back in the in-game menu; if it can't be written, a message says so. Every save is written beside its place first, flushed to the disk and put in place only once it is whole: if the game stops partway or the power goes, or the older save can't be replaced (a read-only file, say), the older save is kept as it was. What a stopped save left behind is cleared away.
+Sauvegarde la partie. Si une sauvegarde de ce nom existe déjà, le jeu demande s'il faut l'écraser. Entrée dans le champ du nom fait de même. Une fois la sauvegarde écrite, « Partie sauvegardée » apparaît et vous revenez au menu en jeu ; si elle ne peut pas être écrite, un message le dit. Chaque sauvegarde est d'abord écrite à côté de son emplacement, entièrement transférée sur le disque, et mise en place seulement quand elle est complète : si le jeu s'arrête en chemin, si le courant est coupé ou si l'ancienne sauvegarde ne peut pas être remplacée (un fichier en lecture seule, par exemple), l'ancienne reste telle qu'elle était. Les restes d'une sauvegarde interrompue sont effacés.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the in-game menu without saving.
+Revient au menu en jeu sans sauvegarder.
 
 ## Conseils <!-- #tips -->
 
-- **Save Game** in the in-game menu saves straight over the last name used, without this window.
-- Saving works in single player and for the host of a multiplayer game. A guest in someone else's game can't save; the buttons are grey.
+- **Sauvegarder**, dans le menu en jeu, écrase directement la dernière sauvegarde utilisée, sans passer par cette fenêtre.
+- On peut sauvegarder en solo et en tant qu'hôte d'une partie multijoueur. L'invité d'un autre joueur ne peut pas sauvegarder ; les boutons sont grisés.
 
-> wkbai: saves are written in the original game's own format, so they look like the original's saves. A few things the original keeps are not saved yet: the AI's progress through its plan starts again after loading.
+> wkbai : les sauvegardes sont écrites au format du jeu d'origine et ressemblent donc aux siennes. Quelques éléments que l'original conserve ne sont pas encore sauvegardés : après le chargement, l'IA reprend son plan depuis le début.

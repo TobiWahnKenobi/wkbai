@@ -1,58 +1,58 @@
 ---
-title: Fog of war and sight
+title: Brouillard de guerre et champ de vision
 order: 120
 translation-of: cbc250f557db
 ---
 
-# Fog of war and sight <!-- #fog-of-war-and-sight -->
+# Brouillard de guerre et champ de vision <!-- #fog-of-war-and-sight -->
 
-You see only what your units and buildings see. Everything else on the map is darker, and enemy units there are hidden, on the map and on the minimap.
+Vous ne voyez que ce que voient vos unités et vos bâtiments. Tout le reste de la carte est plus sombre, et les unités ennemies y sont cachées, sur la carte comme sur la minicarte.
 
-## What is hidden <!-- #what-is-hidden -->
+## Ce qui est caché <!-- #what-is-hidden -->
 
-- **Enemy units** (and their arrows and shots) outside your sight aren't shown.
-- **Enemy buildings** are shown only once you have seen them, and then **as you last saw them**: a building destroyed out of your sight stays on your map until you look again. Neutral buildings that belong to the map are always shown.
-- **Trees** are shown as you last saw them (below).
-- **The ground** itself is always drawn, only darker.
-- **Your allies' units** are always shown, but they don't light the map for you unless they share their sight (below).
+- **Les unités ennemies** (avec leurs flèches et leurs tirs) hors de votre champ de vision ne sont pas affichées.
+- **Les bâtiments ennemis** n'apparaissent qu'une fois que vous les avez vus, et ensuite **tels que vous les avez vus en dernier** : un bâtiment détruit hors de votre vue reste sur votre carte jusqu'à ce que vous regardiez de nouveau. Les bâtiments neutres qui font partie de la carte sont toujours affichés.
+- **Les arbres** apparaissent tels que vous les avez vus en dernier (ci-dessous).
+- **Le sol** lui-même est toujours dessiné, seulement plus sombre.
+- **Les unités de vos alliés** sont toujours affichées, mais n'éclairent pas la carte pour vous s'ils ne partagent pas leur vision (ci-dessous).
 
-## Trees <!-- #trees -->
+## Les arbres <!-- #trees -->
 
-You know every tree on the map as it stands at the start. After that you see a tree change only where you, or an ally who shares sight with you, can see it:
+Vous connaissez chaque arbre de la carte tel qu'il est au début. Ensuite, vous ne voyez un arbre changer que là où vous, ou un allié qui partage sa vision avec vous, pouvez le voir :
 
-- **Felled, used up or removed out of your sight:** still drawn standing, on the map and on the minimap, until you see its ground again.
-- **New or grown again out of your sight:** not shown until you see it.
-- A tree in the fog makes no sound and no effects when it falls.
+- **Abattu, épuisé ou retiré hors de votre vue :** il est encore dessiné debout, sur la carte et sur la minicarte, jusqu'à ce que vous revoyiez l'endroit.
+- **Nouveau ou repoussé hors de votre vue :** il n'est pas affiché avant que vous le voyiez.
+- Un arbre qui tombe dans le brouillard ne fait ni bruit ni effet.
 
-So an enemy's woodcutters can clear a wood behind the fog without your map showing it. Your memory of the trees is kept in a save game. In multiplayer, a guest's memory stays on the guest's computer and isn't saved.
+Les bûcherons d'un ennemi peuvent donc raser un bois derrière le brouillard sans que votre carte le montre. Votre souvenir des arbres est conservé dans une sauvegarde. En multijoueur, celui d'un invité reste sur son ordinateur et n'est pas sauvegardé.
 
-## How far a unit sees <!-- #how-far-a-unit-sees -->
+## Jusqu'où voit une unité <!-- #how-far-a-unit-sees -->
 
-- Each type has a **sight range** (a peasant 7, so 35 m; many soldiers more). It is counted in 5 m tiles, in all three directions.
-- **Height.** Every metre a unit stands above the lowest point of the map adds 0.6 m to its sight. A scout on a hill 50 m up sees 30 m further than one in the valley. Buildings gain the same way.
-- **Missile range is sight range.** An archer shoots as far as it sees, so high ground lengthens its range too ([combat](combat.md#missiles)).
-- **Night and weather** (wkbai's own, when the lobby turns them on) shorten it away from light: at night to between 0.40 and 0.70 by the moon and the clouds ([night sight](day-night.md#night-sight)), in fog to 0.6, in a blizzard to half ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)).
-- Some powers and buildings change sight: the Observatory's research, the Acts of God *Vision* and *Blindness*, and others listed on their pages.
+- Chaque type a un **champ de vision** (7 pour un paysan, soit 35 m ; davantage pour bien des soldats). Il se compte en cases de 5 m, dans les trois dimensions.
+- **La hauteur.** Chaque mètre d'une unité au-dessus du point le plus bas de la carte ajoute 0,6 m à son champ de vision. Un éclaireur sur une colline de 50 m voit 30 m plus loin que dans la vallée. Les bâtiments en profitent de la même façon.
+- **La portée de tir est le champ de vision.** Un archer tire aussi loin qu'il voit : un terrain élevé allonge donc aussi sa portée ([combat](combat.md#missiles)).
+- **La nuit et le temps** (propres à wkbai, quand le salon les active) le réduisent loin de toute lumière : la nuit à une valeur entre 0,40 et 0,70 selon la lune et les nuages ([vision de nuit](day-night.md#night-sight)), dans le brouillard à 0,6, dans un blizzard à la moitié ([voir par mauvais temps](seasons-weather.md#sight-in-bad-weather)).
+- Certains pouvoirs et bâtiments modifient le champ de vision : la recherche de l'observatoire, les actes de Dieu *Visions* et *Cécité*, et d'autres cités sur leurs pages.
 
-## Allies <!-- #allies -->
+## Alliés <!-- #allies -->
 
-- With **Team Reconnaissance** on in the lobby, allies see what each other sees from the start.
-- Otherwise a player shares its sight with its allies once it has the [Shared Vision](../upgrades/reconnaissance.md) research (at the Trading Post).
+- Avec **Reconnaissance d'équipe** activé dans le salon, les alliés voient dès le début ce que voient les autres.
+- Sinon, un joueur partage sa vision avec ses alliés dès qu'il a fait la recherche [Vision partagée](../upgrades/reconnaissance.md) (au comptoir).
 
-## Brief reveals <!-- #brief-reveals -->
+## Révélations passagères <!-- #brief-reveals -->
 
-Some events show the enemy to you for a moment, even in the fog:
+Certains événements vous montrent l'ennemi un instant, même dans le brouillard :
 
-- a unit hit by a missile sees its shooter for about 3 seconds;
-- artillery shelling you, and a priest's Act of God on you, are shown for 10 seconds around the caster;
-- a spy's [Spy on Infantry](../commands/spy-on-infantry.md) reveals the enemy's troops for 10 seconds.
+- une unité touchée par un projectile voit son tireur pendant environ 3 secondes ;
+- l'artillerie qui vous bombarde et l'acte de Dieu d'un prêtre contre vous sont montrés pendant 10 secondes autour de leur auteur ;
+- l'ordre [Espionner l'infanterie](../commands/spy-on-infantry.md) d'un espion révèle les troupes ennemies pendant 10 secondes.
 
-## Settings <!-- #settings -->
+## Paramètres <!-- #settings -->
 
-- **Clear Fog Of War** (lobby) shows the whole map to everyone all game. It is off by default. The campaign always has the fog.
-- **After the game ends** for you (won or lost) while others still play, the fog lifts and you watch everything. You can then only chat with other watchers.
-- **Replays and spectators** see the whole map.
+- **Sans brouillard de guerre** (salon) montre toute la carte à tout le monde pendant toute la partie. Désactivé par défaut. La campagne a toujours le brouillard.
+- **Une fois la partie terminée** pour vous (gagnée ou perdue) alors que d'autres jouent encore, le brouillard se lève et vous observez tout. Vous ne pouvez plus alors discuter qu'avec les autres spectateurs.
+- **Les enregistrements et les spectateurs** voient toute la carte.
 
-![The same valley seen from a scout on a hill and from one below it](shot:mech-fog-hill-scout)
+![La même vallée vue par un éclaireur sur une colline et par un autre en contrebas](shot:mech-fog-hill-scout)
 
-> **wkbai.** Earlier versions of wkbai showed every tree in the fog as it really was. The original's exact fog darkness wasn't read from its files; wkbai's is an estimate from screenshots.
+> **wkbai.** Les versions précédentes de wkbai montraient chaque arbre dans le brouillard tel qu'il était vraiment. L'assombrissement exact du brouillard d'origine n'a pas été lu dans ses fichiers ; celui de wkbai est estimé d'après des captures d'écran.

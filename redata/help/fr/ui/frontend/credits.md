@@ -1,19 +1,19 @@
 ---
-title: Credits
+title: Crédits
 order: 110
 translation-of: 20220dabb031
 ---
 
-# Credits <!-- #credits -->
+# Crédits <!-- #credits -->
 
-The names of the people who made Warrior Kings: Battles at Black Cactus and its publisher, followed by wkbai's, scroll slowly up the screen over a dark column. When the last line has passed, the credits start again.
+Les noms des personnes qui ont fait Warrior Kings: Battles chez Black Cactus et chez son éditeur, suivis de ceux de wkbai, défilent lentement vers le haut sur une colonne sombre. Quand la dernière ligne est passée, les crédits reprennent du début.
 
-wkbai's licence and the other free software it is built with are on [about wkbai](../../about.md).
+La licence de wkbai et les autres logiciels libres sur lesquels il s'appuie sont présentés dans [à propos de wkbai](../../about.md).
 
-![The credits scrolling](shot:frontend-credits)
+![Les crédits qui défilent](shot:frontend-credits)
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [main menu](main.md). Esc does the same.
+Revient au [menu principal](main.md). Échap fait de même.
 
-> wkbai: the original's credits are built into its program; wkbai shows the same names in the same order, then adds its own and the statement that wkbai is an independent fan project, not affiliated with or endorsed by Black Cactus, the rights holders of Warrior Kings, wkbre2 or AdrienTD.
+> wkbai : les crédits de l'original sont inscrits dans son programme ; wkbai montre les mêmes noms dans le même ordre, puis ajoute les siens et précise que wkbai est un projet de fans indépendant, ni affilié à Black Cactus, aux ayants droit de Warrior Kings, à wkbre2 ou à AdrienTD, ni approuvé par eux.

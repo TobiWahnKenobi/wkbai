@@ -1,39 +1,39 @@
 ---
-title: Campaign map
+title: Carte de la campagne
 order: 45
 translation-of: 08dcd4922331
 ---
 
-# Campaign map <!-- #campaign-map -->
+# Carte de la campagne <!-- #campaign-map -->
 
-The map of the Kingmaker campaign's 22 provinces, with a panel beside it. Choose a province you can attack and press Start to fight for it. Win, and it is yours: its bonus is added to what you carry on, and its neighbours can be attacked next.
+La carte des 22 provinces de la campagne Kingmaker, avec un panneau à côté. Choisissez une province que vous pouvez attaquer et cliquez sur Commencer pour la disputer. Si vous gagnez, elle est à vous : son bonus s'ajoute à ce que vous emportez, et ses voisines peuvent être attaquées à leur tour.
 
-![The campaign map with a province chosen](shot:frontend-campaignmap)
+![La carte de la campagne, une province choisie](shot:frontend-campaignmap)
 
-## The map <!-- #the-map -->
+## La carte <!-- #the-map -->
 
-- **Conquered provinces** are drawn in full colour, with a small marker.
-- **Provinces you can attack** carry a pulsing target marker: at the start the first province only, after that every neighbour of a province you hold.
-- **Under the mouse** a province lights up faintly; a click chooses it, and it stays lit more strongly.
+- **Les provinces conquises** sont affichées en pleines couleurs, avec un petit repère.
+- **Les provinces que vous pouvez attaquer** portent un repère de cible qui clignote : au début, la première province seulement, puis toutes les voisines des provinces que vous tenez.
+- **Sous la souris,** une province s'éclaire légèrement ; un clic la choisit, et elle reste éclairée plus fort.
 
-## The panel <!-- #the-panel -->
+## Le panneau <!-- #the-panel -->
 
-- **The title:** the campaign's name.
-- **Progress:** how many of the campaign's provinces you hold (22 in Kingmaker), and the food, materials and gold you carry into the next province.
-- **The province** under the mouse, or the chosen one: its name, whether you have conquered it, how many AI Generals defend it and of which tiers, what you receive if you conquer it, and its story.
-- **The end:** in a branching campaign, once the way you won the last province leads nowhere further, the panel says the campaign has come to its end ([branching campaigns](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+- **Le titre :** le nom de la campagne.
+- **Progression :** combien de provinces de la campagne vous tenez (22 dans Kingmaker), et la nourriture, les matériaux et l'or que vous emportez dans la province suivante.
+- **La province** sous la souris, ou celle que vous avez choisie : son nom, si vous l'avez conquise, combien de généraux IA la défendent et de quels rangs, ce que vous recevrez si vous la conquérez, et son histoire.
+- **La fin :** dans une campagne à embranchements, quand la façon dont vous avez gagné la dernière province ne mène nulle part ailleurs, le panneau dit que la campagne est arrivée à son terme ([campagnes à embranchements](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
 
-## Start <!-- #start -->
+## Commencer <!-- #start -->
 
-Plays the chosen province. You start at the first position, against its AI Generals: the campaign picks them at random from the tiers the province names. A province with an intro plays it first: a text with OK, a video, or a short cinematic level that wins nothing. After its first win, a province's outro follows the same way. Start is grey until you choose a province you can attack. Provinces you hold can be played again, but give no bonus a second time.
+Lance la province choisie. Vous partez de la première position, contre ses généraux IA : la campagne les tire au sort dans les rangs que la province indique. Une province qui a une introduction la joue d'abord : un texte avec OK, une vidéo ou un court niveau cinématique qui ne fait rien gagner. Après sa première victoire, l'épilogue de la province suit de la même façon. Commencer est grisé tant que vous n'avez pas choisi une province que vous pouvez attaquer. Les provinces que vous tenez peuvent être rejouées, mais ne donnent pas de bonus une seconde fois.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [Campaign](campaign.md) screen.
+Revient à l'écran [Campagne](campaign.md).
 
 ## Conseils <!-- #tips -->
 
-- Winning a province brings you back to this map with the province conquered. Losing, or leaving through Exit To Main Menu, returns to the main menu and the province stays unconquered.
-- A province's bonus carries on into every later province, so the order you take them in matters. The panel names each province's bonus before you attack it.
+- Gagner une province vous ramène à cette carte, la province conquise. Perdre, ou partir par « Retour au menu principal », ramène au menu principal, et la province n'est pas conquise.
+- Le bonus d'une province vous suit dans toutes les suivantes : l'ordre dans lequel vous les prenez a donc son importance. Le panneau annonce le bonus de chaque province avant l'attaque.
 
-> wkbai: the layout is wkbai's own (the whole map beside a fixed panel); the markers, the neighbours and the rules for which province can be attacked are the original's. The original's short scenes between provinces are not shown.
+> wkbai : la disposition est propre à wkbai (toute la carte à côté d'un panneau fixe) ; les repères, les voisines et les règles qui disent quelle province peut être attaquée sont ceux de l'original. Les courtes scènes que l'original montre entre les provinces ne sont pas affichées.

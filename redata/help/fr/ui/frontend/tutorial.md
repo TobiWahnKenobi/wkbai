@@ -1,42 +1,42 @@
 ---
-title: Tutorials
+title: Didacticiels
 order: 60
 translation-of: f4464bd81b9e
 ---
 
-# Tutorials <!-- #tutorials -->
+# Didacticiels <!-- #tutorials -->
 
-Five guided games that teach Warrior Kings step by step. Each button starts its level at once; text windows in the game explain what to do next.
+Cinq parties guidées qui enseignent Warrior Kings pas à pas. Chaque bouton lance aussitôt son niveau ; des fenêtres de texte expliquent dans le jeu ce qu'il faut faire ensuite.
 
-![The Tutorials screen](shot:frontend-tutorial)
+![L'écran Didacticiels](shot:frontend-tutorial)
 
-## Interactive Tutorial <!-- #interactive-tutorial -->
+## Didacticiel interactif <!-- #interactive-tutorial -->
 
-The place to begin: the controls, from the camera to selecting units and giving orders.
+Le meilleur point de départ : les commandes, de la caméra à la sélection des unités et aux ordres.
 
-## Basic Economy <!-- #basic-economy -->
+## Économie : les bases <!-- #basic-economy -->
 
-The first steps of running a town: peasants gathering food, wood and gold.
+Les premiers pas dans la gestion d'une ville : des paysans qui récoltent nourriture, bois et or.
 
-## Advanced Economy <!-- #advanced-economy -->
+## Économie avancée <!-- #advanced-economy -->
 
-More of the town's buildings, and how to make it grow.
+D'autres bâtiments de la ville, et comment la faire grandir.
 
-## Basic Military <!-- #basic-military -->
+## Armée : les bases <!-- #basic-military -->
 
-Training soldiers and leading them into a fight.
+Former des soldats et les mener au combat.
 
-## Advanced Military <!-- #advanced-military -->
+## Armée : niveau avancé <!-- #advanced-military -->
 
-More of warfare: larger armies and how to use them.
+La guerre plus en détail : de plus grandes armées et la façon de les employer.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [main menu](main.md).
+Revient au [menu principal](main.md).
 
 ## Conseils <!-- #tips -->
 
-- In a tutorial, the in-game menu's Restart Level starts the lesson from the beginning.
-- A lesson's last page can take you straight to the next lesson, or back to the main menu.
+- Dans un didacticiel, « Recommencer le niveau », dans le menu en jeu, reprend la leçon depuis le début.
+- La dernière page d'une leçon peut vous mener directement à la leçon suivante, ou au menu principal.
 
-> wkbai: the lessons are the original game's own levels and scripts, run as the original runs them.
+> wkbai : les leçons sont les niveaux et les scripts mêmes du jeu d'origine, exécutés comme dans l'original.

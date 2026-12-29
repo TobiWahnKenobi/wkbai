@@ -1,56 +1,56 @@
 ---
-title: Ships
+title: Navires
 order: 115
 translation-of: 4d9ac6e4ba99
 ---
 
-# Ships <!-- #ships -->
+# Navires <!-- #ships -->
 
-## Docks only without AI Generals <!-- #docks-only-without-ai-generals -->
+## Des ports seulement sans généraux IA <!-- #docks-only-without-ai-generals -->
 
-The [Dock](../buildings/dock-wood.md) appears in your build menu only when **no AI General plays** in the game: human-only multiplayer games, or a skirmish where you are alone on the map. The original's AI couldn't use ships, so the game set takes them out when it plays. A dock needs a [Village](../buildings/village-wood.md).
+Le [port](../buildings/dock-wood.md) n'apparaît dans votre menu de construction que si **aucun général IA** ne participe à la partie : parties multijoueurs entre humains, ou escarmouche où vous êtes seul sur la carte. L'IA d'origine ne savait pas se servir des navires ; les données du jeu les retirent donc quand elle joue. Un port exige un [village](../buildings/village-wood.md).
 
-> wkbai: its AIs use ships on their own ([the AI at sea](ai-opponents.md#the-ai-at-sea)); your Dock button still follows the game set's rule.
+> wkbai : ses IA se servent de navires de leur propre chef ([l'IA en mer](ai-opponents.md#the-ai-at-sea)) ; votre bouton Port suit toujours la règle des données du jeu.
 
-## Boats <!-- #boats -->
+## Les bateaux <!-- #boats -->
 
-The dock builds:
+Le port construit :
 
-| Boat | Role |
+| Bateau | Rôle |
 |---|---|
-| [Cog](../units/cog.md) | transport for troops and supply routes |
-| [Corsair](../units/arrow-boat.md) | shoots bolts at ships and shores |
-| [Fire Boat](../units/fire-boat.md) | a warship that shoots like the Corsair |
-| [Carrack](../units/mangonel-boat.md) | throws stones (needs an Armoury or Arcanum) |
-| [Galleass](../units/bombard-boat.md) | fires cannon balls (not with a Cathedral or Temple of the Moon) |
+| [Cogue](../units/cog.md) | transport de troupes et lignes de ravitaillement |
+| [Corsaire](../units/arrow-boat.md) | tire des carreaux sur les navires et les rivages |
+| [Brûlot](../units/fire-boat.md) | un navire de guerre qui tire comme le corsaire |
+| [Caraque](../units/mangonel-boat.md) | lance des pierres (nécessite une armurerie ou un arcanum) |
+| [Galéasse](../units/bombard-boat.md) | tire des boulets de canon (impossible avec une cathédrale ou un temple de la Lune) |
 
-- Boats sail only on water and aren't slowed by the ground.
-- A damaged boat is repaired at a dock ([Repair (Docking)](../commands/docking.md)).
-- With the lobby's tides on, a boat in less than 0.8 m of water runs aground until the tide comes back ([boats aground](tides.md#boats-aground)).
+- Les bateaux ne naviguent que sur l'eau et le sol ne les ralentit pas.
+- Un bateau endommagé se répare dans un port ([Réparer (au port)](../commands/docking.md)).
+- Avec les marées du salon activées, un bateau dans moins de 0,8 m d'eau s'échoue jusqu'au retour de la marée ([bateaux échoués](tides.md#boats-aground)).
 
-## Sailing and the wind <!-- #sailing-and-the-wind -->
+## La navigation et le vent <!-- #sailing-and-the-wind -->
 
-With the lobby's [wind](../ui/frontend/skirmish/wind.md) and its **Effects on the game** on (wkbai's own), the wind changes a boat's speed by the way it sails. The ships have square sails and oars, so they run best with the wind behind them and worst straight into it:
+Avec le réglage [Vent](../ui/frontend/skirmish/wind.md) du salon et ses **Effets sur le jeu** activés (propres à wkbai), le vent modifie la vitesse d'un bateau selon sa route. Les navires ont des voiles carrées et des rames : ils filent le mieux vent arrière et le moins bien droit contre le vent :
 
-| Course | Wind of 8 m/s | Wind of 16 m/s or more |
+| Allure | Vent de 8 m/s | Vent de 16 m/s ou plus |
 |---|---|---|
-| Wind behind | +25 % | +50 % |
-| Wind across | +12 % | +24 % |
-| Into the wind | −35 % | −65 % |
+| Vent arrière | +25 % | +50 % |
+| Vent de travers | +12 % | +24 % |
+| Contre le vent | −35 % | −65 % |
 
-A boat is never slower than 35 % of its speed, nor faster than 160 %. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows where the wind blows. This works with or without the seasons.
+Un bateau n'est jamais plus lent que 35 % de sa vitesse, ni plus rapide que 160 %. L'[indicateur de vent](../ui/hud/top-bar.md#wind-gauge) montre où souffle le vent. Cela fonctionne avec ou sans les saisons.
 
-> wkbai: in the original the wind doesn't exist, and boats keep their speed on every course.
+> wkbai : dans l'original, le vent n'existe pas, et les bateaux gardent la même vitesse à toutes les allures.
 
-## Carrying troops <!-- #carrying-troops -->
+## Transporter des troupes <!-- #carrying-troops -->
 
-- A Cog carries a **load of 40**. Each passenger weighs: foot soldiers and peasants 1, most horsemen 2, carts, wagons, rams, bombards and rocket launchers 5, a few big units 3 or 4, the largest creatures 10 to 15.
-- Select the troops and right-click the Cog ([Board Vessel](../commands/board-vessel.md)), or have the Cog [pick them up](../commands/pick-up-passenger.md). It sails to the nearest shore point next to them.
-- [Disembark](../commands/unload-passengers.md) sets them ashore at the nearest place they can stand.
-- Passengers still count towards your population and eat. If the Cog sinks, they go down with it.
+- Une cogue porte une **charge de 40**. Chaque passager pèse : les fantassins et les paysans 1, la plupart des cavaliers 2, les charrettes, les chariots, les béliers, les bombardes et les lance-fusées 5, quelques grandes unités 3 ou 4, les plus grandes créatures de 10 à 15.
+- Sélectionnez les troupes et faites un clic droit sur la cogue ([Monter à bord](../commands/board-vessel.md)), ou faites-les [embarquer](../commands/pick-up-passenger.md) par la cogue. Elle gagne le point du rivage le plus proche d'elles.
+- [Débarquer](../commands/unload-passengers.md) les dépose à terre à l'endroit le plus proche où elles peuvent se tenir.
+- Les passagers comptent toujours dans votre population et mangent. Si la cogue coule, ils sombrent avec elle.
 
-## Supply routes <!-- #supply-routes -->
+## Lignes de ravitaillement <!-- #supply-routes -->
 
-A Cog can carry goods between docks ([Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md)), as carts do overland ([Up Overland Supply Line](../commands/set-up-overland-supply-route.md)). [Clear Supply Line](../commands/clear-supply-route.md) ends it.
+Une cogue peut transporter des marchandises entre des ports ([Établir une ligne de ravitaillement par mer](../commands/set-up-oversea-supply-route.md)), comme le font les charrettes à terre ([Établir une ligne de ravitaillement par terre](../commands/set-up-overland-supply-route.md)). [Annuler le ravitaillement](../commands/clear-supply-route.md) y met fin.
 
-![A Cog loading pikemen at a dock](shot:mech-naval-cog)
+![Une cogue embarque des piquiers dans un port](shot:mech-naval-cog)

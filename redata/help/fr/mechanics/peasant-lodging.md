@@ -1,56 +1,56 @@
 ---
-title: Peasants at night and in winter
+title: Les paysans la nuit et en hiver
 order: 35
 translation-of: 45610cde73b3
 ---
 
-# Peasants at night and in winter <!-- #peasants-at-night-and-in-winter -->
+# Les paysans la nuit et en hiver <!-- #peasants-at-night-and-in-winter -->
 
-> **wkbai.** All of this is wkbai's own. The original game has no day, night or seasons. It only happens when the lobby's *Seasons & Weather* tab turns it on ([the weather tab](../ui/frontend/skirmish/weather.md)).
+> **wkbai.** Tout cela est propre à wkbai. Le jeu d'origine n'a ni jour, ni nuit, ni saisons. Rien de tel ne se produit tant que l'onglet *Saisons et météo* du salon ne l'active pas ([l'onglet météo](../ui/frontend/skirmish/weather.md)).
 
-Two switches decide it:
+Deux réglages en décident :
 
-| Switch | Needs | Lobby default |
+| Réglage | Nécessite | Par défaut dans le salon |
 |---|---|---|
-| **Peasants sleep at night** | day and night on | on |
-| **Farmers winter indoors** | seasons on | on |
+| **Les Paysans dorment la nuit** | jour et nuit activés | activé |
+| **Fermiers au chaud l'hiver** | saisons activées | activé |
 
-## Night <!-- #night -->
+## La nuit <!-- #night -->
 
-- **At dusk** (when daylight falls below half) every peasant walks to the nearest shelter of its own: a house, a village, the Manor, a Keep, Castle or Palace. A foundation doesn't count, nor a building below 10% of its strength. The departures are spread over half a minute.
-- **On the way and inside** the peasant can't be selected or given orders. Enemies can still attack it on the way.
-- **Builders, repairers, fire-fighters** and peasants on their way to become militia finish their job first, then go in.
-- **At dawn** they come out and go back to the job they had: the same tree, mine, farm or shop, or the nearest one of its kind within 40 m if that is gone.
-- **No gathering at night.** A peasant indoors brings in nothing.
-- **Seen on the building:** under the health bar of each of your shelters with peasants inside, a badge shows a moon (the night) or a snowflake (the winter) and how many are in. Select the building and its panel says, for example, "4 peasants asleep inside" or "3 peasants inside for the winter". They still count in your statistics.
-- **Walks are hurried.** The way in and out is sped up (up to twice the speed) so that it takes at most a twentieth of the day.
-- **No shelter:** a peasant whose player has none stops where it stands until one is built.
-- **Shelter lost:** if its building drops below 10% or is destroyed, the peasant comes out and looks for the next shelter (or goes to work, by day).
-- **Fire:** when a shelter burns, its sleepers and those on their way in come out to put the fire out, then repair the building. Done, they go back in if it is still night, else back to their work. Nobody goes into a burning shelter.
-- **The alarm:** at night or in winter, an enemy soldier within 30 m of a shelter wakes the peasants asleep in that building, and only those. Peasants on their way to it go to another shelter ([woken by the enemy](#woken-by-the-enemy)).
-- **Settlement removed:** when a village or town is removed, the peasants asleep in it go to another of your settlements and walk to the next shelter, instead of being lost with it.
+- **Au crépuscule** (quand la lumière du jour tombe sous la moitié), chaque paysan gagne à pied l'abri le plus proche parmi les vôtres : une maison, un village, le manoir, un donjon, un château ou un palais. Des fondations ne comptent pas, ni un bâtiment à moins de 10 % de sa solidité. Les départs s'échelonnent sur une demi-minute.
+- **En chemin et à l'intérieur,** le paysan ne peut être ni sélectionné ni commandé. En chemin, les ennemis peuvent toujours l'attaquer.
+- **Les bâtisseurs, les réparateurs, ceux qui combattent un incendie** et les paysans en route pour devenir miliciens finissent d'abord leur tâche, puis rentrent.
+- **À l'aube,** ils ressortent et reprennent leur travail : le même arbre, la même mine, la même ferme ou la même boutique, ou le plus proche du même genre à moins de 40 m s'il n'existe plus.
+- **Pas de récolte la nuit.** Un paysan à l'intérieur ne rapporte rien.
+- **Visible sur le bâtiment :** sous la barre de santé de chacun de vos abris où se trouvent des paysans, un insigne montre une lune (la nuit) ou un flocon de neige (l'hiver) et leur nombre. Sélectionnez le bâtiment, et son panneau dit par exemple « 4 paysans dorment ici » ou « 3 paysans à l'abri pour l'hiver ». Ils comptent toujours dans vos statistiques.
+- **Les trajets sont pressés.** L'aller et le retour sont accélérés (jusqu'à deux fois la vitesse) pour durer au plus un vingtième du jour.
+- **Sans abri :** un paysan dont le joueur n'en a aucun s'arrête où il est jusqu'à ce qu'on en construise un.
+- **Abri perdu :** si son bâtiment tombe sous 10 % ou est détruit, le paysan sort et cherche l'abri suivant (ou va travailler, s'il fait jour).
+- **Incendie :** quand un abri brûle, ses dormeurs et ceux qui sont en route sortent éteindre le feu, puis réparent le bâtiment. Ensuite, ils rentrent s'il fait encore nuit, sinon ils retournent au travail. Personne n'entre dans un abri en feu.
+- **L'alerte :** la nuit ou en hiver, un soldat ennemi à moins de 30 m d'un abri réveille les paysans qui dorment dans ce bâtiment, et eux seuls. Ceux qui sont en route vers lui vont dans un autre abri ([réveillés par l'ennemi](#woken-by-the-enemy)).
+- **Colonie supprimée :** quand un village ou une ville est supprimé, les paysans qui y dorment passent à une autre de vos colonies et marchent jusqu'à l'abri suivant, au lieu d'être perdus avec elle.
 
-## Woken by the enemy <!-- #woken-by-the-enemy -->
+## Réveillés par l'ennemi <!-- #woken-by-the-enemy -->
 
-Peasants woken by an enemy at their door do the first of these that they can:
+Les paysans réveillés par un ennemi à leur porte font la première de ces choses qui leur est possible :
 
-1. **Put out a fire** in one of your shelters within 60 m.
-2. **Repair** a damaged shelter within 60 m, if at least five of its peasants are there for each enemy soldier at it.
-3. **Flee** to the nearest safe shelter and sleep on there. A safe shelter has no enemy near it and isn't burning.
-4. **Run** from the enemy, if there is no safe shelter. They go back to bed when the enemy is gone.
+1. **Éteindre un incendie** dans un de vos abris à moins de 60 m.
+2. **Réparer** un abri endommagé à moins de 60 m, s'il y a là au moins cinq de ses paysans pour chaque soldat ennemi présent.
+3. **Fuir** vers l'abri sûr le plus proche et y continuer leur nuit. Un abri sûr n'a pas d'ennemi à proximité et ne brûle pas.
+4. **Courir** loin de l'ennemi, s'il n'y a pas d'abri sûr. Ils retournent se coucher quand l'ennemi est parti.
 
-**They don't work at night.** Peasants who are awake at night, because of an enemy or a fire, refuse to farm, cut wood, mine, work in a shop or put up new buildings until dawn, even when you order it. You can still move them, have them put out fires and make repairs, and call them to the militia. Farmers woken in winter refuse work in the same way.
+**Ils ne travaillent pas la nuit.** Les paysans éveillés la nuit, à cause d'un ennemi ou d'un incendie, refusent jusqu'à l'aube de cultiver, de couper du bois, d'extraire, de tenir une boutique ou d'élever de nouveaux bâtiments, même si vous l'ordonnez. Vous pouvez toujours les déplacer, leur faire éteindre des incendies et réparer, et les appeler dans la milice. Les fermiers réveillés en hiver refusent le travail de la même façon.
 
-## Winter <!-- #winter -->
+## L'hiver <!-- #winter -->
 
-- **Farmers** go in at winter's first dusk and come out at spring's first dawn. Other peasants keep their normal day.
-- **Support goes on.** A farmer indoors still counts towards your food support, scaled for the winter as every farmer is ([fields in winter](seasons-weather.md#fields-in-winter)).
-- **Winter crafts.** Each farmer indoors adds **0.2%** to the wood and gold your peasants deliver, at most **5%** (25 farmers). Stone gets it too, as materials. Food doesn't. The top bar shows it, for example "Crafts +1.4%".
+- **Les fermiers** rentrent au premier crépuscule de l'hiver et ressortent à la première aube du printemps. Les autres paysans gardent leurs journées habituelles.
+- **Le ravitaillement continue.** Un fermier à l'intérieur compte toujours dans votre ravitaillement, réduit pour l'hiver comme celui de tout fermier ([les champs en hiver](seasons-weather.md#fields-in-winter)).
+- **Artisanat d'hiver.** Chaque fermier à l'intérieur ajoute **0,2 %** au bois et à l'or que livrent vos paysans, au plus **5 %** (25 fermiers). La pierre en profite aussi, sous forme de matériaux. Pas la nourriture. La barre du haut l'affiche, par exemple « Artisanat +1,4 % ».
 
-## What it means for you <!-- #what-it-means-for-you -->
+## Ce que cela signifie pour vous <!-- #what-it-means-for-you -->
 
-- Your income stops at night. Gather by day what the night won't bring, and keep food stored for winter.
-- A sleeping town's fields and mines are empty: night is a good time to raid, for you and for your enemies. A raid on one house or village doesn't wake the rest of the town, so keep soldiers near your outlying shelters.
-- Idle-peasant counts leave out peasants who are going in, inside or waiting.
+- La nuit, vos revenus s'arrêtent. Récoltez de jour ce que la nuit n'apportera pas, et gardez des réserves de nourriture pour l'hiver.
+- Les champs et les mines d'une ville endormie sont déserts : la nuit est un bon moment pour un raid, pour vous comme pour vos ennemis. Un raid sur une maison ou un village ne réveille pas le reste de la ville : gardez donc des soldats près de vos abris isolés.
+- Le compte des paysans oisifs laisse de côté ceux qui rentrent, qui sont à l'intérieur ou qui attendent.
 
-![Peasants walking home to a village at dusk](shot:mech-peasants-dusk)
+![Des paysans rentrent au village au crépuscule](shot:mech-peasants-dusk)

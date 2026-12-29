@@ -1,54 +1,54 @@
 ---
-title: Siege
+title: Siège
 order: 110
 translation-of: 5cb1ea8e2fff
 ---
 
-# Siege <!-- #siege -->
+# Siège <!-- #siege -->
 
-Buildings and walls are tough. A sword or a spear does only **0.1** structural damage a blow, so an army without siege engines can take an age over a single house. To break a town you need the right tools.
+Les bâtiments et les murs sont solides. Une épée ou une lance n'inflige que **0,1** dégât de structure par coup : une armée sans engins de siège peut mettre une éternité à venir à bout d'une seule maison. Pour briser une ville, il vous faut les bons outils.
 
-## Structural damage <!-- #structural-damage -->
+## Dégâts de structure <!-- #structural-damage -->
 
-Damage to buildings is counted separately from damage to units. Some examples from the game set:
+Les dégâts aux bâtiments se comptent à part de ceux aux unités. Quelques exemples tirés des données du jeu :
 
-| Attacker | Structural damage |
+| Attaquant | Dégâts de structure |
 |---|---|
-| soldiers, peasants | 0.1 a blow |
-| [Sapper](../units/sapper.md) | 20 a blow |
-| [Battering Ram](../units/battering-ram.md), [Fomorian Beast](../units/rock-thrower.md) | 40 a blow |
-| [Mangonel](../units/mangonel.md) ball | 40 |
-| [Bombard](../units/bombard.md) ball | 50 |
-| [Trebuchet](../units/trebuchet.md) ball | 65 |
-| [Rocket Launcher](../units/rocket-launcher.md) | 135 a blow, rockets 250 near where they land |
-| [Imperial War Elephant](../units/war-elephant.md), large elementals | 80 to 100 |
-| [Archangel](../units/michael.md), [Abaddon](../units/abaddon.md) | 150 |
+| soldats, paysans | 0,1 par coup |
+| [Sapeur](../units/sapper.md) | 20 par coup |
+| [Bélier](../units/battering-ram.md), [bête fomorienne](../units/rock-thrower.md) | 40 par coup |
+| Boulet de [mangonneau](../units/mangonel.md) | 40 |
+| Boulet de [bombarde](../units/bombard.md) | 50 |
+| Boulet de [trébuchet](../units/trebuchet.md) | 65 |
+| [Lance-fusées](../units/rocket-launcher.md) | 135 par coup, fusées 250 près du point d'impact |
+| [Éléphant de guerre impérial](../units/war-elephant.md), grands élémentaires | 80 à 100 |
+| [L'Archange](../units/michael.md), [Abaddon](../units/abaddon.md) | 150 |
 
-Fire does steady damage too ([buildings and construction](buildings-and-construction.md#fire)).
+Le feu inflige lui aussi des dégâts continus ([bâtiments et construction](buildings-and-construction.md#fire)).
 
-## Siege engines <!-- #siege-engines -->
+## Engins de siège <!-- #siege-engines -->
 
-- **Ranges.** Siege engines shoot far (a mangonel 90 m, a bombard 150 m, a trebuchet 160 m, rockets 200 m) but can't hit anything close: 15 m for a mangonel, 20 m for a trebuchet or bombard, 25 m for rockets.
-- **Setting up.** A trebuchet is built on the spot and must be packed up ([Limber](../commands/limber.md), 5 seconds) to move and [unpacked](../commands/unlimber.md) to shoot. The rocket launcher does the same. Mangonels and bombards shoot straight away.
-- **Splash.** Stones hit everyone within 8 m of where they land, your own men included ([combat](combat.md#splash-and-friendly-fire)). Builders and repairers at a building that is hit are hurt too.
-- **Greek fire** (trebuchet research) sets buildings within 10 m alight.
-- **Ammunition** runs out; a [Supply Wagon](../units/supply-wagon.md) refills them.
-- **Protect them.** Siege engines are slow and weak close up. Light cavalry and hand-to-hand troops make short work of an unguarded one.
+- **Portées.** Les engins de siège tirent loin (un mangonneau à 90 m, une bombarde à 150 m, un trébuchet à 160 m, des fusées à 200 m), mais ne peuvent rien toucher de près : 15 m pour un mangonneau, 20 m pour un trébuchet ou une bombarde, 25 m pour les fusées.
+- **Mise en place.** Un trébuchet est construit sur place ; il faut l'[atteler](../commands/limber.md) (5 secondes) pour le déplacer et le [mettre en batterie](../commands/unlimber.md) pour tirer. Il en va de même du lance-fusées. Les mangonneaux et les bombardes tirent sans attendre.
+- **Dégâts de zone.** Les pierres touchent tout le monde dans un rayon de 8 m autour de leur point de chute, vos propres hommes compris ([combat](combat.md#splash-and-friendly-fire)). Ceux qui construisent ou réparent un bâtiment touché sont blessés aussi.
+- **Le feu grégeois** (recherche pour le trébuchet) embrase les bâtiments dans un rayon de 10 m.
+- **Les munitions** s'épuisent ; un [chariot de ravitaillement](../units/supply-wagon.md) les reconstitue.
+- **Protégez-les.** Les engins de siège sont lents et faibles de près. La cavalerie légère et les troupes de corps à corps ne font qu'une bouchée d'un engin sans escorte.
 
-## Getting over and through walls <!-- #getting-over-and-through-walls -->
+## Franchir les murs <!-- #getting-over-and-through-walls -->
 
-- **[Siege Tower](../units/siege-tower.md):** pushed up to a wall, it lets the troops inside [scale](../commands/scale-siege-tower.md) it and come down on the far side.
-- **[Sappers](../units/sapper.md)** dig [explosive mines](../buildings/explosive-mine.md) (research at the Armoury) under walls and buildings and set them off. An enemy sapper can [defuse](../commands/defuse-mine.md) a mine.
-- **[Spies](../units/spy.md)** can set buildings on fire ([Arson Attack](../commands/arson.md)) and [blow open gates](../commands/blow-open-gates.md).
-- **A blocked path:** when a wall stands between soldiers and their target, the original makes them attack the wall (not yet in this version of wkbai).
+- **[Tour de siège](../units/siege-tower.md) :** poussée contre un mur, elle permet aux troupes de la [gravir](../commands/scale-siege-tower.md) et de redescendre de l'autre côté.
+- **Les [sapeurs](../units/sapper.md)** creusent des [mines explosives](../buildings/explosive-mine.md) (recherche à l'armurerie) sous les murs et les bâtiments et les font exploser. Un sapeur ennemi peut [désamorcer](../commands/defuse-mine.md) une mine.
+- **Les [espions](../units/spy.md)** peuvent mettre le feu aux bâtiments ([Incendier](../commands/arson.md)) et [faire sauter les portes](../commands/blow-open-gates.md).
+- **Un chemin bloqué :** quand un mur se dresse entre des soldats et leur cible, l'original leur fait attaquer le mur (pas encore dans cette version de wkbai).
 
-## Defending <!-- #defending -->
+## Se défendre <!-- #defending -->
 
-- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), [Unaligned to Technological](../upgrades/unaligned-wall-to-technological-wall.md), [Technological to Celestial](../upgrades/technological-wall-to-celestial-wall.md)).
-- **Gatehouses** let your troops out and keep enemies in front of the wall. Open and close them from their panel.
-- **Towers and forts** shoot when garrisoned ([garrisons](buildings-and-construction.md#garrisons)). A garrison is thrown out, unhurt, when its building falls below 10%.
-- **Repair** walls with peasants ([Repair Wall](../commands/repair-wall.md)), even under attack.
+- **Les murs** viennent avec la ville. La recherche de la maison des guildes transforme votre palissade en murs de pierre, puis en murs de la Renaissance et en murs impériaux ([Passage au mur fortifié](../upgrades/stockade-to-unaligned-wall.md), [Passage au mur crénelé](../upgrades/unaligned-wall-to-technological-wall.md), [Passage au rempart](../upgrades/technological-wall-to-celestial-wall.md)).
+- **Les portes fortifiées** laissent sortir vos troupes et tiennent les ennemis devant le mur. Ouvrez-les et fermez-les depuis leur panneau.
+- **Les tours et les forts** tirent quand ils ont une garnison ([garnisons](buildings-and-construction.md#garrisons)). Une garnison est expulsée, indemne, quand son bâtiment tombe sous 10 %.
+- **Réparez** les murs avec des paysans ([Réparer le mur](../commands/repair-wall.md)), même pendant une attaque.
 
-![A trebuchet and mangonels shelling a stone wall while pikemen guard them](shot:mech-siege-trebuchet)
+![Un trébuchet et des mangonneaux pilonnent un mur de pierre sous la garde de piquiers](shot:mech-siege-trebuchet)
 
-> **wkbai.** Neither the original nor wkbai has walkable wall tops: the siege tower's troops land on the ground beyond the wall.
+> **wkbai.** Ni l'original ni wkbai ne permettent de marcher sur les murs : les troupes de la tour de siège arrivent au sol, de l'autre côté.

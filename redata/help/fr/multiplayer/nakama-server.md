@@ -1,78 +1,78 @@
 ---
-title: Hosting a Nakama server
+title: Héberger un serveur Nakama
 order: 61
 parent: options
 translation-of: 3b77372b809d
 ---
 
-# Hosting a Nakama server <!-- #hosting-a-nakama-server -->
+# Héberger un serveur Nakama <!-- #hosting-a-nakama-server -->
 
-This guide shows you how to run your own game list server for wkbai's online play, step by step. You need it only if you want players outside your local network to find each other's games in [Find Games](../ui/frontend/multiplayer/index.md#find-games). Games on your local network are found without any server.
+Ce guide vous montre, étape par étape, comment faire tourner votre propre serveur de liste de parties pour le jeu en ligne de wkbai. Vous n'en avez besoin que si des joueurs extérieurs à votre réseau local doivent trouver les parties des uns et des autres dans [Chercher des parties](../ui/frontend/multiplayer/index.md#find-games). Les parties de votre réseau local se trouvent sans aucun serveur.
 
-wkbai has no official server built in. Anyone can run one, for themselves, their friends or a whole community. Each player then enters its address on the [Online options](../options/online.md) page.
+wkbai n'a pas de serveur officiel intégré. N'importe qui peut en faire tourner un, pour soi, pour ses amis ou pour toute une communauté. Chaque joueur en indique ensuite l'adresse dans la page [Options en ligne](../options/online.md).
 
-## What the server does <!-- #what-the-server-does -->
+## Ce que fait le serveur <!-- #what-the-server-does -->
 
-wkbai uses Nakama, a game server by Heroic Labs. Nakama is free software under the Apache-2.0 licence. wkbai doesn't ship it: you download it from Heroic Labs when you follow this guide.
+wkbai utilise Nakama, un serveur de jeu de Heroic Labs. Nakama est un logiciel libre sous licence Apache-2.0. Il n'est pas livré avec wkbai : vous le téléchargez auprès de Heroic Labs en suivant ce guide.
 
-The server does three jobs:
+Le serveur a trois tâches :
 
-- **Sign-in:** each wkbai signs in with a random id it makes the first time (kept in `matchmaking.json` in your user folder, `%APPDATA%\wkbai`). Nakama makes an account for it. There is no registration and no password.
-- **The game list:** a player who hosts a game writes its listing to the server (name, map, players, lock, mods, version and network addresses) and writes it again every 20 seconds. Find Games leaves out a listing that hasn't been written for 60 seconds, because its host is gone.
-- **Meeting and relay:** when you join, the two computers first swap their addresses through the server and try to connect directly. If that doesn't work within about 9 seconds, the game's traffic goes through the server instead (the relay).
+- **L'identification :** chaque wkbai s'identifie avec un identifiant aléatoire qu'il crée la première fois (conservé dans `matchmaking.json`, dans votre dossier personnel, `%APPDATA%\wkbai`). Nakama lui ouvre un compte. Il n'y a ni inscription ni mot de passe.
+- **La liste des parties :** le joueur qui héberge une partie écrit son annonce sur le serveur (nom, carte, joueurs, verrou, mods, version et adresses réseau) et la récrit toutes les 20 secondes. « Chercher des parties » laisse de côté une annonce qui n'a pas été récrite depuis 60 secondes, car son hôte n'est plus là.
+- **La rencontre et le relais :** quand vous rejoignez une partie, les deux ordinateurs échangent d'abord leurs adresses par le serveur et essaient de se connecter directement. S'ils n'y parviennent pas en 9 secondes environ, les échanges de la partie passent par le serveur (le relais).
 
-wkbai needs nothing special on the server: no server module, no scripts, no leaderboards, only Nakama itself with a few settings. wkbai's source has a ready-made setup for it, the `server` folder. This guide uses that folder. The file `SOURCE.txt` beside `wkbai.exe` says where to get wkbai's source.
+wkbai n'a besoin de rien de particulier sur le serveur : ni module, ni scripts, ni classements, seulement Nakama avec quelques réglages. Le code source de wkbai en contient une configuration toute prête, le dossier `server`. Ce guide s'en sert. Le fichier `SOURCE.txt`, à côté de `wkbai.exe`, dit où obtenir le code source de wkbai.
 
-## Choose where it runs <!-- #choose-where-it-runs -->
+## Choisir où l'installer <!-- #choose-where-it-runs -->
 
-| | A rented server (VPS) | Your own PC |
+| | Un serveur loué (VPS) | Votre propre PC |
 |---|---|---|
-| Good for | a server many people use, always on | trying it out, a few friends, a LAN party over the internet |
-| Costs | a small monthly fee (1 CPU and 1 to 2 GB of memory is plenty) | nothing, but your PC must be on |
-| Address | a domain name, with HTTPS | your internet address and a port, without HTTPS |
-| Needs | a Linux server and a domain name | Docker Desktop, and a port opened on your router |
+| Convient pour | un serveur très fréquenté, toujours allumé | un essai, quelques amis, une soirée jeu en réseau par Internet |
+| Coût | un petit abonnement mensuel (1 processeur et 1 à 2 Go de mémoire suffisent largement) | rien, mais votre PC doit être allumé |
+| Adresse | un nom de domaine, avec HTTPS | votre adresse Internet et un port, sans HTTPS |
+| Il faut | un serveur Linux et un nom de domaine | Docker Desktop, et un port ouvert sur votre routeur |
 
-If you only want to see how it works, start with [your own PC](#way-b-on-your-own-windows-pc). For a server other people rely on, use [a rented server](#way-a-on-a-rented-server).
+Si vous voulez seulement voir comment cela marche, commencez par [votre propre PC](#way-b-on-your-own-windows-pc). Pour un serveur sur lequel d'autres comptent, prenez [un serveur loué](#way-a-on-a-rented-server).
 
-## Way A: on a rented server <!-- #way-a-on-a-rented-server -->
+## Méthode A : sur un serveur loué <!-- #way-a-on-a-rented-server -->
 
-This sets up Nakama, its database (PostgreSQL), Caddy (a web server that gets a free HTTPS certificate from Let's Encrypt) and, if you want, a STUN server. All of them run in Docker.
+On installe ici Nakama, sa base de données (PostgreSQL), Caddy (un serveur web qui obtient un certificat HTTPS gratuit auprès de Let's Encrypt) et, si vous le voulez, un serveur STUN. Tout cela tourne dans Docker.
 
-### 1. Rent a server and a name <!-- #1-rent-a-server-and-a-name -->
+### 1. Louer un serveur et un nom <!-- #1-rent-a-server-and-a-name -->
 
-1. Rent a small Linux server from any hosting company. These steps assume Ubuntu 24.04 LTS (64-bit). Note its public IP address.
-2. Get a domain name, or a subdomain of one you have, for example `games.example.org`.
-3. In your domain's DNS settings, add an **A record** for that name that points to the server's IP address (and an AAAA record if the server has an IPv6 address). It can take a while before the name works everywhere.
+1. Louez un petit serveur Linux chez l'hébergeur de votre choix. Ces étapes supposent Ubuntu 24.04 LTS (64 bits). Notez son adresse IP publique.
+2. Procurez-vous un nom de domaine, ou un sous-domaine de celui que vous avez, par exemple `games.example.org`.
+3. Dans les paramètres DNS de votre domaine, ajoutez pour ce nom un **enregistrement A** qui pointe vers l'adresse IP du serveur (et un enregistrement AAAA si le serveur a une adresse IPv6). Il faut parfois un certain temps pour que le nom fonctionne partout.
 
-### 2. Install Docker <!-- #2-install-docker -->
+### 2. Installer Docker <!-- #2-install-docker -->
 
-Log in to the server with SSH and run Docker's install script, as Docker's documentation shows it:
+Connectez-vous au serveur en SSH et lancez le script d'installation de Docker, comme le montre la documentation de Docker :
 
 ```sh
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 ```
 
-Check that it works:
+Vérifiez que cela fonctionne :
 
 ```sh
 sudo docker run hello-world
 ```
 
-It prints a short greeting from Docker. The script also installs Docker Compose (`docker compose`). In the steps below, put `sudo` before `docker` unless you have added your user to the `docker` group.
+Docker affiche un court message d'accueil. Le script installe aussi Docker Compose (`docker compose`). Dans les étapes qui suivent, mettez `sudo` devant `docker`, sauf si vous avez ajouté votre utilisateur au groupe `docker`.
 
-### 3. Open the firewall <!-- #3-open-the-firewall -->
+### 3. Ouvrir le pare-feu <!-- #3-open-the-firewall -->
 
-The server needs these ports open to the internet:
+Ces ports du serveur doivent être ouverts sur Internet :
 
-| Port | What for |
+| Port | Usage |
 |---|---|
-| TCP 22 | SSH, so that you can still log in |
-| TCP 80 | Caddy, to get and renew the certificate |
-| TCP 443 | HTTPS: wkbai's sign-in, the game list and the realtime connection |
-| UDP 3478 | the STUN server, if you run it (step 6) |
+| TCP 22 | SSH, pour que vous puissiez toujours vous connecter |
+| TCP 80 | Caddy, pour obtenir et renouveler le certificat |
+| TCP 443 | HTTPS : l'identification de wkbai, la liste des parties et la connexion en temps réel |
+| UDP 3478 | le serveur STUN, si vous l'utilisez (étape 6) |
 
-With Ubuntu's own firewall:
+Avec le pare-feu d'Ubuntu :
 
 ```sh
 sudo ufw allow 22/tcp
@@ -82,34 +82,34 @@ sudo ufw allow 3478/udp
 sudo ufw enable
 ```
 
-Many hosting companies also have a firewall in their web control panel. Open the same ports there.
+Beaucoup d'hébergeurs ont aussi un pare-feu dans leur panneau de gestion web. Ouvrez-y les mêmes ports.
 
-Never open 7350, 7351 or 5432 on this server: Nakama's own ports and the database stay inside, and only Caddy talks to the internet. See [The ports](#the-ports).
+N'ouvrez jamais 7350, 7351 ni 5432 sur ce serveur : les ports de Nakama et la base de données restent à l'intérieur, et seul Caddy parle à Internet. Voir [Les ports](#the-ports).
 
-### 4. Get the server folder <!-- #4-get-the-server-folder -->
+### 4. Récupérer le dossier server <!-- #4-get-the-server-folder -->
 
-Copy the `server` folder of wkbai's source to the server, for example with `git`:
+Copiez sur le serveur le dossier `server` du code source de wkbai, par exemple avec `git` :
 
 ```sh
 git clone <the address of wkbai's source>
 cd wkbai/server
 ```
 
-Or copy the folder with any file transfer tool (SFTP, `scp`) and `cd` into it. It holds:
+Ou copiez le dossier avec n'importe quel outil de transfert de fichiers (SFTP, `scp`) et entrez-y avec `cd`. Il contient :
 
-- `docker-compose.yml`: the four programs and how they start;
-- `nakama.yml`: Nakama's settings for wkbai;
-- `Caddyfile`: HTTPS for your domain;
-- `make_env.py`: writes your keys;
-- `README.md`: the same setup, in short.
+- `docker-compose.yml` : les quatre programmes et la façon dont ils démarrent ;
+- `nakama.yml` : les réglages de Nakama pour wkbai ;
+- `Caddyfile` : HTTPS pour votre domaine ;
+- `make_env.py` : écrit vos clés ;
+- `README.md` : la même installation, en bref.
 
-### 5. Make your keys <!-- #5-make-your-keys -->
+### 5. Créer vos clés <!-- #5-make-your-keys -->
 
 ```sh
 python3 make_env.py games.example.org
 ```
 
-Use your own domain name. This writes a file `.env` beside it with your domain and new random keys for everything that has a default in Nakama (see [The keys](#the-keys)). It prints what players enter:
+Mettez votre propre nom de domaine. La commande écrit à côté un fichier `.env` avec votre domaine et de nouvelles clés aléatoires pour tout ce qui a une valeur par défaut dans Nakama (voir [Les clés](#the-keys)). Elle affiche ce que les joueurs doivent saisir :
 
 ```
 Players set, on the Options page (Online):
@@ -117,64 +117,64 @@ Players set, on the Options page (Online):
   Nakama server key:  wkbai-...
 ```
 
-Keep `.env` safe and make a copy of it somewhere else. If you lose it and make new keys, every player has to enter the new server key. `make_env.py` never overwrites an existing `.env`.
+Gardez `.env` en lieu sûr et faites-en une copie ailleurs. Si vous le perdez et créez de nouvelles clés, chaque joueur devra saisir la nouvelle clé du serveur. `make_env.py` n'écrase jamais un `.env` existant.
 
-### 6. Start it <!-- #6-start-it -->
+### 6. Démarrer <!-- #6-start-it -->
 
 ```sh
 docker compose up -d
 docker compose --profile stun up -d
 ```
 
-The first line starts Nakama, PostgreSQL and Caddy. The second line also starts the STUN server (coturn, STUN only). It is optional but recommended: it tells players their public address, which most direct connections between home networks need. Without your own, players use a public one.
+La première ligne démarre Nakama, PostgreSQL et Caddy. La seconde démarre en plus le serveur STUN (coturn, STUN seulement). Il est facultatif mais recommandé : il indique aux joueurs leur adresse publique, dont la plupart des connexions directes entre réseaux domestiques ont besoin. Si vous n'en avez pas, les joueurs utilisent un serveur public.
 
-Watch Nakama start:
+Regardez Nakama démarrer :
 
 ```sh
 docker compose logs -f nakama
 ```
 
-It is ready when the log says `Startup done`. Press Ctrl+C to stop watching; the server keeps running. The containers start again by themselves after the server reboots.
+Il est prêt quand le journal affiche `Startup done`. Ctrl+C arrête l'affichage ; le serveur continue de tourner. Après un redémarrage du serveur, les conteneurs repartent d'eux-mêmes.
 
-### 7. Check it from outside <!-- #7-check-it-from-outside -->
+### 7. Vérifier depuis l'extérieur <!-- #7-check-it-from-outside -->
 
-From any computer:
+Depuis n'importe quel ordinateur :
 
 ```sh
 curl https://games.example.org/healthcheck
 ```
 
-The answer is `{}`. You can also open that address in a browser. If it fails, see [Problems](#problems).
+La réponse est `{}`. Vous pouvez aussi ouvrir cette adresse dans un navigateur. En cas d'échec, voir [Problèmes](#problems).
 
-### 8. Tell the players <!-- #8-tell-the-players -->
+### 8. Prévenir les joueurs <!-- #8-tell-the-players -->
 
-Give your players the two lines that `make_env.py` printed, and the STUN address if you started it (`games.example.org:3478`). The server key is in every player's settings, so it is no secret: you can publish it with the address. Then [set up wkbai](#set-up-wkbai).
+Donnez à vos joueurs les deux lignes affichées par `make_env.py`, et l'adresse STUN si vous avez démarré ce serveur (`games.example.org:3478`). La clé du serveur figure dans les paramètres de chaque joueur, elle n'est donc pas secrète : vous pouvez la publier avec l'adresse. Passez ensuite à [la configuration de wkbai](#set-up-wkbai).
 
-## Way B: on your own Windows PC <!-- #way-b-on-your-own-windows-pc -->
+## Méthode B : sur votre propre PC Windows <!-- #way-b-on-your-own-windows-pc -->
 
-This runs Nakama and its database in Docker Desktop on your PC. You play on the same PC as usual.
+Nakama et sa base de données tournent ici dans Docker Desktop, sur votre PC. Vous jouez sur ce même PC, comme d'habitude.
 
-### 1. Install Docker Desktop <!-- #1-install-docker-desktop -->
+### 1. Installer Docker Desktop <!-- #1-install-docker-desktop -->
 
-1. Download Docker Desktop for Windows from docker.com and install it. It uses WSL 2; let the installer turn it on if it asks, and restart when it asks.
-2. Start Docker Desktop and wait until it says the engine is running.
-3. Open PowerShell and check:
+1. Téléchargez Docker Desktop pour Windows sur docker.com et installez-le. Il utilise WSL 2 ; laissez l'installateur l'activer s'il le demande, et redémarrez quand il le demande.
+2. Lancez Docker Desktop et attendez qu'il indique que le moteur tourne.
+3. Ouvrez PowerShell et vérifiez :
 
    ```
    docker run hello-world
    ```
 
-### 2. Make a folder with the files <!-- #2-make-a-folder-with-the-files -->
+### 2. Créer un dossier avec les fichiers <!-- #2-make-a-folder-with-the-files -->
 
-1. Copy the `server` folder of wkbai's source to a folder of your own, for example `C:\nakama`. You need `nakama.yml` and `make_env.py` from it.
-2. Make the keys. Any name with a dot will do here; the home setup doesn't use it, and you can ignore the `https://` line it prints:
+1. Copiez le dossier `server` du code source de wkbai dans un dossier à vous, par exemple `C:\nakama`. Vous avez besoin de `nakama.yml` et de `make_env.py`.
+2. Créez les clés. N'importe quel nom contenant un point convient ici ; l'installation à domicile ne s'en sert pas, et vous pouvez ignorer la ligne `https://` affichée :
 
    ```
    cd C:\nakama
    python make_env.py home.example
    ```
 
-   This needs Python (from python.org or the Microsoft Store). Without Python, write the file `.env` yourself in Notepad, with the same names as in [The keys](#the-keys) and a long random value for each, made of letters, digits, `-` and `_` only:
+   Il faut Python (de python.org ou du Microsoft Store). Sans Python, écrivez vous-même le fichier `.env` dans le Bloc-notes, avec les mêmes noms que dans [Les clés](#the-keys) et, pour chacun, une longue valeur au hasard, faite uniquement de lettres, de chiffres, de `-` et de `_` :
 
    ```
    POSTGRES_PASSWORD=...
@@ -187,7 +187,7 @@ This runs Nakama and its database in Docker Desktop on your PC. You play on the 
    HTTP_KEY=...
    ```
 
-3. In the same folder, make a file `docker-compose.home.yml` with this text. It is the `server` folder's setup without Caddy and STUN, with Nakama's port open on your PC:
+3. Dans le même dossier, créez un fichier `docker-compose.home.yml` avec le texte suivant. C'est la configuration du dossier `server` sans Caddy ni STUN, avec le port de Nakama ouvert sur votre PC :
 
    ```yaml
    # Nakama for wkbai on a home PC (no HTTPS): docker compose -f docker-compose.home.yml up -d
@@ -241,9 +241,9 @@ This runs Nakama and its database in Docker Desktop on your PC. You play on the 
      postgres:
    ```
 
-   Heroic Labs' own example file opens the database's port and the console to your whole network; this one doesn't.
+   Le fichier d'exemple de Heroic Labs ouvre le port de la base de données et la console à tout votre réseau ; celui-ci ne le fait pas.
 
-### 3. Start it <!-- #3-start-it -->
+### 3. Démarrer <!-- #3-start-it -->
 
 ```
 cd C:\nakama
@@ -251,38 +251,38 @@ docker compose -f docker-compose.home.yml up -d
 docker compose -f docker-compose.home.yml logs -f nakama
 ```
 
-Wait for `Startup done`, then press Ctrl+C. Open `http://127.0.0.1:7350/healthcheck` in your browser: it shows `{}`.
+Attendez `Startup done`, puis appuyez sur Ctrl+C. Ouvrez `http://127.0.0.1:7350/healthcheck` dans votre navigateur : la page affiche `{}`.
 
-If the log says Nakama can't read its config file, write the file's full path in the `volumes` line the way Heroic Labs' Docker guide shows it for Windows, for example `/c/nakama/nakama.yml:/nakama/data/wkbai.yml:ro`.
+Si le journal dit que Nakama ne peut pas lire son fichier de configuration, écrivez le chemin complet du fichier dans la ligne `volumes`, à la manière du guide Docker de Heroic Labs pour Windows, par exemple `/c/nakama/nakama.yml:/nakama/data/wkbai.yml:ro`.
 
-### 4. Let your friends in <!-- #4-let-your-friends-in -->
+### 4. Laisser entrer vos amis <!-- #4-let-your-friends-in -->
 
-On your own PC, wkbai reaches the server at `http://127.0.0.1:7350`. Players elsewhere need a way in through your router:
+Sur votre propre PC, wkbai atteint le serveur à l'adresse `http://127.0.0.1:7350`. Les joueurs qui sont ailleurs doivent pouvoir passer votre routeur :
 
-1. In your router's settings, forward **TCP port 7350** to your PC's local address (for example `192.168.1.20`). Look up "port forwarding" in your router's manual.
-2. Allow incoming TCP 7350 in Windows Defender Firewall if it asks, or add an inbound rule for it.
-3. Find your public internet address (any "what is my IP" website shows it). Your friends enter `http://<that address>:7350` as the **Nakama server**.
-4. Most home connections get a new public address now and then. A free dynamic DNS name keeps one name pointing at it.
+1. Dans les paramètres de votre routeur, redirigez le **port TCP 7350** vers l'adresse locale de votre PC (par exemple `192.168.1.20`). Cherchez « redirection de ports » (port forwarding) dans le manuel de votre routeur.
+2. Autorisez TCP 7350 en entrée dans le pare-feu Windows Defender s'il le demande, ou ajoutez-y une règle de trafic entrant.
+3. Trouvez votre adresse Internet publique (n'importe quel site « quelle est mon adresse IP » la montre). Vos amis saisissent `http://<that address>:7350` dans **Serveur Nakama**, avec votre adresse publique à la place de ce qui est entre chevrons.
+4. La plupart des connexions domestiques changent d'adresse publique de temps en temps. Un nom DNS dynamique gratuit pointe toujours vers la bonne.
 
-Forward only 7350. Never forward 7351 (the console).
+Ne redirigez que 7350. Ne redirigez jamais 7351 (la console).
 
-This way has no HTTPS: the sign-in token goes over the internet unencrypted. That is fine among friends; for a public server, use [a rented server](#way-a-on-a-rented-server).
+Cette méthode n'offre pas HTTPS : le jeton d'identification circule en clair sur Internet. Entre amis, cela convient ; pour un serveur public, prenez [un serveur loué](#way-a-on-a-rented-server).
 
-Some internet providers share one public address among many customers (carrier-grade NAT). Then port forwarding can't work: if the address your router shows for itself differs from the one websites show, you are behind one. Use a rented server instead.
+Certains fournisseurs d'accès partagent une même adresse publique entre de nombreux clients (carrier-grade NAT). La redirection de ports ne peut alors pas fonctionner : si l'adresse que votre routeur affiche pour lui-même n'est pas celle que montrent les sites web, vous êtes dans ce cas. Prenez plutôt un serveur loué.
 
-## Set up wkbai <!-- #set-up-wkbai -->
+## Configurer wkbai <!-- #set-up-wkbai -->
 
-Every player, the server's owner too, does this once:
+Chaque joueur, le propriétaire du serveur compris, fait ceci une fois :
 
-1. Open **Options** and go to the **Online** page.
-2. **Nakama server:** the address, for example `https://games.example.org` (rented server), `http://203.0.113.5:7350` (someone's home PC) or `http://127.0.0.1:7350` (the server is on this PC). Always with `https://` or `http://`; with the port when it isn't the usual one.
-3. **Nakama server key:** the `SERVER_KEY` from the server's `.env`.
-4. **Its name in the game list:** any name, up to 40 characters, for the heading of this server's games in Find Games, for example your community's name. Empty: "Nakama".
-5. **Games through the Nakama server:** leave it at **If direct fails**.
-6. **STUN server (public address):** `games.example.org:3478` if the server runs the STUN server; otherwise leave it empty.
-7. Press **OK**. wkbai signs in at once.
+1. Ouvrez les **Options** et allez à la page **En ligne**.
+2. **Serveur Nakama :** l'adresse, par exemple `https://games.example.org` (serveur loué), `http://203.0.113.5:7350` (le PC de quelqu'un) ou `http://127.0.0.1:7350` (le serveur est sur ce PC). Toujours avec `https://` ou `http://` ; avec le port si ce n'est pas le port habituel.
+3. **Clé du serveur Nakama :** la valeur `SERVER_KEY` du fichier `.env` du serveur.
+4. **Son nom dans la liste des parties :** un nom de votre choix, 40 caractères au plus, qui sert de titre aux parties de ce serveur dans « Chercher des parties », par exemple le nom de votre communauté. Vide : « Nakama ».
+5. **Parties par le serveur Nakama :** laissez **Si la connexion directe échoue**.
+6. **Serveur STUN (adresse publique) :** `games.example.org:3478` si le serveur fait tourner le serveur STUN ; sinon, laissez le champ vide.
+7. Cliquez sur **OK**. wkbai s'identifie aussitôt.
 
-[Online](../options/online.md) explains each of these settings. They are kept in `wkconfig.json`, where they look like this:
+La page [En ligne](../options/online.md) explique chacun de ces paramètres. Ils sont conservés dans `wkconfig.json`, sous cette forme :
 
 ```json
 "matchmaking": {
@@ -291,132 +291,132 @@ Every player, the server's owner too, does this once:
 }
 ```
 
-## Check that it works <!-- #check-that-it-works -->
+## Vérifier que tout fonctionne <!-- #check-that-it-works -->
 
-1. Open **Multiplayer** and the **Find Games** tab. Below the local network's games there is a heading with your server's name. While wkbai signs in, it says "(signing in)". When it is ready and nobody hosts, it says "(no games found)". If it says "(failed: ...)", see [Problems](#problems).
+1. Ouvrez **Multijoueur**, puis l'onglet **Chercher des parties**. Sous les parties du réseau local se trouve un titre au nom de votre serveur. Pendant que wkbai s'identifie, il indique « (connexion) ». Quand il est prêt et que personne n'héberge, il indique « (aucune partie trouvée) ». S'il indique « (échec : ...) », voir [Problèmes](#problems).
 
-wkbai signs in when it starts and whenever you change a setting on the Online page and press OK. After a failed sign-in, for example because the server wasn't running yet, it tries again about every 15 seconds while Find Games is open or while you offer a game on that server. After a lost connection it tries again by itself, wherever you are in wkbai, until the server answers.
-2. Host a game: choose a map on the **New Game** tab and press **Create**. In the host's lobby, tick your server in the [Offer on](../ui/frontend/multiplayer/host.md#offer-on) row. A server that isn't ready is grey there and shows its state; hold the mouse over it to read why.
-3. On another computer (with the same settings), the game appears under your server's heading within a few seconds. Your own game never shows in your own list.
-4. Join it. The first try is a direct connection; if it doesn't come up within about 9 seconds, wkbai switches to the relay by itself.
+wkbai s'identifie à son lancement et chaque fois que vous changez un paramètre de la page En ligne et cliquez sur OK. Après une identification manquée, par exemple parce que le serveur ne tournait pas encore, il réessaie toutes les 15 secondes environ tant que « Chercher des parties » est ouvert ou que vous proposez une partie sur ce serveur. Après une connexion perdue, il réessaie de lui-même, où que vous soyez dans wkbai, jusqu'à ce que le serveur réponde.
+2. Hébergez une partie : choisissez une carte dans l'onglet **Nouvelle partie** et cliquez sur **Créer**. Dans le salon de l'hôte, cochez votre serveur dans la rangée [Proposer sur](../ui/frontend/multiplayer/host.md#offer-on). Un serveur qui n'est pas prêt y est grisé et indique son état ; laissez la souris dessus pour lire pourquoi.
+3. Sur un autre ordinateur (avec les mêmes paramètres), la partie apparaît sous le titre de votre serveur en quelques secondes. Votre propre partie n'apparaît jamais dans votre propre liste.
+4. Rejoignez-la. Le premier essai est une connexion directe ; si elle ne s'établit pas en 9 secondes environ, wkbai passe de lui-même au relais.
 
-wkbai also writes what happens to its console output, lines that start with `Matchmaking: Nakama` (for example `signed in at ...` or `sign-in failed: ...`).
+wkbai écrit aussi ce qui se passe dans sa sortie console, en lignes qui commencent par `Matchmaking: Nakama` (par exemple `signed in at ...` ou `sign-in failed: ...`).
 
-## Problems <!-- #problems -->
+## Problèmes <!-- #problems -->
 
-| What Find Games shows | What it means | What to do |
+| Ce que montre « Chercher des parties » | Ce que cela signifie | Que faire |
 |---|---|---|
-| (off: no server set ...) | The **Nakama server** field is empty. | Enter the address and press OK. |
-| (failed: no answer from ...) | wkbai can't reach the address at all. | Check the address, `http` or `https`, and the port. Is the server running (`docker compose ps`)? Is the port open in the firewall, the hosting panel or the router? Does `/healthcheck` answer in a browser? |
-| (failed: the server refused the sign-in (...)) | The server answered, but didn't accept the key. | Enter the server's `SERVER_KEY` exactly, without spaces. An empty field means `defaultkey`, which a server set up this way doesn't accept. |
-| (failed: the server's answer to the sign-in wasn't understood) | Something else than Nakama answered at that address, such as a web page. | Check the address; with your own reverse proxy, check that it passes everything to Nakama's port 7350. |
-| (failed: the realtime socket: ...) | The sign-in worked, but the realtime connection (a WebSocket on `/ws`) didn't. | A reverse proxy or firewall that blocks WebSockets. The `server` folder's Caddy passes them. |
-| (failed: the connection to the server was lost) | The server stopped or the network broke. | Wait: wkbai signs in again by itself, trying every 15 seconds, and lists a game you host there again. If it goes on, check the server. |
-| Games show up, then vanish | The host stopped, or lost its connection to the server: listings not written for 60 seconds are left out. This goes by the server's clock, so a wrong clock on a player's PC doesn't matter. | Ask the host. If the host still offers the game, it comes back once the host's wkbai has signed in again. |
-| Joining always ends after a while | No direct connection, and the relay is off or isn't answering. | Set **Games through the Nakama server** to **If direct fails** or **Always** on the joining PC. |
-| A game is grey, "other version" | The host runs another version of wkbai. | Both players need the same version. |
+| (désactivé : aucun serveur défini ...) | Le champ **Serveur Nakama** est vide. | Saisissez l'adresse et cliquez sur OK. |
+| (échec : pas de réponse de ...) | wkbai n'arrive pas du tout à joindre l'adresse. | Vérifiez l'adresse, `http` ou `https`, et le port. Le serveur tourne-t-il (`docker compose ps`) ? Le port est-il ouvert dans le pare-feu, dans le panneau de l'hébergeur ou sur le routeur ? `/healthcheck` répond-il dans un navigateur ? |
+| (échec : le serveur a refusé l'identification (...)) | Le serveur a répondu, mais n'a pas accepté la clé. | Saisissez exactement la valeur `SERVER_KEY` du serveur, sans espaces. Un champ vide équivaut à `defaultkey`, qu'un serveur installé de cette façon n'accepte pas. |
+| (échec : la réponse du serveur à l'identification n'a pas été comprise) | Autre chose que Nakama a répondu à cette adresse, par exemple une page web. | Vérifiez l'adresse ; si vous avez votre propre proxy inverse, vérifiez qu'il transmet tout au port 7350 de Nakama. |
+| (échec : la connexion en temps réel : ...) | L'identification a réussi, mais pas la connexion en temps réel (un WebSocket sur `/ws`). | Un proxy inverse ou un pare-feu bloque les WebSockets. Le Caddy du dossier `server` les laisse passer. |
+| (échec : la connexion au serveur a été perdue) | Le serveur s'est arrêté ou le réseau a été coupé. | Attendez : wkbai s'identifie de nouveau de lui-même, avec un essai toutes les 15 secondes, et y remet la partie que vous hébergez. Si cela dure, vérifiez le serveur. |
+| Des parties apparaissent, puis disparaissent | L'hôte s'est arrêté ou a perdu sa connexion au serveur : les annonces non récrites depuis 60 secondes sont laissées de côté. C'est l'horloge du serveur qui compte ; une horloge déréglée sur le PC d'un joueur n'a donc pas d'importance. | Demandez à l'hôte. S'il propose toujours la partie, elle réapparaît dès que son wkbai s'est de nouveau identifié. |
+| L'entrée dans une partie échoue toujours après un moment | Pas de connexion directe, et le relais est désactivé ou ne répond pas. | Réglez **Parties par le serveur Nakama** sur **Si la connexion directe échoue** ou **Toujours** sur le PC qui rejoint. |
+| Une partie est grisée, « autre version » | L'hôte utilise une autre version de wkbai. | Les deux joueurs ont besoin de la même version. |
 
-Joining is faster, and the server carries less, when the direct connection works. These help:
+On entre plus vite dans une partie, et le serveur a moins à transporter, quand la connexion directe fonctionne. Ce qui aide :
 
-- a STUN server (yours or the default public one), so that each side learns its public address;
-- on the host's router, forwarding UDP port 1234, the game's own port ([hostPort](../options/config-file.md#hostport)), to the host's PC. It isn't required: wkbai opens the way itself in most routers.
+- un serveur STUN (le vôtre ou le serveur public par défaut), pour que chaque côté apprenne son adresse publique ;
+- sur le routeur de l'hôte, la redirection du port UDP 1234, celui du jeu ([hostPort](../options/config-file.md#hostport)), vers le PC de l'hôte. Ce n'est pas obligatoire : avec la plupart des routeurs, wkbai ouvre lui-même le passage.
 
-## The ports <!-- #the-ports -->
+## Les ports <!-- #the-ports -->
 
-| Port | Program | Open to the internet? |
+| Port | Programme | Ouvert sur Internet ? |
 |---|---|---|
-| TCP 7350 | Nakama: sign-in, game list and realtime socket (HTTP and WebSocket). The only Nakama port wkbai uses. | Home PC: yes, forward it. Rented server: no, Caddy forwards to it. |
-| TCP 443, TCP 80 | Caddy: HTTPS in front of 7350, and the certificate | Rented server: yes |
-| UDP 3478 | the STUN server (coturn) | yes, if you run it |
-| TCP 7351 | Nakama's console | never |
-| TCP 7349 | Nakama's gRPC API (wkbai doesn't use it) | no; the `server` folder doesn't publish it |
-| TCP 5432 | the database | never |
+| TCP 7350 | Nakama : identification, liste des parties et connexion en temps réel (HTTP et WebSocket). Le seul port de Nakama que wkbai utilise. | PC à domicile : oui, redirigez-le. Serveur loué : non, Caddy y transmet les échanges. |
+| TCP 443, TCP 80 | Caddy : HTTPS devant 7350, et le certificat | Serveur loué : oui |
+| UDP 3478 | le serveur STUN (coturn) | oui, si vous l'utilisez |
+| TCP 7351 | la console de Nakama | jamais |
+| TCP 7349 | l'API gRPC de Nakama (wkbai ne s'en sert pas) | non ; le dossier `server` ne le publie pas |
+| TCP 5432 | la base de données | jamais |
 
-## The keys <!-- #the-keys -->
+## Les clés <!-- #the-keys -->
 
-A new Nakama server starts with well-known default keys. Heroic Labs' configuration guide says to change them before going live. `make_env.py` writes a new random value for each into `.env`, and `docker-compose.yml` passes them to Nakama:
+Un nouveau serveur Nakama démarre avec des clés par défaut connues de tous. Le guide de configuration de Heroic Labs demande de les changer avant la mise en service. `make_env.py` écrit pour chacune une nouvelle valeur aléatoire dans `.env`, et `docker-compose.yml` les transmet à Nakama :
 
-| In `.env` | Nakama's setting | Default | What it is |
+| Dans `.env` | Réglage de Nakama | Par défaut | Ce que c'est |
 |---|---|---|---|
-| `SERVER_KEY` | `socket.server_key` | `defaultkey` | The key every client sends to sign in. Players enter it as **Nakama server key**. Not secret. |
-| `SESSION_KEY` | `session.encryption_key` | `defaultencryptionkey` | Signs the players' session tokens. Secret. |
-| `REFRESH_KEY` | `session.refresh_encryption_key` | `defaultrefreshencryptionkey` | Signs refresh tokens. Secret. |
-| `CONSOLE_USER`, `CONSOLE_PASSWORD` | `console.username`, `console.password` | `admin`, `password` | Your login to the console. Secret. |
-| `CONSOLE_SIGNING_KEY` | `console.signing_key` | | Signs console logins. Secret. |
-| `HTTP_KEY` | `runtime.http_key` | `defaulthttpkey` | For server-to-server calls; wkbai doesn't use it, but it must not stay at its default. Secret. |
-| `POSTGRES_PASSWORD` | the database password | | Only Nakama uses it. Secret. |
+| `SERVER_KEY` | `socket.server_key` | `defaultkey` | La clé que chaque client envoie pour s'identifier. Les joueurs la saisissent dans **Clé du serveur Nakama**. Pas secrète. |
+| `SESSION_KEY` | `session.encryption_key` | `defaultencryptionkey` | Signe les jetons de session des joueurs. Secrète. |
+| `REFRESH_KEY` | `session.refresh_encryption_key` | `defaultrefreshencryptionkey` | Signe les jetons de renouvellement. Secrète. |
+| `CONSOLE_USER`, `CONSOLE_PASSWORD` | `console.username`, `console.password` | `admin`, `password` | Votre identifiant et votre mot de passe pour la console. Secrets. |
+| `CONSOLE_SIGNING_KEY` | `console.signing_key` | | Signe les connexions à la console. Secrète. |
+| `HTTP_KEY` | `runtime.http_key` | `defaulthttpkey` | Pour les appels de serveur à serveur ; wkbai ne s'en sert pas, mais elle ne doit pas garder sa valeur par défaut. Secrète. |
+| `POSTGRES_PASSWORD` | le mot de passe de la base de données | | Seul Nakama l'utilise. Secret. |
 
-Changing a secret key later is harmless: players simply sign in again. Changing `SERVER_KEY` means every player must enter the new one.
+Changer plus tard une clé secrète est sans conséquence : les joueurs s'identifient simplement de nouveau. Si vous changez `SERVER_KEY`, chaque joueur doit saisir la nouvelle.
 
-## The settings in nakama.yml <!-- #the-settings-in-nakamayml -->
+## Les réglages de nakama.yml <!-- #the-settings-in-nakamayml -->
 
-The `server` folder's `nakama.yml` changes a few of Nakama's defaults for wkbai. Keep them:
+Le fichier `nakama.yml` du dossier `server` change pour wkbai quelques valeurs par défaut de Nakama. Gardez-les :
 
-- **`session.token_expiry_sec: 3600`:** a session lasts an hour; wkbai signs in again before it ends.
-- **`socket.max_message_size_bytes: 8192`:** a relayed game sends messages of about 3.3 KB. Nakama's default limit is 4096 bytes.
-- **`socket.outgoing_queue_size: 256`:** how many messages may wait for a slow player before Nakama drops that player. A relayed game sends a lot while it starts. wkbai itself has at most 32 of its game messages on their way to a player at a time and waits until they have arrived, so a guest on a slow line isn't dropped; it only takes longer to join.
+- **`session.token_expiry_sec: 3600` :** une session dure une heure ; wkbai s'identifie de nouveau avant la fin.
+- **`socket.max_message_size_bytes: 8192` :** une partie relayée envoie des messages d'environ 3,3 Ko. La limite par défaut de Nakama est de 4096 octets.
+- **`socket.outgoing_queue_size: 256` :** combien de messages peuvent attendre un joueur lent avant que Nakama le déconnecte. Une partie relayée envoie beaucoup de données à son démarrage. wkbai lui-même n'a jamais plus de 32 de ses messages de jeu en route vers un joueur et attend qu'ils soient arrivés ; un invité dont la ligne est lente n'est donc pas déconnecté, il met seulement plus longtemps à entrer.
 
 ## HTTPS <!-- #https -->
 
-wkbai supports `https://` addresses. It then uses an encrypted WebSocket (`wss://`) for the realtime connection too, by itself; there is nothing else to set. It uses Windows' own HTTPS, so the certificate must be one Windows trusts, such as Let's Encrypt's. A self-signed certificate is refused.
+wkbai accepte les adresses `https://`. Il utilise alors aussi, de lui-même, un WebSocket chiffré (`wss://`) pour la connexion en temps réel ; il n'y a rien d'autre à régler. Il se sert du HTTPS de Windows : le certificat doit donc être de ceux auxquels Windows fait confiance, comme ceux de Let's Encrypt. Un certificat auto-signé est refusé.
 
-- The `server` folder's Caddy does all of this.
-- With your own reverse proxy (nginx, Apache, Traefik), forward everything to Nakama's port 7350, including WebSocket upgrades on `/ws`.
-- Nakama can also serve HTTPS itself (`socket.ssl_certificate` and `socket.ssl_private_key`), but Heroic Labs' configuration guide says this is not recommended for production.
+- Le Caddy du dossier `server` s'occupe de tout cela.
+- Avec votre propre proxy inverse (nginx, Apache, Traefik), transmettez tout au port 7350 de Nakama, y compris le passage au WebSocket sur `/ws`.
+- Nakama peut aussi assurer lui-même le HTTPS (`socket.ssl_certificate` et `socket.ssl_private_key`), mais le guide de configuration de Heroic Labs dit que ce n'est pas recommandé en production.
 
-## The console <!-- #the-console -->
+## La console <!-- #the-console -->
 
-Nakama has a web console, where you see the accounts and the stored listings, and can ban an account. It listens only on the server itself (port 7351).
+Nakama a une console web où vous voyez les comptes et les annonces enregistrées, et où vous pouvez bannir un compte. Elle n'est accessible que sur le serveur lui-même (port 7351).
 
-- **On your own PC:** open `http://127.0.0.1:7351`.
-- **On a rented server:** open an SSH tunnel from your PC, then open `http://127.0.0.1:7351` on your PC:
+- **Sur votre propre PC :** ouvrez `http://127.0.0.1:7351`.
+- **Sur un serveur loué :** ouvrez un tunnel SSH depuis votre PC, puis `http://127.0.0.1:7351` sur votre PC :
 
   ```sh
   ssh -L 7351:127.0.0.1:7351 you@games.example.org
   ```
 
-Log in with `CONSOLE_USER` and `CONSOLE_PASSWORD` from `.env`. While someone hosts a game, its listing is a storage object in the collection `wkbai_games`.
+Connectez-vous avec `CONSOLE_USER` et `CONSOLE_PASSWORD`, tirés de `.env`. Tant que quelqu'un héberge une partie, son annonce est un objet de stockage de la collection `wkbai_games`.
 
-## Updating <!-- #updating -->
+## Mettre à jour <!-- #updating -->
 
-1. Read the release notes of the new version on Nakama's GitHub page (github.com/heroiclabs/nakama/releases).
-2. Make a [backup](#backups).
-3. In `docker-compose.yml` (or `docker-compose.home.yml`), change the version in `image: heroiclabs/nakama:3.41.0` to the new one.
-4. Restart with the new version:
+1. Lisez les notes de la nouvelle version sur la page GitHub de Nakama (github.com/heroiclabs/nakama/releases).
+2. Faites une [sauvegarde](#backups).
+3. Dans `docker-compose.yml` (ou `docker-compose.home.yml`), remplacez la version de `image: heroiclabs/nakama:3.41.0` par la nouvelle.
+4. Redémarrez avec la nouvelle version :
 
    ```sh
    docker compose pull
    docker compose up -d
    ```
 
-   (with `-f docker-compose.home.yml` on a home PC.) The database is upgraded at every start (`nakama migrate up`), before Nakama starts.
+   (avec `-f docker-compose.home.yml` sur un PC à domicile.) La base de données est mise à niveau à chaque démarrage (`nakama migrate up`), avant que Nakama démarre.
 
-wkbai was tested with Nakama 3.41.0, the version in the `server` folder. Heroic Labs' Docker guide shows 3.37.0, and newer versions are out (3.42.0 at the time of writing). wkbai uses only Nakama's basic functions (device sign-in, storage, relayed matches), which a newer 3.x version should keep, but test before you change a server others use.
+wkbai a été testé avec Nakama 3.41.0, la version du dossier `server`. Le guide Docker de Heroic Labs montre la 3.37.0, et des versions plus récentes existent (3.42.0 au moment où ces lignes sont écrites). wkbai n'utilise que les fonctions de base de Nakama (identification par appareil, stockage, parties relayées), qu'une version 3.x plus récente devrait conserver ; faites tout de même un essai avant de modifier un serveur dont d'autres se servent.
 
-The other programs update the same way: `postgres:16-alpine` and `caddy:2` get fixes with `docker compose pull`. Don't change PostgreSQL's main version (16) on a filled database without moving the data yourself.
+Les autres programmes se mettent à jour de la même façon : `postgres:16-alpine` et `caddy:2` reçoivent leurs correctifs avec `docker compose pull`. Ne changez pas la version principale de PostgreSQL (16) sur une base de données déjà remplie sans déplacer vous-même les données.
 
-## Backups <!-- #backups -->
+## Sauvegardes <!-- #backups -->
 
-Everything is in the database: the accounts and the current listings. None of it is precious, because players get a new account by signing in again. What matters is `.env`, so keep a copy of it.
+Tout est dans la base de données : les comptes et les annonces en cours. Rien n'y est précieux, car les joueurs obtiennent un nouveau compte en s'identifiant de nouveau. Ce qui compte, c'est `.env` : gardez-en donc une copie.
 
-To save the database anyway:
+Pour sauvegarder quand même la base de données :
 
 ```sh
 docker compose exec postgres pg_dump -U postgres nakama > nakama-backup.sql
 ```
 
-- `docker compose down` stops everything and keeps the data.
-- `docker compose down -v` also deletes the database. Use it only to start from scratch.
+- `docker compose down` arrête tout et garde les données.
+- `docker compose down -v` supprime aussi la base de données. À n'utiliser que pour repartir de zéro.
 
-## About the database <!-- #about-the-database -->
+## À propos de la base de données <!-- #about-the-database -->
 
-Heroic Labs officially supports CockroachDB, and Nakama works with any PostgreSQL-compatible database. Their Docker guide uses PostgreSQL, and so does wkbai's `server` folder (PostgreSQL 16). For a game list server, PostgreSQL is all you need.
+Heroic Labs prend officiellement en charge CockroachDB, et Nakama fonctionne avec toute base de données compatible avec PostgreSQL. Leur guide Docker utilise PostgreSQL, et le dossier `server` de wkbai aussi (PostgreSQL 16). Pour un serveur de liste de parties, PostgreSQL suffit.
 
-## Things to know <!-- #things-to-know -->
+## Bon à savoir <!-- #things-to-know -->
 
-- **Costs:** the game list itself is tiny: one small write per hosted game every 20 seconds, and a list request every few seconds per player looking at Find Games. A relayed game carries all of that game's traffic, about 120 KB at its start and then a steady stream, so a STUN server that lets most games connect directly saves the most.
-- **Addresses are visible:** a listing holds the host's public address and local network addresses, as game browsers do. Everyone using the server sees them.
-- **No moderation:** anyone with the server key can sign in and list games. Each account can write only its own listing, but spam listings are possible. You can ban an account in the console.
-- **One server at a time:** wkbai shows the games of one Nakama server. Players who want to meet must use the same server.
+- **Les coûts :** la liste des parties est minuscule : une petite écriture par partie hébergée toutes les 20 secondes, et une demande de liste toutes les quelques secondes par joueur qui regarde « Chercher des parties ». Une partie relayée fait passer tous ses échanges par le serveur, environ 120 Ko au départ, puis un flux régulier ; c'est donc un serveur STUN, qui permet à la plupart des parties de se connecter directement, qui économise le plus.
+- **Les adresses sont visibles :** une annonce contient l'adresse publique et les adresses de réseau local de l'hôte, comme dans tous les navigateurs de parties. Tous ceux qui utilisent le serveur les voient.
+- **Pas de modération :** quiconque a la clé du serveur peut s'identifier et annoncer des parties. Chaque compte ne peut écrire que sa propre annonce, mais des annonces indésirables sont possibles. Vous pouvez bannir un compte dans la console.
+- **Un serveur à la fois :** wkbai montre les parties d'un seul serveur Nakama. Les joueurs qui veulent se retrouver doivent utiliser le même.
 
-> wkbai: the original game's online play went through GameSpy, which no longer exists. This server is wkbai's own replacement. wkbai is not affiliated with Heroic Labs.
+> wkbai : le jeu en ligne de l'original passait par GameSpy, qui n'existe plus. Ce serveur est la solution de remplacement propre à wkbai. wkbai n'est pas affilié à Heroic Labs.

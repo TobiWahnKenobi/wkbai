@@ -1,47 +1,47 @@
 ---
-title: Ebb and tide
+title: Flux et reflux
 order: 106
 translation-of: 3d4056041a30
 ---
 
-# Ebb and tide <!-- #ebb-and-tide -->
+# Flux et reflux <!-- #ebb-and-tide -->
 
-With the lobby's [Ebb and tide](../ui/frontend/skirmish/wind.md#ebb-and-tide) on (on at first), the open sea falls and rises twice a game day, the same for every player. The water on the map, as its maker drew it, is the highest the tide ever comes: the tide only falls below it, so the land, the buildings and the docks on the shore never flood.
+Avec [Flux et reflux](../ui/frontend/skirmish/wind.md#ebb-and-tide) activé dans le salon (il l'est au départ), la mer descend et monte deux fois par jour de jeu, de la même façon pour tous les joueurs. L'eau de la carte, telle que son auteur l'a dessinée, est le niveau le plus haut que la marée atteigne jamais : elle ne fait que descendre en dessous, si bien que les terres, les bâtiments et les ports du rivage ne sont jamais inondés.
 
-## The tide's day and month <!-- #the-tides-day-and-month -->
+## Le jour et le mois de la marée <!-- #the-tides-day-and-month -->
 
-- **Two high waters and two low waters a game day.** With the 20-minute day, a high water comes about every 10 minutes. The moon rises a little later every day, and the high waters come a little later with it.
-- **Springs and neaps:** at new and full moon the tide is at its largest (springs): from the map's water line down to the full range. At the half moons it is at its smallest (neaps): about a third of the range (37 %), so even its high water stays a little below the line.
-- The [weather line](../ui/hud/top-bar.md#weather-line) shows the tide, for example "Tide rising, high in 1.5 h (springs)" (game hours).
+- **Deux pleines mers et deux basses mers par jour de jeu.** Avec un jour de 20 minutes, une pleine mer revient environ toutes les 10 minutes. La lune se lève chaque jour un peu plus tard, et les pleines mers se décalent avec elle.
+- **Vive-eau et morte-eau :** à la nouvelle et à la pleine lune, la marée est la plus forte (vive-eau) : de la ligne d'eau de la carte jusqu'à toute son amplitude. Aux demi-lunes, elle est la plus faible (morte-eau) : environ un tiers de l'amplitude (37 %), si bien que même la pleine mer reste un peu sous la ligne.
+- La [ligne météo](../ui/hud/top-bar.md#weather-line) montre la marée, par exemple « Marée montante, pleine mer dans 1,5 h (vive-eau) » (en heures de jeu).
 
-## Where the tide runs <!-- #where-the-tide-runs -->
+## Où la marée agit <!-- #where-the-tide-runs -->
 
-- **Only the open sea** has a tide: the sea that reaches the map's edge. Lakes, rivers and enclosed water have none. Up a river mouth the tide dies away over a few tiles, so the water has no step.
-- **The range** (from high to low water at springs) is about 1.5 m on an open coast. Shallow shelves and bays get more, up to 3 m; a sea mostly closed in by land gets less, down to a quarter of a metre.
-- A map can set its own ranges and the hour of its high water, per sea region ([the editor's Tides panel](../ui/editor/tides.md)).
-- The tide ends at the map's edge: the sea drawn beyond it stays at the map's line.
+- **Seule la mer ouverte** a une marée : la mer qui atteint le bord de la carte. Les lacs, les rivières et les eaux fermées n'en ont pas. Dans l'embouchure d'une rivière, la marée s'éteint sur quelques cases, et l'eau ne fait donc pas de marche.
+- **L'amplitude** (de la pleine à la basse mer en vive-eau) est d'environ 1,5 m sur une côte ouverte. Les hauts-fonds et les baies en ont davantage, jusqu'à 3 m ; une mer presque enfermée par les terres en a moins, jusqu'à un quart de mètre seulement.
+- Une carte peut fixer ses propres amplitudes et l'heure de sa pleine mer, pour chaque région marine ([le panneau des marées de l'éditeur](../ui/editor/tides.md)).
+- La marée s'arrête au bord de la carte : la mer dessinée au-delà reste à la ligne de la carte.
 
-## Flats and crossings <!-- #flats-and-crossings -->
+## Estrans et passages <!-- #flats-and-crossings -->
 
-- Units wade sea water up to 1.5 m deep, as they wade fords. At low tide the flats and sandbanks off the shore open up: units walk over them, and their paths take them where that is shorter.
-- At high tide the flats are sea again. While the tide is rising, paths over the flats are avoided; while it falls, they are taken.
+- Les unités traversent à gué l'eau de mer jusqu'à 1,5 m de profondeur, comme elles passent les gués. À marée basse, les estrans et les bancs de sable du rivage se découvrent : les unités y marchent, et leurs chemins les empruntent là où c'est plus court.
+- À marée haute, les estrans redeviennent la mer. Tant que la marée monte, les chemins évitent les estrans ; quand elle descend, ils les empruntent.
 
-## Cut off by the flood <!-- #cut-off-by-the-flood -->
+## Coupé par le flot <!-- #cut-off-by-the-flood -->
 
-A unit still out on the flats when the water comes back over 1 m (the undead 0.5 m) is in deep water. It loses 5 % of its hit points a second (the undead 10 %; siege machines sink) and swims to the nearest land it can stand on, as in a [flood](seasons-weather.md). Bring your units in before the tide turns.
+Une unité encore sur l'estran quand l'eau revient au-dessus de 1 m (0,5 m pour les morts-vivants) est en eau profonde. Elle perd 5 % de ses points de vie par seconde (les morts-vivants 10 % ; les machines de siège coulent) et nage vers la terre la plus proche où elle peut se tenir, comme dans une [inondation](seasons-weather.md). Ramenez vos unités avant que la marée ne tourne.
 
-## Boats aground <!-- #boats-aground -->
+## Bateaux échoués <!-- #boats-aground -->
 
-A boat needs 0.8 m of water. Where the falling tide leaves less, it runs aground: it can't move until the water comes back (to 0.9 m), and it is an easy target meanwhile. Boats' paths keep off water that is too shallow. A dock in shallow water may be out of a boat's reach at low tide for a while ([ships](naval.md)).
+Un bateau a besoin de 0,8 m d'eau. Là où la marée descendante en laisse moins, il s'échoue : il ne peut plus bouger avant le retour de l'eau (à 0,9 m) et fait entre-temps une cible facile. Les chemins des bateaux évitent l'eau trop peu profonde. À marée basse, un port en eau peu profonde peut rester un moment hors d'atteinte des bateaux ([navires](naval.md)).
 
-## The AI Generals <!-- #the-ai-generals -->
+## Les généraux IA <!-- #the-ai-generals -->
 
-The AI knows the tide: it brings its units off the flats before the water comes back, holds an attack across the flats until the ebb (at most 4 minutes), and lands troops only where the water will stay deep enough.
+L'IA connaît la marée : elle retire ses unités des estrans avant le retour de l'eau, retient jusqu'au reflux une attaque à travers les estrans (4 minutes au plus) et ne débarque des troupes que là où l'eau restera assez profonde.
 
-## How it looks <!-- #how-it-looks -->
+## À quoi cela ressemble <!-- #how-it-looks -->
 
-- The sea's surface sinks with the tide, and the sea bed and the flats show.
-- The ground the water has left is dark and wet with pools in its hollows, with a sheen of sky and sun on it; the band just above the falling water is the wettest.
-- When snow lies, it lies down to the water as the tide stands: the flats the ebb leaves are white like the land, not dark.
+- La surface de la mer descend avec la marée, et le fond marin et les estrans apparaissent.
+- Le sol que l'eau a quitté est sombre et mouillé, avec des flaques dans ses creux et le reflet du ciel et du soleil ; la bande juste au-dessus de l'eau qui se retire est la plus mouillée.
+- Quand il y a de la neige, elle descend jusqu'à l'eau, où que soit la marée : les estrans découverts sont blancs comme la terre, pas sombres.
 
-> wkbai: the original game has no tides. With Ebb and tide off, or on a map without open sea, the sea stays at the map's line. Saves and recordings keep the tide's settings; the level itself follows from the game's clock, so every computer sees the same tide.
+> wkbai : le jeu d'origine n'a pas de marées. Avec Flux et reflux désactivé, ou sur une carte sans mer ouverte, la mer reste à la ligne de la carte. Les sauvegardes et les enregistrements gardent les réglages de la marée ; le niveau lui-même découle de l'horloge du jeu, et tous les ordinateurs voient donc la même marée.

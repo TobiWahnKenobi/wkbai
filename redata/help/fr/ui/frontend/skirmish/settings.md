@@ -1,106 +1,106 @@
 ---
-title: Settings tab
+title: Onglet « Paramètres »
 order: 20
 translation-of: a39cbfdce336
 ---
 
-# Settings tab <!-- #settings-tab -->
+# Onglet « Paramètres » <!-- #settings-tab -->
 
-The map and the rules of the game. The values here start as the original game's defaults, except that Clear Fog Of War is off.
+La carte et les règles de la partie. Les valeurs de départ sont celles du jeu d'origine, sauf que « Sans brouillard de guerre » est désactivé.
 
-![The Settings tab in Standard mode](shot:frontend-skirmish-settings)
+![L'onglet « Paramètres » en mode standard](shot:frontend-skirmish-settings)
 
-## Map preview <!-- #map-preview -->
+## Aperçu de la carte <!-- #map-preview -->
 
-The chosen map's picture, at the top left. A map without a picture shows its name instead.
+L'image de la carte choisie, en haut à gauche. Une carte sans image affiche son nom à la place.
 
-## Players filter <!-- #players-filter -->
+## Filtre des joueurs <!-- #players-filter -->
 
-**All** lists every map; the round buttons **2** to **8** list only the maps for that many players. The chosen map stays selected when it is still in the filtered list.
+**Toutes** montre toutes les cartes ; les boutons ronds **2** à **8** ne montrent que les cartes pour ce nombre de joueurs. La carte choisie reste sélectionnée si elle figure encore dans la liste filtrée.
 
-## The map list <!-- #the-map-list -->
+## La liste des cartes <!-- #the-map-list -->
 
-The maps to play, as "4 Peaks (2)": the name, then the number of start positions. The skirmish maps come first, then the Kingmaker campaign's provinces as skirmish maps, then maps saved with the [map editor](../map-editor.md) and other [map folders](../../editor/map-format.md) under their own names (only with All). A map named "N Player ..." is listed with the skirmish maps instead ([Name it for Skirmish](../../editor/saving.md#name-it-for-skirmish)). A map folder may bring its own day, seasons and weather, which the game starts with in place of the [Seasons & Weather tab](weather.md)'s settings you left at their defaults ([the map's own day and weather](../../editor/map-format.md#the-maps-own-day-and-weather)). Click one to choose it; the [Players tab](players.md) sets up its positions again. A map whose name doesn't start with "N Player" gets one position for each start it has.
+Les cartes jouables, sous la forme « Quatre pics (2) » : le nom, puis le nombre de positions de départ. D'abord les cartes d'escarmouche, puis les provinces de la campagne Kingmaker sous forme de cartes d'escarmouche, puis les cartes enregistrées avec l'[éditeur de cartes](../map-editor.md) et les autres [dossiers de carte](../../editor/map-format.md), sous leur propre nom (seulement avec Toutes). Une carte nommée « N Player ... » figure au contraire parmi les cartes d'escarmouche ([le bon nom pour l'escarmouche](../../editor/saving.md#name-it-for-skirmish)). Un dossier de carte peut apporter son propre jour, ses saisons et sa météo ; la partie commence alors avec eux à la place des réglages de l'[onglet « Saisons et météo »](weather.md) que vous avez laissés par défaut ([le jour et la météo propres à la carte](../../editor/map-format.md#the-maps-own-day-and-weather)). Cliquez sur une carte pour la choisir ; l'[onglet « Joueurs »](players.md) répartit de nouveau ses positions. Une carte dont le nom ne commence pas par « N Player » reçoit autant de positions qu'elle a de départs.
 
-**Preparing the map:** a map folder that is new or has changed is built first ([the build folder](../../editor/map-format.md#the-build-folder)). A "Preparing the map" window with a progress bar and the current stage covers the lobby until it is done, about 40 seconds for a large map, once after each change. The game doesn't freeze meanwhile.
+**Préparation de la carte :** un dossier de carte nouveau ou modifié est d'abord compilé ([le dossier de compilation](../../editor/map-format.md#the-build-folder)). Une fenêtre « Préparation de la carte », avec une barre de progression et l'étape en cours, couvre alors le salon : environ 40 secondes pour une grande carte, une seule fois après chaque modification. Le jeu ne se fige pas pendant ce temps.
 
-## Start Food, Wood and Gold <!-- #start-food-wood-and-gold -->
+## Nourriture, bois et or initiaux <!-- #start-food-wood-and-gold -->
 
-How much of each resource every player starts with (Standard mode only). 0 to 100,000; at first 500 food, 500 wood and 200 gold. **-** and **+** step by 100 (gold by 50); hold a button to step faster, hold Shift to step ten times as far.
+Combien de chaque ressource tous les joueurs ont au départ (mode standard seulement). De 0 à 100 000 ; au départ 500 de nourriture, 500 de bois et 200 d'or. **-** et **+** avancent par pas de 100 (50 pour l'or) ; maintenez un bouton pour aller plus vite, maintenez Maj pour des pas dix fois plus grands.
 
-## Population Limit <!-- #population-limit -->
+## Limite de population <!-- #population-limit -->
 
-The most people (peasants and soldiers) each player may have: 10 to 10,000, at first 200, in steps of 10 (100 with Shift). Standard mode only.
+Le nombre maximal de personnes (paysans et soldats) par joueur : de 10 à 10 000, 200 au départ, par pas de 10 (100 avec Maj). Mode standard seulement.
 
-## Randomise Resource <!-- #randomise-resource -->
+## Ressources aléatoires <!-- #randomise-resource -->
 
-Whether the map's stone and gold stay where the map maker put them. **Off:** they do. **Low**, **Medium** (at first) or **High:** they are removed and placed again at random, near each Manor and over the map, in that amount. A click takes the next.
+Si la pierre et l'or de la carte restent là où son auteur les a mis. **Désactivé :** oui. **Bas**, **Moyen** (au départ) ou **Élevé :** ils sont retirés puis replacés au hasard, près de chaque manoir et sur toute la carte, dans cette quantité. Un clic passe au choix suivant.
 
-## Standard mode and Valhalla mode <!-- #standard-mode-and-valhalla-mode -->
+## Mode standard et mode Valhalla <!-- #standard-mode-and-valhalla-mode -->
 
-The two kinds of game:
+Les deux sortes de partie :
 
-- **STANDARD MODE:** each player starts with a town and builds up an economy and an army.
-- **VALHALLA MODE:** each player starts with a Manor and an army bought with Resource Points on the [Army Enlistment tab](army.md). Capturing and holding flags scores victory points; the first player to reach the limit wins, and a player whose units are all gone loses. The resource steppers make way for Valhalla's own five.
+- **MODE STANDARD :** chaque joueur commence avec une ville et développe une économie et une armée.
+- **MODE VALHALLA :** chaque joueur commence avec un manoir et une armée achetée avec des points de ressources dans l'[onglet « Composition des armées »](army.md). Capturer et tenir des drapeaux rapporte des points de victoire ; le premier joueur qui atteint la limite gagne, et un joueur dont toutes les unités ont péri perd. Les réglages de ressources cèdent la place aux cinq propres au Valhalla.
 
-## Resource Points <!-- #resource-points -->
+## Points de ressources <!-- #resource-points -->
 
-Valhalla only: the points each player has to enlist an army with. 0 to 100,000, at first 2,500, in steps of 250.
+Valhalla seulement : les points dont chaque joueur dispose pour enrôler une armée. De 0 à 100 000, 2 500 au départ, par pas de 250.
 
-## Victory Point Limit <!-- #victory-point-limit -->
+## Limite de points de victoire <!-- #victory-point-limit -->
 
-Valhalla only: the victory points that win the game. Each held flag adds to its holder's points every second. 1,000 to 1,000,000, at first 10,000, in steps of 1,000.
+Valhalla seulement : les points de victoire qu'il faut pour gagner. Chaque drapeau tenu en rapporte à son détenteur à chaque seconde. De 1 000 à 1 000 000, 10 000 au départ, par pas de 1 000.
 
-## Valhalla Mode Food <!-- #valhalla-mode-food -->
+## Nourriture au Valhalla <!-- #valhalla-mode-food -->
 
-Valhalla only: the food each player has to keep the army fed. 0 to 1,000,000, at first 20,000, in steps of 1,000.
+Valhalla seulement : la nourriture dont chaque joueur dispose pour nourrir son armée. De 0 à 1 000 000, 20 000 au départ, par pas de 1 000.
 
-## Unit Lives <!-- #unit-lives -->
+## Vies par unité <!-- #unit-lives -->
 
-Valhalla only: how often a fallen unit comes back. 0 is **Infinite**, the default; otherwise 1 to 100.
+Valhalla seulement : combien de fois une unité tombée revient. 0 correspond à **Illimitées**, la valeur par défaut ; sinon de 1 à 100.
 
-## Capturable Flags <!-- #capturable-flags -->
+## Drapeaux à capturer <!-- #capturable-flags -->
 
-Valhalla only: how many flags are placed on the map to fight over. 0 to 20, at first 4.
+Valhalla seulement : combien de drapeaux à se disputer sont placés sur la carte. De 0 à 20, 4 au départ.
 
-## Team Placement <!-- #team-placement -->
+## Équipes regroupées <!-- #team-placement -->
 
-With teams chosen on the Players tab, team-mates start at neighbouring positions round the map instead of where the list put them. Each player keeps their colour. Off at first.
+Quand des équipes sont choisies dans l'onglet « Joueurs », les coéquipiers partent de positions voisines autour de la carte, au lieu de celles que leur donnait la liste. Chaque joueur garde sa couleur. Désactivé au départ.
 
-## King Piece <!-- #king-piece -->
+## Pièce du roi <!-- #king-piece -->
 
-Standard mode only. Each player gets a king in front of their Manor, with a banner; if your king dies, you lose. Off at first.
+Mode standard seulement. Chaque joueur reçoit un roi devant son manoir, avec une bannière ; si votre roi meurt, vous perdez. Désactivé au départ.
 
-## Clear Fog Of War <!-- #clear-fog-of-war -->
+## Sans brouillard de guerre <!-- #clear-fog-of-war -->
 
-On: the whole map is visible to everyone all game. Off (wkbai's default): you see only what your units and buildings see, and what you have explored stays dimmed. See [fog of war](help:mechanic/fog-of-war).
+Activé : tout le monde voit toute la carte pendant toute la partie. Désactivé (par défaut dans wkbai) : vous ne voyez que ce que voient vos unités et vos bâtiments, et ce que vous avez exploré reste assombri. Voir [brouillard de guerre](help:mechanic/fog-of-war).
 
-## Allow Diplomacy <!-- #allow-diplomacy -->
+## Autoriser la diplomatie <!-- #allow-diplomacy -->
 
-On, with no teams chosen: players can change their relations during the game (offer alliances, make peace, declare war). With teams chosen, the teams stay as they are all game either way, and team-mates can send each other tribute. See [diplomacy](help:mechanic/diplomacy).
+Activé, sans équipes choisies : les joueurs peuvent changer leurs relations pendant la partie (proposer une alliance, faire la paix, déclarer la guerre). Avec des équipes, celles-ci restent de toute façon les mêmes toute la partie, et les coéquipiers peuvent s'envoyer des tributs. Voir [diplomatie](help:mechanic/diplomacy).
 
-## Team Reconnaissance <!-- #team-reconnaissance -->
+## Reconnaissance d'équipe <!-- #team-reconnaissance -->
 
-On: every player starts with the research that lets allies see what each other's units see.
+Activé : tous les joueurs commencent avec la recherche qui permet aux alliés de voir ce que voient leurs unités respectives.
 
-## Barbarian Tribes <!-- #barbarian-tribes -->
+## Tribus barbares <!-- #barbarian-tribes -->
 
-On: one or two barbarian huts appear at random places that can be reached from a Manor. The barbarians are a player of their own, hostile to everyone. A village's guard walks out of its ring of huts to fight enemies that come near, and its raiders set out from the village's edge.
+Activé : une ou deux huttes barbares apparaissent à des endroits au hasard, accessibles depuis un manoir. Les barbares sont un joueur à part entière, hostile à tous. Les gardes d'un village sortent de son cercle de huttes pour combattre les ennemis qui s'approchent, et ses pillards partent de la lisière du village.
 
-## Aggressive AI <!-- #aggressive-ai -->
+## IA agressive <!-- #aggressive-ai -->
 
-wkbai's own, on at first: the AI Generals keep fewer peasants and attack whenever they can afford an army. Off, they play as the original's scripts alone make them. A [Lua AI](players.md#ai) needs it on.
+Propre à wkbai, activé au départ : les généraux IA gardent moins de paysans et attaquent dès qu'ils ont les moyens d'avoir une armée. Désactivé, ils jouent comme le veulent les seuls scripts de l'original. Une [IA Lua](players.md#ai) exige que cette option soit activée.
 
-## Free peasants for the AI <!-- #free-peasants-for-the-ai -->
+## Paysans gratuits pour l'IA <!-- #free-peasants-for-the-ai -->
 
-wkbai's own, on at first (Standard mode, with Aggressive AI on): every AI General gets 50 food, the price of a peasant, every 30 seconds for the first 20 minutes. Each gets the same, 2,000 food in all; human players get none. Off, the AI Generals start on the same terms as you. Either way, an AI left with fewer than 4 peasants and too little food to train one gets the food for the next. A game saved before wkbai had this setting goes on without the free peasants.
+Propre à wkbai, activé au départ (mode standard, avec l'IA agressive) : chaque général IA reçoit 50 de nourriture, le prix d'un paysan, toutes les 30 secondes pendant les 20 premières minutes. Tous reçoivent autant, 2 000 de nourriture en tout ; les joueurs humains ne reçoivent rien. Désactivé, les généraux IA partent dans les mêmes conditions que vous. Dans les deux cas, une IA à qui il reste moins de 4 paysans et trop peu de nourriture pour en former un reçoit de quoi former le suivant. Une partie sauvegardée avant que wkbai ait ce réglage continue sans les paysans gratuits.
 
-## Record game <!-- #record-game -->
+## Enregistrer la partie <!-- #record-game -->
 
-wkbai's own, off at first: the game is recorded to be watched again from [Load Game > Replays](../load.md#replays). A recording holds only the setup and the orders given, so it stays small.
+Propre à wkbai, désactivé au départ : la partie est enregistrée pour être revue dans [Charger une partie > Enregistrements](../load.md#replays). Un enregistrement ne contient que la configuration et les ordres donnés, il reste donc petit.
 
-## In multiplayer <!-- #in-multiplayer -->
+## En multijoueur <!-- #in-multiplayer -->
 
-The host's lobby has more settings on this tab, see [the host's lobby](../multiplayer/host.md#the-hosts-settings): Lock Server, AI takes over players who leave, Allow spectators, and the rules for guests' mods, builds and agent players.
+Le salon de l'hôte a d'autres paramètres dans cet onglet, voir [le salon de l'hôte](../multiplayer/host.md#the-hosts-settings) : Verrouiller, L'IA remplace les joueurs qui partent, Autoriser les spectateurs, et les règles pour les mods, les versions et les agents joueurs des invités.
 
-> wkbai: the original's switches and steppers are all here, with the same defaults except Clear Fog Of War, which wkbai leaves off.
+> wkbai : tous les interrupteurs et réglages de l'original sont là, avec les mêmes valeurs par défaut, sauf « Sans brouillard de guerre », que wkbai laisse désactivé.

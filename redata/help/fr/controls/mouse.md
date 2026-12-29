@@ -1,61 +1,61 @@
 ---
-title: Mouse
+title: Souris
 order: 10
 translation-of: 0a9c9f64a6fa
 ---
 
-# Mouse <!-- #mouse -->
+# Souris <!-- #mouse -->
 
-## Left button <!-- #left-button -->
+## Bouton gauche <!-- #left-button -->
 
-| On | Click | Does |
+| Sur | Clic | Effet |
 |---|---|---|
-| A unit or building of yours | Click | Selects it (the selection is replaced) |
-| | Shift + click | Adds it to the selection |
-| | Double-click | Selects every one of that kind within 25 m (for some soldiers the other way round: see [All of a kind](selection.md#all-of-a-kind)) |
-| Empty ground | Click | Empties the selection |
-| | Drag | Draws a box; what is in it is selected when you let go |
-| A button, the minimap, a window | Click | Uses it; nothing on the battlefield underneath is touched |
-| While placing a building | Click | Stops placing it |
+| Une de vos unités ou un de vos bâtiments | Clic | Le sélectionne (à la place de la sélection en cours) |
+| | Maj + clic | L'ajoute à la sélection |
+| | Double clic | Sélectionne tous ceux du même type à moins de 25 m (pour certains soldats, c'est l'inverse : voir [Tous ceux du même type](selection.md#all-of-a-kind)) |
+| Un sol vide | Clic | Vide la sélection |
+| | Glisser | Trace un cadre ; ce qu'il contient est sélectionné quand vous relâchez |
+| Un bouton, la minicarte, une fenêtre | Clic | L'utilise ; rien n'est touché sur le champ de bataille au-dessous |
+| Pendant le placement d'un bâtiment | Clic | Arrête le placement |
 
-Details in [Selecting](selection.md).
+Les détails sont dans [Sélectionner](selection.md).
 
-## Right button <!-- #right-button -->
+## Bouton droit <!-- #right-button -->
 
-| On | Click | Does |
+| Sur | Clic | Effet |
 |---|---|---|
-| Anything, with a selection | Click | Gives the order the [cursor](../ui/hud/cursors.md) shows |
-| The ground | Click and drag | A move, facing the way you dragged |
-| The ground, a building selected | Click | Sets where its new units go |
-| While placing a building | Click | Places it |
-| A command button | Click | Cancels that order, or takes one off a training queue |
-| A tributes cell | Click | 10 less |
+| N'importe quoi, avec une sélection | Clic | Donne l'ordre que montre le [curseur](../ui/hud/cursors.md) |
+| Le sol | Clic et glisser | Un déplacement, qui finit tourné dans la direction que vous avez tracée |
+| Le sol, un bâtiment étant sélectionné | Clic | Fixe où vont ses nouvelles unités |
+| Pendant le placement d'un bâtiment | Clic | Le pose |
+| Un bouton d'ordre | Clic | Annule cet ordre, ou retire une unité d'une file de formation |
+| Une case des tributs | Clic | 10 de moins |
 
-Details in [Orders](orders.md).
+Les détails sont dans [Ordres](orders.md).
 
-## Shift and Ctrl <!-- #shift-and-ctrl -->
+## Maj et Ctrl <!-- #shift-and-ctrl -->
 
-With orders, the modifiers change **when** the order is carried out:
+Avec les ordres, ces touches changent le **moment** où l'ordre est exécuté :
 
-- **no modifier:** now, dropping everything else;
-- **Shift:** after the present orders (a queue);
-- **Ctrl:** first, then back to the present orders.
+- **aucune touche :** tout de suite, en abandonnant tout le reste ;
+- **Maj :** après les ordres en cours (une file) ;
+- **Ctrl :** en premier, puis retour aux ordres en cours.
 
-With selection, **Shift** adds. With training, **Shift** makes it ten at a time.
+Pour la sélection, **Maj** ajoute. Pour la formation d'unités, **Maj** en commande dix d'un coup.
 
-## Middle button and wheel <!-- #middle-button-and-wheel -->
+## Bouton central et molette <!-- #middle-button-and-wheel -->
 
-- **Hold the middle button** and move the mouse: turn the camera (left and right; also up and down with the free camera).
-- **Wheel:** raise or lower the camera; with the fixed camera, zoom in and out. **Invert mouse wheel** ([option](help:option/invertMouseWheel)) swaps the direction.
+- **Maintenez le bouton central** et bougez la souris : tourne la caméra (à gauche et à droite ; aussi vers le haut et le bas avec la caméra libre).
+- **Molette :** monte ou descend la caméra ; avec la caméra fixe, zoome en avant et en arrière. **Inverser la molette** ([option](help:option/invertMouseWheel)) change le sens.
 
-## Side button <!-- #side-button -->
+## Bouton latéral <!-- #side-button -->
 
-Hold the mouse's first side button (the "back" button) and move the mouse up or down: the camera rises or sinks.
+Maintenez le premier bouton latéral de la souris (le bouton « précédent ») et déplacez la souris vers le haut ou le bas : la caméra monte ou descend.
 
-## At the window's edge <!-- #at-the-windows-edge -->
+## Au bord de la fenêtre <!-- #at-the-windows-edge -->
 
-With **Scroll at the window's edge** ([option](help:option/edgeScroll), off at first), moving the mouse to the edge of the window scrolls the camera that way.
+Avec **Défiler au bord de la fenêtre** ([option](help:option/edgeScroll), désactivé au départ), amener la souris au bord de la fenêtre fait défiler la caméra de ce côté.
 
-See [Camera](camera.md) for the camera's limits and speeds.
+Voir [Caméra](camera.md) pour les limites et les vitesses de la caméra.
 
-> wkbai: a click that moves slightly while pressed already counts as a small box. The original made a box only beyond 25 pixels; usually the small box holds what you clicked anyway.
+> wkbai : un clic pendant lequel la souris bouge un peu compte déjà comme un petit cadre. L'original ne traçait un cadre qu'au-delà de 25 pixels ; en général, le petit cadre contient de toute façon ce que vous avez visé.

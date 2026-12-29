@@ -1,69 +1,68 @@
 ---
-title: Developer and cheat tools
+title: Outils de développement et de triche
 order: 90
 translation-of: 61c5386a12a8
 ---
 
-# Developer and cheat tools <!-- #developer-and-cheat-tools -->
+# Outils de développement et de triche <!-- #developer-and-cheat-tools -->
 
-These windows are for mod makers, testers and the curious. They show, and can change, the whole game's state, so they are **cheat keys**: they work only
+Ces fenêtres sont destinées aux créateurs de mods, aux testeurs et aux curieux. Elles montrent, et peuvent changer, l'état de toute la partie ; ce sont donc des **touches de triche** : elles ne fonctionnent
 
-- in **single player**,
-- not in a replay,
-- with **cheat mode** on in the skirmish settings, or on a level opened for editing.
+- qu'en **solo**,
+- pas dans un enregistrement,
+- qu'avec le **Mode triche** activé dans les paramètres de l'escarmouche, ou sur un niveau ouvert pour être modifié.
 
-Elsewhere the keys do nothing. The windows are plain tool windows (you can move them and change their size), in English only. The [map editor](#map-editor) is in the [language](help:option/language) you chose, where that language has its texts.
+Ailleurs, ces touches ne font rien. Ce sont de simples fenêtres d'outils (vous pouvez les déplacer et changer leur taille), en anglais seulement. L'[éditeur de cartes](#map-editor) est dans la [langue](help:option/language) que vous avez choisie, là où ses textes existent dans cette langue.
 
-## Server window (Ctrl+F1) <!-- #server-window-ctrlf1 -->
+## Fenêtre du serveur (Ctrl+F1) <!-- #server-window-ctrlf1 -->
 
-Key action [Server window](keys.md#cheat-keys-cheat-mode-only). The game as the server holds it, which is the truth, fog of war or not:
+Action du clavier : [Fenêtre du serveur](keys.md#cheat-keys-cheat-mode-only). La partie telle que le serveur la connaît, c'est-à-dire la vérité, brouillard de guerre ou non :
 
-- **Server messages:** what the server has said.
-- **Server Object Tree:** every object of the game, player by player.
-- **Server Object Properties:** the object picked in the tree: its items (values), associates, orders and tasks.
-- **Additional windows**, such as the map's tiles.
+- **Messages du serveur :** ce que le serveur a dit.
+- **Arbre des objets (serveur) :** tous les objets de la partie, joueur par joueur.
+- **Propriétés de l'objet (serveur) :** l'objet choisi dans l'arbre : ses valeurs (items), ses objets associés, ses ordres et ses tâches.
+- **Autres fenêtres**, par exemple les cases de la carte.
 
-While it is open the server window takes the screen in place of the game. **Ctrl+F1** closes it again, always. (F1 itself opens the help.)
+Tant qu'elle est ouverte, la fenêtre du serveur occupe l'écran à la place du jeu. **Ctrl+F1** la referme, dans tous les cas. (F1 seule ouvre l'aide.)
 
-## Debugger (F2) <!-- #debugger-f2 -->
+## Débogueur (F2) <!-- #debugger-f2 -->
 
-Key action [Debugger](keys.md#cheat-keys-cheat-mode-only). The game as your screen sees it:
+Action du clavier : [Débogueur](keys.md#cheat-keys-cheat-mode-only). La partie telle que votre écran la voit :
 
-- **Client messages**, **Client Object Tree** and **Client Object Properties**, as above, for what your client knows. A left-click on the battlefield picks the object under the mouse.
-- **Camera:** where it is and where it looks.
-- **Stampdown:** pick any object of the game set and place it for any player.
-- **Diagnostics**, and **Commands:** its tabs give orders, spawn units and put up buildings.
-- **Client Interface Debug:** objects drawn, the frame rate and frame times, **Dev mode** (select anything, show editor stand-ins), the terrain on or off, the sun's direction and bump mapping.
-- **Ambience tests** (in Client Interface Debug): pick **Small wildfire**, **Big wildfire (roars)** or **Lightning strike**, then click the map to start one there (a right-click or Esc stops the tool; the host only, with cheats on); thunder ahead of the camera at 0.3, 1, 2.5 or 6 km, without a strike; the animal and village calls on demand (gull, owl, wolf, woodpecker, duck, sheep, a wave crash, a fire's crackle, chopping, a church bell); and **Playing now**, what the [ambience](../options/ambience.md) plays at the moment.
+- **Messages du client**, **Arbre des objets (client)** et **Propriétés de l'objet (client)**, comme ci-dessus, pour ce que votre client connaît. Un clic gauche sur le champ de bataille choisit l'objet sous la souris.
+- **Caméra :** où elle est et où elle regarde.
+- **Pose :** choisissez n'importe quel objet des données du jeu et placez-le pour n'importe quel joueur.
+- **Diagnostic**, et **Commandes :** ses onglets donnent des ordres, font apparaître des unités et dressent des bâtiments.
+- **Débogage de l'interface client :** les objets affichés, la fréquence d'images et la durée des images, **Mode développeur** (sélectionner n'importe quoi, montrer les objets provisoires de l'éditeur), le terrain affiché ou non, la direction du soleil et le placage de relief.
+- **Test des ambiances sonores** (dans Débogage de l'interface client) : choisissez **Petit feu de forêt**, **Grand feu de forêt (grondant)** ou **Coup de foudre**, puis cliquez sur la carte pour en déclencher un à cet endroit (un clic droit ou Échap range l'outil ; réservé à l'hôte, avec la triche activée) ; le tonnerre devant la caméra à 0,3, 1, 2,5 ou 6 km, sans impact ; les cris d'animaux et les bruits de village à la demande (mouette, chouette, loup, pic, canard, mouton, vague qui se brise, crépitement d'un feu, coups de hache, cloche d'église) ; et **Sons en cours**, ce que l'[ambiance](../options/ambience.md) joue en ce moment.
 
-## Environment panel (F9) <!-- #environment-panel-f9 -->
+## Panneau d'environnement (F9) <!-- #environment-panel-f9 -->
 
-Key action [Environment panel](keys.md#cheat-keys-cheat-mode-only). wkbai's day and night, seasons and weather, as they are now (time, season, weather, temperature, clouds, rain, snow, wetness, ice, water level, the moon) with controls to change them on the spot. A season's severity set here (for example a harsh winter) applies to the current year at once, not only from the next. The wind can come from any of the 16 compass points. At the bottom, the [tide](../mechanics/tides.md): its level now, whether it rises or falls, how near springs it is and the hours to the next high and low water; **Tides** switches it on or off, and **Open coast's range** sets an open coast's spring range for the game.
+Action du clavier : [Panneau d'environnement](keys.md#cheat-keys-cheat-mode-only). Le jour et la nuit, les saisons et la météo de wkbai tels qu'ils sont en ce moment (heure, saison, temps, température, nuages, pluie, neige, humidité, glace, niveau de l'eau, lune), avec des réglages pour les changer sur-le-champ. La rigueur d'une saison choisie ici (par exemple un hiver rude) s'applique aussitôt à l'année en cours, et pas seulement à partir de la suivante. Le vent peut venir de n'importe laquelle des 16 directions de la rose des vents. En bas, la [marée](../mechanics/tides.md) : son niveau actuel, si elle monte ou descend, à quel point on est proche de la vive-eau et combien d'heures il reste jusqu'aux prochaines pleine et basse mers ; **Marées** les active ou les désactive, et **Marnage en côte ouverte** fixe pour la partie le marnage de vive-eau d'une côte ouverte.
 
-## Frame timings <!-- #frame-timings -->
+## Temps de rendu des images <!-- #frame-timings -->
 
-**Ctrl+F12** (key action [Frame timings](keys.md#windows-and-tools), no cheat needed): how long each frame takes on the processor and the graphics card over the last seconds, and each part of the frame's share. For finding what slows a big map down.
+**Ctrl+F12** (action du clavier [Temps de rendu des images](keys.md#windows-and-tools), sans triche) : combien de temps chaque image demande au processeur et à la carte graphique sur les dernières secondes, et la part de chaque étape. Pour trouver ce qui ralentit une grande carte.
 
-The line under the graphs says how the graphics card's times come in:
+La ligne sous les graphiques dit comment arrivent les mesures de la carte graphique :
 
-- **"GPU times 2 frames behind"**: how much later than the picture they arrive; a few frames are normal. When none came for more than 60 frames, the line turns orange: **"No new GPU times for ... frames"**.
-- **"... of ... frames timed"**: how many frames have the card's times.
-- **"skipped, the GPU too far behind"**: frames without times, because the card still had too many earlier frames to finish.
-- **"unreadable"**: frames whose times the card didn't give back.
-- **"passes over the limit"**: parts of a frame left without a card time because the frame has too many of them, or draws that part very often. A part that never got one shows "-" in the table.
+- **« Mesures GPU en retard de 2 images »** : de combien elles arrivent après l'image ; quelques images, c'est normal. Si aucune n'est arrivée depuis plus de 60 images, la ligne devient orange : **« Pas de nouvelle mesure GPU depuis ... images »**.
+- **« ... images mesurées sur ... »** : combien d'images ont les mesures de la carte.
+- **« ignorées, GPU trop en retard »** : des images sans mesures, parce que la carte avait encore trop d'images précédentes à terminer.
+- **« illisibles »** : des images dont la carte n'a pas rendu les mesures.
+- **« passes au-delà de la limite »** : des étapes d'une image restées sans mesure, parce que l'image en compte trop ou affiche cette étape très souvent. Une étape qui n'en a jamais eu porte « - » dans le tableau.
 
-The last three appear only when there are any.
+Les trois dernières n'apparaissent que s'il y en a.
 
-## Map editor <!-- #map-editor -->
+## Éditeur de cartes <!-- #map-editor -->
 
-**F8** (key action [Map editor](keys.md#windows-and-tools)) opens the map editor over the running level, in single player, on a level opened for editing (main menu, Editors, Map Editor). See [the map editor](help:ui/editor).
+**F8** (action du clavier [Éditeur de cartes](keys.md#windows-and-tools)) ouvre l'éditeur de cartes par-dessus le niveau en cours, en solo, sur un niveau ouvert pour être modifié (menu principal, Éditeurs, Éditeur de cartes). Voir [l'éditeur de cartes](help:ui/editor).
 
-## Agent control <!-- #agent-control -->
+## Contrôle par agent <!-- #agent-control -->
 
-wkbai can let a program (an "agent", such as an AI assistant) play through the screen, when switched on in **Options > Agent control**. While it is on:
+wkbai peut laisser un programme (un « agent », par exemple un assistant IA) jouer en passant par l'écran, si vous l'activez dans **Options > Contrôle par agent**. Tant qu'il est activé :
 
-- the agent's own screen has a banner and a frame, and every player sees "[AGENT] Agent control on for:" with the names at the top of the screen;
-- **Ctrl+Alt+F12** (key action [Agent control: take over](keys.md#game)) takes the mouse and keyboard back from the agent; press it again to hand them back.
+- l'écran de l'agent porte un bandeau et un cadre, et chaque joueur voit « [AGENT] Contrôle par agent activé pour : » avec les noms en haut de l'écran ;
+- **Ctrl+Alt+F12** (action du clavier [Contrôle par agent : reprendre la main](keys.md#game)) reprend la souris et le clavier à l'agent ; une nouvelle pression les lui rend.
 
-See [Agent control](help:option/agentControl).
-
+Voir [Contrôle par agent](help:option/agentControl).

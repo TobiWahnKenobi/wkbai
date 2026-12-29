@@ -1,87 +1,87 @@
 ---
-title: Multiplayer
+title: Multijoueur
 order: 55
 translation-of: 306fee31b5f6
 ---
 
-# Multiplayer <!-- #multiplayer -->
+# Multijoueur <!-- #multiplayer -->
 
-Play with other people over a local network or the internet. From here you host a new game on a map, host a saved game to carry on with it, join a game by its address, or pick one from the list of games on offer.
+Jouez avec d'autres personnes sur un réseau local ou par Internet. D'ici, vous hébergez une nouvelle partie sur une carte, hébergez une partie sauvegardée pour la poursuivre, rejoignez une partie par son adresse ou en choisissez une dans la liste des parties proposées.
 
-![The Multiplayer screen, Find Games tab](shot:frontend-multiplayer-games)
+![L'écran Multijoueur, onglet « Chercher des parties »](shot:frontend-multiplayer-games)
 
-## The tabs <!-- #the-tabs -->
+## Les onglets <!-- #the-tabs -->
 
-- **New Game:** host a new game on a map.
-- **Load Game:** host a saved game to play on.
-- **Find Games:** the games others are hosting, to join one.
+- **Nouvelle partie :** héberger une nouvelle partie sur une carte.
+- **Charger une partie :** héberger une partie sauvegardée pour la continuer.
+- **Chercher des parties :** les parties hébergées par d'autres, pour en rejoindre une.
 
-## New Game <!-- #new-game -->
+## Nouvelle partie <!-- #new-game -->
 
-The list of maps, as in the [skirmish lobby](../skirmish/settings.md#the-map-list). Choose one, type your name and press **Create**.
+La liste des cartes, comme dans le [salon d'escarmouche](../skirmish/settings.md#the-map-list). Choisissez-en une, saisissez votre nom et cliquez sur **Créer**.
 
-![The Multiplayer screen, New Game tab](shot:frontend-multiplayer)
+![L'écran Multijoueur, onglet « Nouvelle partie »](shot:frontend-multiplayer)
 
-## Load Game <!-- #load-game -->
+## Charger une partie <!-- #load-game -->
 
-The saved games. Choose one and press **Create**: the [saved game's lobby](mpload.md) opens, where you decide who plays which of the saved players.
+Les parties sauvegardées. Choisissez-en une et cliquez sur **Créer** : le [salon de la partie sauvegardée](mpload.md) s'ouvre, où vous décidez qui joue lequel des joueurs de la sauvegarde.
 
-## Find Games <!-- #find-games -->
+## Chercher des parties <!-- #find-games -->
 
-The games on offer, grouped by where they were found: first the local network, then each online matchmaking service under its name. A heading says when a service is off, still signing in, or has failed, and why. The list looks again every five seconds. An online service needs a Nakama server: see [Hosting a Nakama server](../../../multiplayer/nakama-server.md).
+Les parties proposées, groupées selon l'endroit où elles ont été trouvées : d'abord le réseau local, puis chaque service de mise en relation en ligne, sous son nom. Un titre indique si un service est désactivé, encore en cours de connexion ou en échec, et pourquoi. La liste est actualisée toutes les cinq secondes. Un service en ligne a besoin d'un serveur Nakama : voir [Héberger un serveur Nakama](../../../multiplayer/nakama-server.md).
 
-Each game shows:
+Chaque partie affiche :
 
-- **Game:** its name.
-- **Map:** the map it is played on.
-- **Players:** the players in it and the places it has; "+n watch" when spectators may join.
-- **Lock:** "locked" when it needs a password.
-- **Mods:** the host's mods, in green when yours fit, in red when they don't. "other version" when the host runs another version of wkbai.
-- **Ping:** how long a message takes to the host and back.
-- The last column: **lobby** (not started yet) or **in progress** (you can still join a running game where a place is free, or watch).
+- **Partie :** son nom.
+- **Carte :** la carte sur laquelle elle se joue.
+- **Joueurs :** les joueurs présents et le nombre de places ; « +n spect. » quand des spectateurs peuvent entrer.
+- **Verrou :** « verrouillée » quand il faut un mot de passe.
+- **Mods :** les mods de l'hôte, en vert quand les vôtres conviennent, en rouge sinon. « autre version » quand l'hôte utilise une autre version de wkbai.
+- **Ping :** le temps que met un message pour aller jusqu'à l'hôte et revenir.
+- La dernière colonne : **salon** (pas encore commencée) ou **en cours** (vous pouvez encore rejoindre une partie en cours s'il y a une place libre, ou la regarder).
 
-A grey game can't be joined; when you select it, the reason is shown at the bottom of the screen. Double-click a game to join it.
+Une partie en gris ne peut pas être rejointe ; quand vous la sélectionnez, la raison s'affiche en bas de l'écran. Un double clic rejoint une partie.
 
-## Hide full and Hide locked <!-- #hide-full-and-hide-locked -->
+## Cacher les pleines et Cacher les verrouillées <!-- #hide-full-and-hide-locked -->
 
-The two round switches above the list leave out the games that have no free place, and the games that need a password.
+Les deux interrupteurs ronds au-dessus de la liste en retirent les parties sans place libre et celles qui demandent un mot de passe.
 
-## Refresh <!-- #refresh -->
+## Actualiser <!-- #refresh -->
 
-Looks for games at once instead of waiting for the next five-second update.
+Cherche des parties tout de suite, sans attendre l'actualisation suivante au bout de cinq secondes.
 
-## Name <!-- #name -->
+## Nom <!-- #name -->
 
-Your name for other players, up to 24 characters. It is kept for the next time. Hosting and joining need one. The host keeps every guest's name without line breaks or other control characters and without spaces at either end; a character that isn't valid text (from a broken or foreign client) shows as "?", in names and chat alike.
+Votre nom aux yeux des autres joueurs, 24 caractères au plus. Il est retenu pour la prochaine fois. Il en faut un pour héberger comme pour rejoindre une partie. L'hôte garde le nom de chaque invité sans retours à la ligne ni autres caractères de contrôle, et sans espaces au début et à la fin ; un caractère qui n'est pas du texte valide (envoyé par un programme défectueux ou étranger) s'affiche comme « ? », dans les noms comme dans la discussion.
 
-## Host address <!-- #host-address -->
+## Adresse de l'hôte <!-- #host-address -->
 
-The address of the computer to join: a name or IP address, with `:port` when the host doesn't use the usual port 1234 (for example `192.168.1.20` or `example.org:1240`). Spaces are ignored. It is kept for the next time; Enter in this field joins.
+L'adresse de l'ordinateur à rejoindre : un nom ou une adresse IP, avec `:port` si l'hôte n'utilise pas le port habituel 1234 (par exemple `192.168.1.20` ou `example.org:1240`). Les espaces sont ignorés. L'adresse est retenue pour la prochaine fois ; Entrée dans ce champ rejoint la partie.
 
-## Password <!-- #password -->
+## Mot de passe <!-- #password -->
 
-**Hosting:** a password guests must give to join (empty: anyone may join). **Joining:** the host's password. It shows as stars.
+**Pour héberger :** un mot de passe que les invités doivent donner pour entrer (vide : tout le monde peut entrer). **Pour rejoindre :** le mot de passe de l'hôte. Il s'affiche sous forme d'étoiles.
 
-## Create <!-- #create -->
+## Créer <!-- #create -->
 
-Hosts a game: on the New Game tab, the [host's lobby](host.md) opens on the chosen map; on the Load Game tab, the [saved game's lobby](mpload.md). Needs a name and a chosen map or save. Not shown on the Find Games tab.
+Héberge une partie : dans l'onglet « Nouvelle partie », le [salon de l'hôte](host.md) s'ouvre sur la carte choisie ; dans l'onglet « Charger une partie », le [salon de la partie sauvegardée](mpload.md). Il faut un nom et une carte ou une sauvegarde. Absent de l'onglet « Chercher des parties ».
 
-## Join IP Address <!-- #join-ip-address -->
+## Rejoindre une adresse IP <!-- #join-ip-address -->
 
-Joins the game at the host address; the [guest's lobby](guest.md) opens and connects.
+Rejoint la partie à l'adresse de l'hôte ; le [salon de l'invité](guest.md) s'ouvre et se connecte.
 
-## Join game <!-- #join-game -->
+## Rejoindre la partie <!-- #join-game -->
 
-On the Find Games tab: joins the selected game (with the password, if it has one). Grey when the game can't be joined.
+Dans l'onglet « Chercher des parties » : rejoint la partie sélectionnée (avec le mot de passe, si elle en a un). Grisé quand la partie ne peut pas être rejointe.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [main menu](../main.md).
+Revient au [menu principal](../main.md).
 
 ## Conseils <!-- #tips -->
 
-- On a local network, games appear in Find Games by themselves; there is no need to type an address.
-- To host over the internet without a matchmaking service, the port 1234 (UDP) has to reach your computer, which may mean forwarding it on your router.
-- The online matchmaking service is set up on the [Online options](../../../options/online.md) page.
+- Sur un réseau local, les parties apparaissent d'elles-mêmes dans « Chercher des parties » ; inutile de saisir une adresse.
+- Pour héberger par Internet sans service de mise en relation, le port 1234 (UDP) doit atteindre votre ordinateur, ce qui peut obliger à le rediriger sur votre routeur.
+- Le service de mise en relation en ligne se configure dans la page [Options en ligne](../../../options/online.md).
 
-> wkbai: the original's multiplayer ran through GameSpy, which is long gone. wkbai's has its own network play, a local game list, optional online matchmaking, passwords, spectators and joining running games.
+> wkbai : le multijoueur de l'original passait par GameSpy, disparu depuis longtemps. Celui de wkbai a son propre jeu en réseau, une liste de parties locales, une mise en relation en ligne facultative, des mots de passe, des spectateurs et la possibilité de rejoindre une partie en cours.

@@ -1,53 +1,53 @@
 ---
-title: Skirmish lobby
+title: Salon d'escarmouche
 order: 50
 translation-of: e59c020da9d3
 ---
 
-# Skirmish lobby <!-- #skirmish-lobby -->
+# Salon d'escarmouche <!-- #skirmish-lobby -->
 
-Set up a game on any map against AI Generals: who plays at each start position, the map and the rules, and (wkbai's own) day and night, seasons, weather and wind. Then press Start.
+Préparez une partie contre des généraux IA sur n'importe quelle carte : qui joue à chaque position de départ, la carte et les règles et, ce qui est propre à wkbai, le jour et la nuit, les saisons, la météo et le vent. Cliquez ensuite sur Commencer.
 
-The same lobby, with a list of guests and a chat added, is the host's lobby of a [multiplayer game](../multiplayer/host.md).
+Le même salon, complété d'une liste d'invités et d'une discussion, est le salon de l'hôte d'une [partie multijoueur](../multiplayer/host.md).
 
-![The skirmish lobby, Players tab](shot:frontend-skirmish-players)
+![Le salon d'escarmouche, onglet « Joueurs »](shot:frontend-skirmish-players)
 
-## The tabs <!-- #the-tabs -->
+## Les onglets <!-- #the-tabs -->
 
-- **[Players](players.md):** the start positions: you, AI Generals or nobody, with colours and teams.
-- **[Settings](settings.md):** the map, the starting resources, the game mode and the rule switches.
-- **[Seasons & Weather](weather.md):** day and night, the seasons, the weather, the sky and the river currents.
-- **[Wind & Tides](wind.md):** the wind's direction and strength, whether it changes the game, and the sea's ebb and tide.
-- **[Army Enlistment](army.md):** only in Valhalla mode: the companies your army starts with.
+- **[Joueurs](players.md) :** les positions de départ : vous, des généraux IA ou personne, avec couleurs et équipes.
+- **[Paramètres](settings.md) :** la carte, les ressources de départ, le mode de jeu et les options des règles.
+- **[Saisons et météo](weather.md) :** le jour et la nuit, les saisons, la météo, le ciel et le courant des rivières.
+- **[Vent et marées](wind.md) :** la direction et la force du vent, son influence sur la partie, et le flux et le reflux de la mer.
+- **[Composition des armées](army.md) :** en mode Valhalla seulement : les compagnies avec lesquelles votre armée commence.
 
-## Start <!-- #start -->
+## Commencer <!-- #start -->
 
-Starts the game with this setup. It is grey while something stops the game from starting; the reason is shown in red beside it.
+Lance la partie avec cette configuration. Le bouton est grisé tant que quelque chose empêche de commencer ; la raison s'affiche en rouge à côté.
 
-## Why Start is grey <!-- #why-start-is-grey -->
+## Pourquoi Commencer est grisé <!-- #why-start-is-grey -->
 
-- **No map chosen:** pick one on the [Settings tab](settings.md#the-map-list).
-- **AI Generals on an island map:** the AI can't play "3 Isles" and "Four Islands"; make their positions human or empty, or choose another map.
-- **Two players with one colour:** every player needs a colour of their own; click a colour on the [Players tab](players.md#colour) to change it.
-- **Valhalla without an army:** in Valhalla mode every human player must enlist an army on the [Army Enlistment tab](army.md).
-- **No human position:** one position must be yours.
-- In multiplayer also: a guest who isn't ready, or a position held by a guest who has left.
+- **Aucune carte choisie :** choisissez-en une dans l'[onglet « Paramètres »](settings.md#the-map-list).
+- **Des généraux IA sur une carte d'îles :** l'IA ne sait pas jouer sur « Trois îles » et « Quatre îles » ; donnez ses positions à des humains, videz-les ou choisissez une autre carte.
+- **Deux joueurs de la même couleur :** chaque joueur doit avoir la sienne ; cliquez sur une couleur dans l'[onglet « Joueurs »](players.md#colour) pour la changer.
+- **Valhalla sans armée :** en mode Valhalla, chaque joueur humain doit enrôler une armée dans l'[onglet « Composition des armées »](army.md).
+- **Aucune position humaine :** il faut qu'une position soit la vôtre.
+- En multijoueur aussi : un invité qui n'est pas prêt, ou une position tenue par un invité qui est parti.
 
-## Questions at the start <!-- #questions-at-the-start -->
+## Questions au moment de commencer <!-- #questions-at-the-start -->
 
-Some setups are allowed, but you are asked first:
+Certaines configurations sont permises, mais le jeu demande d'abord confirmation :
 
-- **Only one player:** starting with no opponents at all.
-- **Everyone on one team:** nobody to fight.
-- **Too many guests** (multiplayer): guests without a position, beyond the spectators allowed, are removed when the game starts.
+- **Un seul joueur :** commencer sans aucun adversaire.
+- **Tout le monde dans la même équipe :** personne à combattre.
+- **Trop d'invités** (multijoueur) : les invités sans position, au-delà du nombre de spectateurs autorisés, sont exclus au début de la partie.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [main menu](../main.md). Esc does the same. The lobby keeps its setup for the next time you open it, until you close wkbai.
+Revient au [menu principal](../main.md). Échap fait de même. Le salon garde sa configuration pour la prochaine fois que vous l'ouvrez, jusqu'à la fermeture de wkbai.
 
 ## Conseils <!-- #tips -->
 
-- The lobby remembers the map you chose last; a new map sets up its positions again (you at the first, Random AI Generals at the others).
-- Hover over an AI General in the list to read its story before you pick it.
+- Le salon se souvient de la dernière carte choisie ; une nouvelle carte répartit de nouveau les positions (vous à la première, des généraux IA aléatoires aux autres).
+- Survolez un général IA dans la liste pour lire son histoire avant de le choisir.
 
-> wkbai: the checks before the start are the original's, in its order. Seasons & Weather, the Lua AI, the ministry AI, Aggressive AI and Record game are wkbai's own.
+> wkbai : les vérifications avant le départ sont celles de l'original, dans le même ordre. Saisons et météo, l'IA Lua, l'IA des ministères, l'IA agressive et « Enregistrer la partie » sont propres à wkbai.

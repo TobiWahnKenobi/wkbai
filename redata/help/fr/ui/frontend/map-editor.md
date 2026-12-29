@@ -1,36 +1,36 @@
 ---
-title: Map Editor
+title: Éditeur de cartes
 order: 90
 parent: ui/frontend/editors
 translation-of: 161771be06bf
 ---
 
-# Map Editor <!-- #map-editor -->
+# Éditeur de cartes <!-- #map-editor -->
 
-Choose a map to change. It opens paused, with [the map editor](../editor/index.md)'s window beside it: heights, ground textures, water, objects and players. What you make is saved as a new map in your user folder, and then appears in this list and in the skirmish lobby. The map you opened is never changed.
+Choisissez une carte à modifier. Elle s'ouvre en pause, avec la fenêtre de [l'éditeur de cartes](../editor/index.md) à côté : hauteurs, textures du sol, eau, objets et joueurs. Ce que vous créez est enregistré comme une nouvelle carte dans votre dossier personnel, puis apparaît dans cette liste et dans le salon d'escarmouche. La carte que vous avez ouverte n'est jamais modifiée.
 
-![The Map Editor's list of maps](shot:frontend-editlevels)
+![La liste des cartes de l'éditeur de cartes](shot:frontend-editlevels)
 
-New to the editor? [Make a skirmish map](../editor/make-a-map.md) walks you through it.
+Vous découvrez l'éditeur ? [Créer une carte d'escarmouche](../editor/make-a-map.md) vous guide pas à pas.
 
-## The list of maps <!-- #the-list-of-maps -->
+## La liste des cartes <!-- #the-list-of-maps -->
 
-Every map you can play: the skirmish maps as "4 Peaks (2)" (the name, then the number of players), then the Kingmaker campaign's provinces under their names, then the maps saved with the editor under their own names. The editor saves each map as a [map folder](../editor/map-format.md), listed at the end under its whole name ("2 Player Green Vale"). A map saved in the original's format whose name starts with the number of players is listed among the skirmish maps instead, as "Green Vale (2)". The tutorials and the story levels aren't listed. Click a map to select it; a double click opens it.
+Toutes les cartes jouables : les cartes d'escarmouche sous la forme « Quatre pics (2) » (le nom, puis le nombre de joueurs), puis les provinces de la campagne Kingmaker sous leur nom, puis les cartes enregistrées avec l'éditeur, sous leur propre nom. L'éditeur enregistre chaque carte dans un [dossier de carte](../editor/map-format.md), qui figure à la fin de la liste sous son nom entier (« 2 Player Green Vale »). Une carte enregistrée au format de l'original dont le nom commence par le nombre de joueurs figure au contraire parmi les cartes d'escarmouche, sous la forme « Green Vale (2) ». Les didacticiels et les niveaux de l'histoire ne sont pas dans la liste. Un clic sélectionne une carte ; un double clic l'ouvre.
 
-The editor can't add or remove players, so choose a map with as many players as you want yours to have.
+L'éditeur ne peut ni ajouter ni retirer de joueurs : choisissez donc une carte qui en a autant que vous en voulez sur la vôtre.
 
-## Edit <!-- #edit -->
+## Modifier <!-- #edit -->
 
-Opens the selected map in the editor. A double click on a map does the same.
+Ouvre la carte sélectionnée dans l'éditeur. Un double clic sur une carte fait de même.
 
-## Back <!-- #back -->
+## Retour <!-- #back -->
 
-Returns to the [Editors](editors/index.md) screen. Esc does the same.
+Revient à l'écran [Éditeurs](editors/index.md). Échap fait de même.
 
 ## Conseils <!-- #tips -->
 
-- In a map opened from here, **F8** ([`mapEditor`](help:key/mapEditor)) hides the editor and shows it again. In other games F8 does nothing.
-- The editor's modes, tools and keys are described in [the map editor](../editor/index.md).
-- The editor is not available in multiplayer.
+- Sur une carte ouverte d'ici, **F8** ([`mapEditor`](help:key/mapEditor)) masque l'éditeur et le réaffiche. Dans les autres parties, F8 ne fait rien.
+- Les modes, les outils et les touches de l'éditeur sont décrits dans [l'éditeur de cartes](../editor/index.md).
+- L'éditeur n'est pas disponible en multijoueur.
 
-> wkbai: the original game has no map editor in the game. It can't read wkbai's map folders, but [Export for the original](../editor/saving.md#export-for-the-original) turns your map into files it reads; it sees the heights in whole steps and the first 63 lakes.
+> wkbai : le jeu d'origine n'a pas d'éditeur de cartes intégré. Il ne sait pas lire les dossiers de carte de wkbai, mais [Exporter pour l'original](../editor/saving.md#export-for-the-original) transforme votre carte en fichiers qu'il lit ; il ne voit alors que des hauteurs arrondies au pas entier et les 63 premiers lacs.

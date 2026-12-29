@@ -1,58 +1,58 @@
 ---
-title: Glossary
+title: Glossaire
 order: 930
 translation-of: 0a0047269b4f
 ---
 
-# Glossary <!-- #glossary -->
+# Glossaire <!-- #glossary -->
 
-The words this help uses, in alphabetical order, with the page that explains each.
+Les mots qu'emploie cette aide, par ordre alphabétique, chacun avec la page qui l'explique.
 
-- **Agent control:** a setting that lets a program on your computer play in your place, for tests and fair computer players. Everyone in the game sees when it is on ([agent control](options/agent-control.md)).
-- **Aggressive AI:** a lobby setting of wkbai's, on at first: the AI Generals build their army first and attack as soon as they can afford to ([AI opponents](mechanics/ai-opponents.md)).
-- **AI General:** a computer player, a named lord with a portrait, a story and a personality ([AI opponents](mechanics/ai-opponents.md), [AI General Editor](ui/frontend/general-editor.md)).
-- **Alignment:** the way of life your realm grows into by what it builds: Imperial, Renaissance or Pagan, and two mixed paths ([alignment and the five paths](mechanics/alignment.md)).
-- **Archive (`.bcp`):** a file that holds many game files. The game's own is `data.bcp`; mods may bring more ([mods](mechanics/mods.md)).
-- **Cheat mode:** a skirmish setting that opens the developer and cheat tools; never in multiplayer ([Cheat mode](ui/frontend/skirmish/weather.md#cheat-mode)).
-- **Chronicle:** the timeline (F7) told as a story of your realm's events ([statistics and timeline](ui/hud/chronicle.md)).
-- **City:** the walled area that starts at your Manor and grows with every city building; barracks, churches, shops and the like must join it ([buildings and construction](mechanics/buildings-and-construction.md)).
-- **Control group:** units kept under a number key, to select them again with one press ([selecting](controls/selection.md#control-groups)).
-- **Enhanced renderer:** wkbai's drawing of the game with its own effects, on by default; off, the game is drawn as the original draws it ([graphics](options/graphics/index.md#the-enhanced-renderer)).
-- **Experience:** what a unit gains by fighting; it makes the unit stronger ([experience](mechanics/experience.md)).
-- **Extend map:** land drawn beyond the map's edge, to look at only ([Terrain and grass](options/graphics/terrain-grass.md#extend-map)).
-- **Fog of war:** the parts of the map none of your units sees right now ([fog of war and sight](mechanics/fog-of-war.md)).
-- **Food support:** how much army your farmers can feed. An army that eats near or above it takes most of your harvest ([food, population and upkeep](mechanics/population-and-food.md)).
-- **Formation:** a block of soldiers of one type that moves and fights together: Line, Column, Orb or Wedge ([formations](mechanics/formations.md)).
-- **Game set:** the game's rules, written as scripts: units, buildings, costs, research, the AI. A mod can change it ([mods](mechanics/mods.md)).
-- **Garrison:** units inside a building; missile units shoot out of it ([buildings and construction](mechanics/buildings-and-construction.md#garrisons)).
-- **Guest:** a player who joins a multiplayer game that another player hosts ([joining a game](ui/frontend/multiplayer/guest.md)).
-- **Headquarters:** your Manor, and later the Keep, Castle or Palace it becomes ([alignment](mechanics/alignment.md)).
-- **Hero:** one of your best fighters, named and remembered by wkbai ([unit history and heroes](mechanics/unit-history.md)).
-- **Host:** the player whose computer runs a multiplayer game ([hosting a game](ui/frontend/multiplayer/host.md)).
-- **Kingmaker:** the campaign of *Warrior Kings: Battles*, a conquest of 22 provinces; also the name of the game's AI scripts ([the Kingmaker campaign](mechanics/campaign.md)).
-- **King Piece:** a Standard-mode setting: each player has a king, and loses when he dies ([victory and defeat](mechanics/victory-conditions.md#king-piece)).
-- **Knuckle buttons:** the order buttons on the "knuckles" round the rim of the lower left panel ([command buttons](ui/hud/command-panel.md#knuckle-buttons)).
-- **Lua AI:** an AI General played by a Lua script, chosen per position in the lobby ([AI opponents](mechanics/ai-opponents.md)).
-- **Map folder (`.wkbai`):** wkbai's own map format, a folder that holds a map, its level and its water; the map editor saves into one ([wkbai's map format](ui/editor/map-format.md)).
-- **Ministry AI:** wkbai's choice for an AI position in the lobby that runs its General as a government of departments ([AI opponents](mechanics/ai-opponents.md#the-ministry-ai)).
-- **Mod:** files that add to or replace the game's, such as new rules, maps or art ([mods](mechanics/mods.md), [the Mods screen](ui/frontend/mods.md)).
-- **Population Limit:** the most people a player may have ([food, population and upkeep](mechanics/population-and-food.md#the-population-limit)).
-- **Recording, replay:** a recorded game, and watching it again ([saves and replays](mechanics/saves-and-replays.md)).
-- **Resource Points:** the budget for buying an army in Valhalla mode ([Army Enlistment](ui/frontend/skirmish/army.md)).
-- **River currents:** wkbai's lobby setting, with the seasons: moving water carries and hurts the units in it, and they swim to the shore ([river currents and swimming](mechanics/water-and-currents.md)).
-- **Siege engine:** a machine that batters buildings and walls, such as the Trebuchet ([siege](mechanics/siege.md)).
-- **Skirmish:** a single game against AI Generals on a map of your choice ([your first skirmish](getting-started.md)).
-- **Spectator:** someone who watches a multiplayer game without playing ([multiplayer](mechanics/multiplayer.md)).
-- **Spoils of War:** what a campaign province gives you for conquering it ([the Kingmaker campaign](mechanics/campaign.md#spoils-of-war)).
-- **Standard mode:** the usual game, with an economy, where you lose with your last headquarters ([victory and defeat](mechanics/victory-conditions.md#standard-mode)).
-- **Tier:** an AI General's level, Conscript, Veteran or Elite, which sets how large its realm may grow ([AI opponents](mechanics/ai-opponents.md#tiers)).
-- **Tribute:** resources sent as a gift to another player ([diplomacy](mechanics/diplomacy.md#tributes)).
-- **Upkeep:** the food your soldiers eat, taken from your harvest and your store ([food, population and upkeep](mechanics/population-and-food.md#the-upkeep-penalty)).
-- **User folder:** `%APPDATA%\wkbai`, where your saves, replays and campaigns are kept ([files and folders](files.md#your-own-folder)).
-- **Valhalla mode:** a battle without an economy: armies bought before the start fight for flags and victory points ([victory and defeat](mechanics/victory-conditions.md#valhalla-mode)).
-- **Village:** a building that starts a settlement of its own, clear of every city ([Village](buildings/village-wood.md)).
-- **Climate:** a map's seasons, temperatures, weather and floods, from its latitude and tiles or chosen in the lobby; Classic is the game's own even seasons ([the map's climate](mechanics/climate.md)).
-- **Tide:** wkbai's ebb and tide on the open sea, twice a game day, largest at springs (new and full moon), smallest at neaps ([Ebb and tide](mechanics/tides.md)).
-- **Wind:** wkbai's simulated wind, with a direction and a strength that change through the game; set on the lobby's Wind & Tides tab ([Wind & Tides tab](ui/frontend/skirmish/wind.md), [seasons and weather](mechanics/seasons-weather.md#wind)).
-- **Wind chill:** how much colder the wind makes units feel ([seasons and weather](mechanics/seasons-weather.md#wind)).
-- **`wkconfig.json`:** wkbai's settings file, in its folder ([settings without a menu](options/config-file.md)).
+- **Allégeance :** le mode de vie que votre royaume adopte par ce qu'il construit : impérial, Renaissance ou païen, plus deux voies mixtes ([l'allégeance et les cinq voies](mechanics/alignment.md)).
+- **Archive (`.bcp`) :** un fichier qui contient de nombreux fichiers du jeu. Celle du jeu est `data.bcp` ; les mods peuvent en apporter d'autres ([mods](mechanics/mods.md)).
+- **Boutons du pourtour :** les boutons d'ordre placés sur les « phalanges » qui entourent le panneau en bas à gauche ([boutons d'ordre](ui/hud/command-panel.md#knuckle-buttons)).
+- **Brouillard de guerre :** les parties de la carte qu'aucune de vos unités ne voit en ce moment ([brouillard de guerre et champ de vision](mechanics/fog-of-war.md)).
+- **Butin de guerre :** ce qu'une province de campagne vous rapporte quand vous la conquérez ([la campagne Kingmaker](mechanics/campaign.md#spoils-of-war)).
+- **Chronique :** la chronologie (F7) racontée comme l'histoire des événements de votre royaume ([statistiques et chronologie](ui/hud/chronicle.md)).
+- **Climat :** les saisons, les températures, la météo et les crues d'une carte, déterminées par sa latitude et ses cases ou choisies dans le salon ; « Classique » désigne les saisons régulières propres au jeu ([le climat de la carte](mechanics/climate.md)).
+- **Consommation de nourriture :** ce que mangent vos soldats, pris sur votre récolte et vos réserves ([nourriture, population et consommation](mechanics/population-and-food.md#the-upkeep-penalty)).
+- **Contrôle par agent :** un paramètre qui permet à un programme de votre ordinateur de jouer à votre place, pour des tests et pour des joueurs artificiels loyaux. Tous les participants voient quand il est activé ([contrôle par agent](options/agent-control.md)).
+- **Courant des rivières :** une option de wkbai dans le salon, liée aux saisons : l'eau vive emporte et blesse les unités qui s'y trouvent, et elles nagent jusqu'à la rive ([courants et nage](mechanics/water-and-currents.md)).
+- **Données du jeu :** les règles du jeu, écrites sous forme de scripts : unités, bâtiments, coûts, recherche, IA. Un mod peut les changer ([mods](mechanics/mods.md)).
+- **Dossier de carte (`.wkbai`) :** le format de carte propre à wkbai, un dossier qui contient une carte, son niveau et son eau ; c'est dans un tel dossier que l'éditeur de cartes enregistre ([le format de carte de wkbai](ui/editor/map-format.md)).
+- **Dossier personnel :** `%APPDATA%\wkbai`, où sont rangés vos sauvegardes, vos enregistrements et vos campagnes ([fichiers et dossiers](files.md#your-own-folder)).
+- **Engin de siège :** une machine qui démolit bâtiments et murs, comme le trébuchet ([siège](mechanics/siege.md)).
+- **Enregistrement :** une partie enregistrée, que l'on peut revoir ([sauvegardes et enregistrements](mechanics/saves-and-replays.md)).
+- **Escarmouche :** une partie isolée contre des généraux IA sur la carte de votre choix ([votre première escarmouche](getting-started.md)).
+- **Étendre la carte :** un paysage affiché au-delà du bord de la carte, seulement pour les yeux ([Terrain et herbe](options/graphics/terrain-grass.md#extend-map)).
+- **Expérience :** ce qu'une unité gagne en combattant ; elle la rend plus forte ([expérience](mechanics/experience.md)).
+- **Formation :** un bloc de soldats du même type qui se déplacent et combattent ensemble : Ligne, Colonne, Cercle ou Coin ([formations](mechanics/formations.md)).
+- **Garnison :** des unités postées dans un bâtiment ; les troupes de tir tirent depuis l'intérieur ([bâtiments et construction](mechanics/buildings-and-construction.md#garrisons)).
+- **Général IA :** un joueur contrôlé par l'ordinateur, un seigneur avec un nom, un portrait, une histoire et une personnalité ([adversaires IA](mechanics/ai-opponents.md), [Éditeur de généraux IA](ui/frontend/general-editor.md)).
+- **Groupe :** des unités rattachées à une touche numérique, pour les sélectionner de nouveau d'une seule pression ([sélectionner](controls/selection.md#control-groups)).
+- **Héros :** l'un de vos meilleurs combattants, que wkbai nomme et garde en mémoire ([histoire des unités et héros](mechanics/unit-history.md)).
+- **Hôte :** le joueur dont l'ordinateur fait tourner une partie multijoueur ([héberger une partie](ui/frontend/multiplayer/host.md)).
+- **IA agressive :** une option de wkbai dans le salon, activée au départ : les généraux IA constituent d'abord leur armée et attaquent dès qu'ils en ont les moyens ([adversaires IA](mechanics/ai-opponents.md)).
+- **IA des ministères :** un choix proposé par wkbai pour une position d'IA dans le salon ; elle dirige son général comme un gouvernement composé de ministères ([adversaires IA](mechanics/ai-opponents.md#the-ministry-ai)).
+- **IA Lua :** un général IA joué par un script Lua, à choisir pour chaque position dans le salon ([adversaires IA](mechanics/ai-opponents.md)).
+- **Invité :** un joueur qui rejoint une partie multijoueur hébergée par un autre ([rejoindre une partie](ui/frontend/multiplayer/guest.md)).
+- **Kingmaker :** la campagne de *Warrior Kings: Battles*, la conquête de 22 provinces ; c'est aussi le nom des scripts d'IA du jeu ([la campagne Kingmaker](mechanics/campaign.md)).
+- **Limite de population :** le nombre maximal de personnes qu'un joueur peut avoir ([nourriture, population et consommation](mechanics/population-and-food.md#the-population-limit)).
+- **Marée :** le flux et le reflux de wkbai en mer ouverte, deux fois par jour de jeu, les plus forts en vive-eau (nouvelle et pleine lune), les plus faibles en morte-eau ([Flux et reflux](mechanics/tides.md)).
+- **Mod :** des fichiers qui complètent ou remplacent ceux du jeu, par exemple de nouvelles règles, cartes ou images ([mods](mechanics/mods.md), [l'écran Mods](ui/frontend/mods.md)).
+- **Mode standard :** la partie habituelle, avec une économie, où l'on perd avec sa dernière résidence ([victoire et défaite](mechanics/victory-conditions.md#standard-mode)).
+- **Mode triche :** une option d'escarmouche qui donne accès aux outils de développement et de triche ; jamais en multijoueur ([Mode triche](ui/frontend/skirmish/weather.md#cheat-mode)).
+- **Mode Valhalla :** une bataille sans économie : des armées achetées avant le départ se disputent des drapeaux et des points de victoire ([victoire et défaite](mechanics/victory-conditions.md#valhalla-mode)).
+- **Pièce du roi :** une option du mode standard : chaque joueur a un roi et perd quand celui-ci meurt ([victoire et défaite](mechanics/victory-conditions.md#king-piece)).
+- **Points de ressources :** le budget qui sert à acheter une armée en mode Valhalla ([Composition des armées](ui/frontend/skirmish/army.md)).
+- **Rang :** le niveau d'un général IA, Conscrit, Vétéran ou Élite, qui fixe la taille que son royaume peut atteindre ([adversaires IA](mechanics/ai-opponents.md#tiers)).
+- **Ravitaillement :** la taille de l'armée que vos fermiers peuvent nourrir. Une armée qui mange presque autant ou davantage engloutit l'essentiel de votre récolte ([nourriture, population et consommation](mechanics/population-and-food.md)).
+- **Refroidissement éolien :** le froid supplémentaire que le vent fait ressentir aux unités ([saisons et météo](mechanics/seasons-weather.md#wind)).
+- **Rendu amélioré :** l'affichage du jeu par wkbai avec ses propres effets, activé par défaut ; sans lui, le jeu est affiché comme dans l'original ([graphismes](options/graphics/index.md#the-enhanced-renderer)).
+- **Résidence :** votre manoir, puis le donjon, le château ou le palais qu'il devient ([allégeance](mechanics/alignment.md)).
+- **Spectateur :** quelqu'un qui regarde une partie multijoueur sans y jouer ([multijoueur](mechanics/multiplayer.md)).
+- **Tribut :** des ressources offertes à un autre joueur ([diplomatie](mechanics/diplomacy.md#tributes)).
+- **Vent :** le vent simulé de wkbai, dont la direction et la force changent au fil de la partie ; il se règle dans l'onglet « Vent et marées » du salon ([onglet « Vent et marées »](ui/frontend/skirmish/wind.md), [saisons et météo](mechanics/seasons-weather.md#wind)).
+- **Village :** un bâtiment qui fonde sa propre colonie, à l'écart de toute ville ([village](buildings/village-wood.md)).
+- **Ville :** la zone fortifiée qui part de votre manoir et grandit avec chaque bâtiment urbain ; casernes, églises, boutiques et autres doivent y être rattachées ([bâtiments et construction](mechanics/buildings-and-construction.md)).
+- **`wkconfig.json` :** le fichier de paramètres de wkbai, dans son dossier ([paramètres sans menu](options/config-file.md)).
