@@ -12,18 +12,18 @@ translation-of: 0707e5a27131
 
 ## Rôle <!-- #role -->
 
-The [Fomorian Beast](../units/rock-thrower.md) hurls a boulder that works like a trebuchet stone: it smashes buildings and hurts units near where it lands. Press the button and click a target, or right-click it.
+La [bête fomorienne](../units/rock-thrower.md) lance un rocher qui agit comme une pierre de trébuchet : il fracasse les bâtiments et blesse les unités proches du point de chute. Cliquez sur le bouton puis sur une cible, ou faites un clic droit sur elle.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 15 m and the order is refused.
-- **Range:** 15 m to about 95 m (sight range × 7.9 m), a little more from high ground. A target further away: the beast walks into range first.
-- **Rate:** one rock about every 3 s, varied at random by up to 20 %.
-- **Damage:** 35 to the unit hit, minus its armour; at least 1. Buildings lose 50 structure per hit. Throwing from above adds 5 % per metre of height, up to double.
-- **Area:** a rock that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md).
-- **Ammunition:** 30 per rock from a bar of 100 (3 rocks). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new Fomorian Beast starts out holding fire: it only throws when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off. Once it is attacking a target you gave it, Hold Fire doesn't stop it.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. Au-dessous de 15 m, le curseur indique « trop près » et l'ordre est refusé.
+- **Portée :** de 15 m à environ 95 m (champ de vision × 7,9 m), un peu plus depuis une hauteur. Si la cible est plus loin, la bête s'en approche d'abord.
+- **Cadence :** un rocher toutes les 3 s environ, avec un écart aléatoire allant jusqu'à 20 %.
+- **Dégâts :** 35 à l'unité touchée, moins son armure ; au moins 1. Les bâtiments perdent 50 points de solidité par coup. Lancer de plus haut ajoute 5 % par mètre de dénivelé, jusqu'au double.
+- **Zone :** un rocher qui touche une unité à terre, ou le sol, blesse toutes les unités à moins de 8 m pour un dixième des dégâts, moins leur armure : les vôtres et celles de vos alliés aussi. S'il touche un bâtiment, il blesse de même les unités qui le construisent ou le réparent.
+- **Visée :** aucun tirage au sort ne décide si le coup touche. La dispersion augmente avec la distance, jusqu'à environ 8 m de part et d'autre à portée maximale, et se réduit jusqu'à 2 m avec l'[expérience](../mechanics/experience.md).
+- **Munitions :** 30 par rocher sur une barre de 100 (3 rochers). Elle se remplit toute seule : 2 points toutes les 2 s environ, et 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md) ou d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- **Ne pas tirer :** une bête fomorienne qui vient d'être créée a cette consigne : elle ne lance que si vous le lui ordonnez, jusqu'à ce que vous cliquiez sur [Tirer à volonté](fire-at-will.md). Donner cet ordre désactive [Ne pas tirer](hold-fire.md). Une fois qu'elle attaque une cible que vous lui avez désignée, « Ne pas tirer » ne l'arrête pas.
 
 ## Proposé par <!-- #offered-by -->
 

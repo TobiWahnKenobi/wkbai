@@ -12,13 +12,13 @@ translation-of: f4281feebe68
 
 ## Rôle <!-- #role -->
 
-Packs up the [Rocket Launcher](../units/rocket-launcher.md) for travel. Set up, the launcher can fire but not move; packed, it can move but not fire.
+Prépare le [lance-fusées](../units/rocket-launcher.md) pour la route. En batterie, il peut tirer mais pas se déplacer ; attelé, il peut se déplacer mais pas tirer.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How:** press the button. The crew packs up over 5 s, then the launcher becomes its travelling form, with a Move order and the [Unlimber](unlimber.md) button instead of its firing orders.
-- **Can't be interrupted:** a Move you give while it is packing waits until packing is done, then runs.
-- **Limits:** the button is hidden while the launcher is already packing.
+- **Comment :** cliquez sur le bouton. Les servants attellent la pièce en 5 s, puis le lance-fusées prend sa forme de route, avec l'ordre « Se déplacer » et le bouton [Mettre en batterie](unlimber.md) à la place de ses ordres de tir.
+- **Impossible à interrompre :** un ordre de déplacement donné pendant l'attelage attend la fin de celui-ci, puis s'exécute.
+- **Limites :** le bouton est masqué pendant que le lance-fusées s'attelle.
 
 ## Proposé par <!-- #offered-by -->
 

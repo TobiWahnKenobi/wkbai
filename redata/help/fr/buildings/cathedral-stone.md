@@ -27,20 +27,20 @@ blueprint: Cathedral Stone
 
 ## Rôle <!-- #role -->
 
-The cathedral trains bishops and inquisitors and researches [Shield of God](../upgrades/masonry.md), [Surgery](../upgrades/surgery.md), the [Crusade](../upgrades/crusade.md) and the [Crossbow](../upgrades/crossbow.md). It turns your Keep into the Imperial Castle.
+La cathédrale forme évêques et inquisiteurs et permet de rechercher le [bouclier de Dieu](../upgrades/masonry.md), la [chirurgie](../upgrades/surgery.md), la [croisade](../upgrades/crusade.md) et l'[arbalète](../upgrades/crossbow.md). Elle transforme votre donjon en château impérial.
 
 ## Effet <!-- #what-it-does -->
 
-- **Piety.** After the Crusade every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute), up to 400 each; 1200 each once you build the [Statue of the Archangel](michael-statue.md).
-- **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Lightning](../commands/inflict-lightning.md) 700, [Inflict Earthquake](../commands/inflict-earthquake.md) 900.
-- **Imperial Castle:** finishing it turns your Keep into the Imperial Castle.
+- **Piété.** Après la croisade, chaque cathédrale accumule de la piété : 1,4 toutes les 1,9 secondes (environ 44 par minute), jusqu'à 400 chacune ; 1200 chacune une fois la [statue de l'Archange](michael-statue.md) construite.
+- **Actes de Dieu.** Les [évêques](../units/bishop.md) dépensent la piété de toutes vos cathédrales réunies : [Visions](../commands/inflict-vision.md) 100, [Répandre la peste](../commands/inflict-plague.md) 300, [Frapper de cécité](../commands/inflict-blindness.md) 400, [Lancer la foudre](../commands/inflict-lightning.md) 700, [Déclencher un tremblement de terre](../commands/inflict-earthquake.md) 900.
+- **Château impérial :** une fois terminée, elle transforme votre donjon en château impérial.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 1000.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** ininflammable. Les flèches enflammées n'y mettent pas le feu ; en revanche, un espion incendiaire, le feu grégeois ou la foudre peuvent encore l'embraser.
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 
 ## Conseils <!-- #tips -->
 
-- The Crusade opens the Statue of the Archangel and the first acts of God.
-- One Cathedral holds 400 piety: build more to save up for the great acts.
-- The [Crossbow](../upgrades/crossbow.md) makes everyone in your forts and towers shoot.
+- La croisade ouvre l'accès à la statue de l'Archange et aux premiers actes de Dieu.
+- Une cathédrale contient 400 points de piété : construisez-en plusieurs pour pouvoir économiser en vue des grands actes.
+- Avec l'[arbalète](../upgrades/crossbow.md), tous les occupants de vos forts et de vos tours tirent.

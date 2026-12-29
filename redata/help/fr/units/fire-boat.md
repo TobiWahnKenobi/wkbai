@@ -32,7 +32,7 @@ blueprint: Fire Boat
 
 ## Rôle <!-- #role -->
 
-The fire boat is a fast (speed 10) but flimsy ship, 70 hit points and armour 1, that showers ships and the shore with burning arrows: three every 2 seconds, 30 damage each. It costs 100 food and 200 wood at the [Dock](../buildings/dock-wood.md).
+Le brûlot est un navire rapide (vitesse 10) mais fragile, avec 70 points de vie et une armure de 1, qui arrose les navires et le rivage de flèches enflammées : trois toutes les 2 secondes, à 30 points de dégâts chacune. Il coûte 100 nourriture et 200 bois au [port](../buildings/dock-wood.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -66,23 +66,23 @@ The fire boat is a fast (speed 10) but flimsy ship, 70 hit points and armour 1, 
 
 ## Capacités <!-- #abilities -->
 
-- **[Flaming Arrow Salvo](../commands/arrow-boat-attack.md):** every 2 s it shoots 3 burning arrows at enemies within 35 m: 30 damage and 5 structure damage each. They are not ordinary arrows, so arrow armour does not help against them. They do not set buildings on fire, but they can set off an [Explosive Cart](explosive-cart.md).
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Salve de flèches enflammées](../commands/arrow-boat-attack.md) :** toutes les 2 s, il tire 3 flèches enflammées sur les ennemis à moins de 35 m : 30 points de dégâts et 5 aux bâtiments chacune. Ce ne sont pas des flèches ordinaires : la protection contre les flèches n'y peut rien. Elles ne mettent pas le feu aux bâtiments, mais peuvent faire exploser une [charrette explosive](explosive-cart.md).
+- **[Réparer (au port)](../commands/docking.md) :** à moins de 25 m de votre port, le navire récupère 10 points de vie par seconde, pour 1 bois par seconde.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Ships at close range.** 22 an arrow to a [Corsair](arrow-boat.md), 20 to a [Cog](cog.md)'s side, 8 even to a [Galleass](bombard-boat.md), three arrows every 2 s.
-- **Troops on the shore**, including siege engines and clerics with arrow armour: 18 to a knight's front, 25 to a mangonel's.
+- **Navires à courte distance.** 22 par flèche à un [corsaire](arrow-boat.md), 20 au flanc d'une [cogue](cog.md), et même 8 à une [galéasse](bombard-boat.md), à raison de trois flèches toutes les 2 s.
+- **Troupes sur le rivage**, y compris les engins de siège et le clergé protégés contre les flèches : 18 contre l'avant d'un chevalier, 25 contre celui d'un mangonneau.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Corsairs.** One volley of three bolts (25 each) sinks it.
-- **Anything that shoots back**: 70 hit points last two Galleass balls or five arrows.
-- **Range**: at 35 m it has to get close.
+- **Corsaires.** Une salve de trois traits (25 chacun) le coule.
+- **Tout ce qui riposte** : 70 points de vie ne résistent qu'à deux boulets de galéasse ou à cinq flèches.
+- **Portée** : avec 35 m, il doit s'approcher.
 
 ## Conseils <!-- #tips -->
 
-- Send several at once: they burn fast and die fast.
-- Use their speed to close on Galleasses and Cogs, and keep away from Corsairs.
+- Envoyez-en plusieurs à la fois : ils brûlent vite et meurent vite.
+- Profitez de leur vitesse pour fondre sur les galéasses et les cogues, et évitez les corsaires.

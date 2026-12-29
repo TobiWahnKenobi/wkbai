@@ -29,23 +29,23 @@ blueprint: Fort Stone
 
 ## Rôle <!-- #role -->
 
-The Holy Fortress is the strongest lone strongpoint: strength 900, room for 20 men and the longest reach of any building (sight 23). It needs [Shield of God](../upgrades/masonry.md) and is not offered on the Pagan path.
+La forteresse sainte est le plus solide des points d'appui isolés : solidité 900, de la place pour 20 hommes et la plus longue portée de tous les bâtiments (champ de vision 23). Elle nécessite le [bouclier de Dieu](../upgrades/masonry.md) et n'est pas proposée sur la voie païenne.
 
 ## Effet <!-- #what-it-does -->
 
-- **Garrison:** 20 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow and each gunner fires a bullet (30 damage). Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (23, about 115 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 20 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it; [Ungarrison Hand to Hand Defenders](../commands/ungarrison-hand-to-hand-units.md) only those who don't shoot. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
+- **Garnison :** 20 de vos unités y tiennent, à pied ou à cheval, paysans compris (mais ni engins de siège ni charrettes). Sélectionnez-les et faites un clic droit sur le bâtiment ([Mettre en garnison](../commands/garrison.md)).
+- **Tir :** elle ne tire que si quelqu'un se trouve à l'intérieur. Toutes les 5 secondes environ, chaque archer présent décoche une flèche et chaque mousquetaire tire une balle (30 points de dégâts). Les autres troupes s'y abritent sans tirer, jusqu'à la recherche [Arbalète](../upgrades/crossbow.md) de la cathédrale : dès lors, tous les occupants tirent.
+- **Portée et dégâts :** la portée est égale au champ de vision (23, soit environ 115 m, un peu plus depuis une hauteur). Elle ne vise que les unités ennemies, jamais les bâtiments : les plus proches d'abord, à raison d'une cible pour deux tirs. Les flèches infligent 20 points de dégâts, davantage quand la cible se trouve plus bas (jusqu'au double), et les [armes de l'infanterie légère](../upgrades/light-infantry-iron-tipped-weapon.md) mises au point à la forge les rendent plus redoutables.
+- **Ordres :** [Attaquer (fort)](../commands/fort-attack.md) désigne une cible à portée ; [Ne pas tirer](../commands/hold-fire.md) fait cesser le tir, [Tirer à volonté](../commands/fire-at-will.md) le reprend.
+- **Sortie :** [Faire sortir la garnison](../commands/ungarrison.md) fait sortir tout le monde, en cercle à 10 m autour du bâtiment ; [Faire sortir les défenseurs au corps à corps](../commands/ungarrison-hand-to-hand-units.md) ne fait sortir que ceux qui ne tirent pas. Quand il reste moins de 10 % de la solidité, tous les occupants sortent indemnes.
+- **Munitions :** vos archers, mousquetaires, engins de siège et autres troupes à munitions, ainsi que ceux de vos alliés, récupèrent 10 munitions toutes les 5 secondes environ tant qu'ils se trouvent à moins de 25 m ; à moins de 50 m après la recherche [Logistique](../upgrades/logistics.md).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 900.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 1% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 900.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 1 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -80,6 +80,6 @@ The Holy Fortress is the strongest lone strongpoint: strength 900, room for 20 m
 
 ## Conseils <!-- #tips -->
 
-- Fill it with archers or gunners: twenty shooters loose twenty shots every 5 seconds.
-- The [Crossbow](../upgrades/crossbow.md) research makes everyone inside shoot, not only archers.
-- Build it where your armies gather: it refills their ammunition.
+- Remplissez-la d'archers ou de mousquetaires : vingt tireurs, ce sont vingt tirs toutes les 5 secondes.
+- Avec la recherche [Arbalète](../upgrades/crossbow.md), tous les occupants tirent, et pas seulement les archers.
+- Construisez-la là où vos armées se rassemblent : elle les réapprovisionne en munitions.

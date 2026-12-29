@@ -23,20 +23,20 @@ blueprint: Technological Wall
 
 ## Rôle <!-- #role -->
 
-The Renaissance wall comes after [Fortified Wall to Battlements](../upgrades/unaligned-wall-to-technological-wall.md): strength 800 per section; existing stone walls are rebuilt in this form.
+Le mur de la Renaissance s'obtient par le [passage au mur crénelé](../upgrades/unaligned-wall-to-technological-wall.md) : solidité 800 par section ; les murs de pierre existants sont reconstruits sous cette forme.
 
 ## Effet <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Battlement Tower](../upgrades/upgrade-to-technological-tower.md) to raise it into a tower for five archers.
-- **Next:** [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md) rebuilds it as Ramparts.
+- **Barre le passage :** l'ennemi doit ouvrir une brèche ou entrer par une porte.
+- **Tours :** sélectionnez une section et utilisez [Transformer le mur en tour du mur crénelé](../upgrades/upgrade-to-technological-tower.md) pour en faire une tour où tiennent cinq archers.
+- **Étape suivante :** le [passage au rempart](../upgrades/technological-wall-to-celestial-wall.md) le reconstruit en rempart.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 800.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** ininflammable. Les flèches enflammées n'y mettent pas le feu ; en revanche, un espion incendiaire, le feu grégeois ou la foudre peuvent encore l'embraser.
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -65,4 +65,4 @@ The Renaissance wall comes after [Fortified Wall to Battlements](../upgrades/una
 
 ## Conseils <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Battlement Tower](../upgrades/upgrade-to-technological-tower.md).
+- Transformez des sections en tours avec [Transformer le mur en tour du mur crénelé](../upgrades/upgrade-to-technological-tower.md).

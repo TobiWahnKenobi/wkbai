@@ -30,26 +30,26 @@ blueprint: Rocket Launcher
 
 ## Rôle <!-- #role -->
 
-The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) builds it for 500 wood and 500 gold in 80 seconds, after [Rocketry](../upgrades/rocketry.md). It has 400 hit points and armour 5, and comes out limbered: it must be unlimbered to fire, and can't move while unlimbered.
+Le lance-fusées tire des fusées qui ignorent l'armure. Un [sapeur](sapper.md) le construit pour 500 bois et 500 or en 80 secondes, après la recherche [Fusées de guerre](../upgrades/rocketry.md). Il a 400 points de vie et une armure de 5, et il est attelé à sa sortie : il faut le mettre en batterie pour tirer, et il ne peut alors plus se déplacer.
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire Rocket](../commands/fire-rocket.md):** from 25 m out to 200 m. A rocket takes 150 hit points and 250 structure from everything within 10 m of where it hits, and 60 hit points and 80 structure from everything within 30 m. The unit or building it strikes takes another 150 and 250. Armour, research and arrow-proofing don't count, and it hits your own and allied units as well.
-- **Ammunition:** one rocket per full charge bar; the bar refills in about 38 seconds, faster near a [Supply Wagon](supply-wagon.md).
-- **[Limber](../commands/limber.md)** (5 seconds) packs it up to move at speed 3; **[Unlimber](../commands/unlimber.md)** sets it up again. It can't fire while limbered.
-- Set up, arrows do it only a quarter of their damage.
+- **[Tirer une fusée](../commands/fire-rocket.md) :** de 25 m à 200 m. Une fusée retire 150 points de vie et 250 points de solidité à tout ce qui se trouve à moins de 10 m du point d'impact, et 60 points de vie et 80 points de solidité à tout ce qui se trouve à moins de 30 m. L'unité ou le bâtiment touché en perd encore 150 et 250. L'armure, les recherches et la résistance aux flèches ne comptent pas, et vos propres unités et celles de vos alliés sont touchées aussi.
+- **Munitions :** une fusée par barre de charge pleine ; la barre se remplit en 38 secondes environ, plus vite près d'un [chariot de ravitaillement](supply-wagon.md).
+- **[Atteler](../commands/limber.md)** (5 secondes) le prépare au déplacement, à une vitesse de 3 ; **[Mettre en batterie](../commands/unlimber.md)** le remet en position de tir. Il ne peut pas tirer tant qu'il est attelé.
+- En batterie, les flèches ne lui font qu'un quart de leurs dégâts.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Packed formations**: one rocket can wreck a whole block of men.
-- **Heavily armoured targets**: the [Archangel](michael.md), giants, elephants and the [Undead Legion](undead-legion.md) take the full damage.
-- **Buildings**: 580 structure to the building it strikes.
+- **Les formations serrées** : une seule fusée peut anéantir tout un bloc d'hommes.
+- **Les cibles lourdement protégées** : l'[Archange](michael.md), les géants, les éléphants et la [légion des morts-vivants](undead-legion.md) subissent tous les dégâts.
+- **Les bâtiments** : 580 points de solidité au bâtiment touché.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow, and it can't shoot inside 25 m or run while set up.
-- **Slow fire**: one rocket every 38 seconds.
-- **Your own troops** near the target.
+- **La cavalerie** : un [chevalier](knight.md) lui inflige 24 par coup, et il ne peut ni tirer à moins de 25 m ni fuir quand il est en batterie.
+- **Sa cadence lente** : une fusée toutes les 38 secondes.
+- **Vos propres troupes** près de la cible.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) buil
 
 ## Conseils <!-- #tips -->
 
-- [Limber](../commands/limber.md) it to move and [Unlimber](../commands/unlimber.md) it to shoot; plan where it will stand.
-- Fire into enemy formations before your troops close in, never into a melee.
-- Guard it closely: it can't escape once set up.
+- [Attelez-le](../commands/limber.md) pour le déplacer et [mettez-le en batterie](../commands/unlimber.md) pour tirer ; choisissez son emplacement à l'avance.
+- Tirez dans les formations ennemies avant que vos troupes n'arrivent au contact, jamais dans une mêlée.
+- Protégez-le de près : une fois en batterie, il ne peut pas s'échapper.

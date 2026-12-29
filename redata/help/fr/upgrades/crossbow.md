@@ -21,7 +21,7 @@ translation-of: 8b12c2ff733a
 
 ## Rôle <!-- #role -->
 
-A Cathedral research that arms your forts with crossbows.
+Une recherche de la cathédrale qui arme vos forts d'arbalètes.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Cathedral research that arms your forts with crossbows.
 
 ## Conseils <!-- #tips -->
 
-- Worth it if you rely on forts to hold the border.
+- Utile si vous comptez sur des forts pour tenir la frontière.

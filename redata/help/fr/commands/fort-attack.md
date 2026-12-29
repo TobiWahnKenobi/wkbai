@@ -8,19 +8,19 @@ translation-of: 141cde0221dd
 
 ## Rôle <!-- #role -->
 
-How towers, forts, the Manor and keeps, castles and palaces shoot. They fire on their own at enemy units in range. Right-click an enemy with the building selected (attack cursor) to make every shot go at that one target.
+Comment tirent les tours, les forts, le manoir, les donjons, les châteaux et les palais. Ils font feu d'eux-mêmes sur les unités ennemies à portée. Sélectionnez le bâtiment et faites un clic droit sur un ennemi (curseur d'attaque) pour que tous les tirs visent cette seule cible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Who shoots:** the archers inside. Each [garrisoned](garrison.md) light infantry unit fires one arrow, each garrisoned gunner one bullet. The Manor, keeps, castles and palaces also have 4 archers of their own, so they shoot even when empty; towers and forts shoot only with a garrison. With [Crossbow](../upgrades/crossbow.md) researched, every garrisoned unit fires an arrow.
-- **Rate:** one round from everyone inside every 5 s. Each shot leaves from one of the 3 arrow slits nearest the target, after a random delay of up to 2 s.
-- **Range:** the building's sight range × 5 m: Manor, keeps, castles and palaces 50 m, Watch Tower 75 m, Fort 90 m, stone towers 95 m, Holy Fortress 115 m. Height adds a little.
-- **Targets by itself:** the nearest enemy units in range that it can see, one target for every two shooters, each shot going at the one fewest shots are already aimed at. It doesn't pick buildings.
-- **Your target:** any enemy unit or building in range. All shots go at it as long as it stays an enemy within range; then the building goes back to choosing.
-- **Damage:** arrows Watch Tower 18, Holy Fortress 20, the others 15; bullets Watch Tower 28, Fort 25, Holy Fortress 30. The target's armour on the side hit is taken off, and arrow-proof targets take a quarter of an arrow. Shots from a building never harm buildings.
-- **Aim:** there is no hit roll. The scatter grows with distance: up to 4.5 m either way at full range for arrows, 5 m for bullets. Without a clear line from the slit the arrow is lobbed.
-- **Ammunition:** none: buildings never run out.
-- **Hold fire:** while a building [holds fire](hold-fire.md) it doesn't choose targets; a target you right-click is still shot (the right-click switches Hold Fire off).
+- **Qui tire :** les archers à l'intérieur. Chaque unité d'infanterie légère [en garnison](garrison.md) tire une flèche, chaque mousquetaire en garnison une balle. Le manoir, les donjons, les châteaux et les palais ont en plus 4 archers à eux et tirent donc même vides ; les tours et les forts ne tirent qu'avec une garnison. Une fois l'[arbalète](../upgrades/crossbow.md) recherchée, chaque unité en garnison tire une flèche.
+- **Cadence :** une salve de tous les occupants toutes les 5 s. Chaque projectile part de l'une des 3 meurtrières les plus proches de la cible, après un délai aléatoire de 2 s au plus.
+- **Portée :** le champ de vision du bâtiment × 5 m : manoir, donjons, châteaux et palais 50 m, tour de guet 75 m, fort 90 m, tours de pierre 95 m, forteresse sainte 115 m. La hauteur en ajoute un peu.
+- **Cibles choisies par le bâtiment :** les unités ennemies à portée les plus proches qu'il voit, une cible pour deux tireurs, chaque projectile allant à celle que visent déjà le moins de tirs. Il ne choisit pas de bâtiments.
+- **Votre cible :** toute unité ou tout bâtiment de l'ennemi à portée. Tous les tirs vont à cette cible tant qu'elle reste ennemie et à portée ; ensuite, le bâtiment recommence à choisir.
+- **Dégâts :** flèches : tour de guet 18, forteresse sainte 20, les autres 15 ; balles : tour de guet 28, fort 25, forteresse sainte 30. L'armure de la cible du côté touché en est retranchée, et les cibles à l'épreuve des flèches ne subissent qu'un quart des dégâts d'une flèche. Les tirs d'un bâtiment n'abîment jamais les bâtiments.
+- **Précision :** aucun tirage au sort ne décide si le coup porte. La dispersion augmente avec la distance : jusqu'à 4,5 m de part et d'autre à portée maximale pour les flèches, 5 m pour les balles. Si quelque chose sépare la meurtrière de la cible, la flèche part en cloche.
+- **Munitions :** aucune : les bâtiments ne sont jamais à court.
+- **Ne pas tirer :** un bâtiment qui a l'ordre de [ne pas tirer](hold-fire.md) ne choisit pas de cibles ; il tire quand même sur une cible désignée d'un clic droit (le clic droit désactive « Ne pas tirer »).
 
 ## Proposé par <!-- #offered-by -->
 

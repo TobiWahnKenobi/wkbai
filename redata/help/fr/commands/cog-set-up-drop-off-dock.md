@@ -8,14 +8,14 @@ translation-of: ec4115199714
 
 ## Rôle <!-- #role -->
 
-Puts a [Cog](../units/cog.md) to work carrying goods overseas from a [Dock](../buildings/dock-wood.md). Select the Cog and right-click the Dock to load at; the cursor shows the delivery sign.
+Charge une [cogue](../units/cog.md) de transporter des marchandises par mer depuis un [port](../buildings/dock-wood.md). Sélectionnez la cogue et faites un clic droit sur le port où elle doit charger ; le curseur montre le signe de livraison.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a Dock of yours or of an ally.
-- **Loading:** the Cog waits at the Dock until at least 50 goods are stored there and no cart or other Cog is loading, checking every 5 s. Then it takes up to 500 food, wood and gold in one load.
-- **Delivery:** it sails to the Dock chosen with [Up Overseas Supply Line](set-up-oversea-supply-route.md), or, when none was chosen, to your Dock nearest to a Manor-type building that a cart can reach. It unloads there in 3 s.
-- **Again:** then it goes back for the next load, until you give it another order.
+- **Cible :** un port à vous ou à un allié.
+- **Chargement :** la cogue attend au port qu'au moins 50 marchandises y soient stockées et qu'aucune charrette ni aucune autre cogue n'y charge, en vérifiant toutes les 5 s. Elle prend alors jusqu'à 500 unités de nourriture, de bois et d'or en un seul chargement.
+- **Livraison :** elle fait voile vers le port choisi avec [Établir une ligne de ravitaillement par mer](set-up-oversea-supply-route.md) ou, si aucun n'a été choisi, vers celui de vos ports qui est le plus proche d'une résidence qu'une charrette peut atteindre. Elle y décharge en 3 s.
+- **Et ainsi de suite :** elle retourne ensuite chercher le chargement suivant, jusqu'à ce que vous lui donniez un autre ordre.
 
 ## Proposé par <!-- #offered-by -->
 

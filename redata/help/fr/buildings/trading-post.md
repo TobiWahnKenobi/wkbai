@@ -28,21 +28,21 @@ blueprint: Trading Post
 
 ## Rôle <!-- #role -->
 
-The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and offers the [Shared Vision](../upgrades/reconnaissance.md) research. It sees far (sight 30).
+Le comptoir recrute des éclaireurs, des barbares et des barbares vandavars, et propose la recherche [Vision partagée](../upgrades/reconnaissance.md). Il voit loin (champ de vision 30).
 
 ## Effet <!-- #what-it-does -->
 
-- **Trade:** [Merchants](../units/merchant.md) load goods at a Trading Post (1 every 2 seconds, up to 10) and carry them to a Village, Warehouse or Manor-type building. Each trip brings gold: the goods × the distance ÷ 400, plus the distance ÷ 50, plus 50 if the post is an enemy's.
-- **Tributes:** while you own one, you can send food, materials or gold to other players ([tributes](../mechanics/diplomacy.md#tributes)).
-- **Lookout:** it sees far (sight 30, about 150 m).
-- **Hires** scouts, barbarians and Vandavar Barbarian raiders, and offers [Shared Vision](../upgrades/reconnaissance.md).
+- **Commerce :** les [marchands](../units/merchant.md) chargent des marchandises dans un comptoir (1 toutes les 2 secondes, jusqu'à 10) et les portent à un village, à un entrepôt ou à une résidence. Chaque voyage rapporte de l'or : les marchandises × la distance ÷ 400, plus la distance ÷ 50, plus 50 si le comptoir appartient à un ennemi.
+- **Tributs :** tant que vous en possédez un, vous pouvez envoyer de la nourriture, des matériaux ou de l'or aux autres joueurs ([tributs](../mechanics/diplomacy.md#tributes)).
+- **Guet :** il voit loin (champ de vision 30, soit environ 150 m).
+- **Recrute** des éclaireurs, des barbares et des barbares vandavars, et propose [Vision partagée](../upgrades/reconnaissance.md).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 500.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 15 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and of
 
 ## Conseils <!-- #tips -->
 
-- A cheap way to get a scout out early.
-- The further the post from where the merchants deliver, the more each trip is worth: 400 m makes a full load worth about 18 gold.
-- Barbarians and Vandavar Barbarian raiders need the Pagan buildings (Maypole, Sacred Grove).
+- Un moyen peu coûteux d'envoyer tôt un éclaireur.
+- Plus le comptoir est loin de l'endroit où les marchands livrent, plus chaque voyage rapporte : à 400 m, une charge complète vaut environ 18 or.
+- Les barbares et les barbares vandavars nécessitent les bâtiments païens (arbre de mai, bosquet sacré).

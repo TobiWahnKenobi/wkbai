@@ -8,16 +8,16 @@ translation-of: f8ca37e3e33a
 
 ## Rôle <!-- #role -->
 
-Sets an enemy building on fire. [Spies](../units/spy.md), [Mercenaries](../units/mercenary.md), [Barbarians](../units/barbarian.md) and [Vandavar Barbarians](../units/vandavar.md) can do it.
+Met le feu à un bâtiment ennemi. Les [espions](../units/spy.md), les [mercenaires](../units/mercenary.md), les [barbares](../units/barbarian.md) et les [barbares vandavars](../units/vandavar.md) en sont capables.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click an enemy building that is still standing. The cursor shows the arson sign.
-- **Formations:** a formation breaks up, and every member goes to burn the target.
-- **Time:** the unit goes right up to the building and works on it for 15 seconds; a bar counts down.
-- **Effect:** a building not yet on fire catches fire and loses 5 strength at once. Its owner gets an orange circle on his minimap and a warning sound. A building already burning burns harder, up to the fire's maximum. The fire then keeps damaging it (see [Fire](../mechanics/buildings-and-construction.md#fire)).
-- **Spies:** for 8 seconds after a spy sets a fire, computer players' defences can notice him, disguise or not.
-- **Counter:** peasants on [Extinguish Fire](extinguish.md) put fires out.
+- **Donner l'ordre :** sélectionnez les unités et faites un clic droit sur un bâtiment ennemi encore debout. Le curseur montre le signe de l'incendie.
+- **Formations :** la formation se dissout, et chacun de ses membres va incendier la cible.
+- **Durée :** l'unité va tout contre le bâtiment et s'y affaire pendant 15 secondes ; une barre décompte le temps.
+- **Effet :** un bâtiment qui ne brûle pas encore prend feu et perd aussitôt 5 points de solidité. Son propriétaire voit un cercle orange sur sa minicarte et entend une alerte. Un bâtiment déjà en feu brûle plus fort, jusqu'au maximum du feu. Le feu continue ensuite de l'abîmer (voir [Le feu](../mechanics/buildings-and-construction.md#fire)).
+- **Espions :** pendant les 8 secondes qui suivent l'incendie allumé par un espion, les défenses des joueurs gérés par l'ordinateur peuvent le remarquer, déguisé ou non.
+- **Parade :** des paysans chargés d'[éteindre le feu](extinguish.md) viennent à bout des incendies.
 
 ## Proposé par <!-- #offered-by -->
 

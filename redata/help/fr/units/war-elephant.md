@@ -32,28 +32,28 @@ blueprint: War Elephant
 
 ## Rôle <!-- #role -->
 
-The Imperial War Elephant is a living siege engine of the pure Imperial path: 500 hit points, armour 22 all round and 50-point blows every 4 seconds that do 100 damage to buildings. Archers ride on its back. It costs 1000 food and 50 gold at the [Armoury](../buildings/armoury-stone.md), eats 5 food, and needs a [Statue of the Archangel](../buildings/michael-statue.md).
+L'éléphant de guerre impérial est un engin de siège vivant, propre à la pure voie impériale : 500 points de vie, une armure de 22 sur toutes les faces et des coups à 50 toutes les 4 secondes, qui font 100 de dégâts aux bâtiments. Des archers sont juchés sur son dos. Il coûte 1000 nourriture et 50 or à l'[armurerie](../buildings/armoury-stone.md), consomme 5 nourriture et exige une [statue de l'Archange](../buildings/michael-statue.md).
 
 ## Capacités <!-- #abilities -->
 
-- **Trampling blows:** each blow also hits up to 4 more enemy units within 5 m of its target with the same damage. Its reach is long (about 11 m against a spearman).
-- **Archers on its back:** every 5 seconds they loose 6 arrows (15 damage each) at up to three of the nearest enemies within 45 m. You can't tell them to hold fire.
-- Enemy archers and horse archers set to skirmish back away from it.
-- Arrows do it only a quarter of their damage.
+- **Piétinement :** chaque coup touche aussi, avec les mêmes dégâts, jusqu'à 4 autres unités ennemies à moins de 5 m de sa cible. Son allonge est grande (environ 11 m contre un lancier).
+- **Archers sur son dos :** toutes les 5 secondes, ils décochent 6 flèches (15 de dégâts chacune) sur les ennemis les plus proches, trois au maximum, à moins de 45 m. Vous ne pouvez pas leur ordonner de ne pas tirer.
+- Les archers ennemis, à pied ou montés, qui ont l'ordre de harceler reculent devant lui.
+- Les flèches ne lui font qu'un quart de leurs dégâts.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Massed infantry**: 42 a blow to a [Spearman](spearman.md) and to the men around him.
-- **Cavalry**: 38 a blow to a [Knight](knight.md), which does only 7 back.
-- **Archers and gunners**: arrows do nothing, bullets 1.
-- **Walls and gates**: 100 structure a blow.
+- **Les masses d'infanterie** : 42 par coup contre un [lancier](spearman.md) et contre les hommes qui l'entourent.
+- **La cavalerie** : 38 par coup contre un [chevalier](knight.md), qui n'en rend que 7.
+- **Les archers et les mousquetaires** : les flèches ne font rien, les balles 1.
+- **Les murs et les portes** : 100 points de solidité par coup.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy siege and rockets**: a [Trebuchet](trebuchet.md) stone does 53, rockets ignore armour.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) does 78 a blow.
-- **The heaviest pikes**: a [Warrior of the Sun](pagan-pikeman.md) does 18 a blow; a crowd of them wears it down.
-- **Your food**: it costs 1000 food and 5 upkeep.
+- **Les engins de siège lourds et les fusées** : la pierre d'un [trébuchet](trebuchet.md) inflige 53, et les fusées ignorent l'armure.
+- **Les géants** : un [élémentaire de pierre](stone-elemental-large.md) lui inflige 78 par coup.
+- **Les piquiers les plus lourds** : un [guerrier du soleil](pagan-pikeman.md) lui inflige 18 par coup ; en nombre, ils finissent par l'user.
+- **Votre nourriture** : il coûte 1000 nourriture et en consomme 5.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -91,6 +91,6 @@ The Imperial War Elephant is a living siege engine of the pure Imperial path: 50
 
 ## Conseils <!-- #tips -->
 
-- Send it straight at walls and gates; it shrugs off the defenders' arrows.
-- Drive it into the thickest enemy block: every blow hits up to five men.
-- Escort it against enemy siege engines and rocket launchers.
+- Envoyez-le droit sur les murs et les portes ; les flèches des défenseurs ne l'inquiètent pas.
+- Lancez-le dans le bloc ennemi le plus dense : chaque coup touche jusqu'à cinq hommes.
+- Escortez-le contre les engins de siège et les lance-fusées ennemis.

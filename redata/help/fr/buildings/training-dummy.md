@@ -27,23 +27,23 @@ blueprint: Training Dummy
 
 ## Rôle <!-- #role -->
 
-The training dummy lets soldiers practise without a fight: units sent to [Train](../commands/train.md) at it swing at it and slowly gain [experience](../mechanics/experience.md). It needs a Barracks and costs only 50 wood.
+Le mannequin d'entraînement permet aux soldats de s'exercer sans combattre : les unités que vous envoyez [s'entraîner](../commands/train.md) dessus le frappent et gagnent lentement de l'[expérience](../mechanics/experience.md). Il nécessite une caserne et ne coûte que 50 bois.
 
 ## Effet <!-- #what-it-does -->
 
-- **Four at a time.** A dummy has four places, two in front and two behind. A fifth unit sent there walks on to the nearest dummy with a free place within 350 m, yours or an ally's; with none free, it waits near the one you clicked.
-- **How much.** Every swing adds 0.0025 experience. Training stops at **half** the unit's maximum: 0.375 for the plain early troops (150 swings), 0.5 for most others (200 swings). The unit then stops by itself with a "training complete" call.
-- **Who.** Most soldiers, foot and horse: archers, spearmen, pikemen, knights, horsemen, gunners, scouts, mercenaries, the Pagan troops. Peasants, militia, holy men and siege engines can't train.
-- **The Train button** appears on your soldiers once you own a dummy. A formation sent to train breaks up and its members train one by one.
-- **Straight from training.** Put a building's rally point on a dummy: new recruits start training as soon as they come out.
-- **What it is worth.** Experience adds its share to every hand-to-hand blow (at 0.5, half as much again) and makes shots land closer ([experience](../mechanics/experience.md#what-it-does)).
+- **Quatre à la fois.** Un mannequin offre quatre places, deux devant et deux derrière. Une cinquième unité envoyée là continue jusqu'au mannequin le plus proche ayant une place libre dans un rayon de 350 m, le vôtre ou celui d'un allié ; s'il n'y en a pas, elle attend près de celui sur lequel vous avez cliqué.
+- **Combien.** Chaque coup rapporte 0,0025 d'expérience. L'entraînement s'arrête à la **moitié** du maximum de l'unité : 0,375 pour les troupes simples du début (150 coups), 0,5 pour la plupart des autres (200 coups). L'unité s'arrête alors d'elle-même et annonce que son entraînement est terminé.
+- **Qui.** La plupart des soldats, à pied et à cheval : archers, lanciers, hommes d'armes, chevaliers, cavaliers, mousquetaires, éclaireurs, mercenaires, troupes païennes. Les paysans, la milice, les religieux et les engins de siège ne peuvent pas s'entraîner.
+- **Le bouton « S'entraîner »** apparaît chez vos soldats dès que vous possédez un mannequin. Une formation envoyée à l'entraînement se disperse et ses membres s'entraînent un par un.
+- **Dès la sortie.** Placez le point de ralliement d'un bâtiment sur un mannequin : les nouvelles recrues s'entraînent dès qu'elles sortent.
+- **Ce que cela apporte.** L'expérience ajoute sa part à chaque coup porté au corps à corps (à 0,5, moitié plus) et rapproche les tirs de leur cible ([expérience](../mechanics/experience.md#what-it-does)).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 50.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 50.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 15 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -71,7 +71,7 @@ The training dummy lets soldiers practise without a fight: units sent to [Train]
 
 ## Conseils <!-- #tips -->
 
-- Build two or three next to the Barracks and set the Barracks' rally point on one of them.
-- Train cavalry too: knights and horsemen gain as much as foot soldiers.
-- The dummy only takes a unit half way; the rest of its experience must come from battle.
-- An ally's dummy works for your troops as well.
+- Construisez-en deux ou trois à côté de la caserne et placez le point de ralliement de la caserne sur l'un d'eux.
+- Entraînez aussi la cavalerie : chevaliers et cavaliers y gagnent autant que les fantassins.
+- Le mannequin ne mène une unité qu'à mi-chemin ; le reste de son expérience doit venir du combat.
+- Le mannequin d'un allié sert aussi à vos troupes.

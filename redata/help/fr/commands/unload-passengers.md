@@ -12,12 +12,12 @@ translation-of: 73633a491cd6
 
 ## Rôle <!-- #role -->
 
-Sets everyone on board a [Cog](../units/cog.md) ashore.
+Débarque sur le rivage tous les passagers d'une [cogue](../units/cog.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Limits:** the button shows only while the Cog carries passengers and there is land they can walk on right next to it. Bring the Cog to the shore first.
-- **Effect:** all passengers get off at once, at the nearest free places around the Cog, and its load goes back to 0.
+- **Limites :** le bouton n'apparaît que si la cogue transporte des passagers et qu'il y a juste à côté d'elle un terrain où ils peuvent marcher. Amenez d'abord la cogue au rivage.
+- **Effet :** tous les passagers descendent à la fois, aux endroits libres les plus proches autour de la cogue, et sa charge revient à 0.
 
 ## Proposé par <!-- #offered-by -->
 

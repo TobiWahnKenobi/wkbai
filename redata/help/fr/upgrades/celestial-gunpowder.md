@@ -21,7 +21,7 @@ translation-of: b387327124dd
 
 ## Rôle <!-- #role -->
 
-The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [mounted hand gunners](../units/mounted-hand-gunner.md).
+La voie impériale vers la poudre à canon, recherchée au scriptorium : elle débloque les [mousquetaires](../units/gunner.md) et les [dragons à cheval](../units/mounted-hand-gunner.md).
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunner
 
 ## Conseils <!-- #tips -->
 
-- Mounted hand gunners come only from this research.
+- Seule cette recherche donne accès aux dragons à cheval.

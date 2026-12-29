@@ -8,7 +8,7 @@ translation-of: 76caa1f432ce
 
 ## Rôle <!-- #role -->
 
-Raises one section of [Renaissance wall](../buildings/technological-wall.md) into a [Renaissance tower](../buildings/technological-tower-stone.md).
+Transforme une section de [mur crénelé](../buildings/technological-wall.md) en [tour du mur crénelé](../buildings/technological-tower-stone.md).
 
 ## Recherché à <!-- #researched-at -->
 

@@ -21,7 +21,7 @@ translation-of: fd0c371cbf46
 
 ## Rôle <!-- #role -->
 
-A Temple of the Moon research that lets the [high priestess](../units/high-priestess.md) raise a [ghost army](../commands/ghost-army.md).
+Une recherche du temple de la Lune qui permet à la [grande prêtresse](../units/high-priestess.md) de lever une [armée fantôme](../commands/ghost-army.md).
 
 ## Recherché à <!-- #researched-at -->
 

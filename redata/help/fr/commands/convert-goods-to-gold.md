@@ -8,14 +8,14 @@ translation-of: b3cc2400533e
 
 ## Rôle <!-- #role -->
 
-The second half of a [Merchant](../units/merchant.md)'s trade: he brings the trade goods he bought at a [Trading Post](../buildings/trading-post.md) home and turns them into gold. He does it by himself after trading; you can also right-click one of your stores while he carries goods (the cursor shows the shop cursor).
+La seconde moitié du commerce d'un [marchand](../units/merchant.md) : il rapporte les marchandises achetées à un [comptoir](../buildings/trading-post.md) et les change en or. Il le fait de lui-même après son achat ; vous pouvez aussi faire un clic droit sur l'un de vos dépôts pendant qu'il porte des marchandises (le curseur de la boutique apparaît).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Where to:** your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way.
-- **Load:** at the Trading Post the merchant takes 1 trade good every 2 seconds, up to 10.
-- **Gold:** the further the store from the Trading Post, the more he gets: the goods times the distance in metres / 400, plus the distance / 50. A full load carried 400 m gives 18 gold, 800 m 36 gold. A Trading Post of an enemy adds 50 gold to each trip.
-- **At a Village** the gold goes into the village's store, for a [Cart](../units/cart.md) to take on.
+- **Où :** à votre résidence ou à votre [entrepôt](../buildings/warehouse-stone.md) le plus proche, ou dans l'un de vos [villages](../buildings/village-wood.md) sur le chemin.
+- **Chargement :** au comptoir, le marchand prend 1 marchandise toutes les 2 secondes, jusqu'à 10.
+- **Or :** plus le dépôt est loin du comptoir, plus il en tire : le nombre de marchandises multiplié par la distance en mètres / 400, plus la distance / 50. Un chargement complet porté sur 400 m rapporte 18 or, sur 800 m 36 or. Le comptoir d'un ennemi ajoute 50 or à chaque trajet.
+- **Dans un village**, l'or va dans les réserves du village, où une [charrette](../units/cart.md) viendra le prendre.
 
 ## Proposé par <!-- #offered-by -->
 

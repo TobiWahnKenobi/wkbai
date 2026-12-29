@@ -27,20 +27,20 @@ blueprint: Barracks Stone
 
 ## Rôle <!-- #role -->
 
-The barracks trains foot soldiers: archers and spearmen from the start, then pikemen, men at arms, Imperial archers and gunners as you research them. It also unlocks the Armoury, the Training Dummy, the Watch Tower and the Fort.
+La caserne forme les fantassins : archers et lanciers dès le début, puis hommes d'armes, piquiers impériaux, archers impériaux et mousquetaires au fil de vos recherches. Elle débloque aussi l'armurerie, le mannequin d'entraînement, la tour de guet et le fort.
 
 ## Effet <!-- #what-it-does -->
 
-- **Trains** foot soldiers, one after another from its queue (see the list below).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new recruits start training at once.
+- **Forme** des fantassins, l'un après l'autre selon sa file d'attente (voir la liste ci-dessous).
+- **Munitions :** vos archers, mousquetaires, engins de siège et autres troupes à munitions, ainsi que ceux de vos alliés, récupèrent 10 munitions toutes les 5 secondes environ tant qu'ils se trouvent à moins de 25 m ; à moins de 50 m après la recherche [Logistique](../upgrades/logistics.md).
+- **Point de ralliement :** placez-le sur un [mannequin d'entraînement](training-dummy.md) et les nouvelles recrues commenceront aussitôt à s'entraîner.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 600.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 2,5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -69,6 +69,6 @@ The barracks trains foot soldiers: archers and spearmen from the start, then pik
 
 ## Conseils <!-- #tips -->
 
-- Build it early; a few archers and spearmen deter the first raids.
-- Put it where your archers fight from: it refills their arrows.
-- Two or three Training Dummies next to it give every recruit some experience.
+- Construisez-la tôt : quelques archers et lanciers découragent les premiers raids.
+- Placez-la là où vos archers combattent : elle les réapprovisionne en flèches.
+- Avec deux ou trois mannequins d'entraînement à côté, chaque recrue acquiert un peu d'expérience.

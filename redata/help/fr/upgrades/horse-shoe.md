@@ -21,7 +21,7 @@ translation-of: d04b0dd61520
 
 ## Rôle <!-- #role -->
 
-A Blacksmith research that makes your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder: the first of three steps (Heavy Cavalry Horse Shoe, Stirrup, Warhorse), offered from the start.
+Une recherche de la forge grâce à laquelle votre cavalerie lourde ([écuyers](../units/mounted-spearman.md), [chevaliers](../units/knight.md), [cavaliers de bataille](../units/heavy-horseman.md), [guerriers saints](../units/monastic-knight.md)) frappe plus fort : la première de trois étapes (fers à cheval, étriers, destriers), proposée dès le début.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Blacksmith research that makes your heavy cavalry ([mounted spearmen](../units
 
 ## Conseils <!-- #tips -->
 
-- Research it early if your army is built around horsemen.
+- Faites cette recherche tôt si votre armée repose sur ses cavaliers.

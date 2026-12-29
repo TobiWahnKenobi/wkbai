@@ -21,7 +21,7 @@ translation-of: 879761c64960
 
 ## Rôle <!-- #role -->
 
-An Arcanum research that gives your [trebuchets](../units/trebuchet.md) grapeshot against troops: when one shoots at units rather than buildings, it fires grapeshot, which costs it more charge. (The game data has a grapeshot button for the bombard too, but it is switched off, so bombards don't use it.)
+Une recherche de l'arcanum qui donne à vos [trébuchets](../units/trebuchet.md) de la mitraille contre les troupes : quand l'un d'eux tire sur des unités et non sur des bâtiments, il tire à mitraille, ce qui lui coûte plus de charge. (Les données du jeu prévoient aussi un bouton de mitraille pour la bombarde, mais il est désactivé : les bombardes ne s'en servent donc pas.)
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Arcanum research that gives your [trebuchets](../units/trebuchet.md) grapesho
 
 ## Conseils <!-- #tips -->
 
-- Makes trebuchets a weapon against massed troops, not only against walls.
+- Fait du trébuchet une arme contre les troupes massées, et plus seulement contre les murs.

@@ -32,7 +32,7 @@ blueprint: Battering Ram
 
 ## Rôle <!-- #role -->
 
-The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the spot for 200 wood; it needs no crew. It has 150 hit points, armour 15 on every side and arrow armour, and does 40 damage to buildings with every blow, every 2 seconds, from up to 10 m away. It is slow (speed 3.5) and cannot climb slopes steeper than 30°.
+Le bélier enfonce les portes et les murs. Un [sapeur](sapper.md) le construit sur place pour 200 bois ; il n'a pas besoin d'équipage. Il a 150 points de vie, une armure de 15 de tous côtés et une protection contre les flèches, et chaque coup inflige 40 points de dégâts aux bâtiments, toutes les 2 secondes, jusqu'à 10 m de distance. Il est lent (vitesse 3,5) et ne peut pas gravir de pentes de plus de 30°.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -60,7 +60,7 @@ The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the
 - [Entrer dans le Portail obscur](../commands/enter-dark-portal.md)
 - [Interroger](../commands/interrogate.md)
 - [Attaquer](../commands/attack.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
@@ -69,24 +69,24 @@ The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the
 
 ## Capacités <!-- #abilities -->
 
-- **Battering:** 40 structure damage a blow. Against soldiers it does only 15.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage, which against armour 15 is nothing.
-- It can be carried in a [Cog](cog.md); it takes the room of 5 soldiers.
+- **Coups de bélier :** 40 points de dégâts aux bâtiments par coup. Contre des soldats, il n'inflige que 15.
+- **Protection contre les flèches :** flèches et javelots n'infligent que le quart de leurs dégâts, ce qui, contre une armure de 15, ne fait rien.
+- Une [cogue](cog.md) peut le transporter ; il y prend la place de 5 soldats.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Gates, walls and buildings.** That is all it is for.
-- **Archers and javelins**: they cannot hurt it at all.
+- **Portes, murs et bâtiments.** Il ne sert qu'à cela.
+- **Archers et javelots** : ils ne peuvent lui faire aucun mal.
 
 ## Faible contre <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Any soldier who reaches it.** A knight does 14 a blow, a [Man-at-Arms](pikeman.md) 20, an [Imperial Pikeman](man-at-arms.md) 23, and it has only 150 hit points. Every soldier is rated as good against it.
-- **Gunners** (5 a bullet) and siege engines.
+- **Tout soldat qui l'atteint.** Un chevalier lui inflige 14 par coup, un [homme d'armes](pikeman.md) 20, un [piquier impérial](man-at-arms.md) 23, et il n'a que 150 points de vie. Tous les soldats sont jugés efficaces contre lui.
+- **Mousquetaires** (5 par balle) et engins de siège.
 
 ## Conseils <!-- #tips -->
 
-- Escort it: it cannot defend itself against soldiers.
-- Shoot the archers off the wall first; they cannot hurt the ram, but they will hurt its escort.
-- Against a ram, send any melee troops out of the gate: even militia wear it down.
+- Escortez-le : il ne peut pas se défendre contre des soldats.
+- Abattez d'abord les archers du mur ; ils ne peuvent rien contre le bélier, mais ils blesseront son escorte.
+- Contre un bélier, faites sortir par la porte n'importe quelles troupes de corps à corps : même la milice en vient à bout.

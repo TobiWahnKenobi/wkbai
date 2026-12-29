@@ -8,13 +8,13 @@ translation-of: 64bea14de2e2
 
 ## Rôle <!-- #role -->
 
-Lets the [Imperial Archer](../units/celestial-archer.md) shoot sheep. It is not a special arrow: right-clicking a sheep (attack cursor) gives the archer its ordinary [Fire Arrow](fire-arrow.md) order at it.
+Permet à l'[archer impérial](../units/celestial-archer.md) de tirer sur les moutons. Ce n'est pas une flèche spéciale : un clic droit sur un mouton (curseur d'attaque) donne à l'archer son ordre habituel [Tirer une flèche](fire-arrow.md) contre lui.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** sheep only. Enemy units and buildings take the normal [Fire Arrow](fire-arrow.md) order.
-- **Range, rate, damage, ammunition:** as for [Fire Arrow](fire-arrow.md): 125 m, one arrow about every 6 s, 20 damage, 15 ammunition per arrow.
-- **What is left:** a sheep that dies leaves a carcass holding 100 food. Wounded [Archers](../units/archer.md) can eat it to heal (see [Eat Carrion](eat-carrion.md)).
+- **Cible :** les moutons seulement. Les unités et les bâtiments ennemis relèvent de l'ordre normal [Tirer une flèche](fire-arrow.md).
+- **Portée, cadence, dégâts, munitions :** comme pour [Tirer une flèche](fire-arrow.md) : 125 m, une flèche toutes les 6 s environ, 20 points de dégâts, 15 munitions par flèche.
+- **Ce qu'il en reste :** un mouton qui meurt laisse une carcasse contenant 100 unités de nourriture. Les [archers](../units/archer.md) blessés peuvent la manger pour se soigner (voir [Manger des charognes](eat-carrion.md)).
 
 ## Proposé par <!-- #offered-by -->
 

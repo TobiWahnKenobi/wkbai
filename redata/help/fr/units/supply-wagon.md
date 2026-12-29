@@ -30,24 +30,24 @@ blueprint: Supply Wagon
 
 ## Rôle <!-- #role -->
 
-The supply wagon is a field hospital and ammunition cart. It heals wounded troops around it with your food, refills their charge bars and can collect sacks of goods. It costs 100 food and 150 wood, has 100 hit points, and is slow (speed 3.3); like other wagons it can't enter forest or rocky ground. Arrows do it little harm: it takes only a quarter of an arrow's damage.
+Le chariot de ravitaillement est à la fois un hôpital de campagne et un chariot de munitions. Il soigne avec votre nourriture les troupes blessées autour de lui, remplit leur barre de charge et peut ramasser des sacs de marchandises. Il coûte 100 nourriture et 150 bois, a 100 points de vie et est lent (vitesse de 3,3) ; comme les autres chariots, il ne peut entrer ni en forêt ni en terrain rocheux. Les flèches lui font peu de mal : il ne subit qu'un quart de leurs dégâts.
 
 ## Capacités <!-- #abilities -->
 
-- **[Distribute Food Rations (Supply)](../commands/supply.md):** the wagon goes to a wounded ally and then, every second, heals every wounded ally within 30 m by 5 hit points (about 8 after [Surgery](../upgrades/surgery.md)). Each heal costs you 1 food. It stops when no one nearby is hurt or your food runs out. Siege engines, elementals and other units that can't be healed are skipped.
-- **[Distribute Food Rations (Formation Supply)](../commands/formation-supply.md):** the same for every wounded member of one of your formations.
-- **Resupply:** your units within 25 m (50 m with [Logistics](../upgrades/logistics.md)) get 10 extra charge every 5 seconds, which refills archers', gunners' and siege engines' ammunition much faster. A unit given [Resupply Ammunition](../commands/resupply.md) walks to within 10 m of the wagon and is healed there.
-- **[Pick Up Resource Sack](../commands/supply-wagon-pick-up-sack.md):** it loads goods from sacks (up to 800) and takes them to a store.
-- **On guard**, it heals wounded allies within 15 m of the unit it guards.
+- **[Distribuer des rations (chariot de ravitaillement)](../commands/supply.md) :** le chariot se rend auprès d'un allié blessé, puis rend chaque seconde 5 points de vie (environ 8 après la recherche [Chirurgie](../upgrades/surgery.md)) à chaque allié blessé à moins de 30 m. Chaque soin vous coûte 1 nourriture. Il s'arrête quand plus personne n'est blessé à proximité ou que votre nourriture est épuisée. Les engins de siège, les élémentaires et les autres unités qui ne peuvent pas être soignées sont ignorés.
+- **[Distribuer des rations (formation)](../commands/formation-supply.md) :** la même chose pour tous les blessés d'une de vos formations.
+- **Réapprovisionnement :** vos unités à moins de 25 m (50 m avec [Logistique](../upgrades/logistics.md)) reçoivent 10 points de charge supplémentaires toutes les 5 secondes, ce qui recharge bien plus vite les munitions des archers, des mousquetaires et des engins de siège. Une unité qui reçoit l'ordre [Refaire le plein de munitions](../commands/resupply.md) s'approche à moins de 10 m du chariot et y est soignée.
+- **[Ramasser le sac de ressources](../commands/supply-wagon-pick-up-sack.md) :** il charge les marchandises des sacs (jusqu'à 800) et les porte à un dépôt.
+- **En garde**, il soigne les alliés blessés à moins de 15 m de l'unité qu'il protège.
 
 ## Fort contre <!-- #strong-against -->
 
-- Nothing in a fight (a 5-point blow).
+- Rien au combat (un coup à 5).
 
 ## Faible contre <!-- #weak-against -->
 
-- **Any soldier**, cavalry most of all. It is easy prey: heavy cavalry rates it among the best targets.
-- **Siege engines** rate it as their best target too.
+- **N'importe quel soldat**, la cavalerie surtout. C'est une proie facile : la cavalerie lourde le compte parmi ses meilleures cibles.
+- **Les engins de siège** le considèrent eux aussi comme leur meilleure cible.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -75,7 +75,7 @@ The supply wagon is a field hospital and ammunition cart. It heals wounded troop
 - [Interroger](../commands/interrogate.md)
 - [Distribuer des rations (formation)](../commands/formation-supply.md)
 - [Distribuer des rations (chariot de ravitaillement)](../commands/supply.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Ramasser le sac de ressources (chariot de ravitaillement)](../commands/supply-wagon-pick-up-sack.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Livrer les ressources (à un bâtiment)](../commands/deliver-resources-to-deliverable-building.md)
@@ -86,6 +86,6 @@ The supply wagon is a field hospital and ammunition cart. It heals wounded troop
 
 ## Conseils <!-- #tips -->
 
-- Park a supply wagon just behind a formation on a long campaign so the soldiers neither walk home to heal nor run out of arrows.
-- Watch your food: every hit point healed costs it.
-- Guard it with a few spearmen; losing it far from home leaves the army without healing.
+- Lors d'une longue campagne, placez un chariot de ravitaillement juste derrière une formation : les soldats n'auront ni à rentrer se faire soigner, ni à craindre de manquer de flèches.
+- Surveillez votre nourriture : chaque point de vie rendu en coûte.
+- Faites-le garder par quelques lanciers ; le perdre loin de chez vous prive l'armée de soins.

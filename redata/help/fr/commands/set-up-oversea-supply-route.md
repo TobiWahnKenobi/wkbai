@@ -12,15 +12,15 @@ translation-of: b61601326bef
 
 ## Rôle <!-- #role -->
 
-Tells the cogs of this [Dock](../buildings/dock-wood.md) which Dock to ship its goods to. Press the button, then click the other Dock; the cursor shows the delivery cursor over a Dock.
+Indique aux cogues de ce [port](../buildings/dock-wood.md) vers quel autre port transporter ses marchandises. Cliquez sur le bouton, puis sur l'autre port ; le curseur de livraison apparaît au-dessus des ports.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** another Dock.
-- **Effect:** a [Cog](../units/cog.md) set to work at this Dock ([Deliver Resources (Cog)](cog-set-up-drop-off-dock.md)) loads up to 500 of the goods stored here, once at least 50 are waiting, sails them to the chosen Dock and unloads them there.
-- **Filling the Dock:** give a Village an [overland supply line](set-up-overland-supply-route.md) to this Dock, so its carts bring their goods here.
-- **Without a line:** a cog takes the goods to your Dock nearest to a Manor-type building that a cart can reach.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Cible :** un autre port.
+- **Effet :** une [cogue](../units/cog.md) affectée à ce port ([Livrer les ressources (cogue)](cog-set-up-drop-off-dock.md)) charge jusqu'à 500 unités des marchandises stockées ici, dès qu'il y en a au moins 50 en attente, les transporte au port choisi et les y décharge.
+- **Remplir le port :** donnez à un village une [ligne de ravitaillement par terre](set-up-overland-supply-route.md) vers ce port, pour que ses charrettes y apportent leurs marchandises.
+- **Sans ligne :** une cogue porte les marchandises à celui de vos ports qui est le plus proche d'une résidence accessible en charrette.
+- **Annuler :** [Annuler le ravitaillement](clear-supply-route.md).
 
 ## Proposé par <!-- #offered-by -->
 

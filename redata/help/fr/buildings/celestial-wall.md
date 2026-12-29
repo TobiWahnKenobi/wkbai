@@ -23,18 +23,18 @@ blueprint: Celestial Wall
 
 ## Rôle <!-- #role -->
 
-The Imperial (celestial) wall is the strongest wall, after [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md): strength 1100 per section.
+Le mur impérial (rempart) est le plus solide de tous ; il s'obtient par le [passage au rempart](../upgrades/technological-wall-to-celestial-wall.md) : solidité 1100 par section.
 
 ## Effet <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md) to raise it into a tower for five archers.
+- **Barre le passage :** l'ennemi doit ouvrir une brèche ou entrer par une porte.
+- **Tours :** sélectionnez une section et utilisez [Transformer le mur en tour du rempart](../upgrades/upgrade-to-celestial-tower.md) pour en faire une tour où tiennent cinq archers.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 1100.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 1100.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -63,4 +63,4 @@ The Imperial (celestial) wall is the strongest wall, after [Battlements to Rampa
 
 ## Conseils <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md).
+- Transformez des sections en tours avec [Transformer le mur en tour du rempart](../upgrades/upgrade-to-celestial-tower.md).

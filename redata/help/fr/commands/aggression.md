@@ -12,16 +12,16 @@ translation-of: 59730dc58a64
 
 ## Rôle <!-- #role -->
 
-Sets the selected soldiers to go after enemies that shoot at them. Most soldiers start without it, on [Stand your Ground](passivity.md); the [Barbarian](../units/barbarian.md), the [Gibbering Horde](../units/gibbering-horde.md) and the [Vandavar Barbarian](../units/vandavar.md) start with it on. The button shows while a unit stands its ground; pressed, it swaps to the Stand your Ground button.
+Les soldats sélectionnés s'en prennent aux ennemis qui leur tirent dessus. La plupart des soldats commencent sans ce réglage, sur [Tenir la position](passivity.md) ; le [barbare](../units/barbarian.md), la [horde hurlante](../units/gibbering-horde.md) et le [barbare vandavar](../units/vandavar.md) l'ont dès le départ. Le bouton est visible tant que l'unité tient sa position ; quand vous cliquez dessus, le bouton « Tenir la position » le remplace.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Effect:** a hand-to-hand unit hit by an arrow, a bullet, a thrown stone or a spew attack charges whoever shot it.
-- **Enemies passing by:** an idle hand-to-hand unit set to Attack at Will, not in a formation or an army, goes for the nearest enemy soldier it can reach within its sight (10 to 30 m). wkbai's rule: in the original, only enemies within a few metres set it off.
-- **The button's hint** says the setting: "Attack at will: off - click to turn on" on the red fist, "on - click to turn off" on the Stand your Ground button.
-- **Friends join in:** your other soldiers set to Attack at Will within 20 m, not in a formation or a group, join the charge. The charge also takes on the enemy soldiers within 20 m of the shooter.
-- **In a formation:** the formation is told it is under attack and deals with the shooter as a body.
-- **Close combat:** units fight back when struck hand to hand whatever the setting; this one only decides what they do about missile fire.
+- **Effet :** une unité de corps à corps touchée par une flèche, une balle, une pierre ou un jet de bile charge celui qui l'a visée.
+- **Ennemis de passage :** une unité de corps à corps inactive, réglée sur « Attaquer à volonté » et qui n'est ni dans une formation ni dans une armée s'en prend au soldat ennemi le plus proche qu'elle peut atteindre dans son champ de vision (10 à 30 m). C'est une règle de wkbai : dans le jeu d'origine, seuls les ennemis à quelques mètres la font réagir.
+- **L'infobulle du bouton** indique le réglage : « Attaquer à volonté : désactivé – cliquez pour activer » sur le poing rouge, « activé – cliquez pour désactiver » sur le bouton « Tenir la position ».
+- **Les camarades suivent :** vos autres soldats réglés sur « Attaquer à volonté » à moins de 20 m, hors formation et hors groupe, se joignent à la charge. La charge vise aussi les soldats ennemis à moins de 20 m du tireur.
+- **En formation :** la formation est avertie qu'on l'attaque et s'occupe du tireur en bloc.
+- **Corps à corps :** quel que soit le réglage, les unités ripostent quand on les frappe au corps à corps ; il décide seulement de leur réaction aux tirs.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ Sets the selected soldiers to go after enemies that shoot at them. Most soldiers
 
 ## Conseils <!-- #tips -->
 
-- Good for a defending army that should react without being told.
-- Leave it off for a line that must hold: enemy archers could lure your infantry out of it.
+- Un bon réglage pour une armée en défense qui doit réagir sans qu'on le lui dise.
+- Évitez-le pour une ligne qui doit tenir : les archers ennemis pourraient en faire sortir votre infanterie.

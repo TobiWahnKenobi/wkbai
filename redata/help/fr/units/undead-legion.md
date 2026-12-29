@@ -29,20 +29,20 @@ blueprint: Undead Legion
 
 ## Rôle <!-- #role -->
 
-The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../buildings/hall-of-warriors.md): 200 hit points, a 37-point blow every 2.5 seconds and armour 23 from the front, 12 on the sides and 3 from behind. They cost 120 food, eat no food afterwards, and need the [Invoke Hecate](../upgrades/undead-legion.md) research (800 food and 200 gold, 400 seconds). They are heavy infantry, the toughest from the front in the game after the giants.
+La légion des morts-vivants est une unité païenne de morts relevés, formée à la [salle des guerriers](../buildings/hall-of-warriors.md) : 200 points de vie, un coup à 37 toutes les 2,5 secondes et une armure de 23 à l'avant, 12 sur les côtés et 3 à l'arrière. Elle coûte 120 nourriture, n'en consomme plus ensuite, et exige la recherche [Invoquer Hécate](../upgrades/undead-legion.md) (800 nourriture et 200 or, 400 secondes). C'est une infanterie lourde, la plus résistante du jeu de face après les géants.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Anything that comes from the front.** A [Knight](knight.md) does 6 a blow, a [Spearman](spearman.md) 7, arrows and bullets the minimum 1. The legion hits a knight for 25.
-- **Enemy succubi**: undead can't be charmed.
+- **Tout ce qui vient de face.** Un [chevalier](knight.md) lui inflige 6 par coup, un [lancier](spearman.md) 7, les flèches et les balles le minimum de 1. La légion inflige 25 à un chevalier.
+- **Les succubes ennemies** : les morts-vivants ne peuvent pas être charmés.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Flanks and rear** (armour 12 and 3): a knight from behind does 26 a blow. At speed 2.5 the legion can't turn away from horsemen.
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 52, rockets ignore armour.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) hits it for 77.
-- Its reach is short (3 m against the 6 m of spears and pikes).
-- Like siege engines, it can't enter forest or rocky ground.
+- **Les attaques de flanc et de dos** (armure de 12 et de 3) : un chevalier dans son dos lui inflige 26 par coup. À une vitesse de 2,5, la légion ne peut pas se dérober aux cavaliers.
+- **Les engins de siège lourds** : la pierre d'un [trébuchet](trebuchet.md) inflige 52, et les fusées ignorent l'armure.
+- **Les géants** : un [élémentaire de pierre](stone-elemental-large.md) lui inflige 77.
+- Son allonge est courte (3 m contre 6 m pour les lances et les piques).
+- Comme les engins de siège, elle ne peut entrer ni en forêt ni en terrain rocheux.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -75,7 +75,7 @@ The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../b
 - [Attaquer](../commands/attack.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Fuir](../commands/run-away.md)
 - [S'entraîner](../commands/train.md)
 - [Se déplacer](../commands/move.md)
@@ -83,6 +83,6 @@ The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../b
 
 ## Conseils <!-- #tips -->
 
-- Very slow (2.5) but very tough from the front: use it to hold a gap or guard a gate.
-- Put it in a [Line](../commands/formation.md) and keep cavalry on its flanks.
-- It eats nothing, so a large legion costs you no farms.
+- Très lente (2,5) mais très résistante de face : servez-vous-en pour tenir une brèche ou garder une porte.
+- Disposez-la en [ligne](../commands/formation.md) et couvrez ses flancs avec de la cavalerie.
+- Elle ne mange rien : même nombreuse, une légion ne vous coûte aucune ferme.

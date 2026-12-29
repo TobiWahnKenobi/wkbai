@@ -22,23 +22,23 @@ blueprint: Palace_Celestial
 
 ## Rôle <!-- #role -->
 
-The Imperial Palace is the last level of your Manor, reached by finishing a Scriptorium or Statue of the Archangel. It is as strong as a Castle and marks the top of your path.
+Le palais impérial est le dernier niveau de votre manoir ; vous l'obtenez en terminant un scriptorium ou une statue de l'Archange. Il est aussi solide qu'un château et marque le sommet de votre voie.
 
 ## Effet <!-- #what-it-does -->
 
-- **Its own archers:** four archers live inside. About every 5 seconds each looses an arrow. Its range is its sight (10, about 50 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Shelter for peasants:** 50 places. [Sanctuary (Ring Bell)](../commands/ring-bell.md) sends every peasant to the nearest of your buildings with room within 200 m; [Sanctuary (Recall Peasants)](../commands/recall-peasants.md) sends them back to the work they left. Soldiers can't be ordered inside (only Artos can enter). After the [Crossbow](../upgrades/crossbow.md) research everyone inside shoots too, sheltering peasants included.
-- **Stores goods:** peasants and carts deliver here, straight into your stock. If an enemy destroys it, they take a share of your stock ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
-- **Militia:** [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms every peasant at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Falling:** below 10% of its strength, everyone inside runs out unhurt.
+- **Ses propres archers :** quatre archers vivent à l'intérieur. Toutes les 5 secondes environ, chacun décoche une flèche. Leur portée est égale au champ de vision du bâtiment (10, soit environ 50 m, un peu plus depuis une hauteur). Ils ne visent que les unités ennemies, jamais les bâtiments : les plus proches d'abord, à raison d'une cible pour deux tirs. Les flèches infligent 15 points de dégâts, davantage quand la cible se trouve plus bas (jusqu'au double), et les [armes de l'infanterie légère](../upgrades/light-infantry-iron-tipped-weapon.md) mises au point à la forge les rendent plus redoutables.
+- **Abri pour les paysans :** 50 places. [Refuge (sonner la cloche)](../commands/ring-bell.md) envoie chaque paysan dans le plus proche de vos bâtiments où il reste de la place, dans un rayon de 200 m ; [Refuge (rappeler les paysans)](../commands/recall-peasants.md) les renvoie au travail qu'ils avaient quitté. Vous ne pouvez pas y faire entrer de soldats (seul Artos le peut). Après la recherche [Arbalète](../upgrades/crossbow.md), tous les occupants tirent aussi, y compris les paysans venus s'abriter.
+- **Entrepose les marchandises :** paysans et charrettes livrent ici, directement dans vos réserves. Si un ennemi détruit le bâtiment, il s'empare d'une part de vos réserves ([sacs et pertes](../mechanics/resources.md#sacks-and-losses)).
+- **Milice :** [Enrôler tous les paysans dans la milice](../commands/conscript-all-peasants.md) arme tous les paysans d'un coup ; [Renvoyer toute la milice aux champs](../commands/demob-all-militia.md) les remet au travail.
+- **Munitions :** vos archers, mousquetaires, engins de siège et autres troupes à munitions, ainsi que ceux de vos alliés, récupèrent 10 munitions toutes les 5 secondes environ tant qu'ils se trouvent à moins de 25 m ; à moins de 50 m après la recherche [Logistique](../upgrades/logistics.md).
+- **Avant la chute :** quand il reste moins de 10 % de la solidité, tous les occupants sortent indemnes.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 2000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 0.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 2000.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 0,5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -73,5 +73,5 @@ The Imperial Palace is the last level of your Manor, reached by finishing a Scri
 
 ## Conseils <!-- #tips -->
 
-- Use [Sanctuary (Ring Bell)](../commands/ring-bell.md) to send peasants into shelter during a raid.
-- With strength 2000 and fire proofing 99 it is the hardest building to take: only siege engines bring it down.
+- En cas de raid, mettez vos paysans à l'abri avec [Refuge (sonner la cloche)](../commands/ring-bell.md).
+- Avec une solidité de 2000 et une résistance au feu de 99, c'est le bâtiment le plus difficile à prendre : seuls des engins de siège en viennent à bout.

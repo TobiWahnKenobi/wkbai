@@ -27,20 +27,20 @@ blueprint: Observatory
 
 ## Rôle <!-- #role -->
 
-The observatory looks far and plans big works: it researches the [Trebuchet](../upgrades/trebuchet.md) and the [Telescope](../upgrades/telescope.md), and it can build observation points that reveal distant land. It turns your Keep into the Renaissance Castle and unlocks many late buildings and units.
+L'observatoire voit loin et prépare de grands ouvrages : il permet de rechercher le [trébuchet](../upgrades/trebuchet.md) et la [longue-vue](../upgrades/telescope.md), et il peut placer des postes d'observation qui révèlent des terres lointaines. Il transforme votre donjon en château de la Renaissance et débloque de nombreux bâtiments et unités tardifs.
 
 ## Effet <!-- #what-it-does -->
 
-- **Research:** the [Trebuchet](../upgrades/trebuchet.md) and the [Telescope](../upgrades/telescope.md).
-- **Observation points:** its charge fills by 2 every 1.9 seconds, up to 100 (about 95 seconds). When it is full, its observation point button lets you pick any spot on the map: you see about 40 m around it for about 20 seconds, the view shrinking. The charge then starts again. It can't do this while it researches.
-- **Renaissance Castle:** finishing it turns your Keep into the Renaissance Castle.
+- **Recherches :** le [trébuchet](../upgrades/trebuchet.md) et la [longue-vue](../upgrades/telescope.md).
+- **Postes d'observation :** sa charge augmente de 2 toutes les 1,9 secondes, jusqu'à 100 (environ 95 secondes). Quand elle est complète, le bouton du poste d'observation vous laisse choisir n'importe quel endroit de la carte : vous voyez environ 40 m alentour pendant environ 20 secondes, dans un cercle qui se resserre. La charge repart ensuite de zéro. C'est impossible pendant une recherche.
+- **Château de la Renaissance :** une fois terminé, il transforme votre donjon en château de la Renaissance.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 1000.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -69,5 +69,5 @@ The observatory looks far and plans big works: it researches the [Trebuchet](../
 
 ## Conseils <!-- #tips -->
 
-- Look into the enemy town before you attack: an [observation point](observation-point.md) shows what is there.
-- With an Observatory, the Bank, University, Scriptorium (with a Cathedral) and Arcanum (with a Temple of the Moon) open up.
+- Jetez un œil dans la ville ennemie avant d'attaquer : un [poste d'observation](observation-point.md) montre ce qui s'y trouve.
+- Avec un observatoire, la banque, l'université, le scriptorium (avec une cathédrale) et l'arcanum (avec un temple de la Lune) deviennent accessibles.

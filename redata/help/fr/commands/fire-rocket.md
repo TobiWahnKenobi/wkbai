@@ -8,16 +8,16 @@ translation-of: c55f09d9c746
 
 ## Rôle <!-- #role -->
 
-The [Rocket Launcher](../units/rocket-launcher.md)'s volley: one huge blast that hurts everything around the impact, friend or foe. Right-click a target. The launcher must be set up ([Unlimber](unlimber.md)); packed up it can't fire.
+La salve du [lance-fusées](../units/rocket-launcher.md) : une énorme explosion qui blesse tout autour du point d'impact, amis comme ennemis. Faites un clic droit sur une cible. Le lance-fusées doit être en batterie ([Mettre en batterie](unlimber.md)) ; attelé, il ne peut pas tirer.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation, 25 m to 200 m away (sight range × 12.5 m). The cursor shows "too close" or a crossed-out arrow outside that band, and the order is then not given at all.
-- **One volley per order:** the launcher fires once, then waits. Right-click again for the next one.
-- **Damage:** armour doesn't help. Every unit and building within 10 m of the impact loses 150 hit points and 250 structure; everything within 30 m loses 60 and 80 more (so 210 and 330 close in). The unit or building hit directly takes another 150 and 250. This is the same for a rocket that lands on the ground. Your own and your allies' units and buildings are hurt too.
-- **Aim:** there is no hit roll, and rockets scatter a lot: up to about 15 m either way at full range for a new crew, down to 4 m with [experience](../mechanics/experience.md).
-- **Ammunition:** a volley uses the whole bar of 40. It refills by itself, 2 points about every 2 s (about 40 s for a full bar), and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new launcher starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi, entre 25 m et 200 m (champ de vision × 12,5 m). En dehors de ces limites, le curseur indique « trop près » ou montre une flèche barrée, et l'ordre n'est pas donné du tout.
+- **Une salve par ordre :** le lance-fusées tire une fois, puis attend. Refaites un clic droit pour la salve suivante.
+- **Dégâts :** l'armure ne sert à rien. Toutes les unités et tous les bâtiments à moins de 10 m de l'impact perdent 150 points de vie et 250 points de solidité ; tout ce qui se trouve à moins de 30 m en perd 60 et 80 de plus (soit 210 et 330 tout près). L'unité ou le bâtiment touchés de plein fouet en perdent encore 150 et 250. Il en va de même pour une fusée qui tombe sur le sol. Vos unités et vos bâtiments sont blessés aussi, comme ceux de vos alliés.
+- **Précision :** aucun tirage au sort ne décide si le coup porte, et les fusées se dispersent beaucoup : jusqu'à 15 m environ de part et d'autre à portée maximale pour des servants novices, et jusqu'à 4 m seulement avec l'[expérience](../mechanics/experience.md).
+- **Munitions :** une salve dépense toute la barre de 40. La barre remonte toute seule, de 2 points toutes les 2 s environ (environ 40 s pour une barre pleine), et de 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- **Ne pas tirer :** un nouveau lance-fusées commence avec « Ne pas tirer » : il ne tire que sur votre ordre, jusqu'à ce que vous cliquiez sur [Tirer à volonté](fire-at-will.md). Cet ordre-ci désactive [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

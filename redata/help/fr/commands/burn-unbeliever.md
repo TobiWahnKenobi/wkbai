@@ -8,14 +8,14 @@ translation-of: aefe7a273295
 
 ## Rôle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) burn a preaching heretic (see [Spread Heresy](become-heretic.md)) and set its listeners free. It is the Pagan version of [Burn a Heretic](burn-heretic.md).
+L'[archidruide](../units/arch-druid.md) et la [grande prêtresse](../units/high-priestess.md) brûlent un hérétique qui prêche (voir [Répandre l'hérésie](become-heretic.md)) et libèrent ses auditeurs. C'est la version païenne de [Brûler un hérétique](burn-heretic.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a heretic that is preaching. Right-click it; the cursor changes over any preaching heretic, your own included.
-- **Range:** the caster walks up to the heretic (within 2 m).
-- **Effect:** fire bursts on the heretic, its listeners are released, and 2 s later the heretic is gone.
-- **Cost:** free: it uses no mana.
+- **Cible :** un hérétique en train de prêcher. Faites un clic droit dessus ; le curseur change au-dessus de tout hérétique qui prêche, y compris les vôtres.
+- **Portée :** le lanceur de sorts va jusqu'à l'hérétique (à moins de 2 m).
+- **Effet :** des flammes jaillissent sur l'hérétique, ses auditeurs sont libérés, et 2 s plus tard l'hérétique a disparu.
+- **Coût :** gratuit : aucun mana.
 
 ## Proposé par <!-- #offered-by -->
 

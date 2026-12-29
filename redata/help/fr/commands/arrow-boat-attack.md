@@ -8,18 +8,18 @@ translation-of: 9333fc3271ea
 
 ## Rôle <!-- #role -->
 
-The volley of the [Corsair](../units/arrow-boat.md) (ballista bolts) and the [Fire Boat](../units/fire-boat.md) (flaming arrows). The boats shoot by themselves at enemy units they see; right-click a target to make them concentrate on it.
+La volée du [corsaire](../units/arrow-boat.md) (carreaux de baliste) et du [brûlot](../units/fire-boat.md) (flèches enflammées). Ces bateaux tirent d'eux-mêmes sur les unités ennemies qu'ils voient ; un clic droit sur une cible concentre leurs tirs sur elle.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **By itself:** when the boat sees enemies and isn't already shooting, it looses 3 shots every 4 s (Fire Boat every 2 s), spread over the 3 nearest enemy units in range, the least-targeted first.
-- **Right-click:** the boat moves into range of the target (unit or building) and puts all 3 shots into it every 5 s, until it is dead or out of range.
-- **Range:** 70 m for the Corsair, 35 m for the Fire Boat (sight range × 5 m).
-- **Damage:** Corsair 26, Fire Boat 30 per shot, minus the target's armour on the side it strikes; at least 1. Buildings lose 0.1 (Corsair) or 5 (Fire Boat) structure per shot. Arrow-proof targets take only a quarter of a Corsair bolt; Fire Boat arrows ignore that.
-- **Flaming arrows:** despite the fire, the Fire Boat's arrows do ordinary damage. They don't set buildings alight.
-- **Aim:** each shot leaves after a random delay of up to 2 s. The scatter grows with distance, up to about 4 m either way at full range, down to 1 m with [experience](../mechanics/experience.md).
-- **Ammunition:** none: the boats never run out.
-- **Hold fire:** [Hold Fire](hold-fire.md) stops the volleys, even a right-click target. This order switches Hold Fire off.
+- **De lui-même :** quand le bateau voit des ennemis et ne tire pas déjà, il lâche 3 projectiles toutes les 4 s (le brûlot toutes les 2 s), répartis entre les 3 unités ennemies à portée les plus proches, en commençant par la moins visée.
+- **Clic droit :** le bateau s'approche à portée de la cible (unité ou bâtiment) et lui envoie ses 3 projectiles toutes les 5 s, jusqu'à ce qu'elle soit détruite ou hors de portée.
+- **Portée :** 70 m pour le corsaire, 35 m pour le brûlot (champ de vision × 5 m).
+- **Dégâts :** corsaire 26, brûlot 30 par projectile, moins l'armure de la cible du côté touché ; au minimum 1. Les bâtiments perdent 0,1 (corsaire) ou 5 (brûlot) points de solidité par projectile. Les cibles à l'épreuve des flèches ne subissent qu'un quart des dégâts d'un carreau de corsaire ; les flèches du brûlot n'en tiennent pas compte.
+- **Flèches enflammées :** malgré le feu, les flèches du brûlot infligent des dégâts ordinaires. Elles n'incendient pas les bâtiments.
+- **Précision :** chaque projectile part après un délai aléatoire de 2 s au plus. La dispersion augmente avec la distance, jusqu'à 4 m environ de part et d'autre à portée maximale, et descend jusqu'à 1 m avec l'[expérience](../mechanics/experience.md).
+- **Munitions :** aucune : ces bateaux ne sont jamais à court.
+- **Ne pas tirer :** l'ordre [Ne pas tirer](hold-fire.md) arrête les volées, même sur une cible désignée d'un clic droit. L'ordre d'attaque désactive « Ne pas tirer ».
 
 ## Proposé par <!-- #offered-by -->
 

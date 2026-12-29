@@ -8,15 +8,15 @@ translation-of: 3e9d26770a8b
 
 ## Rôle <!-- #role -->
 
-[The Archangel, Sword of God](../units/michael.md) fights on his own: from the moment he appears he marches against your enemies by himself. This order chooses which enemy player he goes after.
+[L'Archange, épée de Dieu](../units/michael.md) se bat à sa guise : dès son apparition, il marche tout seul contre vos ennemis. Cet ordre choisit le joueur ennemi auquel il s'en prend.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** right-click any unit or building of the enemy player you want him to destroy (the attack cursor shows).
-- **Effect:** he turns his campaign against that player. He goes first for its pagan places of worship and magic, the nearest first: the [Arcanum](../buildings/arcanum.md), [The Wickerman](../buildings/wickerman.md), the [Temple of the Moon](../buildings/black-mass.md), the [Sacred Grove](../buildings/temple.md), the [Henge](../buildings/henge.md) and the [Maypole](../buildings/maypole.md). Then he goes for all of that player's units and buildings, walls apart, the nearest first.
-- **On the way:** enemies that come within 100 m are dealt with first. He uses his special attack whenever his charge bar is full and enemies are in sight.
-- **Afterwards:** when that player has nothing left, he goes back to fighting all your enemies.
-- **Limits:** right-clicking the player he is already fighting changes nothing.
+- **Donner l'ordre :** faites un clic droit sur n'importe quelle unité ou n'importe quel bâtiment du joueur ennemi qu'il doit détruire (le curseur d'attaque s'affiche).
+- **Effet :** il tourne sa campagne contre ce joueur. Il s'attaque d'abord à ses lieux de culte et de magie païens, le plus proche en premier : l'[Arcanum](../buildings/arcanum.md), [l'Homme d'osier](../buildings/wickerman.md), le [temple de la Lune](../buildings/black-mass.md), le [bosquet sacré](../buildings/temple.md), le [cercle de pierres](../buildings/henge.md) et l'[arbre de mai](../buildings/maypole.md). Il s'en prend ensuite à toutes les unités et à tous les bâtiments de ce joueur, sauf les murs, le plus proche en premier.
+- **En chemin :** il règle d'abord leur compte aux ennemis qui s'approchent à moins de 100 m. Il utilise son attaque spéciale dès que sa barre de charge est pleine et que des ennemis sont en vue.
+- **Ensuite :** quand ce joueur n'a plus rien, il recommence à combattre tous vos ennemis.
+- **Limites :** un clic droit sur le joueur qu'il combat déjà ne change rien.
 
 ## Proposé par <!-- #offered-by -->
 

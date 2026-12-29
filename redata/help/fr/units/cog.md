@@ -30,7 +30,7 @@ blueprint: Cog
 
 ## Rôle <!-- #role -->
 
-The cog is the transport ship: it carries troops, carts and engines across water, and can run goods between docks. It has 700 hit points and armour 25 at the bow, 10 at the sides and 5 at the stern, and no weapon. It costs 25 food, 150 wood and 10 gold at the [Dock](../buildings/dock-wood.md).
+La cogue est le navire de transport : elle fait traverser l'eau aux troupes, aux charrettes et aux engins, et peut acheminer des marchandises entre les ports. Elle a 700 points de vie et une armure de 25 à la proue, de 10 sur les flancs et de 5 à la poupe, mais aucune arme. Elle coûte 25 nourriture, 150 bois et 10 or au [port](../buildings/dock-wood.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -64,26 +64,26 @@ The cog is the transport ship: it carries troops, carts and engines across water
 
 ## Capacités <!-- #abilities -->
 
-- **Passengers.** It holds 40: a soldier or a rider counts 1, a cart 3, a battering ram, a bombard or an explosive cart 5. Other ships, the Archangel and Abaddon cannot board.
-  - **[Board Vessel](../commands/board-vessel.md)** (on the unit) or **[Embark Next unit Selected](../commands/pick-up-passenger.md)** (on the cog): units board from within 6 m; the cog waits for boarders up to 40 m away.
-  - **[Disembark](../commands/unload-passengers.md):** each passenger is set on the nearest land. The cog must lie next to land troops can walk on.
-  - **Sinking.** If the cog sinks at sea, everyone aboard drowns; near the shore they are put ashore.
-- **[Deliver Resources (Cog Set Up Drop Off Dock)](../commands/cog-set-up-drop-off-dock.md):** a sea supply route. The cog waits at your dock until it holds 50 goods or more, loads up to 500, sails them to the dock's overseas depot (or your nearest dock with a road to the palace), and repeats.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **Passagers.** Elle offre 40 places : un soldat ou un cavalier compte pour 1, une charrette pour 3, un bélier, une bombarde ou une charrette explosive pour 5. Les autres navires, l'Archange et Abaddon ne peuvent pas embarquer.
+  - **[Monter à bord](../commands/board-vessel.md)** (sur l'unité) ou **[Embarquer la prochaine unité sélectionnée](../commands/pick-up-passenger.md)** (sur la cogue) : les unités montent à bord à moins de 6 m ; la cogue attend celles qui se trouvent jusqu'à 40 m.
+  - **[Débarquer](../commands/unload-passengers.md) :** chaque passager est déposé sur la terre la plus proche. La cogue doit se trouver contre une terre où les troupes peuvent marcher.
+  - **Naufrage.** Si la cogue coule en mer, tous ses passagers se noient ; près du rivage, ils sont déposés à terre.
+- **[Livrer les ressources (cogue, port de destination)](../commands/cog-set-up-drop-off-dock.md) :** une ligne de ravitaillement par mer. La cogue attend à votre port qu'il contienne au moins 50 marchandises, en charge jusqu'à 500, les porte au dépôt d'outre-mer de ce port (ou à votre port le plus proche relié au palais par une route), et recommence.
+- **[Réparer (au port)](../commands/docking.md) :** à moins de 25 m de votre port, le navire récupère 10 points de vie par seconde, pour 1 bois par seconde.
 
 ## Fort contre <!-- #strong-against -->
 
-- Nothing: it has no attack.
+- Rien : elle n'a pas d'attaque.
 
 ## Faible contre <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Warships.** A [Galleass](bombard-boat.md) ball does 25 to its bow and 40 to its side; a [Fire Boat](fire-boat.md) does 20 an arrow to its side, three arrows every 2 s.
-- **Explosive carts on board**: if one explodes, the cog is destroyed.
+- **Navires de guerre.** Un boulet de [galéasse](bombard-boat.md) inflige 25 à sa proue et 40 à son flanc ; un [brûlot](fire-boat.md) inflige 20 par flèche à son flanc, à raison de trois flèches toutes les 2 s.
+- **Charrettes explosives à bord** : si l'une d'elles explose, la cogue est détruite.
 
 ## Conseils <!-- #tips -->
 
-- Clear the water with warships before you send a loaded cog.
-- Turn its bow to the enemy: armour 25 at the front against 10 at the sides.
-- Land troops where the shore is flat and open, or they cannot get off.
+- Dégagez les eaux avec des navires de guerre avant d'envoyer une cogue chargée.
+- Tournez sa proue vers l'ennemi : une armure de 25 à l'avant contre 10 sur les flancs.
+- Débarquez les troupes là où le rivage est plat et dégagé, sinon elles ne peuvent pas descendre.

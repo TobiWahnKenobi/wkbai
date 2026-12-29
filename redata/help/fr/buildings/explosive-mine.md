@@ -24,13 +24,13 @@ blueprint: Explosive Mine
 
 ## Rôle <!-- #role -->
 
-An explosive mine is a hidden charge that a sapper buries after the [Explosive Mine](../upgrades/explosive-mine.md) research. It goes off under the enemy.
+Une mine explosive est une charge cachée qu'un sapeur enterre après la recherche [Mine explosive](../upgrades/explosive-mine.md). Elle explose sous les pieds de l'ennemi.
 
 ## Effet <!-- #what-it-does -->
 
-- **Planting.** After the [Explosive Mine](../upgrades/explosive-mine.md) research at the Armoury, a [Sapper](../units/sapper.md) buries a mine where you place it. Each sapper has one mine at a time.
-- **Setting it off.** The sapper's [Explosive Mine](../commands/detonate-mine.md) button lights a fuse that runs to the mine. When it gets there, everything within 30 m is hit: buildings lose up to 300 strength and units up to 480 hit points at the centre, less further out, nothing at 30 m.
-- **Defusing.** An enemy sapper can [Defuse](../commands/defuse-mine.md) it.
+- **Pose.** Après la recherche [Mine explosive](../upgrades/explosive-mine.md) à l'armurerie, un [sapeur](../units/sapper.md) enterre une mine à l'endroit que vous choisissez. Chaque sapeur ne dispose que d'une mine à la fois.
+- **Mise à feu.** Le bouton [Mine explosive](../commands/detonate-mine.md) du sapeur allume une mèche qui court jusqu'à la mine. Quand la flamme l'atteint, tout est touché dans un rayon de 30 m : au centre, les bâtiments perdent jusqu'à 300 de solidité et les unités jusqu'à 480 points de vie ; plus loin, les dégâts diminuent, jusqu'à zéro à 30 m.
+- **Désamorçage.** Un sapeur ennemi peut la [désamorcer](../commands/defuse-mine.md).
 
 ## Construit par <!-- #built-by -->
 
@@ -58,6 +58,6 @@ An explosive mine is a hidden charge that a sapper buries after the [Explosive M
 
 ## Conseils <!-- #tips -->
 
-- Bury mines on the paths the enemy uses to reach your town.
-- Under a wall or a gatehouse, a mine opens a breach no ordinary soldier could make.
-- Keep your own men 30 m away when you set it off.
+- Enterrez des mines sur les chemins que l'ennemi emprunte pour atteindre votre ville.
+- Sous un mur ou une porte fortifiée, une mine ouvre une brèche qu'aucun soldat ordinaire ne pourrait faire.
+- Tenez vos hommes à 30 m au moment de la mise à feu.

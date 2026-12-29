@@ -30,26 +30,26 @@ blueprint: Spy
 
 ## Rôle <!-- #role -->
 
-The spy works behind enemy lines. It goes about disguised as a peasant, hides in carts, sets fire to buildings, blows open gates and lures enemy peasants to your side. It costs 100 food and 50 gold at the [Tavern](../buildings/tavern-wood.md), has 120 hit points and sees 50 m, but fights no better than a peasant (15-point blow, armour 5).
+L'espion opère derrière les lignes ennemies. Il circule déguisé en paysan, se cache dans les charrettes, met le feu aux bâtiments, fait sauter les portes et attire les paysans ennemis dans votre camp. Il coûte 100 nourriture et 50 or à la [taverne](../buildings/tavern-wood.md), a 120 points de vie et voit à 50 m, mais ne se bat pas mieux qu'un paysan (coup à 15, armure de 5).
 
 ## Capacités <!-- #abilities -->
 
-- **Disguise:** a spy always looks like a peasant to the enemy, and enemy soldiers don't attack it on their own. It is unmasked when an enemy [Priest](priest.md) or Bishop (25 m), Inquisitor (70 m), High Priestess (30 m), Arch Druid (35 m) or spy (50 m) sees it; then everyone attacks it. When it can no longer see any of them it disguises itself again. Scouts and towers don't see through it. More in [disguises and spies](../mechanics/disguises-and-spies.md).
-- **[Enter Cart](../commands/enter-cart.md):** the spy hides in a cart, one spy a cart, and rides along unseen. It climbs out when the cart delivers its load or is destroyed. Every 4 seconds you get a glimpse of where the cart is.
-- **[Blow Open Gates](../commands/blow-open-gates.md):** 10 seconds at an enemy gatehouse destroy it outright.
-- **[Spy on Infantry](../commands/spy-on-infantry.md):** 5 seconds at an enemy Barracks or Hall of Warriors reveal all of that player's foot soldiers on the map for a short while.
-- **[Arson Attack](../commands/arson.md):** 15 seconds at an enemy building set it on fire.
-- **[Start Mission](../commands/start-mission.md):** once you have built a [Monastery](../buildings/monastery.md), every 20 seconds the nearest enemy peasant within 25 m comes to pray with the spy, walks to your Monastery and becomes your [Archer](archer.md), [Squire](mounted-spearman.md) or [Spearman](spearman.md) (while you are under your population limit). [Stop converting enemy Peasants](../commands/stop-mission.md) ends it.
+- **Déguisement :** aux yeux de l'ennemi, un espion a toujours l'air d'un paysan, et les soldats ennemis ne l'attaquent pas d'eux-mêmes. Il est démasqué quand un [prêtre](priest.md) ou un évêque (25 m), un inquisiteur (70 m), une grande prêtresse (30 m), un archidruide (35 m) ou un espion (50 m) de l'ennemi le voit ; tout le monde l'attaque alors. Quand il ne voit plus aucun d'eux, il se déguise de nouveau. Les éclaireurs et les tours ne percent pas son déguisement. Pour en savoir plus : [déguisements et espions](../mechanics/disguises-and-spies.md).
+- **[Monter dans la charrette](../commands/enter-cart.md) :** l'espion se cache dans une charrette, un seul par charrette, et voyage sans être vu. Il en descend quand la charrette livre son chargement ou qu'elle est détruite. Toutes les 4 secondes, vous apercevez l'endroit où elle se trouve.
+- **[Faire sauter les portes](../commands/blow-open-gates.md) :** 10 secondes devant une porte fortifiée ennemie la détruisent d'un seul coup.
+- **[Espionner l'infanterie](../commands/spy-on-infantry.md) :** 5 secondes devant une caserne ou une salle des guerriers ennemie révèlent un court instant sur la carte tous les fantassins de ce joueur.
+- **[Incendier](../commands/arson.md) :** 15 secondes devant un bâtiment ennemi y mettent le feu.
+- **[Sainte mission](../commands/start-mission.md) :** une fois que vous avez construit un [monastère](../buildings/monastery.md), toutes les 20 secondes, le paysan ennemi le plus proche à moins de 25 m vient prier avec l'espion, se rend à votre monastère et devient votre [archer](archer.md), votre [écuyer](mounted-spearman.md) ou votre [lancier](spearman.md) (tant que vous n'avez pas atteint votre limite de population). [Ne plus convertir les paysans ennemis](../commands/stop-mission.md) y met fin.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Gatehouses and buildings**, through its tricks rather than its blade.
-- **Enemy peasants**, which its mission turns into your soldiers.
+- **Les portes fortifiées et les bâtiments**, par la ruse plutôt que par la lame.
+- **Les paysans ennemis**, que sa mission transforme en soldats à vous.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Clergy and casters** that unmask it, and then any soldier.
-- In open fight it loses to almost everything.
+- **Le clergé et les lanceurs de sorts** qui le démasquent, puis n'importe quel soldat.
+- En combat ouvert, il perd contre presque tout.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -81,7 +81,7 @@ The spy works behind enemy lines. It goes about disguised as a peasant, hides in
 - [Interroger](../commands/interrogate.md)
 - [Incendier](../commands/arson.md)
 - [Attaquer](../commands/attack.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Fuir](../commands/run-away.md)
@@ -92,7 +92,7 @@ The spy works behind enemy lines. It goes about disguised as a peasant, hides in
 
 ## Conseils <!-- #tips -->
 
-- Open an enemy gate with [Blow Open Gates](../commands/blow-open-gates.md) just as your army arrives.
-- Ride into an enemy town in a cart, then slip out when it delivers.
-- Check for enemy priests before you send a spy in: one in sight blows its cover.
-- Your own priests and spies unmask enemy spies; keep one near your Barracks and gates.
+- Ouvrez une porte ennemie avec [Faire sauter les portes](../commands/blow-open-gates.md) juste au moment où votre armée arrive.
+- Entrez dans une ville ennemie caché dans une charrette, puis éclipsez-vous quand elle livre son chargement.
+- Vérifiez qu'il n'y a pas de prêtres ennemis avant d'envoyer un espion : un seul en vue, et sa couverture tombe.
+- Vos propres prêtres et espions démasquent les espions ennemis ; gardez-en un près de votre caserne et de vos portes.

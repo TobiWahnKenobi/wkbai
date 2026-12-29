@@ -8,13 +8,13 @@ translation-of: 632f4828f886
 
 ## Rôle <!-- #role -->
 
-A peasant gives its life to speed up one of the rites: [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) at the Temple of the Moon, [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) at the Sacred Grove or [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) at the Wickerman. The [Witch Hunt](../upgrades/malleus-maleficarum.md) research takes sacrifices too.
+Un paysan donne sa vie pour hâter l'un des rites : [Invoquer les Fomoires](../upgrades/sacrifice-for-the-formorians.md) au temple de la Lune, [Bénédictions de la Déesse](../upgrades/sacrifice-for-fertility.md) au bosquet sacré ou [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md) auprès de l'Homme d'osier. La recherche [Chasse aux sorcières](../upgrades/malleus-maleficarum.md) accepte aussi les sacrifices.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** your building while it performs one of these rites. Right-click it with peasants selected; the cursor changes only over a building that asks for a sacrifice.
-- **Effect:** each peasant walks to a spot 8 to 12 m in front of the building and dances. Each dance cuts 10 s off the rite (a rite otherwise advances one second at a time), and the peasant goes up in flames and dies 3 s later.
-- **Limits:** peasants who arrive after the rite is complete simply stop. Possessed peasants can be sacrificed too.
+- **Cible :** votre bâtiment pendant qu'il accomplit l'un de ces rites. Sélectionnez des paysans et faites un clic droit sur lui ; le curseur ne change qu'au-dessus d'un bâtiment qui demande un sacrifice.
+- **Effet :** chaque paysan marche jusqu'à un endroit situé à 8 à 12 m devant le bâtiment et danse. Chaque danse retranche 10 s au rite (qui, sans cela, n'avance que d'une seconde à la fois), puis le paysan s'embrase et meurt 3 s plus tard.
+- **Limites :** les paysans qui arrivent une fois le rite accompli s'arrêtent simplement. Les paysans possédés peuvent être sacrifiés aussi.
 
 ## Proposé par <!-- #offered-by -->
 

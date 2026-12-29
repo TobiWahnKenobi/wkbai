@@ -31,24 +31,24 @@ blueprint: Siege Tower
 
 ## Rôle <!-- #role -->
 
-The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds it in 30 seconds. It has 600 hit points, armour 15 on every side while closed, and takes only a quarter of an arrow's damage.
+La tour de siège fait passer les fantassins par-dessus un mur. Un [sapeur](sapper.md) la construit en 30 secondes. Elle a 600 points de vie, une armure de 15 sur toutes les faces tant qu'elle est fermée, et ne subit qu'un quart des dégâts d'une flèche.
 
 ## Capacités <!-- #abilities -->
 
-- **[Siege Tower Dock With Wall](../commands/siege-tower-dock-with-wall.md):** point at a Stockade or stone wall section. The tower drives up to it, opens and faces the wall. If another tower already uses that section, it picks the nearest free one within 25 m.
-- **While open** it can't move and its armour drops to 5 on every side.
-- **[Scale Siege Tower](../commands/scale-siege-tower.md):** your foot soldiers climb the open tower one after another and come down about 10 m beyond it, on the far side of the wall. Archers, gunners, spearmen, pikemen and spearwomen, mercenaries, barbarians, sappers and scouts can climb; horsemen can't. Only the tower's owner's troops can use it.
-- **[Close Siege Tower](../commands/close-siege-tower.md)** shuts it so it can move again.
+- **[Placer la tour de siège contre le mur](../commands/siege-tower-dock-with-wall.md) :** désignez une section de palissade ou de mur en pierre. La tour s'en approche, s'ouvre et se tourne vers le mur. Si une autre tour occupe déjà cette section, elle choisit la section libre la plus proche à moins de 25 m.
+- **Tant qu'elle est ouverte**, elle ne peut pas bouger et son armure tombe à 5 sur toutes les faces.
+- **[Gravir la tour de siège](../commands/scale-siege-tower.md) :** vos fantassins gravissent la tour ouverte l'un après l'autre et redescendent environ 10 m plus loin, de l'autre côté du mur. Les archers, mousquetaires, lanciers, piquiers et guerrières, mercenaires, barbares, sapeurs et éclaireurs peuvent grimper ; pas les cavaliers. Seules les troupes du propriétaire de la tour peuvent s'en servir.
+- **[Fermer la tour de siège](../commands/close-siege-tower.md)** la referme pour qu'elle puisse de nouveau se déplacer.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Walls**: it gets troops past a wall without breaking it.
+- **Les murs** : elle fait passer des troupes derrière un mur sans le détruire.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Any attack while it is open** (armour 5).
-- **Heavy siege**: trebuchet stones, rockets and mines.
-- It has no real attack of its own (5 a blow).
+- **Toute attaque tant qu'elle est ouverte** (armure de 5).
+- **Les engins de siège lourds** : pierres de trébuchet, fusées et mines.
+- Elle n'a pas de véritable attaque (5 par coup).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -76,7 +76,7 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 - [Placer la tour de siège contre le mur](../commands/siege-tower-dock-with-wall.md)
 - [Interroger](../commands/interrogate.md)
 - [Attaquer](../commands/attack.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Fuir](../commands/run-away.md)
 - [Se déplacer](../commands/move.md)
@@ -85,6 +85,6 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 
 ## Conseils <!-- #tips -->
 
-- Clear the wall's defenders with missile troops before you send men over.
-- Send the climbers in a stream and have them meet up beyond the wall before they fight.
-- [Close Siege Tower](../commands/close-siege-tower.md) as soon as the troops are across, to restore its armour.
+- Éliminez les défenseurs du mur avec des troupes de tir avant d'y envoyer vos hommes.
+- Envoyez les hommes en flot continu et regroupez-les de l'autre côté du mur avant de combattre.
+- Utilisez [Fermer la tour de siège](../commands/close-siege-tower.md) dès que les troupes sont passées, pour lui rendre son armure.

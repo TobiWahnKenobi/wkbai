@@ -12,17 +12,17 @@ translation-of: 074c7a771161
 
 ## Rôle <!-- #role -->
 
-Sends a [peasant](../units/peasant.md) to work a field for food. Right-click a farm; the cursor shows the food cursor. A farmer also raises your food support, which decides how big an army you can feed.
+Envoie un [paysan](../units/peasant.md) cultiver un champ pour produire de la nourriture. Faites un clic droit sur une ferme ; le curseur de nourriture apparaît. Un fermier augmente aussi votre ravitaillement, qui détermine la taille de l'armée que vous pouvez nourrir.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a farm of yours or an ally's that nobody is working. One farmer per farm: if it is taken, he looks for the nearest free farm of yours he can reach, and gives up if there is none.
-- **Yield:** each turn of the hoe adds food by the farm's ground: 1.5 on a Fertile Farm, 1 on a [Standard Farm](../buildings/standard-farm.md), 0.5 on a Barren Farm. His load is full at 10.
-- **Windmill:** if a [Windmill](../buildings/windmill.md) of yours or an ally's stands within 40 m on the way home, he stops there for 6 seconds and his load counts double (×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md)).
-- **Maypole:** on his day of rest (every seventh trip) a farmer who dances at a [Maypole](../buildings/maypole.md) within 50 m farms 1.5 times as fast from then on (1.8 after [Festival of Beltane](../upgrades/festival-of-beltane.md), 2.2 after [Festival of Samhain](../upgrades/festival-of-samhain.md), 2.5 after [Sacrifice for Fertility](../upgrades/sacrifice-for-fertility.md)). Praying at a church instead resets this ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Food support:** while he farms, each farmer supports 4 food of army upkeep (6 after [Heavy Plough](../upgrades/heavy-plough.md), 10 after [Horse Harness](../upgrades/horse-harness.md), 15 after [Crop Rotation](../upgrades/crop-rotation.md)). See [food, population and upkeep](../mechanics/population-and-food.md).
-- **Upkeep on delivery:** part of each load goes to feed your army, the share your army's upkeep takes of your food support ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Cible :** une ferme à vous ou à un allié où personne ne travaille. Un seul fermier par ferme : si elle est prise, il cherche la plus proche de vos fermes libres qu'il peut atteindre et renonce s'il n'y en a pas.
+- **Rendement :** chaque coup de houe rapporte de la nourriture selon le sol de la ferme : 1,5 sur une ferme fertile, 1 sur une [ferme ordinaire](../buildings/standard-farm.md), 0,5 sur une ferme aride. Son chargement est complet à 10.
+- **Moulin à vent :** si un [moulin à vent](../buildings/windmill.md) à vous ou à un allié se trouve à moins de 40 m sur le chemin du retour, il s'y arrête 6 secondes et son chargement compte double (×2,5 après la recherche [Moulin à vent perfectionné](../upgrades/advanced-windmill.md)).
+- **Arbre de mai :** un fermier qui, son jour de repos (tous les sept trajets), danse autour d'un [arbre de mai](../buildings/maypole.md) à moins de 50 m cultive ensuite 1,5 fois plus vite (1,8 après la [Fête de Beltaine](../upgrades/festival-of-beltane.md), 2,2 après la [Fête de Samain](../upgrades/festival-of-samhain.md), 2,5 après les [Bénédictions de la Déesse](../upgrades/sacrifice-for-fertility.md)). S'il prie à une église à la place, cet avantage est perdu ([église et arbre de mai](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Ravitaillement :** tant qu'il cultive, chaque fermier couvre 4 nourriture de la consommation de l'armée (6 après la [Charrue lourde](../upgrades/heavy-plough.md), 10 après le [Harnais de cheval](../upgrades/horse-harness.md), 15 après la [Rotation des cultures](../upgrades/crop-rotation.md)). Voir [nourriture, population et entretien](../mechanics/population-and-food.md).
+- **Retenue à la livraison :** une partie de chaque chargement va nourrir votre armée : la part de votre ravitaillement que prend la consommation de l'armée ([la retenue pour l'armée](../mechanics/population-and-food.md#the-upkeep-penalty)).
+- **Limites :** une unité sous l'emprise de [Posséder](possess.md) ne peut pas recevoir cet ordre.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -38,6 +38,6 @@ Sends a [peasant](../units/peasant.md) to work a field for food. Right-click a f
 
 ## Conseils <!-- #tips -->
 
-- When a farm is finished, one of its builders starts farming it by himself.
-- Farmers matter more for the support they give than for the food itself: keep enough of them working before you build up an army.
-- Fertile ground gives three times the food of barren ground; place farms where the ground is good ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
+- Quand une ferme est terminée, l'un de ses bâtisseurs se met de lui-même à la cultiver.
+- Les fermiers comptent plus par le ravitaillement qu'ils assurent que par la nourriture elle-même : gardez-en assez au travail avant de bâtir une armée.
+- Un sol fertile donne trois fois plus de nourriture qu'un sol aride ; placez vos fermes là où la terre est bonne ([les fermes et le sol](../mechanics/resources.md#farms-and-the-ground)).

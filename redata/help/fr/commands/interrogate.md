@@ -8,16 +8,16 @@ translation-of: 170e20a480df
 
 ## Rôle <!-- #role -->
 
-Opens a supply crate. Right-click the crate; the cursor shows the talk sign over something that can be opened or spoken to.
+Ouvre une caisse de ravitaillement. Faites un clic droit sur la caisse ; le curseur affiche le signe de la parole au-dessus de ce qui peut être ouvert ou de ceux à qui l'on peut parler.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** anything marked as ready to talk. In the game's own rules that is the supply crate; a campaign or custom map may mark other things.
-- **Range:** the unit walks to within 12 m.
-- **Crates:** in Valhalla games and skirmish campaign levels, a crate sits at a random place, and every 300 s it is replaced by a new one somewhere else. The first unit to reach it opens it; it can't be opened twice.
-- **What's inside**, by chance:
-  - **24 times in 25**, something joins your side: a siege engine (1 in 5: a [Mangonel](../units/mangonel.md) most often, else a [Bombard](../units/bombard.md) or a [Rocket Launcher](../units/rocket-launcher.md)), a monster (1 in 5: [Imperial War Elephant](../units/war-elephant.md), [Fomorian Beast](../units/rock-thrower.md), [Behemoth](../units/behemoth.md), [Spider Demon](../units/horde-spewer.md) or [DeathWyrm](../units/infernal-engine.md), the Spider Demon twice as likely), or 6 to 12 soldiers of one kind (3 in 5: [Warriors of the Sun](../units/pagan-pikeman.md), [Huntresses of the Sun](../units/pagan-archer-upgrade.md), [Imperial Pikemen](../units/man-at-arms.md), [Imperial Archers](../units/celestial-archer.md), [Gunners](../units/gunner.md), [War Riders](../units/heavy-horseman-upgrade.md) or [Imperial Knights](../units/celestial-knight.md)).
-  - **1 time in 25**, a trap: the crate blows up in fire and hurts your units within 10 m, or the five units nearest to it, of any side, turn into chickens or sheep.
+- **Cible :** tout ce qui est marqué comme prêt à parler. Dans les règles du jeu lui-même, c'est la caisse de ravitaillement ; une campagne ou une carte personnalisée peut marquer autre chose.
+- **Portée :** l'unité s'approche à 12 m.
+- **Caisses :** dans les parties en mode Valhalla et les niveaux d'escarmouche de la campagne, une caisse se trouve à un endroit tiré au hasard et, toutes les 300 s, une nouvelle la remplace ailleurs. La première unité qui l'atteint l'ouvre ; elle ne peut pas être ouverte deux fois.
+- **Ce qu'elle contient**, selon le hasard :
+  - **24 fois sur 25**, un renfort rejoint votre camp : un engin de siège (1 fois sur 5 : le plus souvent un [mangonneau](../units/mangonel.md), sinon une [bombarde](../units/bombard.md) ou un [lance-fusées](../units/rocket-launcher.md)), un monstre (1 fois sur 5 : [éléphant de guerre impérial](../units/war-elephant.md), [bête fomorienne](../units/rock-thrower.md), [béhémoth](../units/behemoth.md), [démon araignée](../units/horde-spewer.md) ou [ver de mort](../units/infernal-engine.md), le démon araignée étant deux fois plus probable), ou 6 à 12 soldats du même type (3 fois sur 5 : [guerriers du soleil](../units/pagan-pikeman.md), [chasseresses du soleil](../units/pagan-archer-upgrade.md), [piquiers impériaux](../units/man-at-arms.md), [archers impériaux](../units/celestial-archer.md), [mousquetaires](../units/gunner.md), [cavaliers de guerre](../units/heavy-horseman-upgrade.md) ou [chevaliers impériaux](../units/celestial-knight.md)).
+  - **1 fois sur 25**, un piège : la caisse explose en flammes et blesse vos unités à moins de 10 m, ou bien les cinq unités les plus proches, de n'importe quel camp, se changent en poulets ou en moutons.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -12,14 +12,14 @@ translation-of: 3fe0026d3478
 
 ## Rôle <!-- #role -->
 
-Opens your closed [Gatehouse Battlements](../buildings/technological-gatehouse-closed.md) so units can pass through the wall.
+Ouvre votre [porte du mur crénelé](../buildings/technological-gatehouse-closed.md) fermée pour que les unités puissent franchir le mur.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the closed gatehouse and click the button.
-- **What happens:** the gate plays its opening animation and sound; when that ends, the gatehouse is open and the way through is clear. Its button is now [Close](close-technological-gatehouse.md).
-- **Limits:** clicking again while it opens does nothing.
-- A newly built gatehouse starts open.
+- **Donner l'ordre :** sélectionnez la porte fermée et cliquez sur le bouton.
+- **Ce qui se passe :** la porte s'ouvre, avec son animation et son bruit ; quand c'est fini, elle est ouverte et le passage est libre. Son bouton devient [Fermer](close-technological-gatehouse.md).
+- **Limites :** cliquer de nouveau pendant qu'elle s'ouvre ne fait rien.
+- Une porte qui vient d'être construite est ouverte.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Opens your closed [Gatehouse Battlements](../buildings/technological-gatehouse-c
 
 ## Conseils <!-- #tips -->
 
-- An open gate lets the enemy in too: close it when he is near.
+- Une porte ouverte laisse aussi entrer l'ennemi : fermez-la quand il approche.

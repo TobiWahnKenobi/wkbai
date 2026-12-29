@@ -12,18 +12,18 @@ translation-of: 29e281ffd439
 
 ## Rôle <!-- #role -->
 
-The Pagan casters' answer to an enemy army: a curse that halves the damage of the target and the units around it for 30 seconds. The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) both know it.
+La réponse des lanceurs de sorts païens à une armée ennemie : une malédiction qui réduit de moitié les dégâts de la cible et des unités qui l'entourent pendant 30 secondes. L'[archidruide](../units/arch-druid.md) et la [grande prêtresse](../units/high-priestess.md) la connaissent tous deux.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character).
-- **Range:** 70 m for the arch druid, 50 m for the high priestess.
-- **Area:** the target and up to 7 more of its side's units within 10 m of it.
-- **Effect:** their melee damage, missile damage and damage to buildings are halved. A unit that was blessed loses the blessing first (see [Bless](bless.md)).
-- **Duration:** 30 s.
-- **Cost:** 45 mana. The high priestess's mana bar holds 60, the arch druid's 200; both refill by 2 every 1.9 s (about a minute and about 3 minutes from empty to full), the druid's less while his elementals live. Supply wagons don't refill them.
-- **Limits:** a unit already cursed isn't cursed again.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the curse fizzles and the 45 mana are lost.
+- **Cible :** une unité ennemie (un personnage).
+- **Portée :** 70 m pour l'archidruide, 50 m pour la grande prêtresse.
+- **Zone :** la cible et jusqu'à 7 autres unités de son camp à moins de 10 m d'elle.
+- **Effet :** leurs dégâts au corps à corps, à distance et contre les bâtiments sont réduits de moitié. Une unité bénie perd d'abord sa bénédiction (voir [Bénir](bless.md)).
+- **Durée :** 30 s.
+- **Coût :** 45 mana. La barre de la grande prêtresse contient 60 points de mana, celle de l'archidruide 200 ; toutes deux remontent de 2 toutes les 1,9 s (de vide à pleine, environ une minute pour l'une et environ 3 minutes pour l'autre), celle de l'archidruide moins vite tant que ses élémentaires vivent. Les chariots de ravitaillement ne les remplissent pas.
+- **Limites :** une unité déjà maudite ne l'est pas une seconde fois.
+- **Parade :** si un [moine](../units/monk.md), un [inquisiteur](../units/inquisitor.md), un [archidruide](../units/arch-druid.md) ou une [grande prêtresse](../units/high-priestess.md) de l'ennemi se trouve à moins de 50 m de la cible, la malédiction échoue et les 45 mana sont perdus.
 
 ## Proposé par <!-- #offered-by -->
 

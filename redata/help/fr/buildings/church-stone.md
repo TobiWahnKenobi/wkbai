@@ -27,21 +27,21 @@ blueprint: Church Stone
 
 ## Rôle <!-- #role -->
 
-The church is the first Imperial building: it trains priests and lets peasants and soldiers shelter inside. Building it sets you on the Imperial path: Pagan buildings and units are no longer offered.
+L'église est le premier bâtiment impérial : elle forme les prêtres et offre un abri aux paysans et aux soldats. La construire vous engage sur la voie impériale : les bâtiments et unités païens ne sont plus proposés.
 
 ## Effet <!-- #what-it-does -->
 
-- **Prayer.** On every seventh delivery a peasant rests; on the way back he visits a church of yours or an ally's within 50 m, prays, and from then on carries 12 instead of 10 ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)). Selecting it shows the 50 m.
-- **Piety.** Post one [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) at it with [Pray](../commands/pray-at-church.md): peasants who pray there then carry 13, 14 or 15.
-- **Shelter:** 20 places for your units. They don't shoot from it. Peasants run here when you ring the bell, if it is the nearest building with room.
-- **Trains** priests.
+- **Prière.** Toutes les sept livraisons, le paysan se repose ; sur le chemin du retour, il se rend dans une église à moins de 50 m, la vôtre ou celle d'un allié, y prie et porte dès lors 12 au lieu de 10 ([église et arbre de mai](../mechanics/peasants-and-work.md#church-and-maypole)). Sélectionnez l'église pour voir ce rayon de 50 m.
+- **Piété.** Postez-y un [prêtre](../units/priest.md), un [évêque](../units/bishop.md) ou un [inquisiteur](../units/inquisitor.md) avec l'ordre [Prier](../commands/pray-at-church.md) : les paysans qui viennent y prier portent alors 13, 14 ou 15.
+- **Abri :** 20 places pour vos unités. Elles n'en tirent pas. Les paysans y courent quand vous sonnez la cloche, si c'est le bâtiment le plus proche où il reste de la place.
+- **Forme** des prêtres.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 500.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 7,5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The church is the first Imperial building: it trains priests and lets peasants a
 
 ## Conseils <!-- #tips -->
 
-- Think before you build it: it closes the Pagan path for the rest of the game.
-- Build it close to where your peasants work, so they pass it on their day of rest.
-- A bishop praying there is worth two more goods per trip for every peasant who visits.
-- Unlocks the Monastery.
+- Réfléchissez avant de la construire : elle vous ferme la voie païenne pour le reste de la partie.
+- Construisez-la près du lieu de travail de vos paysans, pour qu'ils passent à côté leur jour de repos.
+- Un évêque qui y prie, c'est deux marchandises de plus par trajet pour chaque paysan qui s'y rend.
+- Débloque le monastère.

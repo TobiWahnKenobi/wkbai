@@ -21,7 +21,7 @@ translation-of: 1ec1b0f3fc04
 
 ## Rôle <!-- #role -->
 
-The University's gunpowder: it unlocks [gunners](../units/gunner.md), [bombards](../units/bombard.md) and [bombard boats](../units/bombard-boat.md).
+La poudre à canon de l'université : elle débloque les [mousquetaires](../units/gunner.md), les [bombardes](../units/bombard.md) et les [galéasses](../units/bombard-boat.md).
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The University's gunpowder: it unlocks [gunners](../units/gunner.md), [bombards]
 
 ## Conseils <!-- #tips -->
 
-- Not offered on the pure paths (Statue of the Archangel or Wickerman).
+- N'est pas proposée sur les voies pures (statue de l'Archange ou Homme d'osier).

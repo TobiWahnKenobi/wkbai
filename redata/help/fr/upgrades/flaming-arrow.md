@@ -21,7 +21,7 @@ translation-of: 3bfdc1a766cd
 
 ## Rôle <!-- #role -->
 
-A Guildhall research that gives your archers burning arrows.
+Une recherche de la maison des guildes qui donne à vos archers des flèches enflammées.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that gives your archers burning arrows.
 
 ## Conseils <!-- #tips -->
 
-- Burning arrows are good against wooden buildings and engines.
+- Les flèches enflammées sont efficaces contre les bâtiments en bois et les engins.

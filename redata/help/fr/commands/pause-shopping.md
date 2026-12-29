@@ -12,7 +12,7 @@ translation-of: 6efd21a23634
 
 ## Rôle <!-- #role -->
 
-Stops trade at this [Shop](../buildings/shop-stone.md) for now, to save your materials. The keeper stays at the shop and waits; he trades nothing and uses no materials. The button then changes to [Continue trading at Shop](continue-shopping.md).
+Arrête pour l'instant le commerce dans cette [boutique](../buildings/shop-stone.md), pour économiser vos matériaux. Le boutiquier reste sur place et attend ; il ne vend rien et n'utilise aucun matériau. Le bouton devient alors [Reprendre le commerce à la boutique](continue-shopping.md).
 
 ## Proposé par <!-- #offered-by -->
 

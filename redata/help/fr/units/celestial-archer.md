@@ -31,7 +31,7 @@ blueprint: Celestial Archer
 
 ## Rôle <!-- #role -->
 
-The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5 at the front, 20-point arrows and the longest reach of any archer, 125 m. It shoots slowly, about once every 6 seconds. It costs 100 food and 20 gold and needs a [Statue of the Archangel](../buildings/michael-statue.md).
+L'archer impérial est l'archer d'élite de la voie impériale : 70 points de vie, une armure de 5 à l'avant, des flèches à 20 et la plus longue portée de tous les archers, 125 m. Il tire lentement, environ une fois toutes les 6 secondes. Il coûte 100 nourriture et 20 or et nécessite une [statue de l'Archange](../buildings/michael-statue.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -64,11 +64,11 @@ The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5
 - [Harceler](../commands/skirmish-mode.md)
 - [Prendre la charrette](../commands/take-cart.md)
 - [Interroger](../commands/interrogate.md)
-- [Flèche enflammée](../commands/fire-arrow.md)
+- [Tirer une flèche](../commands/fire-arrow.md)
 - [Chasser (armes de tir)](../commands/hunt-missile.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -80,27 +80,27 @@ The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 20 damage, about one arrow every 6 s, range 125 m. It lobs over walls and hills when it cannot see its target.
-- **Ammunition:** 10 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Hunt Missile](../commands/hunt-missile.md):** shoots sheep.
+- **[Tirer une flèche](../commands/fire-arrow.md) :** 20 points de dégâts, environ une flèche toutes les 6 s, portée 125 m. Il tire en cloche par-dessus les murs et les collines quand il ne voit pas sa cible.
+- **Munitions :** 10 flèches. Les munitions reviennent d'elles-mêmes d'environ 1 point par seconde, et plus vite à moins de 25 m d'un [chariot de ravitaillement](supply-wagon.md) (50 m après [Logistique](../upgrades/logistics.md)).
+- **[Harceler](../commands/skirmish-mode.md) :** il recule pour rester à 40 m des ennemis qui approchent.
+- **[Chasser (armes de tir)](../commands/hunt-missile.md) :** il abat des moutons.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Anything slow, from far away.** At 125 m it outranges every other archer and gunner.
-- **Unarmoured troops**: 18 a shot to a gunner or an archer, 19 to a peasant.
-- **Cavalry from the side or behind**: 15 into a knight's flank, 19 into its rear, against 8 at the front.
+- **Tout ce qui est lent, de très loin.** Avec 125 m, sa portée dépasse celle de tous les autres archers et des mousquetaires.
+- **Troupes sans armure** : 18 par tir à un mousquetaire ou à un archer, 19 à un paysan.
+- **Cavalerie de côté ou de dos** : 15 dans le flanc d'un chevalier, 19 dans son dos, contre 8 de face.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Anything with arrow armour** (siege engines, clerics, elementals, the Behemoth, Abaddon): a quarter of 20 against their armour does nothing.
-- **Heavy cavalry that reaches it.** A knight does 24 a blow; heavy cavalry is rated well against all archers.
-- **Heavily armoured fronts**: an [Imperial Pikeman](man-at-arms.md) takes 5, a [Warrior of the Sun](pagan-pikeman.md) 2.
+- **Tout ce qui est protégé contre les flèches** (engins de siège, clergé, élémentaires, béhémoth, Abaddon) : le quart de 20 ne fait rien contre leur armure.
+- **Cavalerie lourde qui l'atteint.** Un chevalier lui inflige 24 par coup ; la cavalerie lourde est jugée efficace contre tous les archers.
+- **Fronts lourdement cuirassés** : un [piquier impérial](man-at-arms.md) subit 5, un [guerrier du soleil](pagan-pikeman.md) 2.
 
 ## Conseils <!-- #tips -->
 
-- Its long sight lets it pick targets before the enemy sees it: shoot, then step back.
-- It shoots slowly, so it pays off against targets that cannot reach it.
-- Keep pikes in front of it against cavalry.
+- Son long champ de vision lui permet de choisir ses cibles avant que l'ennemi ne le voie : tirez, puis reculez.
+- Comme il tire lentement, il est surtout rentable contre des cibles qui ne peuvent pas l'atteindre.
+- Placez des piquiers devant lui contre la cavalerie.

@@ -8,15 +8,15 @@ translation-of: 29e414bb03bd
 
 ## Rôle <!-- #role -->
 
-Carries what a unit holds to a building that takes goods. Gatherers do it by themselves when their load is full; you can also right-click one of your stores while the unit carries something (the cursor shows the delivery cursor).
+Porte ce qu'une unité transporte à un bâtiment qui reçoit des marchandises. Les récolteurs le font d'eux-mêmes quand leur chargement est complet ; vous pouvez aussi faire un clic droit sur l'un de vos dépôts pendant que l'unité porte quelque chose (le curseur de livraison apparaît).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Where to:** your [Manor](../buildings/manor.md) (or Keep, Castle, Palace), a [Warehouse](../buildings/warehouse-stone.md) or a [Village](../buildings/village-wood.md). The unit always heads for the nearest of these, whichever you clicked.
-- **Into the stock:** at a Manor-type building or a Warehouse the goods go straight into your stock. At a Village they stay in the village's own store until a [Cart](../units/cart.md) takes them on ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **What arrives:** wood and gold as they are; each stone as 2 materials; food less the share your army eats ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)). When your army eats more than your farmers support, a sign appears over the delivering peasant.
-- **Unloading:** the unit puts everything down at once. A gatherer then goes back to his work; given on its own, the order ends there.
-- **Day of rest:** each delivery counts towards a peasant's seventh trip ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Où :** à votre [manoir](../buildings/manor.md) (ou donjon, château, palais), à un [entrepôt](../buildings/warehouse-stone.md) ou à un [village](../buildings/village-wood.md). L'unité va toujours au plus proche d'entre eux, quel que soit celui sur lequel vous avez cliqué.
+- **Dans vos réserves :** à la résidence ou à l'entrepôt, les marchandises vont directement dans vos réserves. Au village, elles restent dans celles du village jusqu'à ce qu'une [charrette](../units/cart.md) les emporte ([Transporter les ressources](transport-resources-from-village-to-global-stocks.md)).
+- **Ce qui arrive :** le bois et l'or tels quels ; chaque pierre sous forme de 2 matériaux ; la nourriture, moins la part que mange votre armée ([la retenue pour l'armée](../mechanics/population-and-food.md#the-upkeep-penalty)). Quand votre armée mange plus que vos fermiers ne peuvent nourrir, un signe apparaît au-dessus du paysan qui livre.
+- **Déchargement :** l'unité dépose tout d'un coup. Un récolteur retourne ensuite à son travail ; donné isolément, l'ordre s'arrête là.
+- **Jour de repos :** chaque livraison compte pour le septième trajet d'un paysan ([église et arbre de mai](../mechanics/peasants-and-work.md#church-and-maypole)).
 
 ## Proposé par <!-- #offered-by -->
 

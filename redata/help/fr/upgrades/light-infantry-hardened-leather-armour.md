@@ -21,7 +21,7 @@ translation-of: 4ab49ec92de3
 
 ## Rôle <!-- #role -->
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Une recherche de la forge qui donne à vos fantassins légers, c'est-à-dire les archers et les mousquetaires ([archers](../units/archer.md), [archers impériaux](../units/celestial-archer.md), [chasseresses de l'aube](../units/pagan-archer.md), [mousquetaires](../units/gunner.md)) de meilleures armures. C'est la deuxième de trois étapes ; elle est proposée dès que votre manoir est devenu un donjon et demande la première étape.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your light foot soldiers, the archers and gunne
 
 ## Conseils <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Chaque étape coûte plus cher que la précédente : recherchez la série sur laquelle repose votre armée.
+- La recherche profite aussi bien aux unités déjà en campagne qu'aux nouvelles.

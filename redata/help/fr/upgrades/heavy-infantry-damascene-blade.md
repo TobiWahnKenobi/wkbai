@@ -21,7 +21,7 @@ translation-of: 0a82df650587
 
 ## Rôle <!-- #role -->
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better weapons. This is the first of three steps; it is offered from the start.
+Une recherche de la forge qui donne à vos fantassins lourds ([lanciers](../units/spearman.md), [hommes d'armes](../units/pikeman.md), [piquiers impériaux](../units/man-at-arms.md), guerrières de l'aube et guerriers du soleil païens, barbares, mercenaires et miliciens) de meilleures armes. C'est la première de trois étapes ; elle est proposée dès le début.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/s
 
 ## Conseils <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Chaque étape coûte plus cher que la précédente : recherchez la série sur laquelle repose votre armée.
+- La recherche profite aussi bien aux unités déjà en campagne qu'aux nouvelles.

@@ -21,7 +21,7 @@ translation-of: ca581c82b065
 
 ## Rôle <!-- #role -->
 
-A University research that improves your spies' work.
+Une recherche de l'université qui rend vos espions plus efficaces.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves your spies' work.
 
 ## Conseils <!-- #tips -->
 
-- Only worth it if you use [spies](../units/spy.md).
+- Utile seulement si vous employez des [espions](../units/spy.md).

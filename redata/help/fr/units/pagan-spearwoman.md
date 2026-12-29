@@ -30,19 +30,19 @@ blueprint: Pagan Spearwoman
 
 ## Rôle <!-- #role -->
 
-The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of Warriors](../buildings/hall-of-warriors.md): 130 hit points, a 37-point blow every 2.5 seconds and armour 13 from the front, 4 on the sides and none from behind, for 70 food and 10 gold. She is heavy infantry: she holds a line and stops horsemen.
+La guerrière de l'aube est l'infanterie de ligne des Païens, formée à la [salle des guerriers](../buildings/hall-of-warriors.md) : 130 points de vie, un coup à 37 toutes les 2,5 secondes et une armure de 13 à l'avant, 4 sur les côtés et aucune à l'arrière, pour 70 nourriture et 10 or. Elle fait partie de l'infanterie lourde : elle tient la ligne et arrête les cavaliers.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** She hits a [Knight](knight.md) for 25 a blow and takes 16. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot**: 29 a blow to a [Spearman](spearman.md), who does 17 back.
-- **Arrows from the front**: an [Archer](archer.md) does 2 a shot, a [Gunner](gunner.md) 7.
+- **La cavalerie lourde, de face.** Elle inflige 25 par coup à un [chevalier](knight.md) et en encaisse 16. La cavalerie lourde qui frappe de face une infanterie lourde en formation se cabre et s'éloigne après un seul coup, sauf si elle attaque en coin.
+- **Les fantassins plus légers** : 29 par coup contre un [lancier](spearman.md), qui en rend 17.
+- **Les flèches, de face** : un [archer](archer.md) lui inflige 2 par tir, un [mousquetaire](gunner.md) 7.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Her flanks and back.** Armour 4 and 0: a knight does 25 from the side and 29 from behind.
-- **Mounted archers and gunners**, the game's natural enemy of heavy infantry: they are four times as fast.
-- **Heavier foot**: a [Warrior of the Sun](pagan-pikeman.md) or [Imperial Pikeman](man-at-arms.md) outlasts her.
+- **Les attaques de flanc et de dos.** Armure de 4 et de 0 : un chevalier lui inflige 25 de côté et 29 dans le dos.
+- **Les archers et les tireurs montés**, ennemis naturels de l'infanterie lourde dans le jeu : ils sont quatre fois plus rapides.
+- **Les fantassins plus lourds** : un [guerrier du soleil](pagan-pikeman.md) ou un [piquier impérial](man-at-arms.md) tient plus longtemps qu'elle.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -77,7 +77,7 @@ The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of W
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -89,6 +89,6 @@ The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of W
 
 ## Conseils <!-- #tips -->
 
-- She hits hard for her price; keep her facing the enemy, as her rear armour is nil.
-- Form a [Line](../commands/formation.md) to raise attack and armour by a fifth, an Orb against archers (30% less from missiles).
-- Pagan side only: building a Church hides her button.
+- Elle frappe fort pour son prix ; gardez-la face à l'ennemi, car son armure est nulle dans le dos.
+- Formez une [ligne](../commands/formation.md) pour augmenter l'attaque et l'armure d'un cinquième, un cercle contre les archers (30 % de dégâts de projectiles en moins).
+- Réservée au camp païen : la construction d'une église fait disparaître son bouton.

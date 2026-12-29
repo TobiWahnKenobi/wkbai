@@ -29,21 +29,21 @@ blueprint: Monk
 
 ## Rôle <!-- #role -->
 
-The monk is a healer. A finished [Monastery](../buildings/monastery.md) or [Holy Chapter](../buildings/holy-chapter.md) brings one monk with it; there is no button to train more, so a dead monk is not replaced. Monks take no orders at all: they work on their own.
+Le moine est un guérisseur. Un [monastère](../buildings/monastery.md) ou un [saint chapitre](../buildings/holy-chapter.md) achevé amène un moine avec lui ; aucun bouton ne permet d'en former d'autres, si bien qu'un moine mort n'est pas remplacé. Les moines n'acceptent aucun ordre : ils agissent d'eux-mêmes.
 
 ## Capacités <!-- #abilities -->
 
-- **Healing:** every 4 seconds the monks of a Monastery look for wounded allies within 50 m of it, go to them and heal them quickly (15 hit points every half second, 25 after [Surgery](../upgrades/surgery.md)), at no cost. When everyone is whole they go back to the Monastery.
-- **Hiding:** when an enemy soldier comes within 50 m, the monks shut themselves in the Monastery until the danger has passed.
-- **Holy protection:** enemy spells (Charm, Possess, Berserker Rage) fail on your units within 50 m of a monk.
+- **Soins :** toutes les 4 secondes, les moines d'un monastère cherchent les alliés blessés à moins de 50 m de celui-ci, vont les trouver et les soignent rapidement (15 points de vie par demi-seconde, 25 après la recherche [Chirurgie](../upgrades/surgery.md)), gratuitement. Quand tout le monde est rétabli, ils retournent au monastère.
+- **Mise à l'abri :** quand un soldat ennemi approche à moins de 50 m, les moines s'enferment dans le monastère jusqu'à ce que le danger soit passé.
+- **Protection sacrée :** les sorts ennemis (Charmer, Posséder, Rage du berserker) échouent sur vos unités à moins de 50 m d'un moine.
 
 ## Fort contre <!-- #strong-against -->
 
-- Nothing in a fight (an 8-point blow).
+- Rien au combat (un coup à 8).
 
 ## Faible contre <!-- #weak-against -->
 
-- **Any attacker.** It has 80 hit points.
+- **N'importe quel assaillant.** Il a 80 points de vie.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -72,5 +72,5 @@ The monk is a healer. A finished [Monastery](../buildings/monastery.md) or [Holy
 
 ## Conseils <!-- #tips -->
 
-- Monks are not fighters: they stay near their Monastery. Bring wounded troops back there to be healed for free.
-- A Monastery near the front is a free field hospital, but its monk hides whenever enemies come close.
+- Les moines ne sont pas des combattants : ils restent près de leur monastère. Ramenez-y vos troupes blessées pour les faire soigner gratuitement.
+- Un monastère près du front est un hôpital de campagne gratuit, mais son moine se cache dès que l'ennemi approche.

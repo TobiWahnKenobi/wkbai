@@ -8,14 +8,14 @@ translation-of: 7b1f15473d01
 
 ## Rôle <!-- #role -->
 
-The [Gibbering Horde](../units/gibbering-horde.md) eats the land bare: trees, farms, stone and gold. As it feeds it multiplies.
+La [horde hurlante](../units/gibbering-horde.md) dévore tout le pays : arbres, fermes, pierre et or. En se nourrissant, elle se multiplie.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a tree, a farm, a rock outcrop or a gold deposit. Right-click it; the cursor changes over these.
-- **Effect:** every 3 s the creature takes 1 wood, 1 point of a farm's strength, 1 stone or 1 gold from it. That feeds it 1 point for wood, 2 for a farm or stone, 3 for gold; its bar shows how full it is.
-- **Splitting:** at 40 points it splits off a new Gibbering Horde creature, which goes straight for the nearest resource within 100 m. At your population limit no new one appears and the points are lost.
-- **Cost:** free.
+- **Cible :** un arbre, une ferme, un gisement de pierre ou un gisement d'or. Faites un clic droit dessus ; le curseur change au-dessus d'eux.
+- **Effet :** toutes les 3 s, la créature en prend 1 bois, 1 point de solidité d'une ferme, 1 pierre ou 1 or. Cela la nourrit de 1 point pour le bois, de 2 pour une ferme ou la pierre, de 3 pour l'or ; sa barre montre si elle est repue.
+- **Division :** à 40 points, une nouvelle créature de la horde hurlante se détache d'elle et file droit vers la ressource la plus proche à moins de 100 m. Si vous êtes à votre limite de population, aucune n'apparaît et les points sont perdus.
+- **Coût :** gratuit.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ The [Gibbering Horde](../units/gibbering-horde.md) eats the land bare: trees, fa
 
 ## Conseils <!-- #tips -->
 
-- Gold feeds it fastest: a few creatures on a gold deposit soon become a crowd.
+- C'est l'or qui la nourrit le plus vite : quelques créatures sur un gisement d'or deviennent bientôt une foule.

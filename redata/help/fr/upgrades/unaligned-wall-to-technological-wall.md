@@ -16,7 +16,7 @@ translation-of: 34d36f8b1546
 
 ## Rôle <!-- #role -->
 
-The second wall research at the Guildhall: your stone walls, towers and gates are rebuilt as stronger [Renaissance walls](../buildings/technological-wall.md). It needs a Monastery or an Observatory.
+La deuxième recherche sur les murs à la maison des guildes : vos murs, tours et portes de pierre sont rebâtis en [murs crénelés](../buildings/technological-wall.md) de la Renaissance, plus solides. Elle demande un monastère ou un observatoire.
 
 ## Recherché à <!-- #researched-at -->
 

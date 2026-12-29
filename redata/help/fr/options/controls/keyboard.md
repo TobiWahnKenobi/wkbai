@@ -1,61 +1,61 @@
 ---
-title: Keyboard
+title: Clavier
 order: 10
 translation-of: c5b413e9196b
 ---
 
-# Keyboard <!-- #keyboard -->
+# Clavier <!-- #keyboard -->
 
-Every key action of the game, grouped under headings, each with two keys. Any of them can be changed, including combinations with Ctrl, Shift and Alt. What each action does is described in [the list of keys](help:controls/keys).
+Toutes les actions du jeu au clavier, groupées sous des titres, avec deux touches chacune. Toutes les touches peuvent être changées, y compris pour des combinaisons avec Ctrl, Maj et Alt. Ce que fait chaque action est décrit dans [la liste des touches](help:controls/keys).
 
-![Controls > Keyboard](shot:options-keyboard)
+![Commandes > Clavier](shot:options-keyboard)
 
-## The groups <!-- #the-groups -->
+## Les groupes <!-- #the-groups -->
 
-- **Camera:** scrolling, turning the camera, jumping to the selection.
-- **Selection and orders:** selecting buildings and units of a kind, orders such as halt, patrol, follow and guard, turning a building while placing it.
-- **Control groups:** storing and selecting groups 0 to 9.
-- **Game:** the in-game menu, Options, chat, pause, game speed, the mission objectives, agent control's take-over key.
-- **Windows and tools:** hiding the interface, statistics, the timeline, frame timings, the map editor.
-- **Map editor (F8):** undo, redo, moving and turning objects in the editor.
-- **Replays:** pause, the log, faster and slower while watching a replay.
-- **Cheat keys (cheat mode only):** shown in grey; they work only in a skirmish with [Cheat mode](../../ui/frontend/skirmish/weather.md#cheat-mode) on.
+- **Caméra :** défiler, tourner la caméra, aller à la sélection.
+- **Sélection et ordres :** sélectionner des bâtiments et des unités d'un type donné, donner des ordres comme halte, patrouiller, suivre et protéger, tourner un bâtiment pendant qu'on le place.
+- **Groupes :** enregistrer et sélectionner les groupes 0 à 9.
+- **Jeu :** le menu du jeu, les options, la discussion, la pause, la vitesse du jeu, les objectifs de la mission, la touche pour reprendre la main au contrôle par agent.
+- **Fenêtres et outils :** masquer l'interface, les statistiques, la chronologie, les temps de rendu des images, l'éditeur de cartes.
+- **Éditeur de cartes (F8) :** annuler, rétablir, déplacer et tourner des objets dans l'éditeur.
+- **Enregistrements :** la pause, le journal, plus vite et moins vite pendant qu'on regarde un enregistrement.
+- **Touches de triche (en mode triche seulement) :** affichées en gris ; elles ne fonctionnent que dans une escarmouche avec le [Mode triche](../../ui/frontend/skirmish/weather.md#cheat-mode) activé.
 
-The mouse wheel scrolls the list; "Scroll for more keys" shows when there are more than fit.
+La molette fait défiler la liste ; « Faites défiler pour d'autres touches » s'affiche quand elles ne tiennent pas toutes à l'écran.
 
-## Key and Second key <!-- #key-and-second-key -->
+## Touche et Seconde touche <!-- #key-and-second-key -->
 
-The two buttons in each row: the action's first and second key, or "(none)". Either one triggers the action.
+Les deux boutons de chaque ligne : la première et la seconde touche de l'action, ou « (aucune) ». L'une comme l'autre déclenche l'action.
 
-## Changing a key <!-- #changing-a-key -->
+## Changer une touche <!-- #changing-a-key -->
 
-Click a key button: it reads "Press a key...". Press the key, or hold Ctrl, Shift or Alt and press the key for a combination. **Esc** stops waiting and leaves the key as it was.
+Cliquez sur le bouton d'une touche : il affiche « Appuyez sur une touche… ». Appuyez sur la touche, ou maintenez Ctrl, Maj ou Alt et appuyez sur la touche pour une combinaison. **Échap** met fin à l'attente et laisse la touche comme elle était.
 
-## Clear <!-- #clear -->
+## Effacer <!-- #clear -->
 
-Shown while a key is being waited for: leaves that slot with no key at all.
+S'affiche tant qu'une touche est attendue : laisse cette place sans aucune touche.
 
-## Default <!-- #default -->
+## Par défaut <!-- #default -->
 
-Puts the action's own two keys back. Grey when they are the defaults already.
+Rend à l'action ses deux touches d'origine. Grisé quand ce sont déjà celles par défaut.
 
-## When a key is already used <!-- #when-a-key-is-already-used -->
+## Quand une touche est déjà prise <!-- #when-a-key-is-already-used -->
 
-A key that another action uses at the same time and place has a red frame. When you give an action such a key, you are asked what to do:
+Une touche dont une autre action se sert au même moment et au même endroit a un cadre rouge. Quand vous donnez une telle touche à une action, le jeu vous demande quoi faire :
 
-- **Swap:** the other action gets this action's old key.
-- **Clear the other:** the other action loses the key.
-- **Cancel:** nothing changes.
+- **Échanger :** l'autre action reçoit l'ancienne touche de celle-ci.
+- **Effacer l'autre :** l'autre action perd la touche.
+- **Annuler :** rien ne change.
 
-Keys only clash where both actions work: the map editor's keys and the replay keys can share keys with the game's, since they work at other times.
+Il n'y a conflit que là où les deux actions fonctionnent : les touches de l'éditeur de cartes et celles des enregistrements peuvent être les mêmes que celles du jeu, puisqu'elles servent à d'autres moments.
 
-## Reset all to defaults <!-- #reset-all-to-defaults -->
+## Tout remettre par défaut <!-- #reset-all-to-defaults -->
 
-Puts every key of every action back to its default, after asking.
+Remet toutes les touches de toutes les actions par défaut, après confirmation.
 
 ## Conseils <!-- #tips -->
 
-- Changes are kept when you press OK, and undone by Cancel, like every other setting.
-- The keys are saved in the settings file under `keyBindings`.
+- Les changements sont gardés avec OK et défaits avec Annuler, comme tous les autres paramètres.
+- Les touches sont enregistrées dans le fichier de paramètres sous `keyBindings`.
 
-> wkbai: the original's keys can't be changed. wkbai's defaults follow the original's where it has a key for the action (O for the mission objectives, for example), and every key can be changed.
+> wkbai : les touches de l'original ne peuvent pas être changées. Celles de wkbai reprennent par défaut les touches de l'original quand il en a une pour l'action (O pour les objectifs de la mission, par exemple), et toutes peuvent être changées.

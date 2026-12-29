@@ -20,14 +20,14 @@ translation-of: b1bbcdc6b884
 
 ## Rôle <!-- #role -->
 
-Sends [Militia](../units/militia.md) back to work as [peasants](../units/peasant.md).
+Renvoie la [milice](../units/militia.md) au travail : les miliciens redeviennent des [paysans](../units/peasant.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select militia and click the button, or right-click one of your own Manor, Keep, Castle or Palace buildings or a [Village](../buildings/village-wood.md). The cursor shows the dismiss sign over them.
-- **Where:** each militiaman walks to the building you right-clicked (with the button, to your nearest one), waits there about 2 seconds and becomes a peasant.
-- **Back to work:** he then goes to the nearest free farm, shop or tree by himself: to the job most of your conscripted peasants had before (farming when nothing is known). Builders and miners don't go back to their old work.
-- **Cost:** nothing.
+- **Donner l'ordre :** sélectionnez des miliciens et cliquez sur le bouton, ou faites un clic droit sur votre manoir, donjon, château ou palais ou sur l'un de vos [villages](../buildings/village-wood.md). Le curseur y montre le signe du renvoi.
+- **Où :** chaque milicien marche jusqu'au bâtiment désigné d'un clic droit (avec le bouton, jusqu'au plus proche), y attend 2 secondes environ et devient paysan.
+- **Retour au travail :** il va ensuite de lui-même à la ferme, à la boutique ou à l'arbre libre le plus proche, selon le métier que la plupart de vos paysans enrôlés exerçaient avant (la culture si rien n'est connu). Les bâtisseurs et les mineurs ne reprennent pas leur ancien travail.
+- **Coût :** aucun.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -31,7 +31,7 @@ blueprint: Gunner Bayonet
 
 ## Rôle <!-- #role -->
 
-After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scriptorium](../buildings/scriptorium.md) or the [University](../buildings/university.md), 180 s), every [Gunner](gunner.md) becomes a gunner with a bayonet. It shoots like a gunner but has 80 hit points instead of 50 and armour 5 at the front. With the bayonet fixed it becomes heavy infantry: it cannot shoot, but fights hand to hand with a 35-point blow every 3 seconds and armour 10 at the front.
+Après la recherche [Baïonnette](../upgrades/upgrade-to-bayonet.md) (au [scriptorium](../buildings/scriptorium.md) ou à l'[université](../buildings/university.md), 180 s), chaque [mousquetaire](gunner.md) devient un mousquetaire à baïonnette. Il tire comme un mousquetaire, mais a 80 points de vie au lieu de 50 et une armure de 5 à l'avant. Baïonnette au canon, il devient de l'infanterie lourde : il ne peut plus tirer, mais combat au corps à corps avec un coup à 35 toutes les 3 secondes et une armure de 10 à l'avant.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -66,7 +66,7 @@ After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scripto
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Retirer la baïonnette](../commands/convert-to-gunner.md)
 - [S'entraîner](../commands/train.md)
@@ -85,25 +85,25 @@ After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scripto
 
 ## Capacités <!-- #abilities -->
 
-- **Musket (bayonet off):** [Fire (Bullet)](../commands/fire-bullet.md), 20 damage about every 4 s, range 70 m, 16 shots, a clear line of sight needed. Bullets go through arrow armour.
-- **[Convert to Bayonet](../commands/convert-to-bayonet.md):** fixes the bayonet. It now fights as heavy infantry and can no longer fire.
-- **[Convert to Gunner](../commands/convert-to-gunner.md):** takes the bayonet off again to shoot.
-- Each change takes as long as the soldier's loading animation.
+- **Mousquet (sans baïonnette) :** [Feu (balle)](../commands/fire-bullet.md), 20 points de dégâts environ toutes les 4 s, portée 70 m, 16 tirs, ligne de tir dégagée nécessaire. Les balles ignorent la protection contre les flèches.
+- **[Mettre la baïonnette](../commands/convert-to-bayonet.md) :** il fixe la baïonnette. Il combat dès lors comme infanterie lourde et ne peut plus tirer.
+- **[Retirer la baïonnette](../commands/convert-to-gunner.md) :** il ôte la baïonnette pour tirer de nouveau.
+- Chaque changement dure autant que l'animation de rechargement du soldat.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Heavy cavalry, with the bayonet fixed.** 23 a blow to a knight's front, and a knight does it only 19 back. The game rates it well against heavy cavalry, and heavy cavalry that hits it in formation from the front breaks off.
-- **Siege engines and clerics, with the musket**, as the plain gunner: 15 a bullet where arrows do nothing.
+- **Cavalerie lourde, baïonnette au canon.** 23 par coup contre l'avant d'un chevalier, qui ne lui rend que 19. Le jeu le juge efficace contre la cavalerie lourde, et celle qui l'attaque de face quand il est en formation décroche.
+- **Engins de siège et clergé, au mousquet**, comme le simple mousquetaire : 15 par balle là où les flèches ne font rien.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Missiles, with the bayonet fixed.** It can no longer shoot back; the game rates archers and mounted archers well against it.
-- **Light cavalry**: javelin riders and mounted archers keep their distance.
-- **Real heavy infantry in a long melee**: a [Man-at-Arms](pikeman.md) does it 25 a blow.
+- **Projectiles, baïonnette au canon.** Il ne peut plus riposter ; le jeu juge les archers et les archers à cheval efficaces contre lui.
+- **Cavalerie légère** : les lanceurs de javelot et les archers à cheval gardent leurs distances.
+- **Véritable infanterie lourde dans une longue mêlée** : un [homme d'armes](pikeman.md) lui inflige 25 par coup.
 
 ## Conseils <!-- #tips -->
 
-- Shoot while the enemy approaches, and fix bayonets when cavalry closes in instead of letting the gunners be ridden down.
-- Take bayonets off again once the cavalry is gone: a gunner's bullets are worth more than its blade.
+- Tirez pendant que l'ennemi approche, et mettez la baïonnette quand la cavalerie arrive au lieu de laisser piétiner vos mousquetaires.
+- Retirez la baïonnette une fois la cavalerie partie : les balles d'un mousquetaire valent mieux que sa lame.

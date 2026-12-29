@@ -1,41 +1,41 @@
 ---
-title: Camera
+title: Caméra
 order: 30
 translation-of: 3ff6eaa206bf
 ---
 
-# Camera <!-- #camera -->
+# Caméra <!-- #camera -->
 
-How the camera moves over the battlefield. How to steer it is explained in [the camera](help:controls/camera).
+Comment la caméra se déplace au-dessus du champ de bataille. La page [la caméra](help:controls/camera) explique comment la diriger.
 
-![Controls > Camera](shot:options-camera)
+![Commandes > Caméra](shot:options-camera)
 
-## Movement speed <!-- #movement-speed -->
+## Vitesse de déplacement <!-- #movement-speed -->
 
-How fast the view moves over the map with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
+La vitesse à laquelle la vue parcourt la carte avec les touches fléchées ou W, A, S, D (et au bord de la fenêtre, si ce réglage est activé) : de 0,1 à 5 fois la vitesse habituelle, 1 par défaut.
 
-## Scroll speed (mouse wheel) <!-- #scroll-speed-mouse-wheel -->
+## Vitesse de la molette (zoom) <!-- #scroll-speed-mouse-wheel -->
 
-How far one notch of the mouse wheel moves the camera up or down (with the fixed camera: how far it zooms): 0.25 to 4 times the usual 2 metres, default 1.
+De combien un cran de la molette monte ou descend la caméra (avec la caméra fixe : de combien elle zoome) : de 0,25 à 4 fois les 2 mètres habituels, 1 par défaut.
 
-## Held faster (Shift) <!-- #held-faster-shift -->
+## Accélération avec Maj <!-- #held-faster-shift -->
 
-How many times faster the camera moves, and how many times farther a wheel notch takes it, while you hold Shift: 1 to 10, default 3. Each speed above is multiplied by it.
+Combien de fois plus vite la caméra se déplace, et combien de fois plus loin un cran de la molette la porte, tant que vous maintenez Maj : de 1 à 10, 3 par défaut. Chacune des vitesses ci-dessus est multipliée par ce nombre.
 
-## Lowest height above ground <!-- #lowest-height-above-ground -->
+## Hauteur minimale au-dessus du sol <!-- #lowest-height-above-ground -->
 
-How close to the ground the camera may come, 0.5 to 50 units, default 3.
+Jusqu'où la caméra peut s'approcher du sol, de 0,5 à 50 unités, 3 par défaut.
 
-## Highest camera height <!-- #highest-camera-height -->
+## Hauteur maximale de la caméra <!-- #highest-camera-height -->
 
-How high the camera may rise, 100 to 3,000 units, default 1,000. High values let you look over the whole map; the View distance on the [View and fog](../graphics/view-fog.md) page decides how much of it is drawn.
+Jusqu'où la caméra peut monter, de 100 à 3 000 unités, 1 000 par défaut. Des valeurs élevées permettent d'embrasser toute la carte ; c'est la distance d'affichage de la page [Vue et brouillard](../graphics/view-fog.md) qui décide quelle part en est dessinée.
 
-## Fixed camera (no free look) <!-- #fixed-camera-no-free-look -->
+## Caméra fixe (pas de vue libre) <!-- #fixed-camera-no-free-look -->
 
-Off by default. On: the original's fixed camera. It keeps its height above the ground, zooming tilts it to a set angle, and the middle mouse button only turns it round. Off: the free camera, which can look in any direction.
+Désactivé par défaut. Activé : la caméra fixe de l'original. Elle garde sa hauteur au-dessus du sol, le zoom l'incline à un angle donné, et le bouton central de la souris ne fait que la tourner. Désactivé : la caméra libre, qui peut regarder dans toutes les directions.
 
-## Camera Snapping (minimap) <!-- #camera-snapping-minimap -->
+## Déplacement direct de la caméra (minicarte) <!-- #camera-snapping-minimap -->
 
-Off by default, as in the original. Off: a click on the minimap glides the camera there in about a third of a second. On: the camera jumps there at once. Dragging on the minimap follows the mouse either way.
+Désactivé par défaut, comme dans l'original. Désactivé : un clic sur la minicarte y fait glisser la caméra en un tiers de seconde environ. Activé : la caméra y saute aussitôt. Si vous faites glisser la souris sur la minicarte, la caméra la suit dans les deux cas.
 
-> wkbai: Camera Snapping is the original's setting, and Fixed camera is the original's camera (its free look is the setting the other way round). The other values are wkbai's own.
+> wkbai : « Déplacement direct de la caméra » est un paramètre de l'original, et « Caméra fixe » est la caméra de l'original (sa « Vue libre » est le même paramètre, à l'envers). Les autres valeurs sont propres à wkbai.

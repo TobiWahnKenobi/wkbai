@@ -8,20 +8,20 @@ translation-of: 418bb66fcbad
 
 ## Rôle <!-- #role -->
 
-The [Trebuchet](../units/trebuchet.md)'s throw: the longest-reaching and hardest-hitting stone in the game, made for knocking down walls and buildings. Right-click a target in range. The trebuchet must be set up: packed for travel it can't fire, and set up it can't move.
+Le tir du [trébuchet](../units/trebuchet.md) : la pierre qui porte le plus loin et frappe le plus fort de tout le jeu, faite pour abattre les murs et les bâtiments. Faites un clic droit sur une cible à portée. Le trébuchet doit être en batterie : replié pour le transport, il ne peut pas tirer, et en batterie, il ne peut pas bouger.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 20 m and a crossed-out arrow beyond range; in both cases nothing happens.
-- **Range:** 20 m to 160 m (sight range × 13.3 m), a little more from high ground.
-- **Rate:** one throw about every 12 s, varied at random by up to 20 %.
-- **Damage:** 75 to the unit hit, minus its armour; at least 1. Buildings lose 65 structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** a ball that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way. A ball landing on a field damages the field.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). A shot at a boat isn't scattered.
-- **Ammunition:** 35 per throw from a bar of 150 (4 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **With [Greek Fire](../upgrades/greek-fire.md):** every throw is Greek fire and costs 75. The ball does its normal damage to what it hits (no 8 m blast). It sets every building within 10 m on fire and bursts into 7 burning pieces that land 10 to 20 m around. Each piece sets what it hits on fire and takes 10 to 40 hit points and 15 structure from it. A piece that lands on the ground burns there for 10 s and sets a field under it alight.
-- **With [Explosives](../upgrades/grapeshot.md) (and no Greek fire):** every throw is a shell of shot and costs 75. Besides the hit itself, every unit and building within 30 m, yours included, loses 10 to 40 hit points and 15 structure, with no armour taken off. It scatters twice as much as a stone.
-- **Hold fire:** a new Trebuchet starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. Le curseur indique « trop près » à moins de 20 m et montre une flèche barrée au-delà de la portée ; dans les deux cas, il ne se passe rien.
+- **Portée :** de 20 m à 160 m (champ de vision × 13,3 m), un peu plus depuis une hauteur.
+- **Cadence :** un tir toutes les 12 s environ, avec un écart aléatoire de 20 % au plus.
+- **Dégâts :** 75 à l'unité touchée, moins son armure ; au minimum 1. Les bâtiments perdent 65 points de solidité par coup. Un tir d'en haut ajoute 5 % par mètre de hauteur, jusqu'au double.
+- **Zone :** une pierre qui touche une unité à terre, ou le sol, blesse toutes les unités à moins de 8 m d'un dixième des dégâts, moins leur armure : les vôtres et celles de vos alliés aussi. Si elle touche un bâtiment, elle blesse de la même façon les unités qui le construisent ou le réparent. Une pierre qui tombe sur un champ endommage le champ.
+- **Précision :** aucun tirage au sort ne décide si le coup porte. La dispersion augmente avec la distance, jusqu'à 8 m environ de part et d'autre à portée maximale, et descend jusqu'à 2 m avec l'[expérience](../mechanics/experience.md). Un tir sur un bateau n'est pas dispersé.
+- **Munitions :** 35 par tir sur une barre de 150 (4 tirs). La barre remonte toute seule, de 2 points toutes les 2 s environ, et de 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- **Avec le [feu grégeois](../upgrades/greek-fire.md) :** chaque tir est un projectile de feu grégeois et coûte 75. Il inflige ses dégâts normaux à ce qu'il touche (sans l'explosion sur 8 m). Il met le feu à tous les bâtiments à moins de 10 m et éclate en 7 morceaux enflammés qui retombent de 10 à 20 m autour. Chaque morceau met le feu à ce qu'il touche et lui prend de 10 à 40 points de vie et 15 points de solidité. Un morceau qui tombe sur le sol y brûle pendant 10 s et enflamme le champ qui se trouve dessous.
+- **Avec les [projectiles explosifs](../upgrades/grapeshot.md) (et sans feu grégeois) :** chaque tir est un obus à mitraille et coûte 75. En plus du coup lui-même, toutes les unités et tous les bâtiments à moins de 30 m, les vôtres compris, perdent de 10 à 40 points de vie et 15 points de solidité, sans déduction pour l'armure. Il se disperse deux fois plus qu'une pierre.
+- **Ne pas tirer :** un nouveau trébuchet commence avec « Ne pas tirer » : il ne tire que sur votre ordre, jusqu'à ce que vous cliquiez sur [Tirer à volonté](fire-at-will.md). Cet ordre-ci désactive [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

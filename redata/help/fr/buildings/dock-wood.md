@@ -27,20 +27,20 @@ blueprint: Dock Wood
 
 ## Rôle <!-- #role -->
 
-The dock builds ships: cogs to carry troops and goods, and warships (arrow boats, fire boats, mangonel boats, bombard boats). It can also run supply routes over sea or land.
+Le port construit des navires : des cogues pour transporter troupes et marchandises, et des navires de guerre (corsaires, brûlots, caraques, galéasses). Il peut aussi gérer des lignes de ravitaillement par mer ou par terre.
 
 ## Effet <!-- #what-it-does -->
 
-- **Builds ships** (see the list below; [ships](../mechanics/naval.md)).
-- **Repairs ships:** a damaged boat is mended at a dock ([Repair (Docking)](../commands/docking.md)).
-- **Supply lines:** cogs carry goods between docks, carts overland ([supply routes](../mechanics/naval.md#supply-routes)).
-- **Only without AI Generals:** it is offered only when no AI plays ([docks](../mechanics/naval.md#docks-only-without-ai-generals)).
+- **Construit des navires** (voir la liste ci-dessous ; [navires](../mechanics/naval.md)).
+- **Répare les navires :** un navire endommagé se remet en état dans un port ([Réparer (au port)](../commands/docking.md)).
+- **Lignes de ravitaillement :** les cogues transportent les marchandises d'un port à l'autre, les charrettes par voie de terre ([lignes de ravitaillement](../mechanics/naval.md#supply-routes)).
+- **Seulement sans généraux IA :** il n'est proposé que si aucune IA ne joue ([ports](../mechanics/naval.md#docks-only-without-ai-generals)).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 600.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The dock builds ships: cogs to carry troops and goods, and warships (arrow boats
 
 ## Conseils <!-- #tips -->
 
-- Only maps with water need one.
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.
+- Il n'est utile que sur les cartes avec de l'eau.
+- Avec [Établir une ligne de ravitaillement par mer](../commands/set-up-oversea-supply-route.md), les cogues rapportent des marchandises de très loin.

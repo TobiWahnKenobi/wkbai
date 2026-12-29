@@ -29,21 +29,21 @@ blueprint: Manor
 
 ## Rôle <!-- #role -->
 
-The Manor is the heart of your town. It trains peasants and carts, stores goods, shoots at attackers and is where most games start. As you build the buildings of a path it grows: into a Keep, then a Castle, then a Palace, each one stronger.
+Le manoir est le cœur de votre ville. Il fournit paysans et charrettes, entrepose les marchandises, tire sur les assaillants, et c'est là que commencent la plupart des parties. À mesure que vous construisez les bâtiments d'une voie, il évolue : en donjon, puis en château, puis en palais, chaque fois plus solide.
 
 ## Effet <!-- #what-it-does -->
 
-- **Its own archers:** four archers live inside. About every 5 seconds each looses an arrow. Its range is its sight (10, about 50 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Shelter for peasants:** 50 places. [Sanctuary (Ring Bell)](../commands/ring-bell.md) sends every peasant to the nearest of your buildings with room within 200 m; [Sanctuary (Recall Peasants)](../commands/recall-peasants.md) sends them back to the work they left. Soldiers can't be ordered inside (only Artos can enter). After the [Crossbow](../upgrades/crossbow.md) research everyone inside shoots too, sheltering peasants included.
-- **Stores goods:** peasants and carts deliver here, straight into your stock. If an enemy destroys it, they take a share of your stock ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
-- **Militia:** [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms every peasant at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
+- **Ses propres archers :** quatre archers vivent à l'intérieur. Toutes les 5 secondes environ, chacun décoche une flèche. Leur portée est égale au champ de vision du bâtiment (10, soit environ 50 m, un peu plus depuis une hauteur). Ils ne visent que les unités ennemies, jamais les bâtiments : les plus proches d'abord, à raison d'une cible pour deux tirs. Les flèches infligent 15 points de dégâts, davantage quand la cible se trouve plus bas (jusqu'au double), et les [armes de l'infanterie légère](../upgrades/light-infantry-iron-tipped-weapon.md) mises au point à la forge les rendent plus redoutables.
+- **Abri pour les paysans :** 50 places. [Refuge (sonner la cloche)](../commands/ring-bell.md) envoie chaque paysan dans le plus proche de vos bâtiments où il reste de la place, dans un rayon de 200 m ; [Refuge (rappeler les paysans)](../commands/recall-peasants.md) les renvoie au travail qu'ils avaient quitté. Vous ne pouvez pas y faire entrer de soldats (seul Artos le peut). Après la recherche [Arbalète](../upgrades/crossbow.md), tous les occupants tirent aussi, y compris les paysans venus s'abriter.
+- **Entrepose les marchandises :** paysans et charrettes livrent ici, directement dans vos réserves. Si un ennemi détruit le bâtiment, il s'empare d'une part de vos réserves ([sacs et pertes](../mechanics/resources.md#sacks-and-losses)).
+- **Milice :** [Enrôler tous les paysans dans la milice](../commands/conscript-all-peasants.md) arme tous les paysans d'un coup ; [Renvoyer toute la milice aux champs](../commands/demob-all-militia.md) les remet au travail.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 600.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -78,8 +78,8 @@ The Manor is the heart of your town. It trains peasants and carts, stores goods,
 
 ## Conseils <!-- #tips -->
 
-- Keep it training peasants for most of the early game.
-- Ring the bell ([Sanctuary (Ring Bell)](../commands/ring-bell.md)) when raiders come: the peasants hide, and come back to work when you recall them.
-- It shoots without a garrison, but only four arrows at a time: it needs soldiers around it against a real attack.
-- [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms the whole town at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
-- A second Manor needs a Castle first.
+- Faites-lui former des paysans pendant presque tout le début de partie.
+- Sonnez la cloche ([Refuge (sonner la cloche)](../commands/ring-bell.md)) à l'arrivée des pillards : les paysans se cachent et reprennent le travail quand vous les rappelez.
+- Il tire sans garnison, mais quatre flèches à la fois seulement : contre une véritable attaque, il lui faut des soldats autour de lui.
+- [Enrôler tous les paysans dans la milice](../commands/conscript-all-peasants.md) arme toute la ville d'un coup ; [Renvoyer toute la milice aux champs](../commands/demob-all-militia.md) remet tout le monde au travail.
+- Pour un deuxième manoir, il faut d'abord un château.

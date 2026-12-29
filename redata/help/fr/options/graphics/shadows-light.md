@@ -1,118 +1,118 @@
 ---
-title: Shadows and light
+title: Ombres et lumière
 order: 30
 translation-of: 0046afd0de65
 ---
 
-# Shadows and light <!-- #shadows-and-light -->
+# Ombres et lumière <!-- #shadows-and-light -->
 
-The sun's shadows, and the other light that falls on the land: from fires, from the sky, and bounced off the ground and the walls.
+Les ombres du soleil et l'autre lumière qui tombe sur le pays : celle des feux, celle du ciel et celle que renvoient le sol et les murs.
 
-![Graphics > Shadows and light](shot:options-lighting)
+![Graphismes > Ombres et lumière](shot:options-lighting)
 
-## Building shadows <!-- #building-shadows -->
+## Ombres des bâtiments <!-- #building-shadows -->
 
-On (the default): buildings and trees cast shadows from the sun. Off: none, and the shadow settings that depend on them are greyed out.
+Activé (par défaut) : les bâtiments et les arbres projettent des ombres au soleil. Désactivé : aucune, et les réglages d'ombres qui en dépendent sont grisés.
 
-wkbai also gives sun shadows to the standing things the original leaves without: ruins and destroyed buildings (the Henge's too), rock outcrops, gold deposits, shipwrecks, fallen trees, stones, stumps, portals, the Observatory, the Stone Shop, the Rural Tavern, the statue plinth, the training dummy, the broken supply wagon and the giants.
+wkbai donne aussi une ombre au soleil aux objets immobiles qui n'en ont pas dans l'original : les ruines et les bâtiments détruits (ceux du cercle de pierres aussi), les affleurements rocheux, les gisements d'or, les épaves, les arbres abattus, les pierres, les souches, les portails, l'observatoire, la boutique en pierre, la taverne rurale, le socle de la statue, le mannequin d'entraînement, le chariot de ravitaillement brisé et les géants.
 
-## Light in building shadows <!-- #light-in-building-shadows -->
+## Lumière dans les ombres des bâtiments <!-- #light-in-building-shadows -->
 
-With Building shadows: how much light is left in the shadows, 0 (black) to 1 (no shadow at all). Default 0.71, the original's.
+Avec « Ombres des bâtiments » : la lumière qui reste dans les ombres, de 0 (noir) à 1 (aucune ombre). Par défaut 0,71, comme dans l'original.
 
-## Wall shadows <!-- #wall-shadows -->
+## Ombres des murs <!-- #wall-shadows -->
 
-With Building shadows; on by default. Walls and palisades cast shadows too. The original gives them none.
+Avec « Ombres des bâtiments » ; activé par défaut. Les murs et les palissades projettent aussi des ombres. L'original ne leur en donne pas.
 
-## Building shadow detail <!-- #building-shadow-detail -->
+## Détail des ombres des bâtiments <!-- #building-shadow-detail -->
 
-With Building shadows: how sharp the shadows are.
+Avec « Ombres des bâtiments » : la netteté des ombres.
 
-- **Original** (the default): as the original's.
-- **High:** twice as fine.
-- **Very high:** four times as fine.
+- **Original** (par défaut) : comme dans l'original.
+- **Élevé :** deux fois plus fines.
+- **Très élevé :** quatre fois plus fines.
 
-The finer shadow map takes effect from the next map. **Cost:** more graphics memory and a little more time to draw the shadows.
+La carte d'ombres plus fine prend effet à la prochaine carte. **Coût :** plus de mémoire graphique et un peu plus de temps pour dessiner les ombres.
 
-## Character shadows <!-- #character-shadows -->
+## Ombres des personnages <!-- #character-shadows -->
 
-On (the default): units cast shadows. In wkbai the chickens, sheep, carts, Peasant Farmers and the Squires cast them too; the original leaves them without.
+Activé (par défaut) : les unités projettent des ombres. Dans wkbai, les poules, les moutons, les charrettes, les paysans aux champs et les écuyers en projettent aussi ; l'original ne leur en donne pas.
 
-## Real character shadows <!-- #real-character-shadows -->
+## Vraies ombres des personnages <!-- #real-character-shadows -->
 
-With Character shadows and Building shadows; on by default. Units cast shadows of their real shape, moving with them, instead of the original's round dark spot under each one.
+Avec « Ombres des personnages » et « Ombres des bâtiments » ; activé par défaut. Les unités projettent des ombres à leur vraie forme, qui bougent avec elles, au lieu de la tache ronde et sombre que l'original place sous chacune.
 
-## Ray-traced shadows <!-- #ray-traced-shadows -->
+## Ombres en ray tracing <!-- #ray-traced-shadows -->
 
-With Building shadows; off by default. The sun's shadows of buildings, trees and units are traced ray by ray instead of drawn from a shadow map, so they are exact at any distance and never blocky. Needs a graphics card with ray tracing; see [Graphics](index.md#ray-tracing). **Cost:** less work for the processor than before, but more for the graphics card: in wkbai's performance test, about 5 to 6 ms more graphics-card time a frame than the shadow map they replace (10 ms in all instead of 4.4, Radeon RX 6900 XT). Where the processor holds the game back, as on that test machine, the game still runs faster; on a weaker graphics card it may run slower.
+Avec « Ombres des bâtiments » ; désactivé par défaut. Les ombres que le soleil donne aux bâtiments, aux arbres et aux unités sont tracées rayon par rayon au lieu d'être tirées d'une carte d'ombres : elles sont donc exactes à toute distance et jamais en escalier. Demande une carte graphique avec ray tracing ; voir [Graphismes](index.md#ray-tracing). **Coût :** moins de travail qu'avant pour le processeur, mais plus pour la carte graphique : dans le test de performances de wkbai, environ 5 à 6 ms de temps de carte graphique de plus par image que la carte d'ombres qu'elles remplacent (10 ms en tout au lieu de 4,4, Radeon RX 6900 XT). Là où c'est le processeur qui freine le jeu, comme sur cette machine de test, le jeu tourne quand même plus vite ; sur une carte graphique plus faible, il peut tourner plus lentement.
 
-## Contact shadows <!-- #contact-shadows -->
+## Ombres de contact <!-- #contact-shadows -->
 
-On (the default): the small shadows where units' feet, fences and walls meet the ground, which the ordinary shadows are too coarse to show. **Cost:** small.
+Activé (par défaut) : les petites ombres là où les pieds des unités, les clôtures et les murs touchent le sol, que les ombres ordinaires sont trop grossières pour montrer. **Coût :** faible.
 
-## Tree ground shadows <!-- #tree-ground-shadows -->
+## Ombres des arbres au sol <!-- #tree-ground-shadows -->
 
-On from Low up (off with Original). The sun's shadow map only reaches a stretch in front of the camera, so trees further off stood without shadows. With this on each of them gets a soft shadow on the ground, its foot and its crown's shadow away from the sun, as dark as the ordinary shadows, fading in where those end. Not used with [ray-traced shadows](#ray-traced-shadows), which shade every tree already. **Cost:** small.
+Activé à partir de Bas (désactivé avec Original). La carte d'ombres du soleil ne couvre qu'une certaine étendue devant la caméra ; les arbres plus lointains restaient donc sans ombre. Avec ce réglage, chacun d'eux reçoit une ombre douce au sol, au pied et du côté opposé au soleil pour la cime, aussi sombre que les ombres ordinaires, qui apparaît en fondu là où celles-ci s'arrêtent. Ne sert pas avec les [ombres en ray tracing](#ray-traced-shadows), qui donnent déjà une ombre à chaque arbre. **Coût :** faible.
 
-## Light from fires <!-- #light-from-fires -->
+## Lumière des feux <!-- #light-from-fires -->
 
-On (the default): fires light the ground and the models around them: burning buildings, flaming arrows, fire spells, up to 16 at once. With [Fire](#fire) on Low or High the light is more orange and flickers and sways with the flames; on High it is also stronger and reaches further the more a building is damaged. Fires close together share one larger light, a burning tree lights a wider area, and lit windows keep their light beside a big fire. By day the sun outshines the fires' light; at night it is stronger. Many fires close together don't light the ground any brighter than a few.
+Activé (par défaut) : les feux éclairent le sol et les modèles autour d'eux : bâtiments en flammes, flèches enflammées, sorts de feu, jusqu'à 16 à la fois. Avec [Feu](#fire) sur Bas ou Élevé, la lumière est plus orangée, vacille et ondoie avec les flammes ; sur Élevé, elle est aussi plus forte et porte d'autant plus loin que le bâtiment est endommagé. Des feux proches les uns des autres partagent une seule lumière plus grande, un arbre en feu éclaire une zone plus large, et les fenêtres éclairées gardent leur lumière à côté d'un grand feu. Le jour, le soleil l'emporte sur la lumière des feux ; la nuit, elle est plus forte. Beaucoup de feux rapprochés n'éclairent pas le sol davantage que quelques-uns.
 
-## Fire <!-- #fire -->
+## Feu <!-- #fire -->
 
-How fires look.
+L'aspect des feux.
 
-- **Original:** the original game's flame pictures.
-- **Low:** drawn flames that rise and flicker, sunk into a burning building rather than standing in front of it, with soot that thins out and fades as it rises, and a column of smoke above a burning building.
-- **High** (the default): Low's flames, finer, with a glow around each fire, a thicker column of smoke and the hot air shimmering above it.
+- **Original :** les images de flammes du jeu d'origine.
+- **Bas :** des flammes dessinées qui montent et vacillent, enfoncées dans le bâtiment qui brûle au lieu d'être posées devant lui, avec de la suie qui s'éclaircit et se dissipe en montant, et une colonne de fumée au-dessus d'un bâtiment en feu.
+- **Élevé** (par défaut) : les flammes de Bas, en plus fin, avec une lueur autour de chaque feu, une colonne de fumée plus épaisse et l'air chaud qui tremble au-dessus.
 
-With Low and High, the flames lean and drift with the [wind](../../mechanics/seasons-weather.md#wind), and a burning tree sends up one column of smoke. The [light from fires](#light-from-fires) is more orange and flickers and sways with the flames. Low and High need the enhanced renderers; without them fires look as with Original. Fire is only looks: it changes nothing in the game, and replays stay the same.
+Sur Bas et Élevé, les flammes penchent et dérivent avec le [vent](../../mechanics/seasons-weather.md#wind), et un arbre en feu dégage une seule colonne de fumée. La [lumière des feux](#light-from-fires) est plus orangée, vacille et ondoie avec les flammes. Bas et Élevé ont besoin du moteur de rendu amélioré ; sans lui, les feux ont l'aspect d'Original. Ce feu n'est qu'une affaire d'aspect : il ne change rien au jeu, et les enregistrements restent les mêmes.
 
-## Light from the sky <!-- #light-from-the-sky -->
+## Lumière du ciel <!-- #light-from-the-sky -->
 
-On (the default): the land and the models are lit by the sky's colours as much as they can see of the sky, so that valleys, the spaces between houses and the shaded sides are darker and coloured by the sky; where the sky is hidden, the sun's light bounced off the ground fills in. Off: the original's simple rule, which keeps every slope at least a little lit. **Cost:** about 0.3 ms.
+Activé (par défaut) : le paysage et les modèles sont éclairés par les couleurs du ciel à proportion de ce qu'ils en voient ; les vallées, les espaces entre les maisons et les côtés à l'ombre sont donc plus sombres et teintés par le ciel ; là où le ciel est caché, la lumière du soleil renvoyée par le sol prend le relais. Désactivé : la règle simple de l'original, qui garde chaque pente au moins un peu éclairée. **Coût :** environ 0,3 ms.
 
-## Bounced light (dynamic GI) <!-- #bounced-light-dynamic-gi -->
+## Lumière indirecte (GI dynamique) <!-- #bounced-light-dynamic-gi -->
 
-With Light from the sky. The light of the sun, the moon, the sky and fires bounces off the ground and the buildings onto what is around them, in the colour of what it bounced off.
+Avec « Lumière du ciel ». La lumière du soleil, de la lune, du ciel et des feux rebondit sur le sol et les bâtiments vers ce qui les entoure, dans la couleur de ce qui l'a renvoyée.
 
-- **Off** (the default): only the plain bounce of Light from the sky.
-- **Low:** off the ground and the buildings, once.
-- **High:** off the units too, twice, gathered from further away.
-- **Ultra:** High, and the lit windows, fires and lamps of buildings at night give real light from where they are, in their colour.
+- **Désactivé** (par défaut) : seulement le simple rebond de « Lumière du ciel ».
+- **Bas :** sur le sol et les bâtiments, une fois.
+- **Élevé :** sur les unités aussi, deux fois, et recueillie de plus loin.
+- **Ultra :** comme Élevé, et la nuit les fenêtres éclairées, les feux et les lampes des bâtiments donnent une vraie lumière, de l'endroit où ils se trouvent et dans leur couleur.
 
-**Cost:** Low about 0.1 ms, High about 0.2 to 0.3 ms; Ultra's window lights add a few hundredths more.
+**Coût :** Bas environ 0,1 ms, Élevé environ 0,2 à 0,3 ms ; la lumière des fenêtres d'Ultra ajoute quelques centièmes.
 
-## Bounced light strength <!-- #bounced-light-strength -->
+## Force de la lumière indirecte <!-- #bounced-light-strength -->
 
-With Bounced light on: how strong the bounce is, 0 to 3, default 1.
+Avec « Lumière indirecte » activé : la force du rebond, de 0 à 3, 1 par défaut.
 
-## Window light strength (Ultra) <!-- #window-light-strength-ultra -->
+## Force de la lumière des fenêtres (Ultra) <!-- #window-light-strength-ultra -->
 
-With Bounced light at Ultra: how strong the light from windows, fires and lamps is, 0 to 3, default 1, on top of the bounce.
+Avec « Lumière indirecte » sur Ultra : la force de la lumière des fenêtres, des feux et des lampes, de 0 à 3, 1 par défaut, en plus de celle du rebond.
 
-## Night light distance <!-- #night-light-distance -->
+## Portée des lumières nocturnes <!-- #night-light-distance -->
 
-How far from the point you look at the light of windows, lamps, torches and fires reaches, 100 to 600, default 240. The lights shine at full strength out to 70% of it and fade out towards it, so they come and go smoothly as you move. Further costs a little more with Bounced light at Ultra.
+Jusqu'à quelle distance du point que vous regardez porte la lumière des fenêtres, des lampes, des torches et des feux, de 100 à 600, 240 par défaut. Les lumières brillent à pleine force jusqu'à 70 % de cette distance, puis s'estompent ; elles apparaissent et disparaissent donc en douceur quand vous vous déplacez. Une portée plus grande coûte un peu plus avec « Lumière indirecte » sur Ultra.
 
-## Weather haze (air fog) <!-- #weather-haze-air-fog -->
+## Brume météorologique (dans l'air) <!-- #weather-haze-air-fog -->
 
-On (the default): the haze in the distance follows the weather. Dry, clear air after rain lets you see far; a humid or hot summer day is hazier; rain, snow and drizzle close the view in, heavy rain and a blizzard most; a drought's dust makes the air warm and hazy; and on a misty morning the fog lies low in the valleys. The far clouds and the far land fade into the same haze, which takes the sky's colour in each direction, brighter towards the sun. The sky itself gets milkier in hazy air. Off: the fog as before, the same distance in any weather. Has no effect when Fog off or Own fog distances is on, or in a game with the lobby's [day and night and seasons](../../ui/frontend/skirmish/weather.md) both off.
+Activé (par défaut) : la brume au loin suit le temps qu'il fait. L'air sec et pur après la pluie laisse voir loin ; une journée d'été humide ou chaude est plus brumeuse ; la pluie, la neige et la bruine rapprochent la vue, surtout une forte pluie et un blizzard ; la poussière d'une sécheresse rend l'air chaud et trouble ; et par un matin de brume, le brouillard repose dans les vallées. Les nuages lointains et le lointain se fondent dans la même brume, qui prend dans chaque direction la couleur du ciel, plus claire vers le soleil. Le ciel lui-même devient plus laiteux dans l'air brumeux. Désactivé : le brouillard comme avant, à la même distance par tous les temps. Sans effet quand « Sans brouillard » ou « Distances de brouillard perso » est activé, ou dans une partie où [le jour et la nuit et les saisons](../../ui/frontend/skirmish/weather.md) sont tous deux désactivés dans le salon.
 
-- **Cost:** very small.
+- **Coût :** très faible.
 
-## Fog banks (kinds of fog) <!-- #fog-banks-kinds-of-fog -->
+## Bancs de brouillard (types de brouillard) <!-- #fog-banks-kinds-of-fog -->
 
-On (from High up): in a game with the lobby's [Kinds of fog](../../ui/frontend/skirmish/weather.md#kinds-of-fog), morning fog, sea fog and the cloud on the hilltops are drawn where they lie, as banks with a top. Off: a thin low fog all over the map stands for morning and sea fog, and the cloud on the hills isn't drawn. The rules are the same either way: sight is short where the fog lies, drawn or not. Needs Weather haze.
+Activé (à partir d'Élevé) : dans une partie où les [Types de brouillard](../../ui/frontend/skirmish/weather.md#kinds-of-fog) sont activés dans le salon, le brouillard matinal, la brume de mer et les nuages sur les collines sont dessinés là où ils se trouvent, en bancs qui ont un sommet. Désactivé : un mince brouillard bas sur toute la carte tient lieu de brouillard matinal et de brume de mer, et les nuages sur les collines ne sont pas dessinés. Les règles sont les mêmes dans les deux cas : on voit moins loin là où se trouve le brouillard, dessiné ou non. Demande « Brume météorologique ».
 
-- **Cost:** small, and none while there is no such fog.
+- **Coût :** faible, et aucun tant qu'il n'y a pas de tel brouillard.
 
-## Ambient occlusion <!-- #ambient-occlusion -->
+## Occlusion ambiante <!-- #ambient-occlusion -->
 
-On (the default): corners, the ground under buildings and the spaces between things are a little darker, as they are in real light. **Cost:** small.
+Activé (par défaut) : les coins, le sol au pied des bâtiments et les espaces entre les objets sont un peu plus sombres, comme à la lumière réelle. **Coût :** faible.
 
-## Ambient occlusion strength <!-- #ambient-occlusion-strength -->
+## Force de l'occlusion ambiante <!-- #ambient-occlusion-strength -->
 
-With Ambient occlusion on: how much darker those places get, 0 (not at all) to 1, default 0.7. How far it reaches is set in the [settings file](../config-file.md#ssaoradius).
+Avec « Occlusion ambiante » activé : de combien ces endroits s'assombrissent, de 0 (pas du tout) à 1, 0,7 par défaut. Sa portée se règle dans le [fichier de paramètres](../config-file.md#ssaoradius).
 
-> wkbai: the original has the building shadows (at Original detail, without walls), the round unit shadows and its own simple lighting. The rest of this page is wkbai's own.
+> wkbai : l'original a les ombres des bâtiments (au niveau de détail Original, sans les murs), les ombres rondes des unités et son propre éclairage simple. Le reste de cette page est propre à wkbai.

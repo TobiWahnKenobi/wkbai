@@ -27,20 +27,20 @@ blueprint: Michael Statue
 
 ## Rôle <!-- #role -->
 
-The Statue of the Archangel is the crown of the pure Imperial path. Building it unlocks men at arms, celestial knights and archers and war elephants, turns your pikemen and knights into their elite forms, and lets you make the [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) that brings the archangel himself.
+La statue de l'Archange est le couronnement de la voie impériale pure. La construire débloque les piquiers impériaux, les chevaliers et archers impériaux et les éléphants de guerre, donne à vos hommes d'armes et à vos chevaliers leur forme d'élite et vous permet d'accomplir le sacrifice [Invoquer l'Archange](../upgrades/sacrifice-for-michael.md), qui fait venir l'Archange en personne.
 
 ## Effet <!-- #what-it-does -->
 
-- **When it is finished:** pikemen and knights become Imperial Pikemen and Imperial Knights (those you have and those you train), Imperial archers and war elephants open up, the Inquisitor and the acts [Inflict Wormwood](../commands/inflict-wormwood.md) and [Inflict Lightning](../commands/inflict-lightning.md) become possible, and each Cathedral holds up to 1200 piety.
-- **The Archangel:** [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) (600 seconds) brings the [Archangel](../units/michael.md).
-- **Imperial Palace:** finishing it turns your Castle into the Imperial Palace.
+- **Une fois terminée :** hommes d'armes et chevaliers deviennent piquiers impériaux et chevaliers impériaux (ceux que vous avez et ceux que vous formerez), archers impériaux et éléphants de guerre deviennent accessibles, l'inquisiteur et les actes [Faire tomber l'Absinthe](../commands/inflict-wormwood.md) et [Lancer la foudre](../commands/inflict-lightning.md) deviennent possibles, et chaque cathédrale contient jusqu'à 1200 points de piété.
+- **L'Archange :** [Invoquer l'Archange](../upgrades/sacrifice-for-michael.md) (600 secondes) fait venir l'[Archange](../units/michael.md).
+- **Palais impérial :** une fois terminée, elle transforme votre château en palais impérial.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 1000.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -71,5 +71,5 @@ The Statue of the Archangel is the crown of the pure Imperial path. Building it 
 
 ## Conseils <!-- #tips -->
 
-- It costs 1000 food and 300 gold: save up first.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Elle coûte 1000 nourriture et 300 or : économisez à l'avance.
+- Une fois ce bâtiment construit, mousquetaires, bombardes, banque et université ne sont plus proposés.

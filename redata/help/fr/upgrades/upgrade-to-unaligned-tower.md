@@ -8,7 +8,7 @@ translation-of: cca44deb4141
 
 ## Rôle <!-- #role -->
 
-Raises one section of [stone wall](../buildings/unaligned-wall.md) into a [stone tower](../buildings/unaligned-tower-stone.md). The wall section itself offers it.
+Transforme une section de [mur fortifié](../buildings/unaligned-wall.md) en [tour fortifiée](../buildings/unaligned-tower-stone.md). C'est la section de mur elle-même qui le propose.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -36,4 +36,4 @@ Raises one section of [stone wall](../buildings/unaligned-wall.md) into a [stone
 
 ## Conseils <!-- #tips -->
 
-- Towers at corners and next to gates cover the most wall.
+- Des tours aux angles et à côté des portes couvrent la plus grande longueur de mur.

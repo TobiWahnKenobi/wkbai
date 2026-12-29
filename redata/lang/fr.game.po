@@ -1067,7 +1067,7 @@ msgstr "Faire sauter les portes"
 #, machine
 msgctxt "4fac6ee3d53bf527"
 msgid "Board_Vessel"
-msgstr "Aborder le navire"
+msgstr "Monter à bord"
 
 #, machine
 msgctxt "0a7792c056b75985"
@@ -3037,7 +3037,7 @@ msgstr "Livrer les ressources"
 #, machine
 msgctxt "ab529372209a5385"
 msgid "Demob_all_Militia"
-msgstr "Rendre tous les miliciens à la vie paysanne"
+msgstr "Renvoyer toute la milice aux champs"
 
 #, machine
 msgctxt "e15461cf62ccc827"
@@ -7797,7 +7797,7 @@ msgstr "Repère toutes vos succubes et les affiche sur la minicarte."
 #, machine
 msgctxt "8e1e58c07aca35b0"
 msgid "Fire_Arrow"
-msgstr "Flèche enflammée"
+msgstr "Tirer une flèche"
 
 #, machine
 msgctxt "10aabac3bfeb2095"
@@ -13857,7 +13857,7 @@ msgstr "La version de ce fichier de données ne semble pas correspondre à celle
 #, machine
 msgctxt "893256d66668a67e"
 msgid "UnGarrison_Hand_to_Hand_Units"
-msgstr "Faire sortir les défenseurs de corps à corps"
+msgstr "Faire sortir les défenseurs au corps à corps"
 
 #, machine
 msgctxt "2e9b2796d9cc0276"

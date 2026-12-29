@@ -12,14 +12,14 @@ translation-of: 7dccaf6cffab
 
 ## Rôle <!-- #role -->
 
-The selected [Gunners (with Bayonet)](../units/gunner-bayonet.md) take their bayonets off and become missile troops again. [Convert to Bayonet](convert-to-bayonet.md) fixes them.
+Les [mousquetaires à baïonnette](../units/gunner-bayonet.md) sélectionnés retirent leur baïonnette et redeviennent des troupes de tir. [Mettre la baïonnette](convert-to-bayonet.md) la fixe de nouveau.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Effect:** they can shoot again ([Fire Bullet](fire-bullet.md)) and get Hold Fire, Fire at Will, Hold Ground and Skirmish back. A hand-to-hand blow drops back to 10 damage.
-- **Light infantry:** they count as light infantry again, so enemies, and the attack cursor's colours, treat them as such.
-- **Time:** the swap takes as long as removing the bayonet takes on screen, and they drop whatever they were doing.
-- **Formations:** a formation of bayonet gunners stays formed while they swap. A formation with other troops in it breaks up first.
+- **Effet :** ils peuvent de nouveau tirer ([Feu (balle)](fire-bullet.md)) et retrouvent « Ne pas tirer », « Tirer à volonté », « Tenir la position » (formation) et « Harceler ». Un coup au corps à corps retombe à 10 dégâts.
+- **Infanterie légère :** ils comptent de nouveau comme infanterie légère : les ennemis et les couleurs du curseur d'attaque les traitent comme telle.
+- **Durée :** le changement prend le temps de retirer la baïonnette à l'écran, et ils abandonnent ce qu'ils étaient en train de faire.
+- **Formations :** une formation de mousquetaires à baïonnette reste formée pendant le changement. Une formation qui compte d'autres troupes se dissout d'abord.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -21,7 +21,7 @@ translation-of: 56bb6000f632
 
 ## Rôle <!-- #role -->
 
-An Observatory research that lets your people see further.
+Une recherche de l'observatoire qui permet aux vôtres de voir plus loin.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Observatory research that lets your people see further.
 
 ## Conseils <!-- #tips -->
 
-- Cheap (100 gold) and useful on large maps.
+- Bon marché (100 or) et utile sur les grandes cartes.

@@ -8,16 +8,16 @@ translation-of: df08dfcacf80
 
 ## Rôle <!-- #role -->
 
-The [Spider Demon](../units/horde-spewer.md)'s attack: a cone of acid that burns every enemy unit and building in front of it. Right-click an enemy (slime cursor).
+L'attaque du [démon araignée](../units/horde-spewer.md) : un cône d'acide qui brûle toutes les unités et tous les bâtiments ennemis devant lui. Faites un clic droit sur un ennemi (curseur de bave).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Range:** the Spider Demon closes to 30 m of its target (sight range × 5 m).
-- **Area:** each spray hits every enemy unit and building within 35 m inside a 45° arc in front of the Spider Demon, not only the target. Your own and allied units are safe.
-- **Damage:** 30 hit points and 50 structure to each, with no armour taken off.
-- **Rate:** one spray about every 4 s, varied at random by up to 20 %.
-- **Ammunition:** 25 per spray from a bar of 150 (6 sprays). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Portée :** le démon araignée s'approche à 30 m de sa cible (champ de vision × 5 m).
+- **Zone :** chaque jet touche toutes les unités et tous les bâtiments ennemis à moins de 35 m dans un arc de 45° devant le démon araignée, pas seulement la cible. Vos propres unités et celles de vos alliés ne risquent rien.
+- **Dégâts :** 30 points de vie et 50 points de solidité à chacun, sans déduction de l'armure.
+- **Cadence :** un jet toutes les 4 s environ, avec un écart aléatoire allant jusqu'à 20 %.
+- **Munitions :** 25 par jet sur une barre de 150 (6 jets). Elle se remplit toute seule : 2 points toutes les 2 s environ, et 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md) ou d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- Donner cet ordre désactive [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

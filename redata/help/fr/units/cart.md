@@ -29,7 +29,7 @@ blueprint: Cart
 
 ## Rôle <!-- #role -->
 
-The cart moves goods: up to 500 food, wood and gold in all, from a Village or a Dock to your stocks, or to a building that takes deliveries. It has 400 hit points and armour 5 at the front, but its 15-point blow is no real defence.
+La charrette transporte des marchandises : jusqu'à 500 de nourriture, de bois et d'or en tout, d'un village ou d'un port vers vos réserves, ou vers un bâtiment qui accepte les livraisons. Elle a 400 points de vie et une armure de 5 à l'avant, mais son coup à 15 n'est pas une vraie défense.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -55,7 +55,7 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 - [Capturer](../commands/capture.md)
 - [Halte](../commands/halt.md)
 - [Interroger](../commands/interrogate.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Transporter les ressources du village vers les réserves](../commands/transport-resources-from-village-to-global-stocks.md)
 - [Livrer les ressources (charrette, retour au village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md)
@@ -67,21 +67,21 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 
 ## Capacités <!-- #abilities -->
 
-- **[Transport Resources from Village to Global Stocks](../commands/transport-resources-from-village-to-global-stocks.md):** right-click a Village or a Dock. The cart waits until it holds at least 50 goods, loads up, drives them to the Village's supply route or the nearest Palace, Warehouse or Village, and comes back. It keeps doing this until you give it another order.
-- **[Deliver Resources (to Deliverable Building)](../commands/deliver-resources-to-deliverable-building.md)** and **[Deliver Resources (Cart to Deliverable Building and Return to Village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** take the load to a building that accepts deliveries.
-- **Losing the driver.** When the cart is down to a quarter of its hit points (100), its driver is killed. The cart stops, keeps its load and has only 40 hit points. Any soldier with [Take Cart](../commands/take-cart.md) (archers, gunners, javelineers, barbarians, knights and others) can climb on: the cart becomes his player's, back at full hit points, with the load.
-- It can be carried in a [Cog](cog.md); it takes the room of 3 soldiers.
+- **[Transporter les ressources du village vers les réserves](../commands/transport-resources-from-village-to-global-stocks.md) :** faites un clic droit sur un village ou un port. La charrette attend qu'il contienne au moins 50 marchandises, les charge, les conduit à la destination de la ligne de ravitaillement du village ou au palais, à l'entrepôt ou au village le plus proche, puis revient. Elle continue ainsi jusqu'à ce que vous lui donniez un autre ordre.
+- **[Livrer les ressources (à un bâtiment)](../commands/deliver-resources-to-deliverable-building.md)** et **[Livrer les ressources (charrette, retour au village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md) :** elle porte son chargement à un bâtiment qui accepte les livraisons.
+- **Perte du conducteur.** Quand il ne reste à la charrette que le quart de ses points de vie (100), son conducteur est tué. Elle s'arrête, garde son chargement et n'a plus que 40 points de vie. Tout soldat qui dispose de l'ordre [Prendre la charrette](../commands/take-cart.md) (archers, mousquetaires, lanceurs de javelot, barbares, chevaliers et d'autres) peut y monter : elle passe alors à son joueur, avec tous ses points de vie et son chargement.
+- Une [cogue](cog.md) peut la transporter ; elle y prend la place de 3 soldats.
 
 ## Fort contre <!-- #strong-against -->
 
-- Nothing: it is a transport.
+- Rien : c'est un moyen de transport.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Raiders.** Cavalry, barbarians and javelin riders kill the driver quickly; an arrow does it 10.
+- **Pillards.** La cavalerie, les barbares et les lanceurs de javelot tuent vite le conducteur ; une flèche lui inflige 10.
 
 ## Conseils <!-- #tips -->
 
-- Villages far from the Manor need carts to get their goods home: guard the road between them.
-- If an enemy cart loses its driver, send an archer or a rider to take it, load and all.
-- Do not leave carts alone near the front.
+- Les villages éloignés du manoir ont besoin de charrettes pour acheminer leurs marchandises : gardez la route qui les relie.
+- Si une charrette ennemie perd son conducteur, envoyez un archer ou un cavalier la prendre, chargement compris.
+- Ne laissez pas de charrettes seules près du front.

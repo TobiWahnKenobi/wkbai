@@ -27,20 +27,20 @@ blueprint: Armoury Stone
 
 ## Rôle <!-- #role -->
 
-The armoury trains sappers and siege engines (mangonels, bombards, explosive carts and, on the Imperial path, war elephants). It needs a Barracks.
+L'armurerie forme des sapeurs et fabrique des engins de siège (mangonneaux, bombardes, charrettes explosives) ; sur la voie impériale, elle fournit aussi des éléphants de guerre. Elle nécessite une caserne.
 
 ## Effet <!-- #what-it-does -->
 
-- **Trains** sappers and siege engines (see the list below).
-- **Research:** [Explosive Mine](../upgrades/explosive-mine.md), which lets sappers bury [explosive mines](explosive-mine.md).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
+- **Forme** des sapeurs et fabrique des engins de siège (voir la liste ci-dessous).
+- **Recherche :** [Mine explosive](../upgrades/explosive-mine.md), qui permet aux sapeurs d'enterrer des [mines explosives](explosive-mine.md).
+- **Munitions :** vos archers, mousquetaires, engins de siège et autres troupes à munitions, ainsi que ceux de vos alliés, récupèrent 10 munitions toutes les 5 secondes environ tant qu'ils se trouvent à moins de 25 m ; à moins de 50 m après la recherche [Logistique](../upgrades/logistics.md).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 800.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -70,6 +70,6 @@ The armoury trains sappers and siege engines (mangonels, bombards, explosive car
 
 ## Conseils <!-- #tips -->
 
-- Train sappers here to build battering rams, siege towers and trebuchets in the field.
-- Siege engines parked next to it refill their ammunition.
-- Research [Explosive Mine](../upgrades/explosive-mine.md) here.
+- Formez ici des sapeurs : ils construisent sur le terrain béliers, tours de siège et trébuchets.
+- Les engins de siège garés à côté refont le plein de munitions.
+- Recherchez ici la [mine explosive](../upgrades/explosive-mine.md).

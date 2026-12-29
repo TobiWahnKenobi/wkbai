@@ -16,15 +16,15 @@ translation-of: 4ec66f8165d3
 
 ## Rôle <!-- #role -->
 
-Mends a damaged machine or ship with timber: carts, siege engines, artillery and boats can't be healed, so your workers repair them instead.
+Remet en état avec du bois une machine ou un navire endommagé : les charrettes, les engins de siège, l'artillerie et les bateaux ne se soignent pas, ce sont donc vos travailleurs qui les réparent.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** right-click the damaged machine with a [Peasant](../units/peasant.md), [Sapper](../units/sapper.md) or [King Artos](../units/hero-technological.md) selected (the repair cursor shows only over one that needs it).
-- **Target:** one of your own or an allied machine that has lost hit points: the [Cart](../units/cart.md), [Battering Ram](../units/battering-ram.md), [Siege Tower](../units/siege-tower.md), [Mangonel](../units/mangonel.md), [Trebuchet](../units/trebuchet.md), [Bombard](../units/bombard.md), [Rocket Launcher](../units/rocket-launcher.md), and the ships: [Cog](../units/cog.md), [Corsair](../units/arrow-boat.md), [Fire Boat](../units/fire-boat.md), [Carrack](../units/mangonel-boat.md) and [Galleass](../units/bombard-boat.md).
-- **Range:** the worker comes to within 5 m and hammers away.
-- **Effect:** each stroke of the hammer gives back 3 hit points and costs 1 wood.
-- **Ends:** when the machine is whole, or when your wood runs out.
+- **Donner l'ordre :** faites un clic droit sur la machine endommagée après avoir sélectionné un [paysan](../units/peasant.md), un [sapeur](../units/sapper.md) ou le [roi Artos](../units/hero-technological.md) (le curseur de réparation n'apparaît que si elle en a besoin).
+- **Cible :** une de vos machines ou une machine alliée qui a perdu des points de vie : la [charrette](../units/cart.md), le [bélier](../units/battering-ram.md), la [tour de siège](../units/siege-tower.md), le [mangonneau](../units/mangonel.md), le [trébuchet](../units/trebuchet.md), la [bombarde](../units/bombard.md), le [lance-fusées](../units/rocket-launcher.md), et les navires : [cogue](../units/cog.md), [corsaire](../units/arrow-boat.md), [brûlot](../units/fire-boat.md), [caraque](../units/mangonel-boat.md) et [galéasse](../units/bombard-boat.md).
+- **Portée :** le travailleur s'approche à 5 m et joue du marteau.
+- **Effet :** chaque coup de marteau rend 3 points de vie et coûte 1 bois.
+- **Fin :** quand la machine est remise à neuf, ou quand vous n'avez plus de bois.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -41,4 +41,4 @@ Mends a damaged machine or ship with timber: carts, siege engines, artillery and
 
 ## Conseils <!-- #tips -->
 
-- Send several workers to a badly damaged ram or ship: each one repairs at the same time and pays its own wood.
+- Envoyez plusieurs travailleurs vers un bélier ou un navire très abîmé : ils réparent tous en même temps, chacun consommant son propre bois.

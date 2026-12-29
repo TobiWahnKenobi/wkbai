@@ -8,13 +8,13 @@ translation-of: bfe497faf68f
 
 ## Rôle <!-- #role -->
 
-Sends a unit through a dark portal that your [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) has opened ([Create Dark Portal](dark-portal.md)): it steps in beside the caster and comes out at the far portal.
+Envoie une unité à travers un portail obscur ouvert par votre [archidruide](../units/arch-druid.md) ou votre [grande prêtresse](../units/high-priestess.md) ([Créer un portail obscur](dark-portal.md)) : elle entre près du lanceur de sorts et ressort par le portail éloigné.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** one of your own portals. Right-click it with the units selected; the cursor changes over your portal.
-- **Effect:** each unit walks into the portal and appears 5 m in front of the other one.
-- **Limits:** a pair of portals carries 1200 hit points' worth of units: each unit uses up as much as it has hit points. When that runs out both portals close, and the unit that used up the last of it stays behind. Only the portal beside the caster sends units on; the far one is the way out.
+- **Cible :** l'un de vos propres portails. Sélectionnez les unités et faites un clic droit dessus ; le curseur change au-dessus de votre portail.
+- **Effet :** chaque unité entre dans le portail et apparaît à 5 m devant l'autre.
+- **Limites :** une paire de portails laisse passer l'équivalent de 1200 points de vie : chaque unité en consomme autant qu'elle a de points de vie. Quand le compte est épuisé, les deux portails se ferment, et l'unité qui a consommé le reste ne passe pas. Seul le portail près du lanceur de sorts fait passer les unités ; l'autre est la sortie.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -12,7 +12,7 @@ translation-of: 0d535457c693
 
 ## Rôle <!-- #role -->
 
-Starts trade again at a [paused](pause-shopping.md) [Shop](../buildings/shop-stone.md). Its keeper goes back to turning materials into gold ([Trade at Shop](shop.md)). The button shows only while the shop is paused.
+Reprend le commerce dans une [boutique](../buildings/shop-stone.md) dont l'activité est [suspendue](pause-shopping.md). Son boutiquier recommence à changer des matériaux en or ([Commercer à la boutique](shop.md)). Le bouton n'est visible que tant que le commerce est suspendu.
 
 ## Proposé par <!-- #offered-by -->
 

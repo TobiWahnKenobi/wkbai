@@ -12,15 +12,15 @@ translation-of: ab4439e5fb1d
 
 ## Rôle <!-- #role -->
 
-The selected units break off and run back towards your base.
+Les unités sélectionnées rompent le combat et s'enfuient vers votre base.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Where to:** towards your nearest Manor, keep, castle, palace or [Warehouse](../buildings/warehouse-stone.md) they can reach. Within 100 m of it they stop 20 m short of it; farther away they run to a point 100 m out from it, on their side.
-- **Speed:** they run 10% faster than their normal pace while they flee.
-- **Orders:** fleeing cancels what they were doing, and they leave any attack group.
-- **Formations:** the formation breaks up, and every member flees on its own.
-- **Recharge:** the button is gone for 10 s after use. Experienced units get it back sooner: 3 s sooner per point of experience, so about 6.5 s for the most experienced ([Experience](../mechanics/experience.md)).
+- **Où :** vers le plus proche de vos manoirs, donjons, châteaux, palais ou [entrepôts](../buildings/warehouse-stone.md) qu'elles peuvent atteindre. À moins de 100 m de lui, elles s'arrêtent à 20 m ; de plus loin, elles courent jusqu'à un point situé à 100 m de lui, de leur côté.
+- **Vitesse :** pendant la fuite, elles courent 10 % plus vite que leur allure normale.
+- **Ordres :** la fuite annule ce qu'elles faisaient, et elles quittent leur groupe d'attaque.
+- **Formations :** la formation se disperse, et chaque membre fuit de son côté.
+- **Recharge :** le bouton disparaît pendant 10 s après usage. Les unités expérimentées le retrouvent plus tôt : 3 s de moins par point d'expérience, soit environ 6,5 s pour les plus aguerries ([Expérience](../mechanics/experience.md)).
 
 ## Proposé par <!-- #offered-by -->
 

@@ -12,13 +12,13 @@ translation-of: 37f2936b4941
 
 ## Rôle <!-- #role -->
 
-Shows you where all your [Succubi](../units/succubus.md) are, so you can find them on the map.
+Vous montre où se trouvent toutes vos [succubes](../units/succubus.md), pour que vous les repériez sur la carte.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select your [Henge](../buildings/henge.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Succubi on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Donner l'ordre :** sélectionnez votre [cercle de pierres](../buildings/henge.md) et cliquez sur le bouton.
+- **Ce qui se passe :** un cercle blanc se resserre sur chacune de vos succubes sur la minicarte, pendant 2 secondes. Elles apparaissent toutes, où qu'elles soient.
+- Cela ne les sélectionne pas et ne déplace pas la caméra.
 
 ## Proposé par <!-- #offered-by -->
 

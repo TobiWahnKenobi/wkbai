@@ -12,17 +12,17 @@ translation-of: 01e0bf5c06d0
 
 ## Rôle <!-- #role -->
 
-Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../units/sapper.md) has laid.
+Fait sauter la [mine explosive](../buildings/explosive-mine.md) que votre [sapeur](../units/sapper.md) a posée.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Button:** it shows once the sapper's mine is laid. Each sapper has one mine at a time.
-- **What happens:** the sapper lights a fuse. After 1 second a burning fuse appears 2 m in front of him and runs along the ground to the mine. When it stops within 10 m of the mine, the mine explodes.
-- **Damage:** every unit and building within 30 m, yours and your allies' too. The closer, the harder: next to the mine about 480 damage to units and 300 to buildings, falling to nothing at 30 m.
-- **Sight:** the blast lights up 40 m around it for 5 seconds.
-- **Failure:** if the fuse can't get within 10 m of the mine, it goes out and the button comes back.
-- **Afterwards:** the sapper can lay a new mine.
-- **Counter:** an enemy sapper can [Defuse Mine](defuse-mine.md) first. If the mine is removed while the fuse runs, the fuse goes out too.
+- **Bouton :** il apparaît une fois la mine du sapeur posée. Chaque sapeur n'a qu'une mine à la fois.
+- **Déroulement :** le sapeur allume une mèche. Au bout de 1 seconde, une mèche enflammée apparaît à 2 m devant lui et court sur le sol jusqu'à la mine. Quand elle s'arrête à moins de 10 m de la mine, celle-ci explose.
+- **Dégâts :** toutes les unités et tous les bâtiments à moins de 30 m, les vôtres et ceux de vos alliés aussi. Plus on est près, plus c'est violent : tout contre la mine, environ 480 dégâts aux unités et 300 aux bâtiments, puis de moins en moins, jusqu'à rien à 30 m.
+- **Vision :** l'explosion éclaire les environs sur 40 m pendant 5 secondes.
+- **Échec :** si la mèche ne peut pas arriver à moins de 10 m de la mine, elle s'éteint et le bouton revient.
+- **Ensuite :** le sapeur peut poser une nouvelle mine.
+- **Parade :** un sapeur ennemi peut d'abord la [désamorcer](defuse-mine.md). Si la mine est enlevée pendant que la mèche brûle, la mèche s'éteint aussi.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../u
 
 ## Conseils <!-- #tips -->
 
-- Keep the sapper and your own troops more than 30 m from the mine when you set it off.
+- Tenez le sapeur et vos propres troupes à plus de 30 m de la mine quand vous la faites sauter.

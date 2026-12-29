@@ -30,21 +30,21 @@ blueprint: Pikeman
 
 ## Rôle <!-- #role -->
 
-The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points, a 35-point blow every 2.5 seconds and armour 12 from the front, 6 on the sides and 1 from behind. It costs 60 food and 30 wood and needs [Chivalry](../upgrades/chivalry.md) (or a [Statue of the Archangel](../buildings/michael-statue.md)) before the [Barracks](../buildings/barracks-stone.md) can train it. It is heavy infantry, the anvil of an Imperial army.
+L'homme d'armes est le fantassin plus lourd du camp impérial : 150 points de vie, un coup à 35 toutes les 2,5 secondes et une armure de 12 à l'avant, 6 sur les côtés et 1 à l'arrière. Il coûte 60 nourriture et 30 bois, et la [caserne](../buildings/barracks-stone.md) ne peut le former qu'après la recherche [Chevalerie](../upgrades/chivalry.md) (ou avec une [statue de l'Archange](../buildings/michael-statue.md)). C'est une infanterie lourde, l'enclume d'une armée impériale.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** It hits a [Knight](knight.md) for 23 a blow and takes 17. Against a [Squire](mounted-spearman.md) it is 27 against 13.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot.** It hits a [Spearman](spearman.md) for 27 and takes 18; a [Militia](militia.md) man lasts three blows.
-- **Arrows from the front.** An [Archer](archer.md)'s 15-point arrow does only 3 through armour 12.
+- **La cavalerie lourde, de face.** Il inflige 23 par coup à un [chevalier](knight.md) et en encaisse 17. Contre un [écuyer](mounted-spearman.md), c'est 27 contre 13.
+- **La cavalerie qui charge une ligne en formation.** La cavalerie lourde qui frappe de face une infanterie lourde en formation se cabre et s'éloigne après un seul coup, sauf si elle attaque en coin.
+- **Les fantassins plus légers.** Il inflige 27 à un [lancier](spearman.md) et en encaisse 18 ; un homme de la [milice](militia.md) ne tient que trois coups.
+- **Les flèches, de face.** La flèche à 15 d'un [archer](archer.md) n'inflige que 3 à travers une armure de 12.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Mounted archers and gunners**, which the game rates as its worst enemy: they outrun it (speed 12 against 3) and shoot it in the flank (armour 6) and back (armour 1).
-- **Flanks and rear.** A knight from behind does 28 a blow.
-- **Siege stones**: a [Mangonel](mangonel.md) does 18 through the front, and the splash hurts everyone within 8 m.
-- **Bigger heavy infantry**: a [Warrior of the Sun](pagan-pikeman.md) hits it for 28 and takes 17.
+- **Les archers et les tireurs montés**, que le jeu considère comme ses pires ennemis : ils le distancent (vitesse de 12 contre 3) et lui tirent dans le flanc (armure de 6) et dans le dos (armure de 1).
+- **Les attaques de flanc et de dos.** Un chevalier dans son dos lui inflige 28 par coup.
+- **Les pierres de siège** : un [mangonneau](mangonel.md) inflige 18 de face, et les éclats blessent tout le monde à moins de 8 m.
+- **Une infanterie lourde plus puissante** : un [guerrier du soleil](pagan-pikeman.md) lui inflige 28 et en encaisse 17.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -78,7 +78,7 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
@@ -90,7 +90,7 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 
 ## Conseils <!-- #tips -->
 
-- Keep Men-at-Arms in a [Line](../commands/formation.md) in front of your archers; it raises attack and armour by a fifth.
-- Turn the line towards the threat: the front is armoured 12 times better than the back.
-- They are slow (speed 3): let cavalry do the chasing.
-- Building a [Statue of the Archangel](../buildings/michael-statue.md) turns your Men-at-Arms into [Imperial Pikemen](man-at-arms.md).
+- Disposez les hommes d'armes en [ligne](../commands/formation.md) devant vos archers ; cela augmente leur attaque et leur armure d'un cinquième.
+- Tournez la ligne vers la menace : l'avant est 12 fois mieux protégé que le dos.
+- Ils sont lents (vitesse de 3) : laissez la cavalerie mener la poursuite.
+- La construction d'une [statue de l'Archange](../buildings/michael-statue.md) transforme vos hommes d'armes en [piquiers impériaux](man-at-arms.md).

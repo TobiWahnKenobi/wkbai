@@ -30,26 +30,26 @@ blueprint: Monastic Knight
 
 ## Rôle <!-- #role -->
 
-The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chapter.md): 180 hit points, a 37-point blow every 2.5 seconds, speed 8.5 and good armour all round (16 at the front, 9 on the sides, 6 behind), for 100 food and 20 gold. It is heavy cavalry that also heals and fights demons.
+Le guerrier saint est un chevalier de la foi formé au [saint chapitre](../buildings/holy-chapter.md) : 180 points de vie, un coup à 37 toutes les 2,5 secondes, une vitesse de 8,5 et une bonne armure sur toutes les faces (16 à l'avant, 9 sur les côtés, 6 à l'arrière), pour 100 nourriture et 20 or. C'est une cavalerie lourde qui sait aussi soigner et combattre les démons.
 
 ## Capacités <!-- #abilities -->
 
-- **[Heal](../commands/monastic-knight-heal.md):** costs 10 charge a second and heals one ally within 5 m by 15 hit points a second (25 after [Surgery](../upgrades/surgery.md)). A full charge bar (30) gives three ticks, 45 hit points. When the patient is whole it moves on to the nearest wounded ally within 30 m. Siege engines and other repairable units can't be healed this way.
-- **Heals itself** when it stands idle, hurt and with no enemy within 30 m, as long as it has charge.
-- **[Exorcise Demons](../commands/exorcism.md):** 20 damage to a demonic unit within 70 m, shared with the target's demonic comrades within 10 m. It costs 15 charge.
-- **Holy protection:** enemy spells fail on your units within 50 m of a Holy Warrior (Charm, Possess, Berserker Rage). It can't be charmed itself.
-- The charge bar refills by about 1 a second.
+- **[Soigner](../commands/monastic-knight-heal.md) :** coûte 10 points de charge par seconde et rend à un allié situé à moins de 5 m 15 points de vie par seconde (25 après la recherche [Chirurgie](../upgrades/surgery.md)). Une barre de charge pleine (30) permet trois soins, soit 45 points de vie. Une fois le patient rétabli, il passe à l'allié blessé le plus proche dans un rayon de 30 m. Les engins de siège et les autres unités réparables ne peuvent pas être soignés ainsi.
+- **Il se soigne lui-même** quand il est blessé, inactif et sans ennemi à moins de 30 m, tant qu'il lui reste de la charge.
+- **[Exorciser les démons](../commands/exorcism.md) :** 20 de dégâts à une unité démoniaque à moins de 70 m, répartis entre la cible et ses congénères démoniaques à moins de 10 m d'elle. Coûte 15 points de charge.
+- **Protection sacrée :** les sorts ennemis (Charmer, Posséder, Rage du berserker) échouent sur vos unités à moins de 50 m d'un guerrier saint. Lui-même ne peut pas être charmé.
+- La barre de charge remonte d'environ 1 par seconde.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Archers and gunners**: 35 a blow to an [Archer](archer.md); 32 to a [Mangonel](mangonel.md).
-- **Missiles**: arrows do little through armour 16 (an [Archer](archer.md) does 1, a [Huntress of the Dawn](pagan-archer.md) 4).
-- **Pagan casters and demons** such as the [Succubus](succubus.md), which it hits hard and whose spells it blocks.
+- **Les archers et les mousquetaires** : 35 par coup contre un [archer](archer.md) ; 32 contre un [mangonneau](mangonel.md).
+- **Les projectiles** : les flèches n'ont guère d'effet sur une armure de 16 (un [archer](archer.md) inflige 1, une [chasseresse de l'aube](pagan-archer.md) 4).
+- **Les lanceurs de sorts païens et les démons** comme la [succube](succubus.md), qu'il frappe durement et dont il bloque les sorts.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Formed pikes from the front**: a [Warrior of the Sun](pagan-pikeman.md) does 24 a blow, and a formed line makes it break off after one blow unless it is in a Wedge.
-- **Monsters and giants**: a [Stone Elemental](stone-elemental-large.md) or the [Imperial War Elephant](war-elephant.md) outclass it.
+- **Les piquiers en formation, de face** : un [guerrier du soleil](pagan-pikeman.md) lui inflige 24 par coup, et une ligne en formation l'oblige à rompre le combat après un seul coup, sauf s'il est en coin.
+- **Les monstres et les géants** : un [élémentaire de pierre](stone-elemental-large.md) ou l'[éléphant de guerre impérial](war-elephant.md) le surclassent.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -83,7 +83,7 @@ The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chap
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Distribuer des rations (baron Artos, formation)](../commands/artos-formation-supply.md)
 - [Soigner](../commands/monastic-knight-heal.md)
 - [Exorciser les démons](../commands/exorcism.md)
@@ -97,6 +97,6 @@ The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chap
 
 ## Conseils <!-- #tips -->
 
-- Use [Heal](../commands/monastic-knight-heal.md) between fights to patch up the army; leave it idle out of reach of the enemy and it heals itself.
-- Ride with your army against Pagans: its presence makes enemy succubus spells fail.
-- Charge archers and engines in a [Wedge](../commands/formation.md) for a triple first blow.
+- Utilisez [Soigner](../commands/monastic-knight-heal.md) entre les combats pour remettre l'armée sur pied ; laissé inactif hors d'atteinte de l'ennemi, il se soigne lui-même.
+- Faites-le chevaucher avec votre armée contre les Païens : sa présence fait échouer les sorts des succubes ennemies.
+- Chargez les archers et les engins en [coin](../commands/formation.md) : le premier coup compte triple.

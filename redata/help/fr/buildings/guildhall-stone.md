@@ -27,19 +27,19 @@ blueprint: Guildhall Stone
 
 ## Rôle <!-- #role -->
 
-The guildhall is the town's place of learning for crafts. It researches farming improvements, wooden forts, flaming arrows and the wall upgrades, and it unlocks the Blacksmith, Warehouse, Windmill and Sawmill.
+La maison des guildes est le lieu où la ville apprend ses métiers. On y recherche les améliorations agricoles, les forts en bois, les flèches enflammées et les améliorations des murs, et elle débloque la forge, l'entrepôt, le moulin à vent et la scierie.
 
 ## Effet <!-- #what-it-does -->
 
-- **Research:** farming (more food support per farmer), the Fort, flaming arrows and the three wall upgrades (see the list below).
-- **Unlocks** the Blacksmith, Warehouse, Windmill and Sawmill.
+- **Recherches :** agriculture (plus de ravitaillement par paysan aux champs), fort, flèches enflammées et les trois améliorations des murs (voir la liste ci-dessous).
+- **Débloque** la forge, l'entrepôt, le moulin à vent et la scierie.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 600.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 2,5 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -68,5 +68,5 @@ The guildhall is the town's place of learning for crafts. It researches farming 
 
 ## Conseils <!-- #tips -->
 
-- Build it early: almost every later economy building needs it.
-- The wall research goes in order: [Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), then [Fortified Wall to Battlements](../upgrades/unaligned-wall-to-technological-wall.md), then [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md).
+- Construisez-la tôt : presque tous les bâtiments économiques suivants en dépendent.
+- Les recherches sur les murs se font dans l'ordre : d'abord le [passage au mur fortifié](../upgrades/stockade-to-unaligned-wall.md), puis le [passage au mur crénelé](../upgrades/unaligned-wall-to-technological-wall.md), enfin le [passage au rempart](../upgrades/technological-wall-to-celestial-wall.md).

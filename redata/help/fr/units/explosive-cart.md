@@ -30,7 +30,7 @@ blueprint: Explosive Cart
 
 ## Rôle <!-- #role -->
 
-The explosive cart is a moving bomb: drive it next to a target and [Detonate](../commands/trigger-explosives.md) it. It costs 200 food and 50 gold at the [Armoury](../buildings/armoury-stone.md) and needs an [Observatory](../buildings/observatory.md). It has 200 hit points and arrow armour, but no attack.
+La charrette explosive est une bombe roulante : conduisez-la près d'une cible et donnez l'ordre [Faire exploser](../commands/trigger-explosives.md). Elle coûte 200 nourriture et 50 or à l'[armurerie](../buildings/armoury-stone.md) et nécessite un [observatoire](../buildings/observatory.md). Elle a 200 points de vie et une protection contre les flèches, mais aucune attaque.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -54,7 +54,7 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 
 <!-- gen:commands -->
 - [Faire exploser](../commands/trigger-explosives.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
@@ -63,26 +63,26 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 
 ## Capacités <!-- #abilities -->
 
-- **[Detonate](../commands/trigger-explosives.md):** lights a 30-second fuse; the charge bar counts it down. While the fuse burns the cart speeds up from 5 to 8. Then it explodes and is gone.
-- **The blast** hits every unit and building within 30 m, yours included, through any armour: up to 480 hit points and 300 structure right next to it, falling to nothing at 30 m. The ring shown when you select it is only 20 m.
-- **Flaming arrows** from archers or Fire Boats set it off at once, two times in three, lit or not.
-- **On a ship:** if it explodes aboard a [Cog](cog.md), the cog is destroyed too.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
+- **[Faire exploser](../commands/trigger-explosives.md) :** allume une mèche de 30 secondes ; la barre de charge montre le compte à rebours. Tant que la mèche brûle, la charrette accélère de 5 à 8. Puis elle explose et disparaît.
+- **L'explosion** touche chaque unité et chaque bâtiment à moins de 30 m, les vôtres compris, à travers toute armure : jusqu'à 480 points de vie et 300 points de solidité juste à côté, et de moins en moins jusqu'à zéro à 30 m. Le cercle affiché quand vous la sélectionnez n'est que de 20 m.
+- **Les flèches enflammées** des archers ou des brûlots la font exploser aussitôt, deux fois sur trois, que la mèche soit allumée ou non.
+- **Sur un navire :** si elle explose à bord d'une [cogue](cog.md), la cogue est détruite aussi.
+- **Protection contre les flèches :** flèches et javelots n'infligent que le quart de leurs dégâts.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Gatehouses, walls and buildings**: 300 structure at the centre.
-- **Packed formations**: 480 at the centre kills anything except the biggest monsters.
+- **Portes fortifiées, murs et bâtiments** : 300 points de solidité au centre.
+- **Formations serrées** : 480 au centre tuent tout, sauf les plus gros monstres.
 
 ## Faible contre <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Being caught on the way.** A knight does 24 a blow, and it cannot fight back.
-- **Flaming arrows**, which can blow it up among your own troops.
+- **Être interceptée en chemin.** Un chevalier lui inflige 24 par coup, et elle ne peut pas riposter.
+- **Flèches enflammées**, qui peuvent la faire sauter au milieu de vos propres troupes.
 
 ## Conseils <!-- #tips -->
 
-- Light the fuse about 30 s before it reaches the target, and keep your own troops more than 30 m away.
-- Use it on gatehouses and packed formations.
-- Keep it away from enemy archers with flaming arrows.
+- Allumez la mèche environ 30 s avant qu'elle n'atteigne la cible, et gardez vos propres troupes à plus de 30 m.
+- Employez-la contre les portes fortifiées et les formations serrées.
+- Tenez-la loin des archers ennemis qui ont des flèches enflammées.

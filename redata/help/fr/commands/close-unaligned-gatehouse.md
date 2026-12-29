@@ -12,14 +12,14 @@ translation-of: 7f65cb7e99d3
 
 ## Rôle <!-- #role -->
 
-Shuts your open [Fortified Gatehouse](../buildings/unaligned-gatehouse-closed.md), so nobody can pass through it.
+Ferme votre [porte du mur fortifié](../buildings/unaligned-gatehouse-closed.md) ouverte, pour que personne ne puisse la franchir.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the open gatehouse and click the button.
-- **What happens:** the gate plays its closing animation and sound; when that ends, the gatehouse is closed and blocks the way like the wall. Its button is now [Open](open-unaligned-gatehouse.md).
-- **Limits:** clicking again while it closes does nothing.
-- **Counter:** an enemy [Spy](../units/spy.md) can wreck a closed gatehouse with [Blow Open Gates](blow-open-gates.md).
+- **Donner l'ordre :** sélectionnez la porte ouverte et cliquez sur le bouton.
+- **Déroulement :** la porte joue son animation et son bruit de fermeture ; à la fin, elle est fermée et barre le passage comme le mur. Son bouton devient [Ouvrir](open-unaligned-gatehouse.md).
+- **Limites :** cliquer de nouveau pendant qu'elle se ferme n'a aucun effet.
+- **Parade :** un [espion](../units/spy.md) ennemi peut détruire une porte fermée avec [Faire sauter les portes](blow-open-gates.md).
 
 ## Proposé par <!-- #offered-by -->
 

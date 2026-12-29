@@ -12,14 +12,14 @@ translation-of: 165106860f00
 
 ## Rôle <!-- #role -->
 
-Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in your buildings. Use it when raiders come.
+Sonne l'alarme : tous vos [paysans](../units/peasant.md) arrêtent le travail et se cachent dans vos bâtiments. Servez-vous-en quand des pillards arrivent.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Who:** every peasant you own, wherever he is, except those listening to an enemy's heresy.
-- **Where:** each one notes his job (farming, woodcutting, stone or gold mining, shop keeping, building or repairing) and goes to the nearest of your buildings within 200 m that still has room for a [Garrison](garrison.md). If it is full when he gets there, he tries the next.
-- **Sound:** an alarm plays for you.
-- **Limits:** the bell rings once: the button stays hidden until you call the peasants out with [Sanctuary (Recall Peasants)](recall-peasants.md). Not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **Qui :** tous vos paysans, où qu'ils soient, sauf ceux qui écoutent l'hérésie d'un ennemi.
+- **Où :** chacun retient sa tâche (cultiver, couper du bois, extraire de la pierre ou de l'or, tenir une boutique, construire ou réparer) et va dans le plus proche de vos bâtiments à moins de 200 m qui a encore de la place pour une [garnison](garrison.md). S'il est plein à son arrivée, il essaie le suivant.
+- **Son :** vous entendez une alarme.
+- **Limites :** la cloche ne sonne qu'une fois : le bouton reste masqué jusqu'à ce que vous fassiez ressortir les paysans avec [Refuge (rappeler les paysans)](recall-peasants.md). Impossible en [mode Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Proposé par <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in 
 
 ## Conseils <!-- #tips -->
 
-- Ring it when raiders appear, then use [Sanctuary (Recall Peasants)](recall-peasants.md) to send them back once the danger has passed.
-- A peasant with no building with room within 200 m stays outside.
+- Sonnez-la quand des pillards apparaissent, puis renvoyez les paysans au travail avec [Refuge (rappeler les paysans)](recall-peasants.md) une fois le danger passé.
+- Un paysan qui n'a aucun bâtiment avec de la place à moins de 200 m reste dehors.

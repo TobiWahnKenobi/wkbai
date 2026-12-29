@@ -12,18 +12,18 @@ translation-of: bc1c42ffae79
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the target and the enemy units and buildings packed around it lose their sight for 45 s.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : la cible et les unités et bâtiments ennemis massés autour d'elle perdent la vue pendant 45 s.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 200 m, the longest reach of all the Acts of God. One second after he gets there, the blindness falls.
-- **Area:** every unit and building of the target's owner within 5 m of the target. Its allies' units are spared.
-- **Effect:** their sight drops to nothing, so they no longer show their owner anything around them. Red flashes play over them while it lasts.
-- **Duration:** 45 s, then their sight comes back.
-- **Cost:** 400 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi (le curseur change au-dessus d'une cible dès qu'il y a assez de piété). Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** l'évêque s'approche à 200 m, la plus longue portée de tous les Actes de Dieu. Une seconde après son arrivée, la cécité s'abat.
+- **Zone :** toutes les unités et tous les bâtiments du propriétaire de la cible à moins de 5 m de celle-ci. Les unités de ses alliés sont épargnées.
+- **Effet :** leur champ de vision tombe à zéro, si bien qu'ils ne montrent plus à leur propriétaire ce qui les entoure. Des éclairs rouges les parcourent tant que dure l'effet.
+- **Durée :** 45 s, puis ils recouvrent la vue.
+- **Coût :** 400 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -39,5 +39,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the target and th
 
 ## Conseils <!-- #tips -->
 
-- 400 piety is the whole store of a Cathedral after the [Crusade](../upgrades/crusade.md). Holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) fill it sooner.
-- The area is small: aim at a tower or a unit in a tight crowd, not at a lone scout.
+- 400 points de piété, c'est toute la réserve d'une cathédrale après la [croisade](../upgrades/crusade.md). Des hommes d'Église qui y prient ([Prier pour la vertu](pray-for-righteousness.md)) la remplissent plus vite.
+- La zone est petite : visez une tour ou une unité dans une foule serrée, pas un éclaireur isolé.

@@ -12,15 +12,15 @@ translation-of: b79ccfaf240a
 
 ## Rôle <!-- #role -->
 
-Puts peasants or sappers to work on your unfinished walls. With the button, they look for the nearest wall piece or gatehouse still under construction and keep going from piece to piece until none are left nearby. (You lay out the wall itself with the wall's own build button, such as [Stockade](../buildings/stockade.md).)
+Met des paysans ou des sapeurs au travail sur vos murs inachevés. Avec le bouton, ils cherchent le tronçon de mur ou la porte en construction les plus proches et vont de l'un à l'autre jusqu'à ce qu'il n'en reste plus dans les environs. (Le mur lui-même se trace avec son propre bouton de construction, par exemple celui de la [palissade](../buildings/stockade.md).)
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** the nearest unfinished wall piece, corner or gatehouse within 50 m that has fewer than two builders. They check again after every piece, so they may move on to a nearer piece first.
-- **Speed:** each builder adds a fixed share every second. One builder finishes a piece of [Stockade](../buildings/stockade.md) or [Palings](../buildings/palings.md) in 5 s, of [Fortified Wall](../buildings/unaligned-wall.md) or [Battlements](../buildings/technological-wall.md) in 10 s, of [Ramparts](../buildings/celestial-wall.md) in 15 s, and any gatehouse in 20 s. Two builders take half as long.
-- **Limits:** at most two builders on one piece; the others pick the next piece.
-- **Cost:** nothing more; the wall is paid when you place it.
-- **When it ends:** when no unfinished piece is left within 50 m, the order ends and the workers stand idle.
+- **Cible :** le tronçon, l'angle ou la porte inachevés les plus proches à moins de 50 m où travaillent moins de deux bâtisseurs. Ils cherchent de nouveau après chaque tronçon et peuvent donc passer d'abord à un tronçon plus proche.
+- **Vitesse :** chaque bâtisseur ajoute une part fixe par seconde. Seul, il termine un tronçon de [palissade](../buildings/stockade.md) ou de [clôture de pieux](../buildings/palings.md) en 5 s, de [mur fortifié](../buildings/unaligned-wall.md) ou de [mur crénelé](../buildings/technological-wall.md) en 10 s, de [rempart](../buildings/celestial-wall.md) en 15 s, et n'importe quelle porte en 20 s. À deux, il leur faut moitié moins de temps.
+- **Limites :** deux bâtisseurs au plus par tronçon ; les autres prennent le suivant.
+- **Coût :** rien de plus ; le mur est payé quand vous le placez.
+- **Fin :** quand il ne reste plus de tronçon inachevé à moins de 50 m, l'ordre prend fin et les travailleurs restent inactifs.
 
 ## Proposé par <!-- #offered-by -->
 

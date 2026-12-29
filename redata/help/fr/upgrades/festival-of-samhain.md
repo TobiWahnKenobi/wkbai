@@ -21,7 +21,7 @@ translation-of: ca2dbcda316c
 
 ## Rôle <!-- #role -->
 
-The second Pagan festival at the Sacred Grove, after Beltane: farms yield more again.
+La seconde fête païenne du bosquet sacré, après Beltaine : le rendement des fermes augmente encore.
 
 ## Recherché à <!-- #researched-at -->
 

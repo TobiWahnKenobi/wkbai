@@ -1,62 +1,62 @@
 ---
-title: Water
+title: Eau
 order: 40
 translation-of: 52b1f4ee4c04
 ---
 
-# Water <!-- #water -->
+# Eau <!-- #water -->
 
-Seas, lakes and rivers, and the waterfalls and cascades where rivers drop.
+Les mers, les lacs et les rivières, et les cascades et les chutes là où les rivières tombent.
 
-![Graphics > Water](shot:options-water)
+![Graphismes > Eau](shot:options-water)
 
-## Water <!-- #water -->
+## Eau <!-- #water -->
 
-How the water is drawn. A click takes the next level.
+Comment l'eau est dessinée. Un clic passe au niveau suivant.
 
-- **Original:** the original's water: two layers of the map's water texture scrolling over each other.
-- **Off:** a plain colour.
-- **Very low:** the water texture with rippling waves and the sun's glint.
-- **Low:** also the sky reflected in it (with [volumetric clouds](sky-weather.md#clouds), the clouds' own shapes and storm cells too, on lakes, the sea and the ice; off with [Clouds in the water](#clouds-in-the-water)), deeper water darker, cloud shadows, foam along the shores, different looks for rivers and the sea, and short reflections of the land.
-- **Medium:** the open sea's look of High on a flat surface, with longer reflections.
-- **High** (the default): the surface itself moves with waves, with foam on the crests and in the surf. Needs a graphics card that can tessellate; without one it looks as Medium.
+- **Original :** l'eau de l'original : deux couches de la texture d'eau de la carte qui défilent l'une sur l'autre.
+- **Désactivé :** une couleur unie.
+- **Très bas :** la texture d'eau avec des vagues qui ondulent et le scintillement du soleil.
+- **Bas :** aussi le ciel qui s'y reflète (avec les [nuages volumétriques](sky-weather.md#clouds), également les formes mêmes des nuages et les cellules orageuses, sur les lacs, la mer et la glace ; se désactive avec [Reflets des nuages dans l'eau](#clouds-in-the-water)), une eau plus sombre là où elle est profonde, les ombres des nuages, de l'écume le long des rives, des aspects différents pour les rivières et la mer, et de courts reflets du paysage.
+- **Moyen :** la haute mer comme sur Élevé, mais sur une surface plate, avec des reflets plus longs.
+- **Élevé** (par défaut) : la surface elle-même bouge avec les vagues, avec de l'écume sur les crêtes et dans le ressac. Demande une carte graphique capable de tessellation ; sans elle, l'eau est celle de Moyen.
 
-  Whitecaps go by the wind: none up to a gentle breeze, more the stronger it blows, more on the last 150 m before a shore the waves run onto and fewer out at sea. A breaking crest is white in its middle, with a web of torn threads of foam behind it. Its brightness follows the light, so it doesn't glow at night.
-- **Very high:** between High and Ultra.
-- **Ultra:** finer waves further out, and the longest reflections. Twelve waves of unrelated lengths run round the wind's direction, so no repeating pattern shows.
+  Les moutons suivent le vent : aucun jusqu'à une petite brise, de plus en plus nombreux quand il forcit, plus nombreux sur les 150 derniers mètres avant une rive vers laquelle courent les vagues et plus rares au large. Une crête qui se brise est blanche en son milieu, avec derrière elle un réseau de filets d'écume déchirés. Sa clarté suit la lumière : elle ne luit donc pas la nuit.
+- **Très élevé :** entre Élevé et Ultra.
+- **Ultra :** des vagues plus fines plus loin au large, et les reflets les plus longs. Douze vagues de longueurs sans rapport entre elles courent autour de la direction du vent, si bien qu'aucun motif ne se répète.
 
-**Cost:** on a view with a large river and a waterfall, Original took 4.8 ms a frame, High 5.4 and Ultra 5.7 (water and waterfalls together, Radeon RX 6900 XT); Ultra's waves have since become about a third faster. The first start of a new version of wkbai can take several minutes with Ultra water while its shader is prepared for your graphics card; later starts use the saved one.
+**Coût :** sur une vue avec une grande rivière et une cascade, Original a pris 4,8 ms par image, Élevé 5,4 et Ultra 5,7 (eau et cascades ensemble, Radeon RX 6900 XT) ; les vagues d'Ultra sont devenues depuis environ un tiers plus rapides. Le premier démarrage d'une nouvelle version de wkbai peut prendre plusieurs minutes avec l'eau sur Ultra, le temps que son shader soit préparé pour votre carte graphique ; les démarrages suivants se servent de celui qui a été enregistré.
 
-**The far sea:** with [Extend map](terrain-grass.md#extend-map), the sea beyond the map's edge has waves and roughness by the wind's strength and direction out to the horizon: in a calm it mirrors the land, in a strong wind the mirror image breaks up. The near water goes over into it by distance, so there is no edge or rectangle where the map ends, and far-off water doesn't turn into a mirror.
+**La mer lointaine :** avec [Étendre la carte](terrain-grass.md#extend-map), la mer au-delà du bord de la carte a des vagues et une rugosité qui suivent la force et la direction du vent, jusqu'à l'horizon : par temps calme, elle reflète la terre ; par vent fort, le reflet se brise. L'eau proche s'y fond avec la distance : il n'y a donc ni bord ni rectangle là où la carte finit, et l'eau lointaine ne devient pas un miroir.
 
-## Flowing rivers <!-- #flowing-rivers -->
+## Courant des rivières <!-- #flowing-rivers -->
 
-With Water at Low or above; on by default. Rivers flow downstream instead of rippling in place, following the map's own rivers. **Cost:** none to measure. Working out the flow takes a moment when a map with many rivers loads.
+Avec « Eau » sur Bas ou plus ; activé par défaut. Les rivières coulent vers l'aval au lieu d'onduler sur place, en suivant les rivières de la carte. **Coût :** aucun de mesurable. Le calcul du courant prend un instant au chargement d'une carte aux nombreuses rivières.
 
-## Waterfalls <!-- #waterfalls -->
+## Cascades <!-- #waterfalls -->
 
-The waterfalls and the cascades where painted rivers drop, and the rapids, cascades and falls of a map folder's sloped rivers ([rivers with water](../../ui/editor/map-format.md#the-land-from-a-plan)):
+Les cascades et les chutes là où tombent les rivières peintes, ainsi que les rapides, les chutes et les cascades des rivières en pente d'un dossier de carte ([rivières avec de l'eau](../../ui/editor/map-format.md#the-land-from-a-plan)) :
 
-Rapids are drawn as flowing water: white heads, threads of foam along the flow and clear tongues between them.
+Les rapides sont dessinés comme de l'eau qui coule : des têtes blanches, des filets d'écume dans le sens du courant et des langues d'eau claire entre eux.
 
-- **Off:** none (the original has none either).
-- **Low:** the falling sheet of water and the cascades.
-- **Medium:** also foam on the water below and some mist.
-- **High** (the default): also the view through the sheet, which tears into strands that speed up as they fall, more mist and spray. The see-through sheet needs Water at Low or above.
-- **Ultra:** the finest detail, a swaying sheet, rings spreading from its foot, all the mist and spray.
+- **Désactivé :** aucune (l'original n'en a pas non plus).
+- **Bas :** la nappe d'eau qui tombe et les petites chutes.
+- **Moyen :** aussi de l'écume sur l'eau en contrebas et un peu de brume.
+- **Élevé** (par défaut) : aussi la vue à travers la nappe, qui se déchire en filets de plus en plus rapides dans leur chute, davantage de brume et d'embruns. La nappe transparente demande « Eau » sur Bas ou plus.
+- **Ultra :** les détails les plus fins, une nappe qui ondoie, des ronds qui s'élargissent à son pied, toute la brume et tous les embruns.
 
-**Cost:** part of the water's cost above; only where a waterfall is in view.
+**Coût :** compris dans celui de l'eau ci-dessus ; seulement quand une cascade est en vue.
 
-## Screen-space water reflections <!-- #screen-space-water-reflections -->
+## Reflets de l'eau en espace écran <!-- #screen-space-water-reflections -->
 
-With Water at Low or above; on by default. The water mirrors the land, the buildings and the units above it, as far as they are on the screen. Off: it mirrors the sky alone (and the ray-traced reflections, if on).
+Avec « Eau » sur Bas ou plus ; activé par défaut. L'eau reflète le paysage, les bâtiments et les unités qui la dominent, dans la mesure où ils sont à l'écran. Désactivé : elle ne reflète que le ciel (et les reflets en ray tracing, s'ils sont activés).
 
-## Ray-traced water reflections <!-- #ray-traced-water-reflections -->
+## Reflets de l'eau en ray tracing <!-- #ray-traced-water-reflections -->
 
-With Water at Low or above; off by default. Buildings, trees and units are mirrored even where they are off the screen or hidden, by tracing rays. The screen-space reflections still show the land. Needs a graphics card with ray tracing; see [Graphics](index.md#ray-tracing). **Cost:** about 0.3 to 0.4 ms, most of it building the scene for the rays each frame. With Ray-traced shadows on as well, the two together cost less, since the shadow map isn't drawn any more.
+Avec « Eau » sur Bas ou plus ; désactivé par défaut. En traçant des rayons, l'eau reflète les bâtiments, les arbres et les unités même quand ils sont hors de l'écran ou cachés. Les reflets en espace écran montrent toujours le paysage. Demande une carte graphique avec ray tracing ; voir [Graphismes](index.md#ray-tracing). **Coût :** environ 0,3 à 0,4 ms, dont la plus grande part pour construire à chaque image la scène que parcourent les rayons. Avec « Ombres en ray tracing » activé aussi, les deux ensemble coûtent moins, puisque la carte d'ombres n'est plus dessinée.
 
-## Clouds in the water <!-- #clouds-in-the-water -->
+## Reflets des nuages dans l'eau <!-- #clouds-in-the-water -->
 
-With Water at Low or above and the Volumetric clouds; on by default. Lakes, the sea and the ice mirror the clouds' own shapes and a storm's towers, drifting with the clouds in the sky; the waves break them up. Off: the water mirrors the sky's colours alone, greyed evenly by the cloud cover. **Cost:** about 0.1 ms.
+Avec « Eau » sur Bas ou plus et les nuages volumétriques ; activé par défaut. Les lacs, la mer et la glace reflètent les formes mêmes des nuages et les tours d'un orage, qui dérivent avec les nuages dans le ciel ; les vagues les brisent. Désactivé : l'eau ne reflète que les couleurs du ciel, grisées uniformément selon la couverture nuageuse. **Coût :** environ 0,1 ms.
 
-> wkbai: the original's water is the Original level. Everything above it, the flow and the waterfalls are wkbai's own.
+> wkbai : l'eau de l'original est le niveau Original. Tout ce qui va au-delà, le courant et les cascades sont propres à wkbai.

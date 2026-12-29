@@ -1,16 +1,16 @@
 ---
-title: Upgrades and research
+title: Améliorations et recherches
 order: 52
 translation-of: dc6bef45ad2d
 ---
 
-# Upgrades and research <!-- #upgrades-and-research -->
+# Améliorations et recherches <!-- #upgrades-and-research -->
 
-Every research you can buy, grouped by what it improves. A research is a button on the building that offers it; it costs resources and takes time. Once started it runs to the end, and units ordered at the same building wait until it is done. Most research works at once for every unit of the kind it improves, the ones already in the field included.
+Toutes les recherches que vous pouvez acheter, groupées selon ce qu'elles améliorent. Une recherche est un bouton du bâtiment qui la propose ; elle coûte des ressources et prend du temps. Une fois lancée, elle va jusqu'à son terme, et les unités commandées au même bâtiment attendent qu'elle soit finie. La plupart des recherches profitent aussitôt à toutes les unités du type qu'elles améliorent, y compris celles qui sont déjà en campagne.
 
-![A Blacksmith with its research buttons, one research under way](shot:gamedata-research)
+![Une forge avec ses boutons de recherche, une recherche en cours](shot:gamedata-research)
 
-The weapon and armour lines at the [Blacksmith](../buildings/blacksmith.md) come in three steps: the second waits for your Manor to become a Keep, the third for the Castle.
+Les séries d'armes et d'armures de la [forge](../buildings/blacksmith.md) comptent trois étapes : la deuxième attend que votre manoir devienne un donjon, la troisième un château.
 
 <!-- gen:index -->
 ## Économie

@@ -8,15 +8,15 @@ translation-of: 6d1b5568772a
 
 ## Rôle <!-- #role -->
 
-The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your stock, over and over. Right-click a [Village](../buildings/village-wood.md) or a [Dock](../buildings/dock-wood.md) with the cart; the cursor shows the delivery cursor. A new Village asks for a cart by itself when it is finished.
+La tâche principale de la [charrette](../units/cart.md) : elle porte les marchandises d'un village à vos réserves, encore et encore. Sélectionnez la charrette et faites un clic droit sur un [village](../buildings/village-wood.md) ou un [port](../buildings/dock-wood.md) ; le curseur de livraison s'affiche. Un nouveau village demande de lui-même une charrette quand il est terminé.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Loading:** the cart waits at the Village until it holds at least 50 goods and no other cart is loading there (checking every 5 seconds), then takes up to 500, a share of each good the village holds.
-- **Unloading:** at the nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md) of yours it can reach, or at a Village of yours on the way that lies nearer to it. Wood, food and gold arrive as they are, each stone as 2 materials.
-- **Supply lines:** if the Village has a [supply line](set-up-overland-supply-route.md), the cart takes its goods there instead. If no Manor-type building can be reached over land (a village on an island), the Village's goods go to your nearest Dock, for a [Cog](../units/cog.md) to ship ([Set Up Overseas Supply Line](set-up-oversea-supply-route.md)).
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
-- **It keeps going** until you give the cart another order or the Village is gone.
+- **Chargement :** la charrette attend au village qu'il contienne au moins 50 marchandises et qu'aucune autre charrette n'y charge (elle vérifie toutes les 5 secondes), puis en prend jusqu'à 500, une part de chaque marchandise que contient le village.
+- **Déchargement :** à la plus proche de vos résidences ou au plus proche de vos [entrepôts](../buildings/warehouse-stone.md) qu'elle peut atteindre, ou à l'un de vos villages sur le chemin qui en est plus proche. Le bois, la nourriture et l'or arrivent tels quels, chaque pierre sous forme de 2 matériaux.
+- **Lignes de ravitaillement :** si le village a une [ligne de ravitaillement](set-up-overland-supply-route.md), la charrette y porte ses marchandises. Si aucune résidence n'est accessible par voie de terre (un village sur une île), les marchandises du village vont à votre port le plus proche, pour qu'une [cogue](../units/cog.md) les transporte ([Établir une ligne de ravitaillement par mer](set-up-oversea-supply-route.md)).
+- **Un espion à l'intérieur :** un espion caché dans la charrette ([Monter dans la charrette](enter-cart.md)) en descend quand elle décharge.
+- **Elle continue** jusqu'à ce que vous lui donniez un autre ordre ou que le village disparaisse.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -33,4 +33,4 @@ The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your st
 
 ## Conseils <!-- #tips -->
 
-- Carts are slow and easy prey. Keep the road between a far Village and your Manor guarded, or put a [Warehouse](../buildings/warehouse-stone.md) closer.
+- Les charrettes sont lentes et font des proies faciles. Faites garder la route entre un village éloigné et votre manoir, ou construisez un [entrepôt](../buildings/warehouse-stone.md) plus près.

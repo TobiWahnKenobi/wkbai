@@ -12,17 +12,17 @@ translation-of: 674ef5640b89
 
 ## Rôle <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a gob of slime that leaves a sticky patch, slowing every unit near it to a crawl. Press the button and click a target, or right-click the target.
+L'une des trois attaques à distance du [ver de mort](../units/infernal-engine.md) : un paquet de bave qui laisse une flaque collante et ralentit toutes les unités proches, réduites à se traîner. Cliquez sur le bouton puis sur une cible, ou faites un clic droit sur la cible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** every unit within 15 m of the unit hit is caught: its speed drops to 1 (a walking soldier normally makes about 5) and it loses 2 hit points a second, with no armour taken off. Units that come within 15 m later are caught too. A caught unit stays slowed even if it leaves the patch. Your own and allied units are caught as well.
-- **Duration:** about 31 s; then every caught unit gets its speed back.
-- **Cost:** 50 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm squirts once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** 60 m (champ de vision × 5 m), un peu plus depuis une hauteur. Si la cible est plus loin, le ver de mort s'en approche d'abord.
+- **Effet :** toutes les unités à moins de 15 m de l'unité touchée sont engluées : leur vitesse tombe à 1 (un soldat au pas atteint normalement environ 5) et elles perdent 2 points de vie par seconde, sans déduction de l'armure. Les unités qui s'approchent à moins de 15 m par la suite sont prises aussi. Une unité engluée reste ralentie même si elle quitte la flaque. Vos propres unités et celles de vos alliés sont prises également.
+- **Durée :** environ 31 s ; ensuite, toutes les unités engluées retrouvent leur vitesse.
+- **Coût :** 50 points de mana. La barre de mana du ver de mort contient 60 points ; elle est vide au départ. Elle se remplit toute seule : 2 points toutes les 2 s environ, et 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md) ou d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)). Le bouton est grisé quand il n'y a pas assez de mana.
+- **Un tir par ordre :** le ver de mort projette sa bave une fois, puis attend l'ordre suivant.
+- Donner cet ordre désactive [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

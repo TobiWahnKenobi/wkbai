@@ -12,16 +12,16 @@ translation-of: e217d89b2b4a
 
 ## Rôle <!-- #role -->
 
-The [Succubus](../units/succubus.md) bewitches an enemy unit, which then belongs to you for good.
+La [succube](../units/succubus.md) ensorcelle une unité ennemie, qui vous appartient ensuite pour de bon.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character). Most soldiers, peasants, militia, merchants, scouts, spies, sappers, carts, wagons and siege engines can be charmed. Clerics, Holy Warriors, the Pagan casters, demons, elementals, ships and ghost soldiers can't: the spell fails on them, though the cursor still shows.
-- **Range:** 50 m.
-- **Effect:** 4 s after she reaches range, the target changes to your side, forgets its orders and stays yours.
-- **Cost:** 45 mana, spent when she starts, whether it works or not. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s (see [Disguises and spies](../mechanics/disguises-and-spies.md)). Not offered in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the charm fizzles.
+- **Cible :** une unité ennemie (un personnage). On peut charmer la plupart des soldats, les paysans, les miliciens, les marchands, les éclaireurs, les espions, les sapeurs, les charrettes, les chariots et les engins de siège. Mais pas les membres du clergé, les guerriers saints, les lanceurs de sorts païens, les démons, les élémentaires, les navires ni les soldats fantômes : le sort échoue sur eux, bien que le curseur apparaisse.
+- **Portée :** 50 m.
+- **Effet :** 4 s après que la succube est arrivée à portée, la cible passe dans votre camp, oublie ses ordres et reste à vous.
+- **Coût :** 45 mana, dépensés dès le début, que le sort réussisse ou non. La barre de mana de la succube contient 60 points et remonte de 2 toutes les 1,9 s (environ une minute de vide à pleine). Les chariots de ravitaillement ne la remplissent pas.
+- **Limites :** quand elle lance le sort, sa vraie forme est visible pendant 8 s (voir [Déguisements et espions](../mechanics/disguises-and-spies.md)). Cet ordre n'existe pas en [mode Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
+- **Parade :** si un [moine](../units/monk.md), un [inquisiteur](../units/inquisitor.md), un [archidruide](../units/arch-druid.md) ou une [grande prêtresse](../units/high-priestess.md) de l'ennemi se trouve à moins de 50 m de la cible, le charme échoue.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [Succubus](../units/succubus.md) bewitches an enemy unit, which then belongs
 
 ## Conseils <!-- #tips -->
 
-- Charm the most expensive unit you can reach: a knight or a siege engine is worth far more than the mana.
+- Charmez l'unité la plus chère que vous pouvez atteindre : un chevalier ou un engin de siège vaut bien plus que le mana.

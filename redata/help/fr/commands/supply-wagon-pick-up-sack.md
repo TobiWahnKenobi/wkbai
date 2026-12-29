@@ -8,14 +8,14 @@ translation-of: a5edad57a50d
 
 ## Rôle <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) collects the goods from sacks lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Un [chariot de ravitaillement](../units/supply-wagon.md) ramasse les marchandises des sacs posés au sol. Faites un clic droit sur un sac ; le curseur de livraison s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a sack with something in it, while the wagon has room.
-- **Load:** the wagon holds up to 800, far more than a peasant.
-- **Speed:** every fifth of a second it takes 1 of each good the sack holds.
-- **Then:** when a sack is empty it vanishes, and the wagon moves on to the nearest sack within 30 m, until none are left or it is full. It doesn't take the goods home by itself: send it to a store with [Deliver Resources](deliver-resources-to-deliverable-building.md).
+- **Cible :** un sac qui n'est pas vide, tant que le chariot a de la place.
+- **Charge :** le chariot contient jusqu'à 800 unités, bien plus qu'un paysan.
+- **Vitesse :** à chaque cinquième de seconde, il prend 1 unité de chaque marchandise du sac.
+- **Ensuite :** un sac vide disparaît, et le chariot passe au sac le plus proche à moins de 30 m, jusqu'à ce qu'il n'en reste plus ou qu'il soit plein. Il ne rapporte pas les marchandises de lui-même : envoyez-le à un dépôt avec [Livrer les ressources](deliver-resources-to-deliverable-building.md).
 
 ## Proposé par <!-- #offered-by -->
 

@@ -26,7 +26,7 @@ blueprint: Artos
 
 ## Rôle <!-- #role -->
 
-Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 13 at the sides and 7 at the rear, and a 45-point blow every second. He is not trained; the missions bring him in.
+Le baron Artos est un héros de la campagne : 350 points de vie, une armure de 22 à l'avant, de 13 sur les côtés et de 7 à l'arrière, et un coup à 45 par seconde. On ne le forme pas : ce sont les missions qui le font entrer en jeu.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -56,7 +56,7 @@ Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 1
 - [Interroger](../commands/interrogate.md)
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -67,24 +67,24 @@ Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 1
 
 ## Capacités <!-- #abilities -->
 
-- **Heals himself.** When he is idle, hurt and no enemy is within 30 m, he spends 10 points of his charge bar (60 at most) each second to heal himself, then moves on to heal other hurt units within 30 m. The charge bar refills by itself at about 1 point a second. Each heal restores 15 hit points, 25 after [Surgery](../upgrades/surgery.md).
-- **Heals the unit he guards.** Told to [guard](../commands/guard.md) a unit, he heals it a little every 3 s.
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
-- **Warning.** When he is attacked, a yellow circle flashes on the minimap.
+- **Il se soigne lui-même.** Quand il est inactif et blessé, sans ennemi à moins de 30 m, il dépense chaque seconde 10 points de sa barre de charge (60 au maximum) pour se soigner, puis va soigner les autres unités blessées à moins de 30 m. La barre se remplit d'elle-même d'environ 1 point par seconde. Chaque soin rend 15 points de vie, 25 après [Chirurgie](../upgrades/surgery.md).
+- **Il soigne l'unité qu'il garde.** S'il a reçu l'ordre de [garder](../commands/guard.md) une unité, il la soigne un peu toutes les 3 s.
+- **Sorts déjoués :** les malédictions, enlacements et possessions de l'ennemi qui visent des unités à moins de 50 m de lui échouent.
+- **Alerte.** Quand il est attaqué, un cercle jaune clignote sur la minicarte.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Cavalry.** A blow every second for 45: 33 against a knight's front, 40 against its flank. His front armour of 22 turns a knight's blow to 7.
-- **Archers and light troops.** His armour stops most of their damage: an arrow does him 1.
+- **Cavalerie.** Un coup par seconde à 45 : 33 contre l'avant d'un chevalier, 40 contre son flanc. Son armure avant de 22 réduit le coup d'un chevalier à 7.
+- **Archers et troupes légères.** Son armure arrête l'essentiel de leurs dégâts : une flèche lui inflige 1.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy infantry in numbers.** A [Man-at-Arms](pikeman.md) still does 13 a blow and an [Imperial Pikeman](man-at-arms.md) 16, and three at a time wear him down. The game rates heavy infantry as good against him.
-- **Being surrounded.** His rear armour is only 7.
+- **Infanterie lourde en nombre.** Un [homme d'armes](pikeman.md) lui inflige encore 13 par coup et un [piquier impérial](man-at-arms.md) 16, et à trois ils finissent par l'user. Le jeu juge l'infanterie lourde efficace contre lui.
+- **Encerclement.** Son armure arrière n'est que de 7.
 
 ## Conseils <!-- #tips -->
 
-- He cannot be trained again: keep him out of the worst fighting.
-- Pull him out of the fight to let him heal: he heals only when no enemy is within 30 m.
+- On ne peut pas le former de nouveau : tenez-le à l'écart du plus fort des combats.
+- Retirez-le du combat pour qu'il se soigne : il ne le fait que sans ennemi à moins de 30 m.

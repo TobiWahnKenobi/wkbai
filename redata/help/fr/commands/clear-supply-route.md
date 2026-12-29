@@ -12,7 +12,7 @@ translation-of: c92fa9528022
 
 ## Rôle <!-- #role -->
 
-Removes the supply lines set up from this [Village](../buildings/village-wood.md) or [Dock](../buildings/dock-wood.md), both the [overland](set-up-overland-supply-route.md) and the [overseas](set-up-oversea-supply-route.md) one. Its carts then take their goods to the nearest store again.
+Supprime les lignes de ravitaillement établies depuis ce [village](../buildings/village-wood.md) ou ce [port](../buildings/dock-wood.md), celle [par terre](set-up-overland-supply-route.md) comme celle [par mer](set-up-oversea-supply-route.md). Ses charrettes livrent alors de nouveau leurs marchandises au dépôt le plus proche.
 
 ## Proposé par <!-- #offered-by -->
 

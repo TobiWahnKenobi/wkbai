@@ -27,18 +27,18 @@ blueprint: Stables
 
 ## Rôle <!-- #role -->
 
-The stables train every horseman: mounted spearmen and javelineers from the start, then knights, heavy horsemen, mounted bowwomen and hand gunners depending on your path and research.
+L'écurie forme tous les cavaliers : écuyers et lanceurs de javelot dès le début, puis chevaliers, cavaliers de bataille, chasseresses à cheval et dragons à cheval selon votre voie et vos recherches.
 
 ## Effet <!-- #what-it-does -->
 
-- **Trains** every kind of horseman (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new riders start training at once.
+- **Forme** des cavaliers de toutes sortes (voir la liste ci-dessous).
+- **Point de ralliement :** placez-le sur un [mannequin d'entraînement](training-dummy.md) et les nouveaux cavaliers commenceront aussitôt à s'entraîner.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 200. Weak: keep it inside your walls.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 200. Fragile : gardez-la à l'intérieur de vos murs.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -66,5 +66,5 @@ The stables train every horseman: mounted spearmen and javelineers from the star
 
 ## Conseils <!-- #tips -->
 
-- Fast cavalry from here answers raids on outlying Villages.
-- It is fragile for its price: don't build it on the edge of town.
+- Une cavalerie rapide venue d'ici répond aux raids sur les villages isolés.
+- Elle est fragile pour son prix : ne la construisez pas en bordure de la ville.

@@ -21,7 +21,7 @@ translation-of: a22306f4efd4
 
 ## Rôle <!-- #role -->
 
-The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
+La deuxième étape des armes de la cavalerie lourde à la forge (après les [fers à cheval](horse-shoe.md)) : votre cavalerie lourde ([écuyers](../units/mounted-spearman.md), [chevaliers](../units/knight.md), [cavaliers de bataille](../units/heavy-horseman.md), [guerriers saints](../units/monastic-knight.md)) frappe encore plus fort. Elle est proposée dès que votre manoir est devenu un donjon.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The second step of the heavy cavalry's weapon line at the Blacksmith (after the 
 
 ## Conseils <!-- #tips -->
 
-- Stirrups make the most of a cavalry charge: research them before a big push.
+- Les étriers donnent toute sa force à une charge de cavalerie : recherchez-les avant une grande offensive.

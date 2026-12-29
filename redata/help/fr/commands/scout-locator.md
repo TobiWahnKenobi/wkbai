@@ -12,13 +12,13 @@ translation-of: 409c3532985c
 
 ## Rôle <!-- #role -->
 
-Shows you where all your [Scouts](../units/scout.md) are, so you can find them on the map.
+Vous montre où se trouvent tous vos [éclaireurs](../units/scout.md), pour que vous les repériez sur la carte.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select your [Trading Post](../buildings/trading-post.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Scouts on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Donner l'ordre :** sélectionnez votre [comptoir](../buildings/trading-post.md) et cliquez sur le bouton.
+- **Ce qui se passe :** un cercle blanc se resserre sur chacun de vos éclaireurs sur la minicarte, pendant 2 secondes. Ils apparaissent tous, où qu'ils soient.
+- Cela ne les sélectionne pas et ne déplace pas la caméra.
 
 ## Proposé par <!-- #offered-by -->
 

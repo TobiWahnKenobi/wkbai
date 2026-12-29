@@ -8,15 +8,15 @@ translation-of: 6f8e83945ff9
 
 ## Rôle <!-- #role -->
 
-A [Spy](../units/spy.md) studies an enemy [Barracks](../buildings/barracks-stone.md) or [Hall of Warriors](../buildings/hall-of-warriors.md) and then shows you all that player's foot soldiers.
+Un [espion](../units/spy.md) observe une [caserne](../buildings/barracks-stone.md) ou une [salle des guerriers](../buildings/hall-of-warriors.md) ennemie, puis vous montre tous les fantassins de ce joueur.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click an enemy Barracks or Hall of Warriors. The cursor shows the spy sign over them.
-- **Range and time:** he goes within 5 m of the building and watches it for 5 seconds; a bar counts down.
-- **Effect:** every heavy and light infantry unit of the building's owner, wherever it is on the map, is shown to you through the fog of war for 10 seconds (see [Fog of war](../mechanics/fog-of-war.md#brief-reveals)).
-- **Cost:** nothing. The spy is free again afterwards.
-- **Cavalry:** right-clicking an enemy [Stables](../buildings/stables.md) does the same for his cavalry (Spy on Cavalry).
+- **Donner l'ordre :** sélectionnez l'espion et faites un clic droit sur une caserne ou une salle des guerriers ennemie. Le curseur affiche le signe de l'espionnage au-dessus d'elles.
+- **Portée et durée :** il s'approche à moins de 5 m du bâtiment et l'observe pendant 5 secondes ; une barre fait le décompte.
+- **Effet :** toutes les unités d'infanterie lourde et légère du propriétaire du bâtiment, où qu'elles soient sur la carte, vous sont montrées à travers le brouillard de guerre pendant 10 secondes (voir [Brouillard de guerre](../mechanics/fog-of-war.md#brief-reveals)).
+- **Coût :** aucun. L'espion est de nouveau libre ensuite.
+- **Cavalerie :** un clic droit sur une [écurie](../buildings/stables.md) ennemie fait de même pour sa cavalerie (« Espionner la cavalerie »).
 
 ## Proposé par <!-- #offered-by -->
 

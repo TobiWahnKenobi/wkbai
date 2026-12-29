@@ -27,22 +27,22 @@ blueprint: Village Wood
 
 ## Rôle <!-- #role -->
 
-The Village is a small settlement of peasants away from the Manor. It trains peasants and carts, takes in goods gathered nearby and sends them home by cart. Most other buildings need a Village first.
+Le village est un petit hameau de paysans à l'écart du manoir. Il fournit paysans et charrettes, reçoit les marchandises récoltées à proximité et les expédie chez vous par charrette. La plupart des autres bâtiments exigent d'abord un village.
 
 ## Effet <!-- #what-it-does -->
 
-- **Store:** peasants working nearby deliver here instead of walking home. The goods stay in the Village's own store.
-- **Cart:** when it is finished, the nearest Manor sends it a [Cart](../units/cart.md) for free. The cart carries up to 500 at a time to your stock ([carrying and delivering](../mechanics/resources.md#carrying-and-delivering)).
-- **Trains** peasants and carts.
-- **Losses:** destroyed while holding goods, it leaves them on the ground as sacks that anyone's peasants can pick up.
-- **Supply line:** [Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
+- **Dépôt :** les paysans qui travaillent à proximité livrent ici au lieu de rentrer à pied. Les marchandises restent dans le dépôt du village.
+- **Charrette :** une fois le village terminé, le manoir le plus proche lui envoie gratuitement une [charrette](../units/cart.md). Elle transporte jusqu'à 500 à la fois vers vos réserves ([transport et livraison](../mechanics/resources.md#carrying-and-delivering)).
+- **Fournit** paysans et charrettes.
+- **Pertes :** s'il est détruit alors qu'il contient des marchandises, elles restent au sol dans des sacs que les paysans de n'importe quel joueur peuvent ramasser.
+- **Ligne de ravitaillement :** [Établir une ligne de ravitaillement par terre](../commands/set-up-overland-supply-route.md) fixe l'itinéraire d'une charrette.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 400.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 15 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 
 ## Conseils <!-- #tips -->
 
-- Build Villages next to good farmland, woods or mines to save walking.
-- Carts carry the Village's goods to your stocks: protect the road.
-- Don't let a Village fill up far from home: what it holds is lost to the enemy if it falls.
-- Unlocks the Farm, Barracks, Stables, Church, Maypole, Guildhall, Shop and Dock.
+- Construisez vos villages près de bonnes terres, de bois ou de mines pour raccourcir les trajets.
+- Les charrettes portent les marchandises du village à vos réserves : protégez la route.
+- Ne laissez pas un village se remplir loin de chez vous : s'il tombe, son contenu est perdu au profit de l'ennemi.
+- Débloque la ferme, la caserne, l'écurie, l'église, l'arbre de mai, la maison des guildes, la boutique et le port.

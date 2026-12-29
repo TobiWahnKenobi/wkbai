@@ -12,18 +12,18 @@ translation-of: cbd8273e3b58
 
 ## Rôle <!-- #role -->
 
-Sends units into one of your buildings: inside they are safe, and archers and gunners shoot from it. There is no button: right-click the building; the cursor shows the entry sign while it has room.
+Envoie des unités dans l'un de vos bâtiments : elles y sont en sécurité, et les archers et les mousquetaires tirent depuis l'intérieur. Il n'y a pas de bouton : faites un clic droit sur le bâtiment ; le curseur montre le signe d'entrée tant qu'il y a de la place.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a building of your own with room: [Fort](../buildings/fort-wood.md) 10, [Holy Fortress](../buildings/fort-stone.md) 20, [Church](../buildings/church-stone.md) 20, and 5 in a tower ([Watch Tower](../buildings/watch-tower.md), [Battlement Tower](../buildings/technological-tower-stone.md), [Fortified Tower](../buildings/unaligned-tower-stone.md), [Ramparts Tower](../buildings/celestial-tower.md)). The building shows how many are inside.
-- **Manor, keeps, castles and palaces:** the right-click takes only your king there, in a King Piece game; going into one makes it his new seat ([King Piece](../mechanics/victory-conditions.md#king-piece)).
-- **Shooting:** when a fort, tower, Manor, keep, castle or palace shoots, every archer inside adds an arrow and every gunner a bullet. Javelineers and hand-to-hand troops add nothing, until you research the [Crossbow](../upgrades/crossbow.md): then everyone inside shoots an arrow.
-- **Full:** a unit that arrives when the building is full waits outside.
-- **Danger:** when the building falls below a tenth of its strength under attack, everyone inside runs out, 10 to 20 m away. If you delete the building yourself, the units inside are lost with it.
-- **Changing sides:** when a Fort, Holy Fortress or Watch Tower changes owner, the units inside change sides with it.
-- **Formations** break up, and every member goes in.
-- **Getting out:** [Ungarrison](ungarrison.md), or [Ungarrison Hand to Hand Defenders](ungarrison-hand-to-hand-units.md).
+- **Cible :** un bâtiment à vous qui a de la place : [fort](../buildings/fort-wood.md) 10, [forteresse sainte](../buildings/fort-stone.md) 20, [église](../buildings/church-stone.md) 20, et 5 dans une tour ([tour de guet](../buildings/watch-tower.md), [tour du mur crénelé](../buildings/technological-tower-stone.md), [tour fortifiée](../buildings/unaligned-tower-stone.md), [tour du rempart](../buildings/celestial-tower.md)). Le bâtiment indique combien d'unités s'y trouvent.
+- **Manoir, donjons, châteaux et palais :** le clic droit n'y envoie que votre roi, dans une partie avec Pièce du roi ; y entrer en fait son nouveau siège ([Pièce du roi](../mechanics/victory-conditions.md#king-piece)).
+- **Tir :** quand un fort, une tour, un manoir, un donjon, un château ou un palais tire, chaque archer à l'intérieur ajoute une flèche et chaque mousquetaire une balle. Les lanceurs de javelot et les troupes de corps à corps n'ajoutent rien, tant que vous n'avez pas recherché l'[arbalète](../upgrades/crossbow.md) : ensuite, tous les occupants tirent une flèche.
+- **Bâtiment plein :** une unité qui arrive quand le bâtiment est plein attend dehors.
+- **Danger :** quand un bâtiment attaqué tombe au-dessous d'un dixième de sa solidité, tous ses occupants en sortent en courant et se retrouvent de 10 à 20 m plus loin. Si vous supprimez vous-même le bâtiment, les unités à l'intérieur sont perdues avec lui.
+- **Changement de camp :** quand un fort, une forteresse sainte ou une tour de guet change de propriétaire, les unités à l'intérieur changent de camp avec le bâtiment.
+- **Les formations** se dissolvent, et tous leurs membres entrent.
+- **Sortir :** [Faire sortir la garnison](ungarrison.md) ou [Faire sortir les défenseurs au corps à corps](ungarrison-hand-to-hand-units.md).
 
 ## Proposé par <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ Sends units into one of your buildings: inside they are safe, and archers and gu
 
 ## Conseils <!-- #tips -->
 
-- A garrisoned building shoots harder, but only archers and gunners add shots: put them in towers, and keep spearmen and cavalry outside.
+- Un bâtiment avec une garnison tire plus fort, mais seuls les archers et les mousquetaires ajoutent des tirs : placez-les dans les tours et laissez les lanciers et la cavalerie dehors.

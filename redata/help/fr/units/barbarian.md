@@ -30,7 +30,7 @@ blueprint: Barbarian
 
 ## Rôle <!-- #role -->
 
-The barbarian is a cheap hired raider from the [Trading Post](../buildings/trading-post.md): 50 food for a 27-point blow every 1.5 seconds, but only 50 hit points and armour 5 at the front, 0 at the rear. It needs a [Maypole](../buildings/maypole.md), is not offered with Imperial buildings and cannot form up. Hostile barbarians can also come out of barbarian huts on the map when barbarians are switched on.
+Le barbare est un pillard bon marché, engagé au [comptoir](../buildings/trading-post.md) : 50 nourriture pour un coup à 27 toutes les 1,5 seconde, mais seulement 50 points de vie et une armure de 5 à l'avant, 0 à l'arrière. Il lui faut un [arbre de mai](../buildings/maypole.md), il n'est pas proposé avec des bâtiments impériaux et ne peut pas se mettre en formation. Des barbares hostiles peuvent aussi sortir des huttes de barbares de la carte quand les barbares sont activés.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -62,7 +62,7 @@ The barbarian is a cheap hired raider from the [Trading Post](../buildings/tradi
 - [Incendier](../commands/arson.md)
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
@@ -73,25 +73,25 @@ The barbarian is a cheap hired raider from the [Trading Post](../buildings/tradi
 
 ## Capacités <!-- #abilities -->
 
-- **[Arson Attack](../commands/arson.md):** the barbarian stands at an enemy building for 15 s, then sets it on fire; fire proofing does not help. An attack order on a building becomes arson by itself.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **[Incendier](../commands/arson.md) :** le barbare reste 15 s près d'un bâtiment ennemi, puis y met le feu ; la résistance au feu n'y change rien. Un ordre d'attaque sur un bâtiment devient de lui-même un incendie.
+- **[Prendre la charrette](../commands/take-cart.md) :** il peut s'emparer d'une charrette dont le conducteur a été tué.
+- Inactif, il s'enfuit devant [Abaddon](abaddon.md) et le [béhémoth](behemoth.md).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Damage for its price.** 27 every 1.5 s for 50 food: 25 against an archer, 15 against a knight's front and 26 against its rear.
-- **Siege engines and buildings**: the game rates it very well against siege engines, and arson burns down undefended towns.
+- **Beaucoup de dégâts pour son prix.** 27 toutes les 1,5 s pour 50 nourriture : 25 contre un archer, 15 contre l'avant d'un chevalier et 26 contre son dos.
+- **Engins de siège et bâtiments** : le jeu le juge très efficace contre les engins de siège, et ses incendies ravagent les villes sans défense.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Missiles.** An arrow does it 10, a bullet 15: a few volleys kill it before it arrives.
-- **Heavy cavalry and heavy infantry.** A knight does 24 a blow, a [Man-at-Arms](pikeman.md) 30: two blows each.
-- **Light cavalry**: the game rates javelin riders and mounted archers well against it.
+- **Projectiles.** Une flèche lui inflige 10, une balle 15 : quelques salves le tuent avant qu'il n'arrive.
+- **Cavalerie lourde et infanterie lourde.** Un chevalier inflige 24 par coup, un [homme d'armes](pikeman.md) 30 : deux coups chacun.
+- **Cavalerie légère** : le jeu juge les lanceurs de javelot et les archers à cheval efficaces contre lui.
 
 ## Conseils <!-- #tips -->
 
-- Use barbarians in numbers, quickly, against enemy engines, archers' flanks and outlying buildings.
-- Send a few to burn farms and villages while your army keeps the enemy busy.
-- Against barbarians, shoot them on the way in; they have no armour to speak of.
+- Employez les barbares en nombre et vite, contre les engins ennemis, les flancs des archers et les bâtiments isolés.
+- Envoyez-en quelques-uns brûler fermes et villages pendant que votre armée occupe l'ennemi.
+- Contre des barbares, tirez pendant qu'ils approchent : ils n'ont pour ainsi dire pas d'armure.

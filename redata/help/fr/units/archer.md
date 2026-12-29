@@ -31,7 +31,7 @@ blueprint: Archer
 
 ## Rôle <!-- #role -->
 
-The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](../buildings/barracks-stone.md), no research needed. It shoots 15-point arrows every 3.2 seconds out to 70 m, but has only 50 hit points and armour 2 at the front, 0 at the rear.
+L'archer est le soldat de tir de base : 60 nourriture et 20 bois à la [caserne](../buildings/barracks-stone.md), sans aucune recherche. Il décoche des flèches à 15 toutes les 3,2 secondes jusqu'à 70 m, mais n'a que 50 points de vie et une armure de 2 à l'avant, 0 à l'arrière.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -66,11 +66,11 @@ The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](.
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
 - [Prendre la charrette](../commands/take-cart.md)
-- [Flèche enflammée](../commands/fire-arrow.md)
+- [Tirer une flèche](../commands/fire-arrow.md)
 - [Manger des charognes](../commands/eat-carrion.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
@@ -80,29 +80,29 @@ The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](.
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 15 damage, about one arrow every 3.2 s, range 70 m. When it cannot see its target directly it lobs the arrow over walls and hills, less accurately.
-- **Ammunition:** 6 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)). One arrow takes about 14 s to come back on its own.
-- **Flaming arrows.** After [Flaming Arrow](../upgrades/flaming-arrow.md) (at the [Guildhall](../buildings/guildhall-stone.md)), archers shoot burning arrows by themselves at buildings, ships and explosive carts. A burning arrow uses two arrows' worth of ammunition. A building it hits may catch fire, depending on its fire proofing, and fire spreads to buildings within 25 m.
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 30 m from approaching enemies, shooting as it goes.
-- **[Take Cart](../commands/take-cart.md)** and **[Eat Carrion](../commands/eat-carrion.md)** (a hurt archer can eat mutton).
+- **[Tirer une flèche](../commands/fire-arrow.md) :** 15 points de dégâts, environ une flèche toutes les 3,2 s, portée 70 m. Quand il ne voit pas directement sa cible, il tire en cloche par-dessus les murs et les collines, avec moins de précision.
+- **Munitions :** 6 flèches. Les munitions reviennent d'elles-mêmes d'environ 1 point par seconde, et plus vite à moins de 25 m d'un [chariot de ravitaillement](supply-wagon.md) (50 m après [Logistique](../upgrades/logistics.md)). Sans aide, une flèche met environ 14 s à revenir.
+- **Flèches enflammées.** Après la recherche [Flèches enflammées](../upgrades/flaming-arrow.md) (à la [maison des guildes](../buildings/guildhall-stone.md)), les archers tirent d'eux-mêmes des flèches enflammées sur les bâtiments, les navires et les charrettes explosives. Une flèche enflammée compte pour deux flèches de munitions. Le bâtiment touché peut prendre feu, selon sa résistance au feu, et l'incendie gagne les bâtiments à moins de 25 m.
+- **[Harceler](../commands/skirmish-mode.md) :** il recule pour rester à 30 m des ennemis qui approchent, tout en tirant.
+- **[Prendre la charrette](../commands/take-cart.md)** et **[Manger des charognes](../commands/eat-carrion.md)** (un archer blessé peut manger du mouton).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Unarmoured troops.** An arrow does 14 to a peasant or a javelin rider, 13 to an archer or a gunner, 13 to a mounted huntress.
-- **Gunners**: the game rates archers better against gunners than the other way round, and archers can shoot over cover, which gunners cannot.
-- **Cavalry from the side or behind**: 10 into a knight's flank, 14 into its rear, against 3 at the front.
+- **Troupes sans armure.** Une flèche inflige 14 à un paysan ou à un lanceur de javelot, 13 à un archer ou à un mousquetaire, 13 à une chasseresse à cheval.
+- **Mousquetaires** : le jeu juge les archers plus efficaces contre les mousquetaires que l'inverse, et les archers peuvent tirer par-dessus un abri, ce que les mousquetaires ne peuvent pas faire.
+- **Cavalerie de côté ou de dos** : 10 dans le flanc d'un chevalier, 14 dans son dos, contre 3 de face.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Armour from the front.** A knight's front takes 3, a [Man-at-Arms](pikeman.md) 3, an [Imperial Pikeman](man-at-arms.md) 1.
-- **Anything with arrow armour.** Siege engines, clerics, supply wagons, elementals, the Behemoth, Abaddon and the Archangel take only a quarter of an arrow's damage: against a mangonel's front that is nothing.
-- **Heavy cavalry.** A knight kills an archer in two blows (27 each); every kind of heavy cavalry is rated well against archers.
+- **Armures de face.** De face, un chevalier subit 3, un [homme d'armes](pikeman.md) 3, un [piquier impérial](man-at-arms.md) 1.
+- **Tout ce qui est protégé contre les flèches.** Les engins de siège, le clergé, les chariots de ravitaillement, les élémentaires, le béhémoth, Abaddon et l'Archange ne subissent que le quart des dégâts d'une flèche : contre l'avant d'un mangonneau, il n'en reste rien.
+- **Cavalerie lourde.** Un chevalier tue un archer en deux coups (27 chacun) ; toute la cavalerie lourde est jugée efficace contre les archers.
 
 ## Conseils <!-- #tips -->
 
-- Put archers behind spearmen or pikemen and let them shoot over the line.
-- Aim at flanks and rears; from the front, armoured troops barely notice arrows.
-- Keep a Supply Wagon near them in long fights; 6 arrows run out fast.
-- Use gunners or engines, not archers, against siege weapons.
+- Placez les archers derrière des lanciers ou des piquiers et faites-les tirer par-dessus la ligne.
+- Visez les flancs et les arrières ; de face, les troupes en armure sentent à peine les flèches.
+- Gardez un chariot de ravitaillement près d'eux dans les longs combats : 6 flèches partent vite.
+- Contre les engins de siège, employez des mousquetaires ou des engins, pas des archers.

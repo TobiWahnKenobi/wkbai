@@ -8,12 +8,12 @@ translation-of: c74deb9029f8
 
 ## Rôle <!-- #role -->
 
-Tells a [Cog](../units/cog.md) to fetch a unit: select the Cog and right-click the unit. The cursor shows the boarding sign over a unit it can take.
+Ordonne à une [cogue](../units/cog.md) d'aller chercher une unité : sélectionnez la cogue et faites un clic droit sur l'unité. Le curseur affiche le signe d'embarquement au-dessus d'une unité qu'elle peut prendre.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a unit of yours or of an ally that fits into what is left of the Cog's load of 40. Ships, [Abaddon](../units/abaddon.md) and [The Archangel, Sword of God](../units/michael.md) can't board.
-- **Effect:** the unit is told to board, and the Cog lands near it, as with [Board Vessel](board-vessel.md).
+- **Cible :** une de vos unités ou celle d'un allié qui tient dans la place restante de la cogue, dont la capacité est de 40. Les navires, [Abaddon](../units/abaddon.md) et [l'Archange, épée de Dieu](../units/michael.md) ne peuvent pas embarquer.
+- **Effet :** l'unité reçoit l'ordre d'embarquer, et la cogue accoste près d'elle, comme avec [Monter à bord](board-vessel.md).
 
 ## Proposé par <!-- #offered-by -->
 

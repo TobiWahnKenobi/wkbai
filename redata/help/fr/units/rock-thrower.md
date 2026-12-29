@@ -31,26 +31,26 @@ blueprint: Rock Thrower
 
 ## Rôle <!-- #role -->
 
-The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../buildings/henge.md) for 400 food. It needs the [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) or a [University](../buildings/university.md). It has 500 hit points, armour 15 at the front (11.75 on the sides, 1.5 behind) and throws 35-point rocks (50 to buildings) about every 3 seconds, from 15 m out to 95 m. It is a demon, and can't enter forest or rocky ground.
+La bête fomorienne est un géant païen qui lance des rochers, formé au [cercle de pierres](../buildings/henge.md) pour 400 nourriture. Elle exige le sacrifice [Invoquer les Fomoires](../upgrades/sacrifice-for-the-formorians.md) ou une [université](../buildings/university.md). Elle a 500 points de vie, une armure de 15 à l'avant (11,75 sur les côtés, 1,5 à l'arrière) et lance des rochers à 35 (50 contre les bâtiments) toutes les 3 secondes environ, de 15 m à 95 m. C'est un démon, et elle ne peut entrer ni en forêt ni en terrain rocheux.
 
 ## Capacités <!-- #abilities -->
 
-- **[Throw Rock](../commands/throw-rock.md):** out of range, it walks closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three rocks; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after a quick burst of three it throws about one rock every 28 seconds.
-- It has no melee attack at all.
-- Arrows do it only a quarter of their damage.
+- **[Lancer un rocher](../commands/throw-rock.md) :** si la cible est hors de portée, elle s'en approche d'elle-même. Chaque rocher blesse aussi toutes les unités à moins de 8 m du point d'impact, y compris les vôtres et celles de vos alliés : un dixième de ses dégâts, moins l'armure de chacune.
+- **Munitions :** une barre de charge pleine contient trois rochers ; elle remonte d'environ 1 par seconde, et bien plus vite près d'un [chariot de ravitaillement](supply-wagon.md). Après une salve rapide de trois, la bête lance donc un rocher toutes les 28 secondes environ.
+- Elle n'a aucune attaque au corps à corps.
+- Les flèches ne lui font qu'un quart de leurs dégâts.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Buildings and other siege engines**, as for every siege weapon.
-- **Packed infantry**: 27 a rock through a [Spearman](spearman.md)'s front, with splash.
-- **Archers**, whose arrows barely hurt it.
+- **Les bâtiments et les autres engins de siège**, comme pour toute arme de siège.
+- **L'infanterie serrée** : 27 par rocher contre l'avant d'un [lancier](spearman.md), plus les éclats.
+- **Les archers**, dont les flèches la blessent à peine.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Exorcism**: as a demon it takes 100 from a [Priest](priest.md)'s exorcism.
-- **Cavalry from behind** (armour 1.5): a [Knight](knight.md) does 28 a blow, and the beast can't strike back.
-- **Gunners**: bullets do 5 a shot from the front, 18 from behind.
+- **L'exorcisme** : étant un démon, elle subit 100 de l'exorcisme d'un [prêtre](priest.md).
+- **La cavalerie, de dos** (armure de 1,5) : un [chevalier](knight.md) lui inflige 28 par coup, et la bête ne peut pas riposter.
+- **Les mousquetaires** : les balles infligent 5 par tir de face, 18 dans le dos.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -80,7 +80,7 @@ The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../build
 - [Ne pas tirer](../commands/hold-fire.md)
 - [Tirer à volonté](../commands/fire-at-will.md)
 - [Lancer un rocher](../commands/throw-rock.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
@@ -89,6 +89,6 @@ The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../build
 
 ## Conseils <!-- #tips -->
 
-- Its first three rocks come fast: open on the most important target.
-- Keep a [Supply Wagon](supply-wagon.md) near it to keep the rocks coming.
-- It can't defend itself: always leave troops with it.
+- Ses trois premiers rochers partent vite : commencez par la cible la plus importante.
+- Gardez un [chariot de ravitaillement](supply-wagon.md) près d'elle pour que les rochers continuent de pleuvoir.
+- Elle ne peut pas se défendre : laissez toujours des troupes avec elle.

@@ -12,12 +12,12 @@ translation-of: aaaca02e1016
 
 ## Rôle <!-- #role -->
 
-Ends a [Scout](../units/scout.md)'s [Recon](recon.md): he stops exploring and waits for your orders.
+Met fin à la [reconnaissance](recon.md) d'un [éclaireur](../units/scout.md) : il cesse d'explorer et attend vos ordres.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the exploring scout and click the button. It shows only while he is on recon.
-- **What happens:** he stops where he is, no longer runs from enemies by himself, and is under your direct command again. The button turns back into Recon.
+- **Donner l'ordre :** sélectionnez l'éclaireur en exploration et cliquez sur le bouton. Il n'apparaît que pendant la reconnaissance.
+- **Ce qui se passe :** il s'arrête là où il est, ne fuit plus l'ennemi de lui-même et se retrouve sous vos ordres directs. Le bouton redevient « Partir en reconnaissance ».
 
 ## Proposé par <!-- #offered-by -->
 

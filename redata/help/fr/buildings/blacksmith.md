@@ -27,19 +27,19 @@ blueprint: Blacksmith
 
 ## Rôle <!-- #role -->
 
-The blacksmith researches better weapons and armour for every kind of soldier: heavy and light infantry, heavy and light cavalry. Each line has three steps; the second needs your Manor's second level (Keep), the third its third level (Castle).
+La forge permet de rechercher de meilleures armes et armures pour tous les types de soldats : infanterie lourde et légère, cavalerie lourde et légère. Chaque série compte trois étapes ; la deuxième exige le deuxième niveau de votre manoir (donjon), la troisième son troisième niveau (château).
 
 ## Effet <!-- #what-it-does -->
 
-- **Research:** three steps of weapons and armour for each of heavy and light infantry and heavy and light cavalry (see the list below). The later steps wait for your Keep and Castle.
-- **Towers too:** the light infantry weapons also sharpen the arrows of your Manor, forts, watch towers and wall towers.
+- **Recherches :** trois étapes d'armes et d'armures pour l'infanterie lourde, l'infanterie légère, la cavalerie lourde et la cavalerie légère (voir la liste ci-dessous). Les étapes suivantes attendent votre donjon, puis votre château.
+- **Les tours aussi :** les armes de l'infanterie légère rendent également plus acérées les flèches de votre manoir, de vos forts, de vos tours de guet et des tours de vos murs.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 10% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 500.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 10 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -67,5 +67,5 @@ The blacksmith researches better weapons and armour for every kind of soldier: h
 
 ## Conseils <!-- #tips -->
 
-- Upgrade the kind of troops you actually use most.
-- It needs a Guildhall.
+- Améliorez d'abord le type de troupes que vous utilisez vraiment le plus.
+- Elle nécessite une maison des guildes.

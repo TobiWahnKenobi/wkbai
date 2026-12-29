@@ -30,20 +30,20 @@ blueprint: Pagan Pikeman
 
 ## Rôle <!-- #role -->
 
-The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-point blow every 2.5 seconds and armour 18 from the front, 9 on the sides and 3 from behind, for 70 food and 20 gold. The [Hall of Warriors](../buildings/hall-of-warriors.md) trains it once you have built [The Wickerman](../buildings/wickerman.md) (or the battle-gathering sacrifice was made).
+Le guerrier du soleil est le plus lourd des fantassins païens : 200 points de vie, un coup à 40 toutes les 2,5 secondes et une armure de 18 à l'avant, 9 sur les côtés et 3 à l'arrière, pour 70 nourriture et 20 or. La [salle des guerriers](../buildings/hall-of-warriors.md) le forme dès que vous avez construit l'[Homme d'osier](../buildings/wickerman.md) (ou que le sacrifice du rassemblement guerrier a été accompli).
 
 ## Fort contre <!-- #strong-against -->
 
-- **Cavalry from the front.** A [Knight](knight.md) does 11 a blow to it and takes 28. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Missiles from the front.** Archers and gunners do 1 or 2 a shot through armour 18.
-- **Other heavy infantry.** It hits a [Man-at-Arms](pikeman.md) for 28 and takes 17.
-- **Siege engines up close**: 35 a blow to a [Mangonel](mangonel.md).
+- **La cavalerie, de face.** Un [chevalier](knight.md) lui inflige 11 par coup et en encaisse 28. La cavalerie lourde qui frappe de face une infanterie lourde en formation se cabre et s'éloigne après un seul coup, sauf si elle attaque en coin.
+- **Les projectiles, de face.** Les archers et les mousquetaires infligent 1 ou 2 par tir à travers une armure de 18.
+- **Les autres infanteries lourdes.** Il inflige 28 à un [homme d'armes](pikeman.md) et en encaisse 17.
+- **Les engins de siège, de près** : 35 par coup contre un [mangonneau](mangonel.md).
 
 ## Faible contre <!-- #weak-against -->
 
-- **Flanks and rear** (armour 9 and 3): a knight from behind does 26 a blow; mounted archers that circle it do 15 to 17 a shot in the back.
-- **Heavy siege and monsters**: [Trebuchet](trebuchet.md) stones (57), rockets (armour doesn't count), the [Imperial War Elephant](war-elephant.md) (32 a blow, and it hits several men at once).
-- It is slow (speed 3).
+- **Les attaques de flanc et de dos** (armure de 9 et de 3) : un chevalier dans son dos lui inflige 26 par coup ; les archers montés qui tournent autour de lui infligent 15 à 17 par tir dans le dos.
+- **Les engins de siège lourds et les monstres** : les pierres de [trébuchet](trebuchet.md) (57), les fusées (l'armure ne compte pas), l'[éléphant de guerre impérial](war-elephant.md) (32 par coup, et il touche plusieurs hommes à la fois).
+- Il est lent (vitesse de 3).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -77,7 +77,7 @@ The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-
 - [Interroger](../commands/interrogate.md)
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -89,6 +89,6 @@ The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-
 
 ## Conseils <!-- #tips -->
 
-- Use it as the anvil of a Pagan army, with [Huntresses](pagan-archer-upgrade.md) or [Mounted Huntresses](pagan-mounted-bowoman.md) behind.
-- Keep the front towards the enemy and the flanks covered by spearwomen.
-- Enemy succubi can [charm](../commands/charm.md) it: against another Pagan player, keep your own Arch Druid or holy buildings near, as they make the spell fail.
+- Faites-en l'enclume d'une armée païenne, avec des [chasseresses du soleil](pagan-archer-upgrade.md) ou des [chasseresses à cheval](pagan-mounted-bowoman.md) derrière lui.
+- Gardez le front tourné vers l'ennemi et les flancs couverts par des guerrières de l'aube.
+- Les succubes ennemies peuvent le [charmer](../commands/charm.md) : contre un autre joueur païen, gardez à proximité votre archidruide ou vos bâtiments sacrés, qui font échouer le sort.

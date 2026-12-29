@@ -8,15 +8,15 @@ translation-of: 77acce127564
 
 ## Rôle <!-- #role -->
 
-[Abaddon](../units/abaddon.md) fights on his own: from the moment he appears he marches against your enemies by himself. This order chooses which enemy player he goes after.
+[Abaddon](../units/abaddon.md) se bat à sa guise : dès son apparition, il marche tout seul contre vos ennemis. Cet ordre choisit le joueur ennemi auquel il s'en prend.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** right-click any unit or building of the enemy player you want him to destroy (the attack cursor shows).
-- **Effect:** he turns his campaign against that player. He goes first for its houses of the faith, the nearest first: the [Cathedral](../buildings/cathedral-stone.md), [Church](../buildings/church-stone.md), [Holy Chapter](../buildings/holy-chapter.md), [Scriptorium](../buildings/scriptorium.md) and [Monastery](../buildings/monastery.md). Then he goes for all of that player's units and buildings, walls apart, the nearest first.
-- **On the way:** enemies that come within 100 m are dealt with first. He uses his special attack whenever his charge bar is full and enemies are in sight.
-- **Afterwards:** when that player has nothing left, he goes back to fighting all your enemies.
-- **Limits:** right-clicking the player he is already fighting changes nothing.
+- **Donner l'ordre :** faites un clic droit sur n'importe quelle unité ou n'importe quel bâtiment du joueur ennemi que vous voulez voir détruit (le curseur d'attaque apparaît).
+- **Effet :** il tourne sa campagne contre ce joueur. Il s'attaque d'abord à ses lieux de culte, en commençant par le plus proche : la [cathédrale](../buildings/cathedral-stone.md), l'[église](../buildings/church-stone.md), le [saint chapitre](../buildings/holy-chapter.md), le [scriptorium](../buildings/scriptorium.md) et le [monastère](../buildings/monastery.md). Il s'en prend ensuite à toutes les unités et à tous les bâtiments de ce joueur, sauf les murs, toujours au plus proche d'abord.
+- **En chemin :** il règle d'abord leur compte aux ennemis qui approchent à moins de 100 m. Il lance son attaque spéciale chaque fois que sa barre de charge est pleine et que des ennemis sont en vue.
+- **Ensuite :** quand ce joueur n'a plus rien, il recommence à combattre tous vos ennemis.
+- **Limites :** un clic droit sur le joueur qu'il combat déjà ne change rien.
 
 ## Proposé par <!-- #offered-by -->
 

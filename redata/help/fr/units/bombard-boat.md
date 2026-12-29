@@ -32,7 +32,7 @@ blueprint: Bombard Boat
 
 ## Rôle <!-- #role -->
 
-The Galleass is the heaviest warship: 700 hit points, armour 22 on every side and a cannon that fires 50-point balls (35 to buildings) every 10 seconds out to about 150 m. It costs 800 wood and 100 gold. It never runs out of shot.
+La galéasse est le plus lourd des navires de guerre : 700 points de vie, une armure de 22 de tous côtés et un canon qui tire des boulets à 50 (35 aux bâtiments) toutes les 10 secondes, jusqu'à 150 m environ. Elle coûte 800 bois et 100 or. Elle n'est jamais à court de boulets.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -66,22 +66,22 @@ The Galleass is the heaviest warship: 700 hit points, armour 22 on every side an
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire (Bombard)](../commands/fire-bombard.md):** 50 damage and 35 structure damage, every 10 s. Every unit within 8 m of the hit, yours included, takes a tenth of the damage. Unlike the land bombard it has no shortest range and no ammunition limit.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Feu (bombarde)](../commands/fire-bombard.md) :** 50 points de dégâts et 35 aux bâtiments, toutes les 10 s. Chaque unité à moins de 8 m de l'impact, les vôtres comprises, subit un dixième des dégâts. Contrairement à la bombarde terrestre, elle n'a ni portée minimale ni munitions limitées.
+- **[Réparer (au port)](../commands/docking.md) :** à moins de 25 m de votre port, le navire récupère 10 points de vie par seconde, pour 1 bois par seconde.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Other ships.** 42 a ball to a [Corsair](arrow-boat.md), 25 to a [Cog](cog.md)'s bow and 40 to its side; a [Fire Boat](fire-boat.md) dies to two balls.
-- **Coastal towns and troops on the shore**, from far out of their reach.
+- **Autres navires.** 42 par boulet à un [corsaire](arrow-boat.md), 25 à la proue d'une [cogue](cog.md) et 40 à son flanc ; deux boulets suffisent pour un [brûlot](fire-boat.md).
+- **Villes côtières et troupes sur le rivage**, de bien plus loin qu'elles ne peuvent tirer.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Fire Boats in numbers.** Each does 8 an arrow through its armour, three arrows every 2 s, and they are fast.
-- **Slow shots.** One ball every 10 s misses moving targets easily.
+- **Brûlots en nombre.** Chacun inflige 8 par flèche à travers son armure, à raison de trois flèches toutes les 2 s, et ils sont rapides.
+- **Tir lent.** Avec un boulet toutes les 10 s, elle manque facilement les cibles mobiles.
 
 ## Conseils <!-- #tips -->
 
-- It rules the water and shells coastal towns from out of their reach.
-- Keep Corsairs with it to sink Fire Boats before they close in.
+- Elle règne sur les eaux et pilonne les villes côtières hors de leur portée.
+- Accompagnez-la de corsaires pour couler les brûlots avant qu'ils ne soient trop près.

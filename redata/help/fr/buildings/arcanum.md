@@ -27,20 +27,20 @@ blueprint: Arcanum
 
 ## Rôle <!-- #role -->
 
-The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](../upgrades/infernal-engine.md) and the [Invoke Hecate](../upgrades/undead-legion.md). It needs a Temple of the Moon and an Observatory, and it turns your Castle into a Palace.
+L'arcanum permet de rechercher les [projectiles explosifs](../upgrades/grapeshot.md), le [ver de mort](../upgrades/infernal-engine.md) et [Invoquer Hécate](../upgrades/undead-legion.md). Il nécessite un temple de la Lune et un observatoire, et il transforme votre château en palais.
 
 ## Effet <!-- #what-it-does -->
 
-- **Research:** Explosives, the DeathWyrm and Invoke Hecate (see the list below).
-- **Dark portals:** with an Arcanum, druids and priestesses can open dark portals.
-- **Palace:** finishing it turns your Castle into a Palace: Pagan if your Castle is Pagan, else Renaissance ([the five paths](../mechanics/alignment.md#the-five-paths)).
+- **Recherches :** Projectiles explosifs, Ver de mort et Invoquer Hécate (voir la liste ci-dessous).
+- **Portails obscurs :** avec un arcanum, druides et prêtresses peuvent ouvrir des portails obscurs.
+- **Palais :** une fois terminé, il transforme votre château en palais : païen si votre château est païen, sinon de la Renaissance ([les cinq voies](../mechanics/alignment.md#the-five-paths)).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 2000. As strong as a Castle.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 2000. Aussi solide qu'un château.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** ininflammable. Les flèches enflammées n'y mettent pas le feu ; en revanche, un espion incendiaire, le feu grégeois ou la foudre peuvent encore l'embraser.
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](.
 
 ## Conseils <!-- #tips -->
 
-- With an Arcanum, druids and priestesses can open dark portals.
+- Avec un arcanum, druides et prêtresses peuvent ouvrir des portails obscurs.

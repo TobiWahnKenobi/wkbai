@@ -8,14 +8,14 @@ translation-of: 128e54c5e5aa
 
 ## Rôle <!-- #role -->
 
-Starts a [Cart](../units/cart.md)'s round trip with the stores it carries: it takes them to your stock and then goes back to its Village for the next load. Right-click your Manor-type building or a [Warehouse](../buildings/warehouse-stone.md) with the cart; the cursor shows the delivery cursor.
+Lance l'aller-retour d'une [charrette](../units/cart.md) avec les marchandises qu'elle porte : elle les livre à vos réserves, puis retourne à son village chercher le chargement suivant. Avec la charrette, faites un clic droit sur votre résidence ou sur un [entrepôt](../buildings/warehouse-stone.md) ; le curseur de livraison apparaît.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Where it unloads:** the nearest Manor-type building or Warehouse of yours that it can reach. A [Village](../buildings/village-wood.md) of yours that lies on the way, nearer to that store, takes the load instead. If the cart's own Village has a [supply line](set-up-overland-supply-route.md), the load goes there.
-- **What arrives:** wood, food and gold as they are, each stone as 2 materials. Food carried by cart isn't cut for upkeep a second time.
-- **Back at the Village:** the cart waits until the village holds at least 50 goods and no other cart is loading there (it checks every 5 seconds), then loads up to 500 of whatever the village holds, and sets off again.
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
+- **Où elle décharge :** à la résidence ou à l'entrepôt les plus proches qu'elle peut atteindre. Si l'un de vos [villages](../buildings/village-wood.md) se trouve sur le chemin, plus près de ce bâtiment, c'est lui qui reçoit le chargement. Si le village de la charrette a une [ligne de ravitaillement](set-up-overland-supply-route.md), le chargement va à sa destination.
+- **Ce qui arrive :** le bois, la nourriture et l'or tels quels, chaque pierre sous forme de 2 matériaux. La nourriture transportée par charrette n'est pas amputée une seconde fois pour nourrir l'armée.
+- **De retour au village :** la charrette attend que le village contienne au moins 50 marchandises et qu'aucune autre charrette n'y charge (elle vérifie toutes les 5 secondes), puis charge jusqu'à 500 unités de ce que le village contient et repart.
+- **Un espion à l'intérieur :** un espion caché dans la charrette ([Monter dans la charrette](enter-cart.md)) en descend quand elle décharge.
 
 ## Proposé par <!-- #offered-by -->
 

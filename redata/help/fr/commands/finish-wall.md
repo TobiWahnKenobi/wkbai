@@ -8,13 +8,13 @@ translation-of: 204f78062cba
 
 ## Rôle <!-- #role -->
 
-Sends peasants or sappers to finish an unfinished wall. Right-click a wall piece or gatehouse under construction; the cursor shows the repair cursor when it fits.
+Envoie des paysans ou des sapeurs achever un mur. Faites un clic droit sur un tronçon de mur ou une porte en construction ; le curseur de réparation apparaît quand l'ordre est possible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an unfinished wall piece, corner or gatehouse that isn't burning.
-- **The work:** the same as [Build Wall](build-wall.md): a fixed share each second, at most two builders on one piece, and from there on to the nearest unfinished piece within 50 m until none are left. Because they always take the nearest piece, they may start next to the one you clicked.
-- **Cost:** nothing more; the wall was paid when you placed it.
+- **Cible :** un tronçon de mur, un angle ou une porte inachevés qui ne brûlent pas.
+- **Le travail :** le même que pour [Construire un mur](build-wall.md) : une part fixe par seconde, deux bâtisseurs au plus par tronçon, puis au tronçon inachevé le plus proche à moins de 50 m, jusqu'à ce qu'il n'en reste plus. Comme ils prennent toujours le plus proche, ils peuvent commencer à côté de celui sur lequel vous avez cliqué.
+- **Coût :** rien de plus ; le mur a été payé quand vous l'avez placé.
 
 ## Proposé par <!-- #offered-by -->
 

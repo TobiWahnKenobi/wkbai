@@ -21,7 +21,7 @@ translation-of: bff1ddef5c02
 
 ## Rôle <!-- #role -->
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better armour. This is the last of three steps; it is offered once your Manor has grown into a Castle, and needs the second step.
+Une recherche de la forge qui donne à vos fantassins lourds ([lanciers](../units/spearman.md), [hommes d'armes](../units/pikeman.md), [piquiers impériaux](../units/man-at-arms.md), guerrières de l'aube et guerriers du soleil païens, barbares, mercenaires et miliciens) de meilleures armures. C'est la dernière de trois étapes ; elle est proposée dès que votre manoir est devenu un château et demande la deuxième étape.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/s
 
 ## Conseils <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Chaque étape coûte plus cher que la précédente : recherchez la série sur laquelle repose votre armée.
+- La recherche profite aussi bien aux unités déjà en campagne qu'aux nouvelles.

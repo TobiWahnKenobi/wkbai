@@ -20,7 +20,7 @@ translation-of: f523536497db
 
 ## Rôle <!-- #role -->
 
-Raises your [Monastery](../buildings/monastery.md) into a [Holy Chapter](../buildings/holy-chapter.md), which trains monastic knights. It needs a Cathedral and costs 100 gold.
+Transforme votre [monastère](../buildings/monastery.md) en [saint chapitre](../buildings/holy-chapter.md), qui forme des guerriers saints. Demande une cathédrale et coûte 100 or.
 
 ## Recherché à <!-- #researched-at -->
 

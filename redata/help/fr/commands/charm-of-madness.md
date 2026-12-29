@@ -12,14 +12,14 @@ translation-of: ded02d7f7623
 
 ## Rôle <!-- #role -->
 
-Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm of Madness](../upgrades/charm-of-madness.md) research. It doesn't touch any unit: it fills one enemy's minimap with false alarms for 40 seconds, so they can't tell where the real attacks are.
+Se lance depuis votre [temple de la Lune](../buildings/black-mass.md) après la recherche [Charme de folie](../upgrades/charm-of-madness.md). Il ne touche aucune unité : il remplit la minicarte d'un ennemi de fausses alertes pendant 40 secondes, pour qu'il ne sache plus où ont lieu les vraies attaques.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy building or unit. Click the button, then the target. There is no range limit.
-- **Effect:** every 2 s the target's owner sees five blinking dots in your colour at random places up to 200 m around the target on their minimap, and now and then hears a false alarm (a fire or a scout's warning).
-- **Duration:** 40 s.
-- **Cost:** 300 mana, the temple's whole bar. The temple's bar holds 300 and refills by 2 every 1.9 s (almost 5 minutes from empty to full).
+- **Cible :** un bâtiment ou une unité de l'ennemi. Cliquez sur le bouton, puis sur la cible. Aucune limite de portée.
+- **Effet :** toutes les 2 s, le propriétaire de la cible voit sur sa minicarte cinq points de votre couleur clignoter à des endroits tirés au hasard, jusqu'à 200 m autour de la cible, et entend de temps en temps une fausse alerte (un incendie ou l'avertissement d'un éclaireur).
+- **Durée :** 40 s.
+- **Coût :** 300 mana, soit toute la barre du temple. Celle-ci contient 300 points et remonte de 2 toutes les 1,9 s (presque 5 minutes de vide à pleine).
 
 ## Proposé par <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm
 
 ## Conseils <!-- #tips -->
 
-- Cast it on a building far from your real attack, just before the attack starts.
+- Lancez-le sur un bâtiment éloigné de votre véritable attaque, juste avant qu'elle ne commence.

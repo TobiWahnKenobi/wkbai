@@ -27,21 +27,21 @@ blueprint: Wickerman
 
 ## Rôle <!-- #role -->
 
-The Wickerman is the crown of the pure Pagan path. Building it strengthens your heavy horsemen and Pagan archers, unlocks Pagan pikemen, and lets you make the [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) that brings the demon lord.
+L'Homme d'osier est le couronnement de la voie païenne pure. Le construire renforce vos cavaliers de bataille et vos chasseresses de l'aube, débloque les guerriers du soleil et vous permet d'accomplir le sacrifice [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md), qui fait venir le seigneur démon.
 
 ## Effet <!-- #what-it-does -->
 
-- **When it is finished:** heavy horsemen and Pagan archers grow stronger and Pagan pikemen open up.
-- **Abaddon:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 seconds) brings the demon lord [Abaddon](../units/abaddon.md).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Palace:** finishing it turns your Castle into the Pagan Palace.
+- **Une fois terminé :** cavaliers de bataille et chasseresses de l'aube gagnent en puissance et les guerriers du soleil deviennent accessibles.
+- **Abaddon :** [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 secondes) fait venir le seigneur démon [Abaddon](../units/abaddon.md).
+- **Sacrifices :** pendant qu'un sacrifice est en cours ici, sélectionnez des paysans et faites un clic droit sur le bâtiment ([Sacrifice à l'Homme d'osier](../commands/wickerman-sacrifice.md)). Chaque paysan brûlé raccourcit l'attente de 10 secondes.
+- **Palais païen :** une fois terminé, il transforme votre château en palais païen.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 500. A straw giant: weak, and it burns easily.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 30% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 500. Un géant de paille : fragile, et il brûle facilement.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 30 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -73,5 +73,5 @@ The Wickerman is the crown of the pure Pagan path. Building it strengthens your 
 
 ## Conseils <!-- #tips -->
 
-- It costs 1000 wood and 100 gold and takes 200 seconds to build: defend it while it goes up.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Il coûte 1000 bois et 100 or, et sa construction dure 200 secondes : défendez-le pendant qu'il s'élève.
+- Une fois ce bâtiment construit, mousquetaires, bombardes, banque et université ne sont plus proposés.

@@ -32,7 +32,7 @@ blueprint: Infernal Engine
 
 ## Rôle <!-- #role -->
 
-The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 500 hit points and three ranged attacks, a stone that hits for 70 (60 to buildings), a poison cloud and a patch of slime. It costs 400 food and 50 gold. It is slow (speed 3.5), has armour 5 at the front and almost none behind, and does not fire on its own until you tell it to.
+Le ver de mort est la machine de guerre païenne du [cercle de pierres](../buildings/henge.md) : 500 points de vie et trois attaques à distance, une pierre qui frappe à 70 (60 aux bâtiments), un nuage de poison et une flaque de bave. Il coûte 400 nourriture et 50 or. Il est lent (vitesse 3,5), a une armure de 5 à l'avant et presque rien à l'arrière, et ne tire pas tant que vous ne le lui ordonnez pas.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -65,7 +65,7 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 - [Cracher de la bile empoisonnée](../commands/poison-bile.md)
 - [Projeter de la bave](../commands/squirt-ichor.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
 - [Se déplacer](../commands/move.md)
@@ -73,29 +73,29 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 
 ## Capacités <!-- #abilities -->
 
-All three attacks reach 60 m and draw on a charge bar of 60 that starts empty and refills by itself at about 1 point a second.
+Les trois attaques portent à 60 m et puisent dans une barre de charge de 60 points, vide au départ, qui se remplit d'elle-même d'environ 1 point par seconde.
 
-- **[Spit Gallstone](../commands/spit-projectile.md):** 2 charge a shot. 70 damage and 60 structure damage, minus armour. Every unit within 8 m of the hit, yours included, takes a tenth of that.
-- **[Squirt Poison Bile](../commands/poison-bile.md):** 30 charge. Every unit within 15 m of where it lands, of any side, loses 10 hit points every 3 s, 8 times (up to 80 in about 24 s).
-- **[Squirt Slime](../commands/squirt-ichor.md):** 50 charge. A 15 m patch where everyone loses 2 hit points a second and slows to a crawl (speed 1) for about 31 s.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Cracher un calcul biliaire](../commands/spit-projectile.md) :** 2 points de charge par tir. 70 points de dégâts et 60 aux bâtiments, moins l'armure. Chaque unité à moins de 8 m de l'impact, les vôtres comprises, en subit un dixième.
+- **[Cracher de la bile empoisonnée](../commands/poison-bile.md) :** 30 points de charge. Chaque unité à moins de 15 m du point de chute, quel que soit son camp, perd 10 points de vie toutes les 3 s, 8 fois (jusqu'à 80 en 24 s environ).
+- **[Projeter de la bave](../commands/squirt-ichor.md) :** 50 points de charge. Une flaque de 15 m où tout le monde perd 2 points de vie par seconde et se traîne (vitesse 1) pendant environ 31 s.
+- **Démoniaque :** la flamme sacrée lui inflige le double de dégâts et l'ordre [Exorciser les démons](../commands/exorcism.md) agit sur lui.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Everything at range.** 70 a stone: 58 against a knight, 55 against an [Imperial Pikeman](man-at-arms.md).
-- **Blobs of troops.** Poison bile and slime hit whole formations, through armour, and the slime holds them in place for your other weapons.
-- **Buildings**: 60 structure damage a stone.
+- **Tout, à distance.** 70 par pierre : 58 contre un chevalier, 55 contre un [piquier impérial](man-at-arms.md).
+- **Paquets de troupes.** La bile et la bave touchent des formations entières, à travers les armures, et la bave les retient sur place pour vos autres armes.
+- **Bâtiments** : 60 points de dégâts aux bâtiments par pierre.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Cavalry and fast troops.** Every kind of cavalry is rated very well against it; a knight does 24 a blow from the front and 28 from behind.
-- **Archers and gunners**: it has no arrow armour, so an arrow does 10 and a bullet 15.
-- **Your own troops in the way**: bile and slime hurt your units as much as the enemy's.
+- **Cavalerie et troupes rapides.** Toute la cavalerie est jugée très efficace contre lui ; un chevalier lui inflige 24 par coup de face et 28 de dos.
+- **Archers et mousquetaires** : il n'est pas protégé contre les flèches, une flèche inflige donc 10 et une balle 15.
+- **Vos propres troupes sur le passage** : la bile et la bave blessent vos unités autant que celles de l'ennemi.
 
 ## Conseils <!-- #tips -->
 
-- Keep it behind your line and order it to fire; it waits for orders.
-- Slime a formation, then shoot it with stones while it crawls.
-- Keep your own troops out of the bile and slime.
+- Gardez-le derrière votre ligne et ordonnez-lui de tirer ; il attend vos ordres.
+- Couvrez une formation de bave, puis bombardez-la de pierres pendant qu'elle se traîne.
+- Tenez vos propres troupes à l'écart de la bile et de la bave.

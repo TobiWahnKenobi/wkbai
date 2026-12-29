@@ -31,7 +31,7 @@ blueprint: Arrow Boat
 
 ## Rôle <!-- #role -->
 
-The Corsair is a warship full of archers: 300 hit points, armour 8 on every side and volleys of three bolts, each for 26. It costs 100 food and 400 wood at the [Dock](../buildings/dock-wood.md). It never runs out of bolts.
+Le corsaire est un navire de guerre rempli d'archers : 300 points de vie, une armure de 8 de tous côtés et des salves de trois traits, à 26 chacun. Il coûte 100 nourriture et 400 bois au [port](../buildings/dock-wood.md). Il n'est jamais à court de traits.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -65,26 +65,26 @@ The Corsair is a warship full of archers: 300 hit points, armour 8 on every side
 
 ## Capacités <!-- #abilities -->
 
-- **[Flaming Arrow Salvo](../commands/arrow-boat-attack.md):** left to itself, it shoots 3 bolts every 4 s at up to the 3 nearest enemy units within 70 m. Given a target, it puts all 3 bolts into it every 5 s.
-- Its bolts count as arrows: anything with arrow armour takes only a quarter.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Salve de flèches enflammées](../commands/arrow-boat-attack.md) :** livré à lui-même, il tire 3 traits toutes les 4 s sur les ennemis les plus proches, 3 au plus, à moins de 70 m. Si vous lui désignez une cible, il lui envoie les 3 traits toutes les 5 s.
+- Ses traits comptent comme des flèches : tout ce qui est protégé contre les flèches ne subit que le quart des dégâts.
+- **[Réparer (au port)](../commands/docking.md) :** à moins de 25 m de votre port, le navire récupère 10 points de vie par seconde, pour 1 bois par seconde.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Fire Boats.** Three bolts do 25 each to a Fire Boat's 70 hit points: one volley sinks it.
-- **Troops on the shore.** 24 a bolt to an archer, 14 to a knight, three bolts at a time.
-- **Cogs from the side** (16 a bolt) and anything without armour.
+- **Brûlots.** Trois traits infligent 25 chacun à un brûlot, qui n'a que 70 points de vie : une salve le coule.
+- **Troupes sur le rivage.** 24 par trait à un archer, 14 à un chevalier, trois traits à la fois.
+- **Cogues de côté** (16 par trait) et tout ce qui n'a pas d'armure.
 
 ## Faible contre <!-- #weak-against -->
 
-- **[Galleasses](bombard-boat.md)**: armour 22 lets only 4 of each bolt through, while each Galleass ball does 42.
-- **Siege engines and clerics on the shore**, with their arrow armour.
-- **Massed Fire Boats** if it cannot sink them first: each one does 22 an arrow, three arrows every 2 s.
+- **[Galéasses](bombard-boat.md)** : leur armure de 22 ne laisse passer que 4 de chaque trait, alors que chaque boulet de galéasse inflige 42.
+- **Engins de siège et clergé sur le rivage**, protégés contre les flèches.
+- **Brûlots en masse**, s'il ne peut pas les couler d'abord : chacun inflige 22 par flèche, à raison de trois flèches toutes les 2 s.
 
 ## Conseils <!-- #tips -->
 
-- Clear enemy ships and shore troops before your cogs land.
-- Hunt Fire Boats with it; leave Galleasses to your own Galleasses.
-- Send it home to the dock to repair between fights.
+- Éliminez les navires ennemis et les troupes du rivage avant que vos cogues n'accostent.
+- Chassez les brûlots avec lui ; laissez les galéasses à vos propres galéasses.
+- Entre deux combats, renvoyez-le au port pour le réparer.

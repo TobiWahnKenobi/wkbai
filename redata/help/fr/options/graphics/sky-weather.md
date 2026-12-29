@@ -1,118 +1,118 @@
 ---
-title: Sky and weather
+title: Ciel et météo
 order: 20
 translation-of: 13db882d4ff3
 ---
 
-# Sky and weather <!-- #sky-and-weather -->
+# Ciel et météo <!-- #sky-and-weather -->
 
-The sky and its clouds, and how much of the weather is drawn. Which weather a game has, and whether its clouds are fair or stormy, is chosen in the lobby's [Seasons & Weather tab](../../ui/frontend/skirmish/weather.md); this page only decides how it looks.
+Le ciel et ses nuages, et la part du temps qu'il fait qui est dessinée. Le temps d'une partie, et l'allure de ses nuages, de beau temps ou d'orage, se choisissent dans l'[onglet Saisons et météo](../../ui/frontend/skirmish/weather.md) du salon ; cette page ne décide que de leur aspect.
 
-![Graphics > Sky and weather](shot:options-sky)
+![Graphismes > Ciel et météo](shot:options-sky)
 
-## Sky <!-- #sky -->
+## Ciel <!-- #sky -->
 
-On (the default): the sky is drawn. Off: no sky is drawn behind the landscape, and Sky model is greyed out.
+Activé (par défaut) : le ciel est dessiné. Désactivé : aucun ciel n'est dessiné derrière le paysage, et « Modèle de ciel » est grisé.
 
-## Sky model <!-- #sky-model -->
+## Modèle de ciel <!-- #sky-model -->
 
-How the sky behind the volumetric clouds is drawn:
+Comment est dessiné le ciel derrière les nuages volumétriques :
 
-- **Normal:** the original's painted sky.
-- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it. Near the horizon the sun and the moon look up to half as wide again.
+- **Normal :** le ciel peint de l'original.
+- **Physique** (par défaut) : un ciel calculé d'après la position du soleil : le bleu au zénith (clair à midi), la brume à l'horizon dans les couleurs mêmes du ciel, plus chaude du côté d'un soleil bas, et l'ombre de la Terre qui monte après le coucher du soleil. À l'aube et au crépuscule, le ciel passe du jaune du soleil au bleu par le turquoise, et à l'opposé du soleil s'élève la bande sombre de l'ombre de la Terre, surmontée d'une bande rose. Près de l'horizon, le soleil et la lune paraissent jusqu'à moitié plus larges.
 
-Needs Sky on and Clouds set to Volumetric. **Cost:** none to speak of.
+Demande « Ciel » activé et « Nuages » sur Volumétriques. **Coût :** pour ainsi dire aucun.
 
-## Cloud shadows <!-- #cloud-shadows -->
+## Ombres des nuages <!-- #cloud-shadows -->
 
-On (the default): the shadows of clouds pass over the land. Off: no cloud shadows, and the Clouds settings below are greyed out.
+Activé (par défaut) : les ombres des nuages passent sur le pays. Désactivé : aucune ombre de nuage, et les réglages des nuages ci-dessous sont grisés.
 
-## Clouds <!-- #clouds -->
+## Nuages <!-- #clouds -->
 
-How the clouds are made. Needs Cloud shadows.
+Comment les nuages sont faits. Demande « Ombres des nuages ».
 
-- **Original:** the original's cloud shadows, a pattern scrolling over the ground.
-- **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
-- **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather. Their undersides are grey by how much cloud stands above them: a thin sheet stays white to its base, a tall heap goes grey underneath and a deep rain cloud dark. In moist air the clouds grow taller, in dry air they stay flatter.
+- **Original :** les ombres de nuages de l'original, un motif qui défile sur le sol.
+- **Ombres mouvantes :** un champ de nuages qui dérive avec le vent ; ses ombres tombent là où le soleil les place.
+- **Rayons de lumière :** la même chose, avec des rayons de soleil dans l'air entre les ombres.
+- **Volumétriques** (par défaut) : aussi de vrais nuages dans le ciel, éclairés dans toute leur épaisseur, avec des bords lumineux du côté du soleil. Leurs bords sont doux de près et plus fermes au loin. Le ciel porte plusieurs sortes de nuages selon les régions : de longues rues de nuages couchées dans le sens du vent (tel qu'il soufflait au début de la partie), des troupeaux de petits flocons, des cumulus ronds et d'énormes amas de plus d'un kilomètre de large. Ils se forment, dérivent et changent avec le temps. Leur dessous est plus ou moins gris selon l'épaisseur de nuage au-dessus : une mince couche reste blanche jusqu'à sa base, un haut amas grisonne par-dessous, et un profond nuage de pluie est sombre. Dans l'air humide, les nuages montent plus haut ; dans l'air sec, ils restent plus plats.
 
-**Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
+**Au coucher du soleil et à l'aube :** avec le [modèle de ciel Physique](#sky-model), tant que le soleil est à quelques degrés au-dessus de l'horizon ou juste au-dessous, les crêtes des nuages et leurs flancs tournés vers lui s'embrasent d'or, d'orange puis de rouge à mesure qu'il descend, sur des corps gris violacé ; les nuages à l'opposé du soleil prennent une teinte rose, les voiles d'altitude rougeoient en dernier, et le bas du ciel devient orange tout autour. Sous l'orage, la pluie ou la neige, ou sous un ciel tout à fait couvert, il n'en reste que peu ou rien : le crépuscule garde un gris-bleu ardoise.
 
-**Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
+**Coût :** les trois premiers ne coûtent presque rien (environ 0,1 ms). Volumétriques en qualité Moyen ajoute environ 0,4 ms.
 
-## Cloud quality <!-- #cloud-quality -->
+## Qualité des nuages <!-- #cloud-quality -->
 
-With Volumetric clouds: how finely the clouds are worked out.
+Avec les nuages volumétriques : la finesse avec laquelle les nuages sont calculés.
 
-- **Low:** at a quarter of the screen's size, the fewest steps.
-- **Medium** (the default): at half size.
+- **Bas :** au quart de la taille de l'écran, avec le moins de pas.
+- **Moyen** (par défaut) : à la moitié de la taille.
 
-Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
-- **High:** at full size, more steps.
-- **Ultra:** at full size, the most steps and finer light.
+Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en escalier.
+- **Élevé :** en pleine taille, avec plus de pas.
+- **Ultra :** en pleine taille, avec le plus de pas et une lumière plus fine.
 
-**Cost:** the heaviest graphics setting. Against Medium, Low saves a little; High and Ultra cost several times as much as Medium when much sky is in view. No time goes on sky hidden behind the land or below the horizon. Ultra costs about a third less than in earlier versions.
+**Coût :** le paramètre graphique le plus lourd. Par rapport à Moyen, Bas fait gagner un peu ; Élevé et Ultra coûtent plusieurs fois plus que Moyen quand on voit beaucoup de ciel. Le ciel caché derrière le relief ou sous l'horizon ne prend pas de temps. Ultra coûte environ un tiers de moins que dans les versions précédentes.
 
-## Cloud detail <!-- #cloud-detail -->
+## Détail des nuages <!-- #cloud-detail -->
 
-With Volumetric clouds: how detailed the clouds' shapes are.
+Avec les nuages volumétriques : le détail des formes des nuages.
 
-Every level has billows that bulge the clouds' surface in and out, with darker creases between them.
+À tous les niveaux, des bourgeonnements creusent et gonflent la surface des nuages, avec des plis plus sombres entre eux.
 
-- **Low:** one even density through the cloud layer.
-- **Medium** (the default): thick and thin clouds; a cloud deck with denser and thinner parts.
-- **High:** also storm clouds as towers under wide anvils.
-- **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
-- **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
+- **Bas :** une seule densité, égale dans toute la couche de nuages.
+- **Moyen** (par défaut) : des nuages épais et des nuages minces ; une couverture nuageuse aux parties plus denses et plus légères.
+- **Élevé :** aussi les nuages d'orage en tours sous de larges enclumes.
+- **Très élevé :** aussi les bourgeonnements qui se font de l'ombre entre eux, plus de pas à travers le nuage et la lumière que le sol renvoie d'en bas.
+- **Ultra :** aussi la lumière diffusée maintes fois à l'intérieur du nuage, selon sa densité à cet endroit : le cœur épais des nuages est un peu plus clair et plus doux.
 
-**Cost:** small next to Cloud quality; the higher levels add a few texture reads per pixel of sky. Ultra costs no more than Very high to speak of.
+**Coût :** faible à côté de « Qualité des nuages » ; les niveaux supérieurs ajoutent quelques lectures de texture par pixel de ciel. Ultra ne coûte pour ainsi dire pas plus que Très élevé.
 
-From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
+À partir d'Élevé, un cumulonimbus se compose d'un haut corps central qui descend vers des épaules plus basses, avec des dômes et des surplombs le long de ses flancs, et d'une enclume de fibres peignées par le vent, d'où pendent des poches. Ses tours vivent leur propre vie : quand l'orage arrive, un amas bas jaillit en 12 secondes environ, sa tête s'enfle plus que sa tige, et une enclume s'étale au sommet. Quand il est passé, elles se dissipent en 15 secondes environ : l'enclume s'amincit, la tour s'affaisse et s'élargit, des trous s'ouvrent et ses bords s'effilochent en lambeaux. Leurs ombres au sol suivent.
 
-> wkbai: before this version, Ultra was what Very high is now.
+> wkbai : avant cette version, Ultra était ce que Très élevé est aujourd'hui.
 
-## Weather and season effects <!-- #weather-and-season-effects -->
+## Effets de la météo et des saisons <!-- #weather-and-season-effects -->
 
-How much of the weather is drawn, when the game has [seasons and weather](../../ui/frontend/skirmish/weather.md#seasons-and-weather):
+La part de la météo qui est dessinée, quand la partie a les [saisons et la météo](../../ui/frontend/skirmish/weather.md#seasons-and-weather) :
 
-- **Low:** a third of the rain and snow.
-- **Medium:** two thirds; snow on roofs and models, wet models darker.
-- **High** (the default): all of it; footprints in snow and mud.
-- **Ultra:** half as much rain and snow again, and more footprints that last longer.
+- **Bas :** un tiers de la pluie et de la neige.
+- **Moyen :** deux tiers ; de la neige sur les toits et les modèles, des modèles mouillés plus sombres.
+- **Élevé** (par défaut) : tout ; des traces de pas dans la neige et la boue.
+- **Ultra :** encore moitié plus de pluie et de neige, et davantage de traces, qui durent plus longtemps.
 
-Floods, the snow and ice on the ground and the light of day and night are drawn at every level: they are part of the game, not decoration. **Cost:** mostly on the processor, in heavy rain or snow.
+Les crues, la neige et la glace au sol et la lumière du jour et de la nuit sont dessinées à tous les niveaux : elles font partie du jeu, ce n'est pas de la décoration. **Coût :** surtout pour le processeur, sous une forte pluie ou une neige abondante.
 
-## Snow quality <!-- #snow-quality -->
+## Qualité de la neige <!-- #snow-quality -->
 
-How lying snow looks:
+L'aspect de la neige au sol :
 
-- **Low:** plain white patches.
-- **Medium** (the default): softer patches that keep their cover far into the distance, bluer where the snow is thin.
-- **High:** also the sun glinting in the snow.
-- **Ultra:** also on buildings, trees and units the snow settles by their surfaces' own relief: on the tops of the bricks and stones, the ridges of the bark and the leaves turned up, and as it deepens it fills the hollows of what faces up.
+- **Bas :** de simples plaques blanches.
+- **Moyen** (par défaut) : des plaques plus douces qui restent couvrantes jusque très loin, plus bleues là où la neige est mince.
+- **Élevé :** aussi le soleil qui scintille dans la neige.
+- **Ultra :** sur les bâtiments, les arbres et les unités aussi, la neige se dépose selon le relief même des surfaces : sur le dessus des briques et des pierres, les arêtes de l'écorce et les feuilles tournées vers le haut ; et quand elle s'épaissit, elle remplit les creux de ce qui regarde vers le ciel.
 
-**Cost:** very small up to High; Ultra costs a little more on the models in snow (a few more texture reads a pixel).
+**Coût :** très faible jusqu'à Élevé ; Ultra coûte un peu plus sur les modèles enneigés (quelques lectures de texture de plus par pixel).
 
-## Ice quality <!-- #ice-quality -->
+## Qualité de la glace <!-- #ice-quality -->
 
-How frozen water looks:
+L'aspect de l'eau gelée :
 
-- **Low:** a plain grey-blue.
-- **Medium** (the default): lit, mirroring the sky, with cracks.
-- **High:** also a glossy highlight, glittering frost and bubbles frozen in.
+- **Bas :** un simple gris-bleu.
+- **Moyen** (par défaut) : éclairée, reflétant le ciel, avec des fissures.
+- **Élevé :** aussi un éclat lustré, du givre scintillant et des bulles prises dans la glace.
 
-At Medium and High the ice is a pale grey-white, lit like the open land round it. When snow lies, a dusting covers the ice with broader drifts, and the shallow ice along the shores lies under the snow.
+Sur Moyen et Élevé, la glace est d'un blanc gris pâle, éclairée comme le terrain dégagé autour d'elle. Quand il y a de la neige, une fine poudre couvre la glace, avec des congères plus larges, et la glace peu profonde le long des rives disparaît sous la neige.
 
-Holes that artillery breaks into the ice ([breaking the ice](../../mechanics/seasons-weather.md#breaking-the-ice)) show as broken plates and floes at every level, lit flat at Low.
+Les trous que l'artillerie ouvre dans la glace ([briser la glace](../../mechanics/seasons-weather.md#breaking-the-ice)) apparaissent à tous les niveaux comme des plaques brisées et des glaçons à la dérive, sous un éclairage plat sur Bas.
 
-**Cost:** very small.
+**Coût :** très faible.
 
-## Rainbows <!-- #rainbows -->
+## Arcs-en-ciel <!-- #rainbows -->
 
-On (the default): a rainbow can appear opposite the sun when the sun is low and shines while rain falls or has just fallen.
+Activé (par défaut) : un arc-en-ciel peut apparaître à l'opposé du soleil quand celui-ci est bas et brille pendant que la pluie tombe ou vient de tomber.
 
-## Heat shimmer in a heatwave <!-- #heat-shimmer-in-a-heatwave -->
+## Air tremblant pendant les canicules <!-- #heat-shimmer-in-a-heatwave -->
 
-On (the default): in a heatwave, the air over the distance shimmers very slightly by day.
+Activé (par défaut) : pendant une canicule, l'air au loin tremble très légèrement le jour.
 
-> wkbai: the original has a painted sky and a scrolling cloud shadow, which Original keeps. Everything else on this page is wkbai's own.
+> wkbai : l'original a un ciel peint et une ombre de nuages qui défile, que garde le niveau Original. Tout le reste de cette page est propre à wkbai.

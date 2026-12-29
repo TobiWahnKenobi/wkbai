@@ -31,24 +31,24 @@ blueprint: Pagan Archer
 
 ## Rôle <!-- #role -->
 
-The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds out to 70 m and 60 hit points, for 100 food and 50 wood at the [Hall of Warriors](../buildings/hall-of-warriors.md). She is light infantry with almost no armour (3 at the front, 1 on the sides, none behind).
+La chasseresse de l'aube est l'archère païenne : une flèche à 20 toutes les 4 secondes, jusqu'à 70 m, et 60 points de vie, pour 100 nourriture et 50 bois à la [salle des guerriers](../buildings/hall-of-warriors.md). C'est une infanterie légère presque sans armure (3 à l'avant, 1 sur les côtés, aucune à l'arrière).
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second. Without a clear view she lobs the arrow over the obstacle, less accurately.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy infantry, heavy cavalry or a fighting siege beast within about 35 m, shooting as she goes (not in a formation, nor with your heavy infantry close in front). [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Tirer une flèche](../commands/fire-arrow.md) :** 10 flèches avec une barre de charge pleine, qui remonte d'environ 1 par seconde. Sans vue dégagée, elle tire en cloche par-dessus l'obstacle, avec moins de précision.
+- **[Harceler](../commands/skirmish-mode.md) :** elle recule devant l'infanterie lourde, la cavalerie lourde ou une bête de siège combattante de l'ennemi à moins de 35 m environ, tout en tirant (mais pas en formation, ni quand votre infanterie lourde se trouve juste devant elle). [Tenir la position](../commands/hold-ground.md) désactive ce comportement.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Light troops**: 18 a shot to an [Archer](archer.md), 19 to a peasant.
-- **Cavalry from the side or behind**: a [Knight](knight.md) takes 15 from the side and 19 from behind (8 from the front).
-- **Spearmen**: 12 a shot through a [Spearman](spearman.md)'s front.
+- **Les troupes légères** : 18 par tir contre un [archer](archer.md), 19 contre un paysan.
+- **La cavalerie, de flanc ou de dos** : un [chevalier](knight.md) subit 15 de côté et 19 dans le dos (8 de face).
+- **Les lanciers** : 12 par tir contre l'avant d'un [lancier](spearman.md).
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: heavy cavalry rates light infantry as one of its best targets; a [Knight](knight.md) does 26 a blow and kills her in three.
-- **Arrow-proof units**: siege engines, priests, the [Archangel](michael.md) and the giants take a quarter of an arrow's damage, which their armour usually swallows whole.
-- **Armoured fronts**: 2 a shot to a [Warrior of the Sun](pagan-pikeman.md), 1 to the [Undead Legion](undead-legion.md).
+- **La cavalerie lourde qui parvient jusqu'à elle** : l'infanterie légère compte parmi les meilleures cibles de la cavalerie lourde ; un [chevalier](knight.md) lui inflige 26 par coup et la tue en trois.
+- **Les unités à l'épreuve des flèches** : les engins de siège, les prêtres, l'[Archange](michael.md) et les géants ne subissent qu'un quart des dégâts d'une flèche, que leur armure absorbe en général entièrement.
+- **Les fortes armures, de face** : 2 par tir contre un [guerrier du soleil](pagan-pikeman.md), 1 contre la [légion des morts-vivants](undead-legion.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -82,10 +82,10 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 - [Prendre la charrette](../commands/take-cart.md)
 - [Entrer dans le Portail obscur](../commands/enter-dark-portal.md)
 - [Interroger](../commands/interrogate.md)
-- [Flèche enflammée](../commands/fire-arrow.md)
+- [Tirer une flèche](../commands/fire-arrow.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
@@ -97,6 +97,6 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 
 ## Conseils <!-- #tips -->
 
-- Keep her behind a line of spearwomen or pikemen and let Skirmish pull her back.
-- Shoot from high ground: each metre above the target adds 5% damage.
-- Building [The Wickerman](../buildings/wickerman.md) turns all your Huntresses of the Dawn into the stronger [Huntress of the Sun](pagan-archer-upgrade.md).
+- Placez-la derrière une ligne de guerrières ou de piquiers et laissez l'ordre Harceler la faire reculer.
+- Tirez depuis les hauteurs : chaque mètre au-dessus de la cible ajoute 5 % de dégâts.
+- La construction de l'[Homme d'osier](../buildings/wickerman.md) transforme toutes vos chasseresses de l'aube en [chasseresses du soleil](pagan-archer-upgrade.md), plus fortes.

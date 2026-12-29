@@ -1,23 +1,23 @@
 ---
-title: Aborder le navire
+title: Monter à bord
 order: 10
 translation-of: a83229237e53
 ---
 
-# Aborder le navire
+# Monter à bord
 
 ## Rôle <!-- #role -->
 
-Sends units on board one of your [Cogs](../units/cog.md): right-click the Cog. The cursor shows the boarding sign while it has room.
+Fait monter des unités à bord de l'une de vos [cogues](../units/cog.md) : faites un clic droit sur la cogue. Le curseur montre le signe d'embarquement tant qu'elle a de la place.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a Cog of yours with room. A Cog carries a load of 40; what each unit weighs is on [Ships](../mechanics/naval.md#carrying-troops).
-- **Pick-up:** the Cog sails to the shore within 6 m of the first unit sent to board. The units walk to where it lands and get on once it is waiting there. A unit more than 40 m from the one being fetched, and closer to the ship, is fetched first.
-- **Full:** a unit that no longer fits stays ashore.
-- **On board:** the passengers are out of sight; the Cog's bar shows its load.
-- **Formations** break up, and every member boards.
-- **Getting off:** [Disembark](unload-passengers.md).
+- **Cible :** une de vos cogues qui a encore de la place. Une cogue porte une charge de 40 ; le poids de chaque unité est indiqué dans [Navires](../mechanics/naval.md#carrying-troops).
+- **Embarquement :** la cogue gagne la côte à moins de 6 m de la première unité envoyée à bord. Les unités marchent jusqu'au point d'accostage et montent dès qu'elle y attend. Une unité à plus de 40 m de celle qu'on vient chercher, et plus proche du navire, est prise d'abord.
+- **Navire plein :** une unité pour laquelle il n'y a plus de place reste à terre.
+- **À bord :** les passagers sont invisibles ; la barre de la cogue indique sa charge.
+- **Les formations** se dissolvent, et tous leurs membres embarquent.
+- **Descendre à terre :** [Débarquer](unload-passengers.md).
 
 ## Proposé par <!-- #offered-by -->
 

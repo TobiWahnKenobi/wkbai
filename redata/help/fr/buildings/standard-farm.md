@@ -27,22 +27,22 @@ blueprint: Standard Farm
 
 ## Rôle <!-- #role -->
 
-The farm is where your food comes from. Peasants work its fields; every soldier eats food, so the number of farmers decides how big an army you can keep. Fertile land gives more, barren land less.
+C'est de la ferme que vient votre nourriture. Des paysans cultivent ses champs ; chaque soldat consomme de la nourriture : le nombre de paysans aux champs détermine donc la taille de l'armée que vous pouvez entretenir. Une terre fertile donne plus, une terre aride moins.
 
 ## Effet <!-- #what-it-does -->
 
-- **One farmer.** Only one peasant works a farm at a time; a second goes to the nearest free farm.
-- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground a Barren Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
-- **Food support.** Each working farmer feeds 4 of your army's upkeep, more after the farming research ([food support](../mechanics/population-and-food.md#the-food-support)).
-- **Mills.** A [Windmill](windmill.md) within 40 m of the farmer's way home doubles his load. Selecting a farm shows your windmills' reach.
-- **Arrows pass over it**: it doesn't stop missiles.
+- **Un seul cultivateur.** Un seul paysan à la fois travaille dans une ferme ; un deuxième se rend à la ferme libre la plus proche.
+- **Le sol décide.** Sur un sol fertile, elle devient une ferme fertile (1,5 nourriture par coup de houe), sur un sol aride une ferme aride (0,5) ([les fermes et le sol](../mechanics/resources.md#farms-and-the-ground)).
+- **Ravitaillement.** Chaque paysan aux champs couvre 4 de la consommation de votre armée, davantage après les recherches agricoles ([ravitaillement](../mechanics/population-and-food.md#the-food-support)).
+- **Moulins.** Un [moulin à vent](windmill.md) à moins de 40 m du chemin de retour du paysan double sa charge. Sélectionnez une ferme pour voir le rayon d'action de vos moulins à vent.
+- **Les flèches passent au-dessus** : elle n'arrête pas les projectiles.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 100. Fields are easy to burn and easy to replace.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 20% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 100. Des champs se brûlent facilement et se remplacent tout aussi facilement.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 20 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The farm is where your food comes from. Peasants work its fields; every soldier 
 
 ## Conseils <!-- #tips -->
 
-- Watch your food upkeep: a new unit that would put food in the red is refused or warned about.
-- The Guildhall's farming research ([Heavy Plough](../upgrades/heavy-plough.md), [Horse Harness](../upgrades/horse-harness.md), [Crop Rotation](../upgrades/crop-rotation.md)) makes each farmer feed more.
+- Surveillez votre consommation de nourriture : une nouvelle unité qui la ferait passer dans le rouge est refusée ou déclenche un avertissement.
+- Grâce aux recherches agricoles de la maison des guildes ([Charrue lourde](../upgrades/heavy-plough.md), [Harnais de cheval](../upgrades/horse-harness.md), [Rotation des cultures](../upgrades/crop-rotation.md)), chaque paysan aux champs nourrit plus de monde.

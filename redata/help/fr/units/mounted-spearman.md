@@ -30,20 +30,20 @@ blueprint: Mounted Spearman
 
 ## Rôle <!-- #role -->
 
-The Squire is the first horseman you can train, with no research: 150 hit points, a 25-point blow every 2.5 seconds, armour 8 from the front (4 on the sides, 1 behind) and speed 8.5, for 90 food and 20 wood at the [Stables](../buildings/stables.md). It is heavy cavalry: it speeds up by half over the last 10 m of a charge.
+L'écuyer est le premier cavalier que vous pouvez former, sans aucune recherche : 150 points de vie, un coup à 25 toutes les 2,5 secondes, une armure de 8 à l'avant (4 sur les côtés, 1 à l'arrière) et une vitesse de 8,5, pour 90 nourriture et 20 bois à l'[écurie](../buildings/stables.md). C'est une cavalerie lourde : elle accélère de moitié sur les 10 derniers mètres d'une charge.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Archers and gunners**: 23 a blow, so an [Archer](archer.md) (50 hit points) lasts three blows. Heavy cavalry rates light infantry as one of its best targets.
-- **Siege engines**: 20 a blow to a [Mangonel](mangonel.md) or [Trebuchet](trebuchet.md), and they can't run from it.
-- **Peasants, merchants and raiders.**
+- **Les archers et les mousquetaires** : 23 par coup ; un [archer](archer.md) (50 points de vie) tombe donc en trois coups. L'infanterie légère compte parmi les meilleures cibles de la cavalerie lourde.
+- **Les engins de siège** : 20 par coup contre un [mangonneau](mangonel.md) ou un [trébuchet](trebuchet.md), qui ne peuvent pas lui échapper.
+- **Les paysans, les marchands et les pillards.**
 
 ## Faible contre <!-- #weak-against -->
 
-- **Spears and pikes from the front**: a [Spearman](spearman.md) does 22 a blow, a [Man-at-Arms](pikeman.md) 27, and a formed line makes it break off after one blow unless it is in a Wedge.
-- **Better cavalry**: a [Knight](knight.md) does 21 a blow and takes 13.
-- **Missiles**: an [Archer](archer.md) does 7 a shot through the front, a [Dragoon](mounted-hand-gunner.md) 12.
-- The [Archangel](michael.md) and similar demons make idle squires flee.
+- **Les lances et les piques, de face** : un [lancier](spearman.md) lui inflige 22 par coup, un [homme d'armes](pikeman.md) 27, et une ligne en formation l'oblige à rompre le combat après un seul coup, sauf s'il est en coin.
+- **Une meilleure cavalerie** : un [chevalier](knight.md) lui inflige 21 par coup et en encaisse 13.
+- **Les projectiles** : un [archer](archer.md) lui inflige 7 par tir de face, un [dragon à cheval](mounted-hand-gunner.md) 12.
+- L'[Archange](michael.md) et les démons de même nature mettent en fuite les écuyers inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -77,7 +77,7 @@ The Squire is the first horseman you can train, with no research: 150 hit points
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -88,6 +88,6 @@ The Squire is the first horseman you can train, with no research: 150 hit points
 
 ## Conseils <!-- #tips -->
 
-- Fast enough to run down archers and catch raiders.
-- Charge in a [Wedge](../commands/formation.md): its first blow does three times the damage, and a Wedge doesn't bounce off pikes.
-- Do not charge it into pikes or spears from the front; go round to the flank.
+- Il est assez rapide pour rattraper les archers et intercepter les pillards.
+- Chargez en [coin](../commands/formation.md) : le premier coup fait trois fois plus de dégâts, et un coin ne se brise pas sur les piques.
+- Ne chargez pas de face des piques ou des lances ; contournez-les pour frapper le flanc.

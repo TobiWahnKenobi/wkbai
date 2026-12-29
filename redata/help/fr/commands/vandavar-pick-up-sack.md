@@ -8,13 +8,13 @@ translation-of: 7b0aa1eb77de
 
 ## Rôle <!-- #role -->
 
-A [Vandavar Barbarian](../units/vandavar.md) plunders the goods in a sack lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Un [barbare vandavar](../units/vandavar.md) pille les marchandises d'un sac posé au sol. Faites un clic droit sur un sac ; le curseur de livraison s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Straight into the stock:** the goods don't have to be carried home. Every fifth of a second, 1 of each good in the sack goes straight to your stock, however far away your town is.
-- **No load limit:** the raider empties the whole sack.
-- **Then:** an empty sack vanishes, and he moves on to the nearest sack within 30 m, until none are left.
+- **Droit dans les réserves :** il n'y a pas besoin de rapporter les marchandises. À chaque cinquième de seconde, 1 unité de chaque marchandise du sac va droit dans vos réserves, si loin que soit votre ville.
+- **Aucune limite de charge :** le pillard vide le sac entier.
+- **Ensuite :** un sac vide disparaît, et il passe au sac le plus proche à moins de 30 m, jusqu'à ce qu'il n'en reste plus.
 
 ## Proposé par <!-- #offered-by -->
 

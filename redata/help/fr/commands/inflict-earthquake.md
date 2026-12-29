@@ -12,19 +12,19 @@ translation-of: 99b7f001c560
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves once around the target, battering every building and wounding every unit over a wide area. No other Act of God strikes so wide an area.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : le sol se soulève d'un coup autour de la cible, ébranle tous les bâtiments et blesse toutes les unités sur une vaste zone. Aucun autre Acte de Dieu ne frappe aussi large.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building. A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the earth shakes.
-- **Area:** every unit and building within 50 m of the target, whoever it belongs to: your own and your allies' too.
-- **Effect:** each building there loses about 200 to 420 of its structure, each unit about 30 to 120 hit points (a random amount for each one). The target itself is struck twice.
-- **Duration:** a single shock.
-- **Cost:** 900 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi. Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** l'évêque s'approche à 100 m. Une seconde après son arrivée, la terre tremble.
+- **Zone :** toutes les unités et tous les bâtiments à moins de 50 m de la cible, quel que soit leur camp : les vôtres et ceux de vos alliés aussi.
+- **Effet :** chaque bâtiment de la zone perd environ 200 à 420 points de solidité, chaque unité environ 30 à 120 points de vie (une valeur tirée au hasard pour chacun). La cible elle-même est frappée deux fois.
+- **Durée :** une seule secousse.
+- **Coût :** 900 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Une cathédrale seule ne peut en contenir autant qu'après la [chasse aux sorcières](../upgrades/malleus-maleficarum.md). Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **Un aperçu de la cible :** le brouillard de guerre se lève sur la cible pendant environ 6 s : vous voyez ce que vous avez touché.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves
 
 ## Conseils <!-- #tips -->
 
-- Aim at the middle of a crowded town or castle: the shock reaches every building within 50 m.
-- Pull your own troops back first; the earthquake doesn't spare them.
+- Visez le milieu d'une ville ou d'un château très dense : la secousse atteint tous les bâtiments à moins de 50 m.
+- Retirez d'abord vos propres troupes ; le tremblement de terre ne les épargne pas.

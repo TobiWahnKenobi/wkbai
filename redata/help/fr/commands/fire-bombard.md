@@ -8,18 +8,18 @@ translation-of: a0c9f45b08ba
 
 ## Rôle <!-- #role -->
 
-The cannon shot of the [Bombard](../units/bombard.md) and the [Galleass](../units/bombard-boat.md): an iron ball against buildings and massed troops. Right-click an enemy unit or building.
+Le coup de canon de la [bombarde](../units/bombard.md) et de la [galéasse](../units/bombard-boat.md) : un boulet de fer contre les bâtiments et les troupes massées. Faites un clic droit sur une unité ou un bâtiment de l'ennemi.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. For the Bombard, the cursor shows "too close" under 20 m and the order is refused.
-- **Range:** 150 m for both (sight range × 12.5 m for the Bombard, × 7.5 m for the Galleass), a little more from high ground; the Bombard needs at least 20 m. A target further away: the cannon moves into range first.
-- **Rate:** one shot about every 10 s, varied at random by up to 20 %.
-- **Damage:** Bombard 45, Galleass 50 to the unit hit, minus its armour; at least 1. Buildings lose 50 (Galleass 35) structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** a ball that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 1 m with [experience](../mechanics/experience.md).
-- **Ammunition:** the Bombard uses 45 per shot from a bar of 150 (3 shots). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The Galleass's shots cost nothing.
-- **Hold fire:** a new Bombard starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off; pressing Hold Fire later ends the attack.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. Pour la bombarde, le curseur indique « trop près » à moins de 20 m et l'ordre est refusé.
+- **Portée :** 150 m pour les deux (champ de vision × 12,5 m pour la bombarde, × 7,5 m pour la galéasse), un peu plus depuis une hauteur ; la bombarde a besoin d'au moins 20 m. Si la cible est plus loin, le canon s'approche d'abord à portée.
+- **Cadence :** un coup toutes les 10 s environ, avec un écart aléatoire de 20 % au plus.
+- **Dégâts :** bombarde 45, galéasse 50 à l'unité touchée, moins son armure ; au minimum 1. Les bâtiments perdent 50 points de solidité par coup (galéasse 35). Un tir d'en haut ajoute 5 % par mètre de hauteur, jusqu'au double.
+- **Zone :** un boulet qui touche une unité à terre, ou le sol, blesse toutes les unités à moins de 8 m d'un dixième des dégâts, moins leur armure : les vôtres et celles de vos alliés aussi. S'il touche un bâtiment, il blesse de la même façon les unités qui le construisent ou le réparent.
+- **Précision :** aucun tirage au sort ne décide si le coup porte. La dispersion augmente avec la distance, jusqu'à 8 m environ de part et d'autre à portée maximale, et descend jusqu'à 1 m avec l'[expérience](../mechanics/experience.md).
+- **Munitions :** la bombarde dépense 45 par coup sur une barre de 150 (3 coups). La barre remonte toute seule, de 2 points toutes les 2 s environ, et de 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)). Les coups de la galéasse ne coûtent rien.
+- **Ne pas tirer :** une nouvelle bombarde commence avec « Ne pas tirer » : elle ne tire que sur votre ordre, jusqu'à ce que vous cliquiez sur [Tirer à volonté](fire-at-will.md). Cet ordre-ci désactive [Ne pas tirer](hold-fire.md) ; un clic ultérieur sur « Ne pas tirer » met fin à l'attaque.
 
 ## Proposé par <!-- #offered-by -->
 

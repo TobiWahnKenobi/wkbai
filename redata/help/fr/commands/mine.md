@@ -12,16 +12,16 @@ translation-of: cb998b80a763
 
 ## Rôle <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut stone at a stone outcrop. Right-click the outcrop; the cursor shows the mining cursor. Stone isn't a stock of its own: each stone delivered adds 2 materials.
+Envoie des [paysans](../units/peasant.md) tailler de la pierre dans un gisement. Faites un clic droit sur le gisement ; le curseur d'extraction s'affiche. La pierre n'a pas de réserve à elle : chaque pierre livrée ajoute 2 matériaux.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a stone outcrop that still has stone. There is no button for it: you give it with a right-click.
-- **Speed:** 1 stone per blow of the pick. A load is full at 10 stone, which gives 20 materials on delivery.
-- **The outcrop:** it shrinks as it is mined and is gone when empty. The miner then moves to the nearest stone outcrop within 30 m of the old one, or else within 70 m of himself.
-- **Going home:** like any gatherer, to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)). There is no mill bonus for stone.
-- **Day of rest:** every seventh trip a visit to a church nearby ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Cible :** un gisement qui contient encore de la pierre. Il n'y a pas de bouton pour cela : l'ordre se donne par un clic droit.
+- **Vitesse :** 1 pierre par coup de pioche. La charge est complète à 10 pierres, soit 20 matériaux à la livraison.
+- **Le gisement :** il rapetisse à mesure qu'on l'exploite et disparaît une fois vide. Le mineur passe alors au gisement de pierre le plus proche à moins de 30 m de l'ancien, ou à défaut à moins de 70 m de lui-même.
+- **Retour :** comme tous ceux qui récoltent, vers votre résidence, votre [entrepôt](../buildings/warehouse-stone.md) ou votre [village](../buildings/village-wood.md) le plus proche ([Livrer les ressources](deliver-resources-to-deliverable-building.md)). La pierre ne profite d'aucun bonus de moulin.
+- **Jour de repos :** tous les sept voyages, il se rend dans une église des environs ([église et arbre de mai](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Limites :** une unité [possédée](possess.md) ne peut pas recevoir cet ordre.
 
 ## Proposé par <!-- #offered-by -->
 

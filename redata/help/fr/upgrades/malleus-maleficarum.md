@@ -20,7 +20,7 @@ translation-of: 85b4d17955c8
 
 ## Rôle <!-- #role -->
 
-A Scriptorium research, offered after the Crusade, that gives the bishop the heavier acts of God: fimblewinter, firestorm and earthquake.
+Une recherche du scriptorium, proposée après la croisade, qui donne à l'évêque les actes de Dieu les plus lourds : Fimbulvetr, colère du Ciel et tremblement de terre.
 
 ## Recherché à <!-- #researched-at -->
 

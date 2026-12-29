@@ -1,15 +1,15 @@
 ---
-title: Controls
+title: Commandes
 order: 20
 translation-of: 72b3da11fd07
 ---
 
-# Controls <!-- #controls -->
+# Commandes <!-- #controls -->
 
-The Controls tab has three pages:
+L'onglet Commandes compte trois pages :
 
-- **[Keyboard](keyboard.md):** every key of the game, two keys per action, all changeable.
-- **[Mouse](mouse.md):** turning the camera with the middle button, the wheel, scrolling at the window's edge, how clicks select.
-- **[Camera](camera.md):** scroll speeds, how low and high the camera goes, the fixed camera, the minimap's camera jump.
+- **[Clavier](keyboard.md) :** toutes les touches du jeu, deux par action, toutes modifiables.
+- **[Souris](mouse.md) :** tourner la caméra avec le bouton central, la molette, le défilement au bord de la fenêtre, la sélection au clic.
+- **[Caméra](camera.md) :** les vitesses de défilement, les hauteurs minimale et maximale de la caméra, la caméra fixe, le saut de la caméra par la minicarte.
 
-How to use the mouse and the keys in the game is explained under [Controls](help:controls).
+L'usage de la souris et des touches en cours de partie est expliqué sous [Commandes](help:controls).

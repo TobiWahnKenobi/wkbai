@@ -21,7 +21,7 @@ translation-of: 26952e1e54b4
 
 ## Rôle <!-- #role -->
 
-A Guildhall research that again raises how many people each farmer feeds. It needs a Windmill or a Sawmill.
+Une recherche de la maison des guildes qui augmente encore le nombre de personnes que nourrit chaque fermier. Elle demande un moulin à vent ou une scierie.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that again raises how many people each farmer feeds. It nee
 
 ## Conseils <!-- #tips -->
 
-- Research it after the [Heavy Plough](heavy-plough.md) when your army outgrows your farms.
+- À rechercher après la [charrue lourde](heavy-plough.md), quand votre armée devient trop grande pour vos fermes.

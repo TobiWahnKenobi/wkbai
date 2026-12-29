@@ -32,7 +32,7 @@ blueprint: Gunner
 
 ## Rôle <!-- #role -->
 
-The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It costs 100 food and 15 gold at the [Barracks](../buildings/barracks-stone.md) and needs [Bombard Upgrade](../upgrades/gunpowder.md), [Gunpowder](../upgrades/celestial-gunpowder.md) or a [University](../buildings/university.md). It is hidden once you take a pure path (Statue of the Archangel or Wickerman). It has 50 hit points and armour 2 at the front.
+Le mousquetaire tire au mousquet : 20 points de dégâts environ toutes les 4 secondes, jusqu'à 70 m. Il coûte 100 nourriture et 15 or à la [caserne](../buildings/barracks-stone.md) et nécessite [Bombarde (recherche)](../upgrades/gunpowder.md), [Poudre à canon](../upgrades/celestial-gunpowder.md) ou une [université](../buildings/university.md). Il n'est plus proposé une fois que vous suivez une voie pure (statue de l'Archange ou Homme d'osier). Il a 50 points de vie et une armure de 2 à l'avant.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -69,7 +69,7 @@ The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It c
 - [Feu (balle)](../commands/fire-bullet.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
@@ -81,29 +81,29 @@ The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It c
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire (Bullet)](../commands/fire-bullet.md):** 20 damage, one shot every 3.4-5 s, range 70 m. It needs a clear line of sight: it does not fire over walls or hills.
-- **Bullets go through arrow armour.** Siege engines, clerics and monsters that shrug off arrows take full damage from bullets.
-- **Ammunition:** 16 shots. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Take Cart](../commands/take-cart.md).**
-- The [Bayonet](../upgrades/upgrade-to-bayonet.md) research turns every gunner into a [Gunner (with Bayonet)](gunner-bayonet.md).
+- **[Feu (balle)](../commands/fire-bullet.md) :** 20 points de dégâts, un tir toutes les 3,4–5 s, portée 70 m. Il lui faut une ligne de tir dégagée : il ne tire pas par-dessus les murs ou les collines.
+- **Les balles ignorent la protection contre les flèches.** Les engins de siège, le clergé et les monstres qui se rient des flèches subissent tous les dégâts des balles.
+- **Munitions :** 16 tirs. Les munitions reviennent d'elles-mêmes d'environ 1 point par seconde, et plus vite à moins de 25 m d'un [chariot de ravitaillement](supply-wagon.md) (50 m après [Logistique](../upgrades/logistics.md)).
+- **[Harceler](../commands/skirmish-mode.md) :** il recule pour rester à 40 m des ennemis qui approchent.
+- **[Prendre la charrette](../commands/take-cart.md).**
+- La recherche [Baïonnette](../upgrades/upgrade-to-bayonet.md) fait de chaque mousquetaire un [mousquetaire à baïonnette](gunner-bayonet.md).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Siege engines and clerics.** 15 a bullet to a mangonel, a bombard or a bishop, where an arrow does nothing.
-- **Light troops**: 18 to an archer, 19 to a peasant or a javelin rider.
-- **Armour, better than arrows do**: 8 to a knight's or a [Man-at-Arms](pikeman.md)'s front, against 3 for an arrow.
+- **Engins de siège et clergé.** 15 par balle à un mangonneau, à une bombarde ou à un évêque, là où une flèche ne fait rien.
+- **Troupes légères** : 18 à un archer, 19 à un paysan ou à un lanceur de javelot.
+- **Armures, mieux que les flèches** : 8 contre l'avant d'un chevalier ou d'un [homme d'armes](pikeman.md), contre 3 pour une flèche.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Archers**: the game rates archers better against gunners than the other way round, and archers can shoot over cover while the gunner needs a clear view.
-- **Heavy cavalry.** A knight does 27 a blow: two blows. Heavy cavalry is rated well against all missile troops.
-- **The heaviest armour**: 2 to a [Warrior of the Sun](pagan-pikeman.md), 1 to a [Behemoth](behemoth.md) or [Abaddon](abaddon.md).
+- **Archers** : le jeu juge les archers plus efficaces contre les mousquetaires que l'inverse, et les archers peuvent tirer par-dessus un abri alors qu'il faut au mousquetaire une vue dégagée.
+- **Cavalerie lourde.** Un chevalier lui inflige 27 par coup : deux coups suffisent. La cavalerie lourde est jugée efficace contre toutes les troupes de tir.
+- **Les armures les plus lourdes** : 2 à un [guerrier du soleil](pagan-pikeman.md), 1 à un [béhémoth](behemoth.md) ou à [Abaddon](abaddon.md).
 
 ## Conseils <!-- #tips -->
 
-- Gunners are fragile (50 hit points): keep them behind a line.
-- Use them against what arrows cannot hurt: engines, clerics and arrow-armoured monsters.
-- Give them open ground; behind a hedge or a crest they will not fire.
+- Les mousquetaires sont fragiles (50 points de vie) : gardez-les derrière une ligne.
+- Employez-les contre ce que les flèches ne peuvent pas blesser : engins, clergé et monstres protégés contre les flèches.
+- Donnez-leur un terrain dégagé ; derrière une haie ou une crête, ils ne tirent pas.

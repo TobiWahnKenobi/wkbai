@@ -21,7 +21,7 @@ translation-of: 1fe5c28ce735
 
 ## Rôle <!-- #role -->
 
-A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) better armour. This is the first of three steps; it is offered from the start.
+Une recherche de la forge qui donne à votre cavalerie lourde ([écuyers](../units/mounted-spearman.md), [chevaliers](../units/knight.md), [cavaliers de bataille](../units/heavy-horseman.md), [guerriers saints](../units/monastic-knight.md)) de meilleures armures. C'est la première de trois étapes ; elle est proposée dès le début.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units
 
 ## Conseils <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Chaque étape coûte plus cher que la précédente : recherchez la série sur laquelle repose votre armée.
+- La recherche profite aussi bien aux unités déjà en campagne qu'aux nouvelles.

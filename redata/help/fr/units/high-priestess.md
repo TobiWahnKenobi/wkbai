@@ -30,7 +30,7 @@ blueprint: High Priestess
 
 ## Rôle <!-- #role -->
 
-The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temple.md). She builds the [Henge](../buildings/henge.md), turns enemy soldiers into gibbering hordes, curses the enemy, opens dark portals and can raise a ghost army. She is no fighter: 100 hit points and a 10-point blow.
+La grande prêtresse représente le clergé païen et vient du [bosquet sacré](../buildings/temple.md). Elle construit le [cercle de pierres](../buildings/henge.md), change les soldats ennemis en hordes hurlantes, maudit l'ennemi, ouvre des portails obscurs et peut lever une armée fantôme. Ce n'est pas une combattante : 100 points de vie et un coup à 10.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -67,7 +67,7 @@ The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temp
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
@@ -77,28 +77,28 @@ The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temp
 
 ## Capacités <!-- #abilities -->
 
-Her spells use a charge bar of 60 that starts empty and fills by itself at about 1 point a second, so about a minute from empty to full. Supply Wagons do not fill it. Spells reach 50 m.
+Ses sorts puisent dans une barre de charge de 60 points, vide au départ, qui se remplit d'elle-même d'environ 1 point par seconde : il faut donc à peu près une minute pour la remplir. Les chariots de ravitaillement ne la rechargent pas. Les sorts portent à 50 m.
 
-- **[Build](../commands/build.md):** she builds the [Henge](../buildings/henge.md). [Repair (High Priestess)](../commands/high-priestess-repair.md) helps finish a Henge under construction, at 7.5 points a second; it does not repair a finished Henge.
-- **[Polymorph to Gibbering Horde](../commands/summon-gibbering-horde.md):** a full bar (60), 60 m. The target enemy unit dies at once and a pack of [Gibbering Hordes](gibbering-horde.md) of yours appears in its place, one for every 10 hit points it had. It needs 3 free places in your population. It works on peasants, archers, spearmen, pikemen, knights, scouts, militia, monks and most other ordinary soldiers.
-- **[Curse](../commands/curse.md):** 45 charge. The target and its 7 nearest comrades within 10 m do half damage for 30 s, and lose any Bless.
-- **[Create Dark Portal](../commands/dark-portal.md):** 60 charge. A passage to one of your possessed peasants, open about 120 s or until units with 1200 hit points in all have gone through. Needs an [Arcanum](../buildings/arcanum.md).
-- **[Ghost Army](../commands/ghost-army.md)** and **[Burn Unbeliever](../commands/burn-unbeliever.md)** (burns a peasant preaching heresy).
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
-- **Fizzle:** enemy spells aimed at units within 50 m of her fail.
+- **[Construire](../commands/build.md) :** elle construit le [cercle de pierres](../buildings/henge.md). L'ordre [Réparer (grande prêtresse)](../commands/high-priestess-repair.md) aide à terminer un cercle de pierres en construction, à raison de 7,5 points par seconde ; il ne répare pas un cercle de pierres achevé.
+- **[Métamorphoser en horde hurlante](../commands/summon-gibbering-horde.md) :** une barre pleine (60), 60 m. L'unité ennemie visée meurt aussitôt et une meute de vos propres [hordes hurlantes](gibbering-horde.md) apparaît à sa place, une par tranche de 10 points de vie qu'elle avait. Il faut 3 places libres dans votre population. Le sort agit sur les paysans, archers, lanciers, piquiers, chevaliers, éclaireurs, miliciens, moines et la plupart des autres soldats ordinaires.
+- **[Maudire](../commands/curse.md) :** 45 points de charge. La cible et ses 7 compagnons les plus proches à moins de 10 m infligent moitié moins de dégâts pendant 30 s et perdent toute bénédiction.
+- **[Créer un portail obscur](../commands/dark-portal.md) :** 60 points de charge. Un passage vers l'un de vos paysans possédés, ouvert environ 120 s ou jusqu'à ce que des unités totalisant 1200 points de vie l'aient franchi. Nécessite un [arcanum](../buildings/arcanum.md).
+- **[Armée fantôme](../commands/ghost-army.md)** et **[Brûler un infidèle](../commands/burn-unbeliever.md)** (brûle un paysan qui prêche l'hérésie).
+- **Protection contre les flèches :** flèches et javelots n'infligent que le quart de leurs dégâts.
+- **Sorts déjoués :** les sorts ennemis qui visent des unités à moins de 50 m d'elle échouent.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Big single units.** Polymorph kills a knight or a pikeman outright and gives you hordes for it: the bigger the victim, the more hordes.
-- **Archers**: her arrow armour and front armour 5 mean an arrow does her nothing from the front.
+- **Grosses unités isolées.** La métamorphose tue net un chevalier ou un piquier et vous donne des hordes en échange : plus la victime est robuste, plus il y a de hordes.
+- **Archers** : grâce à sa protection contre les flèches et à son armure avant de 5, une flèche ne lui fait rien de face.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Gunners and cavalry.** A bullet does 15, a knight 24 a blow: she dies quickly.
-- **Enemy clerics.** A [Priest](priest.md), a [Bishop](bishop.md), a king piece, a church or a temple within 50 m of her target makes her spells fail, and the charge is lost. [Inquisitors](inquisitor.md) burn her with double damage and can exorcise her.
+- **Mousquetaires et cavalerie.** Une balle inflige 15, un chevalier 24 par coup : elle meurt vite.
+- **Clergé ennemi.** Un [prêtre](priest.md), un [évêque](bishop.md), une pièce du roi, une église ou un temple à moins de 50 m de sa cible fait échouer ses sorts, et la charge est perdue. Les [inquisiteurs](inquisitor.md) la brûlent avec des dégâts doublés et peuvent l'exorciser.
 
 ## Conseils <!-- #tips -->
 
-- Train one early on the Pagan path: you need her for the Henge.
-- Save a full bar for the enemy's best unit, a knight or a heavy pikeman.
-- Keep her behind your line; she is slow (3.6) and easy to catch.
+- Formez-en une tôt sur la voie païenne : il vous la faut pour le cercle de pierres.
+- Gardez une barre pleine pour la meilleure unité de l'ennemi, un chevalier ou un piquier lourd.
+- Gardez-la derrière votre ligne ; elle est lente (3,6) et facile à rattraper.

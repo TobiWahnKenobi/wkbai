@@ -17,7 +17,7 @@ translation-of: 6c77686a0203
 
 ## Rôle <!-- #role -->
 
-The first wall research at the Guildhall: your wooden stockades become stone walls, and peasants build [stone walls](../buildings/unaligned-wall.md) and [gatehouses](../buildings/unaligned-gatehouse-closed.md) from then on.
+La première recherche sur les murs à la maison des guildes : vos palissades de bois deviennent des murs de pierre, et les paysans construisent dès lors des [murs fortifiés](../buildings/unaligned-wall.md) et des [portes](../buildings/unaligned-gatehouse-closed.md).
 
 ## Recherché à <!-- #researched-at -->
 
@@ -46,4 +46,4 @@ The first wall research at the Guildhall: your wooden stockades become stone wal
 
 ## Conseils <!-- #tips -->
 
-- Stone walls are five times as strong as a stockade.
+- Les murs de pierre sont cinq fois plus solides qu'une palissade.

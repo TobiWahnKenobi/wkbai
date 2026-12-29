@@ -30,24 +30,24 @@ blueprint: Scout
 
 ## Rôle <!-- #role -->
 
-The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest of any foot or horse unit, but has only 50 hit points and a 4-point blow. Train it at the [Trading Post](../buildings/trading-post.md) for 60 food. It can climb mountain slopes that other units can't.
+L'éclaireur explore. Il est rapide (vitesse de 8) et voit à 100 m (champ de vision de 20), plus loin que toute autre unité à pied ou à cheval, mais il n'a que 50 points de vie et un coup à 4. Formez-le au [comptoir](../buildings/trading-post.md) pour 60 nourriture. Il peut gravir des pentes de montagne inaccessibles aux autres unités.
 
 ## Capacités <!-- #abilities -->
 
-- **[Reconnoitre](../commands/recon.md):** the scout explores on its own, heading for the enemy's least explored base. When an enemy tower, fort, gatehouse, Manor-type building, archer or light horseman first sees it, it backs off 100 m and tries another way, and it avoids places where it was scared. Below half health it goes home to heal if you have a Supply Wagon or Monastery.
-- **[Stop Exploring](../commands/stop-recon.md)** hands it back to you.
-- **Warnings:** when it is not exploring on its own, it sounds the alarm whenever it sees an enemy soldier. It can't see through a spy's disguise.
-- **[Telescope](../upgrades/telescope.md):** after this research (100 gold at the [Observatory](../buildings/observatory.md)) a scout that stands still raises its telescope and sees twice as far, 200 m.
+- **[Partir en reconnaissance](../commands/recon.md) :** l'éclaireur explore de lui-même, en se dirigeant vers la base ennemie la moins explorée. Dès qu'une tour, un fort, une porte fortifiée, une résidence, un archer ou un cavalier léger de l'ennemi l'aperçoit, il recule de 100 m et cherche un autre chemin ; il évite les endroits où il a pris peur. À moins de la moitié de ses points de vie, il rentre se faire soigner si vous avez un chariot de ravitaillement ou un monastère.
+- **[Arrêter la reconnaissance](../commands/stop-recon.md)** vous en rend le contrôle.
+- **Alertes :** quand il n'explore pas de lui-même, il donne l'alarme chaque fois qu'il voit un soldat ennemi. Il ne perce pas le déguisement d'un espion.
+- **[Longue-vue](../upgrades/telescope.md) :** après cette recherche (100 or à l'[observatoire](../buildings/observatory.md)), un éclaireur immobile lève sa longue-vue et voit deux fois plus loin, à 200 m.
 
 ## Fort contre <!-- #strong-against -->
 
-- Nothing in a fight.
+- Rien au combat.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Everything.** Light cavalry rates scouts as an ideal target and is faster.
-- **Towers**, which outrange its 50 hit points.
-- The [Archangel](michael.md) and similar demons make idle scouts flee.
+- **Tout.** Pour la cavalerie légère, l'éclaireur est une cible idéale, et elle est plus rapide que lui.
+- **Les tours**, dont la portée a raison de ses 50 points de vie.
+- L'[Archange](michael.md) et les démons de même nature mettent en fuite les éclaireurs inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -78,7 +78,7 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
 - [Partir en reconnaissance](../commands/recon.md)
 - [Arrêter la reconnaissance](../commands/stop-recon.md)
@@ -91,6 +91,6 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 
 ## Conseils <!-- #tips -->
 
-- Send it off with [Reconnoitre](../commands/recon.md) early on to find where the enemy builds.
-- With the Telescope, park scouts on hilltops near the enemy's approach as a cheap watch post.
-- Leave one standing near your border to warn you of attacks.
+- Envoyez-le tôt avec [Partir en reconnaissance](../commands/recon.md) pour découvrir où l'ennemi construit.
+- Avec la longue-vue, postez des éclaireurs sur les hauteurs près des voies d'approche de l'ennemi : c'est un poste de guet bon marché.
+- Laissez-en un immobile près de votre frontière pour être averti des attaques.

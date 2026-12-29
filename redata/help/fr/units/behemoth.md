@@ -31,7 +31,7 @@ blueprint: Behemoth
 
 ## Rôle <!-- #role -->
 
-The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit points, armour 25 on every side, 150-point blows that reach 8 m, and 70 damage to buildings per blow. It is slow (speed 2.8) and strikes once every 4 seconds. It costs 1000 food and 50 gold.
+Le béhémoth est le monstre géant du [cercle de pierres](../buildings/henge.md) : 700 points de vie, une armure de 25 de tous côtés, des coups à 150 qui portent à 8 m, et 70 points de dégâts aux bâtiments par coup. Il est lent (vitesse 2,8) et ne frappe qu'une fois toutes les 4 secondes. Il coûte 1000 nourriture et 50 or.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -69,26 +69,26 @@ The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit
 
 ## Capacités <!-- #abilities -->
 
-- **Sweeping blows.** Each blow also hits up to 4 other enemy units within 5 m of its victim, for the full damage.
-- **Terror.** Peasants, and idle Militia, Spearmen, Scouts, Barbarians, Mercenaries, Javelineers, Squires and Battle Riders that see it, run away.
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
+- **Coups balayants.** Chaque coup touche aussi jusqu'à 4 autres unités ennemies à moins de 5 m de sa victime, avec tous ses dégâts.
+- **Terreur.** Les paysans, ainsi que les miliciens, lanciers, éclaireurs, barbares, mercenaires, lanceurs de javelot, écuyers et cavaliers de bataille inactifs, s'enfuient à sa vue.
+- **Protection contre les flèches.** Flèches et javelots n'infligent que le quart de leurs dégâts.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Packed infantry and formations.** 150 a blow kills a light soldier in one blow and most heavy ones in two, and the sweep hits up to 4 more each time.
-- **Buildings and walls**: 70 structure damage a blow.
-- **Archers**: their arrows do nothing against armour 25 with its arrow armour.
+- **Infanterie serrée et formations.** À 150 par coup, il tue un soldat léger d'un seul coup et la plupart des soldats lourds en deux, et le balayage en touche chaque fois jusqu'à 4 de plus.
+- **Bâtiments et murs** : 70 points de dégâts aux bâtiments par coup.
+- **Archers** : leurs flèches ne peuvent rien contre une armure de 25 doublée d'une protection contre les flèches.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Cavalry and anything fast.** One blow every 4 s at speed 2.8: riders get away, and the game rates every kind of cavalry well against it.
-- **Siege engines and holy fire.** A [Trebuchet](trebuchet.md) stone does 50, a [Bombard](bombard.md) ball 20, an [Inquisitor](inquisitor.md)'s holy flame 35 (double against demons) and his Exorcise Demons up to 200.
-- **Heavy infantry in numbers.** A [Man-at-Arms](pikeman.md) does 10 and an [Imperial Pikeman](man-at-arms.md) 13 a blow, and three can hit it at once.
+- **Cavalerie et tout ce qui est rapide.** Un coup toutes les 4 s à la vitesse 2,8 : les cavaliers lui échappent, et le jeu juge toute la cavalerie efficace contre lui.
+- **Engins de siège et flamme sacrée.** Une pierre de [trébuchet](trebuchet.md) inflige 50, un boulet de [bombarde](bombard.md) 20, la flamme sacrée d'un [inquisiteur](inquisitor.md) 35 (dégâts doublés contre les démons) et son exorcisme jusqu'à 200.
+- **Infanterie lourde en nombre.** Un [homme d'armes](pikeman.md) inflige 10 et un [piquier impérial](man-at-arms.md) 13 par coup, et trois peuvent le frapper à la fois.
 
 ## Conseils <!-- #tips -->
 
-- Walk it into walls, gatehouses and dense formations; that is where the sweep pays.
-- Escort it with fast troops to drive off the cavalry and inquisitors that hunt it.
-- Against a behemoth, do not crowd it: spread out and use engines and clerics.
+- Menez-le contre les murs, les portes fortifiées et les formations denses : c'est là que le balayage est rentable.
+- Escortez-le de troupes rapides pour chasser la cavalerie et les inquisiteurs qui le traquent.
+- Contre un béhémoth, ne vous agglutinez pas : dispersez-vous et employez des engins et votre clergé.

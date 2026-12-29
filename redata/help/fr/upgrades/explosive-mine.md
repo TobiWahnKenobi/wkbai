@@ -21,7 +21,7 @@ translation-of: 37e46016ed8b
 
 ## Rôle <!-- #role -->
 
-An Armoury research that lets sappers bury [explosive mines](../buildings/explosive-mine.md).
+Une recherche de l'armurerie qui permet aux sapeurs d'enterrer des [mines explosives](../buildings/explosive-mine.md).
 
 ## Recherché à <!-- #researched-at -->
 

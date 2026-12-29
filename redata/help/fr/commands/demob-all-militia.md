@@ -12,14 +12,14 @@ translation-of: 05aa6c533dea
 
 ## Rôle <!-- #role -->
 
-Sends all your [Militia](../units/militia.md) back to work as [peasants](../units/peasant.md), from your Manor, Keep, Castle or Palace.
+Renvoie toute votre [milice](../units/militia.md) au travail comme [paysans](../units/peasant.md), depuis votre manoir, donjon, château ou palais.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Button:** it appears only once your player is allowed militia, and in the shipped game set nothing grants that (the research that would is offered by no building). So in a normal game you won't see this button unless a map or mod unlocks it.
-- **Confirm:** a box asks first; *Yes* goes ahead.
-- **Who:** every militiaman you own walks to his nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md), and after about 2 seconds there becomes a peasant.
-- **Back to work:** they go to the nearest free farms, shops and trees, shared out by how many did each job before they were conscripted. Builders don't go back to their building site.
+- **Bouton :** il n'apparaît que si la milice est autorisée pour votre joueur, et rien ne l'autorise dans les données du jeu fournies (aucun bâtiment ne propose la recherche nécessaire). Dans une partie normale, vous ne verrez donc pas ce bouton, à moins qu'une carte ou un mod ne le débloque.
+- **Confirmation :** une fenêtre vous demande d'abord votre accord ; *Oui* lance l'opération.
+- **Qui :** tous vos miliciens marchent jusqu'au manoir, donjon, château ou palais ou jusqu'au [village](../buildings/village-wood.md) le plus proche et y redeviennent paysans au bout de 2 secondes environ.
+- **Retour au travail :** ils vont aux fermes, aux boutiques et aux arbres libres les plus proches, répartis selon le nombre de ceux qui exerçaient chaque métier avant d'être enrôlés. Les bâtisseurs ne retournent pas à leur chantier.
 
 ## Proposé par <!-- #offered-by -->
 

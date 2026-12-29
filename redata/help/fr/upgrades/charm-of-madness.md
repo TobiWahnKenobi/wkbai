@@ -21,7 +21,7 @@ translation-of: 02bbb8a1f08f
 
 ## Rôle <!-- #role -->
 
-A Temple of the Moon research that allows the [Charm of Madness](../commands/charm-of-madness.md), cast from the Temple of the Moon itself.
+Une recherche du temple de la Lune qui permet le [charme de folie](../commands/charm-of-madness.md), lancé depuis le temple de la Lune lui-même.
 
 ## Recherché à <!-- #researched-at -->
 

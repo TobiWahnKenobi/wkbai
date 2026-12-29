@@ -1,16 +1,16 @@
 ---
-title: Commands
+title: Ordres
 order: 53
 translation-of: 05cb4a3f7d5d
 ---
 
-# Commands <!-- #commands -->
+# Ordres <!-- #commands -->
 
-Every order and button that units and buildings offer. Some have a button of their own; others are given with the mouse, usually a right-click on the target (see [Orders](../controls/orders.md)). Training a unit, putting up a building and buying research are buttons too: their pages are the [unit](../units/index.md), [building](../buildings/index.md) and [upgrade](../upgrades/index.md) pages.
+Tous les ordres et boutons que proposent les unités et les bâtiments. Certains ont leur propre bouton ; d'autres se donnent à la souris, le plus souvent par un clic droit sur la cible (voir [Ordres](../controls/orders.md)). Former une unité, construire un bâtiment et lancer une recherche passent aussi par des boutons : leurs pages sont celles des [unités](../units/index.md), des [bâtiments](../buildings/index.md) et des [recherches](../upgrades/index.md).
 
-![An archer selected: its command buttons round the selection panel](shot:gamedata-commands)
+![Un archer sélectionné : ses boutons d'ordre autour du panneau de sélection](shot:gamedata-commands)
 
-Spells, prayers and acts of God draw on a charge that refills over time; their buttons stay grey until there is enough.
+Les sorts, les prières et les Actes de Dieu puisent dans une charge qui se reconstitue avec le temps ; leurs boutons restent grisés tant qu'elle ne suffit pas.
 
 <!-- gen:index -->
 ## Mouvement et combat
@@ -24,7 +24,6 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Feu (bombarde)](fire-bombard.md) | non | [Bombarde](../units/bombard.md), [Galéasse](../units/bombard-boat.md) |
 | [Feu (mangonneau)](fire-mangonel.md) | non | [Caraque](../units/mangonel-boat.md), [Mangonneau](../units/mangonel.md) |
 | [Feu (trébuchet)](fire-trebuchet.md) | non | [Trébuchet](../units/trebuchet.md) |
-| [Flèche enflammée](fire-arrow.md) | non | [Archer impérial](../units/celestial-archer.md), [Archer](../units/archer.md), [Chasseresse de l'aube](../units/pagan-archer.md), [Chasseresse du soleil](../units/pagan-archer-upgrade.md), [Chasseresse à cheval](../units/pagan-mounted-bowoman.md) |
 | [Fuir](run-away.md) | oui | 11 unités |
 | [Garder la prochaine unité sélectionnée](guard.md) | non | 8 unités |
 | [Halte](halt.md) | non | toutes les unités sauf [Abaddon](../units/abaddon.md), [Charrette explosive](../units/explosive-cart.md), [L'Archange, épée de Dieu](../units/michael.md), [Moine](../units/monk.md) |
@@ -35,6 +34,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Suivre la prochaine unité sélectionnée](follow.md) | non | [Dragon à cheval](../units/mounted-hand-gunner.md) |
 | [Tenir la position](passivity.md) | oui | 22 unités |
 | [Tenir la position (formation)](hold-ground.md) | oui | 9 unités |
+| [Tirer une flèche](fire-arrow.md) | non | [Archer impérial](../units/celestial-archer.md), [Archer](../units/archer.md), [Chasseresse de l'aube](../units/pagan-archer.md), [Chasseresse du soleil](../units/pagan-archer-upgrade.md), [Chasseresse à cheval](../units/pagan-mounted-bowoman.md) |
 | [Tirer une fusée](fire-rocket.md) | non | [Lance-fusées](../units/rocket-launcher.md) |
 | [Tirer à volonté](fire-at-will.md) | oui | 19 unités et 16 bâtiments |
 
@@ -80,7 +80,6 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 
 | Ordre | Bouton | Proposé par |
 |---|---|---|
-| [Aborder le navire](board-vessel.md) | non | 50 unités |
 | [Attaquer (fort)](fort-attack.md) | non | 16 bâtiments |
 | [Débarquer](unload-passengers.md) | oui | [Cogue](../units/cog.md) |
 | [Embarquer la prochaine unité sélectionnée](pick-up-passenger.md) | non | [Cogue](../units/cog.md) |
@@ -94,6 +93,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Fermer (porte du rempart)](close-celestial-gatehouse.md) | oui | [Porte du rempart](../buildings/celestial-gatehouse-closed.md) |
 | [Mettre en garnison](garrison.md) | oui | 42 unités |
 | [Monter dans la charrette](enter-cart.md) | non | [Espion](../units/spy.md) |
+| [Monter à bord](board-vessel.md) | non | 50 unités |
 | [Ouvrir (porte de la palissade)](open-stockade-gatehouse.md) | oui | [Porte de la palissade](../buildings/stockade-gatehouse-closed.md) |
 | [Ouvrir (porte du mur crénelé)](open-technological-gatehouse.md) | oui | [Porte du mur crénelé](../buildings/technological-gatehouse-closed.md) |
 | [Ouvrir (porte du mur fortifié)](open-unaligned-gatehouse.md) | oui | [Porte du mur fortifié](../buildings/unaligned-gatehouse-closed.md) |

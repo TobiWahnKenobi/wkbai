@@ -30,7 +30,7 @@ blueprint: Heavy Horseman
 
 ## Rôle <!-- #role -->
 
-The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the front, 5 at the sides and 0 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 40 wood, needs a [Sacred Grove](../buildings/temple.md) or [The Wickerman](../buildings/wickerman.md) and is not offered on the Imperial path.
+Le cavalier de bataille est la cavalerie lourde païenne : 150 points de vie, une armure de 10 à l'avant, de 5 sur les côtés et de 0 à l'arrière, un coup à 29 et une vitesse de 8,5. Il coûte 100 nourriture et 40 bois, nécessite un [bosquet sacré](../buildings/temple.md) ou [l'Homme d'osier](../buildings/wickerman.md) et n'est pas proposé sur la voie impériale.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -65,7 +65,7 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -76,27 +76,27 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 
 ## Capacités <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[The Wickerman](../buildings/wickerman.md):** when it is finished, all your Battle Riders become [War Riders](heavy-horseman-upgrade.md), and new ones arrive as War Riders.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **Coin.** Dans une formation en [coin](../mechanics/formations.md), le premier coup de chaque cavalier inflige trois fois plus de dégâts.
+- **Décrochage.** Un cavalier qui frappe de face une infanterie lourde en formation, sans être lui-même en coin, décroche après le coup et s'éloigne de 25–35 m.
+- **[L'Homme d'osier](../buildings/wickerman.md) :** quand il est achevé, tous vos cavaliers de bataille deviennent des [cavaliers de guerre](heavy-horseman-upgrade.md), et les nouveaux arrivent directement comme cavaliers de guerre.
+- Inactif, il s'enfuit devant [Abaddon](abaddon.md) et le [béhémoth](behemoth.md).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner, 26 to a [Huntress of the Dawn](pagan-archer.md): two blows each.
-- **Siege engines**: 24 a blow to a mangonel or a bombard, and engines are rated poorly against it.
-- **Flanks and rears**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Troupes de tir.** 27 par coup à un archer ou à un mousquetaire, 26 à une [chasseresse de l'aube](pagan-archer.md) : deux coups chacun.
+- **Engins de siège** : 24 par coup à un mangonneau ou à une bombarde, et les engins sont jugés faibles contre lui.
+- **Flancs et arrières** : 23 dans le flanc d'un [homme d'armes](pikeman.md), 28 dans son dos.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 25, an [Imperial Pikeman](man-at-arms.md) 28, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Missiles from behind**: rear armour 0, so an arrow in the back does the full 15.
-- **Light cavalry**: rated well against it, and too fast to catch.
+- **Piques et lances de face.** Un [homme d'armes](pikeman.md) lui inflige 25, un [piquier impérial](man-at-arms.md) 28, et de face il décroche après un seul coup, sauf s'il est en coin.
+- **Projectiles dans le dos** : son armure arrière est de 0, une flèche dans le dos inflige donc ses 15 points entiers.
+- **Cavalerie légère** : jugée efficace contre lui, et trop rapide pour qu'il la rattrape.
 
 ## Conseils <!-- #tips -->
 
-- Charge the enemy's missile troops and flanks, in a Wedge for the first blow.
-- Never leave it standing in a melee; pull it out and charge again.
-- Build The Wickerman to upgrade all your riders at once.
+- Chargez les troupes de tir et les flancs de l'ennemi, en coin pour le premier coup.
+- Ne le laissez jamais immobile dans une mêlée ; dégagez-le et chargez de nouveau.
+- Construisez l'Homme d'osier pour améliorer tous vos cavaliers d'un coup.

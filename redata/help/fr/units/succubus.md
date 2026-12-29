@@ -30,28 +30,28 @@ blueprint: Succubus
 
 ## Rôle <!-- #role -->
 
-The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 100 food and 50 gold. She goes about disguised as a peasant woman, steals enemy soldiers, drives them into a frenzy and turns peasants into heretics. She has 100 hit points and a 15-point blow, and doesn't show on the minimap.
+La succube est une tentatrice païenne formée au [cercle de pierres](../buildings/henge.md) pour 100 nourriture et 50 or. Elle circule déguisée en paysanne, vole des soldats ennemis, les plonge dans la frénésie et fait des paysans des hérétiques. Elle a 100 points de vie et un coup à 15, et n'apparaît pas sur la minicarte.
 
 ## Capacités <!-- #abilities -->
 
-- **Charge:** her spells use a charge bar of 60, which refills by about 1 a second. Every spell has a range of 50 m and takes effect 4 seconds after she casts it.
-- **[Charm](../commands/charm.md)** (45 charge): an enemy soldier becomes yours for good. Most troops can be charmed, knights included; holy units, clergy, the Archangel, elementals, succubi and the Undead Legion can't.
-- **[Berserker Rage](../commands/make-baresark.md)** (60 charge): up to four soldiers near her, those closest to the target first, go berserk for 50 seconds. They leave their owner's control and attack every unit around them, friend or foe, with a quarter more hit points, damage and attack speed but a quarter less armour. Then they go back to their owner. Soldiers of any side can be caught, so keep your own troops away. Peasants can't be driven berserk.
-- **[Possess](../commands/possess.md)** (needs a full bar): an enemy peasant becomes yours, disguised as a peasant. It can [spread heresy](../commands/become-heretic.md): enemy peasants within 50 m stop work and kneel around it until a priest burns it.
-- **[Desecrate](../commands/desecrate.md):** standing at an enemy [Cathedral](../buildings/cathedral-stone.md), she drains the charge it builds up for Acts of God.
-- **Disguise:** an enemy [Priest](priest.md), Bishop, Inquisitor, High Priestess, Arch Druid or spy that sees her unmasks her; she disguises herself again when none of them can see her.
-- **Spells fail** on targets within 50 m of their own side's holy units or temple buildings (priests, monks, Holy Warriors, Arch Druids, Churches, Cathedrals, Monasteries and the like). The charge is spent all the same.
+- **Charge :** ses sorts puisent dans une barre de charge de 60, qui remonte d'environ 1 par seconde. Chaque sort a une portée de 50 m et prend effet 4 secondes après avoir été lancé.
+- **[Charmer](../commands/charm.md)** (45 points de charge) : un soldat ennemi passe définitivement dans votre camp. La plupart des troupes peuvent être charmées, chevaliers compris ; pas les unités saintes, le clergé, l'Archange, les élémentaires, les succubes ni la légion des morts-vivants.
+- **[Rage du berserker](../commands/make-baresark.md)** (60 points de charge) : jusqu'à quatre soldats près d'elle, à commencer par les plus proches de la cible, deviennent fous furieux pendant 50 secondes. Ils échappent à leur propriétaire et attaquent toutes les unités autour d'eux, amies ou ennemies, avec un quart de points de vie, de dégâts et de vitesse d'attaque en plus, mais un quart d'armure en moins. Ils reviennent ensuite à leur propriétaire. Les soldats de tous les camps peuvent être touchés : tenez donc vos propres troupes à l'écart. Les paysans ne peuvent pas devenir berserkers.
+- **[Posséder](../commands/possess.md)** (exige une barre pleine) : un paysan ennemi devient vôtre, déguisé en paysan. Il peut [répandre l'hérésie](../commands/become-heretic.md) : les paysans ennemis à moins de 50 m cessent le travail et s'agenouillent autour de lui jusqu'à ce qu'un prêtre le brûle.
+- **[Profaner](../commands/desecrate.md) :** postée devant une [cathédrale](../buildings/cathedral-stone.md) ennemie, elle draine la charge que celle-ci accumule pour les Actes de Dieu.
+- **Déguisement :** un [prêtre](priest.md), un évêque, un inquisiteur, une grande prêtresse, un archidruide ou un espion ennemi qui la voit la démasque ; elle se déguise de nouveau quand aucun d'eux ne peut plus la voir.
+- **Les sorts échouent** sur les cibles à moins de 50 m des unités saintes ou des bâtiments religieux de leur propre camp (prêtres, moines, guerriers saints, archidruides, églises, cathédrales, monastères et autres). La charge est dépensée malgré tout.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Expensive enemy soldiers**, which she charms one at a time from 50 m.
-- **Massed enemy troops** that a Berserker Rage turns on each other.
-- **The enemy economy**, through possessed peasants and heresy.
+- **Les soldats ennemis coûteux**, qu'elle charme un par un à 50 m.
+- **Les masses de troupes ennemies**, que la Rage du berserker dresse les unes contre les autres.
+- **L'économie ennemie**, grâce aux paysans possédés et à l'hérésie.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Clergy**, which unmask her and make her spells fail; an exorcism does 100 to her, a whole succubus.
-- **Any soldier that reaches her**: she has 100 hit points and armour 5.
+- **Le clergé**, qui la démasque et fait échouer ses sorts ; un exorcisme lui inflige 100, soit une succube entière.
+- **Tout soldat qui parvient jusqu'à elle** : elle a 100 points de vie et une armure de 5.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -84,7 +84,7 @@ The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 1
 - [Attaquer](../commands/attack.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Charmer](../commands/charm.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
@@ -94,7 +94,7 @@ The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 1
 
 ## Conseils <!-- #tips -->
 
-- [Charm](../commands/charm.md) the enemy's best units, away from his priests and churches.
-- Cast [Berserker Rage](../commands/make-baresark.md) into the middle of an enemy army, with your own men out of the way.
-- Possess peasants at the edge of the enemy town and set them preaching.
-- To stop a succubus, keep a priest with your army: she can't hide from him and her spells fail near him.
+- [Charmez](../commands/charm.md) les meilleures unités de l'ennemi, loin de ses prêtres et de ses églises.
+- Lancez [Rage du berserker](../commands/make-baresark.md) au beau milieu d'une armée ennemie, vos propres hommes étant à l'écart.
+- Possédez des paysans en bordure de la ville ennemie et faites-les prêcher.
+- Pour arrêter une succube, gardez un prêtre avec votre armée : elle ne peut pas se cacher de lui, et ses sorts échouent à son approche.

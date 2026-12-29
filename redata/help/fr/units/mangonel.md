@@ -32,26 +32,26 @@ blueprint: Mangonel
 
 ## Rôle <!-- #role -->
 
-The mangonel is the first siege catapult you can train, with no research: 200 hit points and a 30-point stone (40 to buildings) about every 7 seconds, from 15 m out to 90 m. It costs 200 food and 200 wood at the [Armoury](../buildings/armoury-stone.md). It can't enter forest or rocky ground.
+Le mangonneau est la première catapulte de siège que vous pouvez former, sans aucune recherche : 200 points de vie et une pierre à 30 (40 contre les bâtiments) toutes les 7 secondes environ, de 15 m à 90 m. Il coûte 200 nourriture et 200 bois à l'[armurerie](../buildings/armoury-stone.md). Il ne peut entrer ni en forêt ni en terrain rocheux.
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** a target out of range makes it walk closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first three it throws about one stone every 19 seconds.
-- **Arrows** do it only a quarter of their damage; it even swings a 30-point blow at anyone who closes in.
+- **[Feu (mangonneau)](../commands/fire-mangonel.md) :** si la cible est hors de portée, il s'en approche de lui-même. Chaque pierre blesse aussi toutes les unités à moins de 8 m du point d'impact, y compris les vôtres et celles de vos alliés : un dixième de ses dégâts, moins l'armure de chacune.
+- **Munitions :** une barre de charge pleine contient trois pierres ; elle remonte d'environ 1 par seconde, et bien plus vite près d'un [chariot de ravitaillement](supply-wagon.md). Après les trois premières, il lance donc une pierre toutes les 19 secondes environ.
+- **Les flèches** ne lui font qu'un quart de leurs dégâts ; il assène même un coup à 30 à quiconque s'approche.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Other siege engines**, which the game rates as a siege weapon's best targets: rams, trebuchets, rocket launchers, siege towers.
-- **Towers and walls**: 40 structure a stone from beyond most towers' reach.
-- **Packed infantry**: 22 a stone through a [Spearman](spearman.md)'s front, plus the splash on his neighbours.
-- **Archers**, whose arrows hardly hurt it.
+- **Les autres engins de siège**, que le jeu considère comme les meilleures cibles d'une arme de siège : béliers, trébuchets, lance-fusées, tours de siège.
+- **Les tours et les murs** : 40 points de solidité par pierre, hors de portée de la plupart des tours.
+- **L'infanterie serrée** : 22 par pierre contre l'avant d'un [lancier](spearman.md), sans compter les éclats sur ses voisins.
+- **Les archers**, dont les flèches le blessent à peine.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow (armour 5 at the front, almost none behind), and it can't shoot anything closer than 15 m.
-- **Gunners and Dragoons**: bullets do 15 a shot.
-- **Its own side**: the splash hits your troops fighting near the target.
+- **La cavalerie** : un [chevalier](knight.md) lui inflige 24 par coup (armure de 5 à l'avant, presque nulle à l'arrière), et il ne peut pas tirer à moins de 15 m.
+- **Les mousquetaires et les dragons à cheval** : les balles infligent 15 par tir.
+- **Son propre camp** : les éclats touchent vos troupes qui combattent près de la cible.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -81,7 +81,7 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 - [Tirer à volonté](../commands/fire-at-will.md)
 - [Feu (mangonneau)](../commands/fire-mangonel.md)
 - [Attaquer](../commands/attack.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
@@ -90,6 +90,6 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 
 ## Conseils <!-- #tips -->
 
-- Keep it behind your troops: it cannot hit anything closer than 15 m.
-- Fire the first three stones at what matters most; then it slows down until a Supply Wagon refills it.
-- Guard it with spearmen against horsemen.
+- Gardez-le derrière vos troupes : il ne peut rien toucher à moins de 15 m.
+- Réservez les trois premières pierres à l'essentiel ; ensuite, il ralentit jusqu'à ce qu'un chariot de ravitaillement le recharge.
+- Faites-le protéger des cavaliers par des lanciers.

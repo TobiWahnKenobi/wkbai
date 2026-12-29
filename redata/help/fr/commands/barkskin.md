@@ -12,17 +12,17 @@ translation-of: 5a54ea973109
 
 ## Rôle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bark for 20 seconds, so arrows and javelins barely hurt them.
+L'[archidruide](../units/arch-druid.md) change la peau d'unités amies en écorce pendant 20 secondes : flèches et javelots ne leur font presque plus rien.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** one of your or an ally's units (a character). Click the button, then the unit.
-- **Range:** 70 m.
-- **Area:** the target and friendly units around it, within 20 m of it.
-- **Effect:** arrows, ballista bolts and javelins do only a quarter of their damage to them. Bullets, cannon balls, rocks and melee blows are not reduced.
-- **Duration:** 20 s.
-- **Cost:** you need 150 mana to cast it; it then takes 5 mana for each unit it hardens. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** a unit gets bark skin only once in its life: units that have had it, and units that already resist arrows (such as the [High Priestess](../units/high-priestess.md) and the elementals), are passed over.
+- **Cible :** l'une de vos unités ou une unité alliée (un personnage). Cliquez sur le bouton, puis sur l'unité.
+- **Portée :** 70 m.
+- **Zone :** la cible et les unités amies à moins de 20 m d'elle.
+- **Effet :** les flèches, les carreaux de baliste et les javelots ne leur infligent plus qu'un quart de leurs dégâts. Les balles, les boulets de canon, les pierres et les coups au corps à corps ne sont pas réduits.
+- **Durée :** 20 s.
+- **Coût :** il faut 150 mana pour lancer le sort ; il prend ensuite 5 mana par unité endurcie. La barre de mana de l'archidruide contient 200 points. Elle remonte de 2 toutes les 1,9 s (environ 3 minutes de vide à pleine), moins vite tant que ses élémentaires vivent (voir [Éveiller l'élémentaire de bois](awaken-wood-elemental.md)). Les chariots de ravitaillement ne la remplissent pas.
+- **Limites :** une unité ne reçoit la peau d'écorce qu'une fois dans sa vie : celles qui l'ont déjà eue et celles qui résistent déjà aux flèches (comme la [grande prêtresse](../units/high-priestess.md) et les élémentaires) sont laissées de côté.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bar
 
 ## Conseils <!-- #tips -->
 
-- Cast it just before your soldiers walk into enemy archers or a tower's arrows.
+- Lancez-le juste avant que vos soldats n'avancent sous les flèches des archers ennemis ou d'une tour.

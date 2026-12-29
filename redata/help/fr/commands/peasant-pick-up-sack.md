@@ -8,14 +8,14 @@ translation-of: 07b4b94cd43f
 
 ## Rôle <!-- #role -->
 
-A [peasant](../units/peasant.md) picks up the goods in a sack lying on the ground and carries them home. Sacks are what is left when a Village or a cart is destroyed with goods inside, and anyone's sacks can be taken. Right-click a sack; the cursor shows the delivery cursor.
+Un [paysan](../units/peasant.md) ramasse les marchandises d'un sac posé au sol et les rapporte chez vous. Les sacs sont ce qui reste quand un village ou une charrette est détruit avec des marchandises à l'intérieur, et chacun peut prendre ceux des autres. Faites un clic droit sur un sac ; le curseur de livraison s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a sack with something in it, while the peasant has room in his load.
-- **Speed:** every fifth of a second he takes 1 of each good the sack holds, until his load is full (10) or the sack is empty.
-- **Then:** he delivers to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)) and comes back for more. An empty sack vanishes, and he moves on to the nearest sack within 30 m.
-- **What arrives:** as with any delivery, stone counts as 2 materials and food is cut for upkeep.
+- **Cible :** un sac qui n'est pas vide, tant que le paysan a de la place dans sa charge.
+- **Vitesse :** à chaque cinquième de seconde, il prend 1 unité de chaque marchandise du sac, jusqu'à ce que sa charge soit complète (10) ou le sac vide.
+- **Ensuite :** il va livrer vers votre résidence, votre [entrepôt](../buildings/warehouse-stone.md) ou votre [village](../buildings/village-wood.md) le plus proche ([Livrer les ressources](deliver-resources-to-deliverable-building.md)) et revient en chercher d'autres. Un sac vide disparaît, et le paysan passe au sac le plus proche à moins de 30 m.
+- **Ce qui arrive :** comme pour toute livraison, la pierre compte pour 2 matériaux et la nourriture est amputée de la consommation.
 
 ## Proposé par <!-- #offered-by -->
 

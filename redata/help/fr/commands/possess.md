@@ -12,16 +12,16 @@ translation-of: 0e50a0084fc2
 
 ## Rôle <!-- #role -->
 
-The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes your secret agent: it still looks like the enemy's peasant, and it can [Spread Heresy](become-heretic.md), open the way for a [Dark Portal](dark-portal.md), or be sacrificed in your rites ([Wickerman Sacrifice](wickerman-sacrifice.md)).
+La [succube](../units/succubus.md) prend possession d'un paysan ennemi. Il devient votre agent secret : il a toujours l'air d'un paysan de l'ennemi, et il peut [répandre l'hérésie](become-heretic.md), ouvrir la voie à un [portail obscur](dark-portal.md) ou être sacrifié dans vos rites ([Sacrifice à l'Homme d'osier](wickerman-sacrifice.md)).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy [Peasant](../units/peasant.md).
-- **Range:** 50 m.
-- **Effect:** 4 s after she reaches range, the peasant drops its work and becomes your possessed peasant, in the enemy's peasant clothes. Enemies see it as one of their own peasants.
-- **Cost:** you need 60 mana to cast it; it spends 45. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s. Not offered in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the peasant, the spell fizzles. Enemy priests, bishops, inquisitors, spies and Pagan casters who see a possessed peasant unmask it; it takes on its disguise again once none of them sees it (see [Disguises and spies](../mechanics/disguises-and-spies.md)).
+- **Cible :** un [paysan](../units/peasant.md) ennemi.
+- **Portée :** 50 m.
+- **Effet :** 4 s après l'arrivée de la succube à portée, le paysan lâche son travail et devient votre paysan possédé, sous les habits d'un paysan de l'ennemi. Les ennemis le prennent pour l'un des leurs.
+- **Coût :** il faut 60 points de mana pour lancer le sort ; il en consomme 45. La barre de mana de la succube contient 60 points et se remplit de 2 points toutes les 1,9 s (environ une minute pour passer de vide à pleine). Les chariots de ravitaillement ne la remplissent pas.
+- **Limites :** lancer le sort révèle sa vraie forme pendant 8 s. Non proposé en [mode Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
+- **Parade :** si un [moine](../units/monk.md), un [inquisiteur](../units/inquisitor.md), un [archidruide](../units/arch-druid.md) ou une [grande prêtresse](../units/high-priestess.md) de l'ennemi se trouve à moins de 50 m du paysan, le sort échoue. Les prêtres, les évêques, les inquisiteurs, les espions et les lanceurs de sorts païens de l'ennemi qui voient un paysan possédé le démasquent ; il reprend son déguisement dès qu'aucun d'eux ne le voit plus (voir [Déguisements et espions](../mechanics/disguises-and-spies.md)).
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes you
 
 ## Conseils <!-- #tips -->
 
-- Walk the possessed peasant into the enemy village and start [Spread Heresy](become-heretic.md) there: it stops their peasants from working.
+- Menez le paysan possédé dans le village ennemi et faites-lui [répandre l'hérésie](become-heretic.md) : les paysans de l'ennemi cessent alors de travailler.

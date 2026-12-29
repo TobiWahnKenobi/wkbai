@@ -31,23 +31,23 @@ blueprint: Pagan Archer Upgrade
 
 ## Rôle <!-- #role -->
 
-The Huntress of the Sun is the Pagan archer after the Wickerman's battle gathering: 70 hit points, a 24-point arrow every 4 seconds out to 70 m, a little more armour at the front (4) and speed 5.5, for the same 100 food and 50 wood. When [The Wickerman](../buildings/wickerman.md) is finished, every [Huntress of the Dawn](pagan-archer.md) you own turns into one, even those in buildings or on ships, and the old button disappears.
+La chasseresse du soleil est l'archère païenne après le rassemblement guerrier de l'Homme d'osier : 70 points de vie, une flèche à 24 toutes les 4 secondes, jusqu'à 70 m, une armure un peu meilleure à l'avant (4) et une vitesse de 5,5, toujours pour 100 nourriture et 50 bois. Dès que l'[Homme d'osier](../buildings/wickerman.md) est achevé, chacune de vos [chasseresses de l'aube](pagan-archer.md) en devient une, même dans un bâtiment ou à bord d'un navire, et l'ancien bouton disparaît.
 
 ## Capacités <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second; lobbed over obstacles when she can't see the target.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy troops within about 35 m, shooting as she goes. [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Tirer une flèche](../commands/fire-arrow.md) :** 10 flèches avec une barre de charge pleine, qui remonte d'environ 1 par seconde ; elle tire en cloche par-dessus les obstacles quand elle ne voit pas sa cible.
+- **[Harceler](../commands/skirmish-mode.md) :** elle recule devant les troupes lourdes ennemies à moins de 35 m environ, tout en tirant. [Tenir la position](../commands/hold-ground.md) désactive ce comportement.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Cavalry**: 12 a shot through a [Knight](knight.md)'s front, 23 from behind.
-- **Spearmen and light foot**: 16 a shot to a [Spearman](spearman.md)'s front, 22 to an [Archer](archer.md).
+- **La cavalerie** : 12 par tir contre l'avant d'un [chevalier](knight.md), 23 dans le dos.
+- **Les lanciers et l'infanterie légère** : 16 par tir contre l'avant d'un [lancier](spearman.md), 22 contre un [archer](archer.md).
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: a [Knight](knight.md) does 25 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage; a [Mangonel](mangonel.md)'s front takes 1.
-- **Armoured fronts**: 6 a shot to a [Warrior of the Sun](pagan-pikeman.md).
+- **La cavalerie lourde qui parvient jusqu'à elle** : un [chevalier](knight.md) lui inflige 25 par coup.
+- **Les unités à l'épreuve des flèches** : les engins de siège, les prêtres et l'[Archange](michael.md) ne subissent qu'un quart des dégâts d'une flèche ; l'avant d'un [mangonneau](mangonel.md) n'en reçoit que 1.
+- **Les fortes armures, de face** : 6 par tir contre un [guerrier du soleil](pagan-pikeman.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -82,10 +82,10 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 - [Prendre la charrette](../commands/take-cart.md)
 - [Entrer dans le Portail obscur](../commands/enter-dark-portal.md)
 - [Interroger](../commands/interrogate.md)
-- [Flèche enflammée](../commands/fire-arrow.md)
+- [Tirer une flèche](../commands/fire-arrow.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -97,6 +97,6 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 
 ## Conseils <!-- #tips -->
 
-- Use her like any archer, behind a wall of spearwomen or pikemen.
-- Mass them: a dozen arrows a volley wear down even knights.
-- Leave enemy siege engines to cavalry or giants.
+- Employez-la comme n'importe quel archer, derrière un mur de guerrières ou de piquiers.
+- Regroupez-les : une douzaine de flèches par salve finit par user même des chevaliers.
+- Laissez les engins de siège ennemis à la cavalerie ou aux géants.

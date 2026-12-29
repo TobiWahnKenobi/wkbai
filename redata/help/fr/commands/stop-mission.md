@@ -12,12 +12,12 @@ translation-of: e220ac18e071
 
 ## Rôle <!-- #role -->
 
-Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winning over enemy peasants.
+Met fin à la [sainte mission](start-mission.md) d'un [espion](../units/spy.md) : il cesse de gagner à sa cause les paysans ennemis.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select the spy and click the button. It shows only while his mission runs.
-- Peasants already won over carry on to your Monastery.
+- **Donner l'ordre :** sélectionnez l'espion et cliquez sur le bouton. Il n'apparaît que pendant sa mission.
+- Les paysans déjà convertis poursuivent leur route vers votre monastère.
 
 ## Proposé par <!-- #offered-by -->
 

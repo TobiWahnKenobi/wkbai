@@ -21,7 +21,7 @@ translation-of: 03b088d97524
 
 ## Rôle <!-- #role -->
 
-A Warehouse research that improves how your goods are moved and stored.
+Une recherche de l'entrepôt qui améliore le transport et le stockage de vos marchandises.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Warehouse research that improves how your goods are moved and stored.
 
 ## Conseils <!-- #tips -->
 
-- Cheap (100 gold): pick it up once the Warehouse stands.
+- Bon marché (100 or) : prenez-la dès que l'entrepôt est debout.

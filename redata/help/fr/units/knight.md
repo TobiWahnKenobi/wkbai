@@ -30,9 +30,9 @@ blueprint: Knight
 
 ## Rôle <!-- #role -->
 
-The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front, 5 at the sides and 1 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 15 gold and needs [Chivalry](../upgrades/chivalry.md) or a [Statue of the Archangel](../buildings/michael-statue.md).
+Le chevalier est la cavalerie lourde impériale : 180 points de vie, une armure de 12 à l'avant, de 5 sur les côtés et de 1 à l'arrière, un coup à 29 et une vitesse de 8,5. Il coûte 100 nourriture et 15 or et nécessite [Chevalerie](../upgrades/chivalry.md) ou une [statue de l'Archange](../buildings/michael-statue.md).
 
-![Knights in a wedge charging enemy archers](shot:gamedata-knight-charge)
+![Des chevaliers en coin chargent des archers ennemis](shot:gamedata-knight-charge)
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -66,7 +66,7 @@ The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -77,27 +77,27 @@ The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front
 
 ## Capacités <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- **[Statue of the Archangel](../buildings/michael-statue.md):** finishing it turns all your knights into [Imperial Knights](celestial-knight.md).
+- **Coin.** Dans une formation en [coin](../mechanics/formations.md), le premier coup de chaque cavalier inflige trois fois plus de dégâts.
+- **Décrochage.** Un cavalier qui frappe de face une infanterie lourde en formation, sans être lui-même en coin, décroche après le coup et s'éloigne de 25–35 m.
+- **[Prendre la charrette](../commands/take-cart.md) :** il peut s'emparer d'une charrette dont le conducteur a été tué.
+- **[Statue de l'Archange](../buildings/michael-statue.md) :** son achèvement fait de tous vos chevaliers des [chevaliers impériaux](celestial-knight.md).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner: two blows each. Arrows do it 3 from the front, bullets 8.
-- **Siege engines**: 24 a blow to a mangonel or a bombard; engines are rated poorly against heavy cavalry.
-- **Flanks and rears of infantry**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Troupes de tir.** 27 par coup à un archer ou à un mousquetaire : deux coups chacun. De face, une flèche lui inflige 3, une balle 8.
+- **Engins de siège** : 24 par coup à un mangonneau ou à une bombarde ; les engins sont jugés faibles contre la cavalerie lourde.
+- **Flancs et arrières de l'infanterie** : 23 dans le flanc d'un [homme d'armes](pikeman.md), 28 dans son dos.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 23, an [Imperial Pikeman](man-at-arms.md) 26, a [Warrior of the Sun](pagan-pikeman.md) 28, and it breaks off after one blow from the front unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it and too fast to catch.
-- **Being stuck in a melee**: its rear armour is 1.
+- **Piques et lances de face.** Un [homme d'armes](pikeman.md) lui inflige 23, un [piquier impérial](man-at-arms.md) 26, un [guerrier du soleil](pagan-pikeman.md) 28, et de face il décroche après un seul coup, sauf s'il attaque en coin. Le jeu juge les piques, les lances et la milice efficaces contre la cavalerie lourde.
+- **Cavalerie légère** : les lanceurs de javelot et les archers à cheval sont jugés efficaces contre lui et trop rapides pour qu'il les rattrape.
+- **Rester pris dans une mêlée** : son armure arrière est de 1.
 
 ## Conseils <!-- #tips -->
 
-- Charge archers, siege engines and the flanks of infantry; avoid the front of a pike line.
-- Form a Wedge before the charge: the first blow does three times the damage.
-- Its rear armour is 1: once it is stuck in a melee, pull it out and charge again.
+- Chargez les archers, les engins de siège et les flancs de l'infanterie ; évitez le front d'une ligne de piques.
+- Formez un coin avant la charge : le premier coup inflige trois fois plus de dégâts.
+- Son armure arrière est de 1 : une fois qu'il est pris dans une mêlée, dégagez-le et chargez de nouveau.

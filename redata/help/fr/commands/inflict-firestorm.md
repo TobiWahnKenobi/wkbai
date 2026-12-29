@@ -12,19 +12,19 @@ translation-of: e710d8faf846
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): fire pours from the sky on the target for 16 s, burning the people caught under it and setting the buildings around it alight.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : le feu pleut du ciel sur la cible pendant 16 s ; il brûle ceux qui s'y laissent prendre et embrase les bâtiments alentour.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. The storm stays where the target stood.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the storm breaks.
-- **Units:** every 2 s, every unit within 30 m loses 8 hit points, whoever it belongs to: your own and your allies' too. A unit that stays the whole time loses 64.
-- **Buildings:** every 2 s, each building within 20 m may catch fire. The chance depends on how fireproof it is: 1 in 5 each time for a house or a farm, 1 in 20 for a manor, almost none for a castle or a palace, and none at all for a Cathedral. A building already burning burns harder. A fire it starts burns on after the storm, until it burns out or peasants put it out.
-- **Duration:** 16 s.
-- **Cost:** 1000 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi (le curseur change au-dessus d'une cible dès qu'il y a assez de piété). Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. La tempête reste là où se tenait la cible.
+- **Portée :** l'évêque s'approche à 100 m. Une seconde après son arrivée, la tempête éclate.
+- **Unités :** toutes les 2 s, chaque unité à moins de 30 m perd 8 points de vie, quel que soit son camp : les vôtres et celles de vos alliés aussi. Une unité qui reste jusqu'au bout en perd 64.
+- **Bâtiments :** toutes les 2 s, chaque bâtiment à moins de 20 m peut prendre feu. Le risque dépend de sa résistance au feu : 1 chance sur 5 à chaque fois pour une maison ou une ferme, 1 sur 20 pour un manoir, presque aucune pour un château ou un palais, et aucune pour une cathédrale. Un bâtiment déjà en feu brûle plus fort. Les incendies allumés durent après la tempête, jusqu'à ce qu'ils s'épuisent ou que des paysans les éteignent.
+- **Durée :** 16 s.
+- **Coût :** 1000 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Une cathédrale seule ne peut en contenir autant qu'après la [chasse aux sorcières](../upgrades/malleus-maleficarum.md). Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **Un aperçu de la cible :** le brouillard de guerre se lève sur la cible pendant environ 6 s : vous voyez ce que vous avez touché.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): fire pours from t
 
 ## Conseils <!-- #tips -->
 
-- Its real harm is the fires it leaves behind: use it on a close-packed wooden town, and keep your own peasants and soldiers out of the 30 m.
+- Le vrai mal vient des incendies qu'elle laisse derrière elle : lancez-la sur une ville de bois aux maisons serrées, et gardez vos paysans et vos soldats hors des 30 m.

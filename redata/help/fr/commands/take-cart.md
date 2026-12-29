@@ -8,13 +8,13 @@ translation-of: 95fa3886fd9a
 
 ## Rôle <!-- #role -->
 
-A unit takes over a cart whose driver has been killed and drives it for you. Right-click the driverless cart; the cursor shows the mount cursor.
+Une unité s'empare d'une charrette dont le conducteur a été tué et la conduit pour vous. Faites un clic droit sur la charrette sans conducteur ; le curseur montre qu'on peut y monter.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a cart without a driver, anyone's.
-- **Effect:** the unit walks up to the cart and becomes its driver. The cart becomes your [Cart](../units/cart.md) at full health, and the unit itself is gone. Whatever goods the unit carried go into the cart (stone as 2 materials).
-- **Who:** peasants, sappers, spies, scouts and most foot and mounted soldiers.
+- **Cible :** une charrette sans conducteur, à qui qu'elle soit.
+- **Effet :** l'unité marche jusqu'à la charrette et en devient le conducteur. La charrette devient votre [charrette](../units/cart.md), en parfait état, et l'unité elle-même disparaît. Les marchandises qu'elle portait passent dans la charrette (la pierre comptant pour 2 matériaux).
+- **Qui :** les paysans, les sapeurs, les espions, les éclaireurs et la plupart des soldats à pied et à cheval.
 
 ## Proposé par <!-- #offered-by -->
 

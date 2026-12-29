@@ -8,19 +8,19 @@ translation-of: 8ab490757307
 
 ## Rôle <!-- #role -->
 
-The handgun shot of the [Gunner](../units/gunner.md), the [Gunner (with Bayonet)](../units/gunner-bayonet.md) and the [Dragoon](../units/mounted-hand-gunner.md). Right-click an enemy. They also fire at enemies they see by themselves, unless you told them to [Hold Fire](hold-fire.md).
+Le coup de feu du [mousquetaire](../units/gunner.md), du [mousquetaire à baïonnette](../units/gunner-bayonet.md) et du [dragon à cheval](../units/mounted-hand-gunner.md). Faites un clic droit sur un ennemi. Ils tirent aussi d'eux-mêmes sur les ennemis qu'ils voient, sauf si vous leur avez ordonné de [ne pas tirer](hold-fire.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 70 m for the gunners, 75 m for the Dragoon (sight range × 5 m), a little more from high ground. If the target is further away, the gunner walks into range first. On [Hold Ground](hold-ground.md) or in a formation it gives up instead.
-- **Line of sight:** gunners never lob. If a wall, a building or a hill crest is in the way, the shot isn't fired (a sign shows the gunner can't see the target) and no ammunition is used.
-- **Rate:** about one shot every 4.2 s (Dragoon 4 s), varied at random by up to 20 %.
-- **Damage:** 20, minus the target's armour on the side the bullet strikes; at least 1 always gets through. +5 % for each metre the gunner stands above the target, up to double. Arrow-proof armour doesn't help against bullets. A building loses 1 per gunner's shot, 0.1 per Dragoon's.
-- **Aim:** there is no hit roll: the bullet hits whatever it meets on its almost flat path. It scatters more than an arrow, up to about 5 m either way at full range, less with [experience](../mechanics/experience.md).
-- **Ammunition:** 15 per shot from a bar of 250 (16 shots; Dragoon 200, 13 shots). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Stepping back:** while firing, the gunner checks every 2 s for enemy heavy infantry or heavy cavalry within half its range. If it finds some, it moves away to their far side. It stays put on [Hold Ground](hold-ground.md), in a formation, behind palings, behind your own heavy infantry, or when the enemy is across a cliff (see [Skirmish Mode](skirmish-mode.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** 70 m pour les mousquetaires, 75 m pour le dragon (champ de vision × 5 m), un peu plus depuis une hauteur. Si la cible est plus loin, le tireur s'approche d'abord à portée. Avec [Tenir la position](hold-ground.md) ou en formation, il renonce.
+- **Ligne de tir :** les mousquetaires ne tirent jamais en cloche. Si un mur, un bâtiment ou une crête fait obstacle, le coup ne part pas (un signe montre que le tireur ne voit pas la cible) et aucune munition n'est dépensée.
+- **Cadence :** environ un coup toutes les 4,2 s (dragon 4 s), avec un écart aléatoire de 20 % au plus.
+- **Dégâts :** 20, moins l'armure de la cible du côté touché ; il en passe toujours au moins 1. +5 % par mètre de hauteur du tireur au-dessus de la cible, jusqu'au double. Une armure à l'épreuve des flèches n'aide pas contre les balles. Un bâtiment perd 1 par balle de mousquetaire, 0,1 par balle de dragon.
+- **Précision :** aucun tirage au sort ne décide si le coup porte : la balle touche ce qu'elle rencontre sur sa trajectoire presque rectiligne. Elle se disperse plus qu'une flèche, jusqu'à 5 m environ de part et d'autre à portée maximale, moins avec l'[expérience](../mechanics/experience.md).
+- **Munitions :** 15 par coup sur une barre de 250 (16 coups ; dragon 200, 13 coups). La barre remonte toute seule, de 2 points toutes les 2 s environ, et de 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- **Repli :** pendant qu'il tire, le mousquetaire vérifie toutes les 2 s si de l'infanterie lourde ou de la cavalerie lourde ennemie se trouve à moins de la moitié de sa portée. Si c'est le cas, il s'éloigne et passe de l'autre côté. Il reste sur place avec [Tenir la position](hold-ground.md), en formation, derrière une clôture de pieux, derrière votre propre infanterie lourde ou quand une falaise le sépare de l'ennemi (voir [Harceler](skirmish-mode.md)).
+- Cet ordre désactive [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

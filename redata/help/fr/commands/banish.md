@@ -12,16 +12,16 @@ translation-of: ce8dc7b472fb
 
 ## Rôle <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the battle: it vanishes and reappears at home, beside its owner's nearest [Manor](../buildings/manor.md) or other building that takes in goods (never a [Village](../buildings/village-wood.md)). It is not hurt.
+L'[inquisiteur](../units/inquisitor.md) chasse un démon ennemi du champ de bataille : le démon disparaît et reparaît chez lui, près du [manoir](../buildings/manor.md) le plus proche de son propriétaire ou d'un autre bâtiment qui reçoit des marchandises (jamais un [village](../buildings/village-wood.md)). Il ne subit aucun dégât.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the banish cursor shows only over one).
-- **Target:** an enemy demonic unit, the same kinds that [Exorcise Demons](exorcism.md) hurts: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the elementals, the [DeathWyrm](../units/infernal-engine.md) and the other dark creatures.
-- **Range:** the inquisitor walks to within 50 m.
-- **Cost:** you need at least 20 mana to give the order. The banishing then takes 1 mana for every 16.66 hit points the target has left (60 for a demon with 1000), or all your mana if that is less.
-- **Limits:** it only works if some mana is left after paying. If the target has too many hit points for the bar, the mana is spent anyway and the spell fizzles in a puff of smoke. With a full bar of 90, an inquisitor can banish a demon with up to about 1500 hit points.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar takes about a minute and a half.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur un démon ennemi (le curseur de bannissement n'apparaît que sur un démon).
+- **Cible :** une unité démoniaque ennemie, des mêmes espèces que celles que blesse [Exorciser les démons](exorcism.md) : [Abaddon](../units/abaddon.md), la [succube](../units/succubus.md), la [grande prêtresse](../units/high-priestess.md), l'[archidruide](../units/arch-druid.md), les élémentaires, le [ver de mort](../units/infernal-engine.md) et les autres créatures des ténèbres.
+- **Portée :** l'inquisiteur s'approche à 50 m.
+- **Coût :** il faut au moins 20 mana pour donner l'ordre. Le bannissement prend ensuite 1 mana pour 16,66 points de vie restants de la cible (60 pour un démon à 1000), ou tout votre mana s'il y en a moins.
+- **Limites :** le sort ne réussit que s'il reste du mana une fois le prix payé. Si la cible a trop de points de vie pour la barre, le mana est dépensé quand même et le sort se perd dans un nuage de fumée. Avec une barre pleine de 90, un inquisiteur peut bannir un démon qui a jusqu'à 1500 points de vie environ.
+- **Recharge :** le mana remonte de 2 toutes les 1,9 s (environ 1 par seconde) ; il faut à peu près une minute et demie pour une barre pleine.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the batt
 
 ## Conseils <!-- #tips -->
 
-- Wounded demons are cheap to banish: wear a big one down first, then send it home.
-- A banished demon keeps its orders and simply walks back, so use the time it is away to win the fight it left.
+- Les démons blessés coûtent peu à bannir : affaiblissez d'abord un gros démon, puis renvoyez-le chez lui.
+- Un démon banni garde ses ordres et revient tout simplement à pied : profitez de son absence pour gagner le combat qu'il a quitté.

@@ -30,21 +30,21 @@ blueprint: Spearman
 
 ## Rôle <!-- #role -->
 
-The spearman is the cheapest regular soldier: 60 food at the [Barracks](../buildings/barracks-stone.md), no research needed. It has 120 hit points, a 30-point blow every 2.5 seconds and armour 8 from the front, 4 on the sides and 1 from behind. It is heavy infantry: its job is to hold a line and to stop horsemen.
+Le lancier est le moins cher des soldats réguliers : 60 nourriture à la [caserne](../buildings/barracks-stone.md), sans aucune recherche. Il a 120 points de vie, un coup à 30 toutes les 2,5 secondes et une armure de 8 à l'avant, 4 sur les côtés et 1 à l'arrière. Il fait partie de l'infanterie lourde : son rôle est de tenir une ligne et d'arrêter les cavaliers.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** A [Knight](knight.md) hits a spearman's front for 21 (29 − 8); the spearman hits back for 18 (30 − 12). A [Battle Rider](heavy-horseman.md) takes 20 a blow.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up after its blow and rides 25 to 35 m away, unless it attacks in a Wedge. A spear line in formation therefore keeps breaking cavalry charges.
-- **Siege engines that reach it.** A [Mangonel](mangonel.md) has armour 5 at the front: 25 a blow.
-- The game itself rates horsemen and rams as the best targets for heavy infantry: the [attack cursor](../mechanics/combat.md#unit-classes) turns green over them.
+- **La cavalerie lourde, de face.** Un [chevalier](knight.md) inflige 21 à l'avant d'un lancier (29 − 8) ; le lancier lui rend 18 (30 − 12). Un [cavalier de bataille](heavy-horseman.md) encaisse 20 par coup.
+- **La cavalerie qui charge une ligne en formation.** La cavalerie lourde qui frappe de face une infanterie lourde en formation se cabre après son coup et s'éloigne de 25 à 35 m, sauf si elle attaque en coin. Une ligne de lanciers en formation brise donc les charges de cavalerie les unes après les autres.
+- **Les engins de siège qu'il parvient à atteindre.** Un [mangonneau](mangonel.md) a une armure de 5 à l'avant : 25 par coup.
+- Le jeu lui-même considère les cavaliers et les béliers comme les meilleures cibles de l'infanterie lourde : le [curseur d'attaque](../mechanics/combat.md#unit-classes) devient vert quand il passe sur eux.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Missile troops.** Light cavalry rates spearmen as its ideal target. A [Mounted Huntress](pagan-mounted-bowoman.md) or [Dragoon](mounted-hand-gunner.md) is three times as fast (speed 12 against 3.6) and its 18 to 20-point shots still do 10 to 12 through the front, 17 to 19 in the back.
-- **Heavier foot.** A [Man-at-Arms](pikeman.md) hits it for 27 and takes only 18 back.
-- **Flanks and rear.** Armour 4 on the sides and 1 behind: a knight from behind does 28 a blow.
-- **Splash.** Stones from mangonels and trebuchets hurt everyone within 8 m, so packed spearmen lose men to every shot.
+- **Les troupes de tir.** Pour la cavalerie légère, le lancier est la cible idéale. Une [chasseresse à cheval](pagan-mounted-bowoman.md) ou un [dragon à cheval](mounted-hand-gunner.md) est trois fois plus rapide (vitesse de 12 contre 3,6), et leurs tirs à 18 ou 20 infligent encore 10 à 12 de face, 17 à 19 dans le dos.
+- **Les fantassins plus lourds.** Un [homme d'armes](pikeman.md) lui inflige 27 et n'en encaisse que 18.
+- **Les attaques de flanc et de dos.** Armure de 4 sur les côtés et de 1 à l'arrière : un chevalier dans son dos lui inflige 28 par coup.
+- **Les éclats.** Les pierres des mangonneaux et des trébuchets blessent tout le monde à moins de 8 m : des lanciers serrés perdent des hommes à chaque tir.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -78,7 +78,7 @@ The spearman is the cheapest regular soldier: 60 food at the [Barracks](../build
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [S'entraîner](../commands/train.md)
 - [Se mettre en formation](../commands/formation.md)
 - [Gravir la tour de siège](../commands/scale-siege-tower.md)
@@ -90,7 +90,7 @@ The spearman is the cheapest regular soldier: 60 food at the [Barracks](../build
 
 ## Conseils <!-- #tips -->
 
-- Put spearmen in a [Line](../commands/formation.md) facing the enemy horse: the Line raises attack and armour by a fifth ([formations](../mechanics/formations.md#bonuses)), and charging cavalry bounces off its front.
-- Against archers, form an Orb: heavy infantry in an Orb take 30% less from missiles.
-- Use them early; later in the game a [Man-at-Arms](pikeman.md) or [Warrioress of the Dawn](pagan-spearwoman.md) does the same job better.
-- To beat spearmen, shoot them with mounted archers or hit them from the side.
+- Disposez les lanciers en [ligne](../commands/formation.md) face à la cavalerie ennemie : la ligne augmente l'attaque et l'armure d'un cinquième ([formations](../mechanics/formations.md#bonuses)), et la cavalerie qui charge se brise sur son front.
+- Contre des archers, formez un cercle : l'infanterie lourde en cercle subit 30 % de dégâts de projectiles en moins.
+- Employez-les tôt ; plus tard dans la partie, un [homme d'armes](pikeman.md) ou une [guerrière de l'aube](pagan-spearwoman.md) fait mieux le même travail.
+- Pour battre des lanciers, tirez-leur dessus avec des archers montés ou frappez-les de côté.

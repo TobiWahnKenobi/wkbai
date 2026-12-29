@@ -8,13 +8,13 @@ translation-of: a00e0c8566e3
 
 ## Rôle <!-- #role -->
 
-Pushes a [Siege Tower](../units/siege-tower.md) up against a wall and lowers its ramp, so your foot soldiers can climb over with [Scale Siege Tower](scale-siege-tower.md). Right-click a wall section with the tower selected (the cursor shows a tower against a wall).
+Pousse une [tour de siège](../units/siege-tower.md) contre un mur et abaisse sa passerelle, pour que vos fantassins puissent passer par-dessus avec [Gravir la tour de siège](scale-siege-tower.md). Sélectionnez la tour et faites un clic droit sur un pan de mur (le curseur montre une tour contre un mur).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a section of [Stockade](../buildings/stockade.md), [Fortified Wall](../buildings/unaligned-wall.md), [Battlements](../buildings/technological-wall.md) or [Ramparts](../buildings/celestial-wall.md). Gatehouses and towers don't count.
-- **One tower per section:** the cursor only offers sections with no tower against them. If the section is taken, or another tower is already heading there, the tower goes to the nearest free section within 25 m of the one you clicked.
-- **Effect:** the tower drives right up to the wall, lowers its ramp and turns to face the wall. It is then an open tower, which can't move until you press [Close Siege Tower](close-siege-tower.md).
+- **Cible :** un pan de [palissade](../buildings/stockade.md), de [mur fortifié](../buildings/unaligned-wall.md), de [mur crénelé](../buildings/technological-wall.md) ou de [rempart](../buildings/celestial-wall.md). Les portes fortifiées et les tours ne comptent pas.
+- **Une tour par pan :** le curseur ne propose que les pans sans tour. Si le pan est pris, ou si une autre tour s'y dirige déjà, la tour va au pan libre le plus proche à moins de 25 m de celui que vous avez choisi.
+- **Effet :** la tour roule jusqu'au pied du mur, abaisse sa passerelle et se tourne face au mur. C'est désormais une tour ouverte, qui ne peut plus bouger avant que vous ne cliquiez sur [Fermer la tour de siège](close-siege-tower.md).
 
 ## Proposé par <!-- #offered-by -->
 

@@ -27,19 +27,19 @@ blueprint: Maypole
 
 ## Rôle <!-- #role -->
 
-The maypole is the first Pagan building. It unlocks barbarians and the Sacred Grove. Building it sets you on the Pagan path: Imperial buildings and units are no longer offered.
+L'arbre de mai est le premier bâtiment païen. Il débloque les barbares et le bosquet sacré. Le construire vous engage sur la voie païenne : les bâtiments et unités impériaux ne sont plus proposés.
 
 ## Effet <!-- #what-it-does -->
 
-- **Dancing.** On every seventh delivery a peasant rests; on the way back he visits a maypole of yours or an ally's within 50 m, dances, and from then on farms at 1.5 times the rate ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)). Selecting it shows the 50 m.
-- **Unlocks** barbarians and the Sacred Grove.
+- **Danse.** Toutes les sept livraisons, le paysan se repose ; sur le chemin du retour, il se rend à un arbre de mai à moins de 50 m, le vôtre ou celui d'un allié, y danse et cultive dès lors 1,5 fois plus vite ([église et arbre de mai](../mechanics/peasants-and-work.md#church-and-maypole)). Sélectionnez l'arbre de mai pour voir ce rayon de 50 m.
+- **Débloque** les barbares et le bosquet sacré.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 200.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 200.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 15 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -68,5 +68,5 @@ The maypole is the first Pagan building. It unlocks barbarians and the Sacred Gr
 
 ## Conseils <!-- #tips -->
 
-- Think before you build it: it closes the Imperial path for the rest of the game.
-- Put it among your farms: the dance helps farmers most.
+- Réfléchissez avant de le construire : il vous ferme la voie impériale pour le reste de la partie.
+- Placez-le au milieu de vos fermes : c'est aux paysans des champs que la danse profite le plus.

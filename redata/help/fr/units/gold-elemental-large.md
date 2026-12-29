@@ -24,7 +24,7 @@ blueprint: Gold Elemental Large
 
 ## Rôle <!-- #role -->
 
-The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gold deposit. Its size depends on the gold that was left: from a full deposit of 200 it has 500 hit points, 100-point blows and 30 damage to buildings; a smaller deposit gives a smaller, weaker but slightly faster elemental. Armour 30 on every side; speed 2.
+L'élémentaire d'or est un géant qu'un [archidruide](arch-druid.md) éveille dans un gisement d'or. Sa taille dépend de l'or qui restait : d'un gisement plein de 200, il tire 500 points de vie, des coups à 100 et 30 points de dégâts aux bâtiments ; un gisement plus petit donne un élémentaire plus petit et plus faible, mais un peu plus rapide. Armure de 30 de tous côtés ; vitesse 2.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -58,29 +58,29 @@ The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gol
 
 ## Capacités <!-- #abilities -->
 
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
-- **Shrinks with damage.** As it loses hit points it shrinks, and its blows and its reach shrink with it, until it is down to 200 hit points.
-- **Turns back to gold.** When the druid dies, it falls apart into small gold piles of 10 each, one for every 100 hit points it had left. Killed outright, it leaves nothing.
-- It slows the druid's charge bar by half while it lives.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **Protection contre les flèches.** Flèches et javelots n'infligent que le quart de leurs dégâts.
+- **Il rapetisse sous les coups.** À mesure qu'il perd des points de vie, il rapetisse, et ses coups comme son allonge diminuent avec lui, jusqu'à ce qu'il n'ait plus que 200 points de vie.
+- **Il redevient or.** Quand le druide meurt, il se disloque en petits tas d'or de 10 chacun, un pour chaque tranche de 100 points de vie qui lui restaient. S'il est tué au combat, il ne laisse rien.
+- Tant qu'il vit, il ralentit de moitié la barre de charge du druide.
+- **Démoniaque :** la flamme sacrée lui inflige le double de dégâts et l'ordre [Exorciser les démons](../commands/exorcism.md) agit sur lui.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Almost everything that hits it.** Armour 30 all round: arrows, knights and spearmen do it nothing, a gunner's bullet 1.
-- **Light cavalry**: the game rates it well against riders who come close.
-- **Formations**: 100 a blow kills most soldiers outright.
+- **Presque tout ce qui le frappe.** Armure de 30 tout autour : flèches, chevaliers et lanciers ne lui font rien, une balle de mousquetaire 1.
+- **Cavalerie légère** : le jeu le juge efficace contre les cavaliers qui s'approchent.
+- **Formations** : à 100 par coup, il tue la plupart des soldats sur-le-champ.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy hitters.** A [Trebuchet](trebuchet.md) does 45, a [Bombard](bombard.md) 15, a [Warrior of the Sun](pagan-pikeman.md) 10 a blow.
-- **[Inquisitors](inquisitor.md)**: Exorcise Demons up to 200, holy flame 30.
-- **Speed.** At speed 2 it cannot catch anything; troops simply walk away from it.
-- **Its druid.** Kill the [Arch Druid](arch-druid.md) and it collapses.
+- **Ce qui frappe fort.** Un [trébuchet](trebuchet.md) inflige 45, une [bombarde](bombard.md) 15, un [guerrier du soleil](pagan-pikeman.md) 10 par coup.
+- **[Inquisiteurs](inquisitor.md)** : jusqu'à 200 par exorcisme, 30 par flamme sacrée.
+- **Vitesse.** À la vitesse 2, il ne rattrape rien ; les troupes n'ont qu'à s'éloigner à pied.
+- **Son druide.** Tuez l'[archidruide](arch-druid.md) et il s'effondre.
 
 ## Conseils <!-- #tips -->
 
-- Wake it from a full deposit; a small deposit gives a small elemental.
-- Wake it where the fight will come to it, for example in front of your gate.
-- Against it, go for the druid.
+- Éveillez-le dans un gisement plein ; un petit gisement donne un petit élémentaire.
+- Éveillez-le là où le combat viendra à lui, par exemple devant votre porte.
+- Contre lui, prenez-vous-en au druide.

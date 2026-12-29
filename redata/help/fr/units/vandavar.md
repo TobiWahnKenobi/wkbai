@@ -30,27 +30,27 @@ blueprint: Vandavar
 
 ## Rôle <!-- #role -->
 
-Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../buildings/trading-post.md), for 80 food once you have a [Sacred Grove](../buildings/temple.md). They have 120 hit points and fast, 27-point blows every 1.5 seconds, but little armour (5 at the front, 2 on the sides, none behind) and cannot form up. Their work is stealing and burning.
+Les barbares vandavars sont des pillards païens, formés au [comptoir](../buildings/trading-post.md) pour 80 nourriture dès que vous avez un [bosquet sacré](../buildings/temple.md). Ils ont 120 points de vie et des coups rapides à 27 toutes les 1,5 seconde, mais peu d'armure (5 à l'avant, 2 sur les côtés, aucune à l'arrière), et ne peuvent pas se mettre en formation. Leur métier : voler et brûler.
 
 ## Capacités <!-- #abilities -->
 
-- **[Plunder](../commands/plunder.md):** at an enemy [Village](../buildings/village-wood.md), Warehouse or Manor, the barbarian takes one unit of goods every 5 seconds, gold first, then wood, then food. At a Village it empties the Village's own store; at a Warehouse or Manor it takes from the enemy's whole stock. When there is nothing left it sets the building on fire. It can also plunder an abandoned cart.
-- **[Arson Attack](../commands/arson.md):** 15 seconds at a building to set it alight.
-- **[Pick Up Resource Sack](../commands/vandavar-pick-up-sack.md):** goods from a sack go straight into your stock, without carrying them home.
-- **Raiding kills:** a worker carrying goods that a barbarian kills gives its load straight to you.
+- **[Piller](../commands/plunder.md) :** dans un [village](../buildings/village-wood.md), un entrepôt ou un manoir ennemi, le barbare prend une unité de marchandises toutes les 5 secondes, l'or d'abord, puis le bois, puis la nourriture. Dans un village, il vide les réserves du village lui-même ; dans un entrepôt ou un manoir, il puise dans l'ensemble des réserves de l'ennemi. Quand il ne reste plus rien, il met le feu au bâtiment. Il peut aussi piller une charrette abandonnée.
+- **[Incendier](../commands/arson.md) :** 15 secondes devant un bâtiment pour y mettre le feu.
+- **[Ramasser le sac de ressources](../commands/vandavar-pick-up-sack.md) :** les marchandises d'un sac vont directement dans vos réserves, sans qu'il faille les rapporter.
+- **Butin de raid :** un travailleur chargé tué par un barbare vous livre directement ses marchandises.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Peasants and carts**: 26 a blow to a peasant, which dies in four.
-- **Archers and gunners** in melee: 25 a blow, twice as often as most soldiers.
-- **Undefended Villages and Warehouses**, through plunder and fire.
+- **Les paysans et les charrettes** : 26 par coup contre un paysan, qui meurt en quatre.
+- **Les archers et les mousquetaires**, au corps à corps : 25 par coup, deux fois plus souvent que la plupart des soldats.
+- **Les villages et les entrepôts sans défense**, par le pillage et le feu.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 24 a blow and takes 15.
-- **Formed spears and pikes**: a [Man-at-Arms](pikeman.md) does 30 a blow.
-- **Missiles**: a [Huntress of the Dawn](pagan-archer.md) or [Gunner](gunner.md) does 15 a shot through its front.
-- The [Archangel](michael.md) and similar demons make idle barbarians flee.
+- **La cavalerie lourde** : un [chevalier](knight.md) lui inflige 24 par coup et en encaisse 15.
+- **Les lances et les piques en formation** : un [homme d'armes](pikeman.md) lui inflige 30 par coup.
+- **Les projectiles** : une [chasseresse de l'aube](pagan-archer.md) ou un [mousquetaire](gunner.md) lui inflige 15 par tir de face.
+- L'[Archange](michael.md) et les démons de même nature mettent en fuite les barbares inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -82,7 +82,7 @@ Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../build
 - [Incendier](../commands/arson.md)
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [S'entraîner](../commands/train.md)
 - [Ramasser le sac de ressources (barbare vandavar)](../commands/vandavar-pick-up-sack.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -94,6 +94,6 @@ Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../build
 
 ## Conseils <!-- #tips -->
 
-- Raid the enemy's outlying Villages and farms, not his army.
-- Plunder the Manor or a Warehouse to take from the enemy's whole stock, gold first.
-- Their 120 hit points don't last against real soldiers: hit and run.
+- Attaquez les villages et les fermes isolés de l'ennemi, pas son armée.
+- Pillez le manoir ou un entrepôt pour puiser dans l'ensemble des réserves de l'ennemi, l'or d'abord.
+- Leurs 120 points de vie ne tiennent pas longtemps face à de vrais soldats : frappez et repartez.

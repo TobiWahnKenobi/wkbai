@@ -12,18 +12,18 @@ translation-of: 2a6df723ab5c
 
 ## Rôle <!-- #role -->
 
-The cheapest of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a heavy gallstone that hits buildings hard and splashes the units around where it lands. Press the button and click a target, or right-click the target.
+La moins chère des trois attaques à distance du [ver de mort](../units/infernal-engine.md) : un lourd calcul biliaire qui frappe durement les bâtiments et éclabousse les unités autour du point de chute. Cliquez sur le bouton puis sur une cible, ou faites un clic droit sur la cible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Damage:** 70 to the unit hit, minus its armour; at least 1. Buildings lose 60 structure per hit. Spitting from above adds 5 % per metre of height, up to double.
-- **Area:** a gallstone that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too.
-- **Cost:** 2 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm spits once (its animation takes about 5 s), then waits for the next order.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md).
-- Giving this order switches [Hold Fire](hold-fire.md) off. A new DeathWyrm starts out holding fire.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** 60 m (champ de vision × 5 m), un peu plus depuis une hauteur. Si la cible est plus loin, le ver de mort s'en approche d'abord.
+- **Dégâts :** 70 à l'unité touchée, moins son armure ; au moins 1. Les bâtiments perdent 60 points de solidité par coup. Cracher de plus haut ajoute 5 % par mètre de dénivelé, jusqu'au double.
+- **Zone :** un calcul qui touche une unité à terre, ou le sol, blesse toutes les unités à moins de 8 m pour un dixième des dégâts, moins leur armure : les vôtres et celles de vos alliés aussi.
+- **Coût :** 2 points de mana. La barre de mana du ver de mort contient 60 points ; elle est vide au départ. Elle se remplit toute seule : 2 points toutes les 2 s environ, et 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md) ou d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)). Le bouton est grisé quand il n'y a pas assez de mana.
+- **Un tir par ordre :** le ver de mort crache une fois (son animation dure environ 5 s), puis attend l'ordre suivant.
+- **Visée :** aucun tirage au sort ne décide si le coup touche. La dispersion augmente avec la distance, jusqu'à environ 8 m de part et d'autre à portée maximale, et se réduit jusqu'à 2 m avec l'[expérience](../mechanics/experience.md).
+- Donner cet ordre désactive [Ne pas tirer](hold-fire.md). Un ver de mort qui vient d'être créé a la consigne « Ne pas tirer ».
 
 ## Proposé par <!-- #offered-by -->
 

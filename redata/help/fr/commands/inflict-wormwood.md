@@ -12,20 +12,20 @@ translation-of: e8e3a9874f89
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the burning star Wormwood falls from the sky beside the target. It smashes the buildings where it lands and can kill anyone near it.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : l'étoile ardente Absinthe tombe du ciel à côté de la cible. Elle fracasse les bâtiments là où elle s'écrase et peut tuer tous ceux qui se trouvent à proximité.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m and calls the star at once.
-- **Where it lands:** up to 10 m from the target, in a random direction.
-- **Buildings:** every building within 20 m of the impact loses 400 of its structure at the centre, down to 240 at the edge.
-- **Units:** every unit within 10 m of the impact loses 280 hit points at the centre, down to 224 at 10 m. Then every unit within 30 m, those included, loses a random amount between 30 hit points and its whole health. Many die.
-- **Whose units:** all of them: your own and your allies' too.
-- **Cost:** 1000 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi (le curseur change au-dessus d'une cible dès qu'il y a assez de piété). Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** l'évêque s'approche à 100 m et appelle l'étoile aussitôt.
+- **Point de chute :** jusqu'à 10 m de la cible, dans une direction tirée au hasard.
+- **Bâtiments :** chaque bâtiment à moins de 20 m du point d'impact perd 400 points de solidité au centre, et encore 240 au bord.
+- **Unités :** chaque unité à moins de 10 m du point d'impact perd 280 points de vie au centre, et encore 224 à 10 m. Puis chaque unité à moins de 30 m, celles-là comprises, perd une valeur tirée au hasard entre 30 points de vie et la totalité de sa santé. Beaucoup meurent.
+- **Quelles unités :** toutes : les vôtres et celles de vos alliés aussi.
+- **Coût :** 1000 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Construire la statue qui la débloque permet aussi à chaque cathédrale d'en contenir 1200. Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **Un aperçu de la cible :** le brouillard de guerre se lève sur la cible pendant environ 6 s : vous voyez ce que vous avez touché.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -41,4 +41,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): the burning star 
 
 ## Conseils <!-- #tips -->
 
-- The star may land 10 m off, so its 30 m reach is wider than it looks: keep your own army well back.
+- L'étoile peut tomber à 10 m de la cible : ses 30 m de portée vont donc plus loin qu'il n'y paraît. Tenez votre propre armée bien en retrait.

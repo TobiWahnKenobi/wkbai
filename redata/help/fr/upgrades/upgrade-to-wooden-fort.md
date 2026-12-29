@@ -20,7 +20,7 @@ translation-of: 2e01273cd334
 
 ## Rôle <!-- #role -->
 
-Turns a [Watch Tower](../buildings/watch-tower.md) into a [wooden fort](../buildings/fort-wood.md). Researched at the tower itself; it needs the [Fort Upgrade](fort-wood.md) research.
+Transforme une [tour de guet](../buildings/watch-tower.md) en [fort](../buildings/fort-wood.md) en bois. La recherche se fait à la tour elle-même ; elle demande la recherche [Fort](fort-wood.md).
 
 ## Recherché à <!-- #researched-at -->
 
@@ -48,4 +48,4 @@ Turns a [Watch Tower](../buildings/watch-tower.md) into a [wooden fort](../build
 
 ## Conseils <!-- #tips -->
 
-- Cheaper than building a new fort where a tower already stands.
+- Moins cher que de construire un nouveau fort là où se dresse déjà une tour.

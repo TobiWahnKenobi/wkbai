@@ -12,13 +12,13 @@ translation-of: 33053f2f838d
 
 ## Rôle <!-- #role -->
 
-Raises the ramp of a [Siege Tower](../units/siege-tower.md) docked at a wall, so the tower can move again.
+Relève la passerelle d'une [tour de siège](../units/siege-tower.md) accolée à un mur, pour que la tour puisse de nouveau se déplacer.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How:** press the button on the open tower. It is the open tower's only command: docked, it can't move.
-- **Effect:** the tower plays its closing animation, then is a normal siege tower again, with Move and [Siege Tower Dock With Wall](siege-tower-dock-with-wall.md).
-- **Limits:** troops can no longer climb over with [Scale Siege Tower](scale-siege-tower.md) once it is closed.
+- **Comment :** cliquez sur le bouton de la tour ouverte. C'est son seul ordre : accolée au mur, elle ne peut pas bouger.
+- **Effet :** la tour joue son animation de fermeture, puis redevient une tour de siège normale, avec « Se déplacer » et [Placer la tour de siège contre le mur](siege-tower-dock-with-wall.md).
+- **Limites :** une fois la tour fermée, les troupes ne peuvent plus passer par-dessus le mur avec [Gravir la tour de siège](scale-siege-tower.md).
 
 ## Proposé par <!-- #offered-by -->
 

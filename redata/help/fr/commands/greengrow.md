@@ -12,15 +12,15 @@ translation-of: 27f62dff0ef5
 
 ## Rôle <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can use it once you have built [The Wickerman](../buildings/wickerman.md).
+L'[archidruide](../units/arch-druid.md) change des unités ennemies en arbres. Vous pouvez vous en servir une fois que vous avez construit [l'Homme d'osier](../buildings/wickerman.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy unit that has hit points. Priests, monks, bishops, the Pagan casters, carts and wagons, siege engines, ships, big demons, the Imperial War Elephant and the stone and gold elementals can't be turned; the cursor doesn't change over them.
-- **Range:** 35 m.
-- **Effect:** the target and up to three more of its side's units within 7 m of it (picked at random, and not checked against that list) vanish and a young pine grows in each place. The new trees belong to nobody and hold 200 wood each, so anyone can chop them.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** the button appears once a Wickerman of yours is finished, and stays even if the Wickerman is later lost.
+- **Cible :** une unité ennemie qui a des points de vie. Les prêtres, les moines, les évêques, les lanceurs de sorts païens, les charrettes et les chariots, les engins de siège, les navires, les grands démons, l'éléphant de guerre impérial et les élémentaires de pierre et d'or ne peuvent pas être changés ; le curseur ne change pas au-dessus d'eux.
+- **Portée :** 35 m.
+- **Effet :** la cible et jusqu'à trois autres unités de son camp à moins de 7 m d'elle (choisies au hasard, sans tenir compte de cette liste) disparaissent, et un jeune pin pousse à la place de chacune. Les nouveaux arbres n'appartiennent à personne et contiennent chacun 200 bois : tout le monde peut donc les abattre.
+- **Coût :** 100 mana. La barre de mana de l'archidruide contient 200 points. Elle remonte de 2 toutes les 1,9 s (environ 3 minutes de vide à pleine), moins vite tant que ses élémentaires vivent (voir [Éveiller l'élémentaire de bois](awaken-wood-elemental.md)). Les chariots de ravitaillement ne la remplissent pas.
+- **Limites :** le bouton apparaît dès que l'un de vos Hommes d'osier est terminé, et il reste même si vous perdez ensuite l'Homme d'osier.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can u
 
 ## Conseils <!-- #tips -->
 
-- Aim at a tight group: each cast can take up to four units at once.
+- Visez un groupe serré : chaque sort peut frapper jusqu'à quatre unités d'un coup.

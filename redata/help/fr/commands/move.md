@@ -12,13 +12,13 @@ translation-of: a1b1787a18b4
 
 ## Rôle <!-- #role -->
 
-Sends the selected units or formation to a place. With units selected, a right-click on open ground does it.
+Envoie les unités ou la formation sélectionnées à un endroit. Quand des unités sont sélectionnées, un clic droit sur un terrain dégagé suffit.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a place on the ground.
-- **Leaving a group:** a unit that was fighting in an attack or guard group leaves it and just walks. A formation moves as a whole and leaves any group it was in.
-- **Facing:** at the end the units turn the way you dragged, if you held the right button and dragged ([Facing with a right-drag](../controls/orders.md#facing-with-a-right-drag)).
+- **Cible :** un endroit au sol.
+- **Quitter un groupe :** une unité qui combattait dans un groupe d'attaque ou de garde le quitte et se contente de marcher. Une formation se déplace d'un bloc et quitte le groupe dont elle faisait partie.
+- **Orientation :** à l'arrivée, les unités se tournent dans la direction que vous avez tracée, si vous avez maintenu le bouton droit en faisant glisser la souris ([Orienter en faisant glisser le clic droit](../controls/orders.md#facing-with-a-right-drag)).
 
 ## Proposé par <!-- #offered-by -->
 
@@ -34,4 +34,4 @@ Sends the selected units or formation to a place. With units selected, a right-c
 
 ## Conseils <!-- #tips -->
 
-- Hold the button and drag to set the direction the group faces when it arrives (see [orders](../controls/orders.md)).
+- Maintenez le bouton et faites glisser la souris pour choisir la direction à laquelle le groupe fera face à l'arrivée (voir [les ordres](../controls/orders.md)).

@@ -21,7 +21,7 @@ translation-of: 6b0b81c0a0e6
 
 ## Rôle <!-- #role -->
 
-A Scriptorium research that gives your engines Greek fire, a burning missile.
+Une recherche du scriptorium qui donne à vos engins le feu grégeois, un projectile incendiaire.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Scriptorium research that gives your engines Greek fire, a burning missile.
 
 ## Conseils <!-- #tips -->
 
-- Fire spreads to nearby targets: aim at packed groups.
+- Le feu se propage aux cibles voisines : visez les groupes serrés.

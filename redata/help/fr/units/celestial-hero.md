@@ -26,7 +26,7 @@ blueprint: Celestial Hero
 
 ## Rôle <!-- #role -->
 
-Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at the front, 14 at the sides and 4 at the rear, a 55-point blow every second and a sight of 15. He is not trained; the missions bring him in.
+Le grand-duc Artos est le héros impérial de la campagne : 400 points de vie, une armure de 24 à l'avant, de 14 sur les côtés et de 4 à l'arrière, un coup à 55 par seconde et un champ de vision de 15. On ne le forme pas : ce sont les missions qui le font entrer en jeu.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -56,7 +56,7 @@ Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at t
 - [Interroger](../commands/interrogate.md)
 - [Attaquer](../commands/attack.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -67,22 +67,22 @@ Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at t
 
 ## Capacités <!-- #abilities -->
 
-- **Heals himself and others.** When he is idle, hurt and no enemy is within 30 m, he uses 10 points of his charge bar (90 at most) each second to heal 15 hit points (25 after [Surgery](../upgrades/surgery.md)), then heals other hurt units within 30 m. The bar refills at about 1 point a second.
-- **Heals the unit he guards** a little every 3 s.
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **Il se soigne et soigne les autres.** Quand il est inactif et blessé, sans ennemi à moins de 30 m, il dépense chaque seconde 10 points de sa barre de charge (90 au maximum) pour se rendre 15 points de vie (25 après [Chirurgie](../upgrades/surgery.md)), puis soigne les autres unités blessées à moins de 30 m. La barre se remplit d'environ 1 point par seconde.
+- **Il soigne l'unité qu'il garde**, un peu toutes les 3 s.
+- **Sorts déjoués :** les malédictions, enlacements et possessions de l'ennemi qui visent des unités à moins de 50 m de lui échouent.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Cavalry and missile troops.** 55 a second: 43 against a knight's front, 53 against an archer. Knights do him 5 from the front, arrows 1.
+- **Cavalerie et troupes de tir.** 55 par seconde : 43 contre l'avant d'un chevalier, 53 contre un archer. De face, un chevalier lui inflige 5, une flèche 1.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Heavy infantry and monsters.** A [Warrior of the Sun](pagan-pikeman.md) does 16 a blow, an [Undead Legion](undead-legion.md) 13; the game rates heavy infantry as good against him.
-- **Blows from behind**: his rear armour is 4.
+- **Infanterie lourde et monstres.** Un [guerrier du soleil](pagan-pikeman.md) inflige 16 par coup, une [légion des morts-vivants](undead-legion.md) 13 ; le jeu juge l'infanterie lourde efficace contre lui.
+- **Coups dans le dos** : son armure arrière est de 4.
 
 ## Conseils <!-- #tips -->
 
-- Lead with him, but pull him back before he is surrounded; out of combat he heals himself.
-- Let him guard a valuable unit to keep it topped up.
+- Menez l'assaut avec lui, mais retirez-le avant qu'il ne soit encerclé ; hors du combat, il se soigne lui-même.
+- Faites-lui garder une unité précieuse pour la maintenir en pleine santé.

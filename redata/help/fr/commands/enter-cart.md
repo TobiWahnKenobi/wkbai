@@ -8,13 +8,13 @@ translation-of: aad1782f0cbb
 
 ## Rôle <!-- #role -->
 
-The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click a cart; the cursor shows the enter cursor.
+L'[espion](../units/spy.md) se cache dans une charrette pour voyager sans être vu. Faites un clic droit sur une charrette ; le curseur d'entrée apparaît.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any cart, yours or an enemy's, that doesn't already hide someone. One spy per cart.
-- **Inside:** the spy disappears into the cart. Every 4 seconds the land around the cart is uncovered for you, wherever the cart goes. Only you see a ghostly shimmer on the cart.
-- **Getting out:** the spy climbs out where the cart unloads its goods at a store.
+- **Cible :** n'importe quelle charrette, la vôtre ou celle d'un ennemi, qui ne cache pas déjà quelqu'un. Un seul espion par charrette.
+- **À l'intérieur :** l'espion disparaît dans la charrette. Toutes les 4 secondes, le terrain autour d'elle vous est dévoilé, où qu'elle aille. Vous seul voyez une lueur fantomatique sur la charrette.
+- **Descendre :** l'espion descend là où la charrette décharge ses marchandises.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -31,4 +31,4 @@ The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click
 
 ## Conseils <!-- #tips -->
 
-- An enemy's cart drives from its Village to the enemy's Manor: a spy inside sees the whole way, and gets out in the middle of the enemy's town.
+- La charrette d'un ennemi roule de son village à son manoir : un espion caché à l'intérieur voit tout le trajet et descend en pleine ville ennemie.

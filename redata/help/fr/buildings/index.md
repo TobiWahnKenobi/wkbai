@@ -1,18 +1,18 @@
 ---
-title: Buildings
+title: Bâtiments
 order: 51
 translation-of: 1f60797d18df
 ---
 
-# Buildings <!-- #buildings -->
+# Bâtiments <!-- #buildings -->
 
-Every building you can put up, grouped by purpose. Each page has its cost and strength, who builds it, what it needs and what it unlocks.
+Tous les bâtiments que vous pouvez construire, regroupés par fonction. Chaque page indique le coût et la solidité du bâtiment, qui le construit, ce qu'il nécessite et ce qu'il débloque.
 
-![A grown town: Manor, Village, farms, Barracks, Stables, Guildhall and a stockade](shot:gamedata-town)
+![Une ville développée : manoir, village, fermes, caserne, écurie, maison des guildes et palissade](shot:gamedata-town)
 
-**How the town grows.** Your [Manor](manor.md) grows by itself as you build the buildings of a path: it becomes a Keep, then a Castle, then a Palace. Which buildings do it depends on the path: the Sacred Grove, Temple of the Moon and Arcanum for the Pagans; the Monastery, Cathedral and Scriptorium for the Imperial side; the Windmill or Sawmill, Observatory and University for the Renaissance. Many researches at the [Blacksmith](blacksmith.md) wait for the Keep or the Castle.
+**Comment la ville grandit.** Votre [manoir](manor.md) évolue de lui-même à mesure que vous construisez les bâtiments d'une voie : il devient donjon, puis château, puis palais. Les bâtiments qui comptent dépendent de la voie : bosquet sacré, temple de la Lune et arcanum pour les païens ; monastère, cathédrale et scriptorium pour les impériaux ; moulin à vent ou scierie, observatoire et université pour la Renaissance. À la [forge](blacksmith.md), de nombreuses recherches attendent le donjon ou le château.
 
-**Strength** is the building's structural integrity: how much damage it takes before it falls.
+**La solidité** est l'état du bâtiment : les dégâts qu'il encaisse avant de s'effondrer.
 
 <!-- gen:index -->
 ## Centre de la ville

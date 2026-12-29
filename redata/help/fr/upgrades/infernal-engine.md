@@ -21,7 +21,7 @@ translation-of: 623ebc993c54
 
 ## Rôle <!-- #role -->
 
-An Arcanum research that lets the Henge bring forth the [infernal engine](../units/infernal-engine.md).
+Une recherche de l'arcanum qui permet au cercle de pierres d'engendrer le [ver de mort](../units/infernal-engine.md).
 
 ## Recherché à <!-- #researched-at -->
 

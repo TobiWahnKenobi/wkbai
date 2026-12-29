@@ -1,54 +1,54 @@
 ---
-title: Graphics
+title: Graphismes
 order: 10
 translation-of: 7e41137b532a
 ---
 
-# Graphics <!-- #graphics -->
+# Graphismes <!-- #graphics -->
 
-The Graphics tab has ten pages. Together they decide how far you see, how the sky, light, water and ground look, and how the picture is finished. The first, Quality, sets most of the others at once.
+L'onglet Graphismes compte dix pages. Ensemble, elles décident jusqu'où vous voyez, de l'aspect du ciel, de la lumière, de l'eau et du sol, et de la finition de l'image. La première, Qualité, règle la plupart des autres d'un seul coup.
 
-| Page | What it sets |
+| Page | Ce qu'elle règle |
 |---|---|
-| [Quality](quality.md) | The graphics quality as a whole (Original, Low, Medium, High, Very high, Ultra), and the benchmark that finds the highest your computer keeps smooth |
-| [View and fog](view-fog.md) | How far you see, the distance fog, the fog at the map's edge, the field of view |
-| [Sky and weather](sky-weather.md) | The sky, the clouds, how much rain and snow is drawn, snow and ice, rainbows |
-| [Shadows and light](shadows-light.md) | Shadows of buildings and units, ray-traced shadows, light from fires and the sky, bounced light, ambient occlusion |
-| [Water](water.md) | The water's look, flowing rivers, waterfalls, reflections |
-| [Terrain and grass](terrain-grass.md) | The ground's shape and sheen, the land beyond the map's edge, grass |
-| [Models](models.md) | How buildings and units are lit |
-| [Picture](picture.md) | Exposure, brightness, contrast, saturation |
-| [Anti-aliasing](anti-aliasing.md) | Smooth edges, upscaling, sharpening, texture filtering |
-| [Effects](effects.md) | Bloom, motion blur, tilt-shift |
+| [Qualité](quality.md) | La qualité graphique dans son ensemble (Original, Bas, Moyen, Élevé, Très élevé, Ultra), et le test de performances qui trouve la plus élevée que votre ordinateur affiche avec fluidité |
+| [Vue et brouillard](view-fog.md) | Jusqu'où vous voyez, le brouillard de distance, le brouillard au bord de la carte, l'angle de vue |
+| [Ciel et météo](sky-weather.md) | Le ciel, les nuages, la quantité de pluie et de neige dessinée, la neige et la glace, les arcs-en-ciel |
+| [Ombres et lumière](shadows-light.md) | Les ombres des bâtiments et des unités, les ombres en ray tracing, la lumière des feux et du ciel, la lumière indirecte, l'occlusion ambiante |
+| [Eau](water.md) | L'aspect de l'eau, le courant des rivières, les cascades, les reflets |
+| [Terrain et herbe](terrain-grass.md) | La forme et le lustre du sol, le pays au-delà du bord de la carte, l'herbe |
+| [Modèles](models.md) | L'éclairage des bâtiments et des unités |
+| [Image](picture.md) | Exposition, luminosité, contraste, saturation |
+| [Anticrénelage](anti-aliasing.md) | Contours lissés, mise à l'échelle, netteté, filtrage des textures |
+| [Effets](effects.md) | Halo lumineux, flou de mouvement, effet maquette |
 
-## The enhanced renderer <!-- #the-enhanced-renderer -->
+## Le moteur de rendu amélioré <!-- #the-enhanced-renderer -->
 
-Most of wkbai's own effects (volumetric clouds, the new water, grass, tessellation, the light from the sky and from fires, ray tracing, post-processing) need the enhanced renderer, which is on by default (`enhancedGraphics` in the [settings file](../config-file.md#enhancedgraphics)). Without it, the game is drawn as the original draws it, and those settings have no effect.
+La plupart des effets propres à wkbai (nuages volumétriques, nouvelle eau, herbe, tessellation, lumière du ciel et des feux, ray tracing, effets sur l'image finie) ont besoin du moteur de rendu amélioré, activé par défaut (`enhancedGraphics` dans le [fichier de paramètres](../config-file.md#enhancedgraphics)). Sans lui, le jeu est dessiné comme l'original le dessine, et ces paramètres sont sans effet.
 
-## What costs the most <!-- #what-costs-the-most -->
+## Ce qui coûte le plus <!-- #what-costs-the-most -->
 
-The frame times below were measured at 1920 x 1080 on a Radeon RX 6900 XT; a slower graphics card pays more, but in the same proportion.
+Les durées d'image ci-dessous ont été mesurées en 1920 x 1080 sur une Radeon RX 6900 XT ; une carte graphique plus lente paie davantage, mais dans les mêmes proportions.
 
-- **Cloud quality** High or Ultra: up to about 2.5 ms a frame more than Medium when much sky is in view. The biggest single cost.
-- **Water** and **Waterfalls:** about 0.6 ms a frame at High and 0.9 ms at Ultra over Original, on a view with a big river and a waterfall.
-- **Anti-aliasing** AMD FSR 3.1 at full resolution: about 0.5 ms; with FSR 3.1 upscaling the frame gets faster instead.
-- **Ray-traced reflections:** about 0.3 to 0.4 ms. Ray-traced shadows cost about what the shadow map they replace costs.
-- **Bounced light** (dynamic GI) Low or High: 0.1 to 0.3 ms.
-- **Extend map:** almost nothing per frame, but building the far land takes seconds when a map loads: a few seconds at Medium and High, up to about 12 seconds at Ultra (less once it is kept on disk).
-- Most other settings (grass, fog, rainbows, the picture controls, model lighting) cost too little to measure.
+- **Qualité des nuages** sur Élevé ou Ultra : jusqu'à environ 2,5 ms de plus par image que Moyen quand on voit beaucoup de ciel. C'est de loin le poste le plus lourd.
+- **Eau** et **Cascades :** environ 0,6 ms par image sur Élevé et 0,9 ms sur Ultra de plus qu'avec Original, sur une vue avec une grande rivière et une cascade.
+- **Anticrénelage** AMD FSR 3.1 en pleine résolution : environ 0,5 ms ; avec la mise à l'échelle FSR 3.1, l'image est au contraire calculée plus vite.
+- **Reflets en ray tracing :** environ 0,3 à 0,4 ms. Les ombres en ray tracing coûtent à peu près autant que la carte d'ombres qu'elles remplacent.
+- **Lumière indirecte** (GI dynamique) sur Bas ou Élevé : 0,1 à 0,3 ms.
+- **Étendre la carte :** presque rien par image, mais la création du lointain prend des secondes au chargement d'une carte : quelques secondes sur Moyen et Élevé, jusqu'à environ 12 secondes sur Ultra (moins une fois qu'il est gardé sur le disque).
+- La plupart des autres paramètres (herbe, brouillard, arcs-en-ciel, réglages de l'image, éclairage des modèles) coûtent trop peu pour être mesurés.
 
-## On a slower computer <!-- #on-a-slower-computer -->
+## Sur un ordinateur plus lent <!-- #on-a-slower-computer -->
 
-The quickest way: a lower [graphics quality](quality.md#graphics-quality), or let the [benchmark](quality.md#benchmark) choose one. To keep your own mix, turn these down first, in this order:
+Le plus rapide : choisissez une [qualité graphique](quality.md#graphics-quality) plus basse, ou laissez le [test de performances](quality.md#benchmark) en choisir une. Pour garder vos propres réglages, baissez d'abord ceux-ci, dans cet ordre :
 
-1. **Upscaling** to Quality or Balanced ([Anti-aliasing](anti-aliasing.md#upscaling-amd-fsr)): the largest gain for the smallest loss.
-2. **Cloud quality** to Low, or **Clouds** to Light shafts ([Sky and weather](sky-weather.md)).
-3. **Water** to Medium or Low ([Water](water.md#water)).
-4. **Bounced light** off, **Weather and season effects** to Low.
-5. **Grass distance** and **Grass density** down ([Terrain and grass](terrain-grass.md)).
+1. **Mise à l'échelle** sur Qualité ou Équilibré ([Anticrénelage](anti-aliasing.md#upscaling-amd-fsr)) : le plus grand gain pour la plus petite perte.
+2. **Qualité des nuages** sur Bas, ou **Nuages** sur Rayons de lumière ([Ciel et météo](sky-weather.md)).
+3. **Eau** sur Moyen ou Bas ([Eau](water.md#water)).
+4. **Lumière indirecte** désactivée, **Effets de la météo et des saisons** sur Bas.
+5. **Distance de l'herbe** et **Densité de l'herbe** réduites ([Terrain et herbe](terrain-grass.md)).
 
-If you started from Very high or Ultra, also try a shorter [view distance](view-fog.md#view-distance) and [Extend map](terrain-grass.md#extend-map) at Near or Off: those two levels show the land far beyond the map.
+Si vous êtes parti de Très élevé ou d'Ultra, essayez aussi une [distance d'affichage](view-fog.md#view-distance) plus courte et [Étendre la carte](terrain-grass.md#extend-map) sur Près ou Désactivé : ces deux niveaux montrent le pays bien au-delà de la carte.
 
 ## Ray tracing <!-- #ray-tracing -->
 
-**Ray-traced shadows**, **Ray-traced water reflections** and the Ultra **Reflections on buildings and units** need a graphics card that can trace rays from its shaders (DirectX 12 ray tracing 1.1, or the same in Vulkan). Without one, they fall back to the ordinary way and cost nothing.
+Les **Ombres en ray tracing**, les **Reflets de l'eau en ray tracing** et le niveau Ultra des **Reflets sur les bâtiments et les unités** ont besoin d'une carte graphique capable de tracer des rayons depuis ses shaders (ray tracing 1.1 de DirectX 12, ou l'équivalent dans Vulkan). Sans une telle carte, ils reviennent à la méthode ordinaire et ne coûtent rien.

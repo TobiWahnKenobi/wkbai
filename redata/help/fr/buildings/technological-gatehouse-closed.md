@@ -23,18 +23,18 @@ blueprint: Technological Gatehouse Closed
 
 ## Rôle <!-- #role -->
 
-The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for your own units and blocks the way when closed.
+La porte du mur crénelé est la porte d'un mur crénelé : solidité 700. Elle s'ouvre pour vos unités et barre le passage quand elle est fermée.
 
 ## Effet <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-technological-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-technological-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Une porte dans le mur.** Ouverte ([Ouvrir](../commands/open-technological-gatehouse.md)), elle laisse passer vos troupes ; fermée ([Fermer](../commands/close-technological-gatehouse.md)), elle barre le passage comme le mur.
+- **Elle ne tire pas** et n'abrite pas de garnison. Transformez en tours les sections de mur voisines pour la couvrir.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 700.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 700.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -64,5 +64,5 @@ The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for
 
 ## Conseils <!-- #tips -->
 
-- Keep it closed when the enemy is near.
-- Raise the sections on either side into Battlement Towers.
+- Gardez-la fermée quand l'ennemi est proche.
+- Transformez les sections de part et d'autre en tours du mur crénelé.

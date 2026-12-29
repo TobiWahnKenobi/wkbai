@@ -20,17 +20,17 @@ translation-of: 7fc8b2089f16
 
 ## Rôle <!-- #role -->
 
-Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to keep a [Shop](../buildings/shop-stone.md), turning your materials into gold. Right-click one of your shops that has no keeper; the cursor shows the shop cursor.
+Charge un [paysan](../units/peasant.md) ou un [marchand](../units/merchant.md) de tenir une [boutique](../buildings/shop-stone.md), qui change vos matériaux en or. Faites un clic droit sur une de vos boutiques sans boutiquier ; le curseur de la boutique s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a Shop of yours without a keeper. One keeper per shop: if it is taken, he goes to your nearest shop that has none, and gives up if there isn't one.
-- **Trade:** every 2.75 seconds the keeper takes 1 materials from your stock and makes 0.28 gold (a Merchant 0.42 gold).
-- **Load:** a peasant is full at 10 gold, about 36 rounds (100 seconds); a Merchant carries 20. He then takes the gold to your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way, and comes back.
-- **Bank:** if a [Bank](../buildings/bank.md) of yours or an ally's stands within 60 m (or nearer than the nearest Village), he stops there first and his gold counts 1.5 times.
-- **No materials:** when your materials run out, the keeper waits at the shop and checks every 5 seconds.
-- **Paused:** while the shop is [paused](pause-shopping.md), the keeper waits and uses nothing.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Cible :** une de vos boutiques sans boutiquier. Un seul boutiquier par boutique : si elle est prise, il va à la plus proche de vos boutiques qui n'en a pas, et renonce s'il n'y en a aucune.
+- **Commerce :** toutes les 2,75 secondes, le boutiquier prend 1 matériau dans vos réserves et en tire 0,28 or (0,42 or pour un marchand).
+- **Charge :** la charge d'un paysan est complète à 10 or, soit environ 36 échanges (100 secondes) ; un marchand en porte 20. Il porte ensuite l'or à la plus proche de vos résidences ou au plus proche de vos [entrepôts](../buildings/warehouse-stone.md), ou à l'un de vos [villages](../buildings/village-wood.md) sur le chemin, puis revient.
+- **Banque :** si une [banque](../buildings/bank.md), à vous ou à un allié, se trouve à moins de 60 m (ou plus près que le village le plus proche), il s'y arrête d'abord et son or compte 1,5 fois.
+- **Plus de matériaux :** quand vos matériaux sont épuisés, le boutiquier attend à la boutique et vérifie toutes les 5 secondes.
+- **Suspension :** tant que le commerce est [suspendu](pause-shopping.md), le boutiquier attend et n'utilise rien.
+- **Limites :** une unité [possédée](possess.md) ne peut pas recevoir cet ordre.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -46,5 +46,5 @@ Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to kee
 
 ## Conseils <!-- #tips -->
 
-- When a Shop is finished, one of its builders becomes its keeper by himself.
-- A Merchant earns half as much again as a peasant for the same materials; a Bank next to the shop multiplies that again.
+- Quand une boutique est terminée, l'un de ceux qui l'ont construite en devient de lui-même le boutiquier.
+- Un marchand gagne moitié plus qu'un paysan avec les mêmes matériaux ; une banque à côté de la boutique multiplie encore ce gain.

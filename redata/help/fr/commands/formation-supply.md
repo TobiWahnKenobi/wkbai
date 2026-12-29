@@ -8,15 +8,15 @@ translation-of: 45324b0fec79
 
 ## Rôle <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) heals the wounded men of one of your formations with food. Right-click a unit in a formation of yours that has wounded men; the cursor shows the heal cursor.
+Un [chariot de ravitaillement](../units/supply-wagon.md) soigne avec de la nourriture les blessés de l'une de vos formations. Faites un clic droit sur une unité de l'une de vos formations qui compte des blessés ; le curseur de soin apparaît.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a formation of yours with at least one wounded member.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked.
-- **Effect:** each second, every wounded member of that formation gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full. Machines and elementals in it don't count.
-- **Cost:** 1 food from your stock for every man healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody in the formation is wounded any more.
+- **Cible :** l'une de vos formations qui compte au moins un blessé.
+- **Distance :** le chariot s'approche à 5 m de l'unité sur laquelle vous avez cliqué.
+- **Effet :** chaque seconde, chaque membre blessé de cette formation récupère 5 points de vie (environ 8 après la [chirurgie](../upgrades/surgery.md)), jamais au-delà du maximum. Les machines et les élémentaires qui en font partie ne comptent pas.
+- **Coût :** 1 nourriture de vos réserves par homme soigné et par seconde. Quand il n'y a plus de nourriture, le chariot cesse de soigner.
+- **Fin :** quand plus personne n'est blessé dans la formation.
 
 ## Proposé par <!-- #offered-by -->
 

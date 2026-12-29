@@ -12,16 +12,16 @@ translation-of: bbdd3bd2ea30
 
 ## Rôle <!-- #role -->
 
-Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md), which gives them experience without a fight, up to half the most they can have.
+Envoie des soldats s'exercer sur un [mannequin d'entraînement](../buildings/training-dummy.md), ce qui leur donne de l'expérience sans combat, jusqu'à la moitié du maximum possible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** right-click a dummy of yours or an ally's with a free place. With the button, they go to the nearest dummy with a free place within 350 m.
-- **Places:** four soldiers at a time per dummy.
-- **Gain:** each blow at the dummy gives 0.0025 experience. Training stops at half the unit's maximum ([Experience](../mechanics/experience.md)): 0.375 after 150 blows for the plain early troops, 0.5 after 200 for most others, 0.575 after 230 for the best. A sound tells you when one is done.
-- **Taking turns:** when a soldier is done, an idle soldier of yours within 20 m who still needs training takes its place, and the finished one steps away from the dummies.
-- **Formations** break up; members who don't get a place go near the dummy and train at the nearest one with room.
-- **Limits:** the button shows only while you own a Training Dummy. The cursor shows only for a unit not yet fully trained and not training already.
+- **Cible :** faites un clic droit sur un mannequin, à vous ou à un allié, qui a une place libre. Avec le bouton, ils vont au mannequin le plus proche qui a une place libre à moins de 350 m.
+- **Places :** quatre soldats à la fois par mannequin.
+- **Gain :** chaque coup porté au mannequin donne 0,0025 point d'expérience. L'entraînement s'arrête à la moitié du maximum de l'unité ([Expérience](../mechanics/experience.md)) : 0,375 après 150 coups pour les simples troupes du début, 0,5 après 200 pour la plupart des autres, 0,575 après 230 pour les meilleures. Un son vous prévient quand l'une d'elles a fini.
+- **Chacun son tour :** quand un soldat a fini, un de vos soldats inactifs à moins de 20 m qui a encore besoin d'entraînement prend sa place, et le premier s'éloigne des mannequins.
+- **Les formations** se dispersent ; les membres qui ne trouvent pas de place vont près du mannequin et s'entraînent au plus proche où il y en a.
+- **Limites :** le bouton n'apparaît que si vous possédez un mannequin d'entraînement. Le curseur n'apparaît que pour une unité qui n'a pas fini son entraînement et qui n'est pas déjà en train de s'exercer.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md)
 
 ## Conseils <!-- #tips -->
 
-- Set a barracks' rally point on a dummy, so new soldiers start training at once.
+- Placez le point de ralliement d'une caserne sur un mannequin, pour que les nouveaux soldats commencent aussitôt à s'entraîner.

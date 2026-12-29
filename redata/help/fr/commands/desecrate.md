@@ -8,14 +8,14 @@ translation-of: 749ad1bda5ce
 
 ## Rôle <!-- #role -->
 
-The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/cathedral-stone.md) and empties its store of piety, which the [Bishop](../units/bishop.md) needs for his acts of God (such as [Inflict Lightning](inflict-lightning.md)).
+La [succube](../units/succubus.md) souille une [cathédrale](../buildings/cathedral-stone.md) ennemie et vide sa réserve de piété, dont l'[évêque](../units/bishop.md) a besoin pour ses Actes de Dieu (comme [Lancer la foudre](inflict-lightning.md)).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an enemy Cathedral. Right-click it with a succubus selected; the cursor changes over an enemy Cathedral.
-- **Range:** she walks up to it (within 5 m).
-- **Effect:** when her spell ends, the Cathedral's piety bar drops to zero. A Cathedral only gathers piety after the [Crusade](../upgrades/crusade.md) research.
-- **Cost:** free: it uses no mana.
+- **Cible :** une cathédrale ennemie. Sélectionnez une succube et faites un clic droit dessus ; le curseur change au-dessus d'une cathédrale ennemie.
+- **Portée :** elle s'en approche à pied (à moins de 5 m).
+- **Effet :** à la fin du sort, la barre de piété de la cathédrale tombe à zéro. Une cathédrale n'accumule de la piété qu'après la recherche [Croisade](../upgrades/crusade.md).
+- **Coût :** gratuit : aucun mana.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/c
 
 ## Conseils <!-- #tips -->
 
-- Do it just before you attack: the bishop then has nothing to strike back with until the bar fills again.
+- Faites-le juste avant d'attaquer : l'évêque n'a alors plus rien pour riposter jusqu'à ce que la barre remonte.

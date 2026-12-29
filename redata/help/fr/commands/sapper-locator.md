@@ -12,13 +12,13 @@ translation-of: 95fffefc7599
 
 ## Rôle <!-- #role -->
 
-Shows you where all your [Sappers](../units/sapper.md) are, so you can find them on the map.
+Vous montre où se trouvent tous vos [sapeurs](../units/sapper.md), pour que vous les repériez sur la carte.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How to give it:** select your [Armoury](../buildings/armoury-stone.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Sappers on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Donner l'ordre :** sélectionnez votre [armurerie](../buildings/armoury-stone.md) et cliquez sur le bouton.
+- **Ce qui se passe :** un cercle blanc se resserre sur chacun de vos sapeurs sur la minicarte, pendant 2 secondes. Ils apparaissent tous, où qu'ils soient.
+- Cela ne les sélectionne pas et ne déplace pas la caméra.
 
 ## Proposé par <!-- #offered-by -->
 

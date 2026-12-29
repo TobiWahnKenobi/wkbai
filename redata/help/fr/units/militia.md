@@ -25,22 +25,22 @@ blueprint: Militia
 
 ## Rôle <!-- #role -->
 
-Militia are peasants with weapons. You get them by [converting a peasant](../commands/convert-to-militia.md): it walks to your nearest Manor or [Village](../buildings/village-wood.md) and takes up arms there, at no cost. Militia eat no food. With 80 hit points, a 20-point blow every 2 seconds and armour 7 from the front (2 on the sides, none behind) they count as heavy infantry, but they hold off raiders, not a real army. They don't go back to work on their own.
+La milice, ce sont des paysans en armes. Vous l'obtenez en [enrôlant un paysan](../commands/convert-to-militia.md) : il se rend au manoir ou au [village](../buildings/village-wood.md) le plus proche et y prend les armes, sans frais. La milice ne consomme pas de nourriture. Avec 80 points de vie, un coup à 20 toutes les 2 secondes et une armure de 7 à l'avant (2 sur les côtés, aucune à l'arrière), les miliciens comptent comme infanterie lourde, mais ils arrêtent des pillards, pas une véritable armée. Ils ne reprennent pas le travail d'eux-mêmes.
 
 ## Capacités <!-- #abilities -->
 
-- **[Convert to Peasant](../commands/convert-to-peasant.md):** point at your own Manor or Village. The militiaman walks there, waits 2 seconds and becomes a peasant again.
+- **[Renvoyer aux champs](../commands/convert-to-peasant.md) :** désignez votre manoir ou un de vos villages. Le milicien s'y rend, attend 2 secondes et redevient paysan.
 
 ## Fort contre <!-- #strong-against -->
 
-- **Raiders and light foot**: 18 a blow to an [Archer](archer.md), 15 to a [Vandavar Barbarian](vandavar.md).
-- **Peasants and other civilians**, which have almost no armour.
+- **Les pillards et l'infanterie légère** : 18 par coup contre un [archer](archer.md), 15 contre un [barbare vandavar](vandavar.md).
+- **Les paysans et les autres civils**, qui n'ont presque pas d'armure.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Real soldiers.** A [Spearman](spearman.md) hits militia for 23 and takes 12; a [Knight](knight.md) kills one in four blows.
-- **Their back**, armour 0.
-- The [Archangel](michael.md) and similar demons make idle militia flee.
+- **Les vrais soldats.** Un [lancier](spearman.md) inflige 23 à un milicien et en encaisse 12 ; un [chevalier](knight.md) en tue un en quatre coups.
+- **Les attaques dans le dos**, où l'armure est de 0.
+- L'[Archange](michael.md) et les démons de même nature mettent en fuite les miliciens inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -83,6 +83,6 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 
 ## Conseils <!-- #tips -->
 
-- Call them up when the town is attacked and send them back to work with [Convert to Peasant](../commands/convert-to-peasant.md) afterwards.
-- Every peasant under arms is a peasant not gathering, so keep it short.
-- They can [form up](../commands/formation.md) like other heavy infantry; a Line makes them a little sturdier.
+- Levez la milice quand la ville est attaquée, puis renvoyez-la au travail avec [Renvoyer aux champs](../commands/convert-to-peasant.md).
+- Chaque paysan sous les armes est un paysan qui ne récolte pas : que cela ne dure pas.
+- Les miliciens peuvent [se mettre en formation](../commands/formation.md) comme le reste de l'infanterie lourde ; la ligne les rend un peu plus solides.

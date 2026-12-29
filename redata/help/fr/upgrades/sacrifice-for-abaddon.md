@@ -21,7 +21,7 @@ translation-of: 29208eb1af37
 
 ## Rôle <!-- #role -->
 
-Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
+S'accomplit à [l'Homme d'osier](../buildings/wickerman.md) : ensuite, le seigneur démon [Abaddon](../units/abaddon.md) vient combattre pour vous. Il faut 600 secondes.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord
 
 ## Conseils <!-- #tips -->
 
-- Defend the Wickerman while the sacrifice runs.
+- Défendez l'Homme d'osier pendant la durée du sacrifice.

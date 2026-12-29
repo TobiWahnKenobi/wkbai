@@ -20,7 +20,7 @@ translation-of: 366641729dd9
 
 ## Rôle <!-- #role -->
 
-A Sacred Grove sacrifice that again improves your farms. It costs 600 food and 600 wood.
+Un sacrifice du bosquet sacré qui améliore encore vos fermes. Il coûte 600 nourriture et 600 bois.
 
 ## Recherché à <!-- #researched-at -->
 

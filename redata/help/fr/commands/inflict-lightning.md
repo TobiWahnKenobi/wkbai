@@ -12,21 +12,21 @@ translation-of: 4116c3a4049d
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the sky strikes one target. It kills almost any unit outright, hurts everyone standing near it, and sets a building on fire.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : un éclair tombe du ciel sur une cible unique. Il tue presque n'importe quelle unité sur le coup, blesse tous ceux qui se tiennent près d'elle et met le feu aux bâtiments.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the bolt falls.
-- **On a unit:** it loses 400 hit points.
-- **On a building:** it loses 350 of its structure and catches fire. The fire then burns and spreads like any other, until peasants put it out.
-- **Around it:** every unit within 12 m loses up to 480 hit points, the most at the centre and less with distance (40 less for every metre), whoever it belongs to: your own and your allies' too. A struck unit takes this as well. Smaller bolts flash over a few of them.
-- **Cost:** 700 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi (le curseur change au-dessus d'une cible dès qu'il y a assez de piété). Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi.
+- **Portée :** l'évêque s'approche à 100 m. Une seconde après son arrivée, l'éclair tombe.
+- **Sur une unité :** elle perd 400 points de vie.
+- **Sur un bâtiment :** il perd 350 points de solidité et prend feu. L'incendie brûle et se propage ensuite comme n'importe quel autre, jusqu'à ce que des paysans l'éteignent.
+- **Tout autour :** chaque unité à moins de 12 m perd jusqu'à 480 points de vie, le maximum au centre et moins avec la distance (40 de moins par mètre), quel que soit son camp : les vôtres et celles de vos alliés aussi. L'unité frappée subit également ces dégâts. Des éclairs plus petits jaillissent au-dessus de quelques-unes d'entre elles.
+- **Coût :** 700 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Construire la statue qui le débloque permet aussi à chaque cathédrale d'en contenir 1200. Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **Un aperçu de la cible :** le brouillard de guerre se lève sur la cible pendant environ 6 s : vous voyez ce que vous avez touché.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
-**wkbai:** a struck building loses 6% of its full structure instead of 350 (a house about 23, a barracks 41) and is set on fire; the fire does the real harm. In the original game, 350 was more than a whole house. Units are struck as before. The same bolt falls in wkbai's [thunderstorms](../mechanics/seasons-weather.md#thunderstorms). A mod can change this with its own copy of wkbai's Lightning patch to the game set.
+**wkbai :** un bâtiment frappé perd 6 % de sa solidité totale au lieu de 350 points (environ 23 pour une maison, 41 pour une caserne) et prend feu ; c'est l'incendie qui fait le vrai mal. Dans le jeu d'origine, 350 points dépassaient la solidité d'une maison entière. Les unités sont frappées comme avant. Le même éclair tombe pendant les [orages](../mechanics/seasons-weather.md#thunderstorms) de wkbai. Un mod peut changer cela avec sa propre copie du correctif de la foudre que wkbai applique aux données du jeu.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -42,4 +42,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the s
 
 ## Conseils <!-- #tips -->
 
-- Use it on the enemy's strongest unit, a hero or a great demon: the bolt and the blast together take up to 880 hit points.
+- Lancez-la sur l'unité la plus forte de l'ennemi, un héros ou un grand démon : l'éclair et la déflagration retirent ensemble jusqu'à 880 points de vie.

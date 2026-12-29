@@ -27,16 +27,16 @@ blueprint: Palings
 
 ## Rôle <!-- #role -->
 
-Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to block the way and break up charges.
+Les clôtures de pieux sont faites de pieux aiguisés qu'un sapeur plante en terre, 20 bois pièce, pour barrer le passage et briser les charges.
 
 ## Effet <!-- #what-it-does -->
 
-- **A barrier.** Each paling blocks its piece of ground. A sapper lays them in a line like a wall; each takes about 5 seconds to put up.
-- **Can't be attacked.** Enemy units can't hit palings; they have to go around them.
+- **Un obstacle.** Chaque élément bloque son bout de terrain. Le sapeur les aligne comme un mur ; il faut environ 5 secondes pour dresser chacun d'eux.
+- **Inattaquable.** Les unités ennemies ne peuvent pas frapper les pieux ; elles doivent les contourner.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 20.
+- **Solidité :** 20.
 
 ## Construit par <!-- #built-by -->
 
@@ -64,5 +64,5 @@ Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to 
 
 ## Conseils <!-- #tips -->
 
-- Plant them in front of your archers where cavalry will come.
-- Leave a gap for your own troops: palings block them too.
+- Plantez-en devant vos archers, là où la cavalerie va arriver.
+- Laissez un passage pour vos propres troupes : les pieux les bloquent aussi.

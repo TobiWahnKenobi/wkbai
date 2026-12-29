@@ -1,27 +1,27 @@
 ---
-title: Flèche enflammée
+title: Tirer une flèche
 order: 10
 translation-of: 7bd7a1209c4b
 ---
 
-# Flèche enflammée
+# Tirer une flèche
 
 ## Rôle <!-- #role -->
 
-The bow troops' shot. Select [Archers](../units/archer.md), Huntresses, [Imperial Archers](../units/celestial-archer.md) or [Mounted Huntresses](../units/pagan-mounted-bowoman.md) and right-click an enemy. They also shoot at enemies they see by themselves, unless you told them to [Hold Fire](hold-fire.md).
+Le tir des archers. Sélectionnez des [archers](../units/archer.md), des chasseresses, des [archers impériaux](../units/celestial-archer.md) ou des [chasseresses à cheval](../units/pagan-mounted-bowoman.md) et faites un clic droit sur un ennemi. Ils tirent aussi d'eux-mêmes sur les ennemis qu'ils voient, sauf si vous leur avez ordonné de [ne pas tirer](hold-fire.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor is an arrow. Once you have researched [Flaming Arrow](../upgrades/flaming-arrow.md), it shows a burning arrow over enemy buildings, boats, [Explosive Carts](../units/explosive-cart.md) and [Wood Elementals](../units/wood-elemental.md), and your archers shoot flaming arrows at them (see below).
-- **Range:** the archer's sight range × 5 m: 70 m for the Archer and both Huntresses, 75 m for the Mounted Huntress, 125 m for the Imperial Archer. Standing higher adds range (about 0.6 m for each metre above the map's lowest ground). If the target is further away, the archer walks into range first. On [Hold Ground](hold-ground.md) or in a formation it gives up instead.
-- **Rate:** one arrow per shooting animation. It takes about 3.2 s for the Archer, 4 s for the Huntresses and the Mounted Huntress and 6 s for the Imperial Archer, each varied at random by up to 20 %.
-- **Damage:** Archer 15, Huntress of the Dawn 20, Huntress of the Sun 24, Imperial Archer 20, Mounted Huntress 18. The target's armour on the side the arrow strikes (front, flanks or rear) is taken off; at least 1 always gets through. Shooting from above adds 5 % per metre of height, up to double. A formation's attack bonus multiplies it.
-- **Arrow-proof targets:** most siege engines and carts, boats, priests, elementals, Abaddon and Michael take only a quarter of an arrow's damage. A building loses only 0.1 per arrow.
-- **Aim:** there is no hit roll. An arrow hits whatever its flight path meets. The scatter grows with distance: up to about 3 m either way at full range for a new archer, less with [experience](../mechanics/experience.md). With a clear line to the target the arrow flies flat. Over a wall or a hill crest the archer lobs it in a high, slow arc that scatters three times as much.
-- **Who gets hit:** arrows pass through your own and your allies' units, and through trees and fields. Other units, and any building in the way, stop them.
-- **Ammunition:** each arrow costs 15 from the ammunition bar: 100 for the Archer (6 arrows), 150 for the others (10 arrows). With less than 15 left the archer stops shooting. The bar refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Flaming arrows:** each costs 30 ammunition. A building it hits catches fire unless it is fire-proofed. A unit it hits loses the archer's damage, more if the unit burns easily, with no armour taken off.
-- Giving this order also switches [Hold Fire](hold-fire.md) off.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. Le curseur est une flèche. Une fois la recherche [Flèches enflammées](../upgrades/flaming-arrow.md) terminée, il montre une flèche en feu au-dessus des bâtiments, des bateaux, des [charrettes explosives](../units/explosive-cart.md) et des [élémentaires de bois](../units/wood-elemental.md) de l'ennemi, et vos archers leur tirent des flèches enflammées (voir plus bas).
+- **Portée :** le champ de vision de l'archer × 5 m : 70 m pour l'archer et les deux chasseresses, 75 m pour la chasseresse à cheval, 125 m pour l'archer impérial. Une position élevée augmente la portée (d'environ 0,6 m par mètre au-dessus du point le plus bas de la carte). Si la cible est plus loin, l'archer s'approche d'abord à portée. Avec [Tenir la position](hold-ground.md) ou en formation, il renonce.
+- **Cadence :** une flèche par animation de tir. Il faut environ 3,2 s à l'archer, 4 s aux chasseresses et à la chasseresse à cheval et 6 s à l'archer impérial, avec chaque fois un écart aléatoire de 20 % au plus.
+- **Dégâts :** archer 15, chasseresse de l'aube 20, chasseresse du soleil 24, archer impérial 20, chasseresse à cheval 18. L'armure de la cible du côté touché (avant, flancs ou arrière) en est retranchée ; il en passe toujours au moins 1. Un tir d'en haut ajoute 5 % par mètre de hauteur, jusqu'au double. Le bonus d'attaque d'une formation les multiplie.
+- **Cibles à l'épreuve des flèches :** la plupart des engins de siège et des charrettes, les bateaux, les prêtres, les élémentaires, Abaddon et l'Archange ne subissent qu'un quart des dégâts d'une flèche. Un bâtiment n'en perd que 0,1 par flèche.
+- **Précision :** aucun tirage au sort ne décide si le coup porte. Une flèche touche ce qu'elle rencontre sur sa trajectoire. La dispersion augmente avec la distance : jusqu'à 3 m environ de part et d'autre à portée maximale pour un archer novice, moins avec l'[expérience](../mechanics/experience.md). Si rien ne le sépare de la cible, le tir est tendu. Par-dessus un mur ou une crête, l'archer tire en cloche : la flèche monte haut, vole lentement et se disperse trois fois plus.
+- **Qui est touché :** les flèches traversent vos unités et celles de vos alliés, ainsi que les arbres et les champs. Les autres unités, et tout bâtiment sur leur chemin, les arrêtent.
+- **Munitions :** chaque flèche coûte 15 sur la barre de munitions : 100 pour l'archer (6 flèches), 150 pour les autres (10 flèches). Au-dessous de 15, l'archer cesse de tirer. La barre remonte toute seule, de 2 points toutes les 2 s environ, et de 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)).
+- **Flèches enflammées :** chacune coûte 30 munitions. Un bâtiment touché prend feu, sauf s'il est protégé contre le feu. Une unité touchée subit les dégâts de l'archer, davantage si elle brûle facilement, sans déduction pour l'armure.
+- Cet ordre désactive aussi [Ne pas tirer](hold-fire.md).
 
 ## Proposé par <!-- #offered-by -->
 

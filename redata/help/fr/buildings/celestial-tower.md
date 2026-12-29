@@ -22,23 +22,23 @@ blueprint: Celestial Tower
 
 ## Rôle <!-- #role -->
 
-A Ramparts Tower is a section of Ramparts raised into a tower ([Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md)): strength 900, and troops inside shoot from it.
+Une tour du rempart est une section de rempart surélevée en tour ([Transformer le mur en tour du rempart](../upgrades/upgrade-to-celestial-tower.md)) : solidité 900, et les troupes postées à l'intérieur tirent depuis la tour.
 
 ## Effet <!-- #what-it-does -->
 
-- **Garrison:** 5 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow. Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (19, about 95 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Made from a wall:** a tower is a wall section raised by research at that section. It blocks like the wall around it.
+- **Garnison :** 5 de vos unités y tiennent, à pied ou à cheval, paysans compris (mais ni engins de siège ni charrettes). Sélectionnez-les et faites un clic droit sur le bâtiment ([Mettre en garnison](../commands/garrison.md)).
+- **Tir :** elle ne tire que si quelqu'un se trouve à l'intérieur. Toutes les 5 secondes environ, chaque archer présent décoche une flèche. Les autres troupes s'y abritent sans tirer, jusqu'à la recherche [Arbalète](../upgrades/crossbow.md) de la cathédrale : dès lors, tous les occupants tirent.
+- **Portée et dégâts :** la portée est égale au champ de vision (19, soit environ 95 m, un peu plus depuis une hauteur). Elle ne vise que les unités ennemies, jamais les bâtiments : les plus proches d'abord, à raison d'une cible pour deux tirs. Les flèches infligent 15 points de dégâts, davantage quand la cible se trouve plus bas (jusqu'au double), et les [armes de l'infanterie légère](../upgrades/light-infantry-iron-tipped-weapon.md) mises au point à la forge les rendent plus redoutables.
+- **Ordres :** [Attaquer (fort)](../commands/fort-attack.md) désigne une cible à portée ; [Ne pas tirer](../commands/hold-fire.md) fait cesser le tir, [Tirer à volonté](../commands/fire-at-will.md) le reprend.
+- **Sortie :** [Faire sortir la garnison](../commands/ungarrison.md) fait sortir tout le monde, en cercle à 10 m autour du bâtiment. Quand il reste moins de 10 % de la solidité, tous les occupants sortent indemnes.
+- **Issue d'un mur :** une tour est une section de mur surélevée par une recherche lancée sur cette section. Elle barre le passage comme le mur qui l'entoure.
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 900.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 900.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** ininflammable. Les flèches enflammées n'y mettent pas le feu ; en revanche, un espion incendiaire, le feu grégeois ou la foudre peuvent encore l'embraser.
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -69,5 +69,5 @@ A Ramparts Tower is a section of Ramparts raised into a tower ([Upgrade to Rampa
 
 ## Conseils <!-- #tips -->
 
-- An empty tower doesn't shoot: put five archers in each.
-- Raise towers at corners and next to gates, where attackers bunch up.
+- Une tour vide ne tire pas : placez cinq archers dans chacune.
+- Élevez des tours aux angles et près des portes, là où les assaillants se massent.

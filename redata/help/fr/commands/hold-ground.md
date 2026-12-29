@@ -12,13 +12,13 @@ translation-of: 5a8f98d07782
 
 ## Rôle <!-- #role -->
 
-Missile troops stay where they stand: they don't walk towards their targets and don't step back from enemies that come close. The button shows while a unit [skirmishes](skirmish-mode.md), as all of them do at first; pressed, it swaps to the Skirmish button.
+Les troupes de tir restent où elles sont : elles n'avancent pas vers leurs cibles et ne reculent pas devant les ennemis qui s'approchent. Le bouton apparaît tant qu'une unité [harcèle](skirmish-mode.md), ce que toutes font au départ ; un clic, et il laisse la place au bouton « Harceler ».
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Targets:** they pick only targets already in range. A target that moves out of range is dropped, not followed.
-- **No falling back:** they stop skirmishing until you press [Skirmish](skirmish-mode.md).
-- **Who:** archers, gunners, javelineers and mounted archers and gunners.
+- **Cibles :** elles ne choisissent que des cibles déjà à portée. Une cible qui sort de portée est abandonnée, pas suivie.
+- **Pas de repli :** elles cessent de harceler jusqu'à ce que vous cliquiez sur [Harceler](skirmish-mode.md).
+- **Qui :** les archers, les mousquetaires, les lanceurs de javelot, ainsi que les archers et les tireurs à cheval.
 
 ## Proposé par <!-- #offered-by -->
 

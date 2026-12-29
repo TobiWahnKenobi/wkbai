@@ -21,7 +21,7 @@ translation-of: 7eb85daca809
 
 ## Rôle <!-- #role -->
 
-A Trading Post research that improves your scouting.
+Une recherche du comptoir qui améliore vos reconnaissances.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Trading Post research that improves your scouting.
 
 ## Conseils <!-- #tips -->
 
-- Pairs well with a few [scouts](../units/scout.md).
+- Va bien de pair avec quelques [éclaireurs](../units/scout.md).

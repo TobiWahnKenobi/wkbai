@@ -8,15 +8,15 @@ translation-of: c4aac6ce0be5
 
 ## Rôle <!-- #role -->
 
-Sends foot soldiers up a [Siege Tower](../units/siege-tower.md) docked at a wall and down on the far side. Right-click your open tower with the soldiers selected (the cursor shows them entering).
+Fait monter des fantassins dans une [tour de siège](../units/siege-tower.md) placée contre un mur et les fait descendre de l'autre côté. Sélectionnez les soldats et faites un clic droit sur votre tour ouverte (le curseur montre qu'ils y entrent).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** one of your own open siege towers, docked with [Siege Tower Dock With Wall](siege-tower-dock-with-wall.md). An ally's tower can't be used.
-- **Effect:** each soldier walks to the tower and climbs. It then lands on the ground about 10 m in front of the tower, beyond the wall, at the nearest free spot. There are no wall walks: the troops don't stay on top of the wall.
-- **Can't be interrupted:** once a soldier is climbing, a new order waits until it is over.
-- **Who:** foot soldiers such as Archers, Huntresses, Gunners, Spearmen, Pikemen, Men-at-Arms, Barbarians, Scouts and Sappers (the full list is below).
-- **Afterwards:** the soldier carries on with any orders you queued after the climb.
+- **Cible :** une de vos propres tours de siège, ouverte et mise en place avec [Placer la tour de siège contre le mur](siege-tower-dock-with-wall.md). La tour d'un allié ne peut pas servir.
+- **Effet :** chaque soldat marche jusqu'à la tour et grimpe. Il se retrouve ensuite au sol, à environ 10 m devant la tour, au-delà du mur, à l'endroit libre le plus proche. Il n'y a pas de chemin de ronde : les troupes ne restent pas sur le mur.
+- **Impossible à interrompre :** une fois qu'un soldat grimpe, un nouvel ordre attend qu'il ait fini.
+- **Qui :** les fantassins, comme les archers, les chasseresses, les mousquetaires, les lanciers, les piquiers, les hommes d'armes, les barbares, les éclaireurs et les sapeurs (la liste complète est plus bas).
+- **Ensuite :** le soldat exécute les ordres que vous avez mis en attente pour après l'escalade.
 
 ## Proposé par <!-- #offered-by -->
 

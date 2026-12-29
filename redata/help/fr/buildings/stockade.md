@@ -27,20 +27,20 @@ blueprint: Stockade
 
 ## Rôle <!-- #role -->
 
-The stockade is the first wall: a wooden fence, cheap (30 wood) and quick to put up, but weak (strength 100). After [Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md) you build stone walls instead.
+La palissade est le premier mur : une clôture de bois, bon marché (30 bois) et vite dressée, mais fragile (solidité 100). Après le [passage au mur fortifié](../upgrades/stockade-to-unaligned-wall.md), vous construisez des murs de pierre à la place.
 
 ## Effet <!-- #what-it-does -->
 
-- **Grows with the city.** Each new city building pushes the palisade out around it ([placing a building](../mechanics/buildings-and-construction.md#placing-a-building)).
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Turns to stone** after [Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md).
+- **Grandit avec la ville.** Chaque nouveau bâtiment de la ville repousse la palissade autour de lui ([placer un bâtiment](../mechanics/buildings-and-construction.md#placing-a-building)).
+- **Barre le passage :** l'ennemi doit ouvrir une brèche ou entrer par une porte.
+- **Se change en pierre** après le [passage au mur fortifié](../upgrades/stockade-to-unaligned-wall.md).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 100.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 30% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 100.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 30 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -68,6 +68,6 @@ The stockade is the first wall: a wooden fence, cheap (30 wood) and quick to put
 
 ## Conseils <!-- #tips -->
 
-- Lay a line of it by right-dragging; drag off the line to turn a corner ([laying a wall](../controls/building-placement.md#laying-a-wall)).
-- Put a [gatehouse](stockade-gatehouse-closed.md) in the line so your own units can get through.
-- It burns easily: research the stone wall before the enemy has flaming arrows.
+- Tracez-en une ligne en faisant glisser la souris, bouton droit enfoncé ; écartez-vous de la ligne pour former un angle ([tracer un mur](../controls/building-placement.md#laying-a-wall)).
+- Prévoyez une [porte](stockade-gatehouse-closed.md) dans la ligne pour que vos unités puissent passer.
+- Elle brûle facilement : recherchez le mur de pierre avant que l'ennemi ne dispose de flèches enflammées.

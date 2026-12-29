@@ -32,7 +32,7 @@ blueprint: Inquisitor
 
 ## Rôle <!-- #role -->
 
-The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/cathedral-stone.md). He burns heretics, exorcises and banishes demons, and throws holy fire at enemies from 70 m. He has 100 hit points, armour 5 at the front and arrow armour.
+L'inquisiteur est le chasseur de sorcières impérial de la [cathédrale](../buildings/cathedral-stone.md). Il brûle les hérétiques, exorcise et bannit les démons, et projette une flamme sacrée sur les ennemis à 70 m. Il a 100 points de vie, une armure de 5 à l'avant et une protection contre les flèches.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -68,7 +68,7 @@ The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/ca
 - [Refaire le plein de munitions](../commands/resupply.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
 - [Mettre en garnison](../commands/garrison.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Garder la prochaine unité sélectionnée](../commands/guard.md)
 - [Fuir](../commands/run-away.md)
 - [Se déplacer](../commands/move.md)
@@ -76,30 +76,30 @@ The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/ca
 
 ## Capacités <!-- #abilities -->
 
-His powers use his own charge bar of 90, which fills by itself at about 1 point a second. Supply Wagons do not fill it.
+Ses pouvoirs utilisent sa propre barre de charge de 90 points, qui se remplit d'elle-même d'environ 1 point par seconde. Les chariots de ravitaillement ne la rechargent pas.
 
-- **[Holy Flame](../commands/holy-fire.md):** 15 charge a shot, so 6 shots from full. About one shot every 5 s, range 70 m, a clear line of sight needed. 30 damage and 25 structure damage; units within 8 m of the hit take a tenth. **Against demons it does double damage.**
-- **[Exorcise Demons](../commands/exorcism.md):** 15 charge, 70 m, on a demon only. 200 damage, shared among the demons of that player within 10 m of the target: a lone demon takes all 200.
-- **[Banish Demon](../commands/banish.md):** 50 m, needs at least 20 charge. It costs 1 charge for every 17 hit points the demon has left; if you have enough, the demon is sent back to its owner's palace.
-- **[Burn a Heretic](../commands/burn-heretic.md):** walks up to a peasant preaching heresy and burns him.
-- **[Pray](../commands/pray-at-church.md)** at a Church (piety 4: worshippers bring back more) and **[Pray for Righteousness](../commands/pray-for-righteousness.md)** at a Cathedral, which fills the pool for the [Bishop](bishop.md)'s acts of God, about 0.9 a second per inquisitor.
+- **[Flamme sacrée](../commands/holy-fire.md) :** 15 points de charge par tir, soit 6 tirs avec une barre pleine. Environ un tir toutes les 5 s, portée 70 m, ligne de tir dégagée nécessaire. 30 points de dégâts et 25 aux bâtiments ; les unités à moins de 8 m de l'impact en subissent un dixième. **Contre les démons, les dégâts sont doublés.**
+- **[Exorciser les démons](../commands/exorcism.md) :** 15 points de charge, 70 m, seulement sur un démon. 200 points de dégâts, partagés entre les démons de ce joueur à moins de 10 m de la cible : un démon isolé subit les 200.
+- **[Bannir le démon](../commands/banish.md) :** 50 m, demande au moins 20 points de charge. Le sort coûte 1 point de charge par tranche de 17 points de vie qui restent au démon ; si vous en avez assez, le démon est renvoyé au palais de son propriétaire.
+- **[Brûler un hérétique](../commands/burn-heretic.md) :** il s'approche d'un paysan qui prêche l'hérésie et le brûle.
+- **[Prier](../commands/pray-at-church.md)** dans une église (piété 4 : les fidèles rapportent davantage) et **[Prier pour la vertu](../commands/pray-for-righteousness.md)** dans une cathédrale, ce qui remplit la réserve pour les actes de Dieu de l'[évêque](bishop.md), environ 0,9 par seconde et par inquisiteur.
 
-Demons are the Gibbering Horde, Succubus, High Priestess, Arch Druid, Spider Demon, DeathWyrm, Fomorian Beast, the elementals, the Behemoth and Abaddon.
+Les démons sont la horde hurlante, la succube, la grande prêtresse, l'archidruide, le démon araignée, le ver de mort, la bête fomorienne, les élémentaires, le béhémoth et Abaddon.
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Pagan magic users and monsters.** Holy flame does 58 to an [Arch Druid](arch-druid.md) or a Spider Demon, 55 to a [Succubus](succubus.md) or a [High Priestess](high-priestess.md), 35 even to a Behemoth or Abaddon. An exorcism does up to 200.
-- **Archers**: his arrow armour means an arrow does him nothing from the front. The game rates him well against archers and siege engines.
+- **Magiciens et monstres païens.** La flamme sacrée inflige 58 à un [archidruide](arch-druid.md) ou à un démon araignée, 55 à une [succube](succubus.md) ou à une [grande prêtresse](high-priestess.md), et même 35 à un béhémoth ou à Abaddon. Un exorcisme inflige jusqu'à 200.
+- **Archers** : grâce à sa protection contre les flèches, une flèche ne lui fait rien de face. Le jeu le juge efficace contre les archers et les engins de siège.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Ordinary soldiers.** Against a knight his holy flame does only 18, and he has 100 hit points: a knight does him 24 a blow, a bullet 15.
-- **Running dry**: 6 shots, then about 15 s for each new one.
+- **Soldats ordinaires.** Contre un chevalier, sa flamme sacrée n'inflige que 18, et il a 100 points de vie : un chevalier lui inflige 24 par coup, une balle 15.
+- **La panne sèche** : 6 tirs, puis environ 15 s pour chaque nouveau tir.
 
 ## Conseils <!-- #tips -->
 
-- Send inquisitors after enemy succubi, druids, priestesses and monsters; that is where they pay.
-- Save an exorcism for the biggest demon, or for a tight group of them.
-- Keep heavy infantry in front of him; he cannot hold a line.
+- Envoyez les inquisiteurs contre les succubes, druides, prêtresses et monstres ennemis : c'est là qu'ils sont rentables.
+- Gardez un exorcisme pour le plus gros démon, ou pour un groupe de démons serrés.
+- Gardez de l'infanterie lourde devant lui ; il ne peut pas tenir une ligne.

@@ -8,14 +8,14 @@ translation-of: 1f96c711e047
 
 ## Rôle <!-- #role -->
 
-The selected units follow a unit or formation and keep near it until you give them another order. Hold **F** and right-click the one to follow; the cursor shows the follow sign.
+Les unités sélectionnées suivent une unité ou une formation et restent près d'elle jusqu'à ce que vous leur donniez un autre ordre. Maintenez **F** et faites un clic droit sur celle qu'elles doivent suivre ; le curseur montre le signe de suite.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a unit or a formation, yours or another player's.
-- **Spacing:** following one of your own, each follower keeps its own spot, up to 10 m to the side and front of it, so they don't crowd onto it.
-- **End:** the order ends when the followed unit is gone.
-- **Who:** the [Dragoon](../units/mounted-hand-gunner.md) has the command, and every formation has it.
+- **Cible :** une unité ou une formation, la vôtre ou celle d'un autre joueur.
+- **Espacement :** quand elles suivent l'une des vôtres, chacune garde sa propre place, jusqu'à 10 m sur le côté et devant, pour ne pas se bousculer autour d'elle.
+- **Fin :** l'ordre prend fin quand l'unité suivie a disparu.
+- **Qui :** le [dragon à cheval](../units/mounted-hand-gunner.md) dispose de cet ordre, ainsi que toutes les formations.
 
 ## Proposé par <!-- #offered-by -->
 

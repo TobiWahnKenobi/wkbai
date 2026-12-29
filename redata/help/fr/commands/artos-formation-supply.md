@@ -8,16 +8,16 @@ translation-of: 778101973113
 
 ## Rôle <!-- #role -->
 
-The [Holy Warrior](../units/monastic-knight.md) hands out food to one of your [formations](../controls/formations.md): every wounded soldier in it gets back a few hit points for each ration, paid from your food store.
+Le [guerrier saint](../units/monastic-knight.md) distribue de la nourriture à l'une de vos [formations](../controls/formations.md) : chaque soldat blessé qui s'y trouve récupère quelques points de vie par ration, prélevée sur vos réserves de nourriture.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** right-click a unit of one of your formations in which someone is wounded (the healing cursor shows only then).
-- **Target:** your own formations only, not an ally's.
-- **Range:** he comes to within 5 m of the unit you clicked and keeps handing out rations from there.
-- **Effect:** each ration gives a wounded member of the formation back a third of your medicine: 5 hit points, about 8 after [Surgery](../upgrades/surgery.md), never more than it has lost. Machines in the formation are left out.
-- **Cost:** 1 food for every ration handed out. It uses no mana.
-- **Ends:** when nobody in the formation is wounded any more, or when your food runs out.
+- **Donner l'ordre :** faites un clic droit sur une unité de l'une de vos formations qui compte des blessés (le curseur de soin n'apparaît que dans ce cas).
+- **Cible :** vos propres formations seulement, pas celles d'un allié.
+- **Portée :** il s'approche à 5 m de l'unité sur laquelle vous avez cliqué et distribue ses rations de là.
+- **Effet :** chaque ration rend à un membre blessé de la formation un tiers de votre médecine : 5 points de vie, environ 8 après la [chirurgie](../upgrades/surgery.md), jamais plus qu'il n'en a perdu. Les machines de la formation n'en profitent pas.
+- **Coût :** 1 nourriture par ration distribuée. Aucun mana.
+- **Fin :** quand plus personne n'est blessé dans la formation ou quand votre nourriture est épuisée.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -34,4 +34,4 @@ The [Holy Warrior](../units/monastic-knight.md) hands out food to one of your [f
 
 ## Conseils <!-- #tips -->
 
-- It heals the whole formation, not one soldier at a time like [Heal](monastic-knight-heal.md), and it saves his mana for healing and [Exorcise Demons](exorcism.md). Keep an eye on your food while he works.
+- Il soigne toute la formation, et non un soldat à la fois comme [Soigner](monastic-knight-heal.md), et il garde son mana pour les soins et pour [Exorciser les démons](exorcism.md). Surveillez votre nourriture pendant qu'il est à l'œuvre.

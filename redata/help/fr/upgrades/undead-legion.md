@@ -21,7 +21,7 @@ translation-of: 2b099477be1e
 
 ## Rôle <!-- #role -->
 
-An Arcanum research that lets the Hall of Warriors raise the [undead legion](../units/undead-legion.md). It takes 400 seconds.
+Une recherche de l'arcanum qui permet à la salle des guerriers de lever la [légion des morts-vivants](../units/undead-legion.md). Il faut 400 secondes.
 
 ## Recherché à <!-- #researched-at -->
 

@@ -8,15 +8,15 @@ translation-of: 7ad62588ae84
 
 ## Rôle <!-- #role -->
 
-Takes over a building that the map has made capturable, by walking a unit up to it. Right-click it; the cursor shows the capture sign over a target you can take.
+Prend possession d'un bâtiment que la carte a rendu capturable : il suffit qu'une unité s'en approche. Faites un clic droit dessus ; le curseur montre le signe de capture au-dessus d'une cible que vous pouvez prendre.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an object marked as capturable that isn't yours already. No unit or building of the game is capturable by itself: only a map can mark one so. On most maps the capture cursor never shows.
-- **Range:** the unit walks to within 5 m, and the target becomes yours.
-- **King of the Hill:** the game's King of the Hill rules use it. A hill building you capture adds its victory points to your score every second.
-- **Valhalla flags** are not taken with this command: a flag goes to the side whose units are near it alone, and turns neutral while units of two sides are near it ([Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode)).
-- **Who:** nearly every land unit, peasants and siege engines too.
+- **Cible :** un objet marqué comme capturable qui n'est pas encore à vous. Aucune unité ni aucun bâtiment du jeu n'est capturable de lui-même : seule une carte peut en décider ainsi. Sur la plupart des cartes, le curseur de capture n'apparaît jamais.
+- **Portée :** l'unité s'approche à moins de 5 m, et la cible est à vous.
+- **King of the Hill :** les règles « King of the Hill » (roi de la colline) du jeu s'en servent. Un bâtiment de la colline que vous capturez ajoute chaque seconde ses points de victoire à votre score.
+- **Les drapeaux du mode Valhalla** ne se prennent pas avec cet ordre : un drapeau revient au camp dont les unités sont seules près de lui, et devient neutre tant que des unités de deux camps sont à proximité ([mode Valhalla](../mechanics/victory-conditions.md#valhalla-mode)).
+- **Qui :** presque toutes les unités terrestres, paysans et engins de siège compris.
 
 ## Proposé par <!-- #offered-by -->
 

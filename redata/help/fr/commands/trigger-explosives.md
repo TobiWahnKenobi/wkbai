@@ -12,17 +12,17 @@ translation-of: 7b4b277f3cef
 
 ## Rôle <!-- #role -->
 
-Lights the [Explosive Cart](../units/explosive-cart.md)'s fuse. 30 seconds later the cart blows up, wrecking everything around it.
+Allume la mèche de la [charrette explosive](../units/explosive-cart.md). 30 secondes plus tard, la charrette explose et ravage tout ce qui l'entoure.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **How:** press the button. The cart lights its fuse; its bar then counts the 30 s down.
-- **While the fuse burns:** the cart speeds up from 5 to 8, so you can still drive it into place.
-- **Area and damage:** every unit and building within 30 m, yours and your allies' included, is hit. Armour doesn't help. The damage falls off with distance: at the cart, 480 hit points and 300 structure; at 15 m, 240 and 150; nothing at 30 m.
-- **On a ship:** if the cart goes off while aboard, the ship is destroyed and the blast hits everything around it.
-- **The cart itself:** it is destroyed in the blast, which also uncovers the land 40 m around for a moment.
-- **Limits:** the button is greyed out once the fuse is lit; you can't put it out.
-- **Counter:** a cart destroyed before its fuse burns down doesn't explode. A flaming arrow that hits a cart has two chances in three of setting it off at once.
+- **Comment :** cliquez sur le bouton. La charrette allume sa mèche ; sa barre fait alors le décompte des 30 s.
+- **Pendant que la mèche brûle :** la charrette accélère de 5 à 8 : vous pouvez encore la conduire à sa place.
+- **Zone et dégâts :** toutes les unités et tous les bâtiments à moins de 30 m sont touchés, y compris les vôtres et ceux de vos alliés. L'armure n'y fait rien. Les dégâts diminuent avec la distance : à la charrette, 480 points de vie et 300 points de solidité ; à 15 m, 240 et 150 ; plus rien à 30 m.
+- **Sur un navire :** si la charrette explose à bord, le navire est détruit et la déflagration touche tout ce qui l'entoure.
+- **La charrette elle-même :** elle est détruite dans l'explosion, qui dévoile aussi un instant le terrain à 40 m à la ronde.
+- **Limites :** le bouton est grisé une fois la mèche allumée ; vous ne pouvez pas l'éteindre.
+- **Parade :** une charrette détruite avant que sa mèche ne soit consumée n'explose pas. Une flèche enflammée qui touche une charrette a deux chances sur trois de la faire exploser aussitôt.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -21,7 +21,7 @@ translation-of: 72b07f47b80e
 
 ## Rôle <!-- #role -->
 
-A research at the University or Scriptorium that gives your gunners a plug bayonet, so they can fight hand to hand as well as shoot. Existing gunners get it too.
+Une recherche de l'université ou du scriptorium qui donne à vos mousquetaires une baïonnette à bouchon : ils peuvent ainsi se battre au corps à corps aussi bien que tirer. Les mousquetaires déjà formés la reçoivent aussi.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -50,4 +50,4 @@ A research at the University or Scriptorium that gives your gunners a plug bayon
 
 ## Conseils <!-- #tips -->
 
-- See the [Gunner (with Bayonet)](../units/gunner-bayonet.md) page for switching between the two.
+- Pour passer de l'un à l'autre, voyez la page [Mousquetaire à baïonnette](../units/gunner-bayonet.md).

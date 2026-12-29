@@ -38,6 +38,7 @@ def facts(text):
     fences = re.findall(r"^[ \t]*```.*?^[ \t]*```", text, re.S | re.M)
     rest = re.sub(r"^[ \t]*```.*?^[ \t]*```", "", text, flags=re.S | re.M)
     plain = "\n".join(prose(l) for l in rest.split("\n"))
+    plain = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))", ".", plain)  # (50 000 is 50,000)
     return {
         "links": collections.Counter(re.findall(r"\]\(([^)]*)\)", rest)),
         "code": collections.Counter(re.findall(r"`([^`]+)`", rest)),

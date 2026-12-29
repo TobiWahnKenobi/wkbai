@@ -12,14 +12,14 @@ translation-of: 332011917c90
 
 ## Rôle <!-- #role -->
 
-Sends builders back to work on an unfinished building site. Select them and right-click the site; the cursor turns into the repair cursor when the order fits.
+Renvoie des bâtisseurs au travail sur un chantier inachevé. Sélectionnez-les et faites un clic droit sur le chantier ; le curseur de réparation apparaît quand l'ordre est possible.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an unfinished foundation that isn't burning. Wall pieces and gatehouses use [Finish Wall](finish-wall.md) instead.
-- **Who may work on what:** a [Peasant](../units/peasant.md) on any site except siege engines and [Explosive Mines](../buildings/explosive-mine.md) (sapper work) and the [Henge](../buildings/henge.md) (High Priestess work). A [Sapper](../units/sapper.md) only on the sapper sites.
-- **The work:** the same as [Build](build.md): every stroke adds a fixed share of the building's strength, several builders add up, and nothing more is paid.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Cible :** des fondations inachevées qui ne brûlent pas. Pour les tronçons de mur et les portes, c'est [Terminer le mur](finish-wall.md) qui sert.
+- **Qui peut travailler à quoi :** un [paysan](../units/peasant.md) à tous les chantiers, sauf les engins de siège et les [mines explosives](../buildings/explosive-mine.md) (travail du sapeur) et le [cercle de pierres](../buildings/henge.md) (travail de la grande prêtresse). Un [sapeur](../units/sapper.md) seulement aux chantiers réservés aux sapeurs.
+- **Le travail :** le même que pour [Construire](build.md) : chaque coup ajoute une part fixe de la solidité du bâtiment, les efforts de plusieurs bâtisseurs s'additionnent, et il n'y a rien de plus à payer.
+- **Limites :** une unité sous l'emprise de [Posséder](possess.md) ne peut pas recevoir cet ordre.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Sends builders back to work on an unfinished building site. Select them and righ
 
 ## Conseils <!-- #tips -->
 
-- Set a building's rally point on an unfinished site: the new peasants go straight to building it.
+- Placez le point de ralliement d'un bâtiment sur un chantier inachevé : les nouveaux paysans iront tout droit y travailler.

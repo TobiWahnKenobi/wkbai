@@ -31,7 +31,7 @@ blueprint: Javelineer
 
 ## Rôle <!-- #role -->
 
-The javelineer is a fast mounted skirmisher, speed 13, the fastest regular unit. It throws 13-point javelins every 4 seconds out to 45 m. It has 90 hit points and almost no armour (1 at the front). It costs 90 food and 20 wood at the [Stables](../buildings/stables.md).
+Le lanceur de javelot est un tirailleur monté rapide, vitesse 13, la plus rapide des unités ordinaires. Il lance des javelots à 13 toutes les 4 secondes jusqu'à 45 m. Il a 90 points de vie et presque pas d'armure (1 à l'avant). Il coûte 90 nourriture et 20 bois à l'[écurie](../buildings/stables.md).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 
@@ -67,7 +67,7 @@ The javelineer is a fast mounted skirmisher, speed 13, the fastest regular unit.
 - [Lancer le javelot](../commands/fire-javelin.md)
 - [Mettre en garnison](../commands/garrison.md)
 - [Convertir les troupes en paysans](../commands/military-unit-convert-to-peasant.md)
-- [Aborder le navire](../commands/board-vessel.md)
+- [Monter à bord](../commands/board-vessel.md)
 - [Se mettre en formation](../commands/formation.md)
 - [S'entraîner](../commands/train.md)
 - [Refaire le plein de munitions](../commands/resupply.md)
@@ -78,29 +78,29 @@ The javelineer is a fast mounted skirmisher, speed 13, the fastest regular unit.
 
 ## Capacités <!-- #abilities -->
 
-- **[Throw Javelin](../commands/fire-javelin.md):** 13 damage, one every 4 s, range 45 m. It lobs over cover when it cannot see the target.
-- **Ammunition:** 10 javelins. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** keeps 27 m from approaching enemies.
-- **[Take Cart](../commands/take-cart.md).**
-- Javelins count as arrows: arrow armour stops three quarters of their damage.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **[Lancer le javelot](../commands/fire-javelin.md) :** 13 points de dégâts, un javelot toutes les 4 s, portée 45 m. Il lance en cloche par-dessus les abris quand il ne voit pas la cible.
+- **Munitions :** 10 javelots. Les munitions reviennent d'elles-mêmes d'environ 1 point par seconde, et plus vite à moins de 25 m d'un [chariot de ravitaillement](supply-wagon.md) (50 m après [Logistique](../upgrades/logistics.md)).
+- **[Harceler](../commands/skirmish-mode.md) :** il se tient à 27 m des ennemis qui approchent.
+- **[Prendre la charrette](../commands/take-cart.md).**
+- Les javelots comptent comme des flèches : la protection contre les flèches arrête les trois quarts de leurs dégâts.
+- Inactif, il s'enfuit devant [Abaddon](abaddon.md) et le [béhémoth](behemoth.md).
 
 ## Fort contre <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus de recherche, d'expérience, de hauteur et de formation : l'attaque moins l'armure du côté touché (voir [Combat](../mechanics/combat.md)).
 
-- **Slow troops it can outrun.** The game rates it well against heavy infantry, heavy cavalry and siege engines: they cannot catch it, and it shoots their backs. A javelin does 12 to a [Man-at-Arms](pikeman.md)'s rear and to a knight's rear.
-- **Peasants, archers and gunners**: 11-12 a javelin, and they cannot escape it.
+- **Troupes lentes qu'il peut distancer.** Le jeu le juge efficace contre l'infanterie lourde, la cavalerie lourde et les engins de siège : ils ne peuvent pas le rattraper, et il leur tire dans le dos. Un javelot inflige 12 dans le dos d'un [homme d'armes](pikeman.md) ou d'un chevalier.
+- **Paysans, archers et mousquetaires** : 11–12 par javelot, et ils ne peuvent pas lui échapper.
 
 ## Faible contre <!-- #weak-against -->
 
-- **Armour from the front**: 1 to a knight's or a pikeman's front.
-- **Archers and gunners shooting back**: an arrow does it 14, a bullet 19.
-- **Anything that catches it**: a knight does 28 a blow. Elementals are rated well against it.
-- **Arrow-armoured targets** (engines, clerics, monsters): almost nothing.
+- **Armures de face** : 1 contre l'avant d'un chevalier ou d'un piquier.
+- **Archers et mousquetaires qui ripostent** : une flèche lui inflige 14, une balle 19.
+- **Tout ce qui le rattrape** : un chevalier lui inflige 28 par coup. Les élémentaires sont jugés efficaces contre lui.
+- **Cibles protégées contre les flèches** (engins, clergé, monstres) : presque rien.
 
 ## Conseils <!-- #tips -->
 
-- Use its speed to harass archers, peasants and engines, then ride off before the spears arrive.
-- Circle round to shoot at flanks and rears.
-- Never charge it into a formed line.
+- Servez-vous de sa vitesse pour harceler archers, paysans et engins, puis filez avant l'arrivée des lances.
+- Contournez l'ennemi pour tirer sur ses flancs et ses arrières.
+- Ne le lancez jamais à la charge contre une ligne en formation.

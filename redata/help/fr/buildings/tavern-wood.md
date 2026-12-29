@@ -27,19 +27,19 @@ blueprint: Tavern Wood
 
 ## Rôle <!-- #role -->
 
-The tavern hires mercenaries (gold only, no food upkeep) and spies. It needs a Shop.
+La taverne recrute des mercenaires (contre de l'or seulement, sans consommation de nourriture) et des espions. Elle nécessite une boutique.
 
 ## Effet <!-- #what-it-does -->
 
-- **Hires** mercenaries and spies (see the list below). Mercenaries eat no food.
-- **Diplomacy:** while you own a Tavern, the Global Diplomacy window is open to you: everyone's relations with everyone ([diplomacy](../mechanics/diplomacy.md#the-windows)).
+- **Recrute** des mercenaires et des espions (voir la liste ci-dessous). Les mercenaires ne consomment pas de nourriture.
+- **Diplomatie :** tant que vous possédez une taverne, la fenêtre « Diplomatie mondiale » vous est ouverte : les relations de chacun avec tous les autres ([diplomatie](../mechanics/diplomacy.md#the-windows)).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 200.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 200.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Feu :** chaque flèche enflammée qui touche a 15 % de chances de mettre le feu au bâtiment. Si personne n'intervient, l'incendie grandit jusqu'à le réduire en cendres, et il peut gagner d'autres bâtiments dans un rayon de 25 m. Envoyez des paysans [éteindre le feu](../commands/extinguish.md).
+- **Réparation :** les paysans peuvent la [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -67,4 +67,4 @@ The tavern hires mercenaries (gold only, no food upkeep) and spies. It needs a S
 
 ## Conseils <!-- #tips -->
 
-- Hire mercenaries when your farms cannot feed more soldiers.
+- Engagez des mercenaires quand vos fermes ne peuvent plus nourrir de soldats supplémentaires.

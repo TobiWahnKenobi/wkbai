@@ -8,15 +8,15 @@ translation-of: 6307b151664a
 
 ## Rôle <!-- #role -->
 
-How the [High Priestess](../units/high-priestess.md) and the [Arch Druid](../units/arch-druid.md) raise a [Henge](../buildings/henge.md): they finish its construction with magic instead of tools.
+Comment la [grande prêtresse](../units/high-priestess.md) et l'[archidruide](../units/arch-druid.md) érigent un [cercle de pierres](../buildings/henge.md) : ils en achèvent la construction par la magie, et non avec des outils.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** an unfinished Henge of yours or an ally's. Right-click it; the cursor changes only over a Henge that is still being built.
-- **Range:** the caster stands next to it (6.5 m).
-- **Effect:** every second the Henge gains a fortieth of its full strength, so a fresh one is finished in about 40 s. More casters build it faster.
-- **Cost:** no mana and no resources.
-- **Limits:** only Henge foundations. A finished Henge that is damaged is [repaired](repair.md) by peasants.
+- **Cible :** un cercle de pierres inachevé, à vous ou à un allié. Faites un clic droit dessus ; le curseur ne change qu'au-dessus d'un cercle de pierres encore en construction.
+- **Portée :** le lanceur de sorts se tient à côté (6,5 m).
+- **Effet :** chaque seconde, le cercle de pierres gagne un quarantième de sa solidité totale : commencé de zéro, il est donc terminé en 40 s environ. À plusieurs, les lanceurs de sorts vont plus vite.
+- **Coût :** ni mana ni ressources.
+- **Limites :** seulement les fondations d'un cercle de pierres. Un cercle de pierres terminé puis endommagé est [réparé](repair.md) par des paysans.
 
 ## Proposé par <!-- #offered-by -->
 

@@ -1,21 +1,21 @@
 ---
-title: Units
+title: Unités
 order: 50
 translation-of: 81e63a5f89cd
 ---
 
-# Units <!-- #units -->
+# Unités <!-- #units -->
 
-Every unit you can train, build or call up in a normal game, grouped by what it does. Each page has the unit's numbers (in the game they are read live from the game set, so a mod's changes show), where it comes from, what it needs and the orders it takes.
+Toutes les unités que vous pouvez former, construire ou invoquer dans une partie normale, classées selon leur rôle. Chaque page donne les chiffres de l'unité (dans le jeu, ils sont lus directement dans les données du jeu : les changements d'un mod y apparaissent donc), sa provenance, ses conditions et les ordres qu'elle accepte.
 
-![A mixed army: spearmen in front, archers behind, horsemen on the flank](shot:gamedata-army)
+![Une armée mixte : des lanciers devant, des archers derrière, des cavaliers sur le flanc](shot:gamedata-army)
 
-**Reading the numbers:**
-- **Armour** is given as a general value plus front, side and rear values: a unit hit from behind takes far more damage than one hit from the front, so flanking pays.
-- **Food upkeep** is what the unit eats; your farms decide how much upkeep you can carry.
-- **Speed** and **sight** are in the game's own units: compare them between pages.
+**Comment lire les chiffres :**
+- **L'armure** comporte une valeur générale, puis des valeurs pour l'avant, les côtés et l'arrière : une unité frappée dans le dos subit bien plus de dégâts qu'une unité frappée de face. Prendre l'ennemi de flanc est donc payant.
+- **La consommation de nourriture** est ce que mange l'unité ; vos fermes déterminent la consommation que vous pouvez soutenir.
+- **La vitesse** et **le champ de vision** sont donnés dans les unités propres au jeu : comparez-les d'une page à l'autre.
 
-**Alignment.** Your first religious building decides your side for the rest of the game. A [Church](../buildings/church-stone.md) takes you down the Imperial path, a [Maypole](../buildings/maypole.md) down the Pagan path; staying with neither keeps the Renaissance (technology) path open. Each unit page says which sides can have it.
+**Allégeance.** Votre premier bâtiment religieux fixe votre camp pour le reste de la partie. Une [église](../buildings/church-stone.md) vous engage sur la voie impériale, un [arbre de mai](../buildings/maypole.md) sur la voie païenne ; sans l'un ni l'autre, la voie de la Renaissance (la technologie) vous reste ouverte. Chaque page d'unité indique les camps qui peuvent en disposer.
 
 <!-- gen:index -->
 ## Civils et ouvriers

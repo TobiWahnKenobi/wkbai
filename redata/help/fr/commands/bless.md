@@ -12,20 +12,20 @@ translation-of: e58e475a5b8f
 
 ## Rôle <!-- #role -->
 
-The [Priest](../units/priest.md) blesses a group of friendly units: for half a minute they hit twice as hard. A blessing also lifts a [Curse](curse.md).
+Le [prêtre](../units/priest.md) bénit un groupe d'unités amies : pendant une demi-minute, elles frappent deux fois plus fort. Une bénédiction lève aussi une [malédiction](curse.md).
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click a friendly unit (the cursor shows the blessing over a unit you can bless).
-- **Target:** one of your own or an allied unit. Buildings can't be blessed.
-- **Range:** the priest walks to within 50 m of the target, then raises his hands; the blessing lands at the height of the gesture.
-- **Area:** the target and up to seven more friendly units within 20 m of it (the ones nearest the priest).
-- **Effect:** each blessed unit does double damage: hand to hand, with missiles, and with missiles against buildings. A sparkle shows on each one.
-- **Duration:** 30 s, then the damage goes back to normal.
-- **Cost:** 60 mana, a priest's whole bar.
-- **Recharge:** a priest starts with no mana and gains 2 every 1.9 s (about 1 a second), so he can bless about once a minute. Supply wagons don't refill it. While the bar is short the button stays grey.
-- **Limits:** a unit that is already blessed isn't blessed again: blessings don't stack.
-- **Against a Curse:** a cursed unit loses the curse first and gets its full damage back, then it is blessed as well.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité amie (le curseur montre la bénédiction au-dessus d'une unité que vous pouvez bénir).
+- **Cible :** l'une de vos unités ou une unité alliée. Les bâtiments ne peuvent pas être bénis.
+- **Portée :** le prêtre s'approche à 50 m de la cible, puis lève les mains ; la bénédiction prend effet au sommet du geste.
+- **Zone :** la cible et jusqu'à sept autres unités amies à moins de 20 m d'elle (les plus proches du prêtre).
+- **Effet :** chaque unité bénie inflige des dégâts doublés : au corps à corps, à distance, et à distance contre les bâtiments. Un scintillement apparaît sur chacune.
+- **Durée :** 30 s, puis les dégâts redeviennent normaux.
+- **Coût :** 60 mana, soit toute la barre d'un prêtre.
+- **Recharge :** un prêtre commence sans mana et en gagne 2 toutes les 1,9 s (environ 1 par seconde) : il peut donc bénir à peu près une fois par minute. Les chariots de ravitaillement ne remplissent pas sa barre. Tant que le mana manque, le bouton reste gris.
+- **Limites :** une unité déjà bénie ne l'est pas une seconde fois : les bénédictions ne se cumulent pas.
+- **Contre une malédiction :** une unité maudite perd d'abord la malédiction et retrouve tous ses dégâts, puis elle est bénie à son tour.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -41,5 +41,5 @@ The [Priest](../units/priest.md) blesses a group of friendly units: for half a m
 
 ## Conseils <!-- #tips -->
 
-- Bless just before your troops meet the enemy, so the 30 s are spent fighting.
-- Pick a target in the middle of a tight group, so that all eight blessings land.
+- Bénissez juste avant que vos troupes ne rencontrent l'ennemi, pour que les 30 s servent au combat.
+- Choisissez une cible au milieu d'un groupe serré, pour que les huit bénédictions portent.

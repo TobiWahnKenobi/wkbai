@@ -8,15 +8,15 @@ translation-of: af224aa61494
 
 ## Rôle <!-- #role -->
 
-The [Sapper](../units/sapper.md)'s way of mending damaged walls and gatehouses. Right-click a damaged wall piece or gatehouse; the cursor shows the repair cursor.
+C'est ainsi que le [sapeur](../units/sapper.md) remet en état les murs et les portes fortifiées endommagés. Faites un clic droit sur un pan de mur ou une porte endommagés ; le curseur de réparation s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a finished, damaged wall piece, corner or gatehouse that isn't burning.
-- **Speed:** each sapper adds 3 strength a second. A [Stockade](../buildings/stockade.md) piece (100 strength) takes a lone sapper about 33 seconds from nothing.
-- **Cost:** like [Repair](repair.md): a full repair costs half of the piece's repair price, paid step by step from your stock (a Stockade piece: 15 materials).
-- **Short of wood:** the sapper then waits, checks every 5 seconds, and goes back to work once you have more than 50 materials.
-- **Afterwards:** he goes on to the nearest damaged wall piece or gatehouse within 100 m that has fewer than two workers, and stops when none is left.
+- **Cible :** un pan de mur, un angle ou une porte, achevé et endommagé, qui n'est pas en feu.
+- **Vitesse :** chaque sapeur rend 3 points de solidité par seconde. Pour un pan de [palissade](../buildings/stockade.md) (100 points de solidité), un sapeur seul met environ 33 secondes en partant de zéro.
+- **Coût :** comme pour [Réparer](repair.md) : une réparation complète coûte la moitié du prix de réparation du pan, prélevée peu à peu dans vos réserves (pour un pan de palissade : 15 matériaux).
+- **À court de bois :** le sapeur attend alors, vérifie toutes les 5 secondes et se remet au travail dès que vous avez plus de 50 matériaux.
+- **Ensuite :** il passe au pan de mur ou à la porte endommagés les plus proches à moins de 100 m qui occupent moins de deux travailleurs, et s'arrête quand il n'en reste plus.
 
 ## Proposé par <!-- #offered-by -->
 

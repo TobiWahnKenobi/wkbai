@@ -12,16 +12,16 @@ translation-of: 0982e3e19c80
 
 ## Rôle <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): point at one enemy unit or building, and for a few seconds you see every soldier its owner has, wherever they are on the map.
+Un Acte de Dieu que l'[évêque](../units/bishop.md) appelle sur l'ennemi : désignez une unité ou un bâtiment ennemi, et vous voyez pendant quelques secondes tous les soldats de son propriétaire, où qu'ils soient sur la carte.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. It only chooses which enemy player you spy on.
-- **Range:** the bishop walks to within 100 m.
-- **Effect:** every military unit of the target's owner shows through the fog of war for 10 s, with the ground 30 m around each one. Peasants and buildings are not shown.
-- **Cost:** 100 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Donner l'ordre :** cliquez sur le bouton, puis sur une unité ou un bâtiment ennemi (le curseur change au-dessus d'une cible dès qu'il y a assez de piété). Un clic droit ne le déclenche jamais.
+- **Cible :** toute unité, tout bâtiment ou toute formation de l'ennemi. Elle sert seulement à choisir le joueur ennemi que vous épiez.
+- **Portée :** l'évêque s'approche à 100 m.
+- **Effet :** toutes les unités militaires du propriétaire de la cible apparaissent à travers le brouillard de guerre pendant 10 s, avec le terrain à 30 m autour de chacune. Les paysans et les bâtiments ne sont pas montrés.
+- **Coût :** 100 points de piété, prélevés dans vos cathédrales et celles de vos alliés (voir [Piété](pray-for-righteousness.md#piety)). Le bouton reste grisé tant qu'elles n'en réunissent pas autant.
+- **L'évêque se trahit :** le propriétaire de la cible voit votre évêque pendant 10 s après l'invocation.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): point at one enem
 
 ## Conseils <!-- #tips -->
 
-- The cheapest Act of God, and the only one with no upgrade to wait for. Before the [Crusade](../upgrades/crusade.md) a Cathedral gains no piety by itself, but holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) can fill it to exactly 100.
-- Cast it before an attack to see where the enemy army is gathering.
+- C'est l'Acte de Dieu le moins cher, et le seul qui ne demande aucune recherche. Avant la [croisade](../upgrades/crusade.md), une cathédrale ne gagne pas de piété toute seule, mais des hommes d'Église qui y prient ([Prier pour la vertu](pray-for-righteousness.md)) peuvent la remplir jusqu'à 100 exactement.
+- Lancez-le avant une attaque pour voir où l'armée ennemie se rassemble.

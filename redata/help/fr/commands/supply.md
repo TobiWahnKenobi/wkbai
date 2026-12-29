@@ -12,16 +12,16 @@ translation-of: 350ae47e192f
 
 ## Rôle <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. Select the wagon and right-click a wounded unit of yours or an ally's; the cursor shows the heal cursor.
+Un [chariot de ravitaillement](../units/supply-wagon.md) distribue de la nourriture pour soigner vos blessés. Sélectionnez le chariot et faites un clic droit sur une unité blessée, à vous ou à un allié ; le curseur de soin s'affiche.
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Target:** a wounded unit of yours or an ally's. Machines, elementals and units that can't be healed don't count.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked, then heals all around it.
-- **Area:** every wounded unit of yours or your allies within 30 m of the wagon.
-- **Effect:** each second, every one of them gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full.
-- **Cost:** 1 food from your stock for every unit healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody within 30 m is wounded any more.
+- **Cible :** une unité blessée, à vous ou à un allié. Les machines, les élémentaires et les unités qui ne peuvent pas être soignées ne comptent pas.
+- **Distance :** le chariot s'approche à 5 m de l'unité choisie, puis soigne tout autour de lui.
+- **Zone :** toutes les unités blessées, les vôtres et celles de vos alliés, à moins de 30 m du chariot.
+- **Effet :** chaque seconde, chacune d'elles récupère 5 points de vie (environ 8 après la [chirurgie](../upgrades/surgery.md)), jamais au-delà du maximum.
+- **Coût :** 1 nourriture de vos réserves pour chaque unité soignée, chaque seconde. Quand il n'y a plus de nourriture, le chariot cesse de soigner.
+- **Fin :** quand il n'y a plus de blessés à moins de 30 m.
 
 ## Proposé par <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. 
 
 ## Conseils <!-- #tips -->
 
-- Many wounded units around the wagon cost food fast: one food each per second.
+- Beaucoup de blessés autour du chariot coûtent vite cher en nourriture : une unité de nourriture par blessé et par seconde.

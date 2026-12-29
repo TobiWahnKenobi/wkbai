@@ -27,19 +27,19 @@ blueprint: Warehouse Stone
 
 ## Rôle <!-- #role -->
 
-The warehouse stores goods and trains merchants and supply wagons. It needs a Guildhall.
+L'entrepôt stocke les marchandises et fournit marchands et chariots de ravitaillement. Il nécessite une maison des guildes.
 
 ## Effet <!-- #what-it-does -->
 
-- **Store:** peasants and carts deliver here, straight into your stock, as at the Manor. A warehouse near distant work saves long walks.
-- **Trains** merchants and supply wagons.
-- **Losses:** if an enemy destroys it, they take a share of your stock, as with a Manor ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
+- **Dépôt :** paysans et charrettes livrent ici, directement dans vos réserves, comme au manoir. Un entrepôt près d'un chantier éloigné épargne de longs trajets.
+- **Fournit** marchands et chariots de ravitaillement.
+- **Pertes :** si un ennemi le détruit, il s'empare d'une part de vos réserves, comme pour un manoir ([sacs et pertes](../mechanics/resources.md#sacks-and-losses)).
 
 ## Défense <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidité :** 800.
+- **Ce qui l'endommage :** les soldats l'entament à peine (0,1 par coup). Ce sont les engins de siège, les sapeurs et le feu qui font le travail ([siège](../mechanics/siege.md#structural-damage)).
+- **Réparation :** les paysans peuvent le [réparer](../commands/repair.md) ; vous payez au fur et à mesure ([solidité et réparation](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Construit par <!-- #built-by -->
 
@@ -68,6 +68,6 @@ The warehouse stores goods and trains merchants and supply wagons. It needs a Gu
 
 ## Conseils <!-- #tips -->
 
-- Supply wagons from here keep an army in the field fed and supplied.
-- Research [Logistics](../upgrades/logistics.md) here.
-- Merchants coming back from a Trading Post can deliver here.
+- Les chariots de ravitaillement venus d'ici nourrissent et approvisionnent une armée en campagne.
+- Recherchez ici la [logistique](../upgrades/logistics.md).
+- Les marchands qui reviennent d'un comptoir peuvent livrer ici.
