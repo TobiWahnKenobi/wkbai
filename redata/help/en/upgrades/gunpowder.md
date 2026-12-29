@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-The University's gunpowder research: it unlocks [gunners](../units/gunner.md), [bombards](../units/bombard.md) and [Galleasses](../units/bombard-boat.md).
+The University's gunpowder research: it unlocks [bombards](../units/bombard.md) and [Galleasses](../units/bombard-boat.md). It allows [gunners](../units/gunner.md) too, but building the University has already unlocked those.
 
 ## Researched at
 

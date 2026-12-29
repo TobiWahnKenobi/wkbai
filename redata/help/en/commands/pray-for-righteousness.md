@@ -12,7 +12,7 @@ order: 10
 
 ## Role
 
-A holy man prays at a [Cathedral](../buildings/cathedral-stone.md) to fill its piety faster, the store that pays for the [Bishop](../units/bishop.md)'s Acts of God. At a [Statue of the Archangel](../buildings/michael-statue.md) that is making its [Sacrifice for Michael](../upgrades/sacrifice-for-michael.md), the prayers bring the Archangel sooner.
+A holy man prays at a [Cathedral](../buildings/cathedral-stone.md) to fill its piety faster, the store that pays for the [Bishop](../units/bishop.md)'s Acts of God. At a [Statue of the Archangel](../buildings/michael-statue.md) that is making its [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md), the prayers bring the Archangel sooner.
 
 ## How it works
 
