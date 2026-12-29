@@ -1,7 +1,7 @@
 ---
 title: Paysan
 order: 10
-translation-of: 99d7b425cef8
+translation-of: cd5a37419540
 ---
 
 # Paysan
@@ -49,7 +49,7 @@ Le paysan est le travailleur de votre ville. Les paysans récoltent nourriture, 
 ## Faible contre <!-- #weak-against -->
 
 - **Tout.** La cavalerie légère et les pillards sont les pires : un [barbare vandavar](vandavar.md) en tue un en quatre coups, et un travailleur chargé qui est tué laisse ses marchandises au pillard.
-- L'[Archange](michael.md) et les démons de même nature font fuir les paysans dès qu'ils les voient.
+- L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) font fuir les paysans dès qu'ils les voient.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

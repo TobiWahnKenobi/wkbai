@@ -1,7 +1,7 @@
 ---
 title: Écuyer
 order: 10
-translation-of: 7c90ac039a3d
+translation-of: 540bbbddce88
 ---
 
 # Écuyer
@@ -43,7 +43,7 @@ L'écuyer est le premier cavalier que vous pouvez former, sans aucune recherche�
 - **Les lances et les piques, de face** : un [lancier](spearman.md) lui inflige 22 par coup, un [homme d'armes](pikeman.md) 27, et une ligne en formation l'oblige à rompre le combat après un seul coup, sauf s'il est en coin.
 - **Une meilleure cavalerie** : un [chevalier](knight.md) lui inflige 21 par coup et en encaisse 13.
 - **Les projectiles** : un [archer](archer.md) lui inflige 7 par tir de face, un [dragon à cheval](mounted-hand-gunner.md) 12.
-- L'[Archange](michael.md) et les démons de même nature mettent en fuite les écuyers inactifs.
+- L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) mettent en fuite les écuyers inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

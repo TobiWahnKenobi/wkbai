@@ -1,7 +1,7 @@
 ---
 title: Barbare
 order: 10
-translation-of: faefd55c23fc
+translation-of: d6aa7f6fe2d8
 ---
 
 # Barbare
@@ -87,7 +87,7 @@ Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus d
 ## Faible contre <!-- #weak-against -->
 
 - **Projectiles.** Une flèche lui inflige 10, une balle 15 : quelques salves le tuent avant qu'il n'arrive.
-- **Cavalerie lourde et infanterie lourde.** Un chevalier inflige 24 par coup, un [homme d'armes](pikeman.md) 30 : deux coups chacun.
+- **Cavalerie lourde et infanterie lourde.** Un chevalier inflige 24 par coup et le tue en trois ; un [homme d'armes](pikeman.md) inflige 30 et n'en a besoin que de deux.
 - **Cavalerie légère** : le jeu juge les lanceurs de javelot et les archers à cheval efficaces contre lui.
 
 ## Conseils <!-- #tips -->

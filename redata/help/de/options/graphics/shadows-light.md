@@ -1,7 +1,7 @@
 ---
 title: Schatten und Licht
 order: 30
-translation-of: 0046afd0de65
+translation-of: ae94f15125e2
 ---
 
 # Schatten und Licht <!-- #shadows-and-light -->
@@ -103,7 +103,7 @@ An (Standard): Der Dunst in der Ferne folgt dem Wetter. Trockene, klare Luft nac
 
 ## Nebelbänke (Nebelarten) <!-- #fog-banks-kinds-of-fog -->
 
-An (ab Hoch): In einer Partie mit [Nebelarten](../../ui/frontend/skirmish/weather.md#kinds-of-fog) aus der Lobby werden Morgennebel, Seenebel und die Wolke auf den Hügelkuppen dort gezeichnet, wo sie liegen, als Bänke mit einer Obergrenze. Aus: Ein dünner, niedriger Nebel über der ganzen Karte steht für Morgen- und Seenebel, und die Wolke auf den Hügeln wird nicht gezeichnet. Die Regeln sind in beiden Fällen gleich: Wo der Nebel liegt, ist die Sichtweite kurz, ob gezeichnet oder nicht. Braucht „Wetterdunst“.
+An (ab Hoch): In einer Partie mit [Nebelarten](../../ui/frontend/skirmish/weather.md#kinds-of-fog) aus der Lobby werden Morgennebel, Seenebel und die Wolke auf den Hügelkuppen dort gezeichnet, wo sie liegen, als Bänke mit einer Obergrenze. Aus: Ein dünner, niedriger Nebel über der ganzen Karte steht für Morgen- und Seenebel, und die Wolke auf den Hügeln wird nicht gezeichnet. Die Regeln sind in beiden Fällen gleich: Wo der Nebel liegt, ist die Sichtweite kurz, ob gezeichnet oder nicht. Braucht „Wetterdunst“; ist [Ohne Nebel](view-fog.md#fog-off) oder [Eigene Nebelentfernungen](view-fog.md#own-fog-distances) an, wird keiner dieser Nebel gezeichnet.
 
 - **Kosten:** gering und keine, solange es keinen solchen Nebel gibt.
 

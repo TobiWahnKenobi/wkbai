@@ -1,7 +1,7 @@
 ---
 title: Glossar
 order: 930
-translation-of: 0a0047269b4f
+translation-of: 42805fa23c16
 ---
 
 # Glossar <!-- #glossary -->
@@ -11,14 +11,13 @@ Die Wörter, die diese Hilfe benutzt, in alphabetischer Reihenfolge, jeweils mit
 - **Agentensteuerung:** eine Einstellung, mit der ein Programm auf deinem Computer an deiner Stelle spielen darf, für Tests und für faire Computerspieler. Alle in der Partie sehen, wenn sie an ist ([Agentensteuerung](options/agent-control.md)).
 - **Aggressive KI:** eine Lobby-Einstellung von wkbai, zu Beginn an: Die KI-Generäle bauen zuerst ihre Armee auf und greifen an, sobald sie es sich leisten können ([Computergegner](mechanics/ai-opponents.md)).
 - **Archiv (`.bcp`):** eine Datei, die viele Spieldateien enthält. Die des Spiels heißt `data.bcp`; Mods können weitere mitbringen ([Mods](mechanics/mods.md)).
-- **Aufzeichnung, Aufzeichnung:** eine aufgezeichnete Partie und das erneute Ansehen ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md)).
+- **Aufzeichnung, Wiedergabe:** eine aufgezeichnete Partie und das erneute Ansehen ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md)).
 - **Belagerungsgerät:** eine Maschine, die Gebäude und Mauern zertrümmert, etwa der Tribok ([Belagerung](mechanics/siege.md)).
 - **Benutzerordner:** `%APPDATA%\wkbai`, wo deine Spielstände, Aufzeichnungen und Kampagnen liegen ([Dateien und Ordner](files.md#your-own-folder)).
 - **Besatzung:** Einheiten in einem Gebäude; Schützen schießen aus ihm heraus ([Gebäude und Bauen](mechanics/buildings-and-construction.md#garrisons)).
 - **Bevölkerungsgrenze:** wie viele Leute ein Spieler höchstens haben darf ([Nahrung, Bevölkerung und Nahrungsverbrauch](mechanics/population-and-food.md#the-population-limit)).
 - **Cheat-Modus:** eine Gefechtseinstellung, die die Entwickler- und Cheat-Werkzeuge öffnet; nie im Mehrspieler ([Cheat-Modus](ui/frontend/skirmish/weather.md#cheat-mode)).
 - **Chronik:** die Zeitleiste (F7), erzählt als Geschichte der Ereignisse in deinem Reich ([Statistik und Zeitleiste](ui/hud/chronicle.md)).
-- **KI-General:** ein Computerspieler, ein Feldherr mit Namen, Porträt, Geschichte und eigenem Charakter; in manchen Menüs „KI-General“ ([Computergegner](mechanics/ai-opponents.md), [KI-General-Editor](ui/frontend/general-editor.md)).
 - **Dorf:** ein Gebäude, das eine eigene Siedlung begründet, mit Abstand zu jeder Stadt ([Dorf](buildings/village-wood.md)).
 - **Erfahrung:** was eine Einheit durch Kämpfen gewinnt; sie macht die Einheit stärker ([Erfahrung](mechanics/experience.md)).
 - **Erweiterter Renderer:** Mit ihm zeichnet wkbai das Spiel mit eigenen Effekten. Er ist von Haus aus an; ohne ihn wird das Spiel wie im Original gezeichnet ([Grafik](options/graphics/index.md#the-enhanced-renderer)).
@@ -34,6 +33,7 @@ Die Wörter, die diese Hilfe benutzt, in alphabetischer Reihenfolge, jeweils mit
 - **Host:** der Spieler, auf dessen Computer ein Mehrspielerspiel läuft ([ein Spiel eröffnen](ui/frontend/multiplayer/host.md)).
 - **Karte erweitern:** Land, das jenseits des Kartenrands gezeichnet wird, nur zum Ansehen ([Gelände und Gras](options/graphics/terrain-grass.md#extend-map)).
 - **Kartenordner (`.wkbai`):** wkbais eigenes Kartenformat, ein Ordner mit einer Karte, ihrem Level und ihrem Wasser; der Karteneditor speichert in einen solchen Ordner ([wkbais Kartenformat](ui/editor/map-format.md)).
+- **KI-General:** ein Computerspieler, ein Feldherr mit Namen, Porträt, Geschichte und eigenem Charakter ([Computergegner](mechanics/ai-opponents.md), [KI-General-Editor](ui/frontend/general-editor.md)).
 - **Kingmaker (Königsmacher):** die Kampagne von *Warrior Kings: Battles*, die Eroberung von 22 Provinzen; so heißen auch die KI-Skripte des Spiels ([die Kingmaker-Kampagne](mechanics/campaign.md)).
 - **Klima:** Jahreszeiten, Temperaturen, Wetter und Überschwemmungen einer Karte, abgeleitet aus ihrem Breitengrad und ihren Feldern oder in der Lobby gewählt; „Klassisch“ steht für die gleichmäßigen Jahreszeiten des Spiels ([das Klima der Karte](mechanics/climate.md)).
 - **Königsfigur:** eine Einstellung im Standardmodus: Jeder Spieler hat einen König und verliert, wenn dieser stirbt ([Sieg und Niederlage](mechanics/victory-conditions.md#king-piece)).

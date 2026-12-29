@@ -1,7 +1,7 @@
 ---
 title: Jägerin der Sonne
 order: 10
-translation-of: 338146ab3249
+translation-of: 4a8c1d00626e
 ---
 
 # Jägerin der Sonne

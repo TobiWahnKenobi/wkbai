@@ -1,7 +1,7 @@
 ---
 title: Cavalier de bataille
 order: 10
-translation-of: 4253a3302c4e
+translation-of: 2cb1fefe3fc3
 ---
 
 # Cavalier de bataille
@@ -41,7 +41,7 @@ Le cavalier de bataille est la cavalerie lourde païenne : 150 points de vie, u
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Bosquet sacré](../buildings/temple.md) ou construire : [L'Homme d'osier](../buildings/wickerman.md)
+- construire : [Bosquet sacré](../buildings/temple.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 

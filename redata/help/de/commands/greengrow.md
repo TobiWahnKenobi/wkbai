@@ -1,7 +1,7 @@
 ---
 title: Grünwuchs
 order: 10
-translation-of: 27f62dff0ef5
+translation-of: fea20d1ba679
 ---
 
 # Grünwuchs

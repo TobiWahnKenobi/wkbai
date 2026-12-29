@@ -1,7 +1,7 @@
 ---
 title: Les paysans et leur travail
 order: 20
-translation-of: cff017e28bac
+translation-of: 945875f645de
 ---
 
 # Les paysans et leur travail <!-- #peasants-and-their-work -->
@@ -39,10 +39,10 @@ Sélectionnez des paysans et faites un clic droit sur ce qui doit les occuper. L
 
 Une livraison sur sept est suivie d'un jour de repos. Sur le chemin du retour, un paysan visite un lieu de culte à vous ou à un allié dans un rayon de 50 m, s'il y en a un :
 
-- **[Église](../buildings/church-stone.md) :** il prie, et porte désormais **12** au lieu de 10. Plus on prie dans une église ([Prier](../commands/pray-at-church.md)), plus sa piété augmente, avec jusqu'à 3 de plus.
-- **[Arbre de mai](../buildings/maypole.md) :** il danse, et cultive désormais **1,5 fois** plus vite, mais porte les 10 habituels.
+- **[Église](../buildings/church-stone.md) :** il prie, et porte ensuite **12** au lieu de 10. Plus on prie dans une église ([Prier](../commands/pray-at-church.md)), plus sa piété augmente, avec jusqu'à 3 de plus.
+- **[Arbre de mai](../buildings/maypole.md) :** il danse, et cultive ensuite **1,5 fois** plus vite, mais porte les 10 habituels.
 
-C'est la dernière visite qui compte : un paysan qui prie après avoir dansé perd le bonus de la danse, et inversement.
+Le bonus dure jusqu'au jour de repos suivant, où une nouvelle visite le renouvelle ; un paysan qui ne trouve alors aucun lieu de culte revient à ses valeurs habituelles. C'est la dernière visite qui compte : un paysan qui prie après avoir dansé perd le bonus de la danse, et inversement.
 
 ## Le danger <!-- #danger -->
 

@@ -1,7 +1,7 @@
 ---
 title: Kriegsreiter
 order: 10
-translation-of: e97f260ab956
+translation-of: ffa374fecf3d
 ---
 
 # Kriegsreiter

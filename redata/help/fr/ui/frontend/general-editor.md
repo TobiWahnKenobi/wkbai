@@ -2,7 +2,7 @@
 title: Éditeur de généraux IA
 order: 100
 parent: ui/frontend/editors
-translation-of: 402e694726ff
+translation-of: f876286db083
 ---
 
 # Éditeur de généraux IA <!-- #ai-general-editor -->
@@ -19,17 +19,17 @@ L'image qui représente le général dans le salon et dans ses messages pendant 
 
 Le nom du général, 32 caractères au plus : cliquez dans le champ et saisissez-le (il est vide pour un nouveau général). C'est aussi le nom du fichier : les caractères interdits dans un nom de fichier sont donc ignorés. « Enregistrer le général IA » exige un nom. Il s'affiche tel que vous l'avez saisi dans toutes les [langues](help:option/language) ; seuls les noms des généraux du jeu sont traduits.
 
-## Catégorie <!-- #category -->
+## Rang <!-- #tier -->
 
 Le bouton sous les flèches du portrait, **Rang : ...** : le rang du général, **Conscrit**, **Vétéran** ou **Élite**. Un clic passe au suivant. Le salon d'escarmouche range le général à ce rang, et la campagne attribue ses généraux d'après leur rang.
 
-## Allégeance <!-- #alignment -->
+## Voie <!-- #path -->
 
 Le bouton sous le rang, **Voie : ...** : celle des trois voies du jeu que suit le général, **Païen**, **Renaissance** ou **Impérial**. Un clic passe à la suivante.
 
 ## Tout au hasard <!-- #randomise-all -->
 
-Donne à chaque curseur une valeur au hasard et choisit un portrait au hasard. Le nom, la catégorie, l'allégeance et le passé ne changent pas.
+Donne à chaque curseur une valeur au hasard et choisit un portrait au hasard. Le nom, le rang, la voie et le passé ne changent pas.
 
 ## Comportement militaire <!-- #military-behaviour -->
 

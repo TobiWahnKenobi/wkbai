@@ -1,7 +1,7 @@
 ---
 title: Schiffe
 order: 115
-translation-of: 4d9ac6e4ba99
+translation-of: 771b0a871874
 ---
 
 # Schiffe <!-- #ships -->
@@ -38,7 +38,7 @@ Sind in der Lobby der [Wind](../ui/frontend/skirmish/wind.md) und seine **Wirkun
 | Wind von der Seite | +12 % | +24 % |
 | Gegen den Wind | −35 % | −65 % |
 
-Ein Schiff ist nie langsamer als 35 % seines Tempos und nie schneller als 160 %. Der [Windmesser](../ui/hud/top-bar.md#wind-gauge) zeigt, wie der Wind weht. Das gilt mit und ohne Jahreszeiten.
+Ein Schiff ist nie langsamer als 35 % seines Tempos und nie schneller als 160 %. Der [Windmesser](../ui/hud/top-bar.md#wind-gauge) zeigt, in welche Richtung der Wind weht: Sein Pfeil weist dorthin, wohin der Wind zieht. Das gilt mit und ohne Jahreszeiten.
 
 > wkbai: Im Original gibt es keinen Wind, und Schiffe behalten auf jedem Kurs ihr Tempo.
 

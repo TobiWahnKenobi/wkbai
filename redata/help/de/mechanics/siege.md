@@ -1,7 +1,7 @@
 ---
 title: Belagerung
 order: 110
-translation-of: 5cb1ea8e2fff
+translation-of: fff82552946c
 ---
 
 # Belagerung <!-- #siege -->
@@ -29,7 +29,7 @@ Auch Feuer richtet stetig Schaden an ([Gebäude und Bauen](buildings-and-constru
 ## Belagerungsgeräte <!-- #siege-engines -->
 
 - **Reichweiten.** Belagerungsgeräte schießen weit (ein Mangonel 90 m, eine Bombarde 150 m, ein Tribok 160 m, Raketen 200 m), treffen aber nichts in der Nähe: 15 m beim Mangonel, 20 m bei Tribok und Bombarde, 25 m bei Raketen.
-- **Aufbau.** Ein Tribok wird vor Ort gebaut und muss zum Bewegen zusammengepackt ([Aufprotzen](../commands/limber.md), 5 Sekunden) und zum Schießen [abgeprotzt](../commands/unlimber.md) werden. Der Raketenwerfer macht es genauso. Mangonels und Bombarden schießen sofort.
+- **Aufbau.** Ein Tribok wird vor Ort gebaut und bleibt dort: Er kann sich nicht bewegen. Ein Raketenwerfer muss zum Bewegen zusammengepackt ([Aufprotzen](../commands/limber.md), 5 Sekunden) und zum Schießen [abgeprotzt](../commands/unlimber.md) werden. Mangonels und Bombarden schießen sofort.
 - **Streuschaden.** Steine treffen jeden im Umkreis von 8 m um den Einschlag, auch deine eigenen Leute ([Kampf](combat.md#splash-and-friendly-fire)). Auch Bauleute und Reparierende an einem getroffenen Gebäude werden verletzt.
 - **Griechisches Feuer** (Forschung für den Tribok) setzt Gebäude im Umkreis von 10 m in Brand.
 - **Munition** geht aus; ein [Vorratswagen](../units/supply-wagon.md) füllt sie wieder auf.

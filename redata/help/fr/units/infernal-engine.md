@@ -1,7 +1,7 @@
 ---
 title: Ver de mort
 order: 10
-translation-of: 17a0e17d8cab
+translation-of: 5f4770f7e4b0
 ---
 
 # Ver de mort
@@ -43,7 +43,7 @@ Le ver de mort est la machine de guerre païenne du [cercle de pierres](../build
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Ver de mort](../upgrades/infernal-engine.md) ou construire : [Université](../buildings/university.md) ou construire : [L'Homme d'osier](../buildings/wickerman.md)
+- [Ver de mort](../upgrades/infernal-engine.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 
@@ -92,7 +92,7 @@ Les chiffres de dégâts ci-dessous valent par coup ou par tir, sans les bonus d
 
 - **Cavalerie et troupes rapides.** Toute la cavalerie est jugée très efficace contre lui ; un chevalier lui inflige 24 par coup de face et 28 de dos.
 - **Archers et mousquetaires** : il n'est pas protégé contre les flèches, une flèche inflige donc 10 et une balle 15.
-- **Vos propres troupes sur le passage** : la bile et la bave blessent vos unités autant que celles de l'ennemi.
+- **Vos propres troupes près de la cible** : la bile et la bave blessent vos unités autant que celles de l'ennemi.
 
 ## Conseils <!-- #tips -->
 

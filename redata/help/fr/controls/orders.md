@@ -1,7 +1,7 @@
 ---
 title: Ordres
 order: 40
-translation-of: 839cd6ef24e1
+translation-of: d125d23f6566
 ---
 
 # Ordres <!-- #orders -->
@@ -68,7 +68,7 @@ Ce sont les ordres Suivre et Garder des données du jeu, donnés là où la cibl
 
 ## Halte <!-- #halt -->
 
-**H** arrête aussitôt la sélection, comme son bouton Halte. Une formation arrêtée ainsi se reforme là où elle se trouve.
+**H** arrête aussitôt la sélection. Une formation arrêtée ainsi se reforme là où elle se trouve.
 
 ## Détruire ce qui est à vous <!-- #destroying-your-own -->
 

@@ -1,7 +1,7 @@
 ---
 title: Mods
 order: 230
-translation-of: a7a6b8382d60
+translation-of: dc624d97d3bb
 ---
 
 # Mods <!-- #mods -->
@@ -75,7 +75,7 @@ Mods im Format 1 oder 2 oder ohne Format laden wie bisher. Ein Mod in einem neue
 
 ## Mods im Mehrspieler <!-- #mods-in-multiplayer -->
 
-Das Spiel läuft auf dem Host, aber jeder Computer lädt die Spieldaten und die Karte selbst. Deshalb müssen die Regeln übereinstimmen:
+Jeder Computer lädt die Spieldaten und die Karte selbst und berechnet standardmäßig auch das ganze Spiel ([Lockstep](multiplayer.md)). Deshalb müssen die Regeln übereinstimmen:
 
 - **Logik-Mods** (Skripte der Spieldaten, Karten, Level und Spielstände) müssen dieselben sein wie beim Host.
 - **Reine Optik-Mods** (Modelle, Texturen, Klänge, Skripte der Oberfläche) sind frei: Jeder Spieler darf seine eigenen benutzen.

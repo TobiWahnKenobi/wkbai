@@ -1,7 +1,7 @@
 ---
 title: Ressources
 order: 10
-translation-of: ca44085c9dae
+translation-of: e5366e7c7d6c
 ---
 
 # Ressources <!-- #resources -->
@@ -35,7 +35,7 @@ Un seul paysan à la fois travaille dans une ferme. Un fermier augmente aussi vo
 
 ## Porter et livrer <!-- #carrying-and-delivering -->
 
-- **Le chargement.** Un paysan porte au plus **10** d'une ressource, puis marche jusqu'au lieu de livraison le plus proche. Un paysan qui prie dans une église porte **12** ou plus pendant un temps ([les paysans et leur travail](peasants-and-work.md#church-and-maypole)).
+- **Le chargement.** Un paysan porte au plus **10** d'une ressource, puis marche jusqu'au lieu de livraison le plus proche. Un paysan qui a prié dans une église porte **12** ou plus, au moins jusqu'à son prochain jour de repos ([les paysans et leur travail](peasants-and-work.md#church-and-maypole)).
 - **Où livrer.**
   - Le **manoir** (plus tard donjon, château ou palais) et un **[entrepôt](../buildings/warehouse-stone.md)** mettent les marchandises directement dans vos réserves.
   - Un **[village](../buildings/village-wood.md)** les garde dans ses propres réserves. Une [charrette](../units/cart.md) (jusqu'à 500) les emporte ensuite au manoir. Un nouveau village demande une charrette au manoir le plus proche dès qu'il est terminé.

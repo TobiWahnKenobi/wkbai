@@ -1,7 +1,7 @@
 ---
 title: Jahreszeiten und Wetter
 order: 140
-translation-of: e29e6818734d
+translation-of: 531e121ee4e1
 ---
 
 # Jahreszeiten und Wetter <!-- #seasons-and-weather -->
@@ -47,10 +47,10 @@ Schlechtes Wetter verkürzt die Sichtweiten aller Spieler, auch die der KI, und 
 | Regen, ein Schauer | 0,9 |
 | Gewitter, Schneeregen | 0,8 |
 | Starkregen, Schnee | 0,75 |
-| Nebel | 0,6 |
+| Nebel | 0,6 (0,85 bis 0,25 mit den [Nebelarten](#the-kinds-of-fog)) |
 | Schneesturm | 0,5 |
 
-- **Nachts** kommt die Dunkelheit hinzu, bis auf mindestens 0,3 ([Sicht bei Nacht](day-night.md#night-sight)).
+- **Nachts** kommt die Dunkelheit hinzu, bis auf mindestens 0,3, oder 0,25 in einem Nebel bei eingeschalteten [Nebelarten](#the-kinds-of-fog) ([Sicht bei Nacht](day-night.md#night-sight)).
 - **Nahe Gebäuden und Feuern** geht nichts verloren: Was im Umkreis von 20 m um ein fertiges oder von 40 m um ein brennendes Gebäude steht, wird auf volle Weite gesehen.
 - **Die Schussweite** bleibt gleich, aber ein Bogenschütze schießt nur auf das, was er sieht.
 
@@ -67,12 +67,14 @@ Schlechtes Wetter verkürzt die Sichtweiten aller Spieler, auch die der KI, und 
 
 Der Schalter [Nebelarten](../ui/frontend/skirmish/weather.md#kinds-of-fog) der Lobby, anfangs aus, macht das Nebelwetter abwechslungsreich und fügt drei Nebel hinzu, die nur an manchen Orten liegen:
 
-- **Das Nebelwetter** ist jedes Mal ein anderer Nebel: von Dunst, der die Sicht kaum verkürzt, bis zu dichtem Nebel, der sie auf etwa die Hälfte drückt. Im Herbst ist er am dichtesten, im Sommer am dünnsten, und ein Klima hat seinen eigenen. Er kommt seltener als mit ausgeschaltetem Schalter, weil die anderen Nebel hinzukommen.
+- **Das Nebelwetter** ist jedes Mal ein anderer Nebel: von Dunst, der einer Einheit bei Tag etwa 0,85 ihrer Sicht lässt, bis zu dichtem Nebel, der nur 0,25 übrig lässt. Im Herbst ist er am dichtesten, im Sommer am dünnsten, und ein Klima hat seinen eigenen. Er kommt seltener als mit ausgeschaltetem Schalter, weil die anderen Nebel hinzukommen.
 - **Morgennebel** liegt nach einer klaren oder bewölkten, windstillen Nacht in Tälern, Senken und am Wasser. Er sammelt sich etwa drei Stunden vor Sonnenaufgang, ist bei Sonnenaufgang am dichtesten und etwa drei Stunden danach verschwunden. Im Herbst gibt es ihn am meisten. Er braucht Tag und Nacht.
 - **Seenebel** zieht mit leichtem Wind vom offenen Meer über die Küste herein, bis etwa 350 m ins Land, meist im Frühling und Sommer. Die Mittagssonne lichtet ihn und treibt ihn ans Ufer zurück; starker Wind oder Regen beendet ihn.
 - **Wolken an den Hügeln** hüllen die Hügelkuppen einer Karte mit hohen Hügeln ein, bei Regen, Schnee und feuchtem Wetter. Je stärker der Regen, desto tiefer hängen sie.
 
-**Die Sicht** ist überall dort kürzer, wo ein solcher Nebel zwischen zwei Einheiten liegt: Es zählt der dichtere Nebel, also entweder der um den Betrachter oder der um den Betrachteten. Ein Späher auf einem klaren Hügel sieht also weit über offenes Land, aber nicht in ein nebliges Tal hinunter, und eine Armee im Nebel wird spät gesehen und sieht selbst wenig. Was nahe bei Gebäuden und Feuern steht, wird auf volle Weite gesehen, wie bei Nacht. Die Leiste oben nennt den Nebel, zum Beispiel „Klar, Morgennebel“. Die Sicht der KI wird genauso verkürzt.
+**Die Sicht** ist kürzer für eine Einheit in einem solchen Nebel und auf alles, was in einem steht: bei Tag auf 0,6 oder 0,65 in einem Nebel mittlerer Stärke, auf 0,4 in einem starken und auf 0,25 im dichtesten. Weniger wird es auch dann nicht, wenn Nacht, Regen und Schnee hinzukommen. Es zählt der dichtere der beiden Nebel: der um den Betrachter oder der um den Betrachteten. Eine Nebelbank, die nur dazwischen liegt, spielt keine Rolle. Ein Späher auf einem klaren Hügel sieht also weit über offenes Land, aber nicht in ein nebliges Tal hinunter, und eine Armee im Nebel wird spät gesehen und sieht selbst wenig. Was nahe bei fertigen Gebäuden und Feuern steht, wird auf volle Weite gesehen, wie bei Nacht. Die Sicht der KI wird genauso verkürzt.
+
+Diese drei Nebel ändern nichts außer der Sicht: Wind, Temperatur und Waldbrände richten sich nach dem Wetter. Die [Wetterzeile](../ui/hud/top-bar.md#weather-line) nennt sie, zum Beispiel „Klar, Morgennebel“, wenn sie irgendwo auf der Karte liegen, nicht nur dort, wo du gerade hinsiehst.
 
 Der [Entfernungsnebel](../options/graphics/view-fog.md) und der [Wetterdunst](../options/graphics/shadows-light.md#weather-haze-air-fog) der Grafikoptionen werden nur gezeichnet: An dem, was eine Einheit sieht, ändern sie nichts.
 
@@ -106,10 +108,10 @@ Bei starkem Frost frieren Flüsse und Seen zu. Ist das Eis dick, können Landein
 
 > **wkbai.** Im Gefecht mit Jahreszeiten standardmäßig an; in der Lobby gibt es keinen Schalter dafür.
 
-Artilleriegeschosse, die auf dem Eis landen oder eine Einheit darauf treffen, schlagen ein Loch hinein. Sein Radius, von der Mitte bis zum Rand: die Kugel eines [Triboks](../units/trebuchet.md) 5,5 m (etwa 11 m Durchmesser), die einer [Bombarde](../units/bombard.md) 4 m, die eines [Mangonels](../units/mangonel.md) 3,5 m (auch die einer Karacke oder eines anderen Schiffs), die Rakete eines [Raketenwerfers](../units/rocket-launcher.md) 2,5 m. Pfeile, Kugeln, Speere und Feuerbälle brechen nichts, ebenso wenig ein Schuss, der mehr als 4 m über dem Eis trifft (eine Einheit auf einem Turm).
+Artilleriegeschosse, die auf dem Eis landen oder eine Einheit darauf treffen, schlagen ein Loch hinein. Sein Radius, von der Mitte bis zum Rand: die Kugel eines [Triboks](../units/trebuchet.md) 5,5 m (etwa 11 m Durchmesser), die einer [Bombarde](../units/bombard.md) 4 m, die eines [Mangonels](../units/mangonel.md) 3,5 m (auch die einer Karacke), die Rakete eines [Raketenwerfers](../units/rocket-launcher.md) 2,5 m. Pfeile, Kugeln, Speere und Feuerbälle brechen nichts, ebenso wenig ein Schuss, der mehr als 4 m über dem Eis trifft (eine Einheit auf einem Turm).
 
 - **Einbrechen:** Jede Einheit im Loch über tiefem Wasser (tiefer als 1,5 m) bricht ein und verliert sofort ein Zehntel ihrer Trefferpunkte, dann 6 % pro Sekunde, solange sie im eisigen Wasser ist (Untote 12 %). Kriegsmaschinen verlieren 25 % pro Sekunde und versinken. In flachem Wasser in einem Loch waten Einheiten einfach.
-- **Hinausschwimmen:** Eine Einheit, die schwimmen kann, schwimmt mit halbem Tempo zum nächsten Eis oder Ufer, auf dem sie stehen kann. Wer nicht schwimmen kann, ertrinkt an Ort und Stelle, und die riesigen Kreaturen können nicht hinausschwimmen. Mitglieder einer Formation werden verletzt, bleiben aber bei ihrer Formation. Der Erzengel Michael und Abaddon gehen unbeschadet auf dem Grund.
+- **Hinausschwimmen:** Eine Einheit, die schwimmen kann, schwimmt mit halbem Tempo zum nächsten Eis oder Ufer, auf dem sie stehen kann. Wer nicht schwimmen kann, ertrinkt an Ort und Stelle, und die riesigen Kreaturen können nicht hinausschwimmen. Mitglieder einer Formation werden verletzt, bleiben aber bei ihrer Formation. Der Erzengel und Abaddon gehen unbeschadet auf dem Grund.
 - **Ertrunken:** Eine Einheit, die im Loch stirbt, zählt als vom Schützen getötet, wenn ihre Spieler Feinde sind, und in der Statistik als ertrunken.
 - **Löcher auf der Karte:** Fußgänger gehen darum herum, und ein Schiff in einem Loch kann sich frei bewegen.
 - **Zufrieren:** Solange es friert, schließt sich ein Loch von den Rändern her, je stärker der Frost, desto schneller: das einer Bombarde in etwa anderthalb Minuten bei -10 °C, in etwa 13 Minuten bei -1 °C. Über 0 °C bleibt es offen; taut das Eis weg, verschwinden seine Löcher mit ihm. Ein Schuss in ein Loch, das gerade zufriert, bricht das neue Eis wieder auf.

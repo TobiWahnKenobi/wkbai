@@ -1,7 +1,7 @@
 ---
 title: Inquisitor
 order: 10
-translation-of: baeb7710b483
+translation-of: 3bec3818ffc0
 ---
 
 # Inquisitor
@@ -43,7 +43,7 @@ Der Inquisitor ist der imperiale Hexenjäger aus der [Kathedrale](../buildings/c
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Statue des Erzengels](../buildings/michael-statue.md) oder Bau: [Observatorium](../buildings/observatory.md)
+- Bau: [Statue des Erzengels](../buildings/michael-statue.md)
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

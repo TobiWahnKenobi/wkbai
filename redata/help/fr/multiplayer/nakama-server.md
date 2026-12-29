@@ -2,7 +2,7 @@
 title: Héberger un serveur Nakama
 order: 61
 parent: options
-translation-of: 3b77372b809d
+translation-of: f07ced25494c
 ---
 
 # Héberger un serveur Nakama <!-- #hosting-a-nakama-server -->
@@ -294,11 +294,11 @@ La page [En ligne](../options/online.md) explique chacun de ces paramètres. Ils
 ## Vérifier que tout fonctionne <!-- #check-that-it-works -->
 
 1. Ouvrez **Multijoueur**, puis l'onglet **Chercher des parties**. Sous les parties du réseau local se trouve un titre au nom de votre serveur. Pendant que wkbai s'identifie, il indique « (connexion) ». Quand il est prêt et que personne n'héberge, il indique « (aucune partie trouvée) ». S'il indique « (échec : ...) », voir [Problèmes](#problems).
-
-wkbai s'identifie à son lancement et chaque fois que vous changez un paramètre de la page En ligne et cliquez sur OK. Après une identification manquée, par exemple parce que le serveur ne tournait pas encore, il réessaie toutes les 15 secondes environ tant que « Chercher des parties » est ouvert ou que vous proposez une partie sur ce serveur. Après une connexion perdue, il réessaie de lui-même, où que vous soyez dans wkbai, jusqu'à ce que le serveur réponde.
 2. Hébergez une partie : choisissez une carte dans l'onglet **Nouvelle partie** et cliquez sur **Créer**. Dans le salon de l'hôte, cochez votre serveur dans la rangée [Proposer sur](../ui/frontend/multiplayer/host.md#offer-on). Un serveur qui n'est pas prêt y est grisé et indique son état ; laissez la souris dessus pour lire pourquoi.
 3. Sur un autre ordinateur (avec les mêmes paramètres), la partie apparaît sous le titre de votre serveur en quelques secondes. Votre propre partie n'apparaît jamais dans votre propre liste.
 4. Rejoignez-la. Le premier essai est une connexion directe ; si elle ne s'établit pas en 9 secondes environ, wkbai passe de lui-même au relais.
+
+wkbai s'identifie à son lancement et chaque fois que vous changez un paramètre de la page En ligne et cliquez sur OK. Après une identification manquée, par exemple parce que le serveur ne tournait pas encore, il réessaie toutes les 15 secondes environ tant que « Chercher des parties » est ouvert ou que vous proposez une partie sur ce serveur. Après une connexion perdue, il réessaie de lui-même, où que vous soyez dans wkbai, jusqu'à ce que le serveur réponde.
 
 wkbai écrit aussi ce qui se passe dans sa sortie console, en lignes qui commencent par `Matchmaking: Nakama` (par exemple `signed in at ...` ou `sign-in failed: ...`).
 

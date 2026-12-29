@@ -1,7 +1,7 @@
 ---
 title: Cathédrale
 order: 10
-translation-of: 58eb5ab73fc2
+translation-of: 04233f82097e
 ---
 
 # Cathédrale
@@ -31,8 +31,8 @@ La cathédrale forme évêques et inquisiteurs et permet de rechercher le [boucl
 
 ## Effet <!-- #what-it-does -->
 
-- **Piété.** Après la croisade, chaque cathédrale accumule de la piété : 1,4 toutes les 1,9 secondes (environ 44 par minute), jusqu'à 400 chacune ; 1200 chacune une fois la [statue de l'Archange](michael-statue.md) construite.
-- **Actes de Dieu.** Les [évêques](../units/bishop.md) dépensent la piété de toutes vos cathédrales réunies : [Visions](../commands/inflict-vision.md) 100, [Répandre la peste](../commands/inflict-plague.md) 300, [Frapper de cécité](../commands/inflict-blindness.md) 400, [Lancer la foudre](../commands/inflict-lightning.md) 700, [Déclencher un tremblement de terre](../commands/inflict-earthquake.md) 900.
+- **Piété.** Après la [croisade](../upgrades/crusade.md), chaque cathédrale accumule de la piété : 1,4 toutes les 1,9 secondes (environ 44 par minute). Chacune en contient jusqu'à 100 avant la croisade, 400 après, 1000 après la [chasse aux sorcières](../upgrades/malleus-maleficarum.md) et 1200 une fois la [statue de l'Archange](michael-statue.md) construite.
+- **Actes de Dieu.** Les [évêques](../units/bishop.md) dépensent la piété de toutes vos cathédrales réunies : [Visions](../commands/inflict-vision.md) 100, [Répandre la peste](../commands/inflict-plague.md) 300, [Frapper de cécité](../commands/inflict-blindness.md) 400, [Déclencher un tremblement de terre](../commands/inflict-earthquake.md) 900 (après la chasse aux sorcières), [Lancer la foudre](../commands/inflict-lightning.md) 700 (avec la statue). La [page de l'évêque](../units/bishop.md) les présente tous.
 - **Château impérial :** une fois terminée, elle transforme votre donjon en château impérial.
 
 ## Défense <!-- #defence -->
@@ -60,7 +60,7 @@ La cathédrale forme évêques et inquisiteurs et permet de rechercher le [boucl
 <!-- gen:leads -->
 - **Forme :** [Évêque](../units/bishop.md), [Inquisiteur](../units/inquisitor.md)
 - **Recherches ici :** [Bouclier de Dieu](../upgrades/masonry.md), [Chirurgie](../upgrades/surgery.md), [Croisade](../upgrades/crusade.md), [Arbalète](../upgrades/crossbow.md)
-- **Sa construction débloque :** [Évêque](../units/bishop.md), [Galéasse](../units/bombard-boat.md), [Scriptorium](scriptorium.md), [Université](university.md), [Passage au rempart](../upgrades/technological-wall-to-celestial-wall.md), [Passage au saint chapitre](../upgrades/upgrade-holy-chapter.md)
+- **Sa construction débloque :** [Évêque](../units/bishop.md), [Scriptorium](scriptorium.md), [Passage au rempart](../upgrades/technological-wall-to-celestial-wall.md), [Passage au saint chapitre](../upgrades/upgrade-holy-chapter.md)
 <!-- /gen:leads -->
 
 ## Ordres <!-- #commands -->

@@ -1,7 +1,7 @@
 ---
 title: Onglet « Vent et marées »
 order: 35
-translation-of: 892e3c6abef3
+translation-of: ed839cf270c5
 ---
 
 # Vent et marées <!-- #wind--tides -->
@@ -44,7 +44,7 @@ Activé au départ. Désactivé : le vent n'est que visuel. Activé, voici ce q
 - **Refroidissement éolien :** avec les saisons, le vent rend le froid plus mordant : environ 1,5 degré de moins sous une petite brise, 5 dans une tempête. À découvert, les unités gèlent plus tôt, surtout dans un blizzard. Par forte chaleur, il les rafraîchit un peu.
 - **Bateaux :** ils filent plus vite vent arrière et peinent vent debout ([navires](../../../mechanics/naval.md#sailing-and-the-wind)).
 
-Le vent lève aussi les vagues de la mer : d'autant plus hautes et longues qu'il souffle fort et que l'étendue d'eau libre au vent est grande, basses sur un lac, absentes par temps calme, et courant dans le sens du vent. Le ressac se brise sur les rivages que frappent les vagues ; un rivage abrité ne connaît qu'un clapotis. Sans le vent, les vagues sont celles de l'original.
+Le vent lève aussi les vagues de la mer : d'autant plus hautes et longues qu'il souffle fort et que l'étendue d'eau libre au vent est grande, basses sur un lac, absentes par temps calme, et courant dans le sens du vent. Le ressac se brise sur les rivages que frappent les vagues ; sur un rivage abrité du vent, l'eau ne fait que clapoter. Sans le vent, les vagues sont celles de l'original.
 
 ## Flux et reflux <!-- #ebb-and-tide -->
 

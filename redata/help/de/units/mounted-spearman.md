@@ -1,7 +1,7 @@
 ---
 title: Knappe
 order: 10
-translation-of: 7c90ac039a3d
+translation-of: 540bbbddce88
 ---
 
 # Knappe
@@ -43,7 +43,7 @@ Der Knappe ist der erste Reiter, den du ausbilden kannst, ganz ohne Forschung: 1
 - **Speere und Piken von vorn**: Ein [Speerkämpfer](spearman.md) richtet 22 pro Schlag an, ein [Waffenknecht](pikeman.md) 27, und vor einer formierten Linie dreht er nach einem Schlag ab, wenn er nicht im Keil reitet.
 - **Bessere Kavallerie**: Ein [Ritter](knight.md) richtet 21 pro Schlag an und steckt 13 ein.
 - **Geschosse**: Ein [Bogenschütze](archer.md) richtet von vorn 7 pro Schuss an, ein [Dragoner](mounted-hand-gunner.md) 12.
-- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen untätige Knappen.
+- Vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) fliehen untätige Knappen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

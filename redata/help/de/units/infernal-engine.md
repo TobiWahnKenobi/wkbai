@@ -1,7 +1,7 @@
 ---
 title: Todeswurm
 order: 10
-translation-of: 17a0e17d8cab
+translation-of: 5f4770f7e4b0
 ---
 
 # Todeswurm
@@ -43,7 +43,7 @@ Der Todeswurm ist die heidnische Kriegsmaschine aus dem [Steinkreis](../building
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Todeswurm](../upgrades/infernal-engine.md) oder Bau: [Universität](../buildings/university.md) oder Bau: [Der Weidenmann](../buildings/wickerman.md)
+- [Todeswurm](../upgrades/infernal-engine.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 
@@ -92,7 +92,7 @@ Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Fors
 
 - **Kavallerie und schnelle Truppen.** Jede Art von Kavallerie gilt als sehr gut gegen ihn; ein Ritter richtet von vorn 24 pro Schlag an und von hinten 28.
 - **Bogenschützen und Musketiere**: Er hat keinen Pfeilschutz, ein Pfeil richtet also 10 an und eine Kugel 15.
-- **Eigene Truppen im Weg**: Galle und Schleim schaden deinen Einheiten genauso wie denen des Feindes.
+- **Eigene Truppen nahe am Ziel**: Galle und Schleim schaden deinen Einheiten genauso wie denen des Feindes.
 
 ## Tipps <!-- #tips -->
 

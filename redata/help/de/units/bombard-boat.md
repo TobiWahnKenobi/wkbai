@@ -1,7 +1,7 @@
 ---
 title: Galeasse
 order: 10
-translation-of: 262a75b43a3f
+translation-of: 83ff6c0c5633
 ---
 
 # Galeasse
@@ -43,7 +43,7 @@ Die Galeasse ist das schwerste Kriegsschiff: 700 Trefferpunkte, Rüstung 22 auf 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Bombarde (Forschung)](../upgrades/gunpowder.md) oder Bau: [Mondtempel](../buildings/black-mass.md) oder Bau: [Kathedrale](../buildings/cathedral-stone.md)
+- [Bombarde (Forschung)](../upgrades/gunpowder.md)
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

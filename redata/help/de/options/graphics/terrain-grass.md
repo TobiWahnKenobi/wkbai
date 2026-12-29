@@ -1,7 +1,7 @@
 ---
 title: Gelände und Gras
 order: 50
-translation-of: a548599176f7
+translation-of: 55d007fd5509
 ---
 
 # Gelände und Gras <!-- #terrain-and-grass -->
@@ -90,6 +90,10 @@ Wie sich Bäume und Büsche im [Wind](../../ui/frontend/skirmish/wind.md) des Sp
 Ist der Wind in der Lobby aus, bewegen sich Bäume und Gras trotzdem wie in einer gleichmäßigen schwachen Brise. **Kosten:** praktisch keine (höchstens etwa 0,04 ms mit Hunderten von Bäumen im Blick).
 
 Große Wälder zeichnet die Grafikkarte selbst: Bäume, die still stehen, bleiben in ihrem Speicher, und sie sucht die sichtbaren heraus und zeichnet sie samt ihren Schatten. Eine Karte mit 30.000 Bäumen wird so mehrmals schneller gezeichnet als früher. Ein Baum, der gerade gefällt wird, ausgewählt ist oder unter der Maus liegt, wird so lange auf die alte Art gezeichnet. Sehen Wälder auf deiner Grafikkarte falsch aus, schaltet [`forest`](../config-file.md#forest) das ab.
+
+## Licht durch Blätter und Haut <!-- #light-through-leaves-and-skin -->
+
+An (Standard): Sonnenlicht scheint durch Blätter hindurch. Eine Baumkrone im Gegenlicht leuchtet deshalb gelbgrün, am hellsten, wenn du durch sie zur Sonne blickst. Auf Haut legt sich das Licht weich und warm um die Formen. **Kosten:** sehr gering.
 
 ## Gras <!-- #grass -->
 

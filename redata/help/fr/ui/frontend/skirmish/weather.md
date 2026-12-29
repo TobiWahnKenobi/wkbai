@@ -1,7 +1,7 @@
 ---
 title: Onglet « Saisons et météo »
 order: 30
-translation-of: d7d1542ed21e
+translation-of: b89b8514ccc1
 ---
 
 # Onglet « Saisons et météo » <!-- #seasons--weather-tab -->
@@ -112,7 +112,7 @@ Avec les saisons ; activé au départ. L'eau en mouvement emporte vers l'aval l
 
 ## Types de brouillard <!-- #kinds-of-fog -->
 
-Avec les saisons ; désactivé au départ. Désactivé : il n'y a qu'un seul brouillard, celui de la météo, toujours aussi dense et le même sur toute la carte. Activé : ce brouillard va de la brume légère au brouillard épais, et trois autres s'y ajoutent, qui ne couvrent que certains endroits : le brouillard matinal dans les vallées, la brume de mer sur les côtes et les nuages sur les sommets des collines. Ils raccourcissent la vue là où ils se trouvent. En multijoueur, le choix de l'hôte vaut pour tous. Voir [les types de brouillard](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
+À côté du réglage « Saisons et météo », avec les saisons activées ; désactivé au départ. Désactivé : il n'y a qu'un seul brouillard, celui de la météo, toujours aussi dense et le même sur toute la carte. Activé : ce brouillard va de la brume légère au brouillard épais, et trois autres s'y ajoutent, qui ne couvrent que certains endroits : le brouillard matinal dans les vallées, la brume de mer sur les côtes et les nuages sur les sommets des collines. Ils raccourcissent la vue là où ils se trouvent. Le brouillard matinal demande aussi que le jour et la nuit soient activés. Les trois viennent même quand « Brouillard » est désactivé sous [Temps possibles](#weather-that-may-come), qui ne concerne que le brouillard de la météo. En multijoueur, le choix de l'hôte vaut pour tous. Voir [les types de brouillard](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
 
 ## Mode triche <!-- #cheat-mode -->
 

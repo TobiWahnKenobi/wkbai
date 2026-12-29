@@ -1,7 +1,7 @@
 ---
 title: Logistique
 order: 10
-translation-of: 03b088d97524
+translation-of: f488fd5452bf
 ---
 
 # Logistique
@@ -21,7 +21,7 @@ translation-of: 03b088d97524
 
 ## Rôle <!-- #role -->
 
-Une recherche de l'entrepôt qui améliore le transport et le stockage de vos marchandises.
+Une recherche de l'entrepôt qui permet à vos troupes de refaire le plein de munitions de plus loin : à moins de 50 m, au lieu de 25 m, d'un [chariot de ravitaillement](../units/supply-wagon.md), d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Une recherche de l'entrepôt qui améliore le transport et le stockage de vos ma
 
 ## Conseils <!-- #tips -->
 
-- Bon marché (100 or) : prenez-la dès que l'entrepôt est debout.
+- Bon marché (100 or), et elle vaut la peine dès que vous alignez des archers, des mousquetaires ou des engins de siège.

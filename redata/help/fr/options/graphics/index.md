@@ -1,7 +1,7 @@
 ---
 title: Graphismes
 order: 10
-translation-of: 7e41137b532a
+translation-of: 2a3079236278
 ---
 
 # Graphismes <!-- #graphics -->
@@ -32,7 +32,7 @@ Les durées d'image ci-dessous ont été mesurées en 1920 x 1080 sur une Radeon
 - **Qualité des nuages** sur Élevé ou Ultra : jusqu'à environ 2,5 ms de plus par image que Moyen quand on voit beaucoup de ciel. C'est de loin le poste le plus lourd.
 - **Eau** et **Cascades :** environ 0,6 ms par image sur Élevé et 0,9 ms sur Ultra de plus qu'avec Original, sur une vue avec une grande rivière et une cascade.
 - **Anticrénelage** AMD FSR 3.1 en pleine résolution : environ 0,5 ms ; avec la mise à l'échelle FSR 3.1, l'image est au contraire calculée plus vite.
-- **Reflets en ray tracing :** environ 0,3 à 0,4 ms. Les ombres en ray tracing coûtent à peu près autant que la carte d'ombres qu'elles remplacent.
+- **Reflets en ray tracing :** environ 0,3 à 0,4 ms. Les ombres en ray tracing coûtent environ 5 à 6 ms de plus que la carte d'ombres qu'elles remplacent, mais donnent moins de travail au processeur ([Ombres en ray tracing](shadows-light.md#ray-traced-shadows)).
 - **Lumière indirecte** (GI dynamique) sur Bas ou Élevé : 0,1 à 0,3 ms.
 - **Étendre la carte :** presque rien par image, mais la création du lointain prend des secondes au chargement d'une carte : quelques secondes sur Moyen et Élevé, jusqu'à environ 12 secondes sur Ultra (moins une fois qu'il est gardé sur le disque).
 - La plupart des autres paramètres (herbe, brouillard, arcs-en-ciel, réglages de l'image, éclairage des modèles) coûtent trop peu pour être mesurés.

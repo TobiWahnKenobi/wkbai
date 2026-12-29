@@ -1,7 +1,7 @@
 ---
 title: Trébuchet
 order: 10
-translation-of: 82be15575756
+translation-of: a4452e819bf2
 ---
 
 # Trébuchet
@@ -33,7 +33,7 @@ blueprint: Trebuchet
 
 ## Rôle <!-- #role -->
 
-Le trébuchet est une énorme catapulte de siège : des pierres à 75 (65 contre les bâtiments) toutes les 12 secondes environ, de 20 m à 160 m. Un [sapeur](sapper.md) le construit pour 200 nourriture et 500 bois après la recherche [Trébuchet](../upgrades/trebuchet.md) à l'[observatoire](../buildings/observatory.md) ; la construction prend 40 secondes. Un trébuchet ainsi construit a 400 points de vie, une armure de 5 sur toutes les faces, et **ne peut pas se déplacer**.
+Le trébuchet est une énorme catapulte de siège : des pierres à 75 (65 contre les bâtiments) toutes les 12 secondes environ, de 20 m à 160 m. Un [sapeur](sapper.md) le construit pour 200 nourriture et 500 bois après la recherche [Trébuchet](../upgrades/trebuchet.md) à l'[observatoire](../buildings/observatory.md) ; la construction prend 40 secondes. Un trébuchet ainsi construit a 400 points de vie (les 300 du tableau appartiennent à une autre version présente dans les données du jeu), une armure de 5 sur toutes les faces, et **ne peut pas se déplacer**.
 
 ![Un trébuchet lance une pierre sur une tour ennemie](shot:gamedata-trebuchet)
 

@@ -1,7 +1,7 @@
 ---
 title: Ordres
 order: 53
-translation-of: 05cb4a3f7d5d
+translation-of: f1c31c287ddf
 ---
 
 # Ordres <!-- #commands -->
@@ -30,7 +30,7 @@ Les sorts, les prières et les Actes de Dieu puisent dans une charge qui se reco
 | [Harceler](skirmish-mode.md) | oui | 9 unités |
 | [Lancer le javelot](fire-javelin.md) | non | [Lanceur de javelot](../units/javelineer.md) |
 | [Ne pas tirer](hold-fire.md) | oui | 20 unités et 16 bâtiments |
-| [Se déplacer](move.md) | oui | toutes les unités sauf [Abaddon](../units/abaddon.md), [L'Archange, épée de Dieu](../units/michael.md), [Moine](../units/monk.md), [Trébuchet](../units/trebuchet.md) |
+| [Se déplacer](move.md) | non | toutes les unités sauf [Abaddon](../units/abaddon.md), [L'Archange, épée de Dieu](../units/michael.md), [Moine](../units/monk.md), [Trébuchet](../units/trebuchet.md) |
 | [Suivre la prochaine unité sélectionnée](follow.md) | non | [Dragon à cheval](../units/mounted-hand-gunner.md) |
 | [Tenir la position](passivity.md) | oui | 22 unités |
 | [Tenir la position (formation)](hold-ground.md) | oui | 9 unités |
@@ -57,8 +57,8 @@ Les sorts, les prières et les Actes de Dieu puisent dans une charge qui se reco
 | [Cultiver](farm.md) | oui | [Paysan](../units/peasant.md) |
 | [Distribuer des rations (chariot de ravitaillement)](supply.md) | oui | [Chariot de ravitaillement](../units/supply-wagon.md) |
 | [Désamorcer](defuse-mine.md) | non | [Sapeur](../units/sapper.md) |
-| [Extraire de l'or](mine-gold.md) | oui | [Paysan](../units/peasant.md) |
-| [Extraire de la pierre](mine.md) | oui | [Paysan](../units/peasant.md) |
+| [Extraire de l'or](mine-gold.md) | non | [Paysan](../units/peasant.md) |
+| [Extraire de la pierre](mine.md) | non | [Paysan](../units/peasant.md) |
 | [Livrer les ressources (charrette, retour au village)](cart-deliver-resources-to-deliverable-building-and-return-to-village.md) | non | [Charrette](../units/cart.md) |
 | [Livrer les ressources (cogue, port de destination)](cog-set-up-drop-off-dock.md) | non | [Cogue](../units/cog.md) |
 | [Livrer les ressources (à un bâtiment)](deliver-resources-to-deliverable-building.md) | non | [Chariot de ravitaillement](../units/supply-wagon.md), [Charrette](../units/cart.md), [Marchand](../units/merchant.md), [Paysan](../units/peasant.md) |
@@ -135,8 +135,8 @@ Les sorts, les prières et les Actes de Dieu puisent dans une charge qui se reco
 | [Métamorphoser en horde hurlante](summon-gibbering-horde.md) | oui | [Grande prêtresse](../units/high-priestess.md) |
 | [Peau d'écorce](barkskin.md) | oui | [Archidruide](../units/arch-druid.md) |
 | [Posséder](possess.md) | oui | [Succube](../units/succubus.md) |
-| [Prier](pray-at-church.md) | oui | [Inquisiteur](../units/inquisitor.md), [Prêtre](../units/priest.md), [Évêque](../units/bishop.md) |
-| [Prier pour la vertu](pray-for-righteousness.md) | oui | [Inquisiteur](../units/inquisitor.md), [Prêtre](../units/priest.md), [Évêque](../units/bishop.md) |
+| [Prier](pray-at-church.md) | non | [Inquisiteur](../units/inquisitor.md), [Prêtre](../units/priest.md), [Évêque](../units/bishop.md) |
+| [Prier pour la vertu](pray-for-righteousness.md) | non | [Inquisiteur](../units/inquisitor.md), [Prêtre](../units/priest.md), [Évêque](../units/bishop.md) |
 | [Profaner](desecrate.md) | non | [Succube](../units/succubus.md) |
 | [Rage du berserker](make-baresark.md) | oui | [Succube](../units/succubus.md) |
 | [Répandre la peste](inflict-plague.md) | oui | [Évêque](../units/bishop.md) |

@@ -1,7 +1,7 @@
 ---
 title: Barbar der Vandavar
 order: 10
-translation-of: a082bad2745b
+translation-of: f63b9591a00c
 ---
 
 # Barbar der Vandavar
@@ -50,7 +50,7 @@ Barbaren der Vandavar sind heidnische Plünderer aus dem [Handelsposten](../buil
 - **Schwere Kavallerie**: Ein [Ritter](knight.md) richtet 24 pro Schlag an und steckt 15 ein.
 - **Formierte Speere und Piken**: Ein [Waffenknecht](pikeman.md) richtet 30 pro Schlag an.
 - **Geschosse**: Eine [Jägerin der Morgenröte](pagan-archer.md) oder ein [Musketier](gunner.md) richtet von vorn 15 pro Schuss an.
-- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen untätige Barbaren.
+- Vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) fliehen untätige Barbaren.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

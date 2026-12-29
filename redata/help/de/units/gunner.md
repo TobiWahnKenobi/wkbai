@@ -1,7 +1,7 @@
 ---
 title: Musketier
 order: 10
-translation-of: c1049df46942
+translation-of: 45b44ca213fc
 ---
 
 # Musketier

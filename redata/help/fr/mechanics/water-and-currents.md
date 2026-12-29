@@ -1,7 +1,7 @@
 ---
 title: Courant des rivières et nage
 order: 105
-translation-of: ede9609d5bc0
+translation-of: 2836684c9c3f
 ---
 
 # Courant des rivières et nage <!-- #river-currents-and-swimming -->

@@ -1,7 +1,7 @@
 ---
 title: Befehle
 order: 53
-translation-of: 05cb4a3f7d5d
+translation-of: f1c31c287ddf
 ---
 
 # Befehle <!-- #commands -->
@@ -18,7 +18,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 | Befehl | Schaltfläche | Angeboten von |
 |---|---|---|
 | [Angreifen](attack.md) | nein | 40 Einheiten |
-| [Bewegen](move.md) | ja | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Tribok](../units/trebuchet.md) |
+| [Bewegen](move.md) | nein | alle Einheiten außer [Abaddon](../units/abaddon.md), [Der Erzengel, Schwert Gottes](../units/michael.md), [Mönch](../units/monk.md), [Tribok](../units/trebuchet.md) |
 | [Der nächsten gewählten Einheit folgen](follow.md) | nein | [Dragoner](../units/mounted-hand-gunner.md) |
 | [Die nächste gewählte Einheit bewachen](guard.md) | nein | 8 Einheiten |
 | [Erobern](capture.md) | nein | 50 Einheiten |
@@ -53,7 +53,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 |---|---|---|
 | [Bauernhof](farm.md) | ja | [Bauer](../units/peasant.md) |
 | [Entschärfen](defuse-mine.md) | nein | [Sappeur](../units/sapper.md) |
-| [Gold abbauen](mine-gold.md) | ja | [Bauer](../units/peasant.md) |
+| [Gold abbauen](mine-gold.md) | nein | [Bauer](../units/peasant.md) |
 | [Handel im Laden anhalten](pause-shopping.md) | ja | [Laden](../buildings/shop-stone.md) |
 | [Im Laden handeln](shop.md) | ja | [Bauer](../units/peasant.md), [Händler](../units/merchant.md) |
 | [Karren nehmen](take-cart.md) | nein | 28 Einheiten |
@@ -71,7 +71,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 | [Rohstoffsack aufheben (Bauer)](peasant-pick-up-sack.md) | nein | [Bauer](../units/peasant.md) |
 | [Rohstoffsack aufheben (Vorratswagen)](supply-wagon-pick-up-sack.md) | nein | [Vorratswagen](../units/supply-wagon.md) |
 | [Sprengmine](detonate-mine.md) | ja | [Sappeur](../units/sapper.md) |
-| [Stein brechen](mine.md) | ja | [Bauer](../units/peasant.md) |
+| [Stein brechen](mine.md) | nein | [Bauer](../units/peasant.md) |
 | [Waren zu Gold machen](convert-goods-to-gold.md) | nein | [Händler](../units/merchant.md) |
 | [Weiter im Laden handeln](continue-shopping.md) | ja | [Laden](../buildings/shop-stone.md) |
 | [Üben](train.md) | ja | 30 Einheiten |
@@ -116,7 +116,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 |---|---|---|
 | [Berserkerwut](make-baresark.md) | ja | [Sukkubus](../units/succubus.md) |
 | [Besessenheit](possess.md) | ja | [Sukkubus](../units/succubus.md) |
-| [Beten](pray-at-church.md) | ja | [Bischof](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priester](../units/priest.md) |
+| [Beten](pray-at-church.md) | nein | [Bischof](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priester](../units/priest.md) |
 | [Bezaubern](charm.md) | ja | [Sukkubus](../units/succubus.md) |
 | [Blitzschlag herabrufen](inflict-lightning.md) | ja | [Bischof](../units/bishop.md) |
 | [Dunkles Portal erschaffen](dark-portal.md) | ja | [Erzdruide](../units/arch-druid.md), [Hohepriesterin](../units/high-priestess.md) |
@@ -139,7 +139,7 @@ Zauber, Gebete und Taten Gottes zehren von einem Vorrat, der sich mit der Zeit w
 | [Rindenhaut](barkskin.md) | ja | [Erzdruide](../units/arch-druid.md) |
 | [Segen](bless.md) | ja | [Priester](../units/priest.md) |
 | [Steinelementar erwecken](awaken-stone-elemental.md) | nein | [Erzdruide](../units/arch-druid.md) |
-| [Um Rechtschaffenheit beten](pray-for-righteousness.md) | ja | [Bischof](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priester](../units/priest.md) |
+| [Um Rechtschaffenheit beten](pray-for-righteousness.md) | nein | [Bischof](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priester](../units/priest.md) |
 | [Umschlingen](entangle.md) | ja | [Erzdruide](../units/arch-druid.md) |
 | [Ungläubigen verbrennen](burn-unbeliever.md) | nein | [Erzdruide](../units/arch-druid.md), [Hohepriesterin](../units/high-priestess.md) |
 | [Visionen](inflict-vision.md) | ja | [Bischof](../units/bishop.md) |

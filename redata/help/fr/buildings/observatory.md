@@ -1,7 +1,7 @@
 ---
 title: Observatoire
 order: 10
-translation-of: 6ec4afb247fb
+translation-of: 45328e26ec7a
 ---
 
 # Observatoire
@@ -51,14 +51,14 @@ L'observatoire voit loin et prépare de grands ouvrages : il permet de recherch
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Scierie](sawmill.md) ou construire : [L'Homme d'osier](wickerman.md) ou construire : [Moulin à vent](windmill.md)
+- construire : [Scierie](sawmill.md) ou construire : [Moulin à vent](windmill.md)
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->
 
 <!-- gen:leads -->
 - **Recherches ici :** [Trébuchet](../upgrades/trebuchet.md), [Longue-vue](../upgrades/telescope.md)
-- **Sa construction débloque :** [Béhémoth](../units/behemoth.md), [Charrette explosive](../units/explosive-cart.md), [Démon araignée](../units/horde-spewer.md), [Inquisiteur](../units/inquisitor.md), [Arcanum](arcanum.md), [Banque](bank.md), [Statue de l'Archange](michael-statue.md), [Scriptorium](scriptorium.md), [Université](university.md), [L'Homme d'osier](wickerman.md), [Passage au mur crénelé](../upgrades/unaligned-wall-to-technological-wall.md)
+- **Sa construction débloque :** [Charrette explosive](../units/explosive-cart.md), [Arcanum](arcanum.md), [Banque](bank.md), [Scriptorium](scriptorium.md), [Université](university.md), [Passage au mur crénelé](../upgrades/unaligned-wall-to-technological-wall.md)
 <!-- /gen:leads -->
 
 ## Ordres <!-- #commands -->

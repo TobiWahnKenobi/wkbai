@@ -1,7 +1,7 @@
 ---
 title: Ritter
 order: 10
-translation-of: e9090f1b505f
+translation-of: ae699ce3f9f5
 ---
 
 # Ritter
@@ -43,7 +43,7 @@ Der Ritter ist die imperiale schwere Kavallerie: 180 Trefferpunkte, Rüstung 12 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Rittertum](../upgrades/chivalry.md) oder Bau: [Statue des Erzengels](../buildings/michael-statue.md)
+- [Rittertum](../upgrades/chivalry.md)
 - Nur imperiale oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Maibaum](../buildings/maypole.md) (der heidnische Weg).
 <!-- /gen:needs -->
 

@@ -1,7 +1,7 @@
 ---
 title: Barbare vandavar
 order: 10
-translation-of: a082bad2745b
+translation-of: f63b9591a00c
 ---
 
 # Barbare vandavar
@@ -50,7 +50,7 @@ Les barbares vandavars sont des pillards païens, formés au [comptoir](../build
 - **La cavalerie lourde** : un [chevalier](knight.md) lui inflige 24 par coup et en encaisse 15.
 - **Les lances et les piques en formation** : un [homme d'armes](pikeman.md) lui inflige 30 par coup.
 - **Les projectiles** : une [chasseresse de l'aube](pagan-archer.md) ou un [mousquetaire](gunner.md) lui inflige 15 par tir de face.
-- L'[Archange](michael.md) et les démons de même nature mettent en fuite les barbares inactifs.
+- L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) mettent en fuite les barbares inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

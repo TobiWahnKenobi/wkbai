@@ -1,7 +1,7 @@
 ---
 title: Waffenknecht
 order: 10
-translation-of: 44d3f8a6d247
+translation-of: 2e8d399de5f3
 ---
 
 # Waffenknecht
@@ -55,7 +55,7 @@ Der Waffenknecht ist der schwerere Fußsoldat der imperialen Seite: 150 Trefferp
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Rittertum](../upgrades/chivalry.md) oder Bau: [Statue des Erzengels](../buildings/michael-statue.md)
+- [Rittertum](../upgrades/chivalry.md)
 - Nur imperiale oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Maibaum](../buildings/maypole.md) (der heidnische Weg).
 <!-- /gen:needs -->
 

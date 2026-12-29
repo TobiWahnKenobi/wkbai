@@ -1,7 +1,7 @@
 ---
 title: Fernrohr
 order: 10
-translation-of: 56bb6000f632
+translation-of: dbe241a00e1f
 ---
 
 # Fernrohr
@@ -21,7 +21,7 @@ translation-of: 56bb6000f632
 
 ## Rolle <!-- #role -->
 
-Eine Forschung des Observatoriums, mit der deine Leute weiter sehen.
+Eine Forschung des Observatoriums für deine [Späher](../units/scout.md): Ein Späher, der still steht, hebt sein Fernrohr und sieht doppelt so weit, 200 m. Andere Einheiten sehen nicht weiter.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Eine Forschung des Observatoriums, mit der deine Leute weiter sehen.
 
 ## Tipps <!-- #tips -->
 
-- Billig (100 Gold) und nützlich auf großen Karten.
+- Billig (100 Gold) und nützlich auf großen Karten, wenn du ein paar Späher auf Posten hältst.

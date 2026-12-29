@@ -1,7 +1,7 @@
 ---
 title: Statistik und Zeitleiste
 order: 90
-translation-of: dead1560f9b0
+translation-of: 36dc19d6b508
 ---
 
 # Statistik und Zeitleiste <!-- #statistics-and-timeline -->
@@ -36,9 +36,9 @@ Wähle unter der Tabelle bei **Kurve** einen Wert (Nahrung, Material, Gold, Baue
 
 Im Spiel siehst du (bei eingeschaltetem Kriegsnebel) nur die Ereignisse, die du mitbekommen hast: in deiner Sichtweite oder mit eigenen Einheiten darin. In einer Aufzeichnung und nach dem Ende des Spiels siehst du alle.
 
-Es gibt zwei Ansichten, umschaltbar oben im Fenster (die Wahl bleibt gespeichert, Option [Zeitleiste (F7) als Chronik erzählt](help:option/timelineChronicle)):
-
 **In deiner Sprache:** Beide Ansichten, der Export und die Meldungen erscheinen in der [Sprache](help:option/language), die du gewählt hast, und die offene Zeitleiste wechselt sofort mit. Die Namen der Regionen bleiben, wie sie sind. In einer Sprache, deren Chronik noch nicht vollständig ist, erscheint sie auf Englisch.
+
+Es gibt zwei Ansichten, umschaltbar oben im Fenster (die Wahl bleibt gespeichert, Option [Zeitleiste (F7) als Chronik erzählt](help:option/timelineChronicle)):
 
 ### Ansicht „Chronik“ <!-- #chronicle-view -->
 

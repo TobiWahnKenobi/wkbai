@@ -1,7 +1,7 @@
 ---
 title: Spinnendämon
 order: 10
-translation-of: b333f64a47f2
+translation-of: 9d6e5bdffd05
 ---
 
 # Spinnendämon
@@ -41,7 +41,7 @@ Der Spinnendämon ist ein schnelles heidnisches Ungeheuer aus dem [Steinkreis](.
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Observatorium](../buildings/observatory.md) oder Bau: [Der Weidenmann](../buildings/wickerman.md)
+- Bau: [Der Weidenmann](../buildings/wickerman.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 

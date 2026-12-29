@@ -1,7 +1,7 @@
 ---
 title: Kampf
 order: 70
-translation-of: c8309472a8cb
+translation-of: ec0c800786c7
 ---
 
 # Kampf <!-- #combat -->
@@ -37,7 +37,7 @@ und nie weniger als 0.
 - **Forschung** vervielfacht Angriff und Rüstung (×1,15, ×1,3, ×1,45; [Ausbildung und Forschung](upgrades-and-research.md#armour-and-weapons)).
 - **Formationen** vervielfachen beides noch einmal ([Formationen](formations.md#bonuses)).
 - **Drei auf einmal.** Höchstens drei Einheiten kämpfen im Nahkampf gegen einen Feind; andere suchen sich ein anderes Opfer in der Nähe.
-- **Sturmangriff.** Kavallerie galoppiert auf ihr Ziel zu, aber der Sturmangriff allein bringt keinen zusätzlichen Schaden. In einem [Keil](formations.md) richtet der erste Schlag dreifachen Schaden an. Schwere Kavallerie, die außerhalb eines Keils auf formierte schwere Infanterie von vorn trifft, bricht nach einem Schlag ab und reitet zurück.
+- **Sturmangriff.** Kavallerie galoppiert auf ihr Ziel zu, aber der Sturmangriff allein bringt keinen zusätzlichen Schaden. Das tut nur der erste Schlag eines Keils (siehe unten).
 - **Der erste Schlag des Keils** richtet dreifachen Schaden an ([Formationen](formations.md)). An einem Sturmangriff nehmen alle Reiter teil, im Keil ebenso wie in Linie, Kolonne oder Kreis, nicht nur die vordersten ([Kämpfen in Formation](formations.md#fighting)).
 - **Kavallerie gegen Piken.** Schwere Kavallerie, die formierte schwere Infanterie von vorn angreift, bricht nach ihrem Schlag ab und reitet davon, außer sie greift im Keil an.
 
@@ -45,7 +45,7 @@ und nie weniger als 0.
 
 - **Die Reichweite** ist die Sichtweite der Einheit in Metern (Sichtweite × 5): Ein Bogenschütze sieht und schießt 70 m weit. Höher gelegener Boden verlängert beides ([Kriegsnebel und Sicht](fog-of-war.md#how-far-a-unit-sees)).
 - **Feuerrate:** etwa ein Schuss alle 3 s beim Bogenschützen, 4 s beim Musketier, 7 s beim Mangonel, 12 s beim Tribok; jedes Mal zufällig etwas schneller oder langsamer.
-- **Zielen statt würfeln.** Es gibt keinen Trefferwurf: Ein Geschoss trifft, was auf seiner Flugbahn liegt. Jeder Schuss streut um sein Ziel, umso mehr, je weiter es weg ist, und umso weniger, je erfahrener der Schütze. Ein unerfahrener Bogenschütze verfehlt auf volle Reichweite um bis zu 3 m, ein Musketier um bis zu 5 m. Schüsse auf Gebäude gehen gerade darauf zu.
+- **Zielen statt würfeln.** Es gibt keinen Trefferwurf: Ein Geschoss trifft, was auf seiner Flugbahn liegt. Jeder Schuss streut um sein Ziel, umso mehr, je weiter es weg ist, und umso weniger, je erfahrener der Schütze. Ein unerfahrener Bogenschütze verfehlt auf volle Reichweite um bis zu 3 m, ein Musketier um bis zu 5 m. Schüsse auf ein Gebäude streuen nicht: Sie gehen alle auf denselben Punkt.
 - **Über Hindernisse.** Bogenschützen und Speerwerfer schießen im Bogen über Mauern und Hügel, wenn sie ihr Ziel nicht direkt sehen, aber viel ungenauer (dreifache Streuung). **Musketiere brauchen freie Sicht** und schießen ohne sie nicht.
 - **Schaden:** der Schaden des Geschosses × Forschung, abzüglich der Rüstung auf der getroffenen Seite, aber immer mindestens 1. Ein Schuss von oben bringt je Höhenmeter 5 % mehr, bis zum Doppelten. Schwere Infanterie im Kreis erleidet durch Geschosse 30 % weniger Schaden.
 - **Mindestentfernung.** Mangonels können nicht näher als 15 m schießen, Triboke und Bombarden 20 m, Raketenwerfer 25 m.
@@ -53,7 +53,7 @@ und nie weniger als 0.
 
 ## Streuschaden und Eigenbeschuss <!-- #splash-and-friendly-fire -->
 
-- **Pfeile, Bolzen und Speere** fliegen durch Bäume und durch deine Einheiten und die deiner Verbündeten, aber **Gebäude halten sie auf**, auch verbündete (siehe die wkbai-Anmerkung unten).
+- **Geschosse aller Art** (Pfeile, Kugeln, Speere, Artilleriekugeln, Raketen) fliegen durch Bäume und Felder und durch deine eigenen Einheiten und die deiner Verbündeten. **Gebäude halten sie auf**, auch deine eigenen und die deiner Verbündeten.
 - **Steine von Mangonels, Triboken und Bombarden** verletzen **jeden im Umkreis von 8 m** um die Einschlagstelle, mit einem Zehntel ihres Schadens: auch deine eigenen Einheiten und Verbündete.
 - **Raketen** ignorieren Rüstung und verletzen alles im Umkreis von 30 m, viel stärker im Umkreis von 10 m.
 - Wird eine Einheit beschossen, sieht ihr Besitzer den Schützen einige Sekunden lang, auch im Kriegsnebel.
@@ -81,4 +81,4 @@ Du stellst sie auf der Befehlsleiste der Einheit ein ([Befehle](../commands/inde
 
 ![Bogenschützen in einer Linie schießen von einem Hügel auf Kavallerie](shot:mech-combat-archers-hill)
 
-> **wkbai.** In dieser Version von wkbai können Pfeile, Bolzen und Speere verbündete Einheiten noch treffen und in Bauernhöfe fliegen, und ein versperrter Weg bringt Soldaten noch nicht dazu, die Mauer in ihrem Weg anzugreifen. An der Angleichung an das Original wird gearbeitet. Getötete Feinde werden für die [Einheitengeschichte](unit-history.md) je Einheit gezählt.
+> **wkbai.** Getötete Feinde werden für die [Einheitengeschichte](unit-history.md) je Einheit gezählt.

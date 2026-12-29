@@ -1,7 +1,7 @@
 ---
 title: Gallenstein spucken
 order: 10
-translation-of: 2a6df723ab5c
+translation-of: 89aa4945dbfb
 ---
 
 # Gallenstein spucken
@@ -22,7 +22,7 @@ Der billigste der drei Fernangriffe des [Todeswurms](../units/infernal-engine.md
 - **Fläche:** Ein Gallenstein, der eine Einheit an Land oder den Boden trifft, verletzt alle Einheiten im Umkreis von 8 m mit einem Zehntel des Schadens, abzüglich ihrer Rüstung: auch deine eigenen und die deiner Verbündeten.
 - **Kosten:** 2 Mana. Der Manabalken des Todeswurms fasst 60 und ist anfangs leer. Er füllt sich von selbst um 2 Punkte etwa alle 2 s und um 10 alle 5 s im Umkreis von 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast (50 m mit [Nachschubwesen](../upgrades/logistics.md)). Solange zu wenig da ist, ist die Schaltfläche grau.
 - **Ein Schuss pro Befehl:** Der Todeswurm spuckt einmal (die Bewegung dauert etwa 5 s) und wartet dann auf den nächsten Befehl.
-- **Zielgenauigkeit:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, auf volle Reichweite bis zu etwa 8 m in jede Richtung, mit [Erfahrung](../mechanics/experience.md) nur noch bis zu 2 m.
+- **Zielgenauigkeit:** Ob ein Schuss trifft, wird nicht ausgewürfelt. Die Streuung wächst mit der Entfernung, auf volle Reichweite bis zu etwa 8 m in jede Richtung, mit [Erfahrung](../mechanics/experience.md) nur noch bis zu 2 m. Schüsse auf ein Gebäude streuen nicht. Durch deine eigenen Einheiten und die deiner Verbündeten fliegt der Schuss unterwegs hindurch.
 - Dieser Befehl hebt [Nicht schießen](hold-fire.md) auf. Ein neuer Todeswurm beginnt mit „Nicht schießen“.
 
 ## Angeboten von <!-- #offered-by -->

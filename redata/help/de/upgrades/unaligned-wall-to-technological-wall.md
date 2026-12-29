@@ -1,7 +1,7 @@
 ---
 title: Ausbau zur Zinnenmauer
 order: 10
-translation-of: 34d36f8b1546
+translation-of: f2102362c54a
 ---
 
 # Ausbau zur Zinnenmauer

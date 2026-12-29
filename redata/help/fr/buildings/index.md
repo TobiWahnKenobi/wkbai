@@ -1,7 +1,7 @@
 ---
 title: Bâtiments
 order: 51
-translation-of: 1f60797d18df
+translation-of: 6eb384610648
 ---
 
 # Bâtiments <!-- #buildings -->

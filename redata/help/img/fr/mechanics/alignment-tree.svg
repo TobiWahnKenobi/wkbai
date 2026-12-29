@@ -63,7 +63,7 @@
   <text class="s" x="155" y="305">Donjon → château</text>
   <rect class="ren" x="445" y="265" width="150" height="50" rx="6"/>
   <text class="h" x="460" y="287">Observatoire</text>
-  <text class="s" x="460" y="305">nécessite : scierie</text>
+  <text class="s" x="460" y="305">nécessite l'un des deux</text>
   <rect class="pag" x="755" y="265" width="150" height="50" rx="6"/>
   <text class="h" x="770" y="287" font-size="13">Temple de la Lune</text>
   <text class="s" x="770" y="305">Donjon → château</text>

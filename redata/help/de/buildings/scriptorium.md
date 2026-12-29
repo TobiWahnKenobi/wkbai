@@ -1,7 +1,7 @@
 ---
 title: Skriptorium
 order: 10
-translation-of: 51a43299e7da
+translation-of: 4a6a1ec14114
 ---
 
 # Skriptorium

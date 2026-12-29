@@ -1,7 +1,7 @@
 ---
 title: Milice
 order: 10
-translation-of: e6c284dc2430
+translation-of: 574bcabdf17f
 ---
 
 # Milice
@@ -40,7 +40,7 @@ La milice, ce sont des paysans en armes. Vous l'obtenez en [enrôlant un paysan]
 
 - **Les vrais soldats.** Un [lancier](spearman.md) inflige 23 à un milicien et en encaisse 12 ; un [chevalier](knight.md) en tue un en quatre coups.
 - **Les attaques dans le dos**, où l'armure est de 0.
-- L'[Archange](michael.md) et les démons de même nature mettent en fuite les miliciens inactifs.
+- L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) mettent en fuite les miliciens inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

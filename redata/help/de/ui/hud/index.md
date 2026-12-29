@@ -1,7 +1,7 @@
 ---
 title: Der Spielbildschirm
 order: 10
-translation-of: ac976552eb7b
+translation-of: b824286c97cd
 ---
 
 # Der Spielbildschirm <!-- #the-in-game-screen -->
@@ -21,7 +21,7 @@ Das Schlachtfeld füllt das Fenster. Die Oberfläche sitzt an den Rändern, dami
 | Unter der oberen Leiste, Mitte | **Hinweise:** Neues aus der Diplomatie und Tribute, in der Farbe des betreffenden Spielers. | [Chat und Hinweise](chat.md#notices) |
 | Oben links | **Das Baumenü** (ein Baumeister ist ausgewählt) oder **die Schaltflächen für Ausbildung und Forschung** (ein Gebäude ist ausgewählt). | [Befehlsschaltflächen](command-panel.md) |
 | Unten links | **Die Auswahlanzeige:** Die ausgewählte Einheit oder das Gebäude dreht sich in ihrem Fenster, dazu Trefferpunkte, Name und Werte, und rund um den Rand die Befehlsschaltflächen. | [Auswahlanzeige](selection-panel.md) |
-| Unten, Mitte | **Schaltflächen der Formation** (eine Formation ist ausgewählt). | [Befehlsschaltflächen](command-panel.md#formation-buttons) |
+| Unten links, in der Auswahlanzeige | **Die Formationsanzeige** (eine Formation ist ausgewählt). | [Befehlsschaltflächen](command-panel.md#formation-buttons) |
 | Unten rechts | **Die Minikarte** mit ihren vier Schaltflächen und darüber die Röhren der **Bauernübersicht**. | [Minikarte](minimap.md), [Bauernübersicht](peasant-activity.md) |
 | Links, ein Zehntel von oben | **Chatzeilen** (Mehrspieler). | [Chat und Hinweise](chat.md) |
 | Auf dem Schlachtfeld | Lebensringe, Lebensbalken der Gebäude, Heldennamen, Reichweitenkreise, Befehlsflaggen. | [Auf dem Schlachtfeld](world-markers.md) |

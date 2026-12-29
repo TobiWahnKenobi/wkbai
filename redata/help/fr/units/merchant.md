@@ -1,7 +1,7 @@
 ---
 title: Marchand
 order: 10
-translation-of: 062614bf8f6b
+translation-of: 5feb42ec389e
 ---
 
 # Marchand
@@ -44,7 +44,7 @@ Le marchand transforme votre bois en or. Formé à l'[entrepôt](../buildings/wa
 
 ## Faible contre <!-- #weak-against -->
 
-- **Tout.** Les pillards et la cavalerie légère tuent vite les marchands ; l'[Archange](michael.md) et les démons de même nature les mettent en fuite.
+- **Tout.** Les pillards et la cavalerie légère tuent vite les marchands ; l'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) les mettent en fuite.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

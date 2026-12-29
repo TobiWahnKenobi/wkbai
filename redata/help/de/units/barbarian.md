@@ -1,7 +1,7 @@
 ---
 title: Barbar
 order: 10
-translation-of: faefd55c23fc
+translation-of: d6aa7f6fe2d8
 ---
 
 # Barbar
@@ -87,7 +87,7 @@ Die Schadenszahlen unten gelten pro Schlag oder pro Schuss, ohne Boni durch Fors
 ## Schwach gegen <!-- #weak-against -->
 
 - **Geschosse.** Ein Pfeil richtet bei ihm 10 an, eine Kugel 15: Ein paar Salven töten ihn, bevor er ankommt.
-- **Schwere Kavallerie und schwere Infanterie.** Ein Ritter richtet 24 pro Schlag an, ein [Waffenknecht](pikeman.md) 30: jeweils zwei Schläge.
+- **Schwere Kavallerie und schwere Infanterie.** Ein Ritter richtet 24 pro Schlag an und tötet ihn mit drei Schlägen, ein [Waffenknecht](pikeman.md) richtet 30 an und braucht zwei.
 - **Leichte Kavallerie**: Das Spiel stuft Speerwerfer und berittene Bogenschützen als gut gegen ihn ein.
 
 ## Tipps <!-- #tips -->

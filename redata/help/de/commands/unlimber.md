@@ -1,7 +1,7 @@
 ---
 title: Abprotzen
 order: 10
-translation-of: bcf466ab17d1
+translation-of: efedd004cbb5
 ---
 
 # Abprotzen
@@ -12,12 +12,12 @@ translation-of: bcf466ab17d1
 
 ## Rolle <!-- #role -->
 
-Baut einen aufgeprotzten [Raketenwerfer](../units/rocket-launcher.md) auf, damit er wieder schießen kann. Aufgebaut kann er nicht fahren, bis du ihn [aufprotzt](limber.md); ein Marschbefehl während des Aufbaus verfällt, und er bleibt, wo er aufgebaut wurde.
+Baut einen aufgeprotzten [Raketenwerfer](../units/rocket-launcher.md) auf, damit er wieder schießen kann. Aufgebaut kann er nicht fahren, bis du ihn [aufprotzt](limber.md).
 
 ## So funktioniert es <!-- #how-it-works -->
 
 - **So geht es:** Klicke auf die Schaltfläche, wo der Werfer stehen soll. Die Mannschaft baut ihn einmal auf, dann ist er bereit, mit [Rakete abfeuern](fire-rocket.md) und [Nicht schießen](hold-fire.md) / [Feuer frei](fire-at-will.md).
-- **Nicht zu unterbrechen:** Ein Befehl, den du während des Aufbaus gibst, wartet, bis der Werfer steht.
+- **Nicht zu unterbrechen:** Ein Befehl, den du während des Aufbaus gibst, hält ihn nicht auf. Ein Bewegungsbefehl in dieser Zeit verfällt.
 - **Grenzen:** Die Schaltfläche ist verborgen, solange der Werfer schon aufgebaut wird.
 
 ## Angeboten von <!-- #offered-by -->

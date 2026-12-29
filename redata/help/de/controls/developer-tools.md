@@ -1,7 +1,7 @@
 ---
 title: Entwickler- und Cheat-Werkzeuge
 order: 90
-translation-of: 61c5386a12a8
+translation-of: d8caf63a3fb4
 ---
 
 # Entwickler- und Cheat-Werkzeuge <!-- #developer-and-cheat-tools -->
@@ -38,7 +38,7 @@ Tastenaktion [Debugger](keys.md#cheat-keys-cheat-mode-only). Das Spiel, wie dein
 
 ## Umgebungsfenster (F9) <!-- #environment-panel-f9 -->
 
-Tastenaktion [Umgebungsfenster](keys.md#cheat-keys-cheat-mode-only). wkbais Tag und Nacht, Jahreszeiten und Wetter, wie sie gerade sind (Uhrzeit, Jahreszeit, Wetter, Temperatur, Wolken, Regen, Schnee, Nässe, Eis, Wasserstand, Mond), mit Reglern, um sie sofort zu ändern. Stellst du hier die Strenge einer Jahreszeit ein (zum Beispiel einen rauen Winter), gilt sie gleich für das laufende Jahr und nicht erst ab dem nächsten. Der Wind kann aus jeder der 16 Himmelsrichtungen kommen. Ganz unten stehen die [Gezeiten](../mechanics/tides.md): ihr jetziger Stand, ob das Wasser steigt oder fällt, wie nah die Springtide ist und wie viele Stunden es bis zum nächsten Hoch- und Niedrigwasser sind; **Gezeiten** schaltet sie ein oder aus, und **Tidenhub der offenen Küste** legt für diese Partie den Springtidenhub einer offenen Küste fest.
+Tastenaktion [Umgebungsfenster](keys.md#cheat-keys-cheat-mode-only). wkbais Tag und Nacht, Jahreszeiten und Wetter, wie sie gerade sind (Uhrzeit, Jahreszeit, Wetter, Temperatur, Wolken, Regen, Schnee, Nässe, Eis, Wasserstand, Mond), mit Reglern, um sie sofort zu ändern. Stellst du hier die Strenge einer Jahreszeit ein (zum Beispiel einen rauen Winter), gilt sie gleich für das laufende Jahr und nicht erst ab dem nächsten. **Nebelarten** schaltet die [Nebelarten](../mechanics/seasons-weather.md#the-kinds-of-fog) ein oder aus (bei eingeschalteten Jahreszeiten), und vier Regler darunter halten das Nebelwetter, den Morgennebel, den Seenebel und die Wolken an den Hügeln auf einer festen Stärke; ganz nach links geschoben, bestimmt wieder das Wetter. Der Wind kann aus jeder der 16 Himmelsrichtungen kommen. Ganz unten stehen die [Gezeiten](../mechanics/tides.md): ihr jetziger Stand, ob das Wasser steigt oder fällt, wie nah die Springtide ist und wie viele Stunden es bis zum nächsten Hoch- und Niedrigwasser sind; **Gezeiten** schaltet sie ein oder aus, und **Tidenhub der offenen Küste** legt für diese Partie den Springtidenhub einer offenen Küste fest.
 
 ## Bildzeiten <!-- #frame-timings -->
 

@@ -1,7 +1,7 @@
 ---
 title: Holzelementar erwecken
 order: 10
-translation-of: 853386072fa9
+translation-of: 57748c290cc0
 ---
 
 # Holzelementar erwecken
@@ -15,7 +15,7 @@ Der [Erzdruide](../units/arch-druid.md) erweckt einen Baum und verwandelt ihn in
 - **Ziel:** Ein stehender Baum (Kiefer oder Laubbaum). Rechtsklicke darauf; der Mauszeiger ändert sich über einem Baum, wenn der Druide genug Mana hat.
 - **Reichweite:** Er geht heran (bis auf 5 m).
 - **Wirkung:** Der Baum schrumpft in etwa 15 s dahin, und an seiner Stelle erhebt sich der Elementar.
-- **Kosten:** 75 Mana. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Kosten:** 75 Mana. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe unten bei „Unterhalt“). Vorratswagen füllen ihn nicht auf.
 - **Unterhalt:** Solange er lebt, füllt sich der Balken des Druiden um ein Viertel langsamer (alle 1,9 s um 1,5 statt 2). Stirbt der Elementar, gilt wieder das volle Tempo. Ein Steinelementar bremst das Auffüllen um 0,66 und ein Goldelementar um 1; mit genug Elementaren füllt sich der Balken also gar nicht mehr.
 - **Grenzen:** Stirbt der Erzdruide, werden seine Holzelementare wieder zu Bäumen.
 

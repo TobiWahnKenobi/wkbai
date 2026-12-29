@@ -1,7 +1,7 @@
 ---
 title: Arkanum
 order: 10
-translation-of: 82e80ce25e30
+translation-of: d6381a114ff6
 ---
 
 # Arkanum

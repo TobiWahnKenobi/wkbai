@@ -1,7 +1,7 @@
 ---
 title: Climat
 order: 86
-translation-of: 0288015748d8
+translation-of: 1c3dbbbc16d1
 ---
 
 # Climat <!-- #climate -->
@@ -14,7 +14,7 @@ La section **Climat** règle le [climat](../../mechanics/climate.md) de la carte
 - **Classique (les saisons du jeu) :** quatre saisons égales d'environ 12, 24, 11 et −3 °C et la météo du jeu, comme dans le jeu d'origine. La carte enregistrée reste Classique.
 - **Un des dix climats** (d'Océanique tempéré à Subarctique, et Subarctique maritime) : ce climat, quoi que dise la carte.
 
-**D'après la carte** nomme le climat que donnent la latitude et les cases, et dit pourquoi : par exemple « Méditerranéen (d'après 38° N, 31 % de mer, 4 % de forêt, côtier) », avec « , montagne » sur une carte au relief élevé.
+**D'après la carte** nomme le climat que donnent la latitude et les cases, et dit pourquoi : par exemple « D'après la carte : Méditerranéen (38,0 N : 31 % de mer, 4 % de forêt, 6 % de désert, 0 % de neige, relief de 45 m) », avec « , montagne » après le climat sur une carte au relief élevé et « un fleuve venu d'ailleurs » quand il en arrive un par le bord.
 
 ## Mesurer à nouveau <!-- #measure-again -->
 

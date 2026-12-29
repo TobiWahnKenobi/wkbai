@@ -1,7 +1,7 @@
 ---
 title: Söldner
 order: 10
-translation-of: 4f665fa04218
+translation-of: 8ab09b0dc874
 ---
 
 # Söldner
@@ -44,7 +44,7 @@ Der Söldner wird nur mit Gold bezahlt (20 Gold in der [Taverne](../buildings/ta
 
 - **Reguläre schwere Infanterie.** Er richtet bei einem [Speerkämpfer](spearman.md) alle 3 Sekunden 17 an; der Speerkämpfer teilt alle 2,5 Sekunden 20 aus.
 - **Kavallerie**: Ein [Ritter](knight.md) richtet 19 pro Schlag an und der Söldner bei ihm nur 13.
-- **Der Erzengel und Dämonen**: Untätige Söldner fliehen vor ihnen.
+- **Der [Erzengel](michael.md), [Abaddon](abaddon.md) und der [Behemoth](behemoth.md)**: Untätige Söldner fliehen vor ihnen.
 - Er sieht nicht weit (Sichtweite 3) und ist langsam (Tempo 3).
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->

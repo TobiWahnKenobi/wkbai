@@ -1,7 +1,7 @@
 ---
 title: Banque
 order: 10
-translation-of: ba6c8b35d958
+translation-of: 485136cd4ac9
 ---
 
 # Banque

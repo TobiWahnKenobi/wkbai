@@ -1,7 +1,7 @@
 ---
 title: Charrette explosive
 order: 10
-translation-of: fc811a45e4cc
+translation-of: d9694f37b101
 ---
 
 # Charrette explosive

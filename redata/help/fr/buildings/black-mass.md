@@ -1,7 +1,7 @@
 ---
 title: Temple de la Lune
 order: 10
-translation-of: ca7867bc2683
+translation-of: 33b52d1b0bfd
 ---
 
 # Temple de la Lune
@@ -61,7 +61,7 @@ Le temple de la Lune forme les archidruides et permet de rechercher [Invoquer le
 <!-- gen:leads -->
 - **Forme :** [Archidruide](../units/arch-druid.md)
 - **Recherches ici :** [Invoquer les Fomoires](../upgrades/sacrifice-for-the-formorians.md), [Armée fantôme](../upgrades/ghost-army.md), [Charme de folie](../upgrades/charm-of-madness.md)
-- **Sa construction débloque :** [Galéasse](../units/bombard-boat.md), [Arcanum](arcanum.md), [Salle des guerriers](hall-of-warriors.md), [Université](university.md), [L'Homme d'osier](wickerman.md)
+- **Sa construction débloque :** [Arcanum](arcanum.md), [Salle des guerriers](hall-of-warriors.md), [L'Homme d'osier](wickerman.md)
 <!-- /gen:leads -->
 
 ## Ordres <!-- #commands -->

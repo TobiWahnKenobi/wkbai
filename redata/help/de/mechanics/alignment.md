@@ -1,7 +1,7 @@
 ---
 title: Gesinnung und die fünf Wege
 order: 60
-translation-of: 60a93d2b81ca
+translation-of: d2c3b88f5d31
 ---
 
 # Gesinnung und die fünf Wege <!-- #alignment-and-the-five-paths -->
@@ -22,7 +22,7 @@ Dein Hauptsitz zeigt, auf welchem Weg du bist. Er beginnt als [Gutshof](../build
 |---|---|---|---|
 | Beginn, nach einem [Dorf](../buildings/village-wood.md) | [Kirche](../buildings/church-stone.md) | [Gildenhaus](../buildings/guildhall-stone.md) | [Maibaum](../buildings/maypole.md) |
 | Gutshof → Bergfried | [Kloster](../buildings/monastery.md) | [Windmühle](../buildings/windmill.md) oder [Sägewerk](../buildings/sawmill.md) | [Heiliger Hain](../buildings/temple.md) |
-| Bergfried → Burg | [Kathedrale](../buildings/cathedral-stone.md) | [Observatorium](../buildings/observatory.md) (braucht das Sägewerk) | [Mondtempel](../buildings/black-mass.md) |
+| Bergfried → Burg | [Kathedrale](../buildings/cathedral-stone.md) | [Observatorium](../buildings/observatory.md) (braucht eine Windmühle oder ein Sägewerk) | [Mondtempel](../buildings/black-mass.md) |
 | Burg → Palast | [Statue des Erzengels](../buildings/michael-statue.md) (nach der Forschung *Kreuzzug* in der Kathedrale) | [Universität](../buildings/university.md) | [Der Weidenmann](../buildings/wickerman.md) |
 
 - **Das erste Gebäude entscheidet.** Das erste Gebäude der zweiten Stufe, das du fertigstellst, macht aus dem Gutshof einen Bergfried seiner Art; das erste Gebäude der dritten Stufe macht aus dem Bergfried eine Burg seiner Art. Baust du später das Gebäude eines anderen Weges, ändert das Bergfried oder Burg nicht mehr.

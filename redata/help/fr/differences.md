@@ -1,7 +1,7 @@
 ---
 title: wkbai et le jeu d'origine
 order: 5
-translation-of: 24d6123b356e
+translation-of: bca05b8546e3
 ---
 
 # wkbai et le jeu d'origine <!-- #wkbai-and-the-original-game -->
@@ -27,7 +27,7 @@ wkbai fait tourner *Warrior Kings: Battles* sur un nouveau moteur. Le jeu lui-m�
 
 **Le monde**
 
-- [Le jour et la nuit](mechanics/day-night.md) ainsi que [les saisons et la météo](mechanics/seasons-weather.md) : neige, pluie, crues, rivières gelées, foudre et feux de forêt ; des paysans qui dorment la nuit et passent l'hiver à l'intérieur ([les paysans la nuit et en hiver](mechanics/peasant-lodging.md)) ; la pluie qui éteint les bâtiments en feu ; le [courant des rivières](mechanics/water-and-currents.md) qui emporte les unités et les oblige à nager. Tout cela est désactivé tant que vous ne l'activez pas dans le salon. Avec les saisons, chaque carte a un [climat](mechanics/climate.md) qui dépend de sa latitude et de son relief : de l'océanique au subarctique, désert, mousson, crue annuelle d'une oasis fluviale.
+- [Le jour et la nuit](mechanics/day-night.md) ainsi que [les saisons et la météo](mechanics/seasons-weather.md) : neige, pluie, crues, rivières gelées, foudre et feux de forêt ; des paysans qui dorment la nuit et passent l'hiver à l'intérieur ([les paysans la nuit et en hiver](mechanics/peasant-lodging.md)) ; la pluie qui éteint les bâtiments en feu ; si vous le souhaitez, des [brouillards qui ne couvrent que les vallées, les côtes ou les sommets des collines](mechanics/seasons-weather.md#the-kinds-of-fog) ; le [courant des rivières](mechanics/water-and-currents.md) qui emporte les unités et les oblige à nager. Tout cela est désactivé tant que vous ne l'activez pas dans le salon. Avec les saisons, chaque carte a un [climat](mechanics/climate.md) qui dépend de sa latitude et de son relief : de l'océanique au subarctique, désert, mousson, crue annuelle d'une oasis fluviale.
 - Un [vent](ui/frontend/skirmish/wind.md) qui entraîne les nuages, la pluie, la fumée, les vagues, les arbres et l'herbe, creuse les vagues de la mer, attise les feux de forêt, refroidit les unités et accélère ou ralentit les bateaux. Il est activé au départ ; son onglet dans le salon le désactive.
 - [Le flux et le reflux](mechanics/tides.md) en mer ouverte : des estrans qui se découvrent à basse mer, des unités coupées du rivage par la marée montante, des bateaux échoués. Activés au départ, dans le même onglet.
 - Le brouillard de guerre garde en mémoire les arbres tels que vous les avez vus pour la dernière fois ([brouillard de guerre](mechanics/fog-of-war.md#trees)).
@@ -60,8 +60,6 @@ Le développement de wkbai continue. Dans cette version :
 - **Codes de triche :** ceux que l'original acceptait dans la discussion n'existent pas. wkbai propose à la place un mode triche dans le salon d'escarmouche ([Mode triche](ui/frontend/skirmish/weather.md#cheat-mode)).
 - **Les campagnes** sont gardées dans les fichiers propres à wkbai : les profils de campagne de l'original ne peuvent pas être chargés ([Campagne](ui/frontend/campaign.md)).
 - **Déplacement :** toutes les unités terrestres suivent les mêmes règles de terrain ([déplacement et terrain](mechanics/movement.md)).
-- **Combat :** les projectiles peuvent encore toucher des unités alliées ([combat](mechanics/combat.md)).
-- **Les formations** ne répartissent pas les dégâts entre leurs membres, et une formation à l'arrêt se tourne pour faire face à une attaque sur son flanc ([formations](mechanics/formations.md)).
 - **Voix :** les unités ne répondent pas de vive voix quand on les sélectionne ([sélectionner](controls/selection.md)).
 - **Déguisements :** l'infobulle d'une unité déguisée dit ce qu'elle est vraiment ([déguisements et espions](mechanics/disguises-and-spies.md)).
 - **Sauvegardes :** le plan que suivait l'IA reprend du début après le chargement ([sauvegardes et enregistrements](mechanics/saves-and-replays.md#not-kept-by-a-save)).

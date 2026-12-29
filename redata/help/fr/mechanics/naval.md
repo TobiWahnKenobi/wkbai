@@ -1,7 +1,7 @@
 ---
 title: Navires
 order: 115
-translation-of: 4d9ac6e4ba99
+translation-of: 771b0a871874
 ---
 
 # Navires <!-- #ships -->
@@ -38,7 +38,7 @@ Avec le réglage [Vent](../ui/frontend/skirmish/wind.md) du salon et ses **Effet
 | Vent de travers | +12 % | +24 % |
 | Contre le vent | −35 % | −65 % |
 
-Un bateau n'est jamais plus lent que 35 % de sa vitesse, ni plus rapide que 160 %. L'[indicateur de vent](../ui/hud/top-bar.md#wind-gauge) montre où souffle le vent. Cela fonctionne avec ou sans les saisons.
+Un bateau n'est jamais plus lent que 35 % de sa vitesse, ni plus rapide que 160 %. L'[indicateur de vent](../ui/hud/top-bar.md#wind-gauge) montre dans quel sens souffle le vent : sa flèche pointe vers l'endroit où il va. Cela fonctionne avec ou sans les saisons.
 
 > wkbai : dans l'original, le vent n'existe pas, et les bateaux gardent la même vitesse à toutes les allures.
 

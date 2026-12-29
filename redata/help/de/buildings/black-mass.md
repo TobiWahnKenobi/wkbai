@@ -1,7 +1,7 @@
 ---
 title: Mondtempel
 order: 10
-translation-of: ca7867bc2683
+translation-of: 33b52d1b0bfd
 ---
 
 # Mondtempel
@@ -61,7 +61,7 @@ Der Mondtempel bildet Erzdruiden aus. Hier erforschst du [Fomorer beschwören](.
 <!-- gen:leads -->
 - **Bildet aus:** [Erzdruide](../units/arch-druid.md)
 - **Forschung hier:** [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md), [Geisterarmee](../upgrades/ghost-army.md), [Zauber des Wahnsinns](../upgrades/charm-of-madness.md)
-- **Der Bau schaltet frei:** [Galeasse](../units/bombard-boat.md), [Arkanum](arcanum.md), [Halle der Krieger](hall-of-warriors.md), [Universität](university.md), [Der Weidenmann](wickerman.md)
+- **Der Bau schaltet frei:** [Arkanum](arcanum.md), [Halle der Krieger](hall-of-warriors.md), [Der Weidenmann](wickerman.md)
 <!-- /gen:leads -->
 
 ## Befehle <!-- #commands -->

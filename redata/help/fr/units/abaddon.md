@@ -1,7 +1,7 @@
 ---
 title: Abaddon
 order: 10
-translation-of: c5cf5c556646
+translation-of: af20b6aa1322
 ---
 
 # Abaddon

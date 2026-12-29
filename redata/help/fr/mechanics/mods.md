@@ -1,7 +1,7 @@
 ---
 title: Mods
 order: 230
-translation-of: a7a6b8382d60
+translation-of: dc624d97d3bb
 ---
 
 # Mods <!-- #mods -->
@@ -75,7 +75,7 @@ Les mods de format 1 ou 2, ou sans format, se chargent comme avant. Un mod d'un 
 
 ## Les mods en multijoueur <!-- #mods-in-multiplayer -->
 
-La partie tourne chez l'hôte, mais chaque ordinateur charge lui-même les données du jeu et la carte : les règles doivent donc concorder.
+Chaque ordinateur charge lui-même les données du jeu et la carte et, par défaut, calcule aussi toute la partie ([lockstep](multiplayer.md)) : les règles doivent donc concorder.
 
 - **Les mods de règles** (scripts des données du jeu, cartes, niveaux et sauvegardes) doivent être les mêmes que ceux de l'hôte.
 - **Les mods d'apparence** (modèles, textures, sons, scripts d'interface) sont libres : chaque joueur peut utiliser les siens.

@@ -1,14 +1,14 @@
 ---
 title: Halt
 order: 10
-translation-of: 4e5329f5010f
+translation-of: f91cbd11f7ed
 ---
 
 # Halt
 
 ## Rolle <!-- #role -->
 
-Hält die gewählten Einheiten an und bricht ab, was sie gerade tun. Drücke **H** oder klicke auf die Schaltfläche.
+Hält die gewählten Einheiten an und bricht ab, was sie gerade tun. Drücke **H**; eine Schaltfläche gibt es dafür nicht.
 
 ## So funktioniert es <!-- #how-it-works -->
 

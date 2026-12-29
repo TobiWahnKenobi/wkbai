@@ -1,7 +1,7 @@
 ---
 title: Terrain et herbe
 order: 50
-translation-of: a548599176f7
+translation-of: 55d007fd5509
 ---
 
 # Terrain et herbe <!-- #terrain-and-grass -->
@@ -90,6 +90,10 @@ Comment les arbres et les buissons bougent dans le [vent](../../ui/frontend/skir
 Si le vent est désactivé dans le salon, les arbres et l'herbe bougent quand même comme dans une petite brise régulière. **Coût :** pour ainsi dire aucun (au plus environ 0,04 ms avec des centaines d'arbres en vue).
 
 Les grandes forêts sont dessinées par la carte graphique elle-même : les arbres immobiles y restent en mémoire, et c'est elle qui choisit et dessine ceux qui sont en vue, avec leurs ombres. Une carte de 30 000 arbres s'affiche plusieurs fois plus vite qu'avant. Un arbre que l'on abat, qui est sélectionné ou qui se trouve sous la souris est dessiné à l'ancienne pendant ce temps. Si les forêts s'affichent mal sur votre carte graphique, [`forest`](../config-file.md#forest) désactive cette méthode.
+
+## Lumière à travers les feuilles et la peau <!-- #light-through-leaves-and-skin -->
+
+Activé (par défaut) : le soleil brille à travers les feuilles, si bien qu'une cime éclairée par-derrière luit d'un vert jaune, plus vif encore quand vous regardez à travers elle vers le soleil. Sur la peau, la lumière épouse les formes avec douceur et chaleur. **Coût :** très faible.
 
 ## Herbe <!-- #grass -->
 

@@ -1,7 +1,7 @@
 ---
 title: Caraque
 order: 10
-translation-of: 564d4cf048fc
+translation-of: bbc892ecab4a
 ---
 
 # Caraque

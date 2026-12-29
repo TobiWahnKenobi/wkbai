@@ -1,7 +1,7 @@
 ---
 title: Discussion et annonces
 order: 60
-translation-of: 85f8d130b2d5
+translation-of: b284559e6567
 ---
 
 # Discussion et annonces <!-- #chat-and-notices -->
@@ -19,6 +19,8 @@ Dans une partie multijoueur, les derniers messages s'affichent à gauche de l'é
 3. **Tab** change de destinataires : « Dire : » s'adresse à tous les joueurs, « Aux alliés : » (en bleu) seulement à vos alliés. Ce choix reste valable pour le message suivant.
 4. **Entrée** envoie le message ; **Échap** ferme la ligne sans l'envoyer.
 
+Tant que la ligne est ouverte, le jeu ne réagit plus aux touches : W et les autres lettres vont dans le texte.
+
 Un message peut compter environ 200 lettres (un peu moins avec des accents ou d'autres écritures). Vous pouvez en envoyer cinq d'un coup, puis un par seconde : l'hôte écarte les suivants et vous répond « (Trop de lignes à la fois : attendez un instant.) ».
 
 Un message aux alliés s'affiche en bleu pâle, avec « (aux alliés) » après le nom de l'auteur, et seulement sur l'écran de l'auteur et des joueurs qui sont ses alliés à ce moment-là. Les spectateurs ne le voient pas, ni les joueurs vaincus restés pour regarder (tant que d'autres jouent encore, les messages de ceux qui regardent n'atteignent que les autres spectateurs).
@@ -26,8 +28,6 @@ Un message aux alliés s'affiche en bleu pâle, avec « (aux alliés) » aprè
 ### La discussion des spectateurs <!-- #spectators-chat -->
 
 Les spectateurs lisent les messages adressés à tous les joueurs (pas ceux destinés aux alliés), mais ce qu'écrit un spectateur ne va qu'aux autres spectateurs. Leur ligne indique « Aux spectateurs : » (Tab n'y change rien), et leurs messages s'affichent en gris pâle avec « (spectateurs) » après le nom. L'hôte les transmet de l'ordinateur d'un spectateur à ceux des autres : ils n'arrivent jamais sur l'ordinateur d'un joueur et ne sont pas conservés dans les enregistrements. Les spectateurs qui passent par un [relais de spectateurs](../../multiplayer/spectator-relay.md) n'écrivent qu'aux autres spectateurs de ce relais.
-
-Tant que la ligne est ouverte, le jeu ne réagit plus aux touches : W, Échap et les autres vont dans le texte.
 
 ## Annonces <!-- #notices -->
 

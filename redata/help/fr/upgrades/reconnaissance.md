@@ -1,7 +1,7 @@
 ---
 title: Vision partagée
 order: 10
-translation-of: 7eb85daca809
+translation-of: 10a3ac925cbc
 ---
 
 # Vision partagée
@@ -21,7 +21,7 @@ translation-of: 7eb85daca809
 
 ## Rôle <!-- #role -->
 
-Une recherche du comptoir qui améliore vos reconnaissances.
+Une recherche du comptoir qui partage votre vision avec vos alliés : ils voient ce que voient vos unités ([brouillard de guerre](../mechanics/fog-of-war.md#allies)).
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,5 @@ Une recherche du comptoir qui améliore vos reconnaissances.
 
 ## Conseils <!-- #tips -->
 
-- Va bien de pair avec quelques [éclaireurs](../units/scout.md).
+- Elle aide vos alliés, pas vous : vous voyez par leurs unités une fois qu'ils ont fait la recherche eux aussi. Sans alliés, elle ne sert à rien.
+- Avec **Reconnaissance d'équipe** activé dans le salon, les alliés partagent leur vision dès le début et personne n'en a besoin.

@@ -1,7 +1,7 @@
 ---
 title: Nachschubwesen
 order: 10
-translation-of: 03b088d97524
+translation-of: f488fd5452bf
 ---
 
 # Nachschubwesen
@@ -21,7 +21,7 @@ translation-of: 03b088d97524
 
 ## Rolle <!-- #role -->
 
-Eine Forschung des Lagerhauses, die Transport und Lagerung deiner Waren verbessert.
+Eine Forschung des Lagerhauses, mit der deine Truppen ihre Munition aus größerer Entfernung auffüllen: im Umkreis von 50 m statt 25 m um einen [Vorratswagen](../units/supply-wagon.md), eine Kaserne, eine Waffenkammer, ein Fort, einen Wachturm, einen Bergfried, eine Burg oder einen Palast.
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Eine Forschung des Lagerhauses, die Transport und Lagerung deiner Waren verbesse
 
 ## Tipps <!-- #tips -->
 
-- Billig (100 Gold): Nimm sie mit, sobald das Lagerhaus steht.
+- Billig (100 Gold) und lohnend, sobald du Bogenschützen, Musketiere oder Belagerungsgeräte ins Feld führst.

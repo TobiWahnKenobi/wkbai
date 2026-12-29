@@ -1,7 +1,7 @@
 ---
 title: Saisons et météo
 order: 140
-translation-of: e29e6818734d
+translation-of: 531e121ee4e1
 ---
 
 # Saisons et météo <!-- #seasons-and-weather -->
@@ -47,10 +47,10 @@ Le mauvais temps réduit les champs de vision de tous les joueurs, ceux de l'IA 
 | Pluie, averse | 0,9 |
 | Orage, neige fondue | 0,8 |
 | Forte pluie, neige | 0,75 |
-| Brouillard | 0,6 |
+| Brouillard | 0,6 (de 0,85 à 0,25 avec les [types de brouillard](#the-kinds-of-fog)) |
 | Blizzard | 0,5 |
 
-- **La nuit,** l'obscurité s'y ajoute, jusqu'à 0,3 au minimum ([vision de nuit](day-night.md#night-sight)).
+- **La nuit,** l'obscurité s'y ajoute, jusqu'à 0,3 au minimum, ou 0,25 dans un brouillard avec les [types de brouillard](#the-kinds-of-fog) activés ([vision de nuit](day-night.md#night-sight)).
 - **Près des bâtiments et des feux,** rien n'est perdu : ce qui se trouve à moins de 20 m d'un bâtiment terminé, ou à moins de 40 m d'un bâtiment en feu, est vu à pleine distance.
 - **La portée de tir** ne change pas, mais un archer ne tire que sur ce qu'il voit.
 
@@ -67,12 +67,14 @@ Le mauvais temps réduit les champs de vision de tous les joueurs, ceux de l'IA 
 
 Le réglage [Types de brouillard](../ui/frontend/skirmish/weather.md#kinds-of-fog) du salon, désactivé au départ, fait varier le temps de brouillard et ajoute trois brouillards qui ne couvrent que certains endroits :
 
-- **Le temps de brouillard** donne chaque fois un brouillard différent : de la brume, qui réduit à peine la vision, au brouillard épais, qui la coupe environ de moitié. Celui d'automne est le plus dense, celui d'été le plus léger, et un climat a le sien. Il vient moins souvent que sans ce réglage, puisque les autres brouillards s'y ajoutent.
+- **Le temps de brouillard** donne chaque fois un brouillard différent : de la brume, qui laisse de jour environ 0,85 du champ de vision d'une unité, au brouillard dense, qui n'en laisse que 0,25. Celui d'automne est le plus dense, celui d'été le plus léger, et un climat a le sien. Il vient moins souvent que sans ce réglage, puisque les autres brouillards s'y ajoutent.
 - **La brume du matin** s'installe dans les vallées, dans les creux et près de l'eau après une nuit calme, dégagée ou nuageuse. Elle se forme à partir de trois heures environ avant le lever du soleil, est la plus épaisse à son lever et a disparu trois heures après environ. C'est en automne qu'elle est la plus fréquente. Il lui faut le jour et la nuit activés.
 - **La brume de mer** arrive sur la côte avec un vent léger venu du large, jusqu'à 350 m environ dans les terres, surtout au printemps et en été. Le soleil de midi l'éclaircit et la repousse vers le rivage ; un vent fort ou la pluie y met fin.
 - **Les nuages sur les collines** coiffent les sommets d'une carte qui en a de hauts, par temps de pluie, de neige ou d'humidité. Plus la pluie est forte, plus ils descendent.
 
-**La vision** est plus courte partout où un tel brouillard s'étend entre deux unités : c'est le plus épais des deux qui compte, celui qui entoure l'unité qui regarde ou celui qui entoure l'unité regardée. Un éclaireur sur une colline dégagée voit donc loin en terrain découvert, mais pas au fond d'une vallée embrumée ; une armée dans le brouillard est vue tard et voit elle-même peu. Ce qui se trouve près des bâtiments et des feux est vu à pleine distance, comme la nuit. La barre du haut nomme le brouillard, par exemple « Ciel dégagé, brume du matin ». La vision de l'IA est réduite de la même façon.
+**La vision** est plus courte pour une unité prise dans un tel brouillard, et vers tout ce qui s'y trouve : de jour, elle tombe à 0,6 ou 0,65 dans un brouillard de force moyenne, à 0,4 dans un brouillard fort et à 0,25 dans le plus épais ; c'est aussi le minimum quand la nuit, la pluie et la neige s'y ajoutent. C'est le plus épais des deux qui compte : le brouillard autour de l'unité qui regarde ou celui autour de l'unité regardée. Un banc qui se trouve seulement entre elles ne change rien. Un éclaireur sur une colline dégagée voit donc loin en terrain découvert, mais pas au fond d'une vallée embrumée ; une armée dans le brouillard est vue tard et voit elle-même peu. Ce qui se trouve près des bâtiments terminés et des feux est vu à pleine distance, comme la nuit. La vision de l'IA est réduite de la même façon.
+
+Ces trois brouillards ne changent rien d'autre que la vision : le vent, la température et les feux de forêt dépendent du temps qu'il fait. La [ligne météo](../ui/hud/top-bar.md#weather-line) les nomme, par exemple « Ciel dégagé, brouillard matinal », quand ils se trouvent quelque part sur la carte, et pas seulement là où vous regardez.
 
 Le [brouillard de distance](../options/graphics/view-fog.md) et la [brume météorologique](../options/graphics/shadows-light.md#weather-haze-air-fog) des options graphiques sont seulement dessinés : ils ne changent rien à ce que voit une unité.
 
@@ -106,7 +108,7 @@ Par fort gel, les rivières et les lacs gèlent. Une fois la glace épaisse, les
 
 > **wkbai.** Activé par défaut dans une escarmouche avec les saisons ; le salon n'a pas de réglage pour cela.
 
-Les tirs d'artillerie qui tombent sur la glace, ou qui touchent une unité debout dessus, y percent un trou. Son rayon, du milieu au bord : 5,5 m pour le boulet d'un [trébuchet](../units/trebuchet.md) (environ 11 m de large), 4 m pour celui d'une [bombarde](../units/bombard.md), 3,5 m pour celui d'un [mangonneau](../units/mangonel.md) (de même que pour une caraque ou un navire), 2,5 m pour la fusée d'un [lance-fusées](../units/rocket-launcher.md). Les flèches, les balles, les javelots et les boules de feu ne brisent rien, pas plus qu'un tir qui touche à plus de 4 m au-dessus de la glace (une unité sur une tour).
+Les tirs d'artillerie qui tombent sur la glace, ou qui touchent une unité debout dessus, y percent un trou. Son rayon, du milieu au bord : 5,5 m pour le boulet d'un [trébuchet](../units/trebuchet.md) (environ 11 m de large), 4 m pour celui d'une [bombarde](../units/bombard.md), 3,5 m pour celui d'un [mangonneau](../units/mangonel.md) (de même que pour celui d'une caraque), 2,5 m pour la fusée d'un [lance-fusées](../units/rocket-launcher.md). Les flèches, les balles, les javelots et les boules de feu ne brisent rien, pas plus qu'un tir qui touche à plus de 4 m au-dessus de la glace (une unité sur une tour).
 
 - **La chute :** toute unité au-dessus d'une eau profonde dans le trou (plus de 1,5 m) y tombe et perd aussitôt un dixième de sa santé, puis 6 % par seconde tant qu'elle reste dans l'eau glacée (les morts-vivants 12 %). Les machines de guerre perdent 25 % par seconde et coulent. Dans l'eau peu profonde d'un trou, les unités pataugent simplement.
 - **S'en sortir à la nage :** une unité qui sait nager gagne, à la moitié de sa vitesse, la glace ou la rive la plus proche où elle peut se tenir. Celles qui ne savent pas nager se noient sur place, et les créatures géantes ne peuvent pas en sortir. Les membres d'une formation sont blessés mais restent avec elle. L'Archange et Abaddon marchent sur le fond sans dommage.

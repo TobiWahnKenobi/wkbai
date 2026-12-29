@@ -1,7 +1,7 @@
 ---
 title: Schlachtreiter
 order: 10
-translation-of: 4253a3302c4e
+translation-of: 2cb1fefe3fc3
 ---
 
 # Schlachtreiter
@@ -41,7 +41,7 @@ Der Schlachtreiter ist die heidnische schwere Kavallerie: 150 Trefferpunkte, Rü
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Heiliger Hain](../buildings/temple.md) oder Bau: [Der Weidenmann](../buildings/wickerman.md)
+- Bau: [Heiliger Hain](../buildings/temple.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 

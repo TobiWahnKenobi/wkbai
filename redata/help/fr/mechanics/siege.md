@@ -1,7 +1,7 @@
 ---
 title: Siège
 order: 110
-translation-of: 5cb1ea8e2fff
+translation-of: fff82552946c
 ---
 
 # Siège <!-- #siege -->
@@ -29,7 +29,7 @@ Le feu inflige lui aussi des dégâts continus ([bâtiments et construction](bui
 ## Engins de siège <!-- #siege-engines -->
 
 - **Portées.** Les engins de siège tirent loin (un mangonneau à 90 m, une bombarde à 150 m, un trébuchet à 160 m, des fusées à 200 m), mais ne peuvent rien toucher de près : 15 m pour un mangonneau, 20 m pour un trébuchet ou une bombarde, 25 m pour les fusées.
-- **Mise en place.** Un trébuchet est construit sur place ; il faut l'[atteler](../commands/limber.md) (5 secondes) pour le déplacer et le [mettre en batterie](../commands/unlimber.md) pour tirer. Il en va de même du lance-fusées. Les mangonneaux et les bombardes tirent sans attendre.
+- **Mise en place.** Un trébuchet est construit sur place et y reste : il ne peut pas se déplacer. Un lance-fusées doit être [attelé](../commands/limber.md) (5 secondes) pour se déplacer et [mis en batterie](../commands/unlimber.md) pour tirer. Les mangonneaux et les bombardes tirent sans attendre.
 - **Dégâts de zone.** Les pierres touchent tout le monde dans un rayon de 8 m autour de leur point de chute, vos propres hommes compris ([combat](combat.md#splash-and-friendly-fire)). Ceux qui construisent ou réparent un bâtiment touché sont blessés aussi.
 - **Le feu grégeois** (recherche pour le trébuchet) embrase les bâtiments dans un rayon de 10 m.
 - **Les munitions** s'épuisent ; un [chariot de ravitaillement](../units/supply-wagon.md) les reconstitue.

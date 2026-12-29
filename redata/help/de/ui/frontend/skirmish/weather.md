@@ -1,7 +1,7 @@
 ---
 title: Reiter „Jahreszeiten & Wetter“
 order: 30
-translation-of: d7d1542ed21e
+translation-of: b89b8514ccc1
 ---
 
 # Reiter „Jahreszeiten & Wetter“ <!-- #seasons--weather-tab -->
@@ -112,7 +112,7 @@ Mit Jahreszeiten; am Anfang an. Fließendes Wasser trägt Einheiten flussabwärt
 
 ## Nebelarten <!-- #kinds-of-fog -->
 
-Mit Jahreszeiten; am Anfang aus. Aus: Es gibt nur eine Art Nebel, das Nebelwetter, immer gleich dicht und überall auf der Karte gleich. An: Das Nebelwetter reicht von dünnem Dunst bis zu dichtem Nebel, und dazu kommen drei Nebel, die nur an bestimmten Stellen liegen: Morgennebel in den Tälern, Seenebel an den Küsten und Wolken auf den Bergkuppen. Wo sie liegen, verkürzen sie die Sicht. Im Mehrspielermodus gilt die Wahl des Hosts für alle. Siehe [die Nebelarten](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
+Neben dem Schalter „Jahreszeiten und Wetter“, wenn die Jahreszeiten an sind; am Anfang aus. Aus: Es gibt nur eine Art Nebel, das Nebelwetter, immer gleich dicht und überall auf der Karte gleich. An: Das Nebelwetter reicht von dünnem Dunst bis zu dichtem Nebel, und dazu kommen drei Nebel, die nur an bestimmten Stellen liegen: Morgennebel in den Tälern, Seenebel an den Küsten und Wolken auf den Bergkuppen. Wo sie liegen, verkürzen sie die Sicht. Der Morgennebel braucht außerdem Tag und Nacht. Die drei kommen auch dann, wenn „Nebel“ unter [Mögliches Wetter](#weather-that-may-come) ausgeschaltet ist, denn dort geht es nur um das Nebelwetter. Im Mehrspielermodus gilt die Wahl des Hosts für alle. Siehe [die Nebelarten](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
 
 ## Cheat-Modus <!-- #cheat-mode -->
 

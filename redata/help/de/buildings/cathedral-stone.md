@@ -1,7 +1,7 @@
 ---
 title: Kathedrale
 order: 10
-translation-of: 58eb5ab73fc2
+translation-of: 04233f82097e
 ---
 
 # Kathedrale
@@ -31,8 +31,8 @@ Die Kathedrale bildet Bischöfe und Inquisitoren aus. Hier erforschst du [Schild
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Frömmigkeit.** Nach dem Kreuzzug sammelt jede Kathedrale Frömmigkeit: 1,4 alle 1,9 Sekunden (etwa 44 pro Minute), bis zu 400 je Kathedrale; bis zu 1200, sobald du die [Statue des Erzengels](michael-statue.md) gebaut hast.
-- **Taten Gottes.** [Bischöfe](../units/bishop.md) verbrauchen die Frömmigkeit aller deiner Kathedralen zusammen: [Visionen](../commands/inflict-vision.md) 100, [Pest verbreiten](../commands/inflict-plague.md) 300, [Mit Blindheit schlagen](../commands/inflict-blindness.md) 400, [Blitzschlag herabrufen](../commands/inflict-lightning.md) 700, [Erdbeben auslösen](../commands/inflict-earthquake.md) 900.
+- **Frömmigkeit.** Nach dem [Kreuzzug](../upgrades/crusade.md) sammelt jede Kathedrale Frömmigkeit: 1,4 alle 1,9 Sekunden (etwa 44 pro Minute). Jede fasst vor dem Kreuzzug bis zu 100, danach 400, nach der [Hexenjagd](../upgrades/malleus-maleficarum.md) 1000 und 1200, sobald du die [Statue des Erzengels](michael-statue.md) gebaut hast.
+- **Taten Gottes.** [Bischöfe](../units/bishop.md) verbrauchen die Frömmigkeit aller deiner Kathedralen zusammen: [Visionen](../commands/inflict-vision.md) 100, [Pest verbreiten](../commands/inflict-plague.md) 300, [Mit Blindheit schlagen](../commands/inflict-blindness.md) 400, [Erdbeben auslösen](../commands/inflict-earthquake.md) 900 (nach der Hexenjagd), [Blitzschlag herabrufen](../commands/inflict-lightning.md) 700 (mit der Statue). Alle stehen auf der [Seite des Bischofs](../units/bishop.md).
 - **Imperiale Burg:** Ist die Kathedrale fertig, wird dein Bergfried zur Imperialen Burg.
 
 ## Verteidigung <!-- #defence -->
@@ -60,7 +60,7 @@ Die Kathedrale bildet Bischöfe und Inquisitoren aus. Hier erforschst du [Schild
 <!-- gen:leads -->
 - **Bildet aus:** [Bischof](../units/bishop.md), [Inquisitor](../units/inquisitor.md)
 - **Forschung hier:** [Schild Gottes](../upgrades/masonry.md), [Chirurgie](../upgrades/surgery.md), [Kreuzzug](../upgrades/crusade.md), [Armbrust](../upgrades/crossbow.md)
-- **Der Bau schaltet frei:** [Bischof](../units/bishop.md), [Galeasse](../units/bombard-boat.md), [Skriptorium](scriptorium.md), [Universität](university.md), [Ausbau zur Wallmauer](../upgrades/technological-wall-to-celestial-wall.md), [Ausbau zum Heiligen Kapitel](../upgrades/upgrade-holy-chapter.md)
+- **Der Bau schaltet frei:** [Bischof](../units/bishop.md), [Skriptorium](scriptorium.md), [Ausbau zur Wallmauer](../upgrades/technological-wall-to-celestial-wall.md), [Ausbau zum Heiligen Kapitel](../upgrades/upgrade-holy-chapter.md)
 <!-- /gen:leads -->
 
 ## Befehle <!-- #commands -->

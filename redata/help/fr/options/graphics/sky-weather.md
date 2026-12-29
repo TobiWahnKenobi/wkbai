@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: 13db882d4ff3
+translation-of: f60555e0d531
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -106,6 +106,14 @@ Sur Moyen et Élevé, la glace est d'un blanc gris pâle, éclairée comme le te
 Les trous que l'artillerie ouvre dans la glace ([briser la glace](../../mechanics/seasons-weather.md#breaking-the-ice)) apparaissent à tous les niveaux comme des plaques brisées et des glaçons à la dérive, sous un éclairage plat sur Bas.
 
 **Coût :** très faible.
+
+## Surfaces mouillées par la pluie <!-- #wet-surfaces-in-rain -->
+
+L'aspect mouillé du sol et de tout ce qu'il porte, sous la pluie et jusqu'à ce qu'il ait séché :
+
+- **Désactivé :** le sol et les modèles mouillés sont seulement plus sombres.
+- **Bas :** ils brillent aussi : le sol, les bâtiments, les unités et les brins d'herbe reflètent le ciel et le soleil.
+- **Élevé** (par défaut) : aussi des flaques sur les sols plutôt plats, où les gouttes de pluie dessinent des ronds.
 
 ## Arcs-en-ciel <!-- #rainbows -->
 

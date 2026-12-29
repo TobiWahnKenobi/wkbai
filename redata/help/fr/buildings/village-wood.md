@@ -1,7 +1,7 @@
 ---
 title: Village
 order: 10
-translation-of: 9fa1cdefa5c0
+translation-of: 1cc0c5d39027
 ---
 
 # Village

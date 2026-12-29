@@ -1,7 +1,7 @@
 ---
 title: Créer un portail obscur
 order: 10
-translation-of: abf5b2f72ff0
+translation-of: 84620abf83d6
 ---
 
 # Créer un portail obscur

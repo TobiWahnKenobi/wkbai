@@ -1,7 +1,7 @@
 ---
 title: Homme d'armes
 order: 10
-translation-of: 44d3f8a6d247
+translation-of: 2e8d399de5f3
 ---
 
 # Homme d'armes
@@ -55,7 +55,7 @@ L'homme d'armes est le fantassin plus lourd du camp impérial : 150 points de v
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Chevalerie](../upgrades/chivalry.md) ou construire : [Statue de l'Archange](../buildings/michael-statue.md)
+- [Chevalerie](../upgrades/chivalry.md)
 - Camp impérial ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Arbre de mai](../buildings/maypole.md) (la voie païenne).
 <!-- /gen:needs -->
 

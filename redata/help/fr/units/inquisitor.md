@@ -1,7 +1,7 @@
 ---
 title: Inquisiteur
 order: 10
-translation-of: baeb7710b483
+translation-of: 3bec3818ffc0
 ---
 
 # Inquisiteur
@@ -43,7 +43,7 @@ L'inquisiteur est le chasseur de sorcières impérial de la [cathédrale](../bui
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Statue de l'Archange](../buildings/michael-statue.md) ou construire : [Observatoire](../buildings/observatory.md)
+- construire : [Statue de l'Archange](../buildings/michael-statue.md)
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

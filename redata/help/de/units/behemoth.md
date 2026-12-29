@@ -1,7 +1,7 @@
 ---
 title: Behemoth
 order: 10
-translation-of: 7f5941214bbb
+translation-of: be9f2d61585c
 ---
 
 # Behemoth
@@ -42,7 +42,7 @@ Der Behemoth ist das riesige Ungeheuer aus dem [Steinkreis](../buildings/henge.m
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Observatorium](../buildings/observatory.md) oder Bau: [Der Weidenmann](../buildings/wickerman.md)
+- Bau: [Der Weidenmann](../buildings/wickerman.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 

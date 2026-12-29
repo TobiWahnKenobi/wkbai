@@ -1,7 +1,7 @@
 ---
 title: Le jour et la nuit
 order: 130
-translation-of: 975d2819586e
+translation-of: 9f27cdafb18e
 ---
 
 # Le jour et la nuit <!-- #day-and-night -->
@@ -24,7 +24,7 @@ La nuit, les unités voient moins loin, sauf si l'endroit qu'elles regardent est
 
 - **Loin de toute lumière,** un champ de vision se réduit au crépuscule et s'élargit de nouveau à l'aube. De combien, cela dépend de [la lune](#the-moon) : jusqu'à **0,40** de sa valeur de jour par une nuit sans clair de lune, et jusqu'à **0,70** sous une pleine lune haute dans un ciel dégagé.
 - **Les nuages** cachent la lune : avec une pleine lune, il est d'environ 0,55 par une nuit nuageuse, et moins sous un ciel couvert.
-- **Le brouillard, la pluie et la neige** le réduisent encore, de nuit comme de jour ([voir par mauvais temps](seasons-weather.md#sight-in-bad-weather)). Il ne descend jamais sous 0,3 : c'est la valeur d'une nuit de brouillard sans lune, et environ 0,35 avec une pleine lune.
+- **Le brouillard, la pluie et la neige** le réduisent encore, de nuit comme de jour ([voir par mauvais temps](seasons-weather.md#sight-in-bad-weather)), de même que le brouillard matinal, la brume de mer et les nuages sur les collines là où ils se trouvent, quand les [types de brouillard](seasons-weather.md#the-kinds-of-fog) sont activés dans le salon. Il ne descend jamais sous 0,3, ou sous 0,25 dans un brouillard avec les types de brouillard activés. Sans eux, une nuit de brouillard descend jusqu'à 0,3 sans lune, et à environ 0,35 avec une pleine lune.
 - **La lumière :** une cible à moins de 20 m d'un bâtiment construit, ou à moins de 40 m d'un bâtiment en feu, est vue à pleine distance.
 - **La portée de tir** ne diminue pas : la nuit, un archer tire aussi loin, mais seulement sur ce qu'il voit.
 - Le brouillard de guerre à l'écran suit la même règle ([brouillard de guerre](fog-of-war.md)).

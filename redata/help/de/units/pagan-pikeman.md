@@ -1,7 +1,7 @@
 ---
 title: Krieger der Sonne
 order: 10
-translation-of: 835d904879d4
+translation-of: 6f1c1d4aba9d
 ---
 
 # Krieger der Sonne

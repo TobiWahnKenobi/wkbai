@@ -1,7 +1,7 @@
 ---
 title: Nicht schießen
 order: 10
-translation-of: 0006de284864
+translation-of: b6bae4cac8bf
 ---
 
 # Nicht schießen

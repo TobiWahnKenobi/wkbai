@@ -1,7 +1,7 @@
 ---
 title: Université
 order: 10
-translation-of: f68ff4a6f8f6
+translation-of: c7c5b80ee989
 ---
 
 # Université
@@ -50,7 +50,7 @@ L'université est le centre de recherche de la Renaissance : bombarde, fusées 
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Temple de la Lune](black-mass.md) ou construire : [Cathédrale](cathedral-stone.md) ou construire : [Observatoire](observatory.md)
+- construire : [Observatoire](observatory.md)
 - Pas sur les voies pures : le bouton disparaît dès que vous construisez l'un de ces bâtiments : [Statue de l'Archange](michael-statue.md) ou [L'Homme d'osier](wickerman.md).
 <!-- /gen:needs -->
 
@@ -58,7 +58,7 @@ L'université est le centre de recherche de la Renaissance : bombarde, fusées 
 
 <!-- gen:leads -->
 - **Recherches ici :** [Moulin à vent perfectionné](../upgrades/advanced-windmill.md), [Scierie perfectionnée](../upgrades/advanced-sawmill.md), [Bombarde (recherche)](../upgrades/gunpowder.md), [Fusées de guerre](../upgrades/rocketry.md), [Espionnage](../upgrades/espionage.md), [Baïonnette](../upgrades/upgrade-to-bayonet.md)
-- **Sa construction débloque :** [Mousquetaire](../units/gunner.md), [Ver de mort](../units/infernal-engine.md), [Bête fomorienne](../units/rock-thrower.md), [Rotation des cultures](../upgrades/crop-rotation.md), [Cavalerie lourde : Barde de plates](../upgrades/heavy-cavalry-plate-barding.md), [Infanterie lourde : Armure de plates](../upgrades/heavy-infantry-plate-armour.md), [Infanterie lourde : Acier trempé](../upgrades/heavy-infantry-tempered-steel-blade.md), [Cavalerie légère : Armes perforantes](../upgrades/light-cavalry-armour-piercing-weapon.md), [Cavalerie légère : Barde de plates](../upgrades/light-cavalry-plate-barding.md), [Infanterie légère : Armes perforantes](../upgrades/light-infantry-armour-piercing-weapon.md), [Infanterie légère : Armure annelée](../upgrades/light-infantry-ringmail-armour.md), [Baïonnette](../upgrades/upgrade-to-bayonet.md)
+- **Sa construction débloque :** [Mousquetaire](../units/gunner.md), [Rotation des cultures](../upgrades/crop-rotation.md), [Cavalerie lourde : Barde de plates](../upgrades/heavy-cavalry-plate-barding.md), [Infanterie lourde : Armure de plates](../upgrades/heavy-infantry-plate-armour.md), [Infanterie lourde : Acier trempé](../upgrades/heavy-infantry-tempered-steel-blade.md), [Cavalerie légère : Armes perforantes](../upgrades/light-cavalry-armour-piercing-weapon.md), [Cavalerie légère : Barde de plates](../upgrades/light-cavalry-plate-barding.md), [Infanterie légère : Armes perforantes](../upgrades/light-infantry-armour-piercing-weapon.md), [Infanterie légère : Armure annelée](../upgrades/light-infantry-ringmail-armour.md), [Baïonnette](../upgrades/upgrade-to-bayonet.md)
 <!-- /gen:leads -->
 
 ## Ordres <!-- #commands -->
@@ -69,5 +69,5 @@ L'université est le centre de recherche de la Renaissance : bombarde, fusées 
 
 ## Conseils <!-- #tips -->
 
-- Ici, la poudre à canon débloque mousquetaires, bombardes et galéasses.
-- Une fois terminée, elle transforme aussi votre manoir en palais de la Renaissance.
+- La recherche [Bombarde](../upgrades/gunpowder.md) débloque les bombardes et les galéasses.
+- Une fois terminée, elle transforme aussi votre château en palais de la Renaissance.

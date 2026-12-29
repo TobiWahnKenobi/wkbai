@@ -1,7 +1,7 @@
 ---
 title: Invoquer l'Archange
 order: 10
-translation-of: b23f359347dc
+translation-of: fde746be0070
 ---
 
 # Invoquer l'Archange

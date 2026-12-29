@@ -1,7 +1,7 @@
 ---
 title: Chevalier
 order: 10
-translation-of: e9090f1b505f
+translation-of: ae699ce3f9f5
 ---
 
 # Chevalier
@@ -43,7 +43,7 @@ Le chevalier est la cavalerie lourde impériale : 180 points de vie, une armure
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Chevalerie](../upgrades/chivalry.md) ou construire : [Statue de l'Archange](../buildings/michael-statue.md)
+- [Chevalerie](../upgrades/chivalry.md)
 - Camp impérial ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Arbre de mai](../buildings/maypole.md) (la voie païenne).
 <!-- /gen:needs -->
 

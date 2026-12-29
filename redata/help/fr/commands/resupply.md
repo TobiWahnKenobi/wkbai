@@ -1,7 +1,7 @@
 ---
 title: Refaire le plein de munitions
 order: 10
-translation-of: a6fd82df8ad1
+translation-of: 629449744c5c
 ---
 
 # Refaire le plein de munitions
@@ -14,7 +14,7 @@ Malgré son nom, cet ordre soigne : une unité blessée va jusqu'à un [chariot
 
 - **Cible :** un chariot de ravitaillement, à vous ou à un allié.
 - **Portée :** l'unité s'approche à 10 m du chariot.
-- **Soins :** chaque seconde, elle récupère en points de vie un tiers de votre valeur de médecine : 5 par seconde, environ 8 après la recherche [Chirurgie](../upgrades/surgery.md). Les soins s'arrêtent quand l'unité est guérie.
+- **Soins :** elle récupère 5 points de vie par seconde, environ 8 après la recherche [Chirurgie](../upgrades/surgery.md). Les soins s'arrêtent quand l'unité est guérie.
 - **Coût :** 1 nourriture par seconde. Sans nourriture dans vos réserves, il ne se passe rien.
 - **Formations :** une formation s'approche à 6 m, et tous ses membres blessés sont soignés ensemble, dix fois par seconde, chacun coûtant de la nourriture.
 - **Munitions :** cet ordre ne rend ni flèches, ni balles, ni javelots.

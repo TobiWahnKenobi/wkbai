@@ -1,7 +1,7 @@
 ---
 title: Barre supérieure
 order: 20
-translation-of: 2045e0b96ca0
+translation-of: 3c82bc8ee07b
 ---
 
 # Barre supérieure <!-- #top-bar -->
@@ -92,7 +92,7 @@ Sous l'extrémité droite de la barre, quand le jour et la nuit, les saisons, la
 « 14:20  Hiver (rude)  Neige  −4 °C  Gelé  Champs en jachère »
 
 - **l'heure du jour** avec le jour et la nuit ;
-- **la saison** (« Saison sèche » et « Saison des pluies » sous un [climat](../../mechanics/climate.md) de mousson ou de forêt tropicale humide), avec « (doux) » ou « (rude) » quand elle n'est pas normale ; **le temps qu'il fait** ; **la température** ;
+- **la saison** (« Saison sèche » et « Saison des pluies » sous un [climat](../../mechanics/climate.md) de mousson ou de forêt tropicale humide), avec « (doux) » ou « (rude) » quand elle n'est pas normale ; **le temps qu'il fait**, et aussi, avec les [types de brouillard](../../mechanics/seasons-weather.md#the-kinds-of-fog) activés dans le salon, un brouillard qui ne couvre que certains endroits (« Ciel dégagé, brouillard matinal », « brume de mer », « nuages sur les collines ») ; **la température** ;
 - **« Crue +1,2 m »** ou **« Basses eaux −0,8 m »** quand les rivières ont monté ou baissé ;
 - **« Gelé »** quand l'eau a gelé assez fort pour qu'on marche dessus ;
 - **« Champs en jachère »** en hiver ;

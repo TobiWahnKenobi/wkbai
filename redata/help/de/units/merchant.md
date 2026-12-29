@@ -1,7 +1,7 @@
 ---
 title: Händler
 order: 10
-translation-of: 062614bf8f6b
+translation-of: 5feb42ec389e
 ---
 
 # Händler
@@ -44,7 +44,7 @@ Der Händler macht aus deinem Holz Gold. Er wird im [Lagerhaus](../buildings/war
 
 ## Schwach gegen <!-- #weak-against -->
 
-- **Alles.** Plünderer und leichte Kavallerie töten Händler schnell, und vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen sie.
+- **Alles.** Plünderer und leichte Kavallerie töten Händler schnell, und vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) fliehen sie.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

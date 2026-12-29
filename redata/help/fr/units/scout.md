@@ -1,7 +1,7 @@
 ---
 title: Éclaireur
 order: 10
-translation-of: c84d3aff72b0
+translation-of: f238741e37e9
 ---
 
 # Éclaireur
@@ -46,8 +46,8 @@ L'éclaireur explore. Il est rapide (vitesse de 8) et voit à 100 m (champ de v
 ## Faible contre <!-- #weak-against -->
 
 - **Tout.** Pour la cavalerie légère, l'éclaireur est une cible idéale, et elle est plus rapide que lui.
-- **Les tours**, dont la portée a raison de ses 50 points de vie.
-- L'[Archange](michael.md) et les démons de même nature mettent en fuite les éclaireurs inactifs.
+- **Les tours** : avec 50 points de vie, il ne tient pas longtemps à proximité de l'une d'elles.
+- L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md) mettent en fuite les éclaireurs inactifs.
 
 ## Formé à / construit par <!-- #trained-at--built-by -->
 

@@ -1,7 +1,7 @@
 ---
 title: Sauvegardes et enregistrements
 order: 220
-translation-of: e705cc676a03
+translation-of: 5dcc459c965d
 ---
 
 # Sauvegardes et enregistrements <!-- #saves-and-replays -->
@@ -29,7 +29,7 @@ wkbai écrit ses sauvegardes dans le format texte de l'original, et lit celles d
 
 - Activez **Enregistrer la partie** dans les paramètres du salon. En multijoueur, l'hôte enregistre aussi, de même que chaque invité dans une partie en lockstep. Un invité peut également enregistrer de lui-même les parties qu'il rejoint ([l'option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
 - Un enregistrement n'est pas un film : il garde le départ et tous les ordres donnés, ce qui permet de rejouer la partie exactement comme elle s'est déroulée. Une partie de 25 minutes sans ordres humains prend quelques octets ; avec les vôtres, un peu plus.
-- Comme la partie est rejouée, un enregistrement fait avec une autre version de wkbai peut s'écarter de la partie d'origine. C'est le cas des enregistrements avec des joueurs IA de la version 0.9.2 ou antérieure : l'IA joue désormais autrement.
+- Comme la partie est rejouée, un enregistrement fait avec une autre version de wkbai peut s'écarter de la partie d'origine. C'est le cas des enregistrements de la version 0.9.2 ou antérieure avec des joueurs IA ou des tirs : l'IA joue désormais autrement, et les projectiles touchent les unités bien plus souvent.
 - Les enregistrements se trouvent dans `saved\Recordings`, un dossier par partie.
 - Si un enregistrement ne peut plus être écrit (disque plein, par exemple), il s'arrête au dernier morceau écrit en entier, et la partie continue ; le [journal](../troubleshooting.md#the-log) l'indique. La lecture va alors jusqu'à ce point. Un enregistrement qui ne peut même pas commencer ne laisse rien dans la liste.
 

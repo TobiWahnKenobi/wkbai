@@ -1,7 +1,7 @@
 ---
 title: Rohstoffe
 order: 10
-translation-of: ca44085c9dae
+translation-of: e5366e7c7d6c
 ---
 
 # Rohstoffe <!-- #resources -->
@@ -35,7 +35,7 @@ Auf einem Hof arbeitet immer nur ein Bauer. Ein Feldarbeiter erhöht bei der Arb
 
 ## Tragen und Abliefern <!-- #carrying-and-delivering -->
 
-- **Last.** Ein Bauer trägt höchstens **10** von einem Gut und geht dann zum nächsten Ort, an dem er es abliefern kann. Ein Bauer, der in einer Kirche betet, trägt eine Zeit lang **12** oder mehr ([Bauern und ihre Arbeit](peasants-and-work.md#church-and-maypole)).
+- **Last.** Ein Bauer trägt höchstens **10** von einem Gut und geht dann zum nächsten Ort, an dem er es abliefern kann. Ein Bauer, der in einer Kirche gebetet hat, trägt **12** oder mehr, zumindest bis zu seinem nächsten Ruhetag ([Bauern und ihre Arbeit](peasants-and-work.md#church-and-maypole)).
 - **Wohin.**
   - Der **Gutshof** (später Bergfried, Burg oder Palast) und ein **[Lagerhaus](../buildings/warehouse-stone.md)** legen die Waren direkt in deinen Vorrat.
   - Ein **[Dorf](../buildings/village-wood.md)** behält sie im eigenen Lager. Ein [Karren](../units/cart.md) (bis zu 500) bringt sie dann zum Gutshof. Ein neues Dorf fordert beim nächsten Gutshof einen Karren an, wenn es fertig ist.

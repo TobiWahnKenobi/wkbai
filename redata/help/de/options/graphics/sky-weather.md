@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: 13db882d4ff3
+translation-of: f60555e0d531
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -106,6 +106,14 @@ Bei Mittel und Hoch ist das Eis blass grauweiß und beleuchtet wie das offene La
 Löcher, die Artillerie ins Eis schlägt ([das Eis brechen](../../mechanics/seasons-weather.md#breaking-the-ice)), sind auf jeder Stufe als zerbrochene Platten und Schollen zu sehen, bei Niedrig flach beleuchtet.
 
 **Kosten:** sehr gering.
+
+## Nasse Flächen bei Regen <!-- #wet-surfaces-in-rain -->
+
+Wie nass das Land und alles darauf aussieht, bei Regen und bis es wieder getrocknet ist:
+
+- **Aus:** Nasser Boden und nasse Modelle sind nur dunkler.
+- **Niedrig:** Sie glänzen auch: Im Boden, in Gebäuden und Einheiten und in den Grashalmen spiegeln sich Himmel und Sonne.
+- **Hoch** (Standard): auch Pfützen auf flacherem Boden, in denen die Regentropfen Ringe ziehen.
 
 ## Regenbögen <!-- #rainbows -->
 

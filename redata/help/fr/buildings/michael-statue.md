@@ -1,7 +1,7 @@
 ---
 title: Statue de l'Archange
 order: 10
-translation-of: 2935ea82e2bf
+translation-of: 17920b57a9f3
 ---
 
 # Statue de l'Archange
@@ -51,7 +51,7 @@ La statue de l'Archange est le couronnement de la voie impériale pure. La const
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Croisade](../upgrades/crusade.md) ou construire : [Observatoire](observatory.md)
+- [Croisade](../upgrades/crusade.md)
 - Camp impérial ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Arbre de mai](maypole.md) (la voie païenne).
 <!-- /gen:needs -->
 
@@ -59,7 +59,7 @@ La statue de l'Archange est le couronnement de la voie impériale pure. La const
 
 <!-- gen:leads -->
 - **Recherches ici :** [Invoquer l'Archange](../upgrades/sacrifice-for-michael.md)
-- **Sa construction débloque :** [Invoquer l'Archange](../upgrades/sacrifice-for-michael.md), [Archer impérial](../units/celestial-archer.md), [Chevalier impérial](../units/celestial-knight.md), [Inquisiteur](../units/inquisitor.md), [Chevalier](../units/knight.md), [Piquier impérial](../units/man-at-arms.md), [Homme d'armes](../units/pikeman.md), [Éléphant de guerre impérial](../units/war-elephant.md)
+- **Sa construction débloque :** [Invoquer l'Archange](../upgrades/sacrifice-for-michael.md), [Archer impérial](../units/celestial-archer.md), [Chevalier impérial](../units/celestial-knight.md), [Inquisiteur](../units/inquisitor.md), [Piquier impérial](../units/man-at-arms.md), [Éléphant de guerre impérial](../units/war-elephant.md)
 - **Une fois terminé, devient ou fait apparaître :** [L'Archange, épée de Dieu](../units/michael.md)
 <!-- /gen:leads -->
 

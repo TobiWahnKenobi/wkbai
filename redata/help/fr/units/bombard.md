@@ -1,7 +1,7 @@
 ---
 title: Bombarde
 order: 10
-translation-of: b69d8490f0bb
+translation-of: 0060df1fe37a
 ---
 
 # Bombarde

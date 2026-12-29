@@ -1,7 +1,7 @@
 ---
 title: Tag und Nacht
 order: 130
-translation-of: 975d2819586e
+translation-of: 9f27cdafb18e
 ---
 
 # Tag und Nacht <!-- #day-and-night -->
@@ -24,7 +24,7 @@ Nachts sehen Einheiten schlechter, es sei denn, der Ort, auf den sie schauen, is
 
 - **Fern vom Licht** schrumpft die Sichtweite in der Abenddämmerung und wächst im Morgengrauen wieder. Wie weit, hängt vom [Mond](#the-moon) ab: auf **0,40** ihrer Länge am Tag in einer Nacht ohne Mondlicht und bis **0,70** unter einem Vollmond hoch am klaren Himmel.
 - **Wolken** verdecken den Mond: Bei Vollmond sind es in einer bewölkten Nacht etwa 0,55, unter einer geschlossenen Decke weniger.
-- **Nebel, Regen und Schnee** verkürzen sie weiter, nachts wie tags ([Sicht bei schlechtem Wetter](seasons-weather.md#sight-in-bad-weather)). Unter 0,3 fällt sie nie: So dunkel ist eine Nebelnacht ohne Mond, mit Vollmond sind es etwa 0,35.
+- **Nebel, Regen und Schnee** verkürzen sie weiter, nachts wie tags ([Sicht bei schlechtem Wetter](seasons-weather.md#sight-in-bad-weather)), ebenso Morgennebel, Seenebel und Wolken an den Hügeln, wo sie liegen, wenn die [Nebelarten](seasons-weather.md#the-kinds-of-fog) der Lobby an sind. Unter 0,3 fällt sie nie, bei eingeschalteten Nebelarten in einem Nebel nie unter 0,25. Sind sie aus, sinkt sie in einer Nebelnacht ohne Mond bis auf 0,3, mit Vollmond auf etwa 0,35.
 - **Licht:** Ein Ziel im Umkreis von 20 m um ein fertiges Gebäude oder von 40 m um ein brennendes wird auf volle Weite gesehen.
 - **Die Schussweite** wird nicht verkürzt: Ein Bogenschütze schießt nachts genauso weit, aber nur auf das, was er sieht.
 - Der Kriegsnebel auf deinem Bildschirm folgt derselben Regel ([Kriegsnebel](fog-of-war.md)).

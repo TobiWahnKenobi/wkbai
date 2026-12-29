@@ -1,7 +1,7 @@
 ---
 title: Obere Leiste
 order: 20
-translation-of: 2045e0b96ca0
+translation-of: 3c82bc8ee07b
 ---
 
 # Obere Leiste <!-- #top-bar -->
@@ -92,7 +92,7 @@ Sind für das Spiel Tag und Nacht, Jahreszeiten, Wetter oder die Gezeiten einges
 „14:20  Winter (streng)  Schnee  −4 °C  Zugefroren  Felder liegen brach“
 
 - **die Tageszeit** mit Tag und Nacht;
-- **die Jahreszeit** („Trockenzeit“ und „Regenzeit“ in einem Monsun- oder Regenwald[klima](../../mechanics/climate.md)), mit „(mild)“ oder „(streng)“, wenn sie nicht normal ist; **das Wetter**; **die Temperatur**;
+- **die Jahreszeit** („Trockenzeit“ und „Regenzeit“ in einem Monsun- oder Regenwald[klima](../../mechanics/climate.md)), mit „(mild)“ oder „(streng)“, wenn sie nicht normal ist; **das Wetter**, bei eingeschalteten [Nebelarten](../../mechanics/seasons-weather.md#the-kinds-of-fog) der Lobby auch ein Nebel, der an manchen Orten liegt („Klar, Morgennebel“, „Seenebel“, „Wolken auf den Bergen“); **die Temperatur**;
 - **„Hochwasser +1,2 m“** oder **„Niedrigwasser −0,8 m“**, wenn die Flüsse gestiegen oder gefallen sind;
 - **„Zugefroren“**, wenn das Wasser so fest gefroren ist, dass man darauf gehen kann;
 - **„Felder liegen brach“** im Winter;

@@ -1,7 +1,7 @@
 ---
 title: Qualité
 order: 5
-translation-of: 7c051a6b49d6
+translation-of: 7bdd60d4c161
 ---
 
 # Qualité <!-- #quality -->
@@ -19,6 +19,7 @@ Six niveaux. Chacun règle les paramètres des autres pages graphiques (la dista
 | [Distance d'affichage](view-fog.md#view-distance) | 350 (celle de l'original) | 500 | 700 | 1000 | 5000 | Toute la carte |
 | [Brouillard](view-fog.md) | Celui de l'original | À partir de la moitié | À partir de la moitié | À partir de 60 % | À partir de 70 % | Aucun sur la carte |
 | [Brume météorologique](shadows-light.md#weather-haze-air-fog) | Désactivé | Activé | Activé | Activé | Activé | Activé |
+| [Bancs de brouillard](shadows-light.md#fog-banks-kinds-of-fog) | Désactivé | Désactivé | Désactivé | Activé | Activé | Activé |
 | [Eau](water.md#water) | Original | Bas | Moyen | Élevé | Très élevé | Ultra |
 | [Cascades](water.md) | Désactivé | Bas | Moyen | Élevé | Élevé | Ultra |
 | [Nuages](sky-weather.md) | Original | Ombres mouvantes | Volumétriques | Volumétriques | Volumétriques | Volumétriques |
@@ -56,7 +57,7 @@ La ligne « Brouillard » indique où commence le brouillard de distance, en p
 
 Si vous changez ensuite l'un de ces paramètres sur une autre page, la qualité affiche **Personnalisé** : vos propres réglages. Choisir à nouveau un niveau les règle tous une nouvelle fois.
 
-La distance d'affichage, le brouillard, la brume météorologique, l'aspect HDR et le Fresnel du sol sont eux aussi réglés par le niveau, mais vous pouvez les changer sans le perdre : la page indique alors, par exemple, que vous jouez sur Élevé **avec vos propres distance d'affichage et brouillard**.
+La distance d'affichage, le brouillard, la brume météorologique, l'aspect HDR et le Fresnel du sol sont eux aussi réglés par le niveau, mais vous pouvez les changer sans le perdre : la page indique alors, par exemple, que vous jouez sur Élevé **avec vos propres distance d'affichage et brouillard**. Les bancs de brouillard peuvent eux aussi être changés sans perdre le niveau ; la page ne le mentionne pas.
 
 Un niveau ne touche pas à ce qui est affaire de goût ou d'écran : les curseurs de l'[image](picture.md), l'angle de vue, la mise à l'échelle, le flou de mouvement et l'effet maquette, la V-sync et le mode d'affichage.
 

@@ -1,14 +1,14 @@
 ---
 title: Halte
 order: 10
-translation-of: 4e5329f5010f
+translation-of: f91cbd11f7ed
 ---
 
 # Halte
 
 ## Rôle <!-- #role -->
 
-Arrête les unités sélectionnées et annule ce qu'elles faisaient. Appuyez sur **H** ou cliquez sur le bouton.
+Arrête les unités sélectionnées et annule ce qu'elles faisaient. Appuyez sur **H** ; il n'y a pas de bouton pour cet ordre.
 
 ## Fonctionnement <!-- #how-it-works -->
 

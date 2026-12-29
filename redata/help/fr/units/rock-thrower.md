@@ -1,7 +1,7 @@
 ---
 title: Bête fomorienne
 order: 10
-translation-of: c632bf8b0fb1
+translation-of: 85fe53f8e26e
 ---
 
 # Bête fomorienne
@@ -61,7 +61,7 @@ La bête fomorienne est un géant païen qui lance des rochers, formé au [cercl
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Invoquer les Fomoires](../upgrades/sacrifice-for-the-formorians.md) ou construire : [Université](../buildings/university.md)
+- [Invoquer les Fomoires](../upgrades/sacrifice-for-the-formorians.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 

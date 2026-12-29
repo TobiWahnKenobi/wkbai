@@ -1,7 +1,7 @@
 ---
 title: L'écran de jeu
 order: 10
-translation-of: ac976552eb7b
+translation-of: b824286c97cd
 ---
 
 # L'écran de jeu <!-- #the-in-game-screen -->
@@ -21,7 +21,7 @@ Le champ de bataille remplit la fenêtre. L'interface en occupe les bords, pour 
 | Sous la barre supérieure, au milieu | **Les annonces :** nouvelles diplomatiques et tributs, dans la couleur du joueur concerné. | [Discussion et annonces](chat.md#notices) |
 | En haut à gauche | **Le menu de construction** (un bâtisseur sélectionné) ou **les boutons de formation et de recherche** (un bâtiment sélectionné). | [Boutons d'ordres](command-panel.md) |
 | En bas à gauche | **Le panneau de sélection :** l'unité ou le bâtiment sélectionné tourne dans sa fenêtre, avec ses points de vie, son nom et ses valeurs ; les boutons d'ordres sont sur le pourtour. | [Panneau de sélection](selection-panel.md) |
-| En bas, au milieu | **Les boutons de formation** (une formation sélectionnée). | [Boutons d'ordres](command-panel.md#formation-buttons) |
+| En bas à gauche, dans le panneau de sélection | **Le cadran de formation** (une formation sélectionnée). | [Boutons d'ordres](command-panel.md#formation-buttons) |
 | En bas à droite | **La minicarte** avec ses quatre boutons, et au-dessus les tubes d'**activité des paysans**. | [Minicarte](minimap.md), [Activité des paysans](peasant-activity.md) |
 | À gauche, à un dixième de la hauteur | **Les messages de la discussion** (multijoueur). | [Discussion et annonces](chat.md) |
 | Sur le champ de bataille | Anneaux de vie, barres de vie des bâtiments, noms des héros, cercles de portée, drapeaux d'ordres. | [Sur le champ de bataille](world-markers.md) |

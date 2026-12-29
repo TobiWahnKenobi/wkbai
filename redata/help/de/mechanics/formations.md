@@ -1,7 +1,7 @@
 ---
 title: Formationen
 order: 90
-translation-of: 9abf0f4bde53
+translation-of: cd776bd8af82
 ---
 
 # Formationen <!-- #formations -->
@@ -72,4 +72,4 @@ Die Formation marschiert in beiden Fällen im Tempo ihres langsamsten Mitglieds.
 
 ![Eine Linie aus Waffenknechten hält gegen Kavallerie, dahinter ein Kreis](shot:mech-formations-line-orb)
 
-> **wkbai.** In dieser Version von wkbai dreht sich eine stehende Formation ohne Befehl zu einem Angriff aus Flanke oder Rücken, wenn die Angreifer mehr als 50° neben ihrer Front stehen: eine eigene Regel von wkbai. Das Original dreht eine Formation nie; nur ihre Mitglieder verlassen sie. Diese Version teilt den Schaden auch noch nicht zwischen den Mitgliedern auf: Jedes steckt seine Treffer voll ein. Beides wird dem Original angeglichen. Frühere Versionen von wkbai ließen nur die ersten drei Mitglieder einer Formation kämpfen, während die übrigen zusahen; jetzt kämpfen alle, wie im Original.
+> **wkbai.** Frühere Versionen von wkbai ließen nur die ersten drei Mitglieder einer Formation kämpfen, während die übrigen zusahen; jetzt kämpfen alle, wie im Original.

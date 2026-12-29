@@ -1,7 +1,7 @@
 ---
 title: Bauer
 order: 10
-translation-of: 99d7b425cef8
+translation-of: cd5a37419540
 ---
 
 # Bauer
@@ -49,7 +49,7 @@ Der Bauer ist der Arbeiter deiner Stadt. Bauern sammeln Nahrung, Holz, Stein und
 ## Schwach gegen <!-- #weak-against -->
 
 - **Alles.** Leichte Kavallerie und Plünderer sind am schlimmsten: Ein [Barbar der Vandavar](vandavar.md) tötet einen mit vier Schlägen, und wer beladene Arbeiter tötet, bekommt als Plünderer ihre Güter.
-- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen Bauern, sobald sie sie sehen.
+- Vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) fliehen Bauern, sobald sie sie sehen.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

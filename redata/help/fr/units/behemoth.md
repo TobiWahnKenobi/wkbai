@@ -1,7 +1,7 @@
 ---
 title: Béhémoth
 order: 10
-translation-of: 7f5941214bbb
+translation-of: be9f2d61585c
 ---
 
 # Béhémoth
@@ -42,7 +42,7 @@ Le béhémoth est le monstre géant du [cercle de pierres](../buildings/henge.md
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Observatoire](../buildings/observatory.md) ou construire : [L'Homme d'osier](../buildings/wickerman.md)
+- construire : [L'Homme d'osier](../buildings/wickerman.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 

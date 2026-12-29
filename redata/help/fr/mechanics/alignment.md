@@ -1,7 +1,7 @@
 ---
 title: Allégeance et les cinq voies
 order: 60
-translation-of: 60a93d2b81ca
+translation-of: d2c3b88f5d31
 ---
 
 # Allégeance et les cinq voies <!-- #alignment-and-the-five-paths -->
@@ -22,7 +22,7 @@ Votre résidence montre la voie que vous suivez. C'est d'abord un [manoir](../bu
 |---|---|---|---|
 | Début, après un [village](../buildings/village-wood.md) | [Église](../buildings/church-stone.md) | [Maison des guildes](../buildings/guildhall-stone.md) | [Arbre de mai](../buildings/maypole.md) |
 | Manoir → donjon | [Monastère](../buildings/monastery.md) | [Moulin à vent](../buildings/windmill.md) ou [scierie](../buildings/sawmill.md) | [Bosquet sacré](../buildings/temple.md) |
-| Donjon → château | [Cathédrale](../buildings/cathedral-stone.md) | [Observatoire](../buildings/observatory.md) (nécessite la scierie) | [Temple de la Lune](../buildings/black-mass.md) |
+| Donjon → château | [Cathédrale](../buildings/cathedral-stone.md) | [Observatoire](../buildings/observatory.md) (nécessite un moulin à vent ou une scierie) | [Temple de la Lune](../buildings/black-mass.md) |
 | Château → palais | [Statue de l'Archange](../buildings/michael-statue.md) (après la recherche *Croisade* à la cathédrale) | [Université](../buildings/university.md) | [L'Homme d'osier](../buildings/wickerman.md) |
 
 - **Le premier décide.** Le premier bâtiment de la deuxième étape que vous terminez donne au donjon son allégeance ; le premier bâtiment de la troisième étape donne la sienne au château. Construire ensuite le bâtiment d'une autre voie n'y change plus rien.

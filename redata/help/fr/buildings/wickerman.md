@@ -1,7 +1,7 @@
 ---
 title: L'Homme d'osier
 order: 10
-translation-of: a3d6257ce1b7
+translation-of: 1bace0fb7ea4
 ---
 
 # L'Homme d'osier
@@ -52,7 +52,7 @@ L'Homme d'osier est le couronnement de la voie païenne pure. Le construire renf
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Temple de la Lune](black-mass.md) ou construire : [Observatoire](observatory.md)
+- construire : [Temple de la Lune](black-mass.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](church-stone.md) (la voie impériale).
 - Apparaît une fois que vous avez choisi la voie de l'Homme d'osier.
 <!-- /gen:needs -->
@@ -61,7 +61,7 @@ L'Homme d'osier est le couronnement de la voie païenne pure. Le construire renf
 
 <!-- gen:leads -->
 - **Recherches ici :** [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md)
-- **Sa construction débloque :** [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md), [Béhémoth](../units/behemoth.md), [Cavalier de bataille](../units/heavy-horseman.md), [Cavalier de guerre](../units/heavy-horseman-upgrade.md), [Démon araignée](../units/horde-spewer.md), [Ver de mort](../units/infernal-engine.md), [Chasseresse de l'aube](../units/pagan-archer.md), [Chasseresse du soleil](../units/pagan-archer-upgrade.md), [Guerrier du soleil](../units/pagan-pikeman.md), [Observatoire](observatory.md)
+- **Sa construction débloque :** [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md), [Béhémoth](../units/behemoth.md), [Cavalier de guerre](../units/heavy-horseman-upgrade.md), [Démon araignée](../units/horde-spewer.md), [Chasseresse du soleil](../units/pagan-archer-upgrade.md), [Guerrier du soleil](../units/pagan-pikeman.md)
 - **Une fois terminé, devient ou fait apparaître :** [Abaddon](../units/abaddon.md)
 <!-- /gen:leads -->
 

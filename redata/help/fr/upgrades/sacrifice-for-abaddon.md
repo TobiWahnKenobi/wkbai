@@ -1,7 +1,7 @@
 ---
 title: Invoquer Abaddon
 order: 10
-translation-of: 29208eb1af37
+translation-of: 25253aa9c5b1
 ---
 
 # Invoquer Abaddon

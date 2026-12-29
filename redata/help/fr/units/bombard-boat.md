@@ -1,7 +1,7 @@
 ---
 title: Galéasse
 order: 10
-translation-of: 262a75b43a3f
+translation-of: 83ff6c0c5633
 ---
 
 # Galéasse
@@ -43,7 +43,7 @@ La galéasse est le plus lourd des navires de guerre : 700 points de vie, une a
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- [Bombarde (recherche)](../upgrades/gunpowder.md) ou construire : [Temple de la Lune](../buildings/black-mass.md) ou construire : [Cathédrale](../buildings/cathedral-stone.md)
+- [Bombarde (recherche)](../upgrades/gunpowder.md)
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

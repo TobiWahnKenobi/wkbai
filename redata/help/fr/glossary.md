@@ -1,7 +1,7 @@
 ---
 title: Glossaire
 order: 930
-translation-of: 0a0047269b4f
+translation-of: 42805fa23c16
 ---
 
 # Glossaire <!-- #glossary -->

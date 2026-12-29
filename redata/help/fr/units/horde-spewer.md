@@ -1,7 +1,7 @@
 ---
 title: Démon araignée
 order: 10
-translation-of: b333f64a47f2
+translation-of: 9d6e5bdffd05
 ---
 
 # Démon araignée
@@ -41,7 +41,7 @@ Le démon araignée est un monstre païen rapide du [cercle de pierres](../build
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Observatoire](../buildings/observatory.md) ou construire : [L'Homme d'osier](../buildings/wickerman.md)
+- construire : [L'Homme d'osier](../buildings/wickerman.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 

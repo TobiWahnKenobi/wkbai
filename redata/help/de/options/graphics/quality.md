@@ -1,7 +1,7 @@
 ---
 title: Qualität
 order: 5
-translation-of: 7c051a6b49d6
+translation-of: 7bdd60d4c161
 ---
 
 # Qualität <!-- #quality -->
@@ -19,6 +19,7 @@ Sechs Stufen. Jede stimmt die Einstellungen der anderen Grafikseiten aufeinander
 | [Sichtweite](view-fog.md#view-distance) | 350 (wie im Original) | 500 | 700 | 1000 | 5000 | Ganze Karte |
 | [Nebel](view-fog.md) | Wie im Original | Ab halbem Weg | Ab halbem Weg | Ab 60 % | Ab 70 % | Keiner auf der Karte |
 | [Wetterdunst](shadows-light.md#weather-haze-air-fog) | Aus | An | An | An | An | An |
+| [Nebelbänke](shadows-light.md#fog-banks-kinds-of-fog) | Aus | Aus | Aus | An | An | An |
 | [Wasser](water.md#water) | Original | Niedrig | Mittel | Hoch | Sehr hoch | Ultra |
 | [Wasserfälle](water.md) | Aus | Niedrig | Mittel | Hoch | Hoch | Ultra |
 | [Wolken](sky-weather.md) | Original | Ziehende Schatten | Volumetrisch | Volumetrisch | Volumetrisch | Volumetrisch |
@@ -56,7 +57,7 @@ Die Zeile „Nebel“ sagt, wo der Entfernungsnebel beginnt, als Anteil der Entf
 
 Änderst du danach eine dieser Einstellungen auf einer anderen Seite, zeigt die Qualität **Eigene**: deine eigene Mischung. Wählst du wieder eine Stufe, stellt sie alles neu ein.
 
-Sichtweite, Nebel, Wetterdunst, HDR-Look und Boden-Fresnel stellt eine Stufe ebenfalls ein, aber du kannst sie ändern, ohne die Stufe zu verlieren: Die Seite sagt dann zum Beispiel, dass du Hoch **mit eigener Sichtweite und eigenem Nebel** spielst.
+Sichtweite, Nebel, Wetterdunst, HDR-Look und Boden-Fresnel stellt eine Stufe ebenfalls ein, aber du kannst sie ändern, ohne die Stufe zu verlieren: Die Seite sagt dann zum Beispiel, dass du Hoch **mit eigener Sichtweite und eigenem Nebel** spielst. Auch die Nebelbänke kannst du ändern, ohne die Stufe zu verlieren; das erwähnt die Seite nicht.
 
 Was Geschmackssache ist oder von deinem Bildschirm abhängt, lässt eine Stufe in Ruhe: die Regler der Seite [Bild](picture.md), das Sichtfeld, die Hochskalierung, Bewegungsunschärfe und Tilt-Shift, V-Sync und den Anzeigemodus.
 

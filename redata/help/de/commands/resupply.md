@@ -1,7 +1,7 @@
 ---
 title: Munition auffüllen
 order: 10
-translation-of: a6fd82df8ad1
+translation-of: 629449744c5c
 ---
 
 # Munition auffüllen
@@ -14,7 +14,7 @@ Trotz seines Namens heilt dieser Befehl: Eine verletzte Einheit geht zu einem [V
 
 - **Ziel:** ein Vorratswagen von dir oder einem Verbündeten.
 - **Reichweite:** Die Einheit geht bis auf 10 m an den Wagen heran.
-- **Heilung:** Jede Sekunde bekommt sie ein Drittel deiner Medizin als Trefferpunkte zurück: 5 pro Sekunde, etwa 8, sobald du die [Chirurgie](../upgrades/surgery.md) erforscht hast. Ist die Einheit gesund, hört die Heilung auf.
+- **Heilung:** Sie bekommt jede Sekunde 5 Trefferpunkte zurück, etwa 8, sobald du die [Chirurgie](../upgrades/surgery.md) erforscht hast. Ist die Einheit gesund, hört die Heilung auf.
 - **Kosten:** 1 Nahrung pro Sekunde. Ohne Nahrung im Vorrat geschieht nichts.
 - **Formationen:** Eine Formation geht bis auf 6 m heran, und alle ihre verletzten Mitglieder werden gemeinsam geheilt, zehnmal pro Sekunde, und jedes kostet Nahrung.
 - **Munition:** Pfeile, Kugeln oder Wurfspeere füllt dieser Befehl nicht auf.

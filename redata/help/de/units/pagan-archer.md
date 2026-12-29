@@ -1,7 +1,7 @@
 ---
 title: Jägerin der Morgenröte
 order: 10
-translation-of: a76e89f0e750
+translation-of: 1db6a7ebc47c
 ---
 
 # Jägerin der Morgenröte
@@ -59,7 +59,7 @@ Die Jägerin der Morgenröte ist die heidnische Bogenschützin: alle 4 Sekunden 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Halle der Krieger](../buildings/hall-of-warriors.md) oder Bau: [Der Weidenmann](../buildings/wickerman.md)
+- Bau: [Halle der Krieger](../buildings/hall-of-warriors.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 

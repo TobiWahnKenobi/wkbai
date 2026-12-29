@@ -1,7 +1,7 @@
 ---
 title: Universität
 order: 10
-translation-of: f68ff4a6f8f6
+translation-of: c7c5b80ee989
 ---
 
 # Universität
@@ -50,7 +50,7 @@ Die Universität ist das Forschungszentrum der Renaissance: Bombarde, Raketentec
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Mondtempel](black-mass.md) oder Bau: [Kathedrale](cathedral-stone.md) oder Bau: [Observatorium](observatory.md)
+- Bau: [Observatorium](observatory.md)
 - Nicht auf den reinen Wegen: Die Schaltfläche verschwindet, sobald du eines dieser Gebäude baust: [Statue des Erzengels](michael-statue.md) oder [Der Weidenmann](wickerman.md).
 <!-- /gen:needs -->
 
@@ -58,7 +58,7 @@ Die Universität ist das Forschungszentrum der Renaissance: Bombarde, Raketentec
 
 <!-- gen:leads -->
 - **Forschung hier:** [Verbesserte Windmühle](../upgrades/advanced-windmill.md), [Verbessertes Sägewerk](../upgrades/advanced-sawmill.md), [Bombarde (Forschung)](../upgrades/gunpowder.md), [Raketentechnik](../upgrades/rocketry.md), [Spionage](../upgrades/espionage.md), [Bajonett](../upgrades/upgrade-to-bayonet.md)
-- **Der Bau schaltet frei:** [Musketier](../units/gunner.md), [Todeswurm](../units/infernal-engine.md), [Fomorische Bestie](../units/rock-thrower.md), [Fruchtfolge](../upgrades/crop-rotation.md), [Schwere Kavallerie: Rossharnisch aus Platten](../upgrades/heavy-cavalry-plate-barding.md), [Schwere Infanterie: Plattenrüstung](../upgrades/heavy-infantry-plate-armour.md), [Schwere Infanterie: Gehärteter Stahl](../upgrades/heavy-infantry-tempered-steel-blade.md), [Leichte Kavallerie: Panzerbrechende Waffen](../upgrades/light-cavalry-armour-piercing-weapon.md), [Leichte Kavallerie: Rossharnisch aus Platten](../upgrades/light-cavalry-plate-barding.md), [Leichte Infanterie: Panzerbrechende Waffen](../upgrades/light-infantry-armour-piercing-weapon.md), [Leichte Infanterie: Ringpanzer](../upgrades/light-infantry-ringmail-armour.md), [Bajonett](../upgrades/upgrade-to-bayonet.md)
+- **Der Bau schaltet frei:** [Musketier](../units/gunner.md), [Fruchtfolge](../upgrades/crop-rotation.md), [Schwere Kavallerie: Rossharnisch aus Platten](../upgrades/heavy-cavalry-plate-barding.md), [Schwere Infanterie: Plattenrüstung](../upgrades/heavy-infantry-plate-armour.md), [Schwere Infanterie: Gehärteter Stahl](../upgrades/heavy-infantry-tempered-steel-blade.md), [Leichte Kavallerie: Panzerbrechende Waffen](../upgrades/light-cavalry-armour-piercing-weapon.md), [Leichte Kavallerie: Rossharnisch aus Platten](../upgrades/light-cavalry-plate-barding.md), [Leichte Infanterie: Panzerbrechende Waffen](../upgrades/light-infantry-armour-piercing-weapon.md), [Leichte Infanterie: Ringpanzer](../upgrades/light-infantry-ringmail-armour.md), [Bajonett](../upgrades/upgrade-to-bayonet.md)
 <!-- /gen:leads -->
 
 ## Befehle <!-- #commands -->
@@ -69,5 +69,5 @@ Die Universität ist das Forschungszentrum der Renaissance: Bombarde, Raketentec
 
 ## Tipps <!-- #tips -->
 
-- Das Schießpulver von hier schaltet Musketiere, Bombarden und Galeassen frei.
-- Ist sie fertig, wird auch dein Gutshof zum Renaissance-Palast.
+- Die Forschung [Bombarde](../upgrades/gunpowder.md) schaltet Bombarden und Galeassen frei.
+- Ist sie fertig, wird auch deine Burg zum Renaissance-Palast.

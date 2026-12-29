@@ -1,7 +1,7 @@
 ---
 title: Statue des Erzengels
 order: 10
-translation-of: 2935ea82e2bf
+translation-of: 17920b57a9f3
 ---
 
 # Statue des Erzengels
@@ -51,7 +51,7 @@ Die Statue des Erzengels ist die Krönung des rein imperialen Weges. Ihr Bau sch
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Kreuzzug](../upgrades/crusade.md) oder Bau: [Observatorium](observatory.md)
+- [Kreuzzug](../upgrades/crusade.md)
 - Nur imperiale oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Maibaum](maypole.md) (der heidnische Weg).
 <!-- /gen:needs -->
 
@@ -59,7 +59,7 @@ Die Statue des Erzengels ist die Krönung des rein imperialen Weges. Ihr Bau sch
 
 <!-- gen:leads -->
 - **Forschung hier:** [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md)
-- **Der Bau schaltet frei:** [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Imperialer Ritter](../units/celestial-knight.md), [Inquisitor](../units/inquisitor.md), [Ritter](../units/knight.md), [Imperialer Pikenier](../units/man-at-arms.md), [Waffenknecht](../units/pikeman.md), [Imperialer Kriegselefant](../units/war-elephant.md)
+- **Der Bau schaltet frei:** [Opfer für den Erzengel](../upgrades/sacrifice-for-michael.md), [Imperialer Bogenschütze](../units/celestial-archer.md), [Imperialer Ritter](../units/celestial-knight.md), [Inquisitor](../units/inquisitor.md), [Imperialer Pikenier](../units/man-at-arms.md), [Imperialer Kriegselefant](../units/war-elephant.md)
 - **Nach der Fertigstellung entsteht oder erscheint:** [Der Erzengel, Schwert Gottes](../units/michael.md)
 <!-- /gen:leads -->
 

@@ -1,7 +1,7 @@
 ---
 title: wkbai und das Originalspiel
 order: 5
-translation-of: 24d6123b356e
+translation-of: bca05b8546e3
 ---
 
 # wkbai und das Originalspiel <!-- #wkbai-and-the-original-game -->
@@ -27,7 +27,7 @@ wkbai spielt *Warrior Kings: Battles* mit einer neuen Engine. Das Spiel selbst, 
 
 **Die Welt**
 
-- [Tag und Nacht](mechanics/day-night.md) sowie [Jahreszeiten und Wetter](mechanics/seasons-weather.md): Schnee, Regen, Überschwemmungen, zugefrorene Flüsse, Blitze und Waldbrände; Bauern, die nachts schlafen und im Winter drinnen bleiben ([Bauern bei Nacht und im Winter](mechanics/peasant-lodging.md)); Regen, der brennende Gebäude löscht; [Flussströmungen](mechanics/water-and-currents.md), die Einheiten mitreißen und schwimmen lassen. All das ist aus, bis du es in der Lobby einschaltest. Mit den Jahreszeiten hat jede Karte ein [Klima](mechanics/climate.md), das sich aus Breitengrad und Land ergibt: von ozeanisch bis subarktisch, Wüste, Monsun oder die jährliche Flut einer Flussoase.
+- [Tag und Nacht](mechanics/day-night.md) sowie [Jahreszeiten und Wetter](mechanics/seasons-weather.md): Schnee, Regen, Überschwemmungen, zugefrorene Flüsse, Blitze und Waldbrände; Bauern, die nachts schlafen und im Winter drinnen bleiben ([Bauern bei Nacht und im Winter](mechanics/peasant-lodging.md)); Regen, der brennende Gebäude löscht; auf Wunsch [Nebel, die nur in den Tälern, an den Küsten oder auf den Hügelkuppen liegen](mechanics/seasons-weather.md#the-kinds-of-fog); [Flussströmungen](mechanics/water-and-currents.md), die Einheiten mitreißen und schwimmen lassen. All das ist aus, bis du es in der Lobby einschaltest. Mit den Jahreszeiten hat jede Karte ein [Klima](mechanics/climate.md), das sich aus Breitengrad und Land ergibt: von ozeanisch bis subarktisch, Wüste, Monsun oder die jährliche Flut einer Flussoase.
 - [Wind](ui/frontend/skirmish/wind.md), der Wolken, Regen, Rauch, Wellen, Bäume und Gras bewegt, das Meer aufwühlt, Waldbrände anfacht, Einheiten auskühlt und Boote schneller oder langsamer macht. Er ist zu Beginn eingeschaltet; sein Reiter in der Lobby schaltet ihn aus.
 - [Ebbe und Flut](mechanics/tides.md) auf dem offenen Meer: Watt, das bei Niedrigwasser frei liegt, Einheiten, denen die Flut den Weg abschneidet, Boote, die auf Grund laufen. Zu Beginn eingeschaltet, im selben Reiter.
 - Der Kriegsnebel merkt sich die Bäume so, wie du sie zuletzt gesehen hast ([Kriegsnebel](mechanics/fog-of-war.md#trees)).
@@ -38,7 +38,7 @@ wkbai spielt *Warrior Kings: Battles* mit einer neuen Engine. Das Spiel selbst, 
 - Größere Partien: bis zu 10.000 Leute je Spieler ([Bevölkerungsgrenze](ui/frontend/skirmish/settings.md#population-limit)) und eine schnelle Wegsuche, damit auch Partien mit acht Spielern flüssig bleiben.
 - Jedes Spieltempo: Jeder Tastendruck halbiert oder verdoppelt es ([obere Leiste](ui/hud/top-bar.md)).
 - [Werdegang der Einheiten und Helden](mechanics/unit-history.md), [Statistik und Zeitleiste](ui/hud/chronicle.md), Lebensbalken an Gebäuden und Heldennamen.
-- [Aufzeichnungen und Aufzeichnungen](ui/hud/replay-controls.md) ganzer Partien, mit einem Fortschrittsbalken, der die Schlachten zeigt.
+- [Aufzeichnungen und ihre Wiedergabe](ui/hud/replay-controls.md) ganzer Partien, mit einem Fortschrittsbalken, der die Schlachten zeigt.
 
 **Gegner**
 
@@ -60,8 +60,6 @@ An wkbai wird noch gearbeitet. In dieser Version gilt:
 - **Cheatcodes:** Die Codes, die man im Original in den Chat tippt, gibt es nicht. Dafür hat wkbai einen Cheat-Modus in der Gefechtslobby ([Cheat-Modus](ui/frontend/skirmish/weather.md#cheat-mode)).
 - **Kampagnen** speichert wkbai in eigenen Dateien: Die Kampagnenprofile des Originals lassen sich nicht laden ([Kampagne](ui/frontend/campaign.md)).
 - **Bewegung:** Für alle Landeinheiten gelten dieselben Regeln an Land ([Bewegung und Gelände](mechanics/movement.md)).
-- **Kampf:** Geschosse können noch verbündete Einheiten treffen ([Kampf](mechanics/combat.md)).
-- **Formationen** verteilen Schaden nicht auf ihre Mitglieder, und eine stehende Formation dreht sich einem Angriff auf ihre Flanke entgegen ([Formationen](mechanics/formations.md)).
 - **Stimmen:** Einheiten antworten nicht, wenn du sie auswählst ([Auswählen](controls/selection.md)).
 - **Verkleidungen:** Der Tooltip einer verkleideten Einheit verrät, was sie wirklich ist ([Verkleidungen und Spione](mechanics/disguises-and-spies.md)).
 - **Spielstände:** Was die KI gerade vorhat, beginnt nach dem Laden von vorn ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md#not-kept-by-a-save)).

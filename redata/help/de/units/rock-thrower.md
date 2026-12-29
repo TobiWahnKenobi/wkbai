@@ -1,7 +1,7 @@
 ---
 title: Fomorische Bestie
 order: 10
-translation-of: c632bf8b0fb1
+translation-of: 85fe53f8e26e
 ---
 
 # Fomorische Bestie
@@ -61,7 +61,7 @@ Die Fomorische Bestie ist ein heidnischer Riese, der Felsen schleudert, aus dem 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md) oder Bau: [Universität](../buildings/university.md)
+- [Fomorer beschwören](../upgrades/sacrifice-for-the-formorians.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](../buildings/church-stone.md) (der imperiale Weg).
 <!-- /gen:needs -->
 

@@ -1,7 +1,7 @@
 ---
 title: Renaissance-Burg
 order: 10
-translation-of: db4f25436c8c
+translation-of: 3d8d9e4bc9af
 ---
 
 # Renaissance-Burg

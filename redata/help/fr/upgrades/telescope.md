@@ -1,7 +1,7 @@
 ---
 title: Longue-vue
 order: 10
-translation-of: 56bb6000f632
+translation-of: dbe241a00e1f
 ---
 
 # Longue-vue
@@ -21,7 +21,7 @@ translation-of: 56bb6000f632
 
 ## Rôle <!-- #role -->
 
-Une recherche de l'observatoire qui permet aux vôtres de voir plus loin.
+Une recherche de l'observatoire pour vos [éclaireurs](../units/scout.md) : un éclaireur immobile lève sa longue-vue et voit deux fois plus loin, à 200 m. Les autres unités ne voient pas plus loin.
 
 ## Recherché à <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Une recherche de l'observatoire qui permet aux vôtres de voir plus loin.
 
 ## Conseils <!-- #tips -->
 
-- Bon marché (100 or) et utile sur les grandes cartes.
+- Bon marché (100 or) et utile sur les grandes cartes, si vous gardez quelques éclaireurs en poste.

@@ -1,7 +1,7 @@
 ---
 title: Palais païen
 order: 10
-translation-of: dca35233184d
+translation-of: 37d2437b3a0c
 ---
 
 # Palais païen

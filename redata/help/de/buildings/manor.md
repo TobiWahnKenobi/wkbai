@@ -1,7 +1,7 @@
 ---
 title: Gutshof
 order: 10
-translation-of: ceac2ce68c7e
+translation-of: 1499f6046693
 ---
 
 # Gutshof

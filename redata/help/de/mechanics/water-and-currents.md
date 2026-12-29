@@ -1,7 +1,7 @@
 ---
 title: Flussströmung und Schwimmen
 order: 105
-translation-of: ede9609d5bc0
+translation-of: 2836684c9c3f
 ---
 
 # Flussströmung und Schwimmen <!-- #river-currents-and-swimming -->
@@ -48,7 +48,7 @@ Einmal pro Sekunde wird jede Einheit in fließendem Wasser mit der Strömung ges
 
 - **Kriegsmaschinen** (Rammböcke, Bombarden, Triboke, Mangonels, Belagerungstürme, Karren, der Todeswurm und Ähnliches) können nicht schwimmen. Wo das Wasser tief oder hoch genug ist, um sie mitzureißen, versinken sie, verlieren 15 % pro Sekunde und werden dabei mit einem Drittel der Strömung mitgeschleift. In flachem Wasser werden sie nur ein wenig mitgezogen.
 - **Riesige Kreaturen** (der Behemoth, die großen Elementare, der Spinnendämon) treiben mit der Strömung, können aber nicht hinausschwimmen und werden verletzt wie alle.
-- **Der Erzengel Michael und Abaddon** gehen unberührt auf dem Flussbett: Das Wasser reißt sie weder mit noch verletzt es sie. Sie ertrinken auch nicht mehr bei Überschwemmungen und brechen nicht durch tauendes Eis, egal ob die Strömung an oder aus ist.
+- **Der Erzengel und Abaddon** gehen unberührt auf dem Flussbett: Das Wasser reißt sie weder mit noch verletzt es sie. Sie ertrinken auch nicht mehr bei Überschwemmungen und brechen nicht durch tauendes Eis, egal ob die Strömung an oder aus ist.
 
 ## Wege und die KI <!-- #paths-and-the-ai -->
 

@@ -1,7 +1,7 @@
 ---
 title: Renaissance-Palast
 order: 10
-translation-of: 4abe8abf0f6f
+translation-of: aca5bc6c2e5e
 ---
 
 # Renaissance-Palast

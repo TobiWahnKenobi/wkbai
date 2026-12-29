@@ -1,7 +1,7 @@
 ---
 title: Ombres et lumière
 order: 30
-translation-of: 0046afd0de65
+translation-of: ae94f15125e2
 ---
 
 # Ombres et lumière <!-- #shadows-and-light -->
@@ -103,7 +103,7 @@ Activé (par défaut) : la brume au loin suit le temps qu'il fait. L'air sec et
 
 ## Bancs de brouillard (types de brouillard) <!-- #fog-banks-kinds-of-fog -->
 
-Activé (à partir d'Élevé) : dans une partie où les [Types de brouillard](../../ui/frontend/skirmish/weather.md#kinds-of-fog) sont activés dans le salon, le brouillard matinal, la brume de mer et les nuages sur les collines sont dessinés là où ils se trouvent, en bancs qui ont un sommet. Désactivé : un mince brouillard bas sur toute la carte tient lieu de brouillard matinal et de brume de mer, et les nuages sur les collines ne sont pas dessinés. Les règles sont les mêmes dans les deux cas : on voit moins loin là où se trouve le brouillard, dessiné ou non. Demande « Brume météorologique ».
+Activé (à partir d'Élevé) : dans une partie où les [Types de brouillard](../../ui/frontend/skirmish/weather.md#kinds-of-fog) sont activés dans le salon, le brouillard matinal, la brume de mer et les nuages sur les collines sont dessinés là où ils se trouvent, en bancs qui ont un sommet. Désactivé : un mince brouillard bas sur toute la carte tient lieu de brouillard matinal et de brume de mer, et les nuages sur les collines ne sont pas dessinés. Les règles sont les mêmes dans les deux cas : on voit moins loin là où se trouve le brouillard, dessiné ou non. Demande « Brume météorologique » ; avec [Sans brouillard](view-fog.md#fog-off) ou [Distances de brouillard perso](view-fog.md#own-fog-distances) activé, aucun de ces brouillards n'est dessiné.
 
 - **Coût :** faible, et aucun tant qu'il n'y a pas de tel brouillard.
 

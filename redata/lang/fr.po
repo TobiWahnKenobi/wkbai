@@ -1198,7 +1198,7 @@ msgstr "descendante"
 #, machine
 msgctxt "dev.env.fogs"
 msgid "morning fog {morning}  sea fog {sea} ({reach} m inland)  hills {hills} (from {base} m)  fog's depth {depth} m"
-msgstr "brume du matin {morning}  brume de mer {sea} ({reach} m dans les terres)  collines {hills} (dès {base} m)  épaisseur du brouillard {depth} m"
+msgstr "brouillard matinal {morning}  brume de mer {sea} ({reach} m dans les terres)  collines {hills} (dès {base} m)  épaisseur du brouillard {depth} m"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -1909,7 +1909,7 @@ msgstr "Phase de la lune"
 #, machine
 msgctxt "dev.morning-fog"
 msgid "Morning fog"
-msgstr "Brume du matin"
+msgstr "Brouillard matinal"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

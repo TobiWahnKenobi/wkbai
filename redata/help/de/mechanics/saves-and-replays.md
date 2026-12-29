@@ -1,7 +1,7 @@
 ---
 title: Spielstände und Aufzeichnungen
 order: 220
-translation-of: e705cc676a03
+translation-of: 5dcc459c965d
 ---
 
 # Spielstände und Aufzeichnungen <!-- #saves-and-replays -->
@@ -25,11 +25,11 @@ wkbai schreibt Spielstände im Textformat des Originals und liest die Spielstän
 
 ## Aufzeichnungen <!-- #recordings -->
 
-> **wkbai.** Aufzeichnungen und Aufzeichnungen gibt es nur in wkbai.
+> **wkbai.** Aufzeichnungen und ihre Wiedergabe gibt es nur in wkbai.
 
 - Schalte in den Einstellungen der Lobby **Spiel aufzeichnen** ein. Auch der Host im Mehrspieler zeichnet auf, und in einem Lockstep-Spiel auch jeder Gast. Ein Gast kann die Spiele, denen er beitritt, auch von sich aus aufzeichnen ([die Option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
 - Eine Aufzeichnung ist kein Film: Sie hält den Start und jeden gegebenen Befehl fest, sodass sich das Spiel genau so wieder abspielen lässt, wie es verlief. Ein 25-Minuten-Spiel ohne menschliche Befehle braucht ein paar Bytes, eines mit deinen Befehlen etwas mehr.
-- Weil das Spiel noch einmal gespielt wird, kann eine Aufzeichnung aus einer anderen Version von wkbai anders verlaufen als das aufgezeichnete Spiel. Das gilt für Aufzeichnungen mit KI-Spielern aus 0.9.2 oder älter: Die KI spielt inzwischen anders.
+- Weil das Spiel noch einmal gespielt wird, kann eine Aufzeichnung aus einer anderen Version von wkbai anders verlaufen als das aufgezeichnete Spiel. Das gilt für Aufzeichnungen aus 0.9.2 oder älter, in denen KI-Spieler mitspielen oder geschossen wird: Die KI spielt inzwischen anders, und Geschosse treffen Einheiten viel öfter.
 - Aufzeichnungen liegen in `saved\Recordings`, ein Ordner je Spiel.
 - Lässt sich eine Aufzeichnung nicht weiterschreiben (etwa weil die Festplatte voll ist), endet sie beim letzten vollständig geschriebenen Teil, und das Spiel geht weiter; das [Protokoll](../troubleshooting.md#the-log) vermerkt es. Die Aufzeichnung läuft dann bis zu dieser Stelle. Eine Aufzeichnung, die gar nicht erst beginnen kann, hinterlässt nichts in der Liste.
 

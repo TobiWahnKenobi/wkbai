@@ -1,7 +1,7 @@
 ---
 title: Chasseresse de l'aube
 order: 10
-translation-of: a76e89f0e750
+translation-of: 1db6a7ebc47c
 ---
 
 # Chasseresse de l'aube
@@ -59,7 +59,7 @@ La chasseresse de l'aube est l'archère païenne : une flèche à 20 toutes les
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- construire : [Salle des guerriers](../buildings/hall-of-warriors.md) ou construire : [L'Homme d'osier](../buildings/wickerman.md)
+- construire : [Salle des guerriers](../buildings/hall-of-warriors.md)
 - Camp païen ou neutre seulement : le bouton disparaît dès que vous construisez ce bâtiment : [Église](../buildings/church-stone.md) (la voie impériale).
 <!-- /gen:needs -->
 

@@ -1,7 +1,7 @@
 ---
 title: Mercenaire
 order: 10
-translation-of: 4f665fa04218
+translation-of: 8ab09b0dc874
 ---
 
 # Mercenaire
@@ -44,7 +44,7 @@ Le mercenaire se paie uniquement en or (20 or à la [taverne](../buildings/taver
 
 - **L'infanterie lourde régulière.** Il inflige 17 toutes les 3 secondes à un [lancier](spearman.md) ; celui-ci lui rend 20 toutes les 2,5 secondes.
 - **La cavalerie** : un [chevalier](knight.md) lui inflige 19 par coup et n'en reçoit que 13.
-- **L'Archange et les démons** : les mercenaires inactifs s'enfuient devant eux.
+- **L'[Archange](michael.md), [Abaddon](abaddon.md) et le [béhémoth](behemoth.md)** : les mercenaires inactifs s'enfuient devant eux.
 - Il voit peu (champ de vision de 3) et se déplace lentement (vitesse de 3).
 
 ## Formé à / construit par <!-- #trained-at--built-by -->

@@ -1,7 +1,7 @@
 ---
 title: Brouillard de guerre et champ de vision
 order: 120
-translation-of: cbc250f557db
+translation-of: b353353108ee
 ---
 
 # Brouillard de guerre et champ de vision <!-- #fog-of-war-and-sight -->
@@ -31,7 +31,7 @@ Les bûcherons d'un ennemi peuvent donc raser un bois derrière le brouillard sa
 - Chaque type a un **champ de vision** (7 pour un paysan, soit 35 m ; davantage pour bien des soldats). Il se compte en cases de 5 m, dans les trois dimensions.
 - **La hauteur.** Chaque mètre d'une unité au-dessus du point le plus bas de la carte ajoute 0,6 m à son champ de vision. Un éclaireur sur une colline de 50 m voit 30 m plus loin que dans la vallée. Les bâtiments en profitent de la même façon.
 - **La portée de tir est le champ de vision.** Un archer tire aussi loin qu'il voit : un terrain élevé allonge donc aussi sa portée ([combat](combat.md#missiles)).
-- **La nuit et le temps** (propres à wkbai, quand le salon les active) le réduisent loin de toute lumière : la nuit à une valeur entre 0,40 et 0,70 selon la lune et les nuages ([vision de nuit](day-night.md#night-sight)), dans le brouillard à 0,6, dans un blizzard à la moitié ([voir par mauvais temps](seasons-weather.md#sight-in-bad-weather)).
+- **La nuit et le temps** (propres à wkbai, quand le salon les active) le réduisent loin de toute lumière : la nuit à une valeur entre 0,40 et 0,70 selon la lune et les nuages ([vision de nuit](day-night.md#night-sight)), dans le brouillard à 0,6, dans un blizzard à la moitié ([voir par mauvais temps](seasons-weather.md#sight-in-bad-weather)). Avec les [types de brouillard](seasons-weather.md#the-kinds-of-fog) activés dans le salon, le brouillard le plus dense n'en laisse que 0,25, et un brouillard peut aussi ne couvrir qu'une partie de la carte et n'y raccourcir la vue que là.
 - Certains pouvoirs et bâtiments modifient le champ de vision : la recherche de l'observatoire, les actes de Dieu *Visions* et *Cécité*, et d'autres cités sur leurs pages.
 
 ## Alliés <!-- #allies -->

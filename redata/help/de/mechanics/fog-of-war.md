@@ -1,7 +1,7 @@
 ---
 title: Kriegsnebel und Sicht
 order: 120
-translation-of: cbc250f557db
+translation-of: b353353108ee
 ---
 
 # Kriegsnebel und Sicht <!-- #fog-of-war-and-sight -->
@@ -31,7 +31,7 @@ Die Holzfäller eines Feindes können also einen Wald hinter dem Nebel abholzen,
 - Jeder Typ hat eine **Sichtweite** (ein Bauer 7, also 35 m; viele Soldaten mehr). Sie wird in Feldern von 5 m gezählt, in allen drei Richtungen.
 - **Höhe.** Jeder Meter, den eine Einheit über dem tiefsten Punkt der Karte steht, gibt 0,6 m Sicht dazu. Ein Späher auf einem Hügel in 50 m Höhe sieht 30 m weiter als einer im Tal. Gebäude gewinnen ebenso.
 - **Die Schussweite ist die Sichtweite.** Ein Bogenschütze schießt so weit, wie er sieht; hoher Boden verlängert also auch seine Reichweite ([Kampf](combat.md#missiles)).
-- **Nacht und Wetter** (nur in wkbai, wenn die Lobby sie einschaltet) verkürzen sie fern vom Licht: nachts je nach Mond und Wolken auf 0,40 bis 0,70 ([Sicht bei Nacht](day-night.md#night-sight)), im Nebel auf 0,6, im Schneesturm auf die Hälfte ([Sicht bei schlechtem Wetter](seasons-weather.md#sight-in-bad-weather)).
+- **Nacht und Wetter** (nur in wkbai, wenn die Lobby sie einschaltet) verkürzen sie fern vom Licht: nachts je nach Mond und Wolken auf 0,40 bis 0,70 ([Sicht bei Nacht](day-night.md#night-sight)), im Nebel auf 0,6, im Schneesturm auf die Hälfte ([Sicht bei schlechtem Wetter](seasons-weather.md#sight-in-bad-weather)). Sind die [Nebelarten](seasons-weather.md#the-kinds-of-fog) der Lobby an, lässt der dichteste Nebel nur 0,25 übrig, und ein Nebel kann auch nur in einem Teil der Karte liegen und die Sicht nur dort verkürzen.
 - Einige Kräfte und Gebäude ändern die Sicht: die Forschung des Observatoriums, die Taten Gottes *Visionen* und *Blindheit* und andere, die auf ihren Seiten stehen.
 
 ## Verbündete <!-- #allies -->

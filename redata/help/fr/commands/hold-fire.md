@@ -1,7 +1,7 @@
 ---
 title: Ne pas tirer
 order: 10
-translation-of: 0006de284864
+translation-of: b6bae4cac8bf
 ---
 
 # Ne pas tirer
@@ -37,5 +37,5 @@ Empêche les unités de tir et les bâtiments qui tirent d'ouvrir le feu d'eux-m
 ## Conseils <!-- #tips -->
 
 - Ne tirez pas pour rester caché ou pour laisser l'ennemi s'avancer dans un piège.
-- Ne pas tirer garde les munitions pour la cible de votre choix : archers et mousquetaires ne gaspilleront pas leurs flèches sur un éclaireur de passage.
+- Ne pas tirer garde les munitions pour la cible de votre choix : archers et mousquetaires ne gaspilleront pas leurs tirs sur un éclaireur de passage.
 - Cliquez sur [Tirer à volonté](fire-at-will.md) pour vos nouveaux engins de siège une fois qu'ils sont en place, sinon ils restent les bras croisés pendant que l'ennemi défile devant eux.

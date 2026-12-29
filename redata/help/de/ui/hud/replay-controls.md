@@ -48,4 +48,4 @@ Während die Aufzeichnung läuft, wird jedes Ereignis oben auf dem Bildschirm in
 - besiegte Spieler (ein rotes Kreuz);
 - aufgestiegene und gefallene Helden.
 
-> wkbai: Aufzeichnungen und Aufzeichnungen sind eine eigene Funktion von wkbai. „Spiel aufzeichnen“ in den Einstellungen der Lobby schaltet die Aufzeichnung ein.
+> wkbai: Aufzeichnungen und ihre Wiedergabe sind eine eigene Funktion von wkbai. „Spiel aufzeichnen“ in den Einstellungen der Lobby schaltet die Aufzeichnung ein.

@@ -63,7 +63,7 @@
   <text class="s" x="155" y="305">Bergfried → Burg</text>
   <rect class="ren" x="445" y="265" width="150" height="50" rx="6"/>
   <text class="h" x="460" y="287">Observatorium</text>
-  <text class="s" x="460" y="305">benötigt: Sägewerk</text>
+  <text class="s" x="460" y="305">eines von beiden nötig</text>
   <rect class="pag" x="755" y="265" width="150" height="50" rx="6"/>
   <text class="h" x="770" y="287">Mondtempel</text>
   <text class="s" x="770" y="305">Bergfried → Burg</text>
@@ -74,9 +74,9 @@
 
   <!-- tier 3 -->
   <rect class="imp" x="90" y="385" width="150" height="58" rx="6"/>
-  <text class="h" x="104" y="407">Erzengelstatue</text>
-  <text class="s" x="104" y="425">nach der Forschung</text>
-  <text class="s" x="104" y="439">Kreuzzug</text>
+  <text class="h" x="104" y="402">Statue des</text>
+  <text class="h" x="104" y="418">Erzengels</text>
+  <text class="s" x="104" y="436">nach dem Kreuzzug</text>
   <rect class="mix" x="265" y="385" width="160" height="58" rx="6"/>
   <text class="h" x="279" y="407">Skriptorium</text>
   <text class="s" x="279" y="425">Kathedrale und</text>

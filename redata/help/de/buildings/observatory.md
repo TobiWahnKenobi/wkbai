@@ -1,7 +1,7 @@
 ---
 title: Observatorium
 order: 10
-translation-of: 6ec4afb247fb
+translation-of: 45328e26ec7a
 ---
 
 # Observatorium
@@ -51,14 +51,14 @@ Das Observatorium blickt weit und plant große Werke: Es erforscht den [Tribok](
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Sägewerk](sawmill.md) oder Bau: [Der Weidenmann](wickerman.md) oder Bau: [Windmühle](windmill.md)
+- Bau: [Sägewerk](sawmill.md) oder Bau: [Windmühle](windmill.md)
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->
 
 <!-- gen:leads -->
 - **Forschung hier:** [Tribok](../upgrades/trebuchet.md), [Fernrohr](../upgrades/telescope.md)
-- **Der Bau schaltet frei:** [Behemoth](../units/behemoth.md), [Sprengkarren](../units/explosive-cart.md), [Spinnendämon](../units/horde-spewer.md), [Inquisitor](../units/inquisitor.md), [Arkanum](arcanum.md), [Bank](bank.md), [Statue des Erzengels](michael-statue.md), [Skriptorium](scriptorium.md), [Universität](university.md), [Der Weidenmann](wickerman.md), [Ausbau zur Zinnenmauer](../upgrades/unaligned-wall-to-technological-wall.md)
+- **Der Bau schaltet frei:** [Sprengkarren](../units/explosive-cart.md), [Arkanum](arcanum.md), [Bank](bank.md), [Skriptorium](scriptorium.md), [Universität](university.md), [Ausbau zur Zinnenmauer](../upgrades/unaligned-wall-to-technological-wall.md)
 <!-- /gen:leads -->
 
 ## Befehle <!-- #commands -->

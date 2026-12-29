@@ -1,7 +1,7 @@
 ---
 title: Formations
 order: 90
-translation-of: 9abf0f4bde53
+translation-of: cd776bd8af82
 ---
 
 # Formations <!-- #formations -->
@@ -72,4 +72,4 @@ Dans tous les cas, la formation marche à l'allure de son membre le plus lent.
 
 ![Une Ligne de piquiers tient face à la cavalerie, un Cercle derrière elle](shot:mech-formations-line-orb)
 
-> **wkbai.** Dans cette version de wkbai, une formation à l'arrêt sans ordre se tourne vers une attaque de flanc ou par l'arrière, quand les attaquants sont à plus de 50° de son axe : c'est une règle propre à wkbai. L'original ne fait jamais pivoter une formation ; ses membres ne font que la quitter. Cette version ne partage pas non plus encore les dégâts entre les membres : chacun encaisse en entier les coups qu'il reçoit. Les deux points sont en cours d'alignement sur l'original. Les versions précédentes de wkbai ne laissaient combattre que les trois premiers membres d'une formation, pendant que les autres regardaient ; désormais tous les membres combattent, comme dans l'original.
+> **wkbai.** Les versions précédentes de wkbai ne laissaient combattre que les trois premiers membres d'une formation, pendant que les autres regardaient ; désormais tous les membres combattent, comme dans l'original.

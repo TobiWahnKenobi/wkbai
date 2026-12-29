@@ -2,7 +2,7 @@
 title: Einen Nakama-Server betreiben
 order: 61
 parent: options
-translation-of: 3b77372b809d
+translation-of: f07ced25494c
 ---
 
 # Einen Nakama-Server betreiben <!-- #hosting-a-nakama-server -->
@@ -294,11 +294,11 @@ Das macht jeder Spieler einmal, auch der Besitzer des Servers:
 ## Prüfen, ob es funktioniert <!-- #check-that-it-works -->
 
 1. Öffne **Mehrspieler** und den Reiter **Spiele suchen**. Unter den Spielen des lokalen Netzwerks steht eine Überschrift mit dem Namen deines Servers. Während wkbai sich anmeldet, steht dort „(signing in)“, also „Anmeldung läuft“. Ist es bereit und niemand bietet ein Spiel an, steht dort „(keine Spiele gefunden)“. Steht dort „(failed: ...)“, also „fehlgeschlagen“, siehe [Probleme](#problems).
-
-wkbai meldet sich beim Start an und jedes Mal, wenn du auf der Seite „Online“ eine Einstellung änderst und OK drückst. Schlägt die Anmeldung fehl, etwa weil der Server noch nicht lief, versucht es wkbai etwa alle 15 Sekunden erneut, solange „Spiele suchen“ offen ist oder du auf diesem Server ein Spiel anbietest. Bricht die Verbindung ab, versucht es wkbai von selbst wieder, egal wo du in wkbai gerade bist, bis der Server antwortet.
 2. Eröffne ein Spiel: Wähle im Reiter **Neues Spiel** eine Karte und drücke **Erstellen**. Setze in der Lobby des Hosts in der Zeile [Anbieten über](../ui/frontend/multiplayer/host.md#offer-on) das Häkchen bei deinem Server. Ein Server, der nicht bereit ist, ist dort grau und zeigt seinen Zustand; halte die Maus darüber, um den Grund zu lesen.
 3. Auf einem anderen Computer (mit denselben Einstellungen) erscheint das Spiel innerhalb weniger Sekunden unter der Überschrift deines Servers. Dein eigenes Spiel siehst du in deiner eigenen Liste nie.
 4. Tritt ihm bei. Zuerst versucht wkbai eine direkte Verbindung; kommt sie nicht innerhalb von etwa 9 Sekunden zustande, wechselt es von selbst zum Relay.
+
+wkbai meldet sich beim Start an und jedes Mal, wenn du auf der Seite „Online“ eine Einstellung änderst und OK drückst. Schlägt die Anmeldung fehl, etwa weil der Server noch nicht lief, versucht es wkbai etwa alle 15 Sekunden erneut, solange „Spiele suchen“ offen ist oder du auf diesem Server ein Spiel anbietest. Bricht die Verbindung ab, versucht es wkbai von selbst wieder, egal wo du in wkbai gerade bist, bis der Server antwortet.
 
 wkbai schreibt auch in seine Konsolenausgabe, was passiert, in Zeilen, die mit `Matchmaking: Nakama` beginnen (zum Beispiel `signed in at ...` oder `sign-in failed: ...`).
 

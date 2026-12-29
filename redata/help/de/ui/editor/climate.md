@@ -1,7 +1,7 @@
 ---
 title: Klima
 order: 86
-translation-of: 0288015748d8
+translation-of: 1c3dbbbc16d1
 ---
 
 # Klima <!-- #climate -->
@@ -14,7 +14,7 @@ Der Abschnitt **Klima** legt das [Klima](../../mechanics/climate.md) der Karte f
 - **Klassisch (die Jahreszeiten des Spiels):** vier gleich lange Jahreszeiten mit etwa 12, 24, 11 und −3 °C und das Wetter des Spiels, wie im Originalspiel. In der gespeicherten Karte bleibt es klassisch.
 - **Eines der zehn Klimas** (von „Gemäßigt ozeanisch“ bis „Subarktisch“, dazu „Maritim subarktisch“): dieses Klima, egal was die Karte ergibt.
 
-**Die Karte ergibt** nennt das Klima, das aus dem Breitengrad und den Feldern folgt, und den Grund: zum Beispiel „Mediterran (38° N, 31 % Meer, 4 % Wald, Küste)“, mit „, Gebirge“ auf einer Karte mit großen Höhenunterschieden.
+**Die Karte ergibt** nennt das Klima, das aus dem Breitengrad und den Feldern folgt, und den Grund: zum Beispiel „Die Karte ergibt: Mediterran (38,0° N: 31 % Meer, 4 % Wald, 6 % Wüste, 0 % Schnee, Höhenunterschied 45 m)“, mit „, Gebirge“ hinter dem Klima auf einer Karte mit großen Höhenunterschieden und „ein Fluss von außerhalb“, wenn einer vom Rand hereinfließt.
 
 ## Neu messen <!-- #measure-again -->
 

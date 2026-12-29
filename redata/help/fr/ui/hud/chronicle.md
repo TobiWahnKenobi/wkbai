@@ -1,7 +1,7 @@
 ---
 title: Statistiques et chronologie
 order: 90
-translation-of: dead1560f9b0
+translation-of: 36dc19d6b508
 ---
 
 # Statistiques et chronologie <!-- #statistics-and-timeline -->

@@ -1,7 +1,7 @@
 ---
 title: Bauern und ihre Arbeit
 order: 20
-translation-of: cff017e28bac
+translation-of: 945875f645de
 ---
 
 # Bauern und ihre Arbeit <!-- #peasants-and-their-work -->
@@ -39,10 +39,10 @@ Wähle Bauern aus und rechtsklicke auf das, woran sie arbeiten sollen. Der Mausz
 
 Jede siebte Lieferung ist ein Ruhetag. Auf dem Rückweg davon besucht ein Bauer eine Andachtsstätte von dir oder einem Verbündeten im Umkreis von 50 m, wenn es eine gibt:
 
-- **[Kirche](../buildings/church-stone.md):** Er betet und trägt von da an **12** statt 10. Je mehr in einer Kirche gebetet wird ([Beten](../commands/pray-at-church.md)), desto größer ihre Frömmigkeit, und das bringt bis zu 3 mehr dazu.
-- **[Maibaum](../buildings/maypole.md):** Er tanzt und arbeitet von da an auf dem Feld mit **1,5-fachem** Ertrag, trägt aber die einfachen 10.
+- **[Kirche](../buildings/church-stone.md):** Er betet und trägt danach **12** statt 10. Je mehr in einer Kirche gebetet wird ([Beten](../commands/pray-at-church.md)), desto größer ihre Frömmigkeit, und das bringt bis zu 3 mehr dazu.
+- **[Maibaum](../buildings/maypole.md):** Er tanzt und arbeitet danach auf dem Feld mit **1,5-fachem** Ertrag, trägt aber die einfachen 10.
 
-Der letzte Besuch zählt: Ein Bauer, der nach dem Tanzen betet, verliert den Bonus des Tanzes, und umgekehrt.
+Der Bonus hält bis zum nächsten Ruhetag, an dem ein neuer Besuch ihn erneuert; ein Bauer, der dann keine Andachtsstätte findet, fällt auf die einfachen Werte zurück. Der letzte Besuch zählt: Ein Bauer, der nach dem Tanzen betet, verliert den Bonus des Tanzes, und umgekehrt.
 
 ## Gefahr <!-- #danger -->
 

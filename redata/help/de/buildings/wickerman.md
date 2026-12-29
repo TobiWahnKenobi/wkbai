@@ -1,7 +1,7 @@
 ---
 title: Der Weidenmann
 order: 10
-translation-of: a3d6257ce1b7
+translation-of: 1bace0fb7ea4
 ---
 
 # Der Weidenmann
@@ -52,7 +52,7 @@ Der Weidenmann ist die Krönung des rein heidnischen Weges. Sein Bau stärkt dei
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Bau: [Mondtempel](black-mass.md) oder Bau: [Observatorium](observatory.md)
+- Bau: [Mondtempel](black-mass.md)
 - Nur heidnische oder neutrale Seite: Die Schaltfläche verschwindet, sobald du dieses Gebäude baust: [Kirche](church-stone.md) (der imperiale Weg).
 - Erscheint, sobald du den Weg des Weidenmanns gewählt hast.
 <!-- /gen:needs -->
@@ -61,7 +61,7 @@ Der Weidenmann ist die Krönung des rein heidnischen Weges. Sein Bau stärkt dei
 
 <!-- gen:leads -->
 - **Forschung hier:** [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md)
-- **Der Bau schaltet frei:** [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md), [Behemoth](../units/behemoth.md), [Schlachtreiter](../units/heavy-horseman.md), [Kriegsreiter](../units/heavy-horseman-upgrade.md), [Spinnendämon](../units/horde-spewer.md), [Todeswurm](../units/infernal-engine.md), [Jägerin der Morgenröte](../units/pagan-archer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md), [Krieger der Sonne](../units/pagan-pikeman.md), [Observatorium](observatory.md)
+- **Der Bau schaltet frei:** [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md), [Behemoth](../units/behemoth.md), [Kriegsreiter](../units/heavy-horseman-upgrade.md), [Spinnendämon](../units/horde-spewer.md), [Jägerin der Sonne](../units/pagan-archer-upgrade.md), [Krieger der Sonne](../units/pagan-pikeman.md)
 - **Nach der Fertigstellung entsteht oder erscheint:** [Abaddon](../units/abaddon.md)
 <!-- /gen:leads -->
 

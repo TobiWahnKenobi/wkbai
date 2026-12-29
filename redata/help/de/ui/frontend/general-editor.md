@@ -2,7 +2,7 @@
 title: KI-General-Editor
 order: 100
 parent: ui/frontend/editors
-translation-of: 402e694726ff
+translation-of: f876286db083
 ---
 
 # KI-General-Editor <!-- #ai-general-editor -->
@@ -19,17 +19,17 @@ Das Bild, das den General in der Lobby und bei seinen Nachrichten im Spiel zeigt
 
 Der Name des Generals, höchstens 32 Zeichen: Klicke in das Feld und gib ihn ein (bei einem neuen General ist es leer). Er ist auch der Dateiname; Zeichen, die in Dateinamen nicht erlaubt sind, werden deshalb ignoriert. „KI-General speichern“ braucht einen Namen. Er erscheint in jeder [Sprache](help:option/language) so, wie du ihn eingegeben hast; übersetzt werden nur die Namen der Generäle, die zum Spiel gehören.
 
-## Stufe <!-- #category -->
+## Stufe <!-- #tier -->
 
 Die Schaltfläche unter den Pfeilen des Porträts, **Stufe: ...**: die Stufe des Generals, **Rekrut**, **Veteran** oder **Elite**. Ein Klick nimmt die nächste. Die Gefechtslobby führt den General unter dieser Stufe, und die Kampagne verteilt die Generäle nach Stufen.
 
-## Gesinnung <!-- #alignment -->
+## Pfad <!-- #path -->
 
 Die Schaltfläche unter der Stufe, **Pfad: ...**: auf welchem der drei Wege des Spiels der General steht, **Heidnisch**, **Renaissance** oder **Imperial**. Ein Klick nimmt den nächsten.
 
 ## Alles zufällig <!-- #randomise-all -->
 
-Gibt jedem Regler einen zufälligen Wert und wählt ein zufälliges Porträt. Name, Stufe, Gesinnung und Hintergrund bleiben.
+Gibt jedem Regler einen zufälligen Wert und wählt ein zufälliges Porträt. Name, Stufe, Pfad und Hintergrund bleiben.
 
 ## Militärisches Verhalten <!-- #military-behaviour -->
 

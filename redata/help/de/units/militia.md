@@ -1,7 +1,7 @@
 ---
 title: Miliz
 order: 10
-translation-of: e6c284dc2430
+translation-of: 574bcabdf17f
 ---
 
 # Miliz
@@ -40,7 +40,7 @@ Miliz sind Bauern mit Waffen. Du bekommst sie, indem du [Bauern zur Miliz einzie
 
 - **Richtige Soldaten.** Ein [Speerkämpfer](spearman.md) trifft Milizionäre mit 23 und steckt 12 ein; ein [Ritter](knight.md) tötet einen mit vier Schlägen.
 - **Ihr Rücken**, Rüstung 0.
-- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen flieht untätige Miliz.
+- Vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) flieht untätige Miliz.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

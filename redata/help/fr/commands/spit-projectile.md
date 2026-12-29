@@ -1,7 +1,7 @@
 ---
 title: Cracher un calcul biliaire
 order: 10
-translation-of: 2a6df723ab5c
+translation-of: 89aa4945dbfb
 ---
 
 # Cracher un calcul biliaire
@@ -22,7 +22,7 @@ La moins chère des trois attaques à distance du [ver de mort](../units/inferna
 - **Zone :** un calcul qui touche une unité à terre, ou le sol, blesse toutes les unités à moins de 8 m pour un dixième des dégâts, moins leur armure : les vôtres et celles de vos alliés aussi.
 - **Coût :** 2 points de mana. La barre de mana du ver de mort contient 60 points ; elle est vide au départ. Elle se remplit toute seule : 2 points toutes les 2 s environ, et 10 toutes les 5 s à moins de 25 m d'un [chariot de ravitaillement](../units/supply-wagon.md) ou d'une caserne, d'une armurerie, d'un fort, d'une tour de guet, d'un donjon, d'un château ou d'un palais (50 m avec la [logistique](../upgrades/logistics.md)). Le bouton est grisé quand il n'y a pas assez de mana.
 - **Un tir par ordre :** le ver de mort crache une fois (son animation dure environ 5 s), puis attend l'ordre suivant.
-- **Visée :** aucun tirage au sort ne décide si le coup touche. La dispersion augmente avec la distance, jusqu'à environ 8 m de part et d'autre à portée maximale, et se réduit jusqu'à 2 m avec l'[expérience](../mechanics/experience.md).
+- **Visée :** aucun tirage au sort ne décide si le coup touche. La dispersion augmente avec la distance, jusqu'à environ 8 m de part et d'autre à portée maximale, et se réduit jusqu'à 2 m avec l'[expérience](../mechanics/experience.md). Un tir sur un bâtiment n'est pas dispersé. En chemin, le projectile traverse vos propres unités et celles de vos alliés.
 - Donner cet ordre désactive [Ne pas tirer](hold-fire.md). Un ver de mort qui vient d'être créé a la consigne « Ne pas tirer ».
 
 ## Proposé par <!-- #offered-by -->

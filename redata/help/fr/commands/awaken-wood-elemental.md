@@ -1,7 +1,7 @@
 ---
 title: Éveiller l'élémentaire de bois
 order: 10
-translation-of: 853386072fa9
+translation-of: 57748c290cc0
 ---
 
 # Éveiller l'élémentaire de bois
@@ -15,7 +15,7 @@ L'[archidruide](../units/arch-druid.md) éveille un arbre et le change en [élé
 - **Cible :** un arbre sur pied (pin ou feuillu). Faites un clic droit dessus ; le curseur change au-dessus d'un arbre quand l'archidruide a assez de mana.
 - **Portée :** il s'en approche à pied (à moins de 5 m).
 - **Effet :** l'arbre se ratatine en 15 s environ et l'élémentaire se dresse à sa place.
-- **Coût :** 75 mana. La barre de mana de l'archidruide contient 200 points. Elle remonte de 2 toutes les 1,9 s (environ 3 minutes de vide à pleine), moins vite tant que ses élémentaires vivent (voir [Éveiller l'élémentaire de bois](awaken-wood-elemental.md)). Les chariots de ravitaillement ne la remplissent pas.
+- **Coût :** 75 mana. La barre de mana de l'archidruide contient 200 points. Elle remonte de 2 toutes les 1,9 s (environ 3 minutes de vide à pleine), moins vite tant que ses élémentaires vivent (voir Entretien ci-dessous). Les chariots de ravitaillement ne la remplissent pas.
 - **Entretien :** tant que l'élémentaire vit, la barre remonte un quart moins vite (1,5 au lieu de 2 toutes les 1,9 s). Le rythme normal revient à sa mort. Un élémentaire de pierre ralentit la remontée de 0,66 et un élémentaire d'or de 1 : avec assez d'élémentaires, la barre ne remonte plus du tout.
 - **Limites :** si l'archidruide meurt, ses élémentaires de bois redeviennent des arbres.
 

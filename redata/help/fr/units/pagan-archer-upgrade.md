@@ -1,7 +1,7 @@
 ---
 title: Chasseresse du soleil
 order: 10
-translation-of: 338146ab3249
+translation-of: 4a8c1d00626e
 ---
 
 # Chasseresse du soleil

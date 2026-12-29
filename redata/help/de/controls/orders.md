@@ -1,7 +1,7 @@
 ---
 title: Befehle
 order: 40
-translation-of: 839cd6ef24e1
+translation-of: d125d23f6566
 ---
 
 # Befehle <!-- #orders -->
@@ -68,7 +68,7 @@ Das sind die Befehle „Folgen“ und „Bewachen“ aus den Spieldaten; sie wer
 
 ## Halt <!-- #halt -->
 
-**H** hält die Auswahl sofort an, wie ihre Schaltfläche „Halt“. Eine angehaltene Formation stellt sich dort, wo sie steht, neu auf.
+**H** hält die Auswahl sofort an. Eine angehaltene Formation stellt sich dort, wo sie steht, neu auf.
 
 ## Eigenes zerstören <!-- #destroying-your-own -->
 

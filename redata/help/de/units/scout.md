@@ -1,7 +1,7 @@
 ---
 title: Späher
 order: 10
-translation-of: c84d3aff72b0
+translation-of: f238741e37e9
 ---
 
 # Späher
@@ -46,8 +46,8 @@ Der Späher erkundet. Er ist schnell (Tempo 8) und sieht 100 m weit (Sichtweite 
 ## Schwach gegen <!-- #weak-against -->
 
 - **Alles.** Für leichte Kavallerie sind Späher ein ideales Ziel, und sie ist schneller.
-- **Türme**, deren Reichweite für seine 50 Trefferpunkte zu groß ist.
-- Vor dem [Erzengel](michael.md) und ähnlichen Dämonen fliehen untätige Späher.
+- **Türme:** Mit 50 Trefferpunkten hält er in ihrer Nähe nicht lange durch.
+- Vor dem [Erzengel](michael.md), [Abaddon](abaddon.md) und dem [Behemoth](behemoth.md) fliehen untätige Späher.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

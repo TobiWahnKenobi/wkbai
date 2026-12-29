@@ -1,7 +1,7 @@
 ---
 title: Tribok
 order: 10
-translation-of: 82be15575756
+translation-of: a4452e819bf2
 ---
 
 # Tribok
@@ -33,7 +33,7 @@ blueprint: Trebuchet
 
 ## Rolle <!-- #role -->
 
-Der Tribok ist ein riesiges Belagerungskatapult: etwa alle 12 Sekunden ein Stein mit 75 Schaden (65 an Gebäuden), von 20 m bis 160 m Entfernung. Ein [Sappeur](sapper.md) baut ihn für 200 Nahrung und 500 Holz nach der Forschung [Tribok](../upgrades/trebuchet.md) im [Observatorium](../buildings/observatory.md); der Bau dauert 40 Sekunden. Ein so gebauter Tribok hat 400 Trefferpunkte, Rüstung 5 rundum und **kann sich nicht bewegen**.
+Der Tribok ist ein riesiges Belagerungskatapult: etwa alle 12 Sekunden ein Stein mit 75 Schaden (65 an Gebäuden), von 20 m bis 160 m Entfernung. Ein [Sappeur](sapper.md) baut ihn für 200 Nahrung und 500 Holz nach der Forschung [Tribok](../upgrades/trebuchet.md) im [Observatorium](../buildings/observatory.md); der Bau dauert 40 Sekunden. Ein so gebauter Tribok hat 400 Trefferpunkte (die 300 in der Tabelle gehören zu einer anderen Ausführung in den Spieldaten), Rüstung 5 rundum und **kann sich nicht bewegen**.
 
 ![Ein Tribok beschießt einen feindlichen Turm](shot:gamedata-trebuchet)
 

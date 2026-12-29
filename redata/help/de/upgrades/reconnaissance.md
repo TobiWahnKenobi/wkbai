@@ -1,7 +1,7 @@
 ---
 title: Gemeinsame Sicht
 order: 10
-translation-of: 7eb85daca809
+translation-of: 10a3ac925cbc
 ---
 
 # Gemeinsame Sicht
@@ -21,7 +21,7 @@ translation-of: 7eb85daca809
 
 ## Rolle <!-- #role -->
 
-Eine Forschung des Handelspostens, die deine Aufklärung verbessert.
+Eine Forschung des Handelspostens, die deine Sicht mit deinen Verbündeten teilt: Sie sehen, was deine Einheiten sehen ([Kriegsnebel](../mechanics/fog-of-war.md#allies)).
 
 ## Erforscht in <!-- #researched-at -->
 
@@ -49,4 +49,5 @@ Eine Forschung des Handelspostens, die deine Aufklärung verbessert.
 
 ## Tipps <!-- #tips -->
 
-- Passt gut zu ein paar [Spähern](../units/scout.md).
+- Sie hilft deinen Verbündeten, nicht dir: Durch ihre Einheiten siehst du erst, wenn auch sie sie erforscht haben. Ohne Verbündete bringt sie nichts.
+- Ist in der Lobby **Teamaufklärung** an, teilen Verbündete ihre Sicht von Anfang an, und niemand braucht diese Forschung.

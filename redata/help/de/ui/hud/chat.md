@@ -1,7 +1,7 @@
 ---
 title: Chat und Hinweise
 order: 60
-translation-of: 85f8d130b2d5
+translation-of: b284559e6567
 ---
 
 # Chat und Hinweise <!-- #chat-and-notices -->
@@ -19,6 +19,8 @@ In einem Mehrspielerspiel stehen die letzten Nachrichten links auf dem Bildschir
 3. **Tab** wechselt die Empfänger: „Sagen:“ geht an alle Spieler, „An Verbündete:“ (in Blau) nur an die Spieler, die mit dir verbündet sind. Die Wahl bleibt für deine nächste Nachricht bestehen.
 4. **Eingabe** schickt sie ab; **Esc** schließt die Zeile, ohne etwas zu senden.
 
+Solange die Zeile offen ist, nimmt das Spiel keine Tasten an: W und die anderen Buchstaben gehen in den Text.
+
 Eine Nachricht fasst bis zu etwa 200 Buchstaben (mit Akzenten und anderen Schriften weniger). Fünf kannst du auf einmal schicken, danach eine pro Sekunde: Weitere verwirft der Host und meldet dir „(Zu viele Zeilen auf einmal: Warte einen Moment.)“.
 
 Eine Nachricht an die Verbündeten erscheint in blassem Blau, mit „(an Verbündete)“ hinter dem Namen des Absenders, und nur auf den Bildschirmen des Absenders und der Spieler, die in diesem Moment mit ihm verbündet sind. Zuschauer sehen sie nicht, ebenso wenig besiegte Spieler, die noch zusehen (solange andere noch spielen, erreicht auch der eigene Chat eines solchen Zuschauers nur andere Zuschauer).
@@ -26,8 +28,6 @@ Eine Nachricht an die Verbündeten erscheint in blassem Blau, mit „(an Verbün
 ### Chat der Zuschauer <!-- #spectators-chat -->
 
 Zuschauer lesen die Nachrichten an alle Spieler (nicht die an Verbündete), aber was ein Zuschauer schreibt, geht nur an die anderen Zuschauer. In ihrer Zeile steht „An Zuschauer:“ (Tab ändert das nicht), und ihre Nachrichten erscheinen in blassem Grau mit „(Zuschauer)“ hinter dem Namen. Der Host reicht sie vom Computer des einen Zuschauers an die anderen weiter: Sie erreichen nie den Computer eines Spielers und stehen in keiner Aufzeichnung. Wer über ein [Zuschauer-Relay](../../multiplayer/spectator-relay.md) zusieht, schreibt nur den anderen Zuschauern dieses Relays.
-
-Solange die Zeile offen ist, nimmt das Spiel keine Tasten an: W, Esc und alle anderen gehen in den Text.
 
 ## Hinweise <!-- #notices -->
 
