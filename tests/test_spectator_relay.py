@@ -136,7 +136,7 @@ class SpectatorRelayTest(unittest.TestCase):
 
     def host_and_guest(self, relay_port, key, extra_settings=(), delay=5, host_test=None):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, spectatorRelay='127.0.0.1:%d' % relay_port,
                                        spectatorRelayKey=key, spectatorRelayGame='testgame', lobbyTest=dict({
                                            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'spectatorPassword': 'peek',
@@ -309,7 +309,7 @@ class SpectatorRelayTest(unittest.TestCase):
         first, first_guest, _, _ = self.host_and_guest(relay_port, 'k3y')
         self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame registered' in relay.text(), 240), relay.text())
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host2', dict(common, lockstepMultiplayer=True, spectatorRelay='127.0.0.1:%d' % relay_port,
                                         spectatorRelayKey='k3y', spectatorRelayGame='second', lobbyTest={
                                             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
@@ -336,7 +336,7 @@ class SpectatorRelayTest(unittest.TestCase):
         f.write_text('// the spectator relay test mod\n')
         relay, relay_port = self.relay('k3y')
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, modsPath=str(mods), spectatorRelay='127.0.0.1:%d' % relay_port,
                                        spectatorRelayKey='k3y', spectatorRelayGame='modgame', lobbyTest={
                                            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
@@ -543,7 +543,7 @@ class SpectatorRelayTest(unittest.TestCase):
             shutil.copytree(folder, users[who] / 'saved' / 'Maps' / (name + '.wkbai'))
         relay, relay_port = self.relay('k3y')
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, userPath=str(users['HostUser']), lockstepMultiplayer=True,
                                        spectatorRelay='127.0.0.1:%d' % relay_port, spectatorRelayKey='k3y', spectatorRelayGame='mapgame',
                                        lobbyTest={'host': name + '.wkbai', 'guestSlot': 2, 'startAfter': 3000,
@@ -575,7 +575,7 @@ class SpectatorRelayTest(unittest.TestCase):
 
     def test_direct_password(self):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'password': 'play', 'spectatorPassword': 'peek',
             'settings': ['allowSpectators=1', 'aiTakeOver=1']}))

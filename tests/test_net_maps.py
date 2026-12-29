@@ -75,7 +75,7 @@ class NetMapsTest(unittest.TestCase):
 
     def play(self, guest_user, matchmaking=None):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': matchmaking or {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': matchmaking or {'local': {'targets': []}}}
         host_user = self.user_with_map('HostUser')
         host = self.start('Host', dict(common, userPath=str(host_user), lockstepMultiplayer=True, lobbyTest={
             'host': MAP + '.wkbai', 'guestSlot': 2, 'startAfter': 3000, 'offer': ['nakama'] if matchmaking else []}))
@@ -153,7 +153,7 @@ class NetMapsTest(unittest.TestCase):
 
     def test_join_running(self):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, userPath=str(self.user_with_map('HostUser')), lockstepMultiplayer=False, lobbyTest={
             'host': MAP + '.wkbai', 'solo': True, 'slots': 'H;c1|A;c2'}))
         ok = tm.wait_for(lambda: GAME_RUNS in host.text(), 600)

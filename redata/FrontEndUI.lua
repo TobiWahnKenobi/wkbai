@@ -2601,9 +2601,9 @@ Screens.mpguest = {
 		if button(mpGuestReady and tr("fe.not-ready-2", "Not ready") or tr("fe.ready-2", "Ready"), X(669), Y(1032), L(182), L(24), status == "connected" and state ~= "" and md.state == "") then
 			request("lobby_request", "ready " .. (mpGuestReady and 0 or 1))
 		end
-		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then Screens.mpguest.onEscape() end
+		if button(T("FRONT_END_BUTTON_BACK"), X(869), Y(1032), L(182), L(24)) then request("leave_lobby", "Back") end
 	end,
-	onEscape = function() request("leave_lobby") end,
+	onEscape = function() request("leave_lobby", "Esc") end,
 }
 
 -- Campaigns ----------------------------------------------------------------------------
