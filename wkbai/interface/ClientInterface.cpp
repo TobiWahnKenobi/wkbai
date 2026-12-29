@@ -3516,6 +3516,19 @@ void ClientInterface::drawEnvironmentDebug()
 	if (ImGui::Button(TrId("dev.random", "Random").c_str()))
 		send("weatherCover", -1.0f);
 	ImGui::EndDisabled();
+	// how uneven that cover is (banks and gaps): random for each spell, or held (100 %: the plain strength)
+	static int banks = 100;
+	if (!ImGui::IsAnyItemActive())
+		banks = (int)std::lround(g_environment.weatherBanks * 100.0f);
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt(es.weatherBanks < 0 ? "Cloud banks (random)###banks" : "Cloud banks (held)###banks", &banks, 0, 200, "%d%%");
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		send("weatherBanks", (float)banks);
+	ImGui::SameLine();
+	ImGui::BeginDisabled(es.weatherBanks < 0);
+	if (ImGui::Button("Random##banks"))
+		send("weatherBanks", -1.0f);
+	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	// how often it changes (custom's limits and weathers: the lobby's)

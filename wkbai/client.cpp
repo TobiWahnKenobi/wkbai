@@ -1377,6 +1377,15 @@ void Client::tick()
 				{
 					const uint8_t cover = br.readUint8();
 					es.weatherCover = cover == 255 ? -1 : cover;
+					const uint8_t banks = br.readUint8();
+					es.weatherBanks = banks == 255 ? -1 : banks;
+					// (tests/test_lockstep.py's test_banks_held reads this: the held value as a guest got it)
+					static int saidBanks = -2;
+					if (es.weatherBanks != saidBanks) {
+						saidBanks = es.weatherBanks;
+						if (saidBanks >= 0) printf("Client: cloud banks held at %d %%\n", saidBanks);
+						else printf("Client: cloud banks by the weather\n");
+					}
 				}
 				// the climate's calendar (ServerEnvironment::send)
 				es.climateClass = br.readUint8();

@@ -72,6 +72,10 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "weatherCover=%d\n", weatherCover);
 		out += buf;
 	}
+	if (weatherBanks >= 0) {
+		snprintf(buf, sizeof(buf), "weatherBanks=%d\n", weatherBanks);
+		out += buf;
+	}
 	// (only off 47: the text of a game without a latitude stays as it was)
 	if (latitude != 47.0f) {
 		snprintf(buf, sizeof(buf), "latitude=%.9g\n", latitude);
@@ -166,6 +170,35 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre)
 	return range[weather][0] + (range[weather][1] - range[weather][0]) * r;
 }
 
+float WeatherBanksFor(int weather, float spellSeed)
+{
+	// (the user, 2026-12-29: "can we have it variable? Sometimes as it is now, sometimes weaker,
+	// sometimes stronger?"; a closed deck has no banks whatever stands here, CloudCover)
+	static const float range[WEATHER_COUNT][2] = {
+		{ 1.0f, 1.0f }, // clear
+		{ 0.3f, 1.5f }, // cloudy: never an even field, less torn than a gale (the user's range, 2026-12-29)
+		{ 0.3f, 1.0f }, // rain
+		{ 0.3f, 1.0f }, // heavy rain
+		{ 1.0f, 1.0f }, // thunderstorm (its cells are its banks)
+		{ 0.0f, 0.0f }, // fog
+		{ 0.3f, 1.0f }, // snow
+		{ 0.3f, 1.0f }, // blizzard
+		{ 1.0f, 1.0f }, // heatwave
+		{ 1.0f, 1.0f }, // drought
+		{ 0.9f, 1.8f }, // showers: heaps of cloud and blue between
+		{ 0.3f, 1.0f }, // sleet
+		{ 1.1f, 1.8f }, // gale: torn
+	};
+	if (weather < 0 || weather >= WEATHER_COUNT)
+		return 1.0f;
+	uint32_t h;
+	memcpy(&h, &spellSeed, 4);
+	h ^= (uint32_t)(weather + 31) * 0x85EBCA6Bu; // (another draw than the cover's)
+	h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16;
+	const float r = (h & 0xFFFFFF) / 16777216.0f;
+	return range[weather][0] + (range[weather][1] - range[weather][0]) * r;
+}
+
 bool EnvironmentSettings::apply(const std::string& name, float v)
 {
 	const int i = (int)v;
@@ -183,6 +216,7 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, WEATHER_CLASSIC_COUNT);
 	else if (name == "cloudCover") skyCover = std::clamp(i, 0, 100);
 	else if (name == "weatherCover") weatherCover = v < 0.0f ? -1 : std::clamp(i, 0, 100);
+	else if (name == "weatherBanks") weatherBanks = v < 0.0f ? -1 : std::clamp(i, 0, 200);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);
