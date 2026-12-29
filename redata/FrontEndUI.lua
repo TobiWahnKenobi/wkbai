@@ -1883,7 +1883,8 @@ local function weatherTab()
 	-- peasants' (as their two switches), the cheat mode's F9 note under it
 	if s.seasons ~= 0 then
 		switch("riverCurrents", tr("fe.river-currents", "River currents"), X(1000), Y(962))
-		switch("fogKinds", tr("fe.fog-kinds", "Kinds of fog"), X(1000), Y(1028))
+		-- (beside the seasons' switch: the rows here are full, below them the Back button)
+		switch("fogKinds", tr("fe.fog-kinds", "Kinds of fog"), X(520), Y(444))
 	end
 	-- cheat mode: the F9 panel (a skirmish against the AI only, never in multiplayer)
 	if skirmish.multiplayer then

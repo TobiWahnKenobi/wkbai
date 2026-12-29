@@ -69,11 +69,10 @@ void FogToSight(NightSight& sight, const EnvironmentState& s, Terrain* t);
 // extinction and the fog's top, in the renderers' FogBuffer (AirFog.h, LocalFogDepth). The look only.
 struct FogGridView {
 	static constexpr int SIZE = 64;       // cells each way
-	static constexpr float EDGE = 400.0f; // fading out this far beyond the map (m)
 	bool on = false;
 	float most = 0.0f;       // the strongest fog of all (0-1)
 	float info[8] = {};      // AirFog.h's FogGrid and FogGrid2
-	uint32_t cells[SIZE * SIZE / 2] = {}; // two to a uint, 16 bits each: extinction, then the top
+	uint32_t cells[SIZE * SIZE / 2] = {}; // two to a uint, 16 bits each: extinction (8), the top (7), cloud on the hills (1)
 };
 extern FogGridView g_fogGrid;
 void FillFogGrid(FogGridView& grid, const FogMap& m, const EnvironmentState& s);

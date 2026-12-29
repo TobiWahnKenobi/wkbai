@@ -136,6 +136,8 @@ void Test_FogKinds()
 				valley += fm->valley[i] > 0.4f;
 				coast += fm->seaAway[i] > 0.0f && fm->seaAway[i] < 200.0f;
 			}
+			const int top = (int)(std::max_element(fm->ground.begin(), fm->ground.end()) - fm->ground.begin());
+			printf("FOGKINDS %s: the highest block %.0f m at (%.0f, %.0f)\n", map, fm->ground[top], (top % fm->width + 0.5f) * FogMap::BLOCK, (top / fm->width + 0.5f) * FogMap::BLOCK);
 			snprintf(what, sizeof(what), "%d x %d blocks in %.1f ms, heights %.0f to %.0f m, %.0f%% of it valley, %s, %.0f%% of it within 200 m of the sea, the sea one way %.2f", fm->width, fm->height, ms,
 				fm->low, fm->high, 100.0f * valley / fm->valley.size(), fm->sea ? "a sea" : "no sea", 100.0f * coast / fm->valley.size(), fm->seaOneWay);
 			check(again.valley == fm->valley && again.seaAway == fm->seaAway && again.ground == fm->ground && valley > 0, M + what);

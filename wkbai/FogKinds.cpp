@@ -269,17 +269,25 @@ void FillFogGrid(FogGridView& grid, const FogMap& m, const EnvironmentState& s)
 	grid.most = 0.0f;
 	if (m.ground.empty())
 		return;
-	// extinction at full strength (1/m): 130 m of sight in morning fog, 200 m in sea fog, 160 m in cloud
-	constexpr float MORNING_X = 0.030f, SEA_X = 0.020f, HILL_X = 0.025f;
+	// extinction at full strength (1/m): 130 m of sight in morning fog, 360 m in sea
+	// fog (a deep bank under the whole view: at 200 m the coast was gone from the game's camera), 160 m in cloud
+	constexpr float MORNING_X = 0.030f, SEA_X = 0.011f, HILL_X = 0.025f;
 	static std::vector<float> ext, top;
+	static std::vector<uint8_t> cloud;
+	std::vector<float> hillX, hillTop; // (the cloud on the hills by itself: extinction, and it times its top)
+	if (s.hillFog > 0.0f) {
+		hillX.assign((size_t)N * N, 0.0f);
+		hillTop.assign((size_t)N * N, 0.0f);
+	}
 	ext.assign((size_t)N * N, 0.0f);
 	top.assign((size_t)N * N, 0.0f);
+	cloud.assign((size_t)N * N, 0);
 	float mostX = 0.0f, topLow = 1e9f, topHigh = -1e9f;
 	for (int cz = 0; cz < N; cz++)
 		for (int cx = 0; cx < N; cx++) {
 			const int x0 = cx * m.width / N, x1 = std::max(x0 + 1, ((cx + 1) * m.width + N - 1) / N);
 			const int z0 = cz * m.height / N, z1 = std::max(z0 + 1, ((cz + 1) * m.height + N - 1) / N);
-			float x = 0.0f, t = 0.0f, weight = 0.0f;
+			float x = 0.0f, t = 0.0f, weight = 0.0f, hill = 0.0f, hillT = 0.0f;
 			int n = 0;
 			for (int z = z0; z < std::min(z1, m.height); z++)
 				for (int bx = x0; bx < std::min(x1, m.width); bx++, n++) {
@@ -287,21 +295,44 @@ void FillFogGrid(FogGridView& grid, const FogMap& m, const EnvironmentState& s)
 					const LocalFog f = LocalFogAt(m, s, i);
 					const float a = f.morning * MORNING_X, b = f.sea * SEA_X, c = f.hill * HILL_X;
 					grid.most = std::max(grid.most, f.most());
-					const float e = std::max({ a, b, c });
+					hill += c;
+					hillT += c * (m.ground[i] + 45.0f);
+					const float e = std::max(a, b);
 					if (e <= 0.0f)
 						continue;
-					const float high = a >= b && a >= c ? std::max(m.floor[i], m.ground[i] - 6.0f) + 12.0f + 16.0f * f.morning
-						: b >= c ? std::max(m.seaLevel + 40.0f + 35.0f * f.sea, m.ground[i] + 14.0f)
-						: m.ground[i] + 60.0f;
+					const float high = a >= b ? std::max(m.floor[i], m.ground[i] - 6.0f) + 12.0f + 16.0f * f.morning
+						: std::max(m.seaLevel + 25.0f + 30.0f * f.sea, m.ground[i] + 14.0f);
 					x += e;
 					t += e * high;
 					weight += e;
 				}
+			const size_t k = (size_t)cz * N + cx;
+			if (n > 0 && hill > 0.0f) {
+				hillX[k] = hill / n;
+				hillTop[k] = hillT / n;
+			}
 			if (n == 0 || weight <= 0.0f)
 				continue;
-			const size_t k = (size_t)cz * N + cx;
 			ext[k] = x / n;
 			top[k] = t / weight;
+		}
+	// the cloud lies around the hilltops, 60 m out from the slopes and with an even top: just over
+	// the ground it was thick in the gullies and thin on the ribs, streaks down the slopes
+	if (!hillX.empty()) {
+		const float cell = FogMap::BLOCK * std::min(m.width, m.height) / N;
+		const int r = std::clamp((int)(60.0f / cell + 0.5f), 1, 8);
+		const std::vector<float> meanX = MeanAround(hillX, N, N, r), meanTop = MeanAround(hillTop, N, N, r);
+		for (int k = 0; k < N * N; k++) {
+			const float e = std::min(2.0f * meanX[k], s.hillFog * HILL_X);
+			if (e > ext[k]) {
+				ext[k] = e;
+				top[k] = meanTop[k] / meanX[k];
+				cloud[k] = 1;
+			}
+		}
+	}
+	for (int k = 0; k < N * N; k++)
+		if (ext[k] > 0.0f) {
 			mostX = std::max(mostX, ext[k]);
 			topLow = std::min(topLow, top[k]);
 			topHigh = std::max(topHigh, top[k]);
@@ -313,13 +344,13 @@ void FillFogGrid(FogGridView& grid, const FogMap& m, const EnvironmentState& s)
 		uint32_t two = 0;
 		for (int j = 0; j < 2; j++) {
 			const uint32_t e = (uint32_t)std::clamp((int)(ext[k + j] / mostX * 255.0f + 0.5f), 0, 255);
-			const uint32_t h = e ? (uint32_t)std::clamp((int)((top[k + j] - topLow) / range * 255.0f + 0.5f), 0, 255) : 0u;
-			two |= (e | h << 8) << (16 * j);
+			const uint32_t h = e ? (uint32_t)std::clamp((int)((top[k + j] - topLow) / range * 127.0f + 0.5f), 0, 127) : 0u;
+			two |= (e | h << 8 | (uint32_t)cloud[k + j] << 15) << (16 * j);
 		}
 		grid.cells[k / 2] = two;
 	}
 	const float info[8] = { 1.0f, 1.0f / (m.width * FogMap::BLOCK), 1.0f / (m.height * FogMap::BLOCK), topLow,
-		range, mostX, FogGridView::EDGE, topLow + range };
+		range, mostX, s.cloudBase, topLow + range };
 	std::copy(std::begin(info), std::end(info), grid.info);
 	grid.on = true;
 }
