@@ -60,8 +60,6 @@ wkbai is still being worked on. In this version:
 - **Cheat codes:** the original's chat cheat codes don't exist. wkbai has a cheat mode in the skirmish lobby instead ([Cheat mode](ui/frontend/skirmish/weather.md#cheat-mode)).
 - **Campaigns** are kept in wkbai's own files: the original's campaign profiles can't be loaded ([Campaign](ui/frontend/campaign.md)).
 - **Movement:** every land unit follows the same land rules ([movement and terrain](mechanics/movement.md)).
-- **Combat:** missiles can still hit allied units ([combat](mechanics/combat.md)).
-- **Formations** don't share damage among their members, and a standing formation turns to face an attack on its flank ([formations](mechanics/formations.md)).
 - **Voices:** units don't answer with a voice when selected ([selecting](controls/selection.md)).
 - **Disguises:** the tooltip of a disguised unit names what it really is ([disguises and spies](mechanics/disguises-and-spies.md)).
 - **Saves:** the AI's plan in progress starts again after loading ([saves and replays](mechanics/saves-and-replays.md#not-kept-by-a-save)).
