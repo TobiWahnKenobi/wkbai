@@ -43,6 +43,9 @@ struct EnvironmentSettings {
 	// for each spell of weather around its kind's own (the clients draw it; WeatherCoverFor),
 	// 0-100 that cover in percent whatever the weather
 	int weatherCover = -1;
+	// how uneven that cover is ("weatherBanks", the debug panel's): below 0 random for each spell
+	// (WeatherBanksFor), 0-200 that strength in percent of the plain one
+	int weatherBanks = -1;
 	// how often the seasons' weather changes ("weatherStability"): 0 frequent (1-4 min between
 	// changes), 1 normal (3-10 min), 2 seldom (8-20 min), 3 random (the default: as before, 10-35%
 	// of a season, from 45 s to 10 min), 4 custom: between weatherMinChange and weatherMaxChange
@@ -171,6 +174,10 @@ const char* WeatherName(int weather);
 // cloudy day from a few broken clouds to nearly overcast), the same on every client: from the
 // spell's seed (its end time, as the server sends it); centre: the middle of the kind's range
 float WeatherCoverFor(int weather, float spellSeed, float* centre = nullptr);
+// how uneven the spell's cloud cover is (the clouds' banks and gaps, CloudCover): 1 the plain
+// strength, below it more even, above it stronger banks; by the kind of weather (showers and gales
+// broken, a cloudy day anything from even to banked) and random per spell, from the same seed
+float WeatherBanksFor(int weather, float spellSeed);
 const char* SeasonName(int season);
 const char* WeatherStabilityName(int stability);
 const char* MoonPhaseName(int setting); // EnvironmentSettings::moonPhase's (0 "Natural")
@@ -361,6 +368,7 @@ struct EnvironmentView {
 	// its cloud cover (0-1; EnvironmentSettings::weatherCover or WeatherCoverFor): the dynamic
 	// clouds' instead of their preset's; below 0 the preset's
 	float weatherCover = -1.0f;
+	float weatherBanks = 1.0f;    // how uneven that cover is (WeatherBanksFor; 1 without the seasons' weather)
 	// the air's humidity (0-1) from the weather, the season, the time of day (dew in the
 	// morning) and the wet ground: the light shafts of the sun and the moon are stronger in moist
 	// air (1 without the seasons' weather: the plain strength)

@@ -3096,6 +3096,7 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	// the lobby's Clear Fog Of War (on: the clients show everything, no fog of war)
 	msg.writeUint8(Server::clearFogOfWar ? 1 : 0);
 	msg.writeUint8(settings.weatherCover < 0 ? 255 : (uint8_t)settings.weatherCover);
+	msg.writeUint8(settings.weatherBanks < 0 ? 255 : (uint8_t)settings.weatherBanks);
 	// the climate's calendar (classic: 0 and the even year)
 	msg.writeUint8((uint8_t)settings.climateClass);
 	for (int s = 0; s < 4; s++)
