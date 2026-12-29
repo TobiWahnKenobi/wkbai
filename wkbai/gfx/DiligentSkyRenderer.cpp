@@ -426,6 +426,8 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 {
 	const int detailLevel = (int)SkyStarY.w; // (the cloudDetail texture is the erosion's)
 	float h = saturate((p.y - cShape.z) / cShape.w);
+	// leaning with the wind, further the higher: looked up as if it stood upright
+	p.xz -= CloudAloft.zw * max(p.y - cShape.z, 0);
 	// the coverage (CloudCover, as the ground shadows')
 	const float stratus = cWeather.x, storm = cWeather.y;
 	// fair-weather cumulus denser than a sheet or a storm's deck: a crisp edge (clear to opaque
@@ -1439,7 +1441,8 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		ambient *= lerp(1, 0.45, glow);
 		ambient *= lerp(1, 0.6, duskK);
 	}
-	const float2 wind = CloudFront.xy; // as the cumulus' drift (Wind.h; (6, 2) without the lobby's wind)
+	// the wind up there: 25 degrees to the right of the one the low clouds came with (CloudAloft, their drift)
+	const float2 wind = CloudFront.xy * 0.9063 + float2(CloudFront.y, -CloudFront.x) * 0.4226;
 	const float2 across = float2(-wind.y, wind.x);
 	float grazing = 1 / max(rd.y, 0.08); // the pixel's footprint stretched towards the horizon
 	// (linear lighting: the layers laid over the sky in linear light, their sun and sky light
@@ -1450,7 +1453,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 	{
 		float t = (1600 - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
-		float2 p = ro.xz + rd.xz * t - CloudDrift() * 1.423;
+		float2 p = ro.xz + rd.xz * t - CloudAloft.xy * 2.2;
 		float fp = t * 0.0012 * grazing; // the pixel's size there
 		float2 styleShift = cHigh.w * float2(61000, 37000); // each sky its own regions
 		// the warps (the streaks' bend, the fibres' sway, the ripples' bend) and their change over
@@ -1639,7 +1642,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		float t = (800 - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
 		float2 still = ro.xz + rd.xz * t; // (where the lenticulars stand)
-		float2 p = still - CloudDrift() * 1.107;
+		float2 p = still - CloudAloft.xy * 1.5;
 		float fp = t * 0.0012 * grazing;
 		float sheet = cHigh.z;
 		// the rows' bent waves and their change over the screen (before the branch, as the

@@ -82,6 +82,10 @@ cbuffer CloudBuffer
 	// (xy, less the clouds' drift), z: 1 to be read, 0 not drawn (worked out at every point instead),
 	// -1 no cloud anywhere; w: 1 through the clouds as drawn, 0 by the cover alone (Cloud quality Low, Medium)
 	float4 CloudMap;
+	// the wind with height: how far the high clouds have drifted (xy, world units), by their own wind,
+	// 25 degrees to the right of the low one and faster; how far a low cloud leans downwind (zw,
+	// units a unit of height over its base)
+	float4 CloudAloft;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -914,7 +918,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 432;
+	cb.Size = 448;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -1062,8 +1066,9 @@ static bool stormTestAnywhere = false; // (WKBAI_STORM_LIFE's growing 2)
 static Vector3 s_frontDir(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
 // the clouds' offsets with the lobby's wind (base layer xy, detail zw, in noise UV): its way and
 // mean speed integrated, so a change of the wind never jumps them
-static double s_cloudUV[4] = {}, s_cloudDrift[2] = {};
+static double s_cloudUV[4] = {}, s_cloudDrift[2] = {}, s_aloftDrift[2] = {}; // (the high clouds': CloudAloft)
 static float s_cloudTime = -1.0f;
+constexpr float ALOFT_TURN = 0.4363f; // (25 degrees, as HighClouds' wind)
 // the cover map's streets lie along the wind as it was when the game began (kept: turning it with the
 // wind would swing the whole sky round)
 static float s_streetAngle = 0.0f;
@@ -1404,6 +1409,19 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		s_cloudDrift[0] = time * 6.0;
 		s_cloudDrift[1] = time * 2.0;
 	}
+	// the wind with height (CloudAloft): stronger up there and turned to the right of the wind below
+	// (the ground's drag turns that to the left, north of the equator); the low clouds lean with it,
+	// a gale's half over, a calm's upright
+	const Vector3 windWay = g_wind.on ? g_wind.dir : Vector3(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
+	const float windSpeed = g_wind.on ? std::min(g_wind.speed, 30.0f) : WIND_REFERENCE_SPEED;
+	const float lean = 0.5f * std::clamp(windSpeed / 20.0f, 0.0f, 1.0f);
+	{
+		const float dtc = s_cloudTime >= 0.0f ? std::clamp(time - s_cloudTime, 0.0f, 0.5f) : 0.0f;
+		const float cs = std::cos(ALOFT_TURN), sn = std::sin(ALOFT_TURN);
+		const float speed = 6.3246f * (0.5f + 0.5f * windSpeed / WIND_REFERENCE_SPEED); // (never quite still up there)
+		s_aloftDrift[0] += (windWay.x * cs + windWay.z * sn) * speed * dtc;
+		s_aloftDrift[1] += (windWay.z * cs - windWay.x * sn) * speed * dtc;
+	}
 	s_cloudTime = time;
 	// (test hook WKBAI_CLOUD_REFLECT_TEST: WaterCloudsAlong draws the clouds' cover it finds in false colours)
 	static const bool cloudReflectTest = getenv("WKBAI_CLOUD_REFLECT_TEST") != nullptr;
@@ -1417,7 +1435,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.cloudMapCentre[1] = camera.position.z + camera.direction.normal().z * 400.0f + sun.z * reach - (float)s_cloudDrift[1];
 	}
 	const float cloudMapOn = env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
-	const float data[108] = {
+	const float data[112] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1445,8 +1463,9 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, std::clamp(s_cloudBanks, 0.0f, 2.0f),
 		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 		env.cloudMapCentre[0], env.cloudMapCentre[1], cloudMapOn, rs.cloudQuality >= 2 ? 1.0f : 0.0f,
+		(float)s_aloftDrift[0], (float)s_aloftDrift[1], windWay.x * lean, windWay.z * lean,
 	};
-	static_assert(sizeof(data) <= 432, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 448, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }
