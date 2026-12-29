@@ -809,6 +809,8 @@ void AttachmentPointTrigger::parse(GSFileParser& gsf, const GameSet& gs)
 	}
 }
 
+void (*g_missileEnded)(ServerGameObject* missile, ServerGameObject* hit) = nullptr;
+
 void MissileTask::onStart()
 {
 	// remove the missile object if it has no target
@@ -823,21 +825,26 @@ void MissileTask::onStart()
 	if (!(speed > 0.0f))
 		speed = 2.0f;
 
-	// missile destination to hit
-	Vector3 dest = this->target->position;
-	if (Model* model = this->target->blueprint->getModel(target->subtype, target->appearance, target->animationIndex, target->animationVariant)) {
-		Vector3 center = model->getSphereCenter().transform(target->getWorldMatrix());
-		if (center.y < dest.y)
-			center.y = dest.y;
-		dest = center;
-	}
-	// the aim, as WKB.exe's Task_Missile (0x5094b0): a building is hit where it is, unless the
-	// missile has APPLY_INACCURACY_TO_BUILDING_TARGETS; anything else is led and scattered
+	// the aim, as WKB.exe's Task_Missile (0x509910): at a building's "MI_" points (0x509c80: with
+	// several, the one of the missile's id modulo their number), exactly, unless the missile has
+	// APPLY_INACCURACY_TO_BUILDING_TARGETS. Anything else, a building without such points too, is
+	// aimed at where it stands, led and scattered, at half its height above the ground there.
 	const GameObjBlueprint* mbp = this->order->gameObject->blueprint;
-	const bool exact = this->target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && !mbp->inaccuracyOnBuildings;
-	const float terrainOffset = dest.y - Server::instance->terrain->getHeightEx(dest.x, dest.z, this->target->blueprint->floatsOnWater);
+	Vector3 dest = this->target->position;
+	bool exact = false;
+	Model* targetModel = this->target->blueprint->getModel(target->subtype, target->appearance, target->animationIndex, target->animationVariant);
+	if (targetModel && this->target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
+		StaticModel* mesh = targetModel->getStaticModel();
+		std::vector<Vector3> points;
+		for (size_t i = 0; i < mesh->getNumAPs(); i++)
+			if (const AttachmentPoint& ap = mesh->getAPInfo(i); ap.staticState.on && ap.tag.compare(0, 3, "MI_") == 0)
+				points.push_back(ap.staticState.position);
+		if (!points.empty()) {
+			dest = points[this->order->gameObject->id % points.size()].transform(target->getWorldMatrix());
+			exact = !mbp->inaccuracyOnBuildings;
+		}
+	}
 	auto random01 = []() { return (float)SimRand() / (float)(SIM_RAND_MAX + 1); };
-	bool moved = false;
 	// a moving target: led by where it will be when the missile gets there (the flight time over
 	// the horizontal distance at the missile's speed). LEAD_ACCURACY L in (0, 1] (else 1): with
 	// L = 1 exactly, below that the lead is scaled by a random factor in [L, 2 - L].
@@ -852,7 +859,6 @@ void MissileTask::onStart()
 			ahead *= lead + random01() * (2.0f - 2.0f * lead);
 		dest.x += ahead.x;
 		dest.z += ahead.z;
-		moved = true;
 	}
 	// SPATIAL_INACCURACY S > 0: a random offset in [-S, S] in x and in z
 	if (!exact && mbp->spatialInaccuracy) {
@@ -860,15 +866,14 @@ void MissileTask::onStart()
 		if (s > 0.0f) {
 			dest.x += -s + random01() * 2.0f * s;
 			dest.z += -s + random01() * 2.0f * s;
-			moved = true;
 		}
 	}
-	if (moved) {
+	if (!exact) {
 		const auto area = Server::instance->terrain->getPlayableArea();
 		// (1 m inside the map's edge, as WKB.exe 0x509910)
 		dest.x = std::clamp(dest.x, 1.0f, std::max(1.0f, (float)area.first - 1.0f));
 		dest.z = std::clamp(dest.z, 1.0f, std::max(1.0f, (float)area.second - 1.0f));
-		dest.y = Server::instance->terrain->getHeightEx(dest.x, dest.z, this->target->blueprint->floatsOnWater) + terrainOffset;
+		dest.y = Server::instance->terrain->getHeightEx(dest.x, dest.z, true) + 0.5f * this->target->boxHeight(Server::instance->timeManager.currentTime);
 	}
 
 	// compute initial vertical velocity such that the missile hits the target in its trajectory
@@ -876,7 +881,7 @@ void MissileTask::onStart()
 	hvec.y = 0.0f;
 	const Vector3& pos_i = this->order->gameObject->position;
 	float y_i = pos_i.y, y_b = dest.y;
-	float b = hvec.len2xz() / speed; // time when missile hits target on XZ coordinates
+	const float b = std::max(0.001f, hvec.len2xz() / speed); // time when missile hits target on XZ coordinates
 	float vy = (y_b - y_i - 0.5f * (-9.81f) * b * b) / b;
 
 	this->msInitialVelocity = hvec.normal2xz() * speed + Vector3(0, vy, 0);
@@ -991,6 +996,8 @@ void MissileTask::onUpdate()
 	// leaving the map: removed, with no trigger (WKB.exe 0x509e20)
 	const auto area = server->terrain->getPlayableArea();
 	if (nowPosition.x < 0.0f || nowPosition.z < 0.0f || nowPosition.x > (float)area.first || nowPosition.z > (float)area.second) {
+		if (g_missileEnded)
+			g_missileEnded(go, nullptr);
 		server->deleteObject(go);
 		return;
 	}
@@ -1102,6 +1109,8 @@ void MissileTask::onUpdate()
 		printf("MISSILE t=%.2f %u %s from %u hit %s %u %s at (%.1f,%.1f,%.1f)\n", server->timeManager.currentTime, go->id, go->blueprint->name.c_str(),
 			go->creatorId, hitObject && (groundAt < 0.0f || hitAt < groundAt) ? "object" : "ground",
 			hitObject ? hitObject->id : 0, hitObject ? hitObject->blueprint->name.c_str() : "-", nowPosition.x, nowPosition.y, nowPosition.z);
+	if (g_missileEnded && (hitObject || groundAt >= 0.0f))
+		g_missileEnded(go, hitObject && (groundAt < 0.0f || hitAt < groundAt) ? hitObject : nullptr);
 	if (hitObject && (groundAt < 0.0f || hitAt < groundAt)) {
 		go->updatePosition(prevPosition + step * hitAt);
 		SrvScriptContext ctx(server, go);
