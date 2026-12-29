@@ -1,7 +1,7 @@
 ---
 title: Bombarde (recherche)
 order: 10
-translation-of: 55e2aebaf33b
+translation-of: 553ed4f651e6
 ---
 
 # Bombarde (recherche)
@@ -21,7 +21,7 @@ translation-of: 55e2aebaf33b
 
 ## Rôle <!-- #role -->
 
-La recherche de l'université sur la poudre à canon : elle débloque les [mousquetaires](../units/gunner.md), les [bombardes](../units/bombard.md) et les [galéasses](../units/bombard-boat.md).
+La recherche de l'université sur la poudre à canon : elle débloque les [bombardes](../units/bombard.md) et les [galéasses](../units/bombard-boat.md). Elle autorise aussi les [mousquetaires](../units/gunner.md), mais la construction de l'université les a déjà débloqués.
 
 ## Recherché à <!-- #researched-at -->
 

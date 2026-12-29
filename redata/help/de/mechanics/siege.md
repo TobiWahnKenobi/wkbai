@@ -1,7 +1,7 @@
 ---
 title: Belagerung
 order: 110
-translation-of: fff82552946c
+translation-of: 9c3900930f2a
 ---
 
 # Belagerung <!-- #siege -->
@@ -40,7 +40,7 @@ Auch Feuer richtet stetig Schaden an ([Gebäude und Bauen](buildings-and-constru
 - **[Belagerungsturm](../units/siege-tower.md):** An eine Mauer geschoben, lässt er die Truppen darin sie [erklimmen](../commands/scale-siege-tower.md) und auf der anderen Seite hinuntersteigen.
 - **[Sappeure](../units/sapper.md)** graben [Sprengminen](../buildings/explosive-mine.md) (Forschung in der Waffenkammer) unter Mauern und Gebäude und zünden sie. Ein feindlicher Sappeur kann eine Mine [entschärfen](../commands/defuse-mine.md).
 - **[Spione](../units/spy.md)** können Gebäude in Brand setzen ([Brandstiftung](../commands/arson.md)) und [Tore aufsprengen](../commands/blow-open-gates.md).
-- **Ein versperrter Weg:** Steht eine Mauer zwischen Soldaten und ihrem Ziel, lässt das Original sie die Mauer angreifen (in dieser Version von wkbai noch nicht).
+- **Ein versperrter Weg:** Kommen Soldaten nicht an ihr Ziel, weil eine feindliche Mauer oder ein feindliches Gebäude im Weg steht, greifen sie diese Mauer oder dieses Gebäude an. Bogenschützen und Musketiere schießen darauf.
 
 ## Verteidigen <!-- #defending -->
 

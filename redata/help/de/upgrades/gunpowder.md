@@ -1,7 +1,7 @@
 ---
 title: Bombarde (Forschung)
 order: 10
-translation-of: 55e2aebaf33b
+translation-of: 553ed4f651e6
 ---
 
 # Bombarde (Forschung)
@@ -21,7 +21,7 @@ translation-of: 55e2aebaf33b
 
 ## Rolle <!-- #role -->
 
-Die Schießpulverforschung der Universität: Sie schaltet [Musketiere](../units/gunner.md), [Bombarden](../units/bombard.md) und [Galeassen](../units/bombard-boat.md) frei.
+Die Schießpulverforschung der Universität: Sie schaltet [Bombarden](../units/bombard.md) und [Galeassen](../units/bombard-boat.md) frei. Auch [Musketiere](../units/gunner.md) erlaubt sie, aber die hat schon der Bau der Universität freigeschaltet.
 
 ## Erforscht in <!-- #researched-at -->
 

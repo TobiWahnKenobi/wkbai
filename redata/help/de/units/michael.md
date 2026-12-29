@@ -1,7 +1,7 @@
 ---
 title: Der Erzengel, Schwert Gottes
 order: 10
-translation-of: 0fbb5edce439
+translation-of: 4659feb3125f
 ---
 
 # Der Erzengel, Schwert Gottes

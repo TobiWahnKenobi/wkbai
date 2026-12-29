@@ -1,7 +1,7 @@
 ---
 title: Améliorations et recherches
 order: 52
-translation-of: dc6bef45ad2d
+translation-of: 33528cce24e5
 ---
 
 # Améliorations et recherches <!-- #upgrades-and-research -->

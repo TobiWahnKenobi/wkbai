@@ -1,7 +1,7 @@
 ---
 title: Um Rechtschaffenheit beten
 order: 10
-translation-of: 6b2a9147fb8a
+translation-of: 9b8a5f1dd505
 ---
 
 # Um Rechtschaffenheit beten

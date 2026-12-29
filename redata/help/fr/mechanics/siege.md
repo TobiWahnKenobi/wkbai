@@ -1,7 +1,7 @@
 ---
 title: Siège
 order: 110
-translation-of: fff82552946c
+translation-of: 9c3900930f2a
 ---
 
 # Siège <!-- #siege -->
@@ -40,7 +40,7 @@ Le feu inflige lui aussi des dégâts continus ([bâtiments et construction](bui
 - **[Tour de siège](../units/siege-tower.md) :** poussée contre un mur, elle permet aux troupes de la [gravir](../commands/scale-siege-tower.md) et de redescendre de l'autre côté.
 - **Les [sapeurs](../units/sapper.md)** creusent des [mines explosives](../buildings/explosive-mine.md) (recherche à l'armurerie) sous les murs et les bâtiments et les font exploser. Un sapeur ennemi peut [désamorcer](../commands/defuse-mine.md) une mine.
 - **Les [espions](../units/spy.md)** peuvent mettre le feu aux bâtiments ([Incendier](../commands/arson.md)) et [faire sauter les portes](../commands/blow-open-gates.md).
-- **Un chemin bloqué :** quand un mur se dresse entre des soldats et leur cible, l'original leur fait attaquer le mur (pas encore dans cette version de wkbai).
+- **Un chemin bloqué :** quand des soldats ne peuvent pas atteindre leur cible parce qu'un mur ou un bâtiment ennemi leur barre le passage, ils attaquent ce mur ou ce bâtiment. Les archers et les mousquetaires tirent dessus.
 
 ## Se défendre <!-- #defending -->
 

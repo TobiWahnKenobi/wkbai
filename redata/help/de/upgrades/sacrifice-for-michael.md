@@ -1,7 +1,7 @@
 ---
 title: Opfer für den Erzengel
 order: 10
-translation-of: fde746be0070
+translation-of: e85a42c1ecb2
 ---
 
 # Opfer für den Erzengel

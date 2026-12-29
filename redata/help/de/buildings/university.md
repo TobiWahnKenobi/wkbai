@@ -1,7 +1,7 @@
 ---
 title: Universität
 order: 10
-translation-of: c7c5b80ee989
+translation-of: 0d1e66fdfd24
 ---
 
 # Universität
@@ -69,5 +69,5 @@ Die Universität ist das Forschungszentrum der Renaissance: Bombarde, Raketentec
 
 ## Tipps <!-- #tips -->
 
-- Die Forschung [Bombarde](../upgrades/gunpowder.md) schaltet Bombarden und Galeassen frei.
+- Ihr Bau schaltet [Musketiere](../units/gunner.md) sofort frei. Bombarden und Galeassen brauchen die Forschung [Bombarde](../upgrades/gunpowder.md).
 - Ist sie fertig, wird auch deine Burg zum Renaissance-Palast.

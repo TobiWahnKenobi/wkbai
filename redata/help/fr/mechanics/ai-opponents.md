@@ -1,7 +1,7 @@
 ---
 title: Adversaires IA
 order: 180
-translation-of: 406ec47699eb
+translation-of: 85434996e7f6
 ---
 
 # Adversaires IA <!-- #ai-opponents -->

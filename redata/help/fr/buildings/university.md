@@ -1,7 +1,7 @@
 ---
 title: Université
 order: 10
-translation-of: c7c5b80ee989
+translation-of: 0d1e66fdfd24
 ---
 
 # Université
@@ -69,5 +69,5 @@ L'université est le centre de recherche de la Renaissance : bombarde, fusées 
 
 ## Conseils <!-- #tips -->
 
-- La recherche [Bombarde](../upgrades/gunpowder.md) débloque les bombardes et les galéasses.
+- Sa construction débloque aussitôt les [mousquetaires](../units/gunner.md). Les bombardes et les galéasses demandent la recherche [Bombarde](../upgrades/gunpowder.md).
 - Une fois terminée, elle transforme aussi votre château en palais de la Renaissance.
