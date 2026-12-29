@@ -3020,10 +3020,10 @@ void ServerEnvironment::update(Server& server)
 		// visible in the sky?"). Fog, rain and snow below cut it further, as by day.
 		const float moonSeen = sun.moonLight * (1.0f - 0.85f * state.cloudCover);
 		const float night = settings.dayNight ? sun.daylight + (1.0f - sun.daylight) * (0.40f + 0.30f * moonSeen) : 1.0f;
-		const float weather = (1.0f - 0.5f * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
+		const float weather = (1.0f - (state.fogKinds ? FOG_KINDS_SIGHT : 0.5f) * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
 		if (state.fogKinds)
 			state.sightClear = night * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
-		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), 0.3f, 1.0f);
+		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), LeastSight(state.fogKinds, state.fog), 1.0f);
 		state.speedFactor = std::clamp(Quantize(1.0f - 0.25f * state.wetness - 0.35f * state.snowCover, 0.05f), 0.55f, 1.0f);
 	}
 
