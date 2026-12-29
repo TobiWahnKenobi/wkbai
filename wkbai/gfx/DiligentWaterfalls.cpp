@@ -886,9 +886,11 @@ float3 FogRatioDir(float3 d)
 {
 	return min(FogTintDir(d) / max(FogColor.rgb, 1e-3), 2.5);
 }
+float3 LocalFogTint(float3 haze, float3 v); // (AirFog.h)
 float3 FogTint(float3 worldPos)
 {
-	return FogTintDir(worldPos - FogCamera.xyz);
+	const float3 v = worldPos - FogCamera.xyz;
+	return LocalFogTint(FogTintDir(v), v);
 }
 
 // The live sky along a reflected ray (FogSky, DiligentSkyRenderer): the physical sky as drawn
@@ -951,7 +953,7 @@ Texture2D sceneTexture;        // the frame behind the water (refraction, from H
 Texture2D<float> depthTexture; // its depth (soft particles)
 SamplerState sLinear;
 
-)---" WKB_FOG_AMOUNT_HLSL R"---(
+)---" WKB_FOG_AMOUNT_HLSL WKB_LOCAL_FOG_TINT_HLSL R"---(
 
 // (the scene's float target holds the light before the picture's curve, which the composite applies:
 // PS_Composite, LookRedo)

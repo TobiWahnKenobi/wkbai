@@ -51,6 +51,41 @@ static void RunProximityDissatisfied(const TaskBlueprint* bp, ServerGameObject* 
 	bp->proximityDissatisfiedSequence.run(self);
 }
 
+// The tasks and orders whose sequences are running, the innermost last (WKB.exe's lists 0x8da178
+// and 0x8da124): what TERMINATE_THIS_TASK (0x49f2c0) and TERMINATE_THIS_ORDER (0x49f0b0) end. Not
+// the unit's front order: TASK "Set Skirmish Marker" gives the retreat ("Skirmish Move To Marker",
+// DO_FIRST) and then ends itself. Ending the front one ended the retreat instead; the marker task,
+// without a trigger, then ran for good, and an archer with heavy infantry or cavalry in its
+// skirmish range shot once and stood there.
+static thread_local std::vector<Task*> g_runningTasks;
+static thread_local std::vector<Order*> g_runningOrders;
+struct RunningTask {
+	RunningTask(Task* task) { g_runningTasks.push_back(task); }
+	~RunningTask() { g_runningTasks.pop_back(); }
+};
+struct RunningOrder {
+	RunningOrder(Order* order) { g_runningOrders.push_back(order); }
+	~RunningOrder() { g_runningOrders.pop_back(); }
+};
+
+// (another unit's reaction run from inside a sequence, or none running: its own current ones)
+Task* ThisTask(ServerGameObject* self)
+{
+	if (!g_runningTasks.empty() && g_runningTasks.back()->order->gameObject == self)
+		return g_runningTasks.back();
+	Order* order = self->orderConfig.getCurrentOrder();
+	return order ? order->getCurrentTask() : nullptr;
+}
+
+Order* ThisOrder(ServerGameObject* self)
+{
+	if (!g_runningOrders.empty() && g_runningOrders.back()->gameObject == self)
+		return g_runningOrders.back();
+	if (!g_runningTasks.empty() && g_runningTasks.back()->order->gameObject == self)
+		return g_runningTasks.back()->order;
+	return self->orderConfig.getCurrentOrder();
+}
+
 void Order::init()
 {
 	for (auto& task : this->tasks)
@@ -63,9 +98,9 @@ void Order::start()
 	if (isWorking()) return;
 	this->state = OTS_PROCESSING;
 	this->currentTask = 0;
-	this->blueprint->initSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->initSequence.run(this->gameObject); }
 	this->getCurrentTask()->start();
-	this->blueprint->startSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->startSequence.run(this->gameObject); }
 }
 
 void Order::suspend()
@@ -74,14 +109,16 @@ void Order::suspend()
 	this->state = OTS_SUSPENDED;
 	this->tasks[this->currentTask]->suspend();
 	// (no shipped script has a SUSPENSION_SEQUENCE; mods may, WKB.exe 0x505970 runs it)
-	this->blueprint->suspensionSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->suspensionSequence.run(this->gameObject); }
 }
 
 void Order::resume()
 {
 	this->state = OTS_PROCESSING;
-	this->tasks[this->currentTask]->resume();
-	this->blueprint->resumptionSequence.run(this->gameObject);
+	// (its running task may have ended itself while the order was put aside: the next one starts)
+	if (this->tasks[this->currentTask]->state == OTS_SUSPENDED)
+		this->tasks[this->currentTask]->resume();
+	{ RunningOrder _(this); this->blueprint->resumptionSequence.run(this->gameObject); }
 }
 
 void Order::cancel()
@@ -89,7 +126,7 @@ void Order::cancel()
 	if (isDone()) return;
 	this->state = OTS_CANCELLED;
 	this->tasks[this->currentTask]->cancel();
-	this->blueprint->cancellationSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->cancellationSequence.run(this->gameObject); }
 	this->gameObject->updateBuildingOrderCount(this->blueprint);
 }
 
@@ -98,7 +135,7 @@ void Order::terminate()
 	if (isDone()) return;
 	this->state = OTS_TERMINATED;
 	this->tasks[this->currentTask]->terminate();
-	this->blueprint->terminationSequence.run(this->gameObject);
+	{ RunningOrder _(this); this->blueprint->terminationSequence.run(this->gameObject); }
 	this->gameObject->updateBuildingOrderCount(this->blueprint);
 }
 
@@ -197,6 +234,7 @@ float Task::AnimationSpeedToFit(ServerGameObject* go, int anim) const
 void Task::start()
 {
 	if (isWorking()) return;
+	RunningTask _running(this);
 	TraceTask(this, "start");
 	this->state = OTS_PROCESSING;
 	// a fresh start: no saved arrival, and the triggers start anew on arriving (a task loaded
@@ -330,6 +368,7 @@ static void TraceTask(const Task* task, const char* what)
 void Task::suspend()
 {
 	if (!isWorking()) return;
+	RunningTask _running(this);
 	this->state = OTS_SUSPENDED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
@@ -342,6 +381,7 @@ void Task::suspend()
 
 void Task::resume()
 {
+	RunningTask _running(this);
 	TraceTask(this, "resume");
 	this->state = OTS_PROCESSING;
 	this->blueprint->resumptionSequence.run(this->order->gameObject);
@@ -356,6 +396,7 @@ void Task::resume()
 void Task::cancel()
 {
 	if (isDone()) return;
+	RunningTask _running(this);
 	this->state = OTS_CANCELLED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
@@ -370,12 +411,16 @@ void Task::terminate()
 {
 	if (isDone()) return;
 	TraceTask(this, "terminate");
+	RunningTask _running(this);
+	const bool aside = this->state == OTS_SUSPENDED; // (the walk and animation are the order's in front)
 	this->state = OTS_TERMINATED;
 	this->stopTriggers();
 	ServerGameObject *go = this->order->gameObject;
-	if (go->movementController.isMoving())
-		go->movementController.stopMovement();
-	go->setAnimation(0);
+	if (!aside) {
+		if (go->movementController.isMoving())
+			go->movementController.stopMovement();
+		go->setAnimation(0);
+	}
 	if (ServerGameObject* t = target.get(); t && attackPathOf == t->id && t->getPlayer() == go->getPlayer())
 		go->orderConfig.stepAwayFrom = t->id;
 	this->releaseAttackPath();
@@ -385,6 +430,7 @@ void Task::terminate()
 
 void Task::process()
 {
+	RunningTask _running(this);
 	if (this->state == OTS_SUSPENDED)
 		this->resume();
 	else if (this->state != OTS_PROCESSING)
@@ -809,6 +855,8 @@ void AttachmentPointTrigger::parse(GSFileParser& gsf, const GameSet& gs)
 	}
 }
 
+void (*g_missileEnded)(ServerGameObject* missile, ServerGameObject* hit) = nullptr;
+
 void MissileTask::onStart()
 {
 	// remove the missile object if it has no target
@@ -823,21 +871,27 @@ void MissileTask::onStart()
 	if (!(speed > 0.0f))
 		speed = 2.0f;
 
-	// missile destination to hit
-	Vector3 dest = this->target->position;
-	if (Model* model = this->target->blueprint->getModel(target->subtype, target->appearance, target->animationIndex, target->animationVariant)) {
-		Vector3 center = model->getSphereCenter().transform(target->getWorldMatrix());
-		if (center.y < dest.y)
-			center.y = dest.y;
-		dest = center;
-	}
-	// the aim, as WKB.exe's Task_Missile (0x5094b0): a building is hit where it is, unless the
-	// missile has APPLY_INACCURACY_TO_BUILDING_TARGETS; anything else is led and scattered
+	// the aim, as WKB.exe's Task_Missile (0x509910): at a building's "MI_" points (0x509c80: of
+	// several, listed from the model's last to its first, the one of the building's id modulo their
+	// number: every shot at a building goes for the same point), exactly, unless the missile has
+	// APPLY_INACCURACY_TO_BUILDING_TARGETS. Anything else, a building without such points too, is
+	// aimed at where it stands, led and scattered, at half its height above the ground there.
 	const GameObjBlueprint* mbp = this->order->gameObject->blueprint;
-	const bool exact = this->target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && !mbp->inaccuracyOnBuildings;
-	const float terrainOffset = dest.y - Server::instance->terrain->getHeightEx(dest.x, dest.z, this->target->blueprint->floatsOnWater);
+	Vector3 dest = this->target->position;
+	bool exact = false;
+	Model* targetModel = this->target->blueprint->getModel(target->subtype, target->appearance, target->animationIndex, target->animationVariant);
+	if (targetModel && this->target->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) {
+		StaticModel* mesh = targetModel->getStaticModel();
+		std::vector<Vector3> points;
+		for (size_t i = 0; i < mesh->getNumAPs(); i++)
+			if (const AttachmentPoint& ap = mesh->getAPInfo(i); ap.staticState.on && ap.tag.compare(0, 3, "MI_") == 0)
+				points.push_back(ap.staticState.position);
+		if (!points.empty()) {
+			dest = points[points.size() - 1 - this->target->id % points.size()].transform(target->getWorldMatrix());
+			exact = !mbp->inaccuracyOnBuildings;
+		}
+	}
 	auto random01 = []() { return (float)SimRand() / (float)(SIM_RAND_MAX + 1); };
-	bool moved = false;
 	// a moving target: led by where it will be when the missile gets there (the flight time over
 	// the horizontal distance at the missile's speed). LEAD_ACCURACY L in (0, 1] (else 1): with
 	// L = 1 exactly, below that the lead is scaled by a random factor in [L, 2 - L].
@@ -852,7 +906,6 @@ void MissileTask::onStart()
 			ahead *= lead + random01() * (2.0f - 2.0f * lead);
 		dest.x += ahead.x;
 		dest.z += ahead.z;
-		moved = true;
 	}
 	// SPATIAL_INACCURACY S > 0: a random offset in [-S, S] in x and in z
 	if (!exact && mbp->spatialInaccuracy) {
@@ -860,15 +913,14 @@ void MissileTask::onStart()
 		if (s > 0.0f) {
 			dest.x += -s + random01() * 2.0f * s;
 			dest.z += -s + random01() * 2.0f * s;
-			moved = true;
 		}
 	}
-	if (moved) {
+	if (!exact) {
 		const auto area = Server::instance->terrain->getPlayableArea();
 		// (1 m inside the map's edge, as WKB.exe 0x509910)
 		dest.x = std::clamp(dest.x, 1.0f, std::max(1.0f, (float)area.first - 1.0f));
 		dest.z = std::clamp(dest.z, 1.0f, std::max(1.0f, (float)area.second - 1.0f));
-		dest.y = Server::instance->terrain->getHeightEx(dest.x, dest.z, this->target->blueprint->floatsOnWater) + terrainOffset;
+		dest.y = Server::instance->terrain->getHeightEx(dest.x, dest.z, true) + 0.5f * this->target->boxHeight(Server::instance->timeManager.currentTime);
 	}
 
 	// compute initial vertical velocity such that the missile hits the target in its trajectory
@@ -876,7 +928,7 @@ void MissileTask::onStart()
 	hvec.y = 0.0f;
 	const Vector3& pos_i = this->order->gameObject->position;
 	float y_i = pos_i.y, y_b = dest.y;
-	float b = hvec.len2xz() / speed; // time when missile hits target on XZ coordinates
+	const float b = std::max(0.001f, hvec.len2xz() / speed); // time when missile hits target on XZ coordinates
 	float vy = (y_b - y_i - 0.5f * (-9.81f) * b * b) / b;
 
 	this->msInitialVelocity = hvec.normal2xz() * speed + Vector3(0, vy, 0);
@@ -933,12 +985,12 @@ static void FlamingMissileLanded(ServerGameObject* missile)
 }
 
 // Whether a missile passes through an object (WKB.exe 0x50a820, kept per object as the original's
-// set at +0x50): its own firer's kind of things aren't spared, only
-// - objects whose blueprint has IGNORE_ALL_MISSILE_COLLISION (trees, farms, shipwrecks, palms);
-// - with IGNORE_FRIENDLY_MISSILE_COLLISION, the firer's own and its allies';
-// Friendly fire: the missile's DO_NOT_COLLIDE_WITH ("Allied Characters") isn't an engine keyword in
-// WKB.exe (docs/re/missiles-removal-siege-carts.md A), so arrows and balls hit own and allied
-// units in their way.
+// set at +0x50):
+// - props, and objects whose blueprint has IGNORE_ALL_MISSILE_COLLISION (trees, farms, shipwrecks);
+// - the firer's own and its allies' where the blueprint has IGNORE_FRIENDLY_MISSILE_COLLISION: every
+//   character's has, from the engine (GameObjBlueprint::init), no building's.
+// The missiles' DO_NOT_COLLIDE_WITH ("Allied Characters") isn't an engine keyword in WKB.exe; its
+// authors' intent holds all the same (docs/re/missiles-removal-siege-carts.md A).
 static bool MissilePassesThrough(ServerGameObject* missile, ServerGameObject* obj)
 {
 	const GameObjBlueprint* bp = obj->blueprint;
@@ -991,6 +1043,8 @@ void MissileTask::onUpdate()
 	// leaving the map: removed, with no trigger (WKB.exe 0x509e20)
 	const auto area = server->terrain->getPlayableArea();
 	if (nowPosition.x < 0.0f || nowPosition.z < 0.0f || nowPosition.x > (float)area.first || nowPosition.z > (float)area.second) {
+		if (g_missileEnded)
+			g_missileEnded(go, nullptr);
 		server->deleteObject(go);
 		return;
 	}
@@ -1102,6 +1156,8 @@ void MissileTask::onUpdate()
 		printf("MISSILE t=%.2f %u %s from %u hit %s %u %s at (%.1f,%.1f,%.1f)\n", server->timeManager.currentTime, go->id, go->blueprint->name.c_str(),
 			go->creatorId, hitObject && (groundAt < 0.0f || hitAt < groundAt) ? "object" : "ground",
 			hitObject ? hitObject->id : 0, hitObject ? hitObject->blueprint->name.c_str() : "-", nowPosition.x, nowPosition.y, nowPosition.z);
+	if (g_missileEnded && (hitObject || groundAt >= 0.0f))
+		g_missileEnded(go, hitObject && (groundAt < 0.0f || hitAt < groundAt) ? hitObject : nullptr);
 	if (hitObject && (groundAt < 0.0f || hitAt < groundAt)) {
 		go->updatePosition(prevPosition + step * hitAt);
 		SrvScriptContext ctx(server, go);

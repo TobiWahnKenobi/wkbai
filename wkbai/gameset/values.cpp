@@ -562,16 +562,12 @@ struct ValueHasDirectLineOfSightTo : ValueDeterminer {
 			return 0.0f;
 
 		// As WKB.exe's VD_Has_Direct_Line_Of_Sight_To (0x460930): from the firing point to the
-		// target's position raised by its full height (0x5c1ea0; here its model's), blocked by the
+		// target's position raised by its full height (0x5c1ea0), blocked by the
 		// ground itself (sampled along the line every metre, 0x60f900's segment test) and by the
 		// buildings on the tiles it crosses but those missiles pass (IGNORE_ALL_MISSILE_COLLISION),
 		// the shooter's, the target and what the shooter stands in
 		Vector3 startPos = pos->eval(ctx).position;
-		float height = 2.0f;
-		if (Model* model = targetObj->blueprint->getModel(targetObj->subtype, targetObj->appearance, targetObj->animationIndex, targetObj->animationVariant)) {
-			const Vector3 centre = model->getSphereCenter().transform(targetObj->getWorldMatrix());
-			height = std::max(1.0f, 2.0f * (centre.y - targetObj->position.y));
-		}
+		const float height = targetObj->boxHeight(Server::instance ? Server::instance->timeManager.currentTime : targetObj->animStartTime);
 		Vector3 endPos = targetObj->position + Vector3(0, height, 0);
 
 		auto* terrain = ctx->gameState->terrain;

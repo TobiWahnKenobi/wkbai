@@ -103,7 +103,7 @@ On (the default): the haze in the distance follows the weather. Dry, clear air a
 
 ## Fog banks (kinds of fog)
 
-On (from High up): in a game with the lobby's [Kinds of fog](../../ui/frontend/skirmish/weather.md#kinds-of-fog), morning fog, sea fog and the cloud on the hilltops are drawn where they lie, as banks with a top. Off: a thin low fog all over the map stands for morning and sea fog, and the cloud on the hills isn't drawn. The rules are the same either way: sight is short where the fog lies, drawn or not. Needs Weather haze.
+On (from High up): in a game with the lobby's [Kinds of fog](../../ui/frontend/skirmish/weather.md#kinds-of-fog), morning fog, sea fog and the cloud on the hilltops are drawn where they lie, as banks with a top. Off: a thin low fog all over the map stands for morning and sea fog, and the cloud on the hills isn't drawn. The rules are the same either way: sight is short where the fog lies, drawn or not. Needs Weather haze; with [Fog off](view-fog.md#fog-off) or [Own fog distances](view-fog.md#own-fog-distances) on, none of these fogs is drawn.
 
 - **Cost:** small, and none while there is no such fog.
 
