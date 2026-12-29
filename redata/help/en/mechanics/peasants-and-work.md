@@ -39,10 +39,10 @@ Select peasants and right-click what they should work on. The cursor shows the j
 
 Every seventh delivery is a day of rest. On the way back from it, a peasant visits a place of worship of yours or an ally's within 50 m, if there is one:
 
-- **[Church](../buildings/church-stone.md):** he prays, and from then on carries **12** instead of 10. The more a church is prayed at ([Pray](../commands/pray-at-church.md)), the more its piety, and up to 3 more on top.
-- **[Maypole](../buildings/maypole.md):** he dances, and from then on farms at **1.5 times** the rate, but carries the plain 10.
+- **[Church](../buildings/church-stone.md):** he prays, and then carries **12** instead of 10. The more a church is prayed at ([Pray](../commands/pray-at-church.md)), the more its piety, and up to 3 more on top.
+- **[Maypole](../buildings/maypole.md):** he dances, and then farms at **1.5 times** the rate, but carries the plain 10.
 
-The last visit counts: a peasant who prays after dancing loses the dance's bonus, and the other way round.
+The bonus lasts until the next day of rest, when another visit renews it; a peasant who finds no place of worship then goes back to the plain rates. The last visit counts: a peasant who prays after dancing loses the dance's bonus, and the other way round.
 
 ## Danger
 

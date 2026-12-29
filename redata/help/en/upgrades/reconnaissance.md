@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Trading Post research that improves your scouting.
+A Trading Post research that shares your sight with your allies: they see what your units see ([fog of war](../mechanics/fog-of-war.md#allies)).
 
 ## Researched at
 
@@ -49,4 +49,5 @@ A Trading Post research that improves your scouting.
 
 ## Tips
 
-- Pairs well with a few [scouts](../units/scout.md).
+- It helps your allies, not you: you see through their units once they research it too. Without allies it does nothing.
+- With **Team Reconnaissance** on in the lobby, allies share their sight from the start and nobody needs it.

@@ -284,16 +284,18 @@ float3 FogRatioDir(float3 d)
 {
 	return min(FogTintDir(d) / max(FogColor.rgb, 1e-3), 2.5);
 }
+float3 LocalFogTint(float3 haze, float3 v); // (AirFog.h)
 float3 FogTint(float3 worldPos)
 {
-	return FogTintDir(worldPos - FogCamera.xyz);
+	const float3 v = worldPos - FogCamera.xyz;
+	return LocalFogTint(FogTintDir(v), v);
 }
 
 // Fog of a world position: the distance fog, or the map-edge fog where that is stronger. The edge
 // fog follows the signed distance to the playable area's border (negative inside; the larger of x
 // and z, so that it follows the square band of the map's edge): it may start inside the playable
 // area and is opaque before the map mesh ends.
-)---" WKB_FOG_AMOUNT_HLSL R"---(
+)---" WKB_FOG_AMOUNT_HLSL WKB_LOCAL_FOG_TINT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
 // The picture's curve: a filmic curve on the graded colour instead of clipping
@@ -521,9 +523,11 @@ float3 FogRatioDir(float3 d)
 {
 	return min(FogTintDir(d) / max(FogColor.rgb, 1e-3), 2.5);
 }
+float3 LocalFogTint(float3 haze, float3 v); // (AirFog.h)
 float3 FogTint(float3 worldPos)
 {
-	return FogTintDir(worldPos - FogCamera.xyz);
+	const float3 v = worldPos - FogCamera.xyz;
+	return LocalFogTint(FogTintDir(v), v);
 }
 
 cbuffer DecalBuffer
@@ -537,7 +541,7 @@ Texture2D<float> sceneDepth;
 Texture2D bandTexture;
 SamplerState bandSampler;
 
-)---" WKB_FOG_AMOUNT_HLSL R"---(
+)---" WKB_FOG_AMOUNT_HLSL WKB_LOCAL_FOG_TINT_HLSL R"---(
 
 struct DECAL_OUTPUT
 {
@@ -1871,6 +1875,8 @@ struct DiligentRenderer : DiligentGfx
 			cc[28 + i] = shadows.fogSunColour[i];
 		}
 		memcpy(cc + 32, shadows.fogHorizon, sizeof(shadows.fogHorizon));
+		for (int i = 0; i < 3; i++) // (in the first three's w: LocalFogTint, AirFog.h)
+			cc[35 + 4 * i] = shadows.localFogColour[i];
 		// the live sky for reflections (SkyReflect; FogSky[48].w 0: none)
 		memcpy(cc + 160, shadows.fogSky, sizeof(shadows.fogSky));
 		// Extend map's ground beyond (FarGround, FarLand), the sun's direction (FarSun)
@@ -1892,7 +1898,7 @@ struct DiligentRenderer : DiligentGfx
 		// (how much of the air is the weather's veil, rain, snow or fog, not the clear sky's haze the
 		// physical sky has itself: the sky's gaps behind the far clouds veiled by that much, FarClouds)
 		cc[382] = air ? std::clamp(std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog }), 0.0f, 1.0f) : 0.0f;
-		cc[383] = 0.0f;
+		cc[383] = air && tint ? shadows.localFogColour[3] : 0.0f;
 		void* mapped = nullptr;
 		ctx->MapBuffer(fogBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
 		memcpy(mapped, cc, sizeof(cc));

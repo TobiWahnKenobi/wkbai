@@ -32,7 +32,7 @@ Abaddon is the demon lord of the pure Pagan path, the Pagan answer to the [Archa
 ## Trained at / Built by
 
 <!-- gen:trained -->
-- **Comes from:** building a [The Wickerman](../buildings/wickerman.md)
+- **Comes from:** building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:trained -->
 
 ## Needs

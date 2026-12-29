@@ -43,6 +43,14 @@ Model* CommonGameObject::getModel() const {
 	return blueprint->getModel(subtype, appearance, animationIndex, animationVariant);
 }
 
+float CommonGameObject::boxHeight(float now) const {
+	Model* model = getModel();
+	if (!model)
+		return 0.0f;
+	const auto box = model->interpolateBoundingBox(dm::toU32(std::max(0.0f, (now - animStartTime) * animSpeed * 1000.0f)));
+	return std::max(box[0].y, box[1].y) * scale.y;
+}
+
 int CommonGameState::getDiplomaticStatus(CommonGameObject* a, CommonGameObject* b) const {
 	if (a == b) return 0; // player is always friendly with itself :)
 	if (!a || !b) return gameSet->defaultDiplomaticStatus; // an object without a player

@@ -27,7 +27,7 @@ wkbai plays *Warrior Kings: Battles* with a new engine. The game itself, its map
 
 **The world**
 
-- [Day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md): snow, rain, floods, frozen rivers, lightning and wildfires; peasants who sleep at night and winter indoors ([peasants at night and in winter](mechanics/peasant-lodging.md)); rain that puts burning buildings out; [river currents](mechanics/water-and-currents.md) that carry units off and make them swim. All of it is off until you switch it on in the lobby. With the seasons, each map has a [climate](mechanics/climate.md) from its latitude and land: oceanic to subarctic, desert, monsoon, a river oasis's annual flood.
+- [Day and night](mechanics/day-night.md) and [seasons and weather](mechanics/seasons-weather.md): snow, rain, floods, frozen rivers, lightning and wildfires; peasants who sleep at night and winter indoors ([peasants at night and in winter](mechanics/peasant-lodging.md)); rain that puts burning buildings out; if you like, [fogs that lie only in the valleys, on the coasts or on the hilltops](mechanics/seasons-weather.md#the-kinds-of-fog); [river currents](mechanics/water-and-currents.md) that carry units off and make them swim. All of it is off until you switch it on in the lobby. With the seasons, each map has a [climate](mechanics/climate.md) from its latitude and land: oceanic to subarctic, desert, monsoon, a river oasis's annual flood.
 - A [wind](ui/frontend/skirmish/wind.md) that moves the clouds, rain, smoke, waves, trees and grass, raises the sea's waves, fans wildfires, chills units and speeds or slows boats. It is on at first; its lobby tab switches it off.
 - [Ebb and tide](mechanics/tides.md) on the open sea: flats that open at low water, units cut off by the flood, boats aground. On at first, on the same tab.
 - The fog of war remembers the trees as you last saw them ([fog of war](mechanics/fog-of-war.md#trees)).
@@ -60,8 +60,6 @@ wkbai is still being worked on. In this version:
 - **Cheat codes:** the original's chat cheat codes don't exist. wkbai has a cheat mode in the skirmish lobby instead ([Cheat mode](ui/frontend/skirmish/weather.md#cheat-mode)).
 - **Campaigns** are kept in wkbai's own files: the original's campaign profiles can't be loaded ([Campaign](ui/frontend/campaign.md)).
 - **Movement:** every land unit follows the same land rules ([movement and terrain](mechanics/movement.md)).
-- **Combat:** missiles can still hit allied units ([combat](mechanics/combat.md)).
-- **Formations** don't share damage among their members, and a standing formation turns to face an attack on its flank ([formations](mechanics/formations.md)).
 - **Voices:** units don't answer with a voice when selected ([selecting](controls/selection.md)).
 - **Disguises:** the tooltip of a disguised unit names what it really is ([disguises and spies](mechanics/disguises-and-spies.md)).
 - **Saves:** the AI's plan in progress starts again after loading ([saves and replays](mechanics/saves-and-replays.md#not-kept-by-a-save)).

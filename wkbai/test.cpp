@@ -3660,6 +3660,9 @@ void Test_MinistryDefence()
 		}
 	};
 	stepStill(200);
+	// (Intelligence looks every 2 s, War decides every 3: it can take over the 4 s above)
+	for (int i = 0; i < 3 && defences().first == 0; i++)
+		stepStill(50);
 	auto [n, units] = defences();
 	printf("DEFENCE two Pikemen at the palace: %d defence missions, %d defenders; the war layer's defences %zu\n", n, units, me->aiController.warDefences.size());
 	check("a defence", n == 1 && units >= 1);
@@ -3700,9 +3703,20 @@ void Test_MinistryDefence()
 	printf("DEFENCE fighters free at home again: %.0f\n", g->board.get("war.home"));
 	check("free again", g->board.get("war.home") >= freeBefore - 2);
 	// an attack on the palace
+	std::vector<uint32_t> forty;
+	const float came = server.timeManager.currentTime;
 	for (int i = 0; i < 40; i++)
-		server.spawnObject(pike, enemy, palace->position + Vector3(-50.0f - (i % 8) * 3.0f, 0, -12.0f + (i / 8) * 3.0f), Vector3(0, 0, 0));
-	StepServer(server, 200);
+		forty.push_back(server.spawnObject(pike, enemy, palace->position + Vector3(-50.0f - (i % 8) * 3.0f, 0, -12.0f + (i / 8) * 3.0f), Vector3(0, 0, 0))->id);
+	// (Intelligence must see them and War then think, every 3 s: up to 7 s. How long it takes depends on
+	// when they come between two thinks, and that on how long the fight above took)
+	for (int i = 0; i < 35 && !(defences().first >= 1 && g->board.get("war.recall") > 0); i++)
+		StepServer(server, 10);
+	int standing = 0;
+	for (uint32_t id : forty)
+		if (ServerGameObject* u = server.findObject(id); u && !(u->flags & ServerGameObject::fTerminated) && (u->position - palace->position).sqlen2xz() < 250.0f * 250.0f)
+			standing++;
+	printf("DEFENCE after %.1f s: %d of the forty alive within 250 m, the guard who sees them alive %d\n", server.timeManager.currentTime - came, standing,
+		(int)(!guard->deleted && !(guard->flags & ServerGameObject::fTerminated)));
 	auto [n3, units3] = defences();
 	printf("DEFENCE forty Pikemen at the palace: %d defence missions, %d defenders, free left %.0f, recall %.0f\n", n3, units3, g->board.get("war.home"), g->board.get("war.recall"));
 	check("all go to the palace", n3 >= 1 && g->board.get("war.home") == 0);
@@ -8425,6 +8439,16 @@ void Test_UnitHistory()
 		auto at = [&](const Vector3& base, float x, float z) { Vector3 p = base + Vector3(x, 0, z); p.y = server.terrain->getHeight(p.x, p.z); return p; };
 		struct Fight { const char* name; std::vector<SrvGORef> own, enemy; };
 		std::vector<Fight> fights;
+		// the enemy's own people of the map: archers shoot those who come near too
+		std::vector<SrvGORef> bystanders;
+		auto collect = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER) bystanders.emplace_back((ServerGameObject*)child);
+					self(child, self);
+				}
+		};
+		collect(enemy, collect);
 		auto weaken = [&](std::vector<SrvGORef>& list, float f) { for (auto& r : list) r->setItem(hp, r->getItem(hp) * f); };
 		// 1: spearmen against weakened spearmen
 		{
@@ -8527,6 +8551,8 @@ void Test_UnitHistory()
 			check(ownKills > 0, std::string(f.name) + ": our side has kills");
 			allEnemyDead += enemyDead; allOwnDead += ownDead; allOwnKills += ownKills; allEnemyKills += enemyKills;
 		}
+		printf("UNITTEST bystanders: enemy dead %d of %d\n", dead(bystanders), (int)bystanders.size());
+		allEnemyDead += dead(bystanders);
 		// (units of one fight may shoot into another: the totals must match)
 		check(allOwnKills == allEnemyDead, "every enemy death credited to our side (" + std::to_string(allOwnKills) + " of " + std::to_string(allEnemyDead) + ")");
 		check(allEnemyKills == allOwnDead, "every own death credited to the enemy (" + std::to_string(allEnemyKills) + " of " + std::to_string(allOwnDead) + ")");
@@ -19449,6 +19475,8 @@ void Test_MapWaterObjects();
 void Test_MapWater();
 void Test_Tides();
 void Test_FogKinds(); // FogKindsTest.cpp
+void Test_RangedHits(); // RangedHitsTest.cpp
+void Test_OwnTask(); // OwnTaskTest.cpp
 void Test_CampaignJson();
 void Test_MissionJson();
 void Test_WindWaves();
@@ -21974,6 +22002,8 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_MinistryPosture, "The ministry AI's posture: the estimate of an enemy's army from what was seen, and when it grows, holds, strikes and lays siege"},
 {Test_SaveGap, "Save gap: a game saved between the weather's update and the AI's look at it, loaded: the shelters, the farmers indoors and the time of year there from its first step, the same game; a save without them noticed"},
 {Test_FogKinds, "Kinds of fog: the sight's rule by place, nothing changed with it off, morning fog in the valleys, sea fog on the coasts, cloud on the hills, the save and the message, how often each comes by climate (WKB_FOG_YEARS: over many years)"},
+{Test_RangedHits, "What ranged units hit: scaled objects' hit boxes, archers, gunners, siege engines and boats at standing and walking men, blocks, buildings and a hilltop"},
+{Test_OwnTask, "The task a script ends as its own: archers near a knight retreat and shoot on (a save then too), a sapper out of wood waits, no room in a tower, training done, a siege tower climbed"},
 };
 
 void LaunchTest()
@@ -21999,6 +22029,8 @@ void LaunchTest()
 		{ "LockstepSnapshot", Test_LockstepSnapshot },
 		{ "SaveGap", Test_SaveGap },
 		{ "FogKinds", Test_FogKinds },
+		{ "RangedHits", Test_RangedHits },
+		{ "OwnTask", Test_OwnTask },
 		{ "LuaAISandbox", Test_LuaAISandbox },
 		{ "NNSearchEdges", Test_NNSearchEdges },
 		{ "ClientFlood", Test_ClientFlood },

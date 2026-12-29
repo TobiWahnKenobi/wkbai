@@ -31,6 +31,6 @@ The [Arch Druid](../units/arch-druid.md) or the [High Priestess](../units/high-p
 ## Needs
 
 <!-- gen:needs -->
-- building a [Arcanum](../buildings/arcanum.md)
+- building an [Arcanum](../buildings/arcanum.md)
 <!-- /gen:needs -->
 

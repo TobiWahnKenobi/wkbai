@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-An Observatory research that lets your people see further.
+An Observatory research for your [scouts](../units/scout.md): a scout that stands still raises its telescope and sees twice as far, 200 m. Other units see no further.
 
 ## Researched at
 
@@ -49,4 +49,4 @@ An Observatory research that lets your people see further.
 
 ## Tips
 
-- Cheap (100 gold) and useful on large maps.
+- Cheap (100 gold) and useful on large maps, if you keep a few scouts posted.

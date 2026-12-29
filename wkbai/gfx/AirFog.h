@@ -8,7 +8,7 @@
 // fields between).
 #define WKB_AIR_FOG_FIELDS \
 	"	float4 AirHaze; /* the haze layer at the ground (1/m), 1 / its scale height, the low layer's, 1 / its scale height */\n" \
-	"	float4 AirInfo; /* x: on (the air's fog, else the original's linear fog), y: the layers' base height, zw: free */\n" \
+	"	float4 AirInfo; /* x: on (the air's fog, else the original's linear fog), y: the layers' base height, z: the weather's share of the air, w: the local fog's own colour (LocalFogTint) */\n" \
 	"	float4 FogGrid;  /* the local fog's grid (FogKinds.h): x: on, yz: 1 / the area it covers (m), w: its lowest top (height) */\n" \
 	"	float4 FogGrid2; /* x: the tops' range, y: the thickest cell's extinction (1/m), z: the height the cloud on the hills starts at, w: its highest top */\n" \
 	"	uint4 FogCells[512]; /* 64 x 64 cells of 16 bits: extinction (8), top (7), cloud on the hills (1) */\n"
@@ -58,7 +58,7 @@
 	"#ifndef LOCAL_FOG_POINTS /* (the composite takes fewer) */\n" \
 	"#define LOCAL_FOG_POINTS 8\n" \
 	"#endif\n" \
-	"float LocalFogDepth(float3 c, float3 p, float d)\n" \
+	"float LocalFogDepthN(float3 c, float3 p, float d, int points)\n" \
 	"{\n" \
 	"	// the part of the ray below the highest top and over the grid's area\n" \
 	"	float3 v = p - c;\n" \
@@ -78,13 +78,14 @@
 	"		return 0;\n" \
 	"	// a few points, closer together at both ends (at the eye and at the ground seen)\n" \
 	"	float sum = 0;\n" \
-	"	[loop] for (int k = 0; k < LOCAL_FOG_POINTS; k++)\n" \
+	"	[loop] for (int k = 0; k < points; k++)\n" \
 	"	{\n" \
-	"		float u = (k + 0.5) / LOCAL_FOG_POINTS;\n" \
+	"		float u = (k + 0.5) / points;\n" \
 	"		sum += u * (1 - u) * LocalFogDensity(c + v * lerp(t0, t1, u * u * (3 - 2 * u)));\n" \
 	"	}\n" \
-	"	return sum * (6.0 / LOCAL_FOG_POINTS) * (t1 - t0) * d;\n" \
+	"	return sum * (6.0 / points) * (t1 - t0) * d;\n" \
 	"}\n" \
+	"float LocalFogDepth(float3 c, float3 p, float d) { return LocalFogDepthN(c, p, d, LOCAL_FOG_POINTS); }\n" \
 	"float AirDepth(float3 c, float3 p, float d)\n" \
 	"{\n" \
 	"	float depth = AirLayerDepth(AirHaze.x, AirHaze.y, c, p, d) + AirLayerDepth(AirHaze.z, AirHaze.w, c, p, d);\n" \
@@ -108,4 +109,29 @@
 	"	if (AirInfo.x != 0)\n" \
 	"		f = 1 - (1 - f) * exp(-AirDepth(FogCamera.xyz, worldPos, distanceToCamera));\n" \
 	"	return f;\n" \
+	"}\n"
+
+// The local fog's own colour at dawn and dusk (AirInfo.w: how much of it, 0 by day and at night).
+// The haze's colour there is the sky 2 degrees up along the bearing, orange nearly all round: right
+// for the far haze, the light's long way through the air, but a thick fog bank near by is lit by the
+// whole sky over it, a dim grey-blue (FogHorizon[0..2].w), and warm only towards the sun, whose
+// light the droplets scatter forward (2026-12-29: the sea fog was one flat orange), and orange around a sun
+// on the horizon seen through the fog (the user, 2026-12-29). haze: FogTintDir's,
+// v: from the eye to the point. A rough depth: three points.
+#define WKB_LOCAL_FOG_TINT_HLSL \
+	"float3 LocalFogTint(float3 haze, float3 v)\n" \
+	"{\n" \
+	"	[branch] if (FogGrid.x == 0 || AirInfo.w == 0)\n" \
+	"		return haze;\n" \
+	"	float d = max(length(v), 1e-3);\n" \
+	"	float share = AirInfo.w * (1 - exp(-2 * LocalFogDepthN(FogCamera.xyz, FogCamera.xyz + v, d, 3)));\n" \
+	"	float h = pow(saturate(0.5 + 0.5 * dot(v, FogSun.xyz) / d), 8);\n" \
+	"	float3 c = lerp(float3(FogHorizon[0].w, FogHorizon[1].w, FogHorizon[2].w), haze, 0.6 * h);\n" \
+	"	// the sun on the horizon shining through the fog: orange around it, half gone 9 and 20 degrees\n" \
+	"	// out; none once it stands over the fog (from 2 to 6 degrees up) or has set (to 3 below)\n" \
+	"	float low = (1 - smoothstep(0.035, 0.105, FogSun.y)) * smoothstep(-0.055, -0.01, FogSun.y);\n" \
+	"	float h3 = h * h * h;\n" \
+	"	float glow = low * saturate(max(FogSunColour.r, max(FogSunColour.g, FogSunColour.b))) * (0.45 * pow(h3, 5) + 0.4 * h3);\n" \
+	"	c = lerp(c, float3(1, 0.56, 0.24) * (1.6 * dot(haze, float3(0.3, 0.59, 0.11))), glow);\n" \
+	"	return lerp(haze, c, share);\n" \
 	"}\n"

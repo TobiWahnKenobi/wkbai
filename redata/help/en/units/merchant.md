@@ -44,7 +44,7 @@ The merchant turns your wood into gold. Trained at the [Warehouse](../buildings/
 
 ## Weak against
 
-- **Everything.** Raiders and light cavalry kill merchants quickly, and the [Archangel](michael.md) and similar demons make them flee.
+- **Everything.** Raiders and light cavalry kill merchants quickly, and the [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make them flee.
 
 ## Trained at / Built by
 

@@ -1,6 +1,6 @@
 ---
 title: Sky and weather
-ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
+ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/wetSurfaces#wet-surfaces-in-rain, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
 order: 20
 ---
 
@@ -106,6 +106,14 @@ At Medium and High the ice is a pale grey-white, lit like the open land round it
 Holes that artillery breaks into the ice ([breaking the ice](../../mechanics/seasons-weather.md#breaking-the-ice)) show as broken plates and floes at every level, lit flat at Low.
 
 **Cost:** very small.
+
+## Wet surfaces in rain
+
+How the land and everything on it looks wet, in rain and until it has dried:
+
+- **Off:** the wet ground and models are only darker.
+- **Low:** also glossy: the ground, the buildings and units and the blades of grass mirror the sky and the sun.
+- **High** (the default): also puddles on the flatter ground, with the rain's drops ringing in them.
 
 ## Rainbows
 

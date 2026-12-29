@@ -75,7 +75,7 @@ Mods of format 1 or 2, or with no format, load as before. A mod of a newer forma
 
 ## Mods in multiplayer
 
-The game runs on the host, but every computer loads the game set and the map itself, so the rules must match:
+Every computer loads the game set and the map itself, and by default runs the whole game too ([lockstep](multiplayer.md)), so the rules must match:
 
 - **Logic mods** (game set scripts, maps, levels and saves) must be the same as the host's.
 - **Looks-only mods** (models, textures, sounds, interface scripts) are free: each player may use their own.

@@ -46,8 +46,8 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 ## Weak against
 
 - **Everything.** Light cavalry rates scouts as an ideal target and is faster.
-- **Towers**, which outrange its 50 hit points.
-- The [Archangel](michael.md) and similar demons make idle scouts flee.
+- **Towers:** with 50 hit points it doesn't last long near one.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle scouts flee.
 
 ## Trained at / Built by
 

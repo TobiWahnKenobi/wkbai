@@ -53,13 +53,13 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 
 <!-- gen:trained -->
 - **Trained at:** [Hall of Warriors](../buildings/hall-of-warriors.md)
-- **Comes from:** [Huntress of the Dawn](pagan-archer.md), building a [The Wickerman](../buildings/wickerman.md)
+- **Comes from:** [Huntress of the Dawn](pagan-archer.md), building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:trained -->
 
 ## Needs
 
 <!-- gen:needs -->
-- building a [The Wickerman](../buildings/wickerman.md)
+- building [The Wickerman](../buildings/wickerman.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

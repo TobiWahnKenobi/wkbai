@@ -144,6 +144,13 @@ struct Task {
 	static std::unique_ptr<Task> create(int id, const TaskBlueprint* blueprint, Order* order);
 };
 
+// TERMINATE_THIS_TASK's and TERMINATE_THIS_ORDER's: the ones whose sequence is running (Order.cpp)
+Task* ThisTask(ServerGameObject* self);
+Order* ThisOrder(ServerGameObject* self);
+
+// (tests: told of each missile that ends its flight, with what it hit; none: the ground or the map's edge)
+extern void (*g_missileEnded)(ServerGameObject* missile, ServerGameObject* hit);
+
 struct MissileTask : Task {
 	float msStartTime; Vector3 msInitialPosition, msInitialVelocity, msPrevPosition;
 	bool msLanded = false; // struck the ground: no more hit tests

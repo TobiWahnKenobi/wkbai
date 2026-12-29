@@ -44,7 +44,7 @@ The Renaissance Palace is the last level of your Manor, reached by finishing a U
 ## Built by
 
 <!-- gen:trained -->
-- **Comes from:** building a [Arcanum](arcanum.md), building a [Scriptorium](scriptorium.md), building a [University](university.md)
+- **Comes from:** building an [Arcanum](arcanum.md), building a [Scriptorium](scriptorium.md), building a [University](university.md)
 <!-- /gen:trained -->
 
 ## Needs

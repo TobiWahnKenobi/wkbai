@@ -20,7 +20,7 @@ order: 10
 
 ## Role
 
-Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it, the archangel [Archangel](../units/michael.md) comes to fight for you. It takes 600 seconds.
+Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it, the [Archangel](../units/michael.md) comes to fight for you. It takes 600 seconds.
 
 ## Researched at
 

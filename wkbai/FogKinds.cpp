@@ -367,8 +367,8 @@ void FogToSight(NightSight& sight, const EnvironmentState& s, Terrain* t)
 	// the strengths in twentieths, as the factor's own steps: a change smaller than one moves nothing
 	for (int k = 0; k <= NightSight::FOG_STEPS; k++) {
 		const float fog = std::max(s.fog, (float)k / NightSight::FOG_STEPS);
-		const float f = s.sightClear * (1.0f - 0.5f * fog);
-		sight.fogFactor[k] = std::min(sight.factor, std::clamp(std::round(f / 0.05f) * 0.05f, 0.3f, 1.0f));
+		const float f = s.sightClear * (1.0f - FOG_KINDS_SIGHT * fog);
+		sight.fogFactor[k] = std::min(sight.factor, std::clamp(std::round(f / 0.05f) * 0.05f, LeastSight(true, fog), 1.0f));
 	}
 	std::vector<uint8_t> fog(m->ground.size());
 	bool any = false;

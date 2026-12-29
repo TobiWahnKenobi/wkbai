@@ -87,7 +87,7 @@ Damage numbers below are per blow or per shot, before research, experience, heig
 ## Weak against
 
 - **Missiles.** An arrow does it 10, a bullet 15: a few volleys kill it before it arrives.
-- **Heavy cavalry and heavy infantry.** A knight does 24 a blow, a [Man-at-Arms](pikeman.md) 30: two blows each.
+- **Heavy cavalry and heavy infantry.** A knight does 24 a blow and kills it in three, a [Man-at-Arms](pikeman.md) 30 and needs two.
 - **Light cavalry**: the game rates javelin riders and mounted archers well against it.
 
 ## Tips

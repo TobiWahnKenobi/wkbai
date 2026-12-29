@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Warehouse research that improves how your goods are moved and stored.
+A Warehouse research that lets your troops refill their ammunition from further away: within 50 m instead of 25 m of a [Supply Wagon](../units/supply-wagon.md), barracks, armoury, fort, Watch Tower, keep, castle or palace.
 
 ## Researched at
 
@@ -49,4 +49,4 @@ A Warehouse research that improves how your goods are moved and stored.
 
 ## Tips
 
-- Cheap (100 gold): pick it up once the Warehouse stands.
+- Cheap (100 gold), and worth it once you field archers, gunners or siege engines.

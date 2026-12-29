@@ -68,7 +68,7 @@ They are the game set's Follow and Guard orders, given where the target allows t
 
 ## Halt
 
-**H** stops the selection at once, as its Halt button does. A formation halted forms up again where it stands.
+**H** stops the selection at once. A formation halted forms up again where it stands.
 
 ## Destroying your own
 

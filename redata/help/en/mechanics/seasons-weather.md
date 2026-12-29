@@ -47,10 +47,10 @@ Bad weather shortens every player's sight ranges, the AI's included, and the lit
 | Rain, a shower | 0.9 |
 | Thunderstorm, sleet | 0.8 |
 | Heavy rain, snow | 0.75 |
-| Fog | 0.6 |
+| Fog | 0.6 (0.85 to 0.25 with the [kinds of fog](#the-kinds-of-fog)) |
 | Blizzard | 0.5 |
 
-- **At night** the darkness comes on top, down to 0.3 at the least ([night sight](day-night.md#night-sight)).
+- **At night** the darkness comes on top, down to 0.3 at the least, or 0.25 in a fog with the [kinds of fog](#the-kinds-of-fog) on ([night sight](day-night.md#night-sight)).
 - **Near buildings and fires** nothing is lost: what stands within 20 m of a finished building, or within 40 m of a burning one, is seen at the full range.
 - **Missile range** stays as it is, but an archer shoots only at what it sees.
 
@@ -67,12 +67,14 @@ Bad weather shortens every player's sight ranges, the AI's included, and the lit
 
 The lobby's [Kinds of fog](../ui/frontend/skirmish/weather.md#kinds-of-fog) switch, off at first, makes the fog weather vary and adds three fogs that lie only in some places:
 
-- **The fog weather** is a different fog each time: from mist, which hardly shortens sight, to dense fog, which cuts it to about half. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
+- **The fog weather** is a different fog each time: from mist, which leaves about 0.85 of a unit's sight by day, to dense fog, which leaves only 0.25. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
 - **Morning fog** lies in the valleys, in hollows and near water after a clear or cloudy, calm night. It gathers from about three hours before sunrise, is thickest at sunrise and is gone about three hours after. Autumn has the most of it. It needs day and night on.
 - **Sea fog** comes in over the coast with a light wind off the open sea, up to about 350 m inland, mostly in spring and summer. The midday sun thins it and drives it back to the shore; a strong wind or rain ends it.
 - **Cloud on the hills** covers the hilltops of a map with high ones, in rain, snow and damp weather. The heavier the rain, the lower it hangs.
 
-**Sight** is shorter wherever such a fog lies between two units: the thicker of the fog around the one who looks and the fog around the one looked at counts. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near buildings and fires is seen at the full range, as at night. The bar at the top names the fog, for example "Clear, morning fog". The AI's sight is cut in the same way.
+**Sight** is shorter for a unit in such a fog, and towards whatever stands in one: by day to 0.6 or 0.65 in a fog of middling strength, to 0.4 in a strong one and to 0.25 in the thickest, which is also the least there is with night, rain and snow added. The thicker of the two counts: the fog around the one who looks or the fog around the one looked at. A bank that only lies between them doesn't matter. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near finished buildings and fires is seen at the full range, as at night. The AI's sight is cut in the same way.
+
+These three fogs change nothing but sight: the wind, the temperature and wildfires go by the weather. The [weather line](../ui/hud/top-bar.md#weather-line) names them, for example "Clear, morning fog", when they lie somewhere on the map, not only where you look.
 
 The [distance fog](../options/graphics/view-fog.md) and the [weather haze](../options/graphics/shadows-light.md#weather-haze-air-fog) of the graphics options are only drawn: they change nothing in what a unit sees.
 
@@ -106,10 +108,10 @@ In a hard frost rivers and lakes freeze. Once the ice is thick, land units can w
 
 > **wkbai.** On by default in a skirmish with the seasons; the lobby has no switch for it.
 
-Artillery shots that land on the ice, or hit a unit standing on it, break a hole into it. Its radius, from the middle to the edge: a [Trebuchet](../units/trebuchet.md)'s ball 5.5 m (about 11 m across), a [Bombard](../units/bombard.md)'s 4 m, a [Mangonel](../units/mangonel.md)'s 3.5 m (also a Mangonel Boat's or a ship's), a [Rocket Launcher](../units/rocket-launcher.md)'s rocket 2.5 m. Arrows, bullets, javelins and fire balls break nothing, nor does a shot that hits more than 4 m above the ice (a unit on a tower).
+Artillery shots that land on the ice, or hit a unit standing on it, break a hole into it. Its radius, from the middle to the edge: a [Trebuchet](../units/trebuchet.md)'s ball 5.5 m (about 11 m across), a [Bombard](../units/bombard.md)'s 4 m, a [Mangonel](../units/mangonel.md)'s 3.5 m (also a Carrack's), a [Rocket Launcher](../units/rocket-launcher.md)'s rocket 2.5 m. Arrows, bullets, javelins and fire balls break nothing, nor does a shot that hits more than 4 m above the ice (a unit on a tower).
 
 - **Falling in:** every unit over deep water in the hole (deeper than 1.5 m) falls in and loses a tenth of its health at once, then 6 % a second while it stays in the icy water (the undead 12 %). War machines lose 25 % a second and sink. In shallow water inside a hole units just wade.
-- **Swimming out:** a unit that can swim swims at half its speed to the nearest ice or shore it can stand on. Units that can't swim drown where they are, and the huge creatures can't swim out. Members of a formation are hurt but stay with their formation. The Archangel Michael and Abaddon walk the bed unharmed.
+- **Swimming out:** a unit that can swim swims at half its speed to the nearest ice or shore it can stand on. Units that can't swim drown where they are, and the huge creatures can't swim out. Members of a formation are hurt but stay with their formation. The Archangel and Abaddon walk the bed unharmed.
 - **Drowned:** a unit that dies in the hole counts as the shooter's kill, if their players are enemies, and as drowned in the statistics.
 - **Holes on the map:** walkers go round them, and a boat in a hole is free to move.
 - **Freezing over:** while it freezes, a hole closes from its edges, faster the harder the frost: a Bombard's hole in about a minute and a half at -10 °C, about 13 minutes at -1 °C. Above 0 °C it stays open; when the ice thaws away, its holes go with it. A shot into a hole that is freezing over breaks the new ice again.

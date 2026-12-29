@@ -31,7 +31,7 @@ So an enemy's woodcutters can clear a wood behind the fog without your map showi
 - Each type has a **sight range** (a peasant 7, so 35 m; many soldiers more). It is counted in 5 m tiles, in all three directions.
 - **Height.** Every metre a unit stands above the lowest point of the map adds 0.6 m to its sight. A scout on a hill 50 m up sees 30 m further than one in the valley. Buildings gain the same way.
 - **Missile range is sight range.** An archer shoots as far as it sees, so high ground lengthens its range too ([combat](combat.md#missiles)).
-- **Night and weather** (wkbai's own, when the lobby turns them on) shorten it away from light: at night to between 0.40 and 0.70 by the moon and the clouds ([night sight](day-night.md#night-sight)), in fog to 0.6, in a blizzard to half ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)).
+- **Night and weather** (wkbai's own, when the lobby turns them on) shorten it away from light: at night to between 0.40 and 0.70 by the moon and the clouds ([night sight](day-night.md#night-sight)), in fog to 0.6, in a blizzard to half ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)). With the lobby's [kinds of fog](seasons-weather.md#the-kinds-of-fog) on, the densest fog leaves only 0.25, and a fog can also lie in one part of the map and shorten sight only there.
 - Some powers and buildings change sight: the Observatory's research, the Acts of God *Vision* and *Blindness*, and others listed on their pages.
 
 ## Allies

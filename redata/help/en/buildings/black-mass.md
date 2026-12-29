@@ -61,7 +61,7 @@ The Temple of the Moon trains arch druids and researches the [Summon the Fomoria
 <!-- gen:leads -->
 - **Trains:** [Arch Druid](../units/arch-druid.md)
 - **Research here:** [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md), [Ghost Army](../upgrades/ghost-army.md), [Charm of Madness](../upgrades/charm-of-madness.md)
-- **Building it unlocks:** [Galleass](../units/bombard-boat.md), [Arcanum](arcanum.md), [Hall of Warriors](hall-of-warriors.md), [University](university.md), [The Wickerman](wickerman.md)
+- **Building it unlocks:** [Arcanum](arcanum.md), [Hall of Warriors](hall-of-warriors.md), [The Wickerman](wickerman.md)
 <!-- /gen:leads -->
 
 ## Commands

@@ -440,9 +440,15 @@ class Data:
             seen = set()
             acts = []
             for r in b.reactions:
+                # (these only take back what the building had forbidden, once it is gone)
+                if low(r).startswith("player has removed building"):
+                    continue
                 acts += self.actions(("REACTION",), r, seen)
             for a in acts:
                 if a[0] in ("SET_ITEM", "INCREASE_ITEM") and len(a) >= 3 and a[2] == "FINDER_PLAYER":
+                    # (set to 0 or below: forbidden, not unlocked)
+                    if len(a) == 5 and a[3] == "CONSTANT" and re.fullmatch(r"-\d+(\.\d+)?|0+(\.0+)?", a[4]):
+                        continue
                     if a[1] not in RESOURCES:
                         lst = self.setters.setdefault(low(a[1]), [])
                         if ("built", b.name) not in lst:
@@ -1363,6 +1369,8 @@ def phrase_list():
 
 def translate(md):
     """Generated Markdown in LANG's phrases; links, code and the facts block stay as they are."""
+    if LANG["code"] == "en":   # "a [Observatory]" -> "an ...", "a [The Wickerman]" -> "The ..."
+        return re.sub(r"\ba (?=\[[AEIO])", "an ", re.sub(r"\ba (?=\[The )", "", md))
     table = {k: v for k, v in LANG["phrases"].items() if v}
     if not table and LANG.get("decimal", ".") == ".":
         return md
@@ -1527,8 +1535,7 @@ def update_page(text, p):
     for key in GEN_KEYS:
         if key in p.sections:
             parts[key] = gen(key, p.sections[key] or "-")
-    if LANG["code"] != "en":
-        parts = {k: translate(v) for k, v in parts.items()}
+    parts = {k: translate(v) for k, v in parts.items()}
     for key, new in parts.items():
         pat = re.compile(r"<!-- gen:" + key + r" -->.*?<!-- /gen:" + key + r" -->", re.S)
         if new and pat.search(text):
@@ -1654,7 +1661,9 @@ def index_page(folder, pages, cat):
                     nb = sum(1 for w in ws if "../buildings/" in w)
                     nu = len(ws) - nb
                     where = " and ".join(x for x in (f"{nu} units" if nu else "", f"{nb} buildings" if nb else "") if x)
-                how = "no" if cat.d.commands[low(p.key)]["cursor_only"] else "yes"
+                c = cat.d.commands[low(p.key)]
+                # (a button shown only for buildings is the rally point's, not the unit's)
+                how = "no" if c["cursor_only"] or "I am a Building" in c["icon_cond"] else "yes"
                 out.append(f"| {p.link(folder)} | {how} | {where} |")
         out.append("")
     return "\n".join(out)

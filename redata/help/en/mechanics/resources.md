@@ -35,7 +35,7 @@ Only one peasant works a farm at a time. A farmer also raises your **food suppor
 
 ## Carrying and delivering
 
-- **Load.** A peasant carries at most **10** of one good, then walks to the nearest place it can deliver to. A peasant who prays at a church carries **12** or more for a while ([peasants and their work](peasants-and-work.md#church-and-maypole)).
+- **Load.** A peasant carries at most **10** of one good, then walks to the nearest place it can deliver to. A peasant who has prayed at a church carries **12** or more, at least until his next day of rest ([peasants and their work](peasants-and-work.md#church-and-maypole)).
 - **Where to.**
   - The **Manor** (later Keep, Castle or Palace) and a **[Stone Warehouse](../buildings/warehouse-stone.md)** put the goods straight into your stock.
   - A **[Village](../buildings/village-wood.md)** keeps them in its own store. A [Cart](../units/cart.md) (up to 500) then takes them to the Manor. A new village asks the nearest Manor for a cart when it is finished.

@@ -44,7 +44,7 @@ The Pagan Palace is the last level of your Manor, reached by finishing an Arcanu
 ## Built by
 
 <!-- gen:trained -->
-- **Comes from:** building a [Arcanum](arcanum.md), building a [The Wickerman](wickerman.md)
+- **Comes from:** building an [Arcanum](arcanum.md), building [The Wickerman](wickerman.md)
 <!-- /gen:trained -->
 
 ## Needs

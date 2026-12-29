@@ -149,6 +149,9 @@ struct CommonGameObject {
 	bool isInteractable() const { return (disableCount <= 0) && !(flags & fTerminated); }
 
 	Model* getModel() const;
+	// the top of the model's box at its animation frame now, scaled: how high the object is (WKB.exe
+	// 0x5c1ea0); 0 without a model
+	float boxHeight(float now) const;
 
 	size_t countChildren() const { size_t count = 0; for (auto& [_, vec] : children) count += vec.size(); return count; }
 

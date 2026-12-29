@@ -38,7 +38,7 @@ With the lobby's [wind](../ui/frontend/skirmish/wind.md) and its **Effects on th
 | Wind across | +12 % | +24 % |
 | Into the wind | −35 % | −65 % |
 
-A boat is never slower than 35 % of its speed, nor faster than 160 %. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows where the wind blows. This works with or without the seasons.
+A boat is never slower than 35 % of its speed, nor faster than 160 %. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows which way the wind is blowing: its arrow points where the wind goes to. This works with or without the seasons.
 
 > wkbai: in the original the wind doesn't exist, and boats keep their speed on every course.
 

@@ -6,6 +6,7 @@
 #include "Environment.h"
 #include "ServerEnvironment.h"
 #include "gameset/gameset.h"
+#include "Movement.h"
 #include "network.h"
 #include "server.h"
 #include "terrain.h"
@@ -16,9 +17,19 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <string>
 
 void LoadBCP(const char* fn);
+static void StepFogServer(Server& server, int steps)
+{
+	server.timeManager.stepMs = 20;
+	for (int i = 0; i < steps; i++) {
+		server.timeManager.pendingMs = server.timeManager.stepMs; // a step without the real clock
+		if (server.timeManager.step())
+			server.simulate();
+	}
+}
 
 //  - the sight's rule: the viewer's and the target's block, the thicker fog; lit targets at the
 //    full range; without local fog as before;
@@ -80,7 +91,10 @@ void Test_FogKinds()
 	const char* const envMap = getenv("WKB_FOG_MAP");
 	const char* const envClimate = getenv("WKB_FOG_CLIMATE");
 	const int years = envYears ? std::max(1, atoi(envYears)) : 1;
+	const bool fightOnly = getenv("WKB_FOG_FIGHT") != nullptr; // (the archers and the tower alone)
 	for (const char* map : maps) {
+		if (fightOnly)
+			break;
 		if (envMap && !strstr(map, envMap))
 			continue;
 		Server server;
@@ -121,6 +135,22 @@ void Test_FogKinds()
 		const std::string offText = env.saveText();
 		check(server.nightSight.fog.empty() && !env.state.fogKinds && std::fabs(env.state.fog - 0.8f) < 0.21f
 			&& offText.find("fogkinds") == std::string::npos && offText.find("fogKinds") == std::string::npos, M + what);
+		// the fog weather at its thickest: 25 % of the sight with the kinds, 60 % without as before
+		{
+			float thickest[2] = {};
+			for (const bool kinds : { false, true }) {
+				start(kinds, CLIMATE_OCEANIC, 12, 2);
+				env.settings.dayNight = false;
+				env.settings.fogMorning = env.settings.fogSea = env.settings.fogHills = 0;
+				env.settings.fogStrength = 100; // (without the kinds not looked at: 0.8 as ever)
+				env.forceWeather = WEATHER_FOG;
+				env.update(server);
+				run(90);
+				thickest[kinds] = env.state.sightFactor;
+			}
+			snprintf(what, sizeof(what), "the fog weather at its thickest: sight %.2f without the kinds, %.2f with them", thickest[0], thickest[1]);
+			check(std::fabs(thickest[0] - 0.6f) < 0.01f && std::fabs(thickest[1] - 0.25f) < 0.01f, M + what);
+		}
 		// the map's blocks
 		const FogMap* fm = PrepareFogMap(server.terrain);
 		if (!fm || fm->ground.empty()) {
@@ -167,7 +197,7 @@ void Test_FogKinds()
 			}
 			snprintf(what, sizeof(what), "%s held at 100%%: %.0f%% of the map in it (at least half strong), %.1f m over the valley floors there and %.1f m elsewhere, at most %d of 20, sight there %.2f, %.3f ms a second",
 				h.name, n.fog.empty() ? 0.0 : 100.0 * in / n.fog.size(), in ? inX / in : 0.0, out ? outX / out : 0.0, most, n.fog.empty() ? 1.0f : n.fogFactor[most], ms);
-			check(h.there ? in > 0 && in < (int)n.fog.size() && n.fogFactor[most] < 0.7f && n.fogFactor[0] >= 0.95f : n.fog.empty(), M + what);
+			check(h.there ? in > 0 && in < (int)n.fog.size() && n.fogFactor[most] < 0.6f && n.fogFactor[NightSight::FOG_STEPS] > 0.249f && n.fogFactor[NightSight::FOG_STEPS] < 0.251f && n.fogFactor[0] >= 0.95f : n.fog.empty(), M + what);
 		}
 		// the save and the message
 		{
@@ -256,6 +286,81 @@ void Test_FogKinds()
 				spells ? strengthLow : 0.0f, spells ? strengthHigh : 0.0f, spells ? strengthSum / spells : 0.0f);
 			check(none && (spells < 6 || strengthHigh - strengthLow > 0.15f), M + what);
 		}
+	}
+	// an archer and a garrisoned tower in clear weather and in the thickest fog: an enemy walks up to them;
+	// how near it is when they take it for their target by themselves; and one standing 35 m away
+	// with the attack ordered: shot at (whether the arrow hits is another matter, in clear weather too)
+	for (const bool tower : { false, true }) {
+		float first[2][2] = { { -1, -1 }, { -1, -1 } }; // clear/fog, by themselves/ordered
+		for (int fog = 0; fog < 2; fog++)
+			for (int ordered = 0; ordered < (tower ? 1 : 2); ordered++) {
+				Server server;
+				server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+				const GameSet* gs = server.gameSet.get();
+				ServerGameObject* me = server.findObject(1027);
+				ServerGameObject* foePlayer = server.findObject(1030);
+				if (!gs || !me || !foePlayer)
+					break;
+				ServerEnvironment& env = server.environment;
+				env.settings = EnvironmentSettings();
+				env.settings.seasons = env.settings.fogKinds = true;
+				env.settings.startSeason = 2;
+				env.settings.fogMorning = env.settings.fogSea = env.settings.fogHills = 0;
+				env.settings.fogStrength = 100;
+				env.forceWeather = fog ? WEATHER_FOG : WEATHER_CLEAR;
+				ServerGameObject* home = nullptr;
+				for (const auto& [id, co] : server.idmap)
+					if (ServerGameObject* o = (ServerGameObject*)co; o && o->getPlayer() == me && o->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING && (!home || o->id < home->id))
+						home = o;
+				const GameObjBlueprint* bp = gs->findBlueprint(tower ? Tags::GAMEOBJCLASS_BUILDING : Tags::GAMEOBJCLASS_CHARACTER, tower ? "Watch Tower" : "Archer");
+				const GameObjBlueprint* spear = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Spearman");
+				const int hp = gs->items.names.getIndex("Hit Points"), cap = gs->items.names.getIndex("Hit Point Capacity"), move = gs->commands.names.getIndex("Move"),
+					aggression = gs->commands.names.getIndex("Aggression"), attack = gs->commands.names.getIndex("Attack");
+				if (!home || !bp || !spear || hp < 0 || cap < 0 || move < 0)
+					break;
+				const Vector3 at = MovementController::nearestValidPosition(spear, home->position + Vector3(45, 0, 0));
+				ServerGameObject* unit = server.spawnObject(bp, me, at, Vector3(0, 0, 0));
+				if (tower)
+					unit->sendEvent(Tags::PDEVENT_ON_STAMPDOWN);
+				// (a tower shoots with its garrison: two Archers)
+				const GameObjBlueprint* archer = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, "Archer");
+				const int garrison = gs->commands.names.getIndex("Garrison");
+				for (int i = 0; tower && archer && garrison >= 0 && i < 2; i++)
+					gs->commands[garrison].execute(server.spawnObject(archer, me, at + Vector3(-4.0f + i * 8.0f, 0, -10), Vector3(0, 0, 0)), unit, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+				server.timeManager.unpause();
+				StepFogServer(server, 50 * 60); // (the fog has thickened)
+				if (!tower && aggression >= 0)
+					gs->commands[aggression].execute(unit, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+				ServerGameObject* foe = server.spawnObject(spear, foePlayer, MovementController::nearestValidPosition(spear, at + Vector3(0, 0, ordered ? 35.0f : 110.0f)), Vector3(0, 0, 0));
+				foe->setItem(cap, 5000.0f);
+				foe->setItem(hp, 5000.0f);
+				if (!ordered)
+					gs->commands[move].execute(foe, nullptr, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE, unit->position + Vector3(6, 0, 0));
+				if (ordered) {
+					if (attack >= 0)
+						gs->commands[attack].execute(unit, foe, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+				}
+				float nearest = 1e9f;
+				std::set<uint32_t> arrows;
+				for (int i = 0; i < 50 * (ordered ? 40 : 120) && first[fog][ordered] < 0.0f; i++) {
+					StepFogServer(server, 1);
+					for (const auto& [id, co] : server.idmap)
+						if (co && co->blueprint->bpClass == Tags::GAMEOBJCLASS_MISSILE)
+							arrows.insert(id);
+					nearest = std::min(nearest, (foe->position - unit->position).len2xz());
+					Order* o = unit->orderConfig.getCurrentOrder();
+					const Task* task = o ? o->getCurrentTask() : nullptr;
+					if (ordered ? !arrows.empty() : tower ? foe->getItem(hp) < 4999.0f : task && task->target.get() == foe)
+						first[fog][ordered] = (foe->position - unit->position).len2xz();
+				}
+				const Order* last = unit->orderConfig.getCurrentOrder();
+				printf("FOGKINDS %s, %s, %s: sight factor %.2f, sight %.0f m, %s with the enemy %.0f m away (nearest %.0f m, %.0f hit points, order %s, %d arrows, the enemy lit %d, seen from %.0f m)\n", tower ? "Watch Tower" : "Archer", fog ? "the thickest fog" : "clear",
+					ordered ? "ordered" : "by itself", env.state.sightFactor, unit->getItem(Tags::PDITEM_ACTUAL_SIGHT_RANGE) * 5.0f, ordered ? "the first arrow" : tower ? "the first hit" : "its target", first[fog][ordered], nearest, foe->getItem(hp),
+					last ? gs->orders.getString(last->blueprint).c_str() : "-", (int)arrows.size(), (int)server.nightSight.isLit(foe->position),
+					server.nightSight.radiusFor(unit->getItem(Tags::PDITEM_ACTUAL_SIGHT_RANGE) * 5.0f, server.nightSight.fogAt(unit->position), foe->position));
+			}
+		check(first[0][0] > 0.0f && first[1][0] > 0.0f && (tower || (first[0][1] > 0.0f && first[1][1] > 0.0f)),
+			std::string(tower ? "a Watch Tower" : "an Archer") + " still goes for an enemy that comes up to it in the thickest fog");
 	}
 	printf("UNITTEST kinds of fog: %s\n", failures ? "FAILED" : "all ok");
 	if (failures)
