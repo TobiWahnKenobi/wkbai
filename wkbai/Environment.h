@@ -46,6 +46,10 @@ struct EnvironmentSettings {
 	// how uneven that cover is ("weatherBanks", the debug panel's): below 0 random for each spell
 	// (WeatherBanksFor), 0-200 that strength in percent of the plain one
 	int weatherBanks = -1;
+	// the low clouds' base ("weatherBase", the debug panel's): below 0 by the air (CloudBaseFor),
+	// else held at that height (world units, 100-400); and their growth ("weatherGrowth"): below 0 by
+	// the day's heating (CloudGrowthFor), else held at that share of their weather's thickness (25-200 %)
+	int weatherBase = -1, weatherGrowth = -1;
 	// how often the seasons' weather changes ("weatherStability"): 0 frequent (1-4 min between
 	// changes), 1 normal (3-10 min), 2 seldom (8-20 min), 3 random (the default: as before, 10-35%
 	// of a season, from 45 s to 10 min), 4 custom: between weatherMinChange and weatherMaxChange
@@ -178,6 +182,14 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre = nullptr);
 // strength, below it more even, above it stronger banks; by the kind of weather (showers and gales
 // broken, a cloudy day anything from even to banked) and random per spell, from the same seed
 float WeatherBanksFor(int weather, float spellSeed);
+// The low clouds' base over the ground from the air: where rising air has cooled to its dew point (the
+// lifting condensation level, 125 m a degree between temperature and dew point). meanC and humidity
+// (relative, 0-1) give the day's dew point, temperatureC the air's now: low on a damp morning,
+// rising as the day warms. In world units, a cloudy day's usual base (230) for a usual 760 m.
+float CloudBaseFor(float temperatureC, float meanC, float humidity);
+// How tall the heaps have grown by the day's heating, against their weather's thickness: about 0.65
+// before dawn, 1.35 in the mid-afternoon (DiurnalShape, DiurnalAmplitude: more in summer, less under cloud)
+float CloudGrowthFor(float hour, float sunrise, float amplitude);
 const char* SeasonName(int season);
 const char* WeatherStabilityName(int stability);
 const char* MoonPhaseName(int setting); // EnvironmentSettings::moonPhase's (0 "Natural")
@@ -369,6 +381,10 @@ struct EnvironmentView {
 	// clouds' instead of their preset's; below 0 the preset's
 	float weatherCover = -1.0f;
 	float weatherBanks = 1.0f;    // how uneven that cover is (WeatherBanksFor; 1 without the seasons' weather)
+	// the low clouds' base (world units) and growth (1: their weather's own thickness), by the air and
+	// the hour or as the debug panel holds them (cloudBaseHeld, cloudGrowthHeld)
+	float cloudBase = 230.0f, cloudGrowth = 1.0f;
+	bool cloudBaseHeld = false, cloudGrowthHeld = false;
 	// the air's humidity (0-1) from the weather, the season, the time of day (dew in the
 	// morning) and the wet ground: the light shafts of the sun and the moon are stronger in moist
 	// air (1 without the seasons' weather: the plain strength)

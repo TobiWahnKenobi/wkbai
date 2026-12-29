@@ -1250,9 +1250,18 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		const float hs = std::clamp(g_environment.humidityShift, -0.3f, 0.3f);
 		for (auto* p : { &preset, &old }) {
 			p->density *= 1.0f + 0.8f * hs;
-			if (p->storm < 0.5f)
+			// the heaps' base and height by the air and the hour (EnvironmentView::cloudBase, cloudGrowth):
+			// cumulus wholly, a rain's or a snow's sheet hardly (its base is the rain's own; by the
+			// humidity a little), a storm's not; held in the debug panel: every low cloud's
+			const float heaps = std::clamp((0.5f - p->stratus) / 0.35f, 0.0f, 1.0f) * (1.0f - std::clamp(p->storm * 2.0f, 0.0f, 1.0f));
+			const float byAir = g_environment.weather < 0 ? 0.0f : g_environment.cloudBaseHeld ? 1.0f : heaps;
+			const float byHour = g_environment.weather < 0 ? 0.0f : g_environment.cloudGrowthHeld ? 1.0f : heaps;
+			if (p->storm < 0.5f) {
 				p->thickness *= 1.0f + 0.8f * hs;
+				p->thickness *= 1.0f + (g_environment.cloudGrowth - 1.0f) * byHour;
+			}
 			p->base -= 80.0f * hs;
+			p->base += (g_environment.cloudBase - p->base) * byAir;
 			if (p->cover > 0.0f)
 				p->cover = std::clamp(p->cover + 0.35f * hs, 0.0f, 1.0f);
 		}

@@ -381,6 +381,20 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
 	v.sun = ComputeSun(v.dayFraction, v.yearFraction, es.seasons, v.cloudCover, moonAge, es.latitude);
+	// the low clouds' base and growth (the look only): by the air and the day's heating, eased as the
+	// humidity; or held
+	{
+		const float hour = v.dayFraction * 24.0f;
+		const float amplitude = DiurnalAmplitude(v.yearFraction, es.seasons, v.cloudCover, v.fog);
+		const float mean = v.temperatureC - amplitude * DiurnalShape(hour, v.sun.sunrise);
+		v.cloudBaseHeld = es.weatherBase >= 0;
+		v.cloudGrowthHeld = es.weatherGrowth >= 0;
+		const float base = v.cloudBaseHeld ? (float)es.weatherBase : CloudBaseFor(v.temperatureC, mean, std::clamp(0.30f + 0.68f * v.humidity, 0.2f, 0.985f));
+		const float growth = v.cloudGrowthHeld ? es.weatherGrowth / 100.0f : CloudGrowthFor(hour, v.sun.sunrise, amplitude);
+		const float k = g_lightningKnown ? 0.02f : 1.0f; // (at once on a new map)
+		v.cloudBase += (base - v.cloudBase) * k;
+		v.cloudGrowth += (growth - v.cloudGrowth) * k;
+	}
 	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
 	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
 	{

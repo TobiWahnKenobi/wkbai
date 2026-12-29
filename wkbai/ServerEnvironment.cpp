@@ -3097,6 +3097,8 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	msg.writeUint8(Server::clearFogOfWar ? 1 : 0);
 	msg.writeUint8(settings.weatherCover < 0 ? 255 : (uint8_t)settings.weatherCover);
 	msg.writeUint8(settings.weatherBanks < 0 ? 255 : (uint8_t)settings.weatherBanks);
+	msg.writeUint16(settings.weatherBase < 0 ? 65535 : (uint16_t)settings.weatherBase);
+	msg.writeUint8(settings.weatherGrowth < 0 ? 255 : (uint8_t)settings.weatherGrowth);
 	// the climate's calendar (classic: 0 and the even year)
 	msg.writeUint8((uint8_t)settings.climateClass);
 	for (int s = 0; s < 4; s++)

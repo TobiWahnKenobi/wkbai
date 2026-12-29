@@ -3513,6 +3513,30 @@ void ClientInterface::drawEnvironmentDebug()
 	if (ImGui::Button("Random##banks"))
 		send("weatherBanks", -1.0f);
 	ImGui::EndDisabled();
+	// the low clouds' base and growth: by the air and the hour, or held
+	static int cloudBase = 230, cloudGrowth = 100;
+	if (!ImGui::IsAnyItemActive()) {
+		cloudBase = (int)std::lround(g_environment.cloudBase);
+		cloudGrowth = (int)std::lround(g_environment.cloudGrowth * 100.0f);
+	}
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt(es.weatherBase < 0 ? "Cloud base (by the air)###base" : "Cloud base (held)###base", &cloudBase, 100, 400, "%d m");
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		send("weatherBase", (float)cloudBase);
+	ImGui::SameLine();
+	ImGui::BeginDisabled(es.weatherBase < 0);
+	if (ImGui::Button("By the air##base"))
+		send("weatherBase", -1.0f);
+	ImGui::EndDisabled();
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt(es.weatherGrowth < 0 ? "Cloud growth (by the hour)###growth" : "Cloud growth (held)###growth", &cloudGrowth, 25, 200, "%d%%");
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		send("weatherGrowth", (float)cloudGrowth);
+	ImGui::SameLine();
+	ImGui::BeginDisabled(es.weatherGrowth < 0);
+	if (ImGui::Button("By the hour##growth"))
+		send("weatherGrowth", -1.0f);
+	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	// how often it changes (custom's limits and weathers: the lobby's)
