@@ -67,7 +67,7 @@ cbuffer FogBuffer
 	float4 FarSun;    // the sun's direction (unit)
 )---" WKB_AIR_FOG_FIELDS R"---(
 };
-)---" WKB_FOG_AMOUNT_HLSL R"---(
+)---" WKB_FOG_AMOUNT_HLSL WKB_LOCAL_FOG_TINT_HLSL R"---(
 
 // The haze's colour along a direction (the distance and edge fog's, the sky's horizon band): at
 // dawn and dusk the physical sky's own horizon there, warm and bright towards the low sun,
@@ -113,9 +113,11 @@ float3 FogRatioDir(float3 d)
 {
 	return min(FogTintDir(d) / max(FogColor.rgb, 1e-3), 2.5);
 }
+float3 LocalFogTint(float3 haze, float3 v); // (AirFog.h)
 float3 FogTint(float3 worldPos)
 {
-	return FogTintDir(worldPos - FogCamera.xyz);
+	const float3 v = worldPos - FogCamera.xyz;
+	return LocalFogTint(FogTintDir(v), v);
 }
 
 // Extend map's ground beyond its last ring, out to the true horizon (FarGround): flat at its
@@ -763,12 +765,12 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	if (rd.y < -0.03)
 		return float4(0, 0, 0, 1);
 	if (rd.y <= 0.002 || above <= 0)
-		return FarClouds(ro, rd, FogTintDir(rd), hazeCover);
+		return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
 	// towers show to their anvils towards the horizon
 	float t0 = max((base - ro.y) / rd.y, 0), t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
 	if (t1 <= t0 || t0 > 9000)
-		return FarClouds(ro, rd, FogTintDir(rd), hazeCover);
+		return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
 	// Low: a quarter of the size, Medium: half, High and Ultra: the full size
 	const int q = (int)SkyFlags.w;
 	// the detail (Low 0 to Ultra 4): Very High and Ultra light their steps through the eroded shape
@@ -1274,6 +1276,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		const float veiled = AirInfo.x != 0 ? AirInfo.z : 0; // (none of it from a third of the full fall: a light snow had still been blue)
 		haze = lerp(haze, dot(haze, L) * lerp(dot(skyTint, L).xxx, skyTint, 1.5), away * 0.85 * smoothstep(0.02, 0.2, rd.y) * (1 - saturate(veiled * 3)));
 	}
+	haze = LocalFogTint(haze, rd * 1e5); // (behind a fog bank: its colour)
 	// (into the far clouds, FarClouds, as the clouds beyond the march are drawn)
 	float4 farC = FarClouds(ro, rd, haze, hazeCover);
 	float far = (1 - fade) * (1 - farC.a);
@@ -2107,14 +2110,16 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// (fog start beyond any distance).
 	bool sixFaces = SkyFlags.x != 0;
 	float fog = (sixFaces && FogStartDist > 1e8) ? 0 : (c < 0 ? 1 : SkyFog(c / max(horizontal, 1e-6)));
-	float3 colour = FogTintDir(rd);
+	float3 tint = LocalFogTint(FogTintDir(rd), rd * 1e5);
+	float3 colour = tint;
 	// Extend map's ground beyond its last ring, under the horizon (only where nothing else is
 	// drawn): to the true horizon at eye level, under the scene's fog there
 	const bool ground = c < 0 && FarGround.w != 0;
 	if (ground) {
 		float t = FogCamera.y > FarGround.x ? (FogCamera.y - FarGround.x) / max(-rd.y, 1e-6) : 1e9;
 		float gf = GroundFog(rd, t);
-		colour = lerp(FarGroundColour(rd, t), FogTintDir(rd), gf) + sFarGroundGlint * gf * 0.75;
+		tint = LocalFogTint(FogTintDir(rd), rd * min(t, 1e5));
+		colour = lerp(FarGroundColour(rd, t), tint, gf) + sFarGroundGlint * gf * 0.75;
 	}
 	float night = SkySun.w;
 	float overcast = 0; // how much the weather's clouds over the sky box hide (the stars, the moon)
@@ -2166,7 +2171,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 				overcast = k;
 			}
 		}
-		colour = lerp(tex, FogTintDir(rd), fog);
+		colour = lerp(tex, tint, fog);
 	}
 	// the dynamic clouds' layer (RenderSettings::dynamicClouds 3) in front of the sky box,
 	// marched at a quarter, half or the full size (PS_Clouds)
@@ -2219,7 +2224,7 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	// with the sun on the horizon, the sunset stood behind a dark wall, the play test of 2026-11-09)
 	const float lowNight = SkyRight.w != 0 ? night * saturate((-SkySun.y - 0.035) / 0.1) : night;
 	float lowHaze = ground ? 0 : lowNight * (1 - smoothstep(0.0, 0.3, rd.y));
-	colour = lerp(colour, SkyRight.w != 0 ? FogTintDir(rd) : FogColor.rgb, lowHaze);
+	colour = lerp(colour, SkyRight.w != 0 ? tint : FogColor.rgb, lowHaze);
 	float3 outc = GradeColour(colour);
 	// the moon and the stars over the graded sky (the night's grade would dim them to grey)
 	if (night > 0 && c > 0 && fog < 1)
@@ -3130,6 +3135,7 @@ void DiligentSkyRenderer::render()
 	// The user's own fog colour (RenderSettings::fogColourOverride) is the clear day's haze then,
 	// turned grey and darker by the clouds the same way.
 	env.hazeOn = clouds && env.skyLightValid;
+	env.localFogColour[3] = 0.0f;
 	if (env.hazeOn) {
 		const float cover = std::clamp(std::max(env.cloudPreset.cover, env.cloudPreset.storm * 0.85f), 0.0f, 1.0f); // a storm: as dark as an overcast
 		const float k = (1.0f - 0.5f * cover * cover) * (1.0f + (std::min(env.cloudPreset.light, 1.2f) - 1.0f) * cover);
@@ -3351,6 +3357,24 @@ void DiligentSkyRenderer::render()
 					rainy(h);
 					h[3] = 0.0f;
 				}
+				// the local fog's own colour at dawn and dusk (AirFog.h, LocalFogTint): the light of
+				// the whole sky on level ground (the rows at 4, 22 and 50 degrees and the zenith by
+				// their share of it), most of the way to a grey-blue: the droplets scatter every
+				// colour alike, and the sky's light mixes in the fog
+				float body[3] = {};
+				for (int i = 0; i < 3; i++) {
+					static const float SHARE[3] = { 0.05f, 0.295f, 0.538f };
+					for (int r = 0; r < 3; r++)
+						for (int b = 0; b < 16; b++)
+							body[i] += m.reflSky[r * 16 + b][i] * SHARE[r] / 16;
+					body[i] += m.reflSky[48][i] * 0.117f;
+				}
+				const float bodyL = 0.3f * body[0] + 0.59f * body[1] + 0.11f * body[2];
+				static const float COOL[3] = { 0.86f, 0.97f, 1.16f };
+				for (int i = 0; i < 3; i++)
+					env.localFogColour[i] = std::clamp(0.9f * (body[i] + (bodyL * COOL[i] - body[i]) * 0.6f), 0.0f, 1.0f);
+				rainy(env.localFogColour);
+				env.localFogColour[3] = dusk;
 				for (int i = 0; i < 3; i++)
 					env.fogSunColour[i] *= dusk;
 				const Vector3 st = ev.active ? ev.sunWorld : env.sunDirection.normal();
@@ -3375,6 +3399,7 @@ void DiligentSkyRenderer::render()
 						c[i] = std::min(c[i] + blue[i] * a, 1.0f);
 				};
 				add(env.hazeColour, 0.3f); // (one colour all round: a middling share)
+				add(env.localFogColour, 0.3f);
 				if (airHaze)
 					for (int k = 0; k < 32; k++) {
 						const float a = k * 6.2831853f / 32;

@@ -172,9 +172,11 @@ float3 FogRatioDir(float3 d)
 {
 	return min(FogTintDir(d) / max(FogColor.rgb, 1e-3), 2.5);
 }
+float3 LocalFogTint(float3 haze, float3 v); // (AirFog.h)
 float3 FogTint(float3 worldPos)
 {
-	return FogTintDir(worldPos - FogCamera.xyz);
+	const float3 v = worldPos - FogCamera.xyz;
+	return LocalFogTint(FogTintDir(v), v);
 }
 
 // The live sky along a reflected ray (FogSky, DiligentSkyRenderer): the physical sky as drawn
@@ -307,7 +309,7 @@ float AoMask(float4 pos)
 // fog follows the signed distance to the playable area's border (negative inside; the larger of x
 // and z, so that it follows the square band of the map's edge): it may start inside the playable
 // area and is opaque before the map mesh ends.
-)---" WKB_FOG_AMOUNT_HLSL R"---(
+)---" WKB_FOG_AMOUNT_HLSL WKB_LOCAL_FOG_TINT_HLSL R"---(
 
 // Colour grading of the 3D scene (the settings window's exposure/brightness/contrast/saturation)
 // (the scene's float target holds the light before the picture's curve, which the composite applies:
