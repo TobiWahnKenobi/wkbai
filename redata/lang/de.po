@@ -724,6 +724,18 @@ msgctxt "dev.band-from-the-playable-areas-edge-0-to-the-map"
 msgid "Band from the playable area's edge (0) to the map mesh's edge (1); below 0 is inside the playable area"
 msgstr "Streifen vom Rand des Spielfelds (0) bis zum Rand des Kartennetzes (1); unter 0 liegt im Spielfeld"
 
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.banks-held"
+msgid "Cloud banks (held)"
+msgstr "Wolkenbänke (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.banks-random"
+msgid "Cloud banks (random)"
+msgstr "Wolkenbänke (zufällig)"
+
 #: wkbai/interface/QuickSkirmishMenu.cpp
 #, machine
 msgctxt "dev.barbarian-tribes"

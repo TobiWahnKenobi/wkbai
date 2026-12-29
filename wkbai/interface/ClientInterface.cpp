@@ -3344,6 +3344,7 @@ void ClientInterface::drawEnvironmentDebug()
 	const EnvironmentState& st = client->environment;
 	const bool on = client->environmentActive;
 	auto send = [&](const char* name, float value) { client->sendEnvironmentDebug(name, value); };
+	ImGui::PushTextWrapPos(0.0f); // (the lines are longer in some languages)
 
 	// the state now
 	if (on) {
@@ -3521,12 +3522,12 @@ void ClientInterface::drawEnvironmentDebug()
 	if (!ImGui::IsAnyItemActive())
 		banks = (int)std::lround(g_environment.weatherBanks * 100.0f);
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt(es.weatherBanks < 0 ? "Cloud banks (random)###banks" : "Cloud banks (held)###banks", &banks, 0, 200, "%d%%");
+	ImGui::SliderInt(((es.weatherBanks < 0 ? Tr("dev.banks-random", "Cloud banks (random)") : Tr("dev.banks-held", "Cloud banks (held)")) + "###banks").c_str(), &banks, 0, 200, "%d%%");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("weatherBanks", (float)banks);
 	ImGui::SameLine();
 	ImGui::BeginDisabled(es.weatherBanks < 0);
-	if (ImGui::Button("Random##banks"))
+	if (ImGui::Button((Tr("dev.random", "Random") + "###banks-random").c_str()))
 		send("weatherBanks", -1.0f);
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
@@ -3606,6 +3607,7 @@ void ClientInterface::drawEnvironmentDebug()
 	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, "Celsius\0" "Fahrenheit\0" "Kelvin\0"))
 		send("tempScale", (float)scale);
 	ImGui::TextDisabled("%s", Tr("dev.changes-are-recorded-and-replay-the-same", "Changes are recorded and replay the same.").c_str());
+	ImGui::PopTextWrapPos();
 	ImGui::End();
 }
 
