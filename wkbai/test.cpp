@@ -3660,6 +3660,9 @@ void Test_MinistryDefence()
 		}
 	};
 	stepStill(200);
+	// (Intelligence looks every 2 s, War decides every 3: it can take over the 4 s above)
+	for (int i = 0; i < 3 && defences().first == 0; i++)
+		stepStill(50);
 	auto [n, units] = defences();
 	printf("DEFENCE two Pikemen at the palace: %d defence missions, %d defenders; the war layer's defences %zu\n", n, units, me->aiController.warDefences.size());
 	check("a defence", n == 1 && units >= 1);
@@ -3700,9 +3703,20 @@ void Test_MinistryDefence()
 	printf("DEFENCE fighters free at home again: %.0f\n", g->board.get("war.home"));
 	check("free again", g->board.get("war.home") >= freeBefore - 2);
 	// an attack on the palace
+	std::vector<uint32_t> forty;
+	const float came = server.timeManager.currentTime;
 	for (int i = 0; i < 40; i++)
-		server.spawnObject(pike, enemy, palace->position + Vector3(-50.0f - (i % 8) * 3.0f, 0, -12.0f + (i / 8) * 3.0f), Vector3(0, 0, 0));
-	StepServer(server, 200);
+		forty.push_back(server.spawnObject(pike, enemy, palace->position + Vector3(-50.0f - (i % 8) * 3.0f, 0, -12.0f + (i / 8) * 3.0f), Vector3(0, 0, 0))->id);
+	// (Intelligence must see them and War then think, every 3 s: up to 7 s. How long it takes depends on
+	// when they come between two thinks, and that on how long the fight above took)
+	for (int i = 0; i < 35 && !(defences().first >= 1 && g->board.get("war.recall") > 0); i++)
+		StepServer(server, 10);
+	int standing = 0;
+	for (uint32_t id : forty)
+		if (ServerGameObject* u = server.findObject(id); u && !(u->flags & ServerGameObject::fTerminated) && (u->position - palace->position).sqlen2xz() < 250.0f * 250.0f)
+			standing++;
+	printf("DEFENCE after %.1f s: %d of the forty alive within 250 m, the guard who sees them alive %d\n", server.timeManager.currentTime - came, standing,
+		(int)(!guard->deleted && !(guard->flags & ServerGameObject::fTerminated)));
 	auto [n3, units3] = defences();
 	printf("DEFENCE forty Pikemen at the palace: %d defence missions, %d defenders, free left %.0f, recall %.0f\n", n3, units3, g->board.get("war.home"), g->board.get("war.recall"));
 	check("all go to the palace", n3 >= 1 && g->board.get("war.home") == 0);
