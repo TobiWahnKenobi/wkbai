@@ -1390,6 +1390,13 @@ void Client::tick()
 						if (saidBanks >= 0) printf("Client: cloud banks held at %d %%\n", saidBanks);
 						else printf("Client: cloud banks by the weather\n");
 					}
+					// (and test_clouds_held this)
+					static int saidBase = -2, saidGrowth = -2;
+					if (es.weatherBase != saidBase || es.weatherGrowth != saidGrowth) {
+						saidBase = es.weatherBase;
+						saidGrowth = es.weatherGrowth;
+						printf("Client: cloud base %d, growth %d (-1: not held)\n", saidBase, saidGrowth);
+					}
 				}
 				// the climate's calendar (ServerEnvironment::send)
 				es.climateClass = br.readUint8();
