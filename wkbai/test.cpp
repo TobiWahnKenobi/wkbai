@@ -16878,6 +16878,15 @@ void Test_Localization()
 	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");
 	check("original", Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Abbrechen");
 	check("a mod's own words", Loc::TrGame("BUTTON_CANCEL", "Never mind") == "Never mind");
+	Loc::SetLanguage("fr");
+	check("french", Loc::CurrentLanguage() == "fr" && Tr("menu.help", "Help") == "Aide" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Annuler"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Connect\xC3\xA9 sous le nom Ann");
+	check("french plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 place de spectateur libre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 places de spectateur libres");
+	check("french lines", HostChatText("Ann joined the game") == "Ann a rejoint la partie" && WeatherText(4) == "Orage"
+		&& HostReasonText("the host's map lacks its compiled files").find("il manque") == 0
+		&& MapCompilerText("reading the map") == "lecture de la carte" && PassText("Depth pre-pass") == "Pr\xC3\xA9passe de profondeur"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");
 	check("check language", marked.front() == '[' && marked.back() == ']' && marked.find("{name}") != std::string::npos);
