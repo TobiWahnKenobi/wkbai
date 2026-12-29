@@ -176,7 +176,7 @@ float WeatherBanksFor(int weather, float spellSeed)
 	// sometimes stronger?"; a closed deck has no banks whatever stands here, CloudCover)
 	static const float range[WEATHER_COUNT][2] = {
 		{ 1.0f, 1.0f }, // clear
-		{ 0.2f, 1.7f }, // cloudy: an even field of cumulus to banks with wide gaps
+		{ 0.6f, 1.3f }, // cloudy: never an even field, never as torn as a gale (the user, 2026-12-29)
 		{ 0.3f, 1.0f }, // rain
 		{ 0.3f, 1.0f }, // heavy rain
 		{ 1.0f, 1.0f }, // thunderstorm (its cells are its banks)
@@ -187,7 +187,7 @@ float WeatherBanksFor(int weather, float spellSeed)
 		{ 1.0f, 1.0f }, // drought
 		{ 0.9f, 1.8f }, // showers: heaps of cloud and blue between
 		{ 0.3f, 1.0f }, // sleet
-		{ 0.7f, 1.7f }, // gale: torn
+		{ 1.1f, 1.8f }, // gale: torn
 	};
 	if (weather < 0 || weather >= WEATHER_COUNT)
 		return 1.0f;
