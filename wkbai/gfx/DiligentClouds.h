@@ -53,5 +53,5 @@ extern float g_cloudReflect[8];
 extern bool g_cloudReflectOn;
 
 struct CloudPreset { float cover, base, thickness, stratus, storm, density, shadow, light, cirrus, alto, altoSheet; };
-constexpr int CLOUD_WEATHER_COUNT = 10; // as the seasons' weather kinds (EnvWeather)
+constexpr int CLOUD_WEATHER_COUNT = 13; // as the seasons' weather kinds (EnvWeather)
 extern const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT];

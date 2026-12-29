@@ -3007,7 +3007,7 @@ void DiligentEnhancedSceneRenderer::render()
 	// wkbai's seasons and weather, when on, drive the clouds: their preset (EnvWeather in the
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
-		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
+		shadows.cloudWeatherKind = g_environment.weather; // (a preset each)
 		// (a glow round the bolt, stronger at night: at full strength the clouds went white and hid
 		// it; a flash without a bolt as strong as it is)
 		const bool inside = g_environment.cloudGlow > g_environment.lightningFlash;

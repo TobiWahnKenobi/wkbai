@@ -1034,7 +1034,8 @@ void CreateCloudResources(DiligentGfx* gfx)
 }
 
 // The cloud presets per weather (in the order of the seasons' weather, EnvWeather: clear,
-// cloudy, rain, heavy rain, thunderstorm, fog, snow, blizzard, heatwave, drought)
+// cloudy, rain, heavy rain, thunderstorm, fog, snow, blizzard, heatwave, drought, and the climates'
+// own: showers, sleet, a gale, which had borrowed the rain's, the snow's and the cloudy day's)
 const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 	//  cover  base  thick  stratus storm density shadow light  cirrus alto  alto's sheet
 	{ 0.00f, 245, 120, 0.0f, 0.0f, 1.0f, 0.55f, 1.00f, 0.0f, 0.0f, 0.0f }, // clear: none at all
@@ -1049,6 +1050,9 @@ const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 	{ 0.93f, 190, 240, 0.70f, 0.30f, 1.1f, 0.82f, 0.78f, 0.0f, 0.0f, 0.0f }, // blizzard
 	{ 0.00f, 265, 100, 0.0f, 0.0f, 0.8f, 0.50f, 1.05f, 0.48f, 0.28f, 0.0f }, // heatwave: cirrus, altocumulus floccus
 	{ 0.00f, 260, 110, 0.0f, 0.0f, 0.8f, 0.50f, 1.05f, 0.45f, 0.70f, 1.0f }, // drought: altocumulus stratiformis, some cirrus
+	{ 0.55f, 215, 260, 0.10f, 0.0f, 1.25f, 0.74f, 0.92f, 0.35f, 0.15f, 0.0f }, // showers: tall heaps with dark bases, blue between
+	{ 0.87f, 190, 210, 0.65f, 0.10f, 1.2f, 0.78f, 0.95f, 0.0f, 0.0f, 0.0f }, // sleet: a low wet deck, darker than the snow's
+	{ 0.55f, 190, 125, 0.25f, 0.0f, 1.15f, 0.68f, 0.88f, 0.45f, 0.10f, 0.0f }, // gale: low torn cloud under streaks of cirrus
 };
 
 static float s_cloudBanks = 1.0f; // the cover's unevenness now (LightRegion.w)
@@ -1333,7 +1337,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
 			return (x & 0xffffff) / 16777215.0f;
 		};
-		const bool variable = env.cloudKindNow == 1 || env.cloudKindNow < 0;
+		const bool variable = env.cloudKindNow == WEATHER_CLOUDY || env.cloudKindNow == WEATHER_SHOWERS || env.cloudKindNow == WEATHER_GALE || env.cloudKindNow < 0;
 		auto sky = [&](uint32_t s, float* c, float* a, float* st) {
 			if (variable) {
 				*c = hash01(s * 4 + 1) < 0.45f ? 0.0f : 0.55f + 0.65f * hash01(s * 4 + 2);

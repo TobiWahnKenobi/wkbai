@@ -165,7 +165,7 @@ enum EnvWeather : uint8_t {
 };
 // the game's own ten (the lobby's custom weathers, its sky, the clouds' presets)
 constexpr int WEATHER_CLASSIC_COUNT = 10;
-// a climate weather's nearest of the ten (the clouds' preset, the lobby's custom bits): showers
+// a climate weather's nearest of the ten (the lobby's custom bits): showers
 // rain, sleet snow, a gale cloudy; the ten themselves
 inline int WeatherLookAlike(int w)
 {
