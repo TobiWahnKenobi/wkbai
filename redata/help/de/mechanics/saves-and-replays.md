@@ -21,7 +21,7 @@ wkbai schreibt Spielstände im Textformat des Originals und liest die Spielstän
 - Der laufende Plan der KI beginnt nach dem Laden von vorn (ihre Städte, Armeen und Befehle bleiben).
 - Textfenster des Spiels, die beim Speichern offen waren, kommen nicht wieder.
 - Einheiten und Gebäude, die die Spieldaten nicht haben (ein Spielstand von einer Karte oder einem Mod für andere Spieldaten), werden ausgelassen, samt allem darin; der Rest des Spiels wird geladen.
-- Ein beschädigter Spielstand (eine fehlende Zeile, eine Zahl außerhalb des Bereichs) wird trotzdem geladen, ohne das, was sich nicht lesen lässt. Ist er so weit abgeschnitten, dass Spieldaten oder Level verloren sind, lässt er sich nicht spielen: wkbai meldet, dass der Spielstand beschädigt oder keiner ist („The save game ... is damaged or not a save game“), und schließt sich.
+- Ein beschädigter Spielstand (eine fehlende Zeile, eine Zahl außerhalb des Bereichs) wird trotzdem geladen, ohne das, was sich nicht lesen lässt. Ist er so weit abgeschnitten, dass Spieldaten oder Level verloren sind, lässt er sich nicht spielen: wkbai meldet, dass der Spielstand beschädigt oder keiner ist, und schließt sich.
 
 ## Aufzeichnungen <!-- #recordings -->
 
