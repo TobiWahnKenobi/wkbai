@@ -1,13 +1,13 @@
 ---
-title: Sacrifice for Michael
+title: Sacrifice for the Archangel
 ids: [upgrade/Sacrifice for Michael, command/Research Sacrifice for Michael]
 order: 10
 ---
 
-# Sacrifice for Archangel
+# Sacrifice for the Archangel
 
 <!-- gen:icon -->
-![Sacrifice for Michael](game:interface/icons/upgrades/Sacrifice_to_Michael.tga)
+![Sacrifice for the Archangel](game:interface/icons/upgrades/Sacrifice_to_Michael.tga)
 <!-- /gen:icon -->
 
 <!-- gen:facts -->

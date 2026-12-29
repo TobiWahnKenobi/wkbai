@@ -621,7 +621,7 @@ TITLES = {
     "Heavy Horseman Upgrade": "Heavy Horseman (Wickerman)", "Pagan Archer Upgrade": "Pagan Archer (Wickerman)",
 }
 
-UPGRADE_TITLES = {"Fort Wood": "Wooden Forts"}
+UPGRADE_TITLES = {"Fort Wood": "Wooden Forts", "Sacrifice for Michael": "Sacrifice for the Archangel"}
 
 # Blueprints that are another state of a unit or building: their ids go on that page.
 ALIASES = {

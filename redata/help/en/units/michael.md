@@ -26,7 +26,7 @@ blueprint: Michael
 
 ## Role
 
-The Archangel is the champion of the pure Imperial path. Build the [Statue of the Archangel](../buildings/michael-statue.md) (1000 food and 300 gold) and make the [Sacrifice for Archangel](../upgrades/sacrifice-for-michael.md) there: it takes 600 seconds, less if priests [pray](../commands/pray-for-righteousness.md) at it. Then the statue gives way and the Archangel appears, and your enemies are warned. You can have only one at a time; if he dies you can make the sacrifice again.
+The Archangel is the champion of the pure Imperial path. Build the [Statue of the Archangel](../buildings/michael-statue.md) (1000 food and 300 gold) and make the [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) there: it takes 600 seconds, less if priests [pray](../commands/pray-for-righteousness.md) at it. Then the statue gives way and the Archangel appears, and your enemies are warned. You can have only one at a time; if he dies you can make the sacrifice again.
 
 He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point blows that do 150 damage to buildings. He eats nothing and can't be healed.
 
