@@ -22,7 +22,7 @@ Your headquarters shows the path you are on. It starts as a [Manor](../buildings
 |---|---|---|---|
 | Start, after a [Village](../buildings/village-wood.md) | [Church](../buildings/church-stone.md) | [Guildhall](../buildings/guildhall-stone.md) | [Maypole](../buildings/maypole.md) |
 | Manor → Keep | [Monastery](../buildings/monastery.md) | [Windmill](../buildings/windmill.md) or [Sawmill](../buildings/sawmill.md) | [Sacred Grove](../buildings/temple.md) |
-| Keep → Castle | [Cathedral](../buildings/cathedral-stone.md) | [Observatory](../buildings/observatory.md) (needs the Sawmill) | [Temple of the Moon](../buildings/black-mass.md) |
+| Keep → Castle | [Cathedral](../buildings/cathedral-stone.md) | [Observatory](../buildings/observatory.md) (needs a Windmill or Sawmill) | [Temple of the Moon](../buildings/black-mass.md) |
 | Castle → Palace | [Statue of the Archangel](../buildings/michael-statue.md) (after the *Crusade* research at the Cathedral) | [University](../buildings/university.md) | [The Wickerman](../buildings/wickerman.md) |
 
 - **The first one decides.** The first second-step building you finish turns the Manor into its kind of Keep; the first third-step building turns the Keep into its kind of Castle. Building another path's building later doesn't change the Keep or Castle again.

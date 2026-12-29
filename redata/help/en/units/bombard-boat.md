@@ -43,7 +43,7 @@ The Galleass is the heaviest warship: 700 hit points, armour 22 on every side an
 ## Needs
 
 <!-- gen:needs -->
-- [Bombard Upgrade](../upgrades/gunpowder.md) or building a [Temple of the Moon](../buildings/black-mass.md) or building a [Cathedral](../buildings/cathedral-stone.md)
+- [Bombard Upgrade](../upgrades/gunpowder.md)
 <!-- /gen:needs -->
 
 ## Leads to

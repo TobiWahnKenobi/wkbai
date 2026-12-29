@@ -43,7 +43,7 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 ## Needs
 
 <!-- gen:needs -->
-- [DeathWyrm](../upgrades/infernal-engine.md) or building a [University](../buildings/university.md) or building a [The Wickerman](../buildings/wickerman.md)
+- [DeathWyrm](../upgrades/infernal-engine.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

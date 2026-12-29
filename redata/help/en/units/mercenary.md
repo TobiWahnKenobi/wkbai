@@ -44,7 +44,7 @@ The mercenary is paid in gold only (20 gold at the [Tavern](../buildings/tavern-
 
 - **Regular heavy infantry.** It does 17 every 3 seconds to a [Spearman](spearman.md); the spearman does 20 every 2.5 seconds back.
 - **Cavalry**: a [Knight](knight.md) does 19 a blow and the mercenary only 13 back.
-- **Archangel and demons**: idle mercenaries flee from them.
+- **The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md)**: idle mercenaries flee from them.
 - It sees little (sight 3) and is slow (speed 3).
 
 ## Trained at / Built by

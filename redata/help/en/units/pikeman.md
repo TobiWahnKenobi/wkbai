@@ -55,7 +55,7 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 ## Needs
 
 <!-- gen:needs -->
-- [Chivalry](../upgrades/chivalry.md) or building a [Statue of the Archangel](../buildings/michael-statue.md)
+- [Chivalry](../upgrades/chivalry.md)
 - Imperial or neutral side only: the button goes once you build a [Maypole](../buildings/maypole.md) (the Pagan path).
 <!-- /gen:needs -->
 

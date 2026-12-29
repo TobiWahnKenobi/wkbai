@@ -43,7 +43,7 @@ The Squire is the first horseman you can train, with no research: 150 hit points
 - **Spears and pikes from the front**: a [Spearman](spearman.md) does 22 a blow, a [Man-at-Arms](pikeman.md) 27, and a formed line makes it break off after one blow unless it is in a Wedge.
 - **Better cavalry**: a [Knight](knight.md) does 21 a blow and takes 13.
 - **Missiles**: an [Archer](archer.md) does 7 a shot through the front, a [Dragoon](mounted-hand-gunner.md) 12.
-- The [Archangel](michael.md) and similar demons make idle squires flee.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle squires flee.
 
 ## Trained at / Built by
 

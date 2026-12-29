@@ -43,7 +43,7 @@ The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/ca
 ## Needs
 
 <!-- gen:needs -->
-- building a [Statue of the Archangel](../buildings/michael-statue.md) or building a [Observatory](../buildings/observatory.md)
+- building a [Statue of the Archangel](../buildings/michael-statue.md)
 <!-- /gen:needs -->
 
 ## Leads to

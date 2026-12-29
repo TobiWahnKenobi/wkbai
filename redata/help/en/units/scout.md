@@ -47,7 +47,7 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 
 - **Everything.** Light cavalry rates scouts as an ideal target and is faster.
 - **Towers**, which outrange its 50 hit points.
-- The [Archangel](michael.md) and similar demons make idle scouts flee.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle scouts flee.
 
 ## Trained at / Built by
 

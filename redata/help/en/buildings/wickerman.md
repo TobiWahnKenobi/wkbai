@@ -52,7 +52,7 @@ The Wickerman is the crown of the pure Pagan path. Building it strengthens your 
 ## Needs
 
 <!-- gen:needs -->
-- building a [Temple of the Moon](black-mass.md) or building a [Observatory](observatory.md)
+- building a [Temple of the Moon](black-mass.md)
 - Pagan or neutral side only: the button goes once you build a [Church](church-stone.md) (the Imperial path).
 - Shown once you have chosen the Wickerman path.
 <!-- /gen:needs -->
@@ -61,7 +61,7 @@ The Wickerman is the crown of the pure Pagan path. Building it strengthens your 
 
 <!-- gen:leads -->
 - **Research here:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md)
-- **Building it unlocks:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md), [Behemoth](../units/behemoth.md), [Battle Rider](../units/heavy-horseman.md), [War Rider](../units/heavy-horseman-upgrade.md), [Spider Demon](../units/horde-spewer.md), [DeathWyrm](../units/infernal-engine.md), [Huntress of the Dawn](../units/pagan-archer.md), [Huntress of the Sun](../units/pagan-archer-upgrade.md), [Warrior of the Sun](../units/pagan-pikeman.md), [Observatory](observatory.md)
+- **Building it unlocks:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md), [Behemoth](../units/behemoth.md), [War Rider](../units/heavy-horseman-upgrade.md), [Spider Demon](../units/horde-spewer.md), [Huntress of the Sun](../units/pagan-archer-upgrade.md), [Warrior of the Sun](../units/pagan-pikeman.md)
 - **Finishing it turns into or calls up:** [Abaddon](../units/abaddon.md)
 <!-- /gen:leads -->
 

@@ -60,7 +60,7 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 <!-- gen:leads -->
 - **Trains:** [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md)
 - **Research here:** [Shield of God](../upgrades/masonry.md), [Surgery](../upgrades/surgery.md), [Crusade](../upgrades/crusade.md), [Crossbow](../upgrades/crossbow.md)
-- **Building it unlocks:** [Bishop](../units/bishop.md), [Galleass](../units/bombard-boat.md), [Scriptorium](scriptorium.md), [University](university.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md), [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md)
+- **Building it unlocks:** [Bishop](../units/bishop.md), [Scriptorium](scriptorium.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md), [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md)
 <!-- /gen:leads -->
 
 ## Commands

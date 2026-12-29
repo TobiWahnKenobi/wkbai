@@ -41,7 +41,7 @@ The Spider Demon is a fast Pagan monster from the [Henge](../buildings/henge.md)
 ## Needs
 
 <!-- gen:needs -->
-- building a [Observatory](../buildings/observatory.md) or building a [The Wickerman](../buildings/wickerman.md)
+- building a [The Wickerman](../buildings/wickerman.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 
