@@ -10,7 +10,7 @@ Les boutons au bas de la [fenêtre de l'éditeur de cartes](index.md#the-map-edi
 
 ## Enregistrer la carte <!-- #save-map -->
 
-Enregistre la carte sous le **Nom de la carte**, comme une carte à vous, dans le [format de carte](map-format.md) propre à wkbai : un seul dossier, `My map.wkbai`, qui contient la carte et son niveau. « Maps\My map.wkbai enregistré (dans Escarmouche) » le confirme.
+Enregistre la carte sous le **Nom**, comme une carte à vous, dans le [format de carte](map-format.md) propre à wkbai : un seul dossier, `My map.wkbai`, qui contient la carte et son niveau. « Maps\My map.wkbai enregistré (dans Escarmouche) » le confirme.
 
 - La carte que vous avez ouverte reste telle quelle. Enregistrer de nouveau sous le même nom met à jour votre enregistrement précédent.
 - Le dossier garde ce que vous avez modifié à la main séparé de ce dont la carte est partie : vos coups de pinceau sur le relief, les cases que vous avez peintes, les objets que vous avez placés, déplacés ou supprimés, et l'eau. Les outils qui reconstruisent la carte d'après ses règles conservent vos retouches.
@@ -50,7 +50,7 @@ La carte garde sa taille, son ciel et ses textures. **Vider la carte** le fait 
 
 Crée une nouvelle carte vide de n'importe quelle taille et l'ouvre dans l'éditeur.
 
-1. Tapez d'abord le nom de la carte dans **Nom de la carte** : la nouvelle carte est enregistrée sous ce nom.
+1. Tapez d'abord le nom de la carte dans **Nom** : la nouvelle carte est enregistrée sous ce nom.
 2. Cliquez sur **Nouvelle carte d'une autre taille…**
 3. Réglez **Largeur (cases de 5 m)** et **Hauteur (cases de 5 m)** : de 16 à 1024 cases chacune (au départ, la taille de la carte ouverte). 128 cases font 640 m.
 4. Cliquez sur **Créer**.

@@ -3072,7 +3072,7 @@ msgstr "« {alias} » vidé"
 #, machine
 msgctxt "editor.alias-filter"
 msgid "Alias filter"
-msgstr "Filtre des alias"
+msgstr "Filtre"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3687,7 +3687,7 @@ msgstr "La création de la nouvelle carte a échoué"
 #, machine
 msgctxt "editor.map-name"
 msgid "Map name"
-msgstr "Nom de la carte"
+msgstr "Nom"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine

@@ -18,7 +18,7 @@ Le fichier avec lequel le niveau est enregistré. Pour en changer, tapez le nouv
 
 ## Alias <!-- #aliases -->
 
-« Alias (31 déclarés par les données du jeu) » : tous les alias que déclarent les données du jeu, chacun avec son nombre d'objets. **Filtre des alias** raccourcit la liste. Cliquez sur un alias pour le choisir ; la ligne en dessous dit combien d'objets il contient et combien sont sélectionnés.
+« Alias (31 déclarés par les données du jeu) » : tous les alias que déclarent les données du jeu, chacun avec son nombre d'objets. **Filtre** raccourcit la liste. Cliquez sur un alias pour le choisir ; la ligne en dessous dit combien d'objets il contient et combien sont sélectionnés.
 
 Sélectionnez d'abord les objets, avec l'outil **Sélectionner, déplacer, tourner** du mode [Objets](objects.md#select-move-turn) ou en cliquant dessus sur la carte.
 

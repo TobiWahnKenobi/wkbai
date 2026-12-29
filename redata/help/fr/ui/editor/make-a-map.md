@@ -18,7 +18,7 @@ L'éditeur ne peut ni ajouter ni supprimer de joueurs : votre carte a donc ceux
 
 ## 2. Nommer votre carte <!-- #2-name-your-map -->
 
-En bas de la fenêtre, tapez un nom dans **Nom de la carte**. Commencez-le par le nombre de joueurs et le mot « Player », par exemple **2 Player Green Vale**. En escarmouche, la carte a alors deux positions de départ ([pourquoi](saving.md#name-it-for-skirmish)).
+En bas de la fenêtre, tapez un nom dans **Nom**. Commencez-le par le nombre de joueurs et le mot « Player », par exemple **2 Player Green Vale**. En escarmouche, la carte a alors deux positions de départ ([pourquoi](saving.md#name-it-for-skirmish)).
 
 ## 3. Dégager le terrain <!-- #3-clear-the-land -->
 

@@ -72,9 +72,9 @@ La caméra se déplace comme en jeu : voir [la caméra](../../controls/camera.m
 
 Tant que la souris est sur la fenêtre de l'éditeur, les clics et les pinceaux n'atteignent pas la carte. Les touches n'agissent pas pendant que vous tapez dans un champ de texte. Vous pouvez changer ces touches : voir [la liste des touches](../../controls/keys.md#map-editor-f8) et [changer les touches](../../controls/keys.md#changing-the-keys).
 
-## Nom de la carte <!-- #map-name -->
+## Nom <!-- #map-name -->
 
-**Nom de la carte** est le nom sous lequel votre carte est enregistrée (« My map » au départ). C'est aussi celui qu'elle porte dans la liste de l'[éditeur de cartes](../frontend/map-editor.md) et en escarmouche.
+**Nom** est le nom sous lequel votre carte est enregistrée (« My map » au départ). C'est aussi celui qu'elle porte dans la liste de l'[éditeur de cartes](../frontend/map-editor.md) et en escarmouche.
 
 - Un nom ne peut pas contenir `\ / : * ? " < > |`.
 - Un nom de la forme **« 4 Player Green Vale »** donne à votre carte quatre positions de départ dans le salon. Voir [Un nom pour l'escarmouche](saving.md#name-it-for-skirmish).
