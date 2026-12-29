@@ -131,7 +131,7 @@ msgstr "Bitte hänge ihn (und das Protokoll von wkbai) an, wenn du das Problem m
 #: wkbai/gfx/renderer_diligent.cpp
 #, machine
 msgctxt "box.gpu-lost"
-msgid "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+msgid "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\nIf this happens again, try lower graphics settings or update the graphics driver."
 msgstr "Die Grafikkarte hat angehalten (ein Neustart des Treibers oder ein Hänger der Grafikkarte), deshalb muss wkbai beendet werden.\nWenn das wieder passiert, versuche es mit niedrigeren Grafikeinstellungen oder aktualisiere den Grafiktreiber."
 
 #: wkbai/gfx/renderer_diligent.cpp
@@ -149,7 +149,7 @@ msgstr "Diese Spieldaten sind verknüpft, fehlen aber und wurden ausgelassen:"
 #: wkbai/gameset/gameset.cpp
 #, machine
 msgctxt "box.missing-files-advice"
-msgid "The game may not work correctly. This usually means the active mods don't fit together "
+msgid "The game may not work correctly. This usually means the active mods don't fit together in the current load order. Try \"Use original order\" or disabling a mod in the Mods menu."
 msgstr "Das Spiel läuft vielleicht nicht richtig. Meist heißt das, dass die aktiven Mods in dieser Ladereihenfolge nicht zusammenpassen. Versuche es im Mod-Menü mit der Schaltfläche „Originalreihenfolge verwenden“ oder schalte einen Mod aus."
 
 #: wkbai/gameset/gameset.cpp

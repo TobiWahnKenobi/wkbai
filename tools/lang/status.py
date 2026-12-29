@@ -109,6 +109,8 @@ def source_texts(problems):
             continue
         source = path.read_text(encoding='utf-8', errors='replace')
         lua = path.suffix == '.lua'
+        if not lua:  # (a literal written over several lines is one text)
+            source = re.sub(r'(?<!\\)"[ \t]*\r?\n\s*"', '', source)
         name = path.relative_to(ROOT).as_posix()
         for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|TrLine|TrId|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
             before = source[source.rfind('\n', 0, call.start()) + 1:call.start()]

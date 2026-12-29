@@ -87,7 +87,7 @@ msgstr "\\cBerater:\nHerr, Euer Material ist aufgebraucht."
 #, machine
 msgctxt "f46f955839f962e3"
 msgid "ADVISOR_POP_LIMIT"
-msgstr "\\cBerater:\nHerr, Ihr habt Eure Bevölkerungsgrenze erreicht."
+msgstr "\\cBerater:\nHerr, Ihr habt weder Nahrung noch Bauern. Ihr müsst Truppen wieder zu Bauern machen."
 
 #, machine
 msgctxt "bd374abdde67185d"
@@ -967,7 +967,7 @@ msgstr "Barbar, benötigt: Maibaum"
 #, machine
 msgctxt "94c93e2a39dde999"
 msgid "Barkskin"
-msgstr "Rindenhaut\nAktuelles Mana: %d Kosten: %d\nErhöht die Rüstung befreundeter Einheiten um die Zieleinheit."
+msgstr "Rindenhaut\nAktuelles Mana: %d Kosten: %d\nErhöht bei befreundeten Einheiten um die Zieleinheit die Rüstung gegen Pfeile."
 
 #, machine
 msgctxt "ef60cb403a64b865"
@@ -1072,12 +1072,12 @@ msgstr "An Bord gehen"
 #, machine
 msgctxt "0a7792c056b75985"
 msgid "Bombard"
-msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke."
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke.\nIhr könnt nur 16 Bombarden haben."
 
 #, machine
 msgctxt "c7b619b4436c2b66"
 msgid "Bombard"
-msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke."
+msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGut gegen Bauwerke.\nIhr könnt nur 8 Bombarden haben."
 
 #, machine
 msgctxt "d4a9c92897913735"
@@ -1087,7 +1087,7 @@ msgstr "Bombarde\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d
 #, machine
 msgctxt "0aeb5570a375f78c"
 msgid "Bombard_Boat"
-msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum.\nIhr könnt nur 8 Galeassen haben."
 
 #, machine
 msgctxt "25dc308bb90ba2e1"
@@ -1097,7 +1097,7 @@ msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schi
 #, machine
 msgctxt "fa29e37c79a25933"
 msgid "Bombard_Boat"
-msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum.\nIhr könnt nur 16 Galeassen haben."
 
 #, machine
 msgctxt "18cb6ff4b4bb1102"
@@ -1607,7 +1607,7 @@ msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Material - %d"
 #, machine
 msgctxt "f838c5410258a88b"
 msgid "Cannot_afford_Heavy_Horseman"
-msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Material - %d"
+msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Gold - %d"
 
 #, machine
 msgctxt "dca484b86580b675"
@@ -1802,7 +1802,7 @@ msgstr "Zu teuer: Kriegerin der Morgenröte! Nahrung - %d Gold - %d"
 #, machine
 msgctxt "dbefc15655318b58"
 msgid "Cannot_afford_Pagan_Spearwoman"
-msgstr "Zu teuer: Kriegerin der Morgenröte! Nahrung - %d Gold - %d"
+msgstr "Zu teuer: Kriegerin der Morgenröte! Nahrung - %d Material - %d"
 
 #, machine
 msgctxt "5b6fa3fd4d6ee523"
@@ -2337,7 +2337,7 @@ msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nE
 #, machine
 msgctxt "e2eb75d029046a55"
 msgid "Cathedral"
-msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht das Allerheiligste, oder das Skriptorium (mit Observatorium).\nBietet die Forschungen Chirurgie, Kreuzzug und Armbrust.\nErmöglicht den Bischof.\nErmöglicht Taten Gottes."
+msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht das Allerheiligste, oder das Skriptorium (mit Observatorium).\nBietet die Forschungen Chirurgie, Kreuzzug und Armbrust.\nErmöglicht den Bischof.\nErmöglicht Taten Gottes.\nIhr könnt nur eine Kathedrale haben."
 
 #, machine
 msgctxt "65921b7d50716465"
@@ -8152,12 +8152,12 @@ msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSch
 #, machine
 msgctxt "54906920b63996f6"
 msgid "Heavy_Horseman"
-msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+msgstr "Schlachtreiter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nGut gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
 
 #, machine
 msgctxt "66638deee29082e7"
 msgid "Heavy_Horseman_Upgrade"
-msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nHervorragend gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
+msgstr "Kriegsreiter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nSchnelle schwere Kavallerie.\nHervorragend gegen leichte Infanterie, und gegen schwere von der Seite oder von hinten."
 
 #, machine
 msgctxt "89851c70841b099d"
@@ -8167,7 +8167,7 @@ msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchne
 #, machine
 msgctxt "8b07ef5405ecb28a"
 msgid "Heavy_Horseman_Upgrade_requires_Battle_Gathering"
-msgstr "Kriegsreiter, benötigt: Weidenmann"
+msgstr "Kriegsreiter, benötigt: Schlachtversammlung (Weidenmann)"
 
 #, machine
 msgctxt "cffa517bf6d78872"
@@ -8242,7 +8242,7 @@ msgstr "Eine Hohepriesterin kann nur ein Portal haben"
 #, machine
 msgctxt "586d6092c0a62b1e"
 msgid "High_Priestess_can_only_have_one_Portal"
-msgstr "Eine Hohepriesterin kann nur ein Portal haben"
+msgstr "Eine Hohepriesterin oder ein Erzdruide kann nur ein Portal haben"
 
 #, machine
 msgctxt "f272f01c12e03cdc"
@@ -8267,7 +8267,7 @@ msgstr "Heiliges Kapitel, benötigt: Kathedrale"
 #, machine
 msgctxt "590b800fbc228f71"
 msgid "Holy_Chapter_requires_Cathedral"
-msgstr "Heiliges Kapitel, benötigt: Kathedrale"
+msgstr "Heiliges Kapitel, benötigt: Kreuzzug (Kathedrale), dann Ausbau zum Heiligen Kapitel (Kloster)"
 
 #, machine
 msgctxt "967ae5b4c33f0ee9"
@@ -8527,7 +8527,7 @@ msgstr "Erdbeben auslösen\nAktuelles Mana: %d Kosten: %d\nLöst rund um das Zie
 #, machine
 msgctxt "ea48f07be1d9a5b4"
 msgid "Inflict_Fimblewinter"
-msgstr "Fimbulwinter bringen\nAktuelles Mana: %d Kosten: %d\nLässt ein feindliches Dorf erfrieren."
+msgstr "Fimbulwinter bringen\nAktuelles Mana: %d Kosten: %d\nLässt ein feindliches Dorf oder Einheiten erfrieren."
 
 #, machine
 msgctxt "f74f0571575d9cda"
@@ -9377,7 +9377,7 @@ msgstr "Magie erschöpft"
 #, machine
 msgctxt "007a413a1478230c"
 msgid "Make_Baresark"
-msgstr "Berserkerwut\nAktuelles Mana: %d Kosten: %d\nWirkt auf bis zu drei Ziele (Freund oder Feind).\nErhöht den Angriffswert, senkt die Verteidigung und lässt sie die nächste Einheit angreifen (gleich welcher Seite!)."
+msgstr "Berserkerwut\nAktuelles Mana: %d Kosten: %d\nWirkt auf bis zu vier feindliche Ziele.\nErhöht den Angriffswert, senkt die Verteidigung und lässt sie die nächste Einheit angreifen (gleich welcher Seite!)."
 
 #, machine
 msgctxt "1ad59680f98663d0"
@@ -9562,7 +9562,7 @@ msgstr "Gold abbauen"
 #, machine
 msgctxt "0d9c1a8748d1ca1d"
 msgid "Monastery"
-msgstr "Kloster\nMaterial - %d\nGold - %d\nErmöglicht Mönch und Waffenkammer.\nBietet die Forschungen Rittertum und Schild Gottes.\nErmöglicht Spionen die Heilige Mission."
+msgstr "Kloster\nMaterial - %d\nGold - %d\nErmöglicht den Mönch.\nBietet die Forschungen Rittertum und Schild Gottes.\nErmöglicht Spionen die Heilige Mission."
 
 #, machine
 msgctxt "704a61c9b1be20bf"
@@ -9992,7 +9992,7 @@ msgstr "Jägerin der Morgenröte\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch
 #, machine
 msgctxt "00f62e47f033c55f"
 msgid "Pagan_Archer_Upgrade"
-msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle leichte Infanterie mit Bogen."
+msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle leichte Infanterie mit Bogen.\nPlänkelt von selbst.\nGut gegen schwere Infanterie und leichte Kavallerie."
 
 #, machine
 msgctxt "c981eb2a21d3e1c4"
@@ -10002,7 +10002,7 @@ msgstr "Jägerin der Sonne\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\
 #, machine
 msgctxt "3ea41e456c5806cf"
 msgid "Pagan_Archer_requires_Battle_Gathering"
-msgstr "Jägerin der Sonne, benötigt: Weidenmann"
+msgstr "Jägerin der Sonne, benötigt: Schlachtversammlung (Weidenmann)"
 
 #, machine
 msgctxt "f8ee019fc7909036"
@@ -10017,7 +10017,7 @@ msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\
 #, machine
 msgctxt "faa8add2ba2e9ad6"
 msgid "Pagan_Bowoman"
-msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnelle, schießende leichte Kavallerie."
+msgstr "Berittene Jägerin\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLeichte Kavallerie, die plänkeln kann.\nGut gegen schwere Kavallerie und schwere Infanterie."
 
 #, machine
 msgctxt "664a5723a31b71b0"
@@ -10027,7 +10027,7 @@ msgstr "Krieger der Sonne\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLang
 #, machine
 msgctxt "12e3f10236cc3f29"
 msgid "Pagan_Pikeman_requires_Battle_Gathering"
-msgstr "Krieger der Sonne, benötigt: Weidenmann"
+msgstr "Krieger der Sonne, benötigt: Schlachtversammlung (Weidenmann)"
 
 #, machine
 msgctxt "f3260e9b68abd388"
@@ -10042,7 +10042,7 @@ msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - 
 #, machine
 msgctxt "d22f78db22b22a40"
 msgid "Pagan_Spearwoman"
-msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nLangsame, aber gute schwere Infanterie."
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nLangsame, aber gute schwere Infanterie."
 
 #, machine
 msgctxt "472ae645824e8f16"
@@ -10632,7 +10632,7 @@ msgstr "Rittertum erforschen\nMaterial - %d\nGold - %d\nErmöglicht Ritter in de
 #, machine
 msgctxt "66e3e5c8fa5eb509"
 msgid "Research_Chivalry"
-msgstr "Rittertum erforschen\nMaterial - %d\nGold - %d\nErmöglicht Ritter in den Ställen."
+msgstr "Rittertum erforschen\nMaterial - %d\nGold - %d\nErmöglicht Ritter in den Ställen.\nErmöglicht Waffenknechte in der Kaserne."
 
 #, machine
 msgctxt "a2bb6b3db879c4d2"
@@ -10942,7 +10942,7 @@ msgstr "Raketenwerfer\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch
 #, machine
 msgctxt "e0bbc81d44c7c956"
 msgid "Rocket_Launcher"
-msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
+msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude.\nIhr könnt nur 4 Raketenwerfer haben."
 
 #, machine
 msgctxt "e3f9048f0d615834"
@@ -11107,7 +11107,7 @@ msgstr "Segen der Göttin\nNahrung - %d\nMaterial - %d\nMacht Bauernhöfe frucht
 #, machine
 msgctxt "4c3991afbfc8f02a"
 msgid "Sacrifice_Peasants_to_Muster_the_Tribes"
-msgstr "Die Stämme sammeln erforschen\nGold - %d\nNahrung - %d\nErmöglicht Jägerin der Morgenröte und Krieger der Sonne.\nErmöglicht Kriegsreiter.\nAlle Schlachtreiter werden zu Kriegsreitern."
+msgstr "Die Stämme sammeln erforschen\nGold - %d\nNahrung - %d\nErmöglicht Jägerin der Sonne und Krieger der Sonne.\nErmöglicht Kriegsreiter.\nAlle Schlachtreiter werden zu Kriegsreitern.\nAlle Jägerinnen der Morgenröte werden zu Jägerinnen der Sonne."
 
 #, machine
 msgctxt "a8e5a6796fbe35fc"
@@ -11127,7 +11127,7 @@ msgstr "Den Erzengel, das Schwert Gottes, beschwören\nLasst Bischöfe, Priester
 #, machine
 msgctxt "4162a24ddc2296ba"
 msgid "Sacrifice_Peasants_to_summon_Michael"
-msgstr "Den Erzengel, das Schwert Gottes, beschwören\nNahrung - %d\nGold - %d\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nEine äußerst mächtige Einheit, die von selbst den Feind sucht und erschlägt!"
+msgstr "Den Erzengel, das Schwert Gottes, beschwören\nNahrung - %d\nGold - %d\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nÄußerst mächtig."
 
 #, machine
 msgctxt "c0bfcc4de3d82722"
@@ -11327,7 +11327,7 @@ msgstr "Galeasse\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit ver
 #, machine
 msgctxt "9634a1b6db82acdc"
 msgid "Spawning_Bombard_Boat_would_put_Food_Production_into_the_Red"
-msgstr "Galeasse\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Galeasse"
+msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Galeasse"
 
 #, machine
 msgctxt "d0a3f7c3dcd3f486"
@@ -11412,7 +11412,7 @@ msgstr "Musketier\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbra
 #, machine
 msgctxt "40511305865f43dc"
 msgid "Spawning_Heavy_Horseman_Upgrade_would_put_Food_Production_into_the_Red"
-msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegsreiter"
+msgstr "Kriegsreiter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegsreiter"
 
 #, machine
 msgctxt "d96c739bb440ee66"
@@ -11422,7 +11422,7 @@ msgstr "Kriegsreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit
 #, machine
 msgctxt "2ae3a7d02b5160f0"
 msgid "Spawning_Heavy_Horseman_would_put_Food_Production_into_the_Red"
-msgstr "Schlachtreiter\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Schlachtreiter"
+msgstr "Schlachtreiter\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Schlachtreiter"
 
 #, machine
 msgctxt "f2d6b50b95575ece"
@@ -11557,7 +11557,7 @@ msgstr "Krieger der Sonne\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDami
 #, machine
 msgctxt "7c5aa23c817dcc18"
 msgid "Spawning_Pagan_Spearwoman_would_put_Food_Production_into_the_Red"
-msgstr "Kriegerin der Morgenröte\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegerin der Morgenröte"
+msgstr "Kriegerin der Morgenröte\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Kriegerin der Morgenröte"
 
 #, machine
 msgctxt "ef80b232b2340874"
@@ -13822,7 +13822,7 @@ msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächti
 #, machine
 msgctxt "f1bf7d30fb12ec26"
 msgid "Trebuchet"
-msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächtigste Belagerungswaffe.\nHervorragend gegen Gebäude."
+msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächtigste Belagerungswaffe.\nHervorragend gegen Gebäude.\nIhr könnt nur 8 Triboke haben."
 
 #, machine
 msgctxt "f463547f5c67ad6a"
@@ -13897,7 +13897,7 @@ msgstr "Untote Legion, benötigt: Anrufung der Hekate"
 #, machine
 msgctxt "436ef6fee33b79f1"
 msgid "Undead_Legion_requires_Invocation_of_Hecate"
-msgstr "Untote Legion, benötigt: Anrufung der Hekate"
+msgstr "Untote Legion, benötigt: Anrufung der Hekate (Arkanum)"
 
 #, machine
 msgctxt "03b8138af3aa06f3"
