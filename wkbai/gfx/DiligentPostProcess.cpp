@@ -818,15 +818,14 @@ float4 PS_Shafts(VS_OUTPUT input) : SV_Target
 	dist = d >= 0.99999 ? 600 : min(dist, 600);
 	const int N = 16;
 	float jitter = frac(52.9829189 * frac(dot(input.Pos.xy, float2(0.06711056, 0.00583715))));
-	// the sky broken or not where each step's sunlight comes through (CloudShadow leaves the
-	// clouds' fields there in cShape): along a weather front the cover crosses the broken
+	// the sky broken or not where each step's sunlight comes through (CloudShadowAt's y): along a weather front the cover crosses the broken
 	// range between both weathers, the beams' best moment (rain coming in or clearing), also
 	// with the camera still under the closed deck (judged at the camera, it showed none)
 	float ds = dist / N, lit = 0, litBroken = 0;
 	[loop] for (int i = 0; i < N; i++) {
-		float s = CloudShadow(cam + dir * ((i + jitter) * ds));
-		lit += s;
-		litBroken += s * smoothstep(0.08, 0.35, cShape.x) * (1 - smoothstep(0.8, 0.97, cShape.x));
+		float2 s = CloudShadowAt(CloudPlane(cam + dir * ((i + jitter) * ds)));
+		lit += s.x;
+		litBroken += s.x * s.y;
 	}
 	lit /= N;
 	litBroken /= N;
@@ -1155,7 +1154,7 @@ DiligentPostProcess::DiligentPostProcess(IRenderDevice* device, TEXTURE_FORMAT c
 	_impl->makePass(_impl->blurPass[0], "PS_Blur", { "tBloom" }, TEX_FORMAT_RGBA8_UNORM);
 	_impl->makePass(_impl->blurPass[1], "PS_Blur", { "tBloom" }, TEX_FORMAT_RGBA8_UNORM);
 	_impl->makePass(_impl->compositePass, "PS_Composite", { "tColor", "tAo", "tBloom", "tDepth", "tFog", "tShafts" }, colorFormat);
-	_impl->makePass(_impl->shaftsPass, "PS_Shafts", { "tDepth", "tColor", "cloudNoise", "cloudCoverMap" }, TEX_FORMAT_RGBA16_FLOAT);
+	_impl->makePass(_impl->shaftsPass, "PS_Shafts", { "tDepth", "tColor", "cloudNoise", "cloudCoverMap", "cloudShadowMap" }, TEX_FORMAT_RGBA16_FLOAT);
 	_impl->makePass(_impl->fxaaPass, "PS_Fxaa", { "tResolved" }, colorFormat);
 	for (Pass& pass : _impl->taaPass)
 		_impl->makePass(pass, "PS_Taa", { "tResolved", "tHistory", "tDepth" }, TEX_FORMAT_RGBA16_FLOAT);
@@ -1522,6 +1521,7 @@ void DiligentPostProcess::apply(IDeviceContext* ctx, ITextureView* backBufferRTV
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "tColor")->Set(_impl->color->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudNoise")->Set(settings.cloudNoise);
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudCoverMap")->Set(settings.cloudCoverMap);
+				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudShadowMap")->Set(settings.cloudShadowMap);
 				_impl->shaftsPass.srb->GetVariableByName(SHADER_TYPE_PIXEL, "CloudBuffer")->Set(settings.cloudBuffer);
 				_impl->shaftsBuffer = settings.cloudBuffer;
 				_impl->shaftsNoise = settings.cloudNoise;

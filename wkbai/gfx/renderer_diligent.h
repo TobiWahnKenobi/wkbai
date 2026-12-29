@@ -195,6 +195,18 @@ struct DiligentGfx : IRenderer
 		// the volumetric clouds' 3D noise (DiligentClouds): the shape and the erosion's detail
 		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudShape, cloudDetail;
 		Diligent::RefCntAutoPtr<Diligent::IBuffer> cloudBuffer;
+		// the sunlight under the clouds (DiligentClouds' CloudShadow): two squares around the camera
+		// (RG16, the light left and how broken the sky is), drawn by the sky renderer a strip a
+		// frame. The point they lie around (less the clouds' drift), whether they hold a whole
+		// picture, the frame last drawn in, the strip next; cloudsNone: no cloud anywhere this frame
+		static constexpr int CLOUD_MAP_SIZE = 1024, CLOUD_MAP_STRIPS = 8;
+		Diligent::RefCntAutoPtr<Diligent::ITexture> cloudShadowMap;
+		Diligent::RefCntAutoPtr<Diligent::ITextureView> cloudShadowRtv[2];
+		float cloudMapCentre[2] = {}, cloudMapDrawnCentre[2] = {};
+		Vector3 cloudMapSun = Vector3(0, 1, 0);
+		bool cloudMapWhole = false, cloudsNone = false;
+		uint64_t cloudMapFrame = 0;
+		int cloudMapStrip = 0, cloudMapMode = -1;
 		int clouds = 0;
 		bool cloudShadowsDrawn = false; // the enhanced scene renderer wrote the cloud buffer this frame
 		// the sky light's map (RGBA16F: the sky seen, the ground's height, the casters' top) over

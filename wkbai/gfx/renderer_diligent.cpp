@@ -1610,6 +1610,7 @@ struct DiligentRenderer : DiligentGfx
 		s.cloudBuffer = shadows.cloudBuffer;
 		s.cloudNoise = shadows.cloudNoise ? shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr;
 		s.cloudCoverMap = shadows.cloudCoverMap ? shadows.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr;
+		s.cloudShadowMap = shadows.cloudShadowMap ? shadows.cloudShadowMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE) : nullptr;
 		shadows.cloudShadowsDrawn = false;
 		// the ray-traced shadows and the ambient occlusion: in the scene's shading, from the
 		// depth pre-pass (FinishLightingPrepass); the masks go out of use with the scene

@@ -2240,6 +2240,64 @@ float4 PS(VS_OUTPUT input) : SV_Target
 	return float4(outc + Dither(input.Pos.xy), 1);
 }
 
+// The sunlight under the clouds (cloudShadowMap, read by CloudShadow; DiligentClouds.cpp). From Cloud
+// quality High the sun's ray goes through the same clouds as the sky draws (CloudDensity without the
+// finest detail), so a cloud's shadow has its shape and a storm tower its own; before, and on Low and
+// Medium, by the 2D cover alone. An overcast shades evenly, by its cover, as ever.
+float2 CloudShadowTexel(float2 pos, float size, float2 centre)
+{
+	const float2 uv = pos / 1024; // (CLOUD_MAP_SIZE)
+	// (the place nearest the centre among those that share this texel)
+	const float2 xz = centre + (frac(uv - centre / size + 0.5) - 0.5) * size + CloudDrift();
+	float light = CloudCoverLight(xz);
+	const float broken = CloudsBroken();
+	const float even = saturate((cShape.x - 0.55) / 0.25);
+	const bool towers = CloudStorm.x > 0;
+	[branch] if (CloudMap.w > 0 && cShape.x > 0.002 && (even < 1 || towers)) {
+		const float middle = CloudShape.z + CloudShape.w * 0.35;
+		// (the storm's own layer over the weather's: its towers stand in it)
+		const float base = towers ? min(cShape.z, CloudStorm.z) : cShape.z;
+		const float top = towers ? max(cShape.z + cShape.w, CloudStorm.z + CloudStorm.w * StormStage().x) : cShape.z + cShape.w;
+		const int steps = towers ? 14 : 6;
+		const float dy = (top - base) / steps;
+		const float2 slope = CloudSun.xz / max(CloudSun.y, 0.2);
+		const float ds = dy * sqrt(1 + dot(slope, slope));
+		const float footprint = max(size / 1024, 8), lod = log2(1 + footprint * 256 * CloudScale.y);
+		const float share = cShadow, storm = cWeather.y;
+		if (SkyStarY.w >= 1)
+			cRegion = DensityRegions(xz, footprint);
+		cLight = true;
+		float od = 0;
+		[loop] for (int i = 0; i < steps && od < 120; i++) {
+			const float y = base + (i + 0.5) * dy;
+			const float3 p = float3(xz.x + slope.x * (y - middle), y, xz.y + slope.y * (y - middle));
+			CloudAt(p.xz);
+			if (SkyStarY.w >= 2)
+				cWarp = CloudWarp(p.xz, saturate((p.y - cShape.z) / cShape.w), lod);
+			od += CloudDensity(p, lod, footprint, false) * ds;
+		}
+		cLight = false;
+		// (a third of the clouds' own extinction: their light is scattered forward many times, a thin
+		// cloud's shade is soft)
+		const float through = 1 - share * (1 - exp(-0.015 * od));
+		light = lerp(lerp(through, light, even), min(light, through), saturate(storm * 2));
+	}
+	return float2(light, broken);
+}
+
+struct CloudShadowOut
+{
+	float2 Near : SV_Target0;
+	float2 Far : SV_Target1;
+};
+CloudShadowOut PS_CloudShadowMap(VS_OUTPUT input)
+{
+	CloudShadowOut o;
+	o.Near = CloudShadowTexel(input.Pos.xy, CLOUD_MAP_NEAR, CloudMap.xy);
+	o.Far = CloudShadowTexel(input.Pos.xy, CLOUD_MAP_FAR, CloudMap.xy);
+	return o;
+}
+
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
 	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
@@ -2585,6 +2643,39 @@ struct DiligentSkyRenderer::Impl {
 		}
 		return true;
 	}
+	// The sunlight under the clouds (cloudShadowMap): a strip of both squares a frame, all of it when
+	// there was none the frame before, or the camera, the sun or the quality jumped. The strips
+	// reach the camera's whole move within a round: what isn't redrawn yet lies in the outer part,
+	// which CloudShadow doesn't read.
+	void drawCloudShadows(IDeviceContext* ctx)
+	{
+		auto& env = dgfx->shadows;
+		using Env = DiligentGfx::ShadowEnvironment;
+		if (env.cloudsNone || env.cloudKindNow == -2) // (-2: no weather yet, the cloud buffer still empty)
+			return;
+		PROFILE_SCOPE("Cloud shadows");
+		const uint64_t frame = dgfx->FrameIndex();
+		const int mode = std::clamp(g_renderSettings.cloudQuality, 0, 3) * 8 + std::clamp(g_renderSettings.cloudDetail, 0, 4);
+		const float move = std::max(std::abs(env.cloudMapCentre[0] - env.cloudMapDrawnCentre[0]), std::abs(env.cloudMapCentre[1] - env.cloudMapDrawnCentre[1]));
+		const bool whole = !env.cloudMapWhole || frame > env.cloudMapFrame + 1 || mode != env.cloudMapMode
+			|| move > 55.0f || env.sunDirection.dot(env.cloudMapSun) < 0.99995f;
+		const int size = Env::CLOUD_MAP_SIZE, strip = size / Env::CLOUD_MAP_STRIPS;
+		Viewport vp(0.0f, whole ? 0.0f : (float)(env.cloudMapStrip * strip), (float)size, (float)(whole ? size : strip));
+		ITextureView* rtvs[2] = { env.cloudShadowRtv[0], env.cloudShadowRtv[1] };
+		ctx->SetRenderTargets(2, rtvs, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->SetViewports(1, &vp, size, size);
+		ctx->SetPipelineState(cloudShadowPipeline);
+		ctx->CommitShaderResources(cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+		dgfx->RestoreRenderTargets();
+		env.cloudMapStrip = whole ? 0 : (env.cloudMapStrip + 1) % Env::CLOUD_MAP_STRIPS;
+		env.cloudMapWhole = true;
+		env.cloudMapFrame = frame;
+		env.cloudMapMode = mode;
+		env.cloudMapDrawnCentre[0] = env.cloudMapCentre[0];
+		env.cloudMapDrawnCentre[1] = env.cloudMapCentre[1];
+		env.cloudMapSun = env.sunDirection;
+	}
 	const Camera* camera;
 	texture faces[6] = {};
 	bool sixFaces = false;
@@ -2594,7 +2685,7 @@ struct DiligentSkyRenderer::Impl {
 	RefCntAutoPtr<IBuffer> skyBuffer;
 	// the dynamic clouds at a quarter of the scene's size (RenderSettings::dynamicClouds 3)
 	RefCntAutoPtr<IPipelineResourceSignature> cloudSignature;
-	RefCntAutoPtr<IPipelineState> cloudPipeline;
+	RefCntAutoPtr<IPipelineState> cloudPipeline, cloudShadowPipeline;
 	ITexture* boundGround = nullptr; // (ShadowEnvironment::giAlbedo and cloudWater, as bound)
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
@@ -2814,6 +2905,15 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->cloudPipeline);
 		if (!_impl->cloudPipeline)
 			ferr("Diligent: could not create the sky clouds pipeline.");
+		// the sunlight under the clouds (cloudShadowMap): both squares at once
+		RefCntAutoPtr<IShader> sps = createShader(SHADER_TYPE_PIXEL, "PS_CloudShadowMap");
+		cci.PSODesc.Name = "Cloud shadows";
+		cgp.NumRenderTargets = 2;
+		cgp.RTVFormats[0] = cgp.RTVFormats[1] = TEX_FORMAT_RG16_UNORM;
+		cci.pPS = sps;
+		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->cloudShadowPipeline);
+		if (!_impl->cloudShadowPipeline)
+			ferr("Diligent: could not create the cloud shadows' pipeline.");
 		_impl->cloudSignature->CreateShaderResourceBinding(&_impl->cloudSrb, true);
 	}
 
@@ -3485,8 +3585,23 @@ void DiligentSkyRenderer::draw()
 	const bool clouds = _impl->cloudsOn;
 	const Uint32 cloudDivisor = _impl->cloudDivisor;
 	if (clouds) {
+		const TextureDesc scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
+		{
+			// the ground's maps (baked again when the tiles change: bound again when they are new)
+			if (env.giAlbedo && env.cloudWater && (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr())) {
+				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				_impl->boundGround = env.giAlbedo.RawPtr();
+				_impl->boundWater = env.cloudWater.RawPtr();
+			}
+			// (what stands before the sky, from the depth pre-pass, where it has the scene's size)
+			ITextureView* depth = env.lightingDepth;
+			if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
+				depth = nullptr;
+			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+		}
+		_impl->drawCloudShadows(ctx);
 		PROFILE_SCOPE("Clouds");
-		const TextureDesc& scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
 		if (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h) {
 			TextureDesc td;
@@ -3526,18 +3641,6 @@ void DiligentSkyRenderer::draw()
 				ctx->ClearRenderTarget(rtv, none, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			}
 			else {
-				// the ground's maps (baked again when the tiles change: bound again when they are new)
-				if (_impl->boundGround != env.giAlbedo.RawPtr() || _impl->boundWater != env.cloudWater.RawPtr()) {
-					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudGround")->Set(env.giAlbedo->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-					_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "cloudWaterTex")->Set(env.cloudWater->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
-					_impl->boundGround = env.giAlbedo.RawPtr();
-					_impl->boundWater = env.cloudWater.RawPtr();
-				}
-				// (what stands before the sky, from the depth pre-pass, where it has the scene's size)
-				ITextureView* depth = env.lightingDepth;
-				if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
-					depth = nullptr;
-				_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 				ctx->SetPipelineState(_impl->cloudPipeline);
 				ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
