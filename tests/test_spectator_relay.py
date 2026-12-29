@@ -118,6 +118,15 @@ class SpectatorRelayTest(unittest.TestCase):
         self.instances.append(i)
         return i
 
+    def logs(self, *instances, chars=4000):
+        """for a failure's message: each program's exit code (None: still running) and its log's end
+        (read from the file: a stopped one's too)"""
+        out = ''
+        for i in instances:
+            text = (i.dir / 'log.txt').read_text(encoding='utf-8', errors='replace')
+            out += '\n--- %s, exit code %s\n%s' % (i.dir.name, i.proc.poll(), text[-chars:])
+        return out
+
     def relay(self, key, extra=(), port=None, name='Relay', config=None):
         port = port or tm.free_port()
         r = Relay(self.tmp, port, key, extra, name, config)
@@ -308,13 +317,13 @@ class SpectatorRelayTest(unittest.TestCase):
         time.sleep(2)
         guest = self.start('Guest2', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'refused the game for now: The relay is full; trying again in 60 s' in host.text() or 'LOCKSTEP STOP' in host.text(), 240)
-        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        tail = self.logs(host, guest, relay)
         self.assertTrue(ok and 'LOCKSTEP STOP' not in host.text(), 'the second host was not refused for now' + tail)
         first.stop()
         first_guest.stop()
         self.assertTrue(tm.wait_for(lambda: 'RELAY game testgame ended' in relay.text(), 60), tail)
         ok = tm.wait_for(lambda: 'RELAY game second registered' in relay.text(), 120)
-        tail = '\n--- host 2\n' + host.text()[-4000:] + '\n--- relay\n' + relay.text()[-3000:]
+        tail = self.logs(host, guest, relay)
         self.assertTrue(ok, 'the second host did not try again' + tail)
         self.assertIn('the game is on the spectator relay', host.text(), tail)
 
