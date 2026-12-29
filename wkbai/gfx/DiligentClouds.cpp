@@ -1078,10 +1078,18 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 				to[i] += (tgt[i] - to[i]) * k;
 		}
 		// how uneven the cover is (CloudCover's banks and gaps): the spell's own (WeatherBanksFor),
-		// eased like the cover; test hook WKBAI_CLOUD_BANKS=<strength> holds it
+		// eased like the cover; test hook WKBAI_CLOUD_BANKS="strength[,other,kind]" holds it (the other
+		// strength while the clouds' weather is that kind, a preset's index: a change of spell)
 		{
 			static const char* const hold = getenv("WKBAI_CLOUD_BANKS");
-			const float banks = hold ? (float)atof(hold) : env.cloudWeatherKind >= 0 ? g_environment.weatherBanks : 1.0f;
+			float banks = env.cloudWeatherKind >= 0 ? g_environment.weatherBanks : 1.0f;
+			if (hold) {
+				float other = 0;
+				int otherKind = -9;
+				sscanf(hold, "%f,%f,%d", &banks, &other, &otherKind);
+				if (kind == otherKind)
+					banks = other;
+			}
 			s_cloudBanks = firstWeather ? banks : s_cloudBanks + (banks - s_cloudBanks) * (1.0f - std::exp(-dt / 15.0f));
 		}
 		float tCam = 1;
