@@ -720,6 +720,11 @@ msgid "Arrow_Boat"
 msgstr "Korsar\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchiff mit Bogenschützen, ohne Laderaum."
 
 #, machine
+msgctxt "a7487bbd833569bc"
+msgid "Arrow_Boat"
+msgstr "Korsar\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchiff mit Bogenschützen, ohne Laderaum."
+
+#, machine
 msgctxt "bf5946a090c2d0fe"
 msgid "Arrow_Boat_Spawned_at_Dock"
 msgstr "Korsar, erscheint hier: Hafen"
@@ -1095,9 +1100,29 @@ msgid "Bombard_Boat"
 msgstr "Galeasse\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nGroßes Schiff mit Bombarden, ohne Laderaum."
 
 #, machine
+msgctxt "18cb6ff4b4bb1102"
+msgid "Bombard_Boat_Limit"
+msgstr "Höchstens 16 Galeassen sind erlaubt."
+
+#, machine
+msgctxt "f7897982ee228137"
+msgid "Bombard_Boat_Limit"
+msgstr "Höchstens 8 Galeassen sind erlaubt."
+
+#, machine
 msgctxt "08166f950cf07f20"
 msgid "Bombard_Boat_requires_Gunpowder"
 msgstr "Galeasse, benötigt: Bombarde (Forschung)"
+
+#, machine
+msgctxt "1b3441eca9964495"
+msgid "Bombard_Limit"
+msgstr "Höchstens 8 Bombarden sind erlaubt."
+
+#, machine
+msgctxt "d951d2e4ae695b84"
+msgid "Bombard_Limit"
+msgstr "Höchstens 16 Bombarden sind erlaubt."
 
 #, machine
 msgctxt "b18b9309675cfcf5"
@@ -1310,6 +1335,11 @@ msgid "Cannot_afford_Arrow_Boat"
 msgstr "Zu teuer: Korsar! Nahrung - %d Material - %d Gold - %d"
 
 #, machine
+msgctxt "e79ee25fb8ad1a14"
+msgid "Cannot_afford_Arrow_Boat"
+msgstr "Zu teuer: Korsar! Nahrung - %d Material - %d"
+
+#, machine
 msgctxt "666d3f39965eed89"
 msgid "Cannot_afford_Bank"
 msgstr "Zu teuer: Bank! Material - %d"
@@ -1515,6 +1545,11 @@ msgid "Cannot_afford_Fire_Boat"
 msgstr "Zu teuer: Brander! Nahrung - %d Material - %d Gold - %d"
 
 #, machine
+msgctxt "bd0f3aabac29dad9"
+msgid "Cannot_afford_Fire_Boat"
+msgstr "Zu teuer: Brander! Nahrung - %d Material - %d"
+
+#, machine
 msgctxt "774925eeabdc509d"
 msgid "Cannot_afford_Fort_Stone"
 msgstr "Zu teuer: Heilige Festung! Material - %d Gold - %d"
@@ -1578,6 +1613,16 @@ msgstr "Zu teuer: Schlachtreiter! Nahrung - %d Material - %d"
 msgctxt "dca484b86580b675"
 msgid "Cannot_afford_Heavy_Horseman_Upgrade"
 msgstr "Zu teuer: Kriegsreiter! Nahrung - %d"
+
+#, machine
+msgctxt "e020f47e5a484a1b"
+msgid "Cannot_afford_Heavy_Horseman_Upgrade"
+msgstr "Zu teuer: Kriegsreiter! Nahrung - %d Gold - %d"
+
+#, machine
+msgctxt "ed7203a2255197a1"
+msgid "Cannot_afford_Heavy_Horseman_Upgrade"
+msgstr "Zu teuer: Kriegsreiter! Nahrung - %d Material - %d"
 
 #, machine
 msgctxt "2d1dca72f662b3b8"
@@ -1648,6 +1693,11 @@ msgstr "Zu teuer: Mangonel! Nahrung - %d Material - %d"
 msgctxt "19dce7997ff46dd8"
 msgid "Cannot_afford_Mangonel_Boat"
 msgstr "Zu teuer: Karacke! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
+msgctxt "2d581c03580b5fc0"
+msgid "Cannot_afford_Mangonel_Boat"
+msgstr "Zu teuer: Karacke! Material - %d Gold - %d"
 
 #, machine
 msgctxt "c57f74a0236b332c"
@@ -1930,6 +1980,11 @@ msgid "Cannot_afford_Research_Sacrifice_for_Fertility"
 msgstr "Zu teuer: Segen der Göttin! Nahrung - %d Material - %d"
 
 #, machine
+msgctxt "0bd596e1417f65ae"
+msgid "Cannot_afford_Research_Sacrifice_for_Michael"
+msgstr "Ihr könnt Euch die Beschwörung des Erzengels nicht leisten"
+
+#, machine
 msgctxt "2933b736e8d70be8"
 msgid "Cannot_afford_Research_Sacrifice_for_Michael"
 msgstr "Zu teuer: Erzengel! Nahrung - %d Gold - %d"
@@ -2000,6 +2055,11 @@ msgid "Cannot_afford_Rocket_Launcher"
 msgstr "Zu teuer: Raketenwerfer! Material - %d Gold - %d"
 
 #, machine
+msgctxt "871bb126d3cbc1f1"
+msgid "Cannot_afford_Rocket_Launcher"
+msgstr "Zu teuer: Raketenwerfer! Nahrung - %d Material - %d Gold - %d"
+
+#, machine
 msgctxt "f5d7118149eb4a89"
 msgid "Cannot_afford_Rocket_Launcher"
 msgstr "Zu teuer: Raketenwerfer! Material - %d Gold - %d"
@@ -2028,6 +2088,11 @@ msgstr "Zu teuer: Skriptorium! Material - %d Gold - %d"
 msgctxt "febe599ad8727c37"
 msgid "Cannot_afford_Shop_Stone"
 msgstr "Zu teuer: Laden! Material - %d"
+
+#, machine
+msgctxt "46ea1e943574b345"
+msgid "Cannot_afford_Siege_Tower"
+msgstr "Zu teuer: Belagerungsturm! Material - %d"
 
 #, machine
 msgctxt "67ee4c48b8fcb95f"
@@ -2273,6 +2338,11 @@ msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nE
 msgctxt "e2eb75d029046a55"
 msgid "Cathedral"
 msgstr "Kathedrale\nMaterial - %d\nGold - %d\nSchließt die Universität aus.\nErmöglicht das Allerheiligste, oder das Skriptorium (mit Observatorium).\nBietet die Forschungen Chirurgie, Kreuzzug und Armbrust.\nErmöglicht den Bischof.\nErmöglicht Taten Gottes."
+
+#, machine
+msgctxt "65921b7d50716465"
+msgid "Cathedral_Limit"
+msgstr "Nur eine Kathedrale ist erlaubt."
 
 #, machine
 msgctxt "2293f3cb120be407"
@@ -7695,6 +7765,11 @@ msgid "Find_HighPriestess_Temple"
 msgstr "Findet alle Eure Hohepriesterinnen und zeigt sie auf der Minikarte."
 
 #, machine
+msgctxt "63f2af37560b15de"
+msgid "Find_Merchants_Warehouse"
+msgstr "Findet alle Eure Händler und zeigt sie auf der Minikarte."
+
+#, machine
 msgctxt "1b736eb8c4dbf70d"
 msgid "Find_Priests_Church"
 msgstr "Findet alle Eure Priester und zeigt sie auf der Minikarte."
@@ -7728,6 +7803,11 @@ msgstr "Brandpfeil"
 msgctxt "10aabac3bfeb2095"
 msgid "Fire_Boat"
 msgstr "Brander\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchnell, aber sein Feuerangriff reicht nicht weit.\nGut gegen Karacke und Galeasse.\nAnfällig gegen Korsaren."
+
+#, machine
+msgctxt "7f1061aed1d8144d"
+msgid "Fire_Boat"
+msgstr "Brander\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nSchnell, aber sein Feuerangriff reicht nicht weit.\nGut gegen Karacke und Galeasse.\nAnfällig gegen Korsaren."
 
 #, machine
 msgctxt "60dcd1375640aed5"
@@ -9330,6 +9410,11 @@ msgid "Mangonel"
 msgstr "Mangonel\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nBelagerungswaffe.\nGut gegen Gebäude."
 
 #, machine
+msgctxt "2b1e40fa764a70fa"
+msgid "Mangonel_Boat"
+msgstr "Karacke\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchiff mit einem Mangonel an Deck.\nKann nichts transportieren."
+
+#, machine
 msgctxt "576ef09d168bb1ac"
 msgid "Mangonel_Boat"
 msgstr "Karacke\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nSchiff mit einem Mangonel an Deck.\nKann nichts transportieren."
@@ -9693,6 +9778,16 @@ msgstr "Zu wenig Mana: Heilen\nAktuelles Mana: %d Kosten: %d"
 msgctxt "891423d1cb8d5fe8"
 msgid "Not_Enough_Charge_For_Possess"
 msgstr "Zu wenig Mana: Besessenheit\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "40388ef8347e2e05"
+msgid "Not_Enough_Charge_For_Shock"
+msgstr "Zu wenig Mana: Schock\nAktuelles Mana: %d Kosten: %d"
+
+#, machine
+msgctxt "f421d7998a22ab4c"
+msgid "Not_Enough_Charge_For_Stamp"
+msgstr "Zu wenig Mana: Stampfen\nAktuelles Mana: %d Kosten: %d"
 
 #, machine
 msgctxt "9f855745ea7bb31f"
@@ -10840,9 +10935,19 @@ msgid "Rocket_Launcher"
 msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
 
 #, machine
+msgctxt "c3483ba48923d9f4"
+msgid "Rocket_Launcher"
+msgstr "Raketenwerfer\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude.\nIhr könnt nur 4 Raketenwerfer haben."
+
+#, machine
 msgctxt "e0bbc81d44c7c956"
 msgid "Rocket_Launcher"
 msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nBelagerungswaffe mit großer Reichweite.\nHöchster Schaden gegen Einheiten und Gebäude."
+
+#, machine
+msgctxt "e3f9048f0d615834"
+msgid "Rocket_Launcher_Limit"
+msgstr "Nur 4 Raketenwerfer sind erlaubt."
 
 #, machine
 msgctxt "9fb177113bb3a993"
@@ -11015,6 +11120,11 @@ msgid "Sacrifice_Peasants_to_summon_Abaddon"
 msgstr "Abaddon beschwören\nGold - %d\nNahrung - %d\nBeschwört Abaddon am Weidenmann."
 
 #, machine
+msgctxt "072c588098391b1c"
+msgid "Sacrifice_Peasants_to_summon_Michael"
+msgstr "Den Erzengel, das Schwert Gottes, beschwören\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nÄußerst mächtig."
+
+#, machine
 msgctxt "4162a24ddc2296ba"
 msgid "Sacrifice_Peasants_to_summon_Michael"
 msgstr "Den Erzengel, das Schwert Gottes, beschwören\nNahrung - %d\nGold - %d\nLasst Bischöfe, Priester oder Inquisitoren an der Statue beten, um die Beschwörung zu beschleunigen.\nEine äußerst mächtige Einheit, die von selbst den Feind sucht und erschlägt!"
@@ -11105,6 +11215,11 @@ msgid "Shield_of_God_currently_in_progress"
 msgstr "Wird gerade erforscht: Schild Gottes"
 
 #, machine
+msgctxt "bc2b2b10d5b92238"
+msgid "Shock"
+msgstr "Schock!\nAktuelles Mana: %d Kosten: %d\nGut gegen feindliche Einheiten, vor allem leichte Infanterie."
+
+#, machine
 msgctxt "3150003f644582fa"
 msgid "Shop"
 msgstr "Laden\nMaterial - %d\nErmöglicht die Taverne.\nBauern in Läden machen aus Material Gold.\nJeder Laden verbraucht, was ein Holzfäller liefert."
@@ -11113,6 +11228,11 @@ msgstr "Laden\nMaterial - %d\nErmöglicht die Taverne.\nBauern in Läden machen 
 msgctxt "fde5a8490b18eea1"
 msgid "Shop_requires_Village"
 msgstr "Laden, benötigt: Dorf"
+
+#, machine
+msgctxt "7791d01f038bef5a"
+msgid "Siege_Tower"
+msgstr "Belagerungsturm\nMaterial - %d\nNahrungsverbrauch - %d\nBringt Truppen über feindliche Mauern."
 
 #, machine
 msgctxt "a539e8c2ce4deb54"
@@ -11168,6 +11288,11 @@ msgstr "Erzdruide\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbra
 msgctxt "fc40368f879457ac"
 msgid "Spawning_Archer_would_put_Food_Production_into_the_Red"
 msgstr "Bogenschütze\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Bogenschütze"
+
+#, machine
+msgctxt "43a18406afcf8802"
+msgid "Spawning_Arrow_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Korsar\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Korsar"
 
 #, machine
 msgctxt "47b8583f3fb95a16"
@@ -11253,6 +11378,11 @@ msgstr "Sprengkarren\nNahrung - %d Gold - %d\nNahrungsverbrauch - %d\nDamit verb
 msgctxt "4a428b8f5fb863ce"
 msgid "Spawning_Explosive_Supply_Wagon_would_put_Food_Production_into_the_Red"
 msgstr "Explosiver Vorratswagen\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Explosiver Vorratswagen"
+
+#, machine
+msgctxt "b7fe8927aa442416"
+msgid "Spawning_Fire_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Brander\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Brander"
 
 #, machine
 msgctxt "f7cba3bd020c051e"
@@ -11343,6 +11473,11 @@ msgstr "Imperialer Pikenier\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d
 msgctxt "660fb57e3cf6d1f2"
 msgid "Spawning_Mangonel_Boat_would_put_Food_Production_into_the_Red"
 msgstr "Karacke\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Karacke"
+
+#, machine
+msgctxt "950029ada0dcad20"
+msgid "Spawning_Mangonel_Boat_would_put_Food_Production_into_the_Red"
+msgstr "Karacke\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Karacke"
 
 #, machine
 msgctxt "65690ee50127041d"
@@ -11455,9 +11590,19 @@ msgid "Spawning_Rock_Thrower_would_put_Food_Production_into_the_Red"
 msgstr "Fomorer\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Fomorer"
 
 #, machine
+msgctxt "4df678f9229a8274"
+msgid "Spawning_Rocket_Launcher_would_put_Food_Production_into_the_Red"
+msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Raketenwerfer"
+
+#, machine
 msgctxt "4fd6806ccee699cb"
 msgid "Spawning_Rocket_Launcher_would_put_Food_Production_into_the_Red"
 msgstr "Raketenwerfer\nMaterial - %d\nGold - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Raketenwerfer"
+
+#, machine
+msgctxt "6169c27b93b95e5a"
+msgid "Spawning_Rocket_Launcher_would_put_Food_Production_into_the_Red"
+msgstr "Raketenwerfer\nNahrung - %d\nMaterial - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Raketenwerfer"
 
 #, machine
 msgctxt "3416a1506c54726c"
@@ -11468,6 +11613,11 @@ msgstr "Sappeur\nNahrung - %d\nGold - %d\nNahrungsverbrauch - %d\nDamit verbrauc
 msgctxt "7008b365fc292198"
 msgid "Spawning_Scout_would_put_Food_Production_into_the_Red"
 msgstr "Späher\nNahrung - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Späher"
+
+#, machine
+msgctxt "aa301450023ba4d0"
+msgid "Spawning_Siege_Tower_would_put_Food_Production_into_the_Red"
+msgstr "Belagerungsturm\nMaterial - %d\nNahrungsverbrauch - %d\nDamit verbraucht Ihr mehr Nahrung, als Ihr erzeugt: Belagerungsturm"
 
 #, machine
 msgctxt "fa4e0e219bc01b02"
@@ -11558,6 +11708,11 @@ msgstr "Ställe\nMaterial - %d\nBildet leichte und schwere Kavallerie aus."
 msgctxt "f92f23810d6a4f4b"
 msgid "Stables_requires_Village"
 msgstr "Ställe, benötigt: Dorf"
+
+#, machine
+msgctxt "310bb66135849cd2"
+msgid "Stamp"
+msgstr "Stampfen!\nAktuelles Mana: %d Kosten: %d\nGut im Nahkampf."
 
 #, machine
 msgctxt "d51adaafed1c1259"
@@ -13668,6 +13823,11 @@ msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächti
 msgctxt "f1bf7d30fb12ec26"
 msgid "Trebuchet"
 msgstr "Tribok\nNahrung - %d\nMaterial - %d\nNahrungsverbrauch - %d\nDie mächtigste Belagerungswaffe.\nHervorragend gegen Gebäude."
+
+#, machine
+msgctxt "f463547f5c67ad6a"
+msgid "Trebuchet_Limit"
+msgstr "Nur 8 Triböcke sind erlaubt."
 
 #, machine
 msgctxt "d9e72bd7862fe7ad"

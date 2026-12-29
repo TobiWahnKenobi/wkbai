@@ -16816,6 +16816,17 @@ void Test_Localization()
 		&& HostChatText("Spectators: lost the spectator relay; trying again in 10 s").find("verloren; neuer Versuch in 10 s") != std::string::npos);
 	check("waiting", HostReasonText("Waiting for Ann, Bob... 7 s (leaves the game in 9 s)").find("Ann, Bob ... 7 s (verl") != std::string::npos
 		&& HostReasonText("Waiting for the host... 3 s") == "Warten auf den Host ... 3 s");
+	check("map download reasons", HostReasonText("the host's map lacks its compiled files") == "der Karte des Hosts fehlen die kompilierten Dateien"
+		&& HostReasonText("can't write to C:\\Maps") == "in C:\\Maps kann nicht geschrieben werden");
+	// the map compiler's: the first pattern that fits, nested parts, a sentence starting with a rule
+	check("map compiler's lines", MapCompilerText("water: lake 3 at (10, 20) (level 4.5) leaks off the map's edge at (1, 2): its rim is lower there (or make it the sea)")
+			.find("Wasser: See 3 bei (10, 20) (H\xC3\xB6he 4.5) l\xC3\xA4uft bei (1, 2)") == 0
+		&& MapCompilerText("scatter:oaks: no mask layers/wood.png (left out)") == "scatter:oaks: keine Maske layers/wood.png (ausgelassen)"
+		&& MapCompilerText("ground rule 2: no mask layers/a.png (the rule never holds)").find("Bodenregel 2: keine Maske layers/a.png") == 0
+		&& MapCompilerText("placement: Barracks 12 at (1.00, 2.00) fails the server's rules: InvalidTooSteep").find("Regeln des Servers: zu steil") != std::string::npos
+		&& MapCompilerText("water.json design: not JSON: left out").find("kein JSON: ausgelassen") != std::string::npos
+		&& MapCompilerText("reading the map") == "Karte wird gelesen" && MapCompilerText("a newer build's warning") == "a newer build's warning");
+	check("passes", PassText("Depth pre-pass") == "Tiefenvorlauf" && PassText("Something new") == "Something new");
 	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");

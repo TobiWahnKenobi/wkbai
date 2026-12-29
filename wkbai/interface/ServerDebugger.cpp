@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "ServerDebugger.h"
+#include "../Localization.h"
 #include "../server.h"
 #include "../imgui/imgui.h"
 #include "../gameset/gameset.h"
@@ -17,19 +18,19 @@ void ServerDebugger::draw() {
 		ListFiles("Save_Games", &savegameList);
 	}
 
-	ImGui::Begin("Server messages");
+	ImGui::Begin(TrId("dev.server-messages", "Server messages").c_str());
 	//ImGui::ListBoxHeader("Savegame");
 	//ImGui::Selectable("abc");
 	//ImGui::ListBoxFooter();
 	ImGui::ListBox("Savegame", &selsavegame, [](void *data, int idx, const char **out_text) -> bool {*out_text = ((std::vector<std::string>*)data)->at(idx).c_str(); return true; }, &savegameList, (int)savegameList.size());
-	if (ImGui::Button("Load save")) {
+	if (ImGui::Button(TrId("dev.load-save", "Load save").c_str())) {
 		server->loadSaveGame(std::string("Save_Games\\").append(savegameList[selsavegame]).c_str()); //("Save_Games\\heymap.sav");
 	}
 	for (const std::string &str : server->chatMessages)
 		ImGui::Text("%s", str.c_str());
 	ImGui::End();
 
-	ImGui::Begin("Server Object Tree");
+	ImGui::Begin(TrId("dev.server-object-tree", "Server Object Tree").c_str());
 	const auto walkOnObj = [this](const auto &walkOnObj, ServerGameObject *obj) -> void {
 		bool b = ImGui::TreeNodeEx(obj, ImGuiTreeNodeFlags_DefaultOpen | (obj->children.empty() ? ImGuiTreeNodeFlags_Leaf : 0), "%i: %s \"%s\"", obj->id, Tags::GAMEOBJCLASS_tagDict.getStringFromID(obj->blueprint->bpClass), obj->blueprint->name.c_str());
 		if (ImGui::IsItemClicked())
@@ -44,27 +45,27 @@ void ServerDebugger::draw() {
 	if (server->getLevel())
 		walkOnObj(walkOnObj, server->getLevel());
 	else
-		ImGui::Text("No level loaded");
+		ImGui::Text("%s", Tr("dev.no-level-loaded", "No level loaded").c_str());
 	ImGui::End();
 
-	ImGui::Begin("Server Object Properties");
+	ImGui::Begin(TrId("dev.server-object-properties", "Server Object Properties").c_str());
 	if (selectedObject) {
 		ServerGameObject *sel = selectedObject;
-		ImGui::Text("Object ID %i at %p", sel->id, sel);
+		ImGui::Text("%s %i, %p", Tr("dev.object", "Object").c_str(), sel->id, sel);
 
-		if (ImGui::Button("Debug")) {
+		if (ImGui::Button(TrId("dev.debug", "Debug").c_str())) {
 			__debugbreak();
 		}
 
 		Vector3 newpos = sel->position, newori = sel->orientation;
-		if(ImGui::DragFloat3("Position", &newpos.x))
+		if(ImGui::DragFloat3(TrId("dev.position", "Position").c_str(), &newpos.x))
 			sel->setPosition(newpos);
 		if(ImGui::DragFloat2("Orientation", &newori.x))
 			sel->setOrientation(newori);
 
-		ImGui::Text("Subtype=%i, Appearance=%i", sel->subtype, sel->appearance);
+		ImGui::TextUnformatted(Tr("dev.subtype", "Subtype: {subtype}, appearance: {appearance}", { { "subtype", std::to_string(sel->subtype) }, { "appearance", std::to_string(sel->appearance) } }).c_str());
 		
-		if (ImGui::CollapsingHeader("Items")) {
+		if (ImGui::CollapsingHeader(TrId("dev.items-2", "Items").c_str())) {
 			for (auto& item : sel->items)
 				if (item.first != -1)
 					ImGui::BulletText("\"%s\": %f", server->gameSet->items.names.getString(item.first).c_str(), item.second);
@@ -85,15 +86,15 @@ void ServerDebugger::draw() {
 				}
 			}
 			};
-		if (ImGui::CollapsingHeader("Associates")) {
+		if (ImGui::CollapsingHeader(TrId("dev.associates", "Associates").c_str())) {
 			listAssociations(sel->associates);
 		}
-		if (ImGui::CollapsingHeader("Associators")) {
+		if (ImGui::CollapsingHeader(TrId("dev.associators", "Associators").c_str())) {
 			listAssociations(sel->associators);
 		}
 
-		if (ImGui::CollapsingHeader("Orders")) {
-			if (ImGui::Button("Add")) {
+		if (ImGui::CollapsingHeader(TrId("dev.orders", "Orders").c_str())) {
+			if (ImGui::Button(TrId("dev.add", "Add").c_str())) {
 				ImGui::OpenPopup("AddNewOrder");
 			}
 			if (ImGui::BeginPopup("AddNewOrder")) {
@@ -106,7 +107,7 @@ void ServerDebugger::draw() {
 			}
 			for (auto& order : sel->orderConfig.orders) {
 				if (ImGui::TreeNode(&order, "Order %i s%i: %s", order.id, order.state, server->gameSet->orders.names.getString(order.blueprint->bpid).c_str())) {
-					if (ImGui::Button("Break there")) {
+					if (ImGui::Button(TrId("dev.break-there", "Break there").c_str())) {
 						__debugbreak();
 					}
 					for (auto& task : order.tasks) {
@@ -117,26 +118,26 @@ void ServerDebugger::draw() {
 					ImGui::TreePop();
 				}
 			}
-			if (ImGui::Button("Move to center")) {
+			if (ImGui::Button(TrId("dev.move-to-center", "Move to center").c_str())) {
 				sel->startMovement(Vector3((float)(server->terrain->width - 2 * server->terrain->edge), 0.0f, (float)(server->terrain->height - 2 * server->terrain->edge)) * 5.0f);
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Stop movement")) {
+			if (ImGui::Button(TrId("dev.stop-movement", "Stop movement").c_str())) {
 				sel->stopMovement();
 			}
 		}
 	}
 	else
-		ImGui::Text("No object selected.");
+		ImGui::Text("%s", Tr("dev.no-object-selected", "No object selected.").c_str());
 	ImGui::End();
 
 	static bool showTilesWnd = false;
-	ImGui::Begin("Additional windows");
-	ImGui::Checkbox("Tiles", &showTilesWnd);
+	ImGui::Begin(TrId("dev.additional-windows", "Additional windows").c_str());
+	ImGui::Checkbox(TrId("dev.tiles", "Tiles").c_str(), &showTilesWnd);
 	ImGui::End();
 
 	if (showTilesWnd && server->tiles) {
-		ImGui::Begin("Tiles", &showTilesWnd, ImGuiWindowFlags_HorizontalScrollbar);
+		ImGui::Begin(TrId("dev.tiles", "Tiles").c_str(), &showTilesWnd, ImGuiWindowFlags_HorizontalScrollbar);
 		int X, Z;
 		std::tie(X, Z) = server->terrain->getNumPlayableTiles();
 		static constexpr float rectsize = 8.0f;

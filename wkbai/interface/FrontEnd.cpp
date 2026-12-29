@@ -1491,15 +1491,15 @@ void FrontEnd::frame(Place place)
 		const float w = std::min(520.0f, vp->Size.x - 40.0f);
 		ImGui::SetNextWindowPos(ImVec2(vp->Pos.x + vp->Size.x * 0.5f, vp->Pos.y + vp->Size.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 		ImGui::SetNextWindowSize(ImVec2(w, 0));
-		ImGui::Begin("Preparing the map##mapcompile", nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
+		ImGui::Begin((Tr("map.preparing", "Preparing the map") + "###mapcompile").c_str(), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
 			| ImGuiWindowFlags_NoSavedSettings);
 		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
-		ImGui::TextWrapped("Compiling \"%s\". A large map takes a minute or so; this happens once, until the map changes.", progress.map.c_str());
+		ImGui::TextWrapped("%s", Tr("map.preparing-text", "Compiling \"{map}\". A large map takes a minute or so; this happens once, until the map changes.", { { "map", progress.map } }).c_str());
 		ImGui::Spacing();
 		char label[32];
 		snprintf(label, sizeof(label), "%d %%", (int)(progress.fraction * 100 + 0.5f));
 		ImGui::ProgressBar(progress.fraction, ImVec2(-1, 0), label);
-		ImGui::TextDisabled("%s", progress.stage.c_str());
+		ImGui::TextDisabled("%s", MapCompilerText(progress.stage).c_str());
 		ImGui::End();
 	}
 	impl->windowAreas = std::move(impl->nextWindowAreas);
@@ -1672,7 +1672,7 @@ void FrontEnd::setMapDownload(const std::string& state, const std::string& title
 	impl->mapDownloadTitle = title;
 	impl->mapDownloadBytes = bytes;
 	impl->mapDownloadDone = done;
-	impl->mapDownloadError = error;
+	impl->mapDownloadError = HostReasonText(error);
 }
 
 void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = HostReasonText(text); }
