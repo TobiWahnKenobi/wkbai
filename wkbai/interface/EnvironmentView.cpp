@@ -480,10 +480,14 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	// lightning never reaches the ground): every 3 to 11 seconds somewhere in the clouds around,
 	// mostly where the player looks. The look only: no strike, nothing the simulation knows of
 	{
+		// (when the next one comes by the game's time, none while it is paused; its flicker by real time)
 		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
+		const float game = client->timeManager.currentTime;
+		if (glowNext > game + 12.0f) // (an earlier game's: loaded again)
+			glowNext = game;
 		static uint32_t glowSeed = 1;
 		const float t = SDL_GetTicks() / 1000.0f;
-		if (v.active && v.weather == WEATHER_THUNDERSTORM && t >= glowNext) {
+		if (v.active && v.weather == WEATHER_THUNDERSTORM && game >= glowNext) {
 			glowSeed = glowSeed * 2654435761u + 77u;
 			const float looking = std::atan2(client->camera.direction.z, client->camera.direction.x);
 			const float a = looking + (Hash(glowSeed) - 0.5f) * (Hash(glowSeed + 1u) < 0.7f ? 2.0f : 6.2831853f);
@@ -491,7 +495,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			v.cloudGlowPos = client->camera.position + Vector3(std::cos(a), 0.0f, std::sin(a)) * d;
 			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
 			glowStart = t;
-			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+			glowNext = game + 3.0f + 8.0f * Hash(glowSeed + 4u);
 			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
 				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, g_cloudBaseDrawn + 200.0f, 0.0f)); // (its rumble)
 		}

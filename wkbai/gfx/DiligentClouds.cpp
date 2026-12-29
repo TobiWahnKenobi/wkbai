@@ -1088,7 +1088,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	// The weather's preset (RenderSettings::cloudWeather: 0 the cover slider's own cumulus, else a
 	// weather; with the seasons' weather, its current kind). A change of the kind comes as a front
 	// moving in downwind: it starts FRONT_START units upwind of where the camera looks and moves at
-	// FRONT_SPEED units a second of real time; behind it the new weather (cloudTo), ahead of it the
+	// FRONT_SPEED units a second of game time; behind it the new weather (cloudTo), ahead of it the
 	// old (cloudFrom, the weather at the camera when the change came). Its edge is ragged by
 	// noise in the shaders (CloudFrontBlend). The weather at the camera (cloudPreset: the sky
 	// light, the haze, the lightning) follows the front's passing. Other changes (the cover
@@ -1119,6 +1119,16 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		const uint64_t now = SDL_GetTicksNS();
 		const float dt = env.cloudPresetTicks != 0 ? std::min((now - env.cloudPresetTicks) / 1e9f, 1.0f) : 0.0f;
 		env.cloudPresetTicks = now;
+		// what the weather does by itself (a front's way, a storm's growing and melting, the clouds' own
+		// flashes) goes by the game's time: it waits while the game is paused and keeps up with a
+		// faster game. Real time where there is no game (the menus, the editor); the debug panel's
+		// values are eased by real time, seen while paused too
+		static float gameTimeWas = -1.0f;
+		const bool inGame = env.cloudWeatherKind >= 0 || env.cloudGameWeather >= 0;
+		const float gameDt = !inGame ? dt : gameTimeWas >= 0.0f ? std::clamp(time - gameTimeWas, 0.0f, 1.0f) : 0.0f;
+		gameTimeWas = time;
+		static double weatherClock = 0.0; // (seconds of it)
+		weatherClock += gameDt;
 		static_assert(sizeof(CloudPreset) == 11 * sizeof(float) && sizeof(env.cloudPreset) == sizeof(CloudPreset), "the presets' fields");
 		float* to = &env.cloudTo.cover;
 		float* from = &env.cloudFrom.cover;
@@ -1163,7 +1173,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		}
 		float tCam = 1;
 		if (env.frontActive) {
-			env.frontPos += frontSpeed * dt;
+			env.frontPos += frontSpeed * gameDt;
 			const float d = env.frontPos - lookAlong;
 			const float x = std::clamp((d + FRONT_HALF_WIDTH) / (2 * FRONT_HALF_WIDTH), 0.0f, 1.0f);
 			tCam = x * x * (3 - 2 * x);
@@ -1179,7 +1189,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		g_cloudFrontArrivalTicks = now;
 		// The cumulonimbus' life (the play test of 2026-11-17: a storm's coming and going was a
 		// spiky mess, its towers fading in and out at their full height with the front's blend):
-		// it follows the storm at the camera over real time, growing in about 12 seconds (a low
+		// it follows the storm at the camera over the game's time, growing in about 12 seconds (a low
 		// heap shooting up, its head swelling, the anvil spreading last) and decaying in about 15
 		// (sinking and spreading flat, the anvil thinning out); at once on the first frame (the
 		// play test's next round: 70 and 120 seconds held up quick weather changes)
@@ -1196,12 +1206,12 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			else if (target > env.stormLife + 1e-4f) {
 				env.stormGrowing = true;
 				env.stormSteady = false;
-				env.stormLife = std::min(target, env.stormLife + dt / 12.0f);
+				env.stormLife = std::min(target, env.stormLife + gameDt / 12.0f);
 			}
 			else if (target < env.stormLife - 1e-4f) {
 				env.stormGrowing = false;
 				env.stormSteady = false;
-				env.stormLife = std::max(target, env.stormLife - dt / 15.0f);
+				env.stormLife = std::max(target, env.stormLife - gameDt / 15.0f);
 			}
 			if (const char* hold = getenv("WKBAI_STORM_LIFE")) {
 				float life = 1, growing = 1;
@@ -1224,7 +1234,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		if (env.cloudFlashOverride >= 0)
 			env.cloudFlash[3] = env.cloudFlashOverride;
 		else if (stormNow > 0.5f) {
-			const float t = now / 1e9f;
+			const float t = (float)weatherClock;
 			if (t >= env.cloudFlashNext) {
 				const uint32_t r = (uint32_t)(now >> 10) * 2654435761u;
 				const float a = (r & 1023) / 1023.0f * 6.2831853f, d = 150.0f + ((r >> 10) & 1023) / 1023.0f * 650.0f;
