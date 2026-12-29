@@ -211,12 +211,12 @@ float WeatherBanksFor(int weather, float spellSeed)
 float CloudBaseFor(float temperatureC, float meanC, float humidity)
 {
 	// (Magnus' formula, its constants over water: Alduchov and Eskridge 1996)
-	const float g = std::log(std::clamp(humidity, 0.05f, 1.0f)) + 17.625f * meanC / (243.04f + meanC);
+	const float g = dm::log(std::clamp(humidity, 0.05f, 1.0f)) + 17.625f * meanC / (243.04f + meanC);
 	const float dew = 243.04f * g / (17.625f - g);
 	const float metres = std::max(125.0f * (temperatureC - dew), 0.0f);
 	// (the look only: the heights pressed together, a real sky's 100 m to 3 km into what stands over the
 	// game's hills and under its camera's highest)
-	return std::clamp(230.0f * std::pow(metres / 760.0f, 0.5f), 150.0f, 350.0f);
+	return std::clamp(230.0f * dm::pow(metres / 760.0f, 0.5f), 150.0f, 350.0f);
 }
 
 float CloudGrowthFor(float hour, float sunrise, float amplitude)
