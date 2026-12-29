@@ -3023,7 +3023,7 @@ void ServerEnvironment::update(Server& server)
 		const float weather = (1.0f - (state.fogKinds ? FOG_KINDS_SIGHT : 0.5f) * state.fog) * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
 		if (state.fogKinds)
 			state.sightClear = night * (1.0f - 0.2f * state.rain) * (1.0f - 0.35f * state.snowfall);
-		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), 0.3f, 1.0f);
+		state.sightFactor = std::clamp(Quantize(night * weather, 0.05f), LeastSight(state.fogKinds, state.fog), 1.0f);
 		state.speedFactor = std::clamp(Quantize(1.0f - 0.25f * state.wetness - 0.35f * state.snowCover, 0.05f), 0.55f, 1.0f);
 	}
 

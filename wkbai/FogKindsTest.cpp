@@ -135,7 +135,7 @@ void Test_FogKinds()
 		const std::string offText = env.saveText();
 		check(server.nightSight.fog.empty() && !env.state.fogKinds && std::fabs(env.state.fog - 0.8f) < 0.21f
 			&& offText.find("fogkinds") == std::string::npos && offText.find("fogKinds") == std::string::npos, M + what);
-		// the fog weather at its thickest: 30 % of the sight with the kinds, 60 % without as before
+		// the fog weather at its thickest: 25 % of the sight with the kinds, 60 % without as before
 		{
 			float thickest[2] = {};
 			for (const bool kinds : { false, true }) {
@@ -149,7 +149,7 @@ void Test_FogKinds()
 				thickest[kinds] = env.state.sightFactor;
 			}
 			snprintf(what, sizeof(what), "the fog weather at its thickest: sight %.2f without the kinds, %.2f with them", thickest[0], thickest[1]);
-			check(std::fabs(thickest[0] - 0.6f) < 0.01f && std::fabs(thickest[1] - 0.3f) < 0.01f, M + what);
+			check(std::fabs(thickest[0] - 0.6f) < 0.01f && std::fabs(thickest[1] - 0.25f) < 0.01f, M + what);
 		}
 		// the map's blocks
 		const FogMap* fm = PrepareFogMap(server.terrain);
@@ -197,7 +197,7 @@ void Test_FogKinds()
 			}
 			snprintf(what, sizeof(what), "%s held at 100%%: %.0f%% of the map in it (at least half strong), %.1f m over the valley floors there and %.1f m elsewhere, at most %d of 20, sight there %.2f, %.3f ms a second",
 				h.name, n.fog.empty() ? 0.0 : 100.0 * in / n.fog.size(), in ? inX / in : 0.0, out ? outX / out : 0.0, most, n.fog.empty() ? 1.0f : n.fogFactor[most], ms);
-			check(h.there ? in > 0 && in < (int)n.fog.size() && n.fogFactor[most] < 0.6f && n.fogFactor[NightSight::FOG_STEPS] > 0.299f && n.fogFactor[NightSight::FOG_STEPS] < 0.301f && n.fogFactor[0] >= 0.95f : n.fog.empty(), M + what);
+			check(h.there ? in > 0 && in < (int)n.fog.size() && n.fogFactor[most] < 0.6f && n.fogFactor[NightSight::FOG_STEPS] > 0.249f && n.fogFactor[NightSight::FOG_STEPS] < 0.251f && n.fogFactor[0] >= 0.95f : n.fog.empty(), M + what);
 		}
 		// the save and the message
 		{
