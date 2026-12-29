@@ -1,7 +1,7 @@
 ---
 title: Outils de développement et de triche
 order: 90
-translation-of: d8caf63a3fb4
+translation-of: 8e229bf422de
 ---
 
 # Outils de développement et de triche <!-- #developer-and-cheat-tools -->
@@ -38,7 +38,7 @@ Action du clavier : [Débogueur](keys.md#cheat-keys-cheat-mode-only). La partie
 
 ## Panneau d'environnement (F9) <!-- #environment-panel-f9 -->
 
-Action du clavier : [Panneau d'environnement](keys.md#cheat-keys-cheat-mode-only). Le jour et la nuit, les saisons et la météo de wkbai tels qu'ils sont en ce moment (heure, saison, temps, température, nuages, pluie, neige, humidité, glace, niveau de l'eau, lune), avec des réglages pour les changer sur-le-champ. La rigueur d'une saison choisie ici (par exemple un hiver rude) s'applique aussitôt à l'année en cours, et pas seulement à partir de la suivante. **Types de brouillard** active ou désactive les [types de brouillard](../mechanics/seasons-weather.md#the-kinds-of-fog) (quand les saisons sont activées), et quatre curseurs placés dessous maintiennent à une force donnée le temps de brouillard, le brouillard matinal, la brume de mer et les nuages sur les collines ; tout à gauche, c'est de nouveau la météo qui décide. Le vent peut venir de n'importe laquelle des 16 directions de la rose des vents. En bas, la [marée](../mechanics/tides.md) : son niveau actuel, si elle monte ou descend, à quel point on est proche de la vive-eau et combien d'heures il reste jusqu'aux prochaines pleine et basse mers ; **Marées** les active ou les désactive, et **Marnage en côte ouverte** fixe pour la partie le marnage de vive-eau d'une côte ouverte.
+Action du clavier : [Panneau d'environnement](keys.md#cheat-keys-cheat-mode-only). Le jour et la nuit, les saisons et la météo de wkbai tels qu'ils sont en ce moment (heure, saison, temps, température, nuages, pluie, neige, humidité, glace, niveau de l'eau, lune), avec des réglages pour les changer sur-le-champ. La rigueur d'une saison choisie ici (par exemple un hiver rude) s'applique aussitôt à l'année en cours, et pas seulement à partir de la suivante. **Types de brouillard** active ou désactive les [types de brouillard](../mechanics/seasons-weather.md#the-kinds-of-fog) (quand les saisons sont activées), et quatre curseurs placés dessous maintiennent à une force donnée le temps de brouillard, le brouillard matinal, la brume de mer et les nuages sur les collines ; tout à gauche, c'est de nouveau la météo qui décide. Quand les saisons sont activées, **Nébulosité** maintient la quantité de nuages, et **Bancs de nuages** leur répartition plus ou moins inégale ([bancs et trouées](../options/graphics/sky-weather.md#clouds)) : 0 % donne un ciel uniforme, 100 % la force habituelle, 200 % la plus grande. Déplacer un curseur fixe sa valeur pour tous les joueurs de la partie, et elle est enregistrée avec la partie ; **Aléatoire**, à côté, la rend à la météo. Le vent peut venir de n'importe laquelle des 16 directions de la rose des vents. En bas, la [marée](../mechanics/tides.md) : son niveau actuel, si elle monte ou descend, à quel point on est proche de la vive-eau et combien d'heures il reste jusqu'aux prochaines pleine et basse mers ; **Marées** les active ou les désactive, et **Marnage en côte ouverte** fixe pour la partie le marnage de vive-eau d'une côte ouverte.
 
 ## Temps de rendu des images <!-- #frame-timings -->
 

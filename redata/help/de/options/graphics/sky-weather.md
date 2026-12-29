@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: f60555e0d531
+translation-of: d793afb11c72
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -35,6 +35,8 @@ Wie die Wolken gemacht sind. Braucht „Wolkenschatten“.
 - **Ziehende Schatten:** ein Wolkenfeld, das mit dem Wind treibt; seine Schatten fallen dorthin, wo die Sonne sie hinwirft.
 - **Lichtstrahlen:** dasselbe, dazu Sonnenstrahlen in der Luft zwischen den Schatten.
 - **Volumetrisch** (Standard): dazu echte Wolken am Himmel, bis in die Tiefe beleuchtet, mit hellen Rändern zur Sonne hin. Aus der Nähe wirken ihre Ränder weich, in der Ferne fester. Der Himmel zeigt je nach Gegend mehrere Arten von Wolken: lange Wolkenstraßen entlang des Windes (wie er zu Beginn der Partie wehte), Schwärme kleiner Bäusche, runde Haufenwolken und riesige Türme von über einem Kilometer Breite. Sie entstehen, treiben und verändern sich mit dem Wetter. Ihre Unterseiten sind umso grauer, je mehr Wolke darüber steht: Eine dünne Schicht bleibt bis unten weiß, eine hohe Haufenwolke wird unten grau und eine mächtige Regenwolke dunkel. In feuchter Luft wachsen die Wolken höher, in trockener bleiben sie flacher.
+
+**Bänke und Lücken:** Die letzten drei Arten verteilen die Wolken nicht gleichmäßig bis zum Horizont. Vollere Bänke und offenere Lücken, ein paar Kilometer breit, treiben mit den Wolken, und die Schatten auf dem Land folgen ihnen. Wie stark das ist, wechselt von einer Wetterphase zur nächsten: Ein wolkiger Tag ist fast gleichmäßig, der nächste in Bänke zerrissen. Schauer und Stürme sind immer zerrissen. Regen, Schnee und Schneeregen behalten einen geschlossenen Himmel mit höchstens schwachen Lücken, wenn die Bewölkung am dünnsten ist, Nebel behält seine gleichmäßige Decke und ein Gewitter seine eigenen Türme. Das betrifft nur das Aussehen: Am Wetter selbst ändert es nichts.
 
 **Sonnenuntergang und Morgendämmerung:** Mit dem [Himmelsmodell „Physikalisch“](#sky-model) glühen die Kämme der Wolken und ihre der Sonne zugewandten Flanken, solange die Sonne ein paar Grad über oder knapp unter dem Horizont steht: golden, orange und dann rot, je tiefer sie sinkt, vor violettgrauen Wolkenkörpern. Die Wolken abseits der Sonne bekommen einen rosa Hauch, die hohen Schleier glühen als letzte, und der tiefe Himmel wird ringsum orange. Bei Gewitter, Regen oder Schnee oder unter geschlossener Wolkendecke gibt es davon wenig oder nichts: Die Dämmerung bleibt schiefrig blaugrau.
 
