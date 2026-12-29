@@ -40,7 +40,7 @@ Fire does steady damage too ([buildings and construction](buildings-and-construc
 - **[Siege Tower](../units/siege-tower.md):** pushed up to a wall, it lets the troops inside [scale](../commands/scale-siege-tower.md) it and come down on the far side.
 - **[Sappers](../units/sapper.md)** dig [explosive mines](../buildings/explosive-mine.md) (research at the Armoury) under walls and buildings and set them off. An enemy sapper can [defuse](../commands/defuse-mine.md) a mine.
 - **[Spies](../units/spy.md)** can set buildings on fire ([Arson Attack](../commands/arson.md)) and [blow open gates](../commands/blow-open-gates.md).
-- **A blocked path:** when a wall stands between soldiers and their target, the original makes them attack the wall (not yet in this version of wkbai).
+- **A blocked path:** when soldiers can't get to their target because an enemy wall or building stands in the way, they attack that wall or building. Archers and gunners shoot at it.
 
 ## Defending
 
