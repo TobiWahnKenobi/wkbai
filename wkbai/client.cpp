@@ -1377,6 +1377,8 @@ void Client::tick()
 				{
 					const uint8_t cover = br.readUint8();
 					es.weatherCover = cover == 255 ? -1 : cover;
+					const uint8_t banks = br.readUint8();
+					es.weatherBanks = banks == 255 ? -1 : banks;
 				}
 				// the climate's calendar (ServerEnvironment::send)
 				es.climateClass = br.readUint8();

@@ -43,6 +43,9 @@ struct EnvironmentSettings {
 	// for each spell of weather around its kind's own (the clients draw it; WeatherCoverFor),
 	// 0-100 that cover in percent whatever the weather
 	int weatherCover = -1;
+	// how uneven that cover is ("weatherBanks", the debug panel's): below 0 random for each spell
+	// (WeatherBanksFor), 0-200 that strength in percent of the plain one
+	int weatherBanks = -1;
 	// how often the seasons' weather changes ("weatherStability"): 0 frequent (1-4 min between
 	// changes), 1 normal (3-10 min), 2 seldom (8-20 min), 3 random (the default: as before, 10-35%
 	// of a season, from 45 s to 10 min), 4 custom: between weatherMinChange and weatherMaxChange

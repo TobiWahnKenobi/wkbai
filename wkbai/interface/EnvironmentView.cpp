@@ -272,7 +272,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		const float random = WeatherCoverFor(v.weather, client->environmentWeatherEnds, &centre);
 		v.weatherCover = es.weatherCover >= 0 ? es.weatherCover / 100.0f : random;
 		coverShift = v.weatherCover - centre;
-		v.weatherBanks = WeatherBanksFor(v.weather, client->environmentWeatherEnds);
+		v.weatherBanks = es.weatherBanks >= 0 ? es.weatherBanks / 100.0f : WeatherBanksFor(v.weather, client->environmentWeatherEnds);
 	}
 	else {
 		v.weatherCover = -1.0f;

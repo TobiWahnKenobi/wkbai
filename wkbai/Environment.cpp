@@ -72,6 +72,10 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "weatherCover=%d\n", weatherCover);
 		out += buf;
 	}
+	if (weatherBanks >= 0) {
+		snprintf(buf, sizeof(buf), "weatherBanks=%d\n", weatherBanks);
+		out += buf;
+	}
 	// (only off 47: the text of a game without a latitude stays as it was)
 	if (latitude != 47.0f) {
 		snprintf(buf, sizeof(buf), "latitude=%.9g\n", latitude);
@@ -212,6 +216,7 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "cloudWeather") skyWeather = std::clamp(i, 0, WEATHER_CLASSIC_COUNT);
 	else if (name == "cloudCover") skyCover = std::clamp(i, 0, 100);
 	else if (name == "weatherCover") weatherCover = v < 0.0f ? -1 : std::clamp(i, 0, 100);
+	else if (name == "weatherBanks") weatherBanks = v < 0.0f ? -1 : std::clamp(i, 0, 200);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);
