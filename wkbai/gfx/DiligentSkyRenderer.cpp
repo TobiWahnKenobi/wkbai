@@ -548,7 +548,9 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	// and left smooth blobs without relief inside; and behind the dense puff the cut at the edge
 	// moved the surface hardly at all (2026-12-22). Less at the base (flat, no teeth hanging from
 	// it), in a sheet and where the cover is thin (there they tore loose flecks off); none at the light's steps, whose mean it is
-	const float billow = 0.5 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover)
+	// (0.65 and the crease's contrast 3.5 below, from 0.5 and 2.5: the user's choice 2 of the billow
+	// rework, 2026-12-28, deeper lumps for the low sun to catch; the shapes get more ragged by day too)
+	const float billow = 0.65 * (1 - 0.85 * stratus) * lerp(0.35, 1, saturate(h / max(top, 0.2) * 4)) * smoothstep(0.05, 0.36, cover)
 		* lerp(1, smoothstep(0.1, 0.35, h), saturate(storm * 2) * 0.8); // (by its own height: a low flock's puffs too)
 	const float still = shape;
 	shape = saturate(shape + (detail || cCoarse ? billow * 0.46 : 0)) * profile;
@@ -593,7 +595,7 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 	}
 	if (billow > 0) {
 		// (its contrast stretched to about 0 to 1; gone where the pixels are too coarse for it)
-		const float crease = saturate(0.5 + (hf - 0.48) * 2.5), seen = saturate(2.4 - detailLod * 0.45);
+		const float crease = saturate(0.5 + (hf - 0.48) * 3.5), seen = saturate(2.4 - detailLod * 0.45);
 		cBulge = lerp(0.5, 1 - crease, seen);
 		hf = lerp(hf, crease, seen * (1 - stratus));
 		shape = saturate(still + (0.46 - crease) * billow * seen) * profile;
