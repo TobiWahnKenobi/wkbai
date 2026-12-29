@@ -482,7 +482,7 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	{
 		// (when the next one comes by the game's time, none while it is paused; its flicker by real time)
 		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
-		const float game = client->timeManager.currentTime;
+		const float game = CloudOld(13) ? t : client->timeManager.currentTime;
 		if (glowNext > game + 12.0f) // (an earlier game's: loaded again)
 			glowNext = game;
 		static uint32_t glowSeed = 1;

@@ -1442,7 +1442,12 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		ambient *= lerp(1, 0.6, duskK);
 	}
 	// the wind up there: 25 degrees to the right of the one the low clouds came with (CloudAloft, their drift)
+#ifdef OLD_ALOFT // (tests: WKBAI_CLOUD_OLD=17)
+	const float2 wind = CloudFront.xy, aloft16 = CloudDrift() * 1.423, aloft8 = CloudDrift() * 1.107;
+#else
 	const float2 wind = CloudFront.xy * 0.9063 + float2(CloudFront.y, -CloudFront.x) * 0.4226;
+	const float2 aloft16 = CloudAloft.xy * 2.2, aloft8 = CloudAloft.xy * 1.5;
+#endif
 	const float2 across = float2(-wind.y, wind.x);
 	float grazing = 1 / max(rd.y, 0.08); // the pixel's footprint stretched towards the horizon
 	// (linear lighting: the layers laid over the sky in linear light, their sun and sky light
@@ -1453,7 +1458,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 	{
 		float t = (1600 - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
-		float2 p = ro.xz + rd.xz * t - CloudAloft.xy * 2.2;
+		float2 p = ro.xz + rd.xz * t - aloft16;
 		float fp = t * 0.0012 * grazing; // the pixel's size there
 		float2 styleShift = cHigh.w * float2(61000, 37000); // each sky its own regions
 		// the warps (the streaks' bend, the fibres' sway, the ripples' bend) and their change over
@@ -1642,7 +1647,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		float t = (800 - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
 		float2 still = ro.xz + rd.xz * t; // (where the lenticulars stand)
-		float2 p = still - CloudAloft.xy * 1.5;
+		float2 p = still - aloft8;
 		float fp = t * 0.0012 * grazing;
 		float sheet = cHigh.z;
 		// the rows' bent waves and their change over the screen (before the branch, as the
@@ -2654,7 +2659,7 @@ struct DiligentSkyRenderer::Impl {
 	{
 		auto& env = dgfx->shadows;
 		using Env = DiligentGfx::ShadowEnvironment;
-		if (env.cloudsNone || env.cloudKindNow == -2) // (-2: no weather yet, the cloud buffer still empty)
+		if (env.cloudsNone || env.cloudKindNow == -2 || CloudOld(7)) // (-2: no weather yet, the cloud buffer still empty)
 			return;
 		PROFILE_SCOPE("Cloud shadows");
 		const uint64_t frame = dgfx->FrameIndex();
@@ -2838,7 +2843,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, texNames[i])->Set(_impl->dgfx->GetTextureView(_impl->faces[i]));
 	_impl->signature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "atmMultiScatter")->Set(_impl->multiScatter->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 
-	const std::string source = std::string(g_cloudShaderCode) + skyShaderCode;
+	const std::string source = std::string(CloudOld(17) ? "#define OLD_ALOFT 1\n" : "") + g_cloudShaderCode + skyShaderCode;
 	auto createShader = [&](SHADER_TYPE type, const char* entryPoint) {
 		ShaderCreateInfo sci;
 		sci.SourceLanguage = SHADER_SOURCE_LANGUAGE_HLSL;

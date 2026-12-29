@@ -348,6 +348,11 @@ extern uint64_t g_cloudFrontArrivalTicks;
 // the height of the clouds' base overhead as drawn, a storm's towers' while they stand: where the
 // lightning comes out (the bolt, the flash inside the cloud, its thunder)
 extern float g_cloudBaseDrawn;
+// tests: WKBAI_CLOUD_OLD, a list of items ("7,17"), draws the clouds as before them, for a before and
+// after from one exe: 7 the map of the light under the clouds, 13 fronts and storms by the game's time,
+// 14 the lightning's height, 15 showers', sleet's and gales' own skies, 16 base and growth by the air
+// and the hour, 17 the wind with height
+bool CloudOld(int item);
 // the day fraction / year fraction at a game time
 float EnvDayFraction(const EnvironmentSettings& s, float time);
 float EnvYearFraction(const EnvironmentSettings& s, float time);

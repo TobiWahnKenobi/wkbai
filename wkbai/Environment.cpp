@@ -39,6 +39,15 @@ bool g_cloudSunValid = false;
 uint64_t g_cloudFrontArrivalTicks = 0;
 float g_cloudBaseDrawn = 170.0f;
 
+bool CloudOld(int item)
+{
+	static const std::string items = [] {
+		const char* e = std::getenv("WKBAI_CLOUD_OLD");
+		return e ? "," + std::string(e) + "," : std::string();
+	}();
+	return !items.empty() && items.find("," + std::to_string(item) + ",") != std::string::npos;
+}
+
 float EnvironmentSettings::seasonLengthS() const
 {
 	float s = std::max(1, seasonLengthMin) * 60.0f;

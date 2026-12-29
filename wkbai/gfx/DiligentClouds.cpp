@@ -1130,7 +1130,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		// values are eased by real time, seen while paused too
 		static float gameTimeWas = -1.0f;
 		const bool inGame = env.cloudWeatherKind >= 0 || env.cloudGameWeather >= 0;
-		const float gameDt = !inGame ? dt : gameTimeWas >= 0.0f ? std::clamp(time - gameTimeWas, 0.0f, 1.0f) : 0.0f;
+		const float gameDt = !inGame || CloudOld(13) ? dt : gameTimeWas >= 0.0f ? std::clamp(time - gameTimeWas, 0.0f, 1.0f) : 0.0f;
 		gameTimeWas = time;
 		static double weatherClock = 0.0; // (seconds of it)
 		weatherClock += gameDt;
@@ -1272,7 +1272,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			// the heaps' base and height by the air and the hour (EnvironmentView::cloudBase, cloudGrowth):
 			// cumulus wholly, a rain's or a snow's sheet hardly (its base is the rain's own; by the
 			// humidity a little), a storm's not; held in the debug panel: every low cloud's
-			const float heaps = std::clamp((0.5f - p->stratus) / 0.35f, 0.0f, 1.0f) * (1.0f - std::clamp(p->storm * 2.0f, 0.0f, 1.0f));
+			const float heaps = std::clamp((0.5f - p->stratus) / 0.35f, 0.0f, 1.0f) * (1.0f - std::clamp(p->storm * 2.0f, 0.0f, 1.0f)) * (CloudOld(16) ? 0.0f : 1.0f);
 			const float byAir = g_environment.weather < 0 ? 0.0f : g_environment.cloudBaseHeld ? 1.0f : heaps;
 			const float byHour = g_environment.weather < 0 ? 0.0f : g_environment.cloudGrowthHeld ? 1.0f : heaps;
 			if (p->storm < 0.5f) {
@@ -1287,8 +1287,8 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	}
 	// the storm's towers on the same base as their weather's low deck (the humidity moved the deck
 	// alone, up to 24 units off its towers), and the base overhead for the lightning
-	const float stormBase = env.stormBase + (preset.storm > 0.01f ? preset.base - env.cloudTo.base : old.storm > 0.01f ? old.base - env.cloudFrom.base : 0.0f);
-	g_cloudBaseDrawn = env.stormLife > 0.05f ? stormBase : old.base + (preset.base - old.base) * g_cloudFrontArrival;
+	const float stormBase = env.stormBase + (CloudOld(14) ? 0.0f : preset.storm > 0.01f ? preset.base - env.cloudTo.base : old.storm > 0.01f ? old.base - env.cloudFrom.base : 0.0f);
+	g_cloudBaseDrawn = CloudOld(14) ? 170.0f : env.stormLife > 0.05f ? stormBase : old.base + (preset.base - old.base) * g_cloudFrontArrival;
 	// the sky light's map: around the point the camera looks at, snapped to its texels
 	const float size = 2.0f * DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS;
 	const float texel = size / DiligentGfx::ShadowEnvironment::SKY_OCC_SIZE;
@@ -1414,7 +1414,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	// a gale's half over, a calm's upright
 	const Vector3 windWay = g_wind.on ? g_wind.dir : Vector3(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
 	const float windSpeed = g_wind.on ? std::min(g_wind.speed, 30.0f) : WIND_REFERENCE_SPEED;
-	const float lean = 0.5f * std::clamp(windSpeed / 20.0f, 0.0f, 1.0f);
+	const float lean = CloudOld(17) ? 0.0f : 0.5f * std::clamp(windSpeed / 20.0f, 0.0f, 1.0f);
 	{
 		const float dtc = s_cloudTime >= 0.0f ? std::clamp(time - s_cloudTime, 0.0f, 0.5f) : 0.0f;
 		const float cs = std::cos(ALOFT_TURN), sn = std::sin(ALOFT_TURN);
@@ -1434,7 +1434,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.cloudMapCentre[0] = camera.position.x + camera.direction.normal().x * 400.0f + sun.x * reach - (float)s_cloudDrift[0];
 		env.cloudMapCentre[1] = camera.position.z + camera.direction.normal().z * 400.0f + sun.z * reach - (float)s_cloudDrift[1];
 	}
-	const float cloudMapOn = env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
+	const float cloudMapOn = CloudOld(7) ? 0.0f : env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
 	const float data[112] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
