@@ -871,8 +871,9 @@ void MissileTask::onStart()
 	if (!(speed > 0.0f))
 		speed = 2.0f;
 
-	// the aim, as WKB.exe's Task_Missile (0x509910): at a building's "MI_" points (0x509c80: with
-	// several, the one of the missile's id modulo their number), exactly, unless the missile has
+	// the aim, as WKB.exe's Task_Missile (0x509910): at a building's "MI_" points (0x509c80: of
+	// several, listed from the model's last to its first, the one of the building's id modulo their
+	// number: every shot at a building goes for the same point), exactly, unless the missile has
 	// APPLY_INACCURACY_TO_BUILDING_TARGETS. Anything else, a building without such points too, is
 	// aimed at where it stands, led and scattered, at half its height above the ground there.
 	const GameObjBlueprint* mbp = this->order->gameObject->blueprint;
@@ -886,7 +887,7 @@ void MissileTask::onStart()
 			if (const AttachmentPoint& ap = mesh->getAPInfo(i); ap.staticState.on && ap.tag.compare(0, 3, "MI_") == 0)
 				points.push_back(ap.staticState.position);
 		if (!points.empty()) {
-			dest = points[this->order->gameObject->id % points.size()].transform(target->getWorldMatrix());
+			dest = points[points.size() - 1 - this->target->id % points.size()].transform(target->getWorldMatrix());
 			exact = !mbp->inaccuracyOnBuildings;
 		}
 	}
@@ -984,12 +985,12 @@ static void FlamingMissileLanded(ServerGameObject* missile)
 }
 
 // Whether a missile passes through an object (WKB.exe 0x50a820, kept per object as the original's
-// set at +0x50): its own firer's kind of things aren't spared, only
-// - objects whose blueprint has IGNORE_ALL_MISSILE_COLLISION (trees, farms, shipwrecks, palms);
-// - with IGNORE_FRIENDLY_MISSILE_COLLISION, the firer's own and its allies';
-// Friendly fire: the missile's DO_NOT_COLLIDE_WITH ("Allied Characters") isn't an engine keyword in
-// WKB.exe (docs/re/missiles-removal-siege-carts.md A), so arrows and balls hit own and allied
-// units in their way.
+// set at +0x50):
+// - props, and objects whose blueprint has IGNORE_ALL_MISSILE_COLLISION (trees, farms, shipwrecks);
+// - the firer's own and its allies' where the blueprint has IGNORE_FRIENDLY_MISSILE_COLLISION: every
+//   character's has, from the engine (GameObjBlueprint::init), no building's.
+// The missiles' DO_NOT_COLLIDE_WITH ("Allied Characters") isn't an engine keyword in WKB.exe; its
+// authors' intent holds all the same (docs/re/missiles-removal-siege-carts.md A).
 static bool MissilePassesThrough(ServerGameObject* missile, ServerGameObject* obj)
 {
 	const GameObjBlueprint* bp = obj->blueprint;

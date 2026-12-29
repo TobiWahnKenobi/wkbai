@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "Order.h"
+#include "file.h"
 #include "gameset/command.h"
 #include "gameset/gameset.h"
 #include "server.h"
@@ -24,6 +25,122 @@ namespace {
 	struct Tally { int hits = 0, others = 0, ground = 0; int shots() const { return hits + others + ground; } };
 	std::function<void(ServerGameObject*, ServerGameObject*)> g_onEnd;
 	void OnEnd(ServerGameObject* missile, ServerGameObject* hit) { if (g_onEnd) g_onEnd(missile, hit); }
+}
+
+// WKB_RANGED_STAGE=<name>: instead of the test, a scene for the same duel in the original game, saved in
+// the original's format (load it there, let it run, save; the same with test 36's "diffRun"): five lanes
+// on 2 Player 4 Peaks, new shooters (Experience 0: it grows with every shot, so it counts them) and
+// Sappers, who don't answer missiles and stand by themselves. Prints "STAGE <lane> <role> <ids>".
+static void StageDuel(const char* name)
+{
+	Server server;
+	server.loadSaveGame("Save_Games\\2 Player 4 Peaks.lvl");
+	const GameSet& gs = *server.gameSet;
+	ServerGameObject* own = server.findObject(1027);
+	ServerGameObject* enemy = server.findObject(1030);
+	if (!own || !enemy) return;
+	struct Lane { const char* name; const char* shooter; int targets; const char* building; float distance; int rank; float rankAt = 8.0f; const char* rankOf = "Sapper"; }; // (rank: 1 own men, 2 enemies, 3 an own block)
+	const std::vector<Lane> first = {
+		{ "gunners_own_rank", "Gunner", 1, nullptr, 40, 1 }, { "archers_own_rank", "Archer", 1, nullptr, 50, 1 },
+		{ "archers_man", "Archer", 1, nullptr, 50, 0 }, { "archers_block", "Archer", 25, nullptr, 50, 0 }, { "archers_building", "Archer", 0, "Barracks Stone", 50, 0 },
+	};
+	const std::vector<Lane> ranks = {
+		{ "gunners_enemy_8", "Gunner", 1, nullptr, 40, 2, 8 }, { "gunners_own_25", "Gunner", 1, nullptr, 40, 1, 25 }, { "gunners_enemy_25", "Gunner", 1, nullptr, 40, 2, 25 },
+		{ "archers_enemy_8", "Archer", 1, nullptr, 50, 2, 8 }, { "gunners_man", "Gunner", 1, nullptr, 40, 0 }, { "mangonels_building", "Mangonel", 0, "Barracks Stone", 60, 0 },
+	};
+	const std::vector<Lane> tall = {
+		{ "gunners_own_tower", "Gunner", 1, nullptr, 40, 1, 15, "Siege Tower" }, { "gunners_own_ram", "Gunner", 1, nullptr, 40, 1, 15, "Battering Ram" },
+		{ "gunners_own_block", "Gunner", 1, nullptr, 40, 3, 32 }, { "archers_own_block", "Archer", 1, nullptr, 50, 3, 46 },
+		{ "archers_building", "Archer", 0, "Barracks Stone", 45, 0 }, { "archers_manor", "Archer", 0, "Manor", 50, 0 },
+	};
+	const std::vector<Lane>& lanes = strstr(name, "2") ? ranks : strstr(name, "3") ? tall : first; // (by the digit in the name)
+	int nx, nz;
+	std::tie(nx, nz) = server.terrain->getNumPlayableTiles();
+	std::vector<Vector3> bases, busy;
+	auto walk = [&](CommonGameObject* obj, auto& self) -> void {
+		for (const auto& [type, children] : obj->children)
+			for (CommonGameObject* child : children) {
+				if (child->blueprint->bpClass == Tags::GAMEOBJCLASS_BUILDING) busy.push_back(child->position);
+				self(child, self);
+			}
+	};
+	walk(server.getLevel(), walk);
+	if (strstr(name, "4")) { // the enemy's own Manor of the map, mangonels and archers
+		ServerGameObject* manor = nullptr;
+		auto find = [&](CommonGameObject* obj, auto& self) -> void {
+			for (const auto& [type, children] : obj->children)
+				for (CommonGameObject* child : children) {
+					if (child->blueprint->name == "Manor" && ((ServerGameObject*)child)->getPlayer() == enemy) manor = (ServerGameObject*)child;
+					self(child, self);
+				}
+		};
+		find(server.getLevel(), find);
+		if (!manor) return;
+		manor->setItem(gs.items.names.getIndex("Structural Integrity"), 100000.0f);
+		for (int lane = 0; lane < 2; lane++) {
+			printf("STAGE %s target %u\n", lane ? "archers_manor" : "mangonels_manor", manor->id);
+			for (int i = 0; i < 5; i++) {
+				Vector3 p = manor->position + (lane ? Vector3(-45.0f, 0, (i - 2) * 3.0f) : Vector3((i - 2) * 3.0f, 0, 60.0f));
+				p.y = server.terrain->getHeight(p.x, p.z);
+				ServerGameObject* o = server.spawnObject(gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, lane ? "Archer" : "Mangonel"), own, p, Vector3(0, 0, 0));
+				o->setItem(gs.items.names.getIndex("Hit Points"), 100000.0f);
+				o->setItem(gs.items.names.getIndex("Charge Bar"), 100000.0f);
+				printf("STAGE %s shooter %u\n", lane ? "archers_manor" : "mangonels_manor", o->id);
+				gs.commands.getPointer(o->blueprint->defaultAttackCommand)->execute(o, manor, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			}
+		}
+	}
+	for (const Lane& lane : lanes) {
+		if (strstr(name, "4")) break;
+		// the flattest open 30 x 90 m, 80 m from the buildings and the other lanes
+		int bx = -1, bz = -1;
+		float flattest = 1e30f;
+		for (int z = 4; z + 18 < nz - 4; z++)
+			for (int x = 4; x + 6 < nx - 4; x++) {
+				const Vector3 mid((x + 3) * 5.0f, 0, (z + 9) * 5.0f);
+				bool ok = std::all_of(busy.begin(), busy.end(), [&](const Vector3& b) { return (b - mid).len2xz() > 80.0f; })
+					&& std::all_of(bases.begin(), bases.end(), [&](const Vector3& b) { return (b - mid).len2xz() > 80.0f; });
+				float lo = 1e30f, hi = -1e30f;
+				for (int j = 0; j < 18 && ok; j++)
+					for (int i = 0; i < 6 && ok; i++) {
+						const auto* t = server.terrain->getPlayableTile(x + i, z + j);
+						const auto& tile = server.tiles[(size_t)(z + j) * nx + x + i];
+						ok = t && !t->fullOfWater && tile.objList.empty() && !tile.building.getFrom<Server>();
+						const float y = server.terrain->getHeight((x + i) * 5.0f + 2.5f, (z + j) * 5.0f + 2.5f);
+						lo = std::min(lo, y); hi = std::max(hi, y);
+					}
+				if (ok && hi - lo < flattest) { flattest = hi - lo; bx = x; bz = z; }
+			}
+		if (bx < 0) { printf("STAGE %s: no room\n", lane.name); continue; }
+		bases.push_back(Vector3((bx + 3) * 5.0f, 0, (bz + 9) * 5.0f));
+		auto at = [&](float x, float z) { Vector3 p((bx + 3) * 5.0f + x, 0, bz * 5.0f + 12.5f + z); p.y = server.terrain->getHeight(p.x, p.z); return p; };
+		auto spawn = [&](int cls, const char* type, ServerGameObject* who, const Vector3& p, const char* role) {
+			ServerGameObject* o = server.spawnObject(gs.findBlueprint(cls, type), who, p, Vector3(0, 0, 0));
+			o->setItem(gs.items.names.getIndex(cls == Tags::GAMEOBJCLASS_BUILDING ? "Structural Integrity" : "Hit Points"), 100000.0f);
+			printf("STAGE %s %s %u\n", lane.name, role, o->id);
+			return o;
+		};
+		printf("STAGE %s at (%.0f, %.0f), heights within %.1f m\n", lane.name, at(0, 0).x, at(0, 0).z, flattest);
+		ServerGameObject* target = nullptr;
+		if (lane.building) target = spawn(Tags::GAMEOBJCLASS_BUILDING, lane.building, enemy, at(0, lane.distance), "target");
+		const int side = lane.targets > 1 ? 5 : 1;
+		for (int i = 0; i < lane.targets; i++) {
+			ServerGameObject* o = spawn(Tags::GAMEOBJCLASS_CHARACTER, "Sapper", enemy, at((i % side - (side - 1) * 0.5f) * 2.0f, lane.distance + (i / side) * 2.0f), "target");
+			if (!target) target = o;
+		}
+		for (int i = 0; lane.rank == 3 && i < 45; i++) // (nine files of five, 1 m apart, 0.6 m deep)
+			spawn(Tags::GAMEOBJCLASS_CHARACTER, lane.rankOf, own, at((i % 9 - 4) * 1.0f, lane.rankAt + (i / 9) * 0.6f), "rank");
+		for (int i = 0; lane.rank && lane.rank != 3 && i < 5; i++) // (a man each 3 m)
+			spawn(Tags::GAMEOBJCLASS_CHARACTER, lane.rankOf, lane.rank == 2 ? enemy : own, at((i - 2) * 3.0f, lane.rankAt), "rank");
+		for (int i = 0; i < 5; i++) {
+			ServerGameObject* o = spawn(Tags::GAMEOBJCLASS_CHARACTER, lane.shooter, own, at((i - 2) * 3.0f, 0.0f), "shooter");
+			o->setItem(gs.items.names.getIndex("Charge Bar"), 100000.0f);
+			gs.commands.getPointer(o->blueprint->defaultAttackCommand)->execute(o, target, Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+		}
+	}
+	server.saveOriginalFormat = true;
+	const std::string path = PathToUtf8(g_userPath / "saved" / "Save_Games" / PathFromUtf8(std::string(name) + ".sav"));
+	printf("STAGE saved %d to %s\n", (int)server.saveGame(path.c_str()), path.c_str());
 }
 
 // What ranged units hit, on 2 Player 4 Peaks' flattest open ground (boats on Forking River's water):
@@ -51,6 +168,7 @@ void Test_RangedHits()
 
 	LoadBCP("data.bcp");
 	g_settings["simSeed"] = 7;
+	if (const char* stage = getenv("WKB_RANGED_STAGE"); stage && *stage) { StageDuel(stage); return; }
 	const char* only = getenv("WKB_RANGED");
 	struct Case {
 		std::string name; const char* shooter; int shooters; const char* target; int targets; bool building;
@@ -81,7 +199,10 @@ void Test_RangedHits()
 		{ "mangonels, building 60 m",              "Mangonel", 5, "Barracks Stone", 1, true, 60, false, 0, 20, false, 0.95f },
 		{ "trebuchets, building 100 m",            "Trebuchet", 3, "Barracks Stone", 1, true, 100, false, 0, 20, false, 0.9f },
 		{ "watch tower, 5 archers inside, spearman 40 m", "Archer", 5, "Spearman", 1, false, 40, false, 0, 20, false, 0.1f, "Watch Tower" },
-		{ "gunners behind an own rank 8 m ahead, man 40 m", "Gunner", 5, "Spearman", 1, false, 40, false, 9, 20, false, 0.0f, nullptr, "Spearman", 8.0f, true },
+		{ "gunners behind an own rank 8 m ahead, man 40 m", "Gunner", 5, "Spearman", 1, false, 40, false, 9, 20, false, 0.9f, nullptr, "Spearman", 8.0f, true },
+		{ "gunners behind own siege towers 15 m ahead, man 40 m", "Gunner", 5, "Spearman", 1, false, 40, false, 9, 20, false, 0.9f, nullptr, "Siege Tower", 15.0f, true },
+		{ "archers behind own siege towers 25 m ahead, man 50 m", "Archer", 5, "Spearman", 1, false, 50, false, 9, 20, false, 0.9f, nullptr, "Siege Tower", 25.0f, true },
+		{ "gunners behind an enemy rank 8 m ahead, man 40 m", "Gunner", 5, "Spearman", 1, false, 40, false, 9, 20, false, 0.0f, nullptr, "Spearman", 8.0f, false },
 	};
 	// WKB_RANGED_SURVEY=1, printed only: every ranged type at the experience it has in play (new: 0;
 	// 0.4: about 25 arrows or 50 bullets shot) at one man, at a block of 25 and at a building; every
@@ -207,12 +328,18 @@ void Test_RangedHits()
 					ServerGameObject* o = server.spawnObject(gs.findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, c.front), c.frontOwn ? own : enemy, p, Vector3(0, 0, 0));
 					targets.emplace_back(o); places.push_back(p);
 				}
+			std::vector<uint32_t> frontIds;
+			for (size_t i = targetIds.size(); i < targets.size(); i++) frontIds.push_back(targets[i]->id);
+			int frontHits = 0;
+			std::vector<Vector3> ends; // where the shots at a building came down
 			Tally t;
 			std::map<std::string, int> kinds;
 			g_onEnd = [&](ServerGameObject* missile, ServerGameObject* hit) {
 				if (fort ? missile->getPlayer() != own : std::find(shooterIds.begin(), shooterIds.end(), missile->creatorId) == shooterIds.end())
 					return;
 				kinds[missile->blueprint->name]++;
+				if (c.building) ends.push_back(missile->position);
+				if (hit && std::find(frontIds.begin(), frontIds.end(), hit->id) != frontIds.end()) frontHits++;
 				if (!hit) t.ground++;
 				else if (std::find(targetIds.begin(), targetIds.end(), hit->id) != targetIds.end()) t.hits++;
 				else t.others++;
@@ -264,6 +391,18 @@ void Test_RangedHits()
 			char need[96];
 			snprintf(need, sizeof(need), ": at least %.0f %% hit (%.0f %% of %d)", c.atLeast * 100.0f, share * 100.0f, t.shots());
 			check(t.shots() > 0 && share >= c.atLeast, c.name + need);
+			// shots pass through the own side's men and engines, not through the enemy's (the original's
+			// duel of 2026-12-29: own ranks, towers, rams and a block of 45, no hit in 1000 shots)
+			if (c.front) check(c.frontOwn ? frontHits == 0 : frontHits > 0, c.name + ": " + std::to_string(frontHits) + " shots hit the rank in front");
+			// every shot at a building goes for the same point of it
+			float apart = 0.0f;
+			for (const Vector3& a : ends)
+				for (const Vector3& b : ends) apart = std::max(apart, (a - b).len2xz());
+			if (c.building && std::string(c.shooter) == "Mangonel") {
+				char said[64];
+				snprintf(said, sizeof(said), ": the shots come down within %.1f m", apart);
+				check(apart < 4.0f, c.name + said);
+			}
 			for (auto* list : { &shooters, &targets })
 				for (auto& r : *list)
 					if (r.get()) server.deleteObject(r.get());
