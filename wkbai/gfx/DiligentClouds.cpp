@@ -160,14 +160,15 @@ float CloudCover(float2 xz, float lod)
 	// uniform"): the weather's cover was one number for the whole sky, half cloudy the same out to
 	// the horizon. A broad noise (100 km a tile, features of about 25 and 9 km, drifting with the clouds) raises and
 	// lowers it by region, around the weather's own as the mean: fuller banks here, nearly open sky
-	// there. In proportion to a thin cover (no banks out of a clear sky); none in a fog's sheet or
+	// there. In proportion to a thin cover (no banks out of a clear sky), less towards a full one (an
+	// overcast stays closed, rain does not fall out of gaps); none in a fog's sheet or
 	// a storm, which stay what the weather says. The ground shadows take this function too.
 	float amount = cShape.x;
 	{
 		const float2 bp = dp / 100000;
 		const float bank = cloudNoise.SampleLevel(cloudNoiseSampler, bp + float2(0.37, 0.81), 2).a * 0.65
 			+ cloudNoise.SampleLevel(cloudNoiseSampler, bp * 2.9 + float2(0.12, 0.45), 2).a * 0.35;
-		amount = saturate(amount + (smoothstep(0.3, 0.7, bank) - 0.5) * 2 * min(0.24, amount * 0.7)
+		amount = saturate(amount + (smoothstep(0.3, 0.7, bank) - 0.5) * 2 * min(0.24, min(amount * 0.7, (1 - amount) * 1.2))
 			* (1 - saturate((cWeather.x - 0.6) * 4)) * (1 - saturate(cWeather.y * 2)));
 	}
 	float cover = min(amount, 0.62);
