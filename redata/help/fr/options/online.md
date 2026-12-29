@@ -38,11 +38,11 @@ Le titre sous lequel les parties du serveur apparaissent dans « Chercher des p
 
 Le chemin que prend le trafic réseau d'une partie une fois que vous l'avez trouvée :
 
-- **Si la connexion directe échoue** (par défaut) : les ordinateurs se connectent directement ; si cela ne marche pas en neuf secondes environ (certains routeurs l'empêchent), le trafic de la partie passe par le serveur Nakama.
+- **En secours** (par défaut) : les ordinateurs se connectent directement ; si cela ne marche pas en neuf secondes environ (certains routeurs l'empêchent), le trafic de la partie passe par le serveur Nakama.
 - **Toujours :** toujours par le serveur. Plus lent, mais fonctionne derrière n'importe quel routeur.
 - **Jamais :** directement seulement. Si aucune connexion directe ne s'établit, vous ne pouvez pas rejoindre la partie.
 
-Le réglage de l'hôte n'y change rien : c'est celui du joueur qui rejoint la partie qui décide. Les parties relayées font passer tout leur trafic par le serveur ; son propriétaire peut donc vous demander de rester sur **Si la connexion directe échoue**.
+Le réglage de l'hôte n'y change rien : c'est celui du joueur qui rejoint la partie qui décide. Les parties relayées font passer tout leur trafic par le serveur ; son propriétaire peut donc vous demander de rester sur **En secours**.
 
 ## Serveur STUN (adresse publique) <!-- #stun-server-public-address -->
 

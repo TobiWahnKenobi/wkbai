@@ -278,7 +278,7 @@ Chaque joueur, le propriétaire du serveur compris, fait ceci une fois :
 2. **Serveur Nakama :** l'adresse, par exemple `https://games.example.org` (serveur loué), `http://203.0.113.5:7350` (le PC de quelqu'un) ou `http://127.0.0.1:7350` (le serveur est sur ce PC). Toujours avec `https://` ou `http://` ; avec le port si ce n'est pas le port habituel.
 3. **Clé du serveur Nakama :** la valeur `SERVER_KEY` du fichier `.env` du serveur.
 4. **Son nom dans la liste des parties :** un nom de votre choix, 40 caractères au plus, qui sert de titre aux parties de ce serveur dans « Chercher des parties », par exemple le nom de votre communauté. Vide : « Nakama ».
-5. **Parties par le serveur Nakama :** laissez **Si la connexion directe échoue**.
+5. **Parties par le serveur Nakama :** laissez **En secours**.
 6. **Serveur STUN (adresse publique) :** `games.example.org:3478` si le serveur fait tourner le serveur STUN ; sinon, laissez le champ vide.
 7. Cliquez sur **OK**. wkbai s'identifie aussitôt.
 
@@ -313,7 +313,7 @@ wkbai écrit aussi ce qui se passe dans sa sortie console, en lignes qui commenc
 | (échec : la connexion en temps réel : ...) | L'identification a réussi, mais pas la connexion en temps réel (un WebSocket sur `/ws`). | Un proxy inverse ou un pare-feu bloque les WebSockets. Le Caddy du dossier `server` les laisse passer. |
 | (échec : la connexion au serveur a été perdue) | Le serveur s'est arrêté ou le réseau a été coupé. | Attendez : wkbai s'identifie de nouveau de lui-même, avec un essai toutes les 15 secondes, et y remet la partie que vous hébergez. Si cela dure, vérifiez le serveur. |
 | Des parties apparaissent, puis disparaissent | L'hôte s'est arrêté ou a perdu sa connexion au serveur : les annonces non récrites depuis 60 secondes sont laissées de côté. C'est l'horloge du serveur qui compte ; une horloge déréglée sur le PC d'un joueur n'a donc pas d'importance. | Demandez à l'hôte. S'il propose toujours la partie, elle réapparaît dès que son wkbai s'est de nouveau identifié. |
-| L'entrée dans une partie échoue toujours après un moment | Pas de connexion directe, et le relais est désactivé ou ne répond pas. | Réglez **Parties par le serveur Nakama** sur **Si la connexion directe échoue** ou **Toujours** sur le PC qui rejoint. |
+| L'entrée dans une partie échoue toujours après un moment | Pas de connexion directe, et le relais est désactivé ou ne répond pas. | Réglez **Parties par le serveur Nakama** sur **En secours** ou **Toujours** sur le PC qui rejoint. |
 | Une partie est grisée, « autre version » | L'hôte utilise une autre version de wkbai. | Les deux joueurs ont besoin de la même version. |
 
 On entre plus vite dans une partie, et le serveur a moins à transporter, quand la connexion directe fonctionne. Ce qui aide :

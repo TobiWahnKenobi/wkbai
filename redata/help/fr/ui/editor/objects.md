@@ -89,5 +89,5 @@ Chaque modification s'applique aussitôt. Celle d'un champ forme une étape à a
 ## Conseils <!-- #tips -->
 
 - **Une position de départ,** c'est le manoir d'un joueur et quelques paysans. Voir [les positions de départ](make-a-map.md#7-set-up-the-start-positions).
-- **Ressources :** mettez des arbres près de chaque départ pour le bois, et des gisements de pierre et d'or à proximité. Attention : le réglage [Ressources aléatoires](../frontend/skirmish/settings.md#randomise-resource) du salon (Moyen par défaut) enlève les gisements de pierre et d'or de la carte et en répartit de nouveaux. Seul Désactivé conserve les vôtres. Les arbres ne changent jamais. Voir [les ressources](../../mechanics/resources.md).
+- **Ressources :** mettez des arbres près de chaque départ pour le bois, et des gisements de pierre et d'or à proximité. Attention : le réglage [Ress. aléatoires](../frontend/skirmish/settings.md#randomise-resource) du salon (Moyen par défaut) enlève les gisements de pierre et d'or de la carte et en répartit de nouveaux. Seul Désactivé conserve les vôtres. Les arbres ne changent jamais. Voir [les ressources](../../mechanics/resources.md).
 - **Cartes équitables :** donnez à chaque départ les mêmes ressources aux mêmes distances.

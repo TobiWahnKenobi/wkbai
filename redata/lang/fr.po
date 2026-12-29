@@ -1324,7 +1324,7 @@ msgstr "Étendre la carte (pas dans l'éditeur)"
 #, machine
 msgctxt "dev.eye-adaptation"
 msgid "Eye adaptation"
-msgstr "Adaptation de l'œil"
+msgstr "Adaptation visuelle"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -5154,7 +5154,7 @@ msgstr "Cacher les verrouillées"
 #, machine
 msgctxt "fe.host-address"
 msgid "Host address"
-msgstr "Adresse de l'hôte"
+msgstr "Adresse hôte"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5715,7 +5715,7 @@ msgstr "Météo"
 #, machine
 msgctxt "fe.weather-changes"
 msgid "Weather changes"
-msgstr "Changements de temps"
+msgstr "Changements"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -9551,7 +9551,7 @@ msgstr "Ombres du lointain"
 #, machine
 msgctxt "option.eyeAdaptation"
 msgid "Eye adaptation"
-msgstr "Adaptation de l'œil"
+msgstr "Adaptation visuelle"
 
 #: the options and keys
 #, machine
@@ -10019,7 +10019,7 @@ msgstr "Toujours"
 #, machine
 msgctxt "option.nakamaRelay=If direct fails"
 msgid "If direct fails"
-msgstr "Si la connexion directe échoue"
+msgstr "En secours"
 
 #: the options and keys
 #, machine

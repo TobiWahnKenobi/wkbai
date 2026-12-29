@@ -43,7 +43,7 @@ Leurs effets sur le jeu sont décrits dans [saisons et météo](seasons-weather.
 
 ## À quelle vitesse le temps change <!-- #how-fast-the-weather-changes -->
 
-Avec un climat, une période de temps dure autant qu'en Classique (10 à 35 % d'une saison, entre 45 secondes et 10 minutes), multiplié par le rythme du climat pour la saison, mais au moins 20 secondes et au plus 30 minutes. Une carte qui a beaucoup de mer change jusqu'à un quart plus vite. Le réglage [Changements de temps](../ui/frontend/skirmish/weather.md#weather-changes) du salon s'y ajoute.
+Avec un climat, une période de temps dure autant qu'en Classique (10 à 35 % d'une saison, entre 45 secondes et 10 minutes), multiplié par le rythme du climat pour la saison, mais au moins 20 secondes et au plus 30 minutes. Une carte qui a beaucoup de mer change jusqu'à un quart plus vite. Le réglage [Changements](../ui/frontend/skirmish/weather.md#weather-changes) du salon s'y ajoute.
 
 | Climat | Rythme (printemps / été / automne / hiver) | Vent (printemps / été / automne / hiver) | Fronts |
 |---|---|---|---|

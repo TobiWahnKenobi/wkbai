@@ -87,7 +87,7 @@ Toujours dans **Objets** et **Placer** :
 
 Comme propriétaire (**Joueur**), prenez celui qu'avaient les arbres de la carte dont vous êtes parti ([Objets](objects.md#player)).
 
-Attention : en escarmouche, le réglage **Ressources aléatoires** (Moyen si vous n'y touchez pas) remplace les gisements de pierre et d'or de la carte par de nouveaux. Mettez-le sur Désactivé pour jouer avec les vôtres ([onglet Paramètres](../frontend/skirmish/settings.md#randomise-resource)).
+Attention : en escarmouche, le réglage **Ress. aléatoires** (Moyen si vous n'y touchez pas) remplace les gisements de pierre et d'or de la carte par de nouveaux. Mettez-le sur Désactivé pour jouer avec les vôtres ([onglet Paramètres](../frontend/skirmish/settings.md#randomise-resource)).
 
 ## 9. Régler les joueurs <!-- #9-set-the-players -->
 

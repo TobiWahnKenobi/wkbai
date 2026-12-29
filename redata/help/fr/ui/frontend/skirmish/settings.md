@@ -32,7 +32,7 @@ Combien de chaque ressource tous les joueurs ont au départ (mode standard seule
 
 Le nombre maximal de personnes (paysans et soldats) par joueur : de 10 à 10 000, 200 au départ, par pas de 10 (100 avec Maj). Mode standard seulement.
 
-## Ressources aléatoires <!-- #randomise-resource -->
+## Ressources aléatoires (« Ress. aléatoires ») <!-- #randomise-resource -->
 
 Si la pierre et l'or de la carte restent là où son auteur les a mis. **Désactivé :** oui. **Bas**, **Moyen** (au départ) ou **Élevé :** ils sont retirés puis replacés au hasard, près de chaque manoir et sur toute la carte, dans cette quantité. Un clic passe au choix suivant.
 

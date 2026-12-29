@@ -6392,7 +6392,7 @@ msgstr "Valakia"
 #, machine
 msgctxt "566082560c3c5296"
 msgid "FRONT_END_CHAT_ADD_AI_GENERAL"
-msgstr "Ajouter un général IA"
+msgstr "Ajouter une IA"
 
 #, machine
 msgctxt "2c71e072ea081f3c"
@@ -6452,7 +6452,7 @@ msgstr "<Place pour joueur humain>"
 #, machine
 msgctxt "3230447457ae26db"
 msgid "FRONT_END_CHAT_KICK_GENERAL"
-msgstr "Exclure le général IA"
+msgstr "Exclure l'IA"
 
 #, machine
 msgctxt "9fba35655940f968"
@@ -7402,7 +7402,7 @@ msgstr "Limite de population"
 #, machine
 msgctxt "f32b56a69cdc24d7"
 msgid "FRONT_END_SETTINGS_RESOURCE_LEVEL"
-msgstr "Ressources aléatoires"
+msgstr "Ress. aléatoires"
 
 #, machine
 msgctxt "9deeefd89ca8a81d"

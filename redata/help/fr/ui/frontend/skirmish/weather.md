@@ -50,7 +50,7 @@ La saison dans laquelle la partie commence : **Printemps** (au départ), **Ét�
 
 L'échelle dans laquelle les températures s'affichent pendant la partie : **Celsius** (au départ), **Fahrenheit** ou **Kelvin**.
 
-## Changements de temps <!-- #weather-changes -->
+## Changements <!-- #weather-changes -->
 
 À quel rythme le temps change :
 

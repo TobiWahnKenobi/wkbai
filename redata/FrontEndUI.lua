@@ -3606,14 +3606,14 @@ Screens.multiplayer = {
 		elseif mpState.tab == 3 then
 			listed, activated = drawGameList(X(20), Y(80), L(1880), L(880))
 			-- the filter
-			local fx = X(1200)
+			local fx = X(1160)
 			for _, f in ipairs({ { "hideFull", tr("fe.hide-full", "Hide full") }, { "hidePassword", tr("fe.hide-locked", "Hide locked") } }) do
 				if roundButton(fx, Y(52), L(22), gameList[f[1]], true, FE_Help.idsFor(nil, f[1] == "hideFull" and "games/hide-full" or "games/hide-locked"), f[2]) then
 					gameList[f[1]] = not gameList[f[1]]
 					setGameListFilter({ hideFull = gameList.hideFull, hidePassword = gameList.hidePassword })
 				end
 				drawText(FONT_LIST, fx + L(28), Y(56), f[2], YELLOW, S)
-				fx = fx + L(140)
+				fx = fx + math.max(L(140), L(48) + textWidth(FONT_LIST, f[2], S)) -- (longer in other languages)
 			end
 			if button(tr("fe.refresh", "Refresh"), X(1600), Y(50), L(180), L(26)) then
 				gameList.lastRefresh = getTime()

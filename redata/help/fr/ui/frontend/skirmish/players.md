@@ -33,11 +33,11 @@ Le nombre de chaque ligne est l'équipe du joueur : les clics font défiler 1, 
 
 Fait de la position sélectionnée la vôtre. Vous ne pouvez en tenir qu'une : celle que vous aviez devient vide.
 
-## Exclure le général IA <!-- #kick-ai-general -->
+## Exclure l'IA <!-- #kick-ai-general -->
 
 Vide la position du général IA sélectionné.
 
-## Ajouter un général IA <!-- #add-ai-general -->
+## Ajouter une IA <!-- #add-ai-general -->
 
 Place un général IA aléatoire à la position sélectionnée, si elle est vide ou si c'est la vôtre.
 

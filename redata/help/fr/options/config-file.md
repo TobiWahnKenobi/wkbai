@@ -84,7 +84,7 @@ Votre nom en multijoueur ; c'est l'[écran Multijoueur](../ui/frontend/multipla
 
 ## joinAddress <!-- #joinaddress -->
 
-La dernière adresse que vous avez rejointe ; c'est l'[Adresse de l'hôte](../ui/frontend/multiplayer/index.md#host-address) de l'écran Multijoueur qui la règle. Par défaut `localhost`.
+La dernière adresse que vous avez rejointe ; c'est l'[Adresse hôte](../ui/frontend/multiplayer/index.md#host-address) de l'écran Multijoueur qui la règle. Par défaut `localhost`.
 
 ## hostPort <!-- #hostport -->
 

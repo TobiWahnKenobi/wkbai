@@ -54,7 +54,7 @@ Cherche des parties tout de suite, sans attendre l'actualisation suivante au bou
 
 Votre nom aux yeux des autres joueurs, 24 caractères au plus. Il est retenu pour la prochaine fois. Il en faut un pour héberger comme pour rejoindre une partie. L'hôte garde le nom de chaque invité sans retours à la ligne ni autres caractères de contrôle, et sans espaces au début et à la fin ; un caractère qui n'est pas du texte valide (envoyé par un programme défectueux ou étranger) s'affiche comme « ? », dans les noms comme dans la discussion.
 
-## Adresse de l'hôte <!-- #host-address -->
+## Adresse hôte <!-- #host-address -->
 
 L'adresse de l'ordinateur à rejoindre : un nom ou une adresse IP, avec `:port` si l'hôte n'utilise pas le port habituel 1234 (par exemple `192.168.1.20` ou `example.org:1240`). Les espaces sont ignorés. L'adresse est retenue pour la prochaine fois ; Entrée dans ce champ rejoint la partie.
 
