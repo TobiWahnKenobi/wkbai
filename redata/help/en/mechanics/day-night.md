@@ -24,7 +24,7 @@ At night units see less, unless the place they look at is lit. The rule is the s
 
 - **Away from light** a sight range shrinks at dusk and grows back at dawn. How far depends on [the moon](#the-moon): to **0.40** of its daytime length on a night without moonlight, and up to **0.70** under a full moon high in a clear sky.
 - **Clouds** hide the moon: with a full moon it is about 0.55 on a cloudy night, and less under a closed sky.
-- **Fog, rain and snow** cut it further, by night as by day ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)), and so do morning fog, sea fog and cloud on the hills where they lie, with the lobby's [kinds of fog](seasons-weather.md#the-kinds-of-fog) on. It never goes below 0.3: a foggy night is that dark without a moon, and about 0.35 with a full one.
+- **Fog, rain and snow** cut it further, by night as by day ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)), and so do morning fog, sea fog and cloud on the hills where they lie, with the lobby's [kinds of fog](seasons-weather.md#the-kinds-of-fog) on. It never goes below 0.3, or 0.25 in a fog with the kinds of fog on. With them off, a foggy night is down to 0.3 without a moon, and about 0.35 with a full one.
 - **Light:** a target within 20 m of any built building, or within 40 m of a burning one, is seen at the full range.
 - **Missile range** isn't shortened: an archer can shoot as far at night, but only at what it sees.
 - The fog of war on your screen follows the same rule ([fog of war](fog-of-war.md)).
