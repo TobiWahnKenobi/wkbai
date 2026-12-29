@@ -1,69 +1,69 @@
 ---
-title: Minimap
+title: Minikarte
 order: 50
 translation-of: a2500c757276
 ---
 
-# Minimap <!-- #minimap -->
+# Minikarte <!-- #minimap -->
 
-![The minimap panel, with its four arc buttons and a red alert dot](shot:hud-minimap)
+![Die Minikarte mit ihren vier Bogenschaltflächen und einem roten Warnpunkt](shot:hud-minimap)
 
-The round panel in the lower right corner holds a map of the whole playable area, north at the top.
+Die runde Anzeige in der rechten unteren Ecke enthält eine Karte des ganzen bespielbaren Gebiets, Norden ist oben.
 
-## What it shows <!-- #what-it-shows -->
+## Was sie zeigt <!-- #what-it-shows -->
 
-- **The land:** the map's own picture. With weather on, snow and ice show on it too.
-- **Fog of war:** where none of your units see, the map is darker (with fog of war on; see [Fog of war](help:mechanic/fog-of-war)).
-- **Units and buildings** as small squares in their player's colour; buildings are larger. Trees and other neutral resources are dark green; a forest shows as a dark-green patch, one dot per point of the minimap, white when the trees are under snow.
-- **Enemies in the fog:** enemy units you can't see aren't shown; enemy buildings show where you last saw them.
-- **A disguised enemy** shows in your own colour, as it looks to you.
+- **Das Land:** das eigene Bild der Karte. Mit Wetter sind auch Schnee und Eis darauf zu sehen.
+- **Kriegsnebel:** Wo keine deiner Einheiten hinsieht, ist die Karte dunkler (bei eingeschaltetem Kriegsnebel; siehe [Kriegsnebel](help:mechanic/fog-of-war)).
+- **Einheiten und Gebäude** als kleine Quadrate in der Farbe ihres Spielers; Gebäude sind größer. Bäume und andere neutrale Rohstoffe sind dunkelgrün; ein Wald erscheint als dunkelgrüner Fleck, ein Punkt je Bildpunkt der Minikarte, weiß, wenn die Bäume verschneit sind.
+- **Feinde im Nebel:** Feindliche Einheiten, die du nicht sehen kannst, fehlen; feindliche Gebäude stehen dort, wo du sie zuletzt gesehen hast.
+- **Ein verkleideter Feind** erscheint in deiner eigenen Farbe, so wie er für dich aussieht.
 
-A map that isn't square sits in the middle of the square with dark bars at its sides, as in the original.
+Eine Karte, die nicht quadratisch ist, sitzt wie im Original in der Mitte des Quadrats, mit dunklen Balken an den Seiten.
 
-## The camera marker <!-- #the-camera-marker -->
+## Die Kameramarkierung <!-- #the-camera-marker -->
 
-A white arrow stands where the camera is and points the way it looks.
+Ein weißer Pfeil steht dort, wo die Kamera ist, und zeigt in ihre Blickrichtung.
 
-## Moving the camera <!-- #moving-the-camera -->
+## Die Kamera bewegen <!-- #moving-the-camera -->
 
-- **Click** the minimap: the camera goes to look at that point. It glides there in about a third of a second; with **Camera Snapping** on ([option](help:option/cameraSnapping)) it jumps there at once.
-- **Hold and drag** on the minimap: the camera follows the mouse.
-- A click on the dark bars of a non-square map goes to the nearest edge.
+- **Klicke** auf die Minikarte: Die Kamera blickt auf diesen Punkt. Sie gleitet in etwa einer Drittelsekunde dorthin; ist **Kamera rastet ein** an ([Option](help:option/cameraSnapping)), springt sie sofort.
+- **Halte und ziehe** auf der Minikarte: Die Kamera folgt der Maus.
+- Ein Klick auf die dunklen Balken einer nicht quadratischen Karte führt zum nächstgelegenen Rand.
 
-A click on the minimap never selects or orders anything.
+Ein Klick auf die Minikarte wählt nie etwas aus und gibt nie einen Befehl.
 
-## The four buttons <!-- #the-four-buttons -->
+## Die vier Schaltflächen <!-- #the-four-buttons -->
 
-Four arcs round the map are buttons. An arc with a **green rim** is switched on.
+Vier Bögen rund um die Karte sind Schaltflächen. Ein Bogen mit **grünem Rand** ist eingeschaltet.
 
-| Arc | Button | What it does |
+| Bogen | Schaltfläche | Was sie bewirkt |
 |---|---|---|
-| Left | **Military units** | Shows or hides soldiers on the map. |
-| Bottom | **Civilian units** | Shows or hides peasants and other civilians. |
-| Right | **Resources** | Shows or hides trees, mines and other resources. |
-| Top | **Peasant activity** | Opens the [peasant activity](peasant-activity.md) tubes above the minimap. Each click goes on: closed, the idle peasants' tube, all five tubes, closed. |
+| Links | **Militäreinheiten** | Zeigt oder verbirgt Soldaten auf der Karte. |
+| Unten | **Zivile Einheiten** | Zeigt oder verbirgt Bauern und andere Zivilisten. |
+| Rechts | **Rohstoffe** | Zeigt oder verbirgt Bäume, Vorkommen und andere Rohstoffe. |
+| Oben | **Bauernübersicht** | Öffnet die Röhren der [Bauernübersicht](peasant-activity.md) über der Minikarte. Jeder Klick schaltet weiter: geschlossen, die Röhre der untätigen Bauern, alle fünf Röhren, geschlossen. |
 
-Which group a thing belongs to is set by the game set. Hiding a group only tidies the map; nothing changes in the game.
+Zu welcher Gruppe etwas gehört, legen die Spieldaten fest. Eine Gruppe auszublenden macht nur die Karte übersichtlicher; im Spiel ändert sich nichts.
 
-## Pings <!-- #pings -->
+## Ortssignale <!-- #pings -->
 
-A **white ring shrinking** onto a place for a second and a half shows where a key just took you: a [selection key](../../controls/selection.md#selection-keys) (V, I, B, ...) or **Home** (the last warning).
+Ein **weißer Ring**, der sich anderthalb Sekunden lang um einen Ort zusammenzieht, zeigt, wohin dich eine Taste gerade gebracht hat: eine [Auswahltaste](../../controls/selection.md#selection-keys) (V, I, B ...) oder **Pos1** (die letzte Warnung).
 
-## Alerts <!-- #alerts -->
+## Warnungen <!-- #alerts -->
 
-The game set warns you on the minimap:
+Die Spieldaten warnen dich auf der Minikarte:
 
-- **a blinking square:** something going on at that place for some seconds, for example one of your units under attack (red);
-- **collapsing circles:** rings shrinking onto a place one after another, for example a building on fire (orange), a scout's or tower's sighting (green).
+- **ein blinkendes Quadrat:** An diesem Ort geht einige Sekunden lang etwas vor, zum Beispiel wird eine deiner Einheiten angegriffen (rot);
+- **sich schließende Kreise:** Ringe, die sich nacheinander um einen Ort zusammenziehen, zum Beispiel ein brennendes Gebäude (orange) oder eine Sichtung durch einen Späher oder Turm (grün).
 
-The colour is the script's choice: red, orange, green, yellow, white, blue, or a player's colour. **Home** takes the camera to the last four warning places in turn, the latest first.
+Die Farbe bestimmt das Skript: Rot, Orange, Grün, Gelb, Weiß, Blau oder die Farbe eines Spielers. **Pos1** führt die Kamera nacheinander zu den letzten vier Warnorten, zum neuesten zuerst.
 
-> wkbai: the original's two script alerts are kept; their exact size and speed on the original's minimap weren't measured.
+> wkbai: Die beiden Skriptwarnungen des Originals sind erhalten; ihre genaue Größe und Geschwindigkeit auf der Minikarte des Originals wurden nicht gemessen.
 
-## Objective markers <!-- #objective-markers -->
+## Zielmarkierungen <!-- #objective-markers -->
 
-In the tutorials and some campaign levels, a **gold ring breathing** in and out marks the place an objective is about, or follows the unit it is about.
+In den Tutorials und einigen Kampagnenleveln markiert ein **goldener Ring**, der wie atmend größer und kleiner wird, den Ort, um den es bei einem Ziel geht, oder er folgt der betreffenden Einheit.
 
-## In a replay <!-- #in-a-replay -->
+## In einer Wiederholung <!-- #in-a-replay -->
 
-A replay marks its events on the minimap for a while with the game's own icons: crossed swords for a battle, a siege engine, a sword for a raid, a building for a new settlement, a flickering fire for a building destroyed, a blinking red cross for a player defeated. A fight's icon beats for as long as it lasts. See [Replay controls](replay-controls.md).
+Eine Wiederholung markiert ihre Ereignisse eine Zeit lang auf der Minikarte, mit den Symbolen des Spiels: gekreuzte Schwerter für eine Schlacht, ein Belagerungsgerät, ein Schwert für einen Überfall, ein Gebäude für eine neue Siedlung, ein flackerndes Feuer für ein zerstörtes Gebäude, ein blinkendes rotes Kreuz für einen besiegten Spieler. Das Symbol eines Kampfes pulsiert, solange er dauert. Siehe [Steuerung der Wiederholung](replay-controls.md).

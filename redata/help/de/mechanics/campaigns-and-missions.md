@@ -1,78 +1,78 @@
 ---
-title: Making campaigns and missions
+title: Feldzüge und Missionen erstellen
 order: 235
 translation-of: 2483cbc6a02a
 ---
 
-# Making campaigns and missions <!-- #making-campaigns-and-missions -->
+# Feldzüge und Missionen erstellen <!-- #making-campaigns-and-missions -->
 
-In wkbai a campaign is a file, `campaign.json`, and a mission's objectives, triggers, text windows and camera paths can be a file too, `mission.json`. Both are plain text, so a campaign can be made without the original's tools and shipped in a [mod](mods.md). The campaign screen lists every campaign it finds, Kingmaker first ([the campaign screen](help:ui/frontend/campaign)).
+In wkbai ist ein Feldzug eine Datei, `campaign.json`, und auch die Ziele, Auslöser, Textfenster und Kamerafahrten einer Mission können in einer Datei stehen, `mission.json`. Beide sind reiner Text. So lässt sich ein Feldzug ohne die Werkzeuge des Originals machen und in einem [Mod](mods.md) weitergeben. Der Feldzugbildschirm zählt alle gefundenen Feldzüge auf, Kingmaker zuerst ([der Feldzugbildschirm](help:ui/frontend/campaign)).
 
 ## campaign.json <!-- #campaignjson -->
 
-A campaign is the file `Campaigns\<id>\campaign.json`, where `<id>` is the campaign's name. It is read from a mod (format 3, [mods](mods.md#mod-format-3)), from `saved\Campaigns\<id>\` in your [user folder](../files.md#your-own-folder), or from the game data.
+Ein Feldzug ist die Datei `Campaigns\<id>\campaign.json`; `<id>` ist der Name des Feldzugs. Sie wird aus einem Mod gelesen (Format 3, [Mods](mods.md#mod-format-3)), aus `saved\Campaigns\<id>\` in deinem [Benutzerordner](../files.md#your-own-folder) oder aus den Daten des Spiels.
 
-- **Kingmaker** is converted from the original's `Campaigns\Kingmaker.cam` when it is loaded, so nothing of the game is copied, and it plays exactly as before: the same provinces, neighbours, Generals and deal. A `Kingmaker\campaign.json` in a mod or in `saved` replaces the conversion, so a mod can change Kingmaker.
-- **Its kind:** `conquest` (a map of neighbours, as Kingmaker), `chapters` (the nodes in order) or `branching` (how a node is won decides what comes next; below).
-- **The campaign:** its name, the campaign map's picture (without one the map is a plain panel with the nodes' markers and names), the story shown at the start, the start options (Kingmaker's starting resources and Advances, or a fixed start), the first node, whether won nodes can be played again, and what is carried from one node to the next (the carried items: all, none or a list).
-- **A calendar:** a starting year and season, moved on by a season, a year or some seasons for each node won. The date is kept in the campaign, and its season is the node's starting season.
-- **The environment:** day and night, seasons, weather, latitude and climate, in the same form as a [map folder's](../ui/editor/map-format.md) `environment`, for the whole campaign and for each node. A campaign without them plays as Kingmaker does, with all of them off.
-- **A node** is one battle: its level, its name, bonus and story text, its region on the map and its marker, its neighbours, the nodes that must be won first (`requires`), the nodes it opens (`unlocks`), and the tier of each AI General (Conscript, Veteran, Elite; [AI opponents](ai-opponents.md)). Story Generals can be put on chosen nodes; the rest are dealt by tier from the campaign's seed.
-- **Text** is written into the file, or given as the key of a line in the game's texts (`Languages\Language.txt`, or a mod's additions).
-- A node is won when its script calls `CONQUER_LEVEL`. The campaign then keeps the node, the carried items and the new date. A node played again changes nothing.
+- **Kingmaker** wird beim Laden aus der Datei `Campaigns\Kingmaker.cam` des Originals umgewandelt. Es wird also nichts vom Spiel kopiert, und alles spielt sich genau wie zuvor: dieselben Provinzen, Nachbarn, Generäle und dieselbe Verteilung. Eine Datei `Kingmaker\campaign.json` in einem Mod oder in `saved` ersetzt die Umwandlung; ein Mod kann Kingmaker also ändern.
+- **Seine Art:** `conquest` (eine Karte mit Nachbarn wie bei Kingmaker), `chapters` (die Knoten der Reihe nach) oder `branching` (wie ein Knoten gewonnen wird, entscheidet, was als Nächstes kommt; siehe unten).
+- **Der Feldzug:** sein Name, das Bild der Feldzugkarte (ohne Bild ist die Karte eine einfache Fläche mit den Markierungen und Namen der Knoten), die Geschichte zu Beginn, die Startoptionen (die Startrohstoffe und Fortschritte von Kingmaker oder ein fester Start), der erste Knoten, ob gewonnene Knoten noch einmal gespielt werden können, und was von einem Knoten zum nächsten mitgenommen wird (die mitgenommenen Werte: alle, keine oder eine Liste).
+- **Ein Kalender:** Startjahr und Startjahreszeit; mit jedem gewonnenen Knoten geht es um eine Jahreszeit, ein Jahr oder einige Jahreszeiten weiter. Der Feldzug merkt sich das Datum, und dessen Jahreszeit ist die Startjahreszeit des Knotens.
+- **Die Umgebung:** Tag und Nacht, Jahreszeiten, Wetter, Breitengrad und Klima, in derselben Form wie `environment` in einem [Kartenordner](../ui/editor/map-format.md), für den ganzen Feldzug und für jeden Knoten. Ein Feldzug ohne diese Angaben spielt sich wie Kingmaker, mit allem ausgeschaltet.
+- **Ein Knoten** ist eine Schlacht: sein Level, Name, Bonus und Geschichtstext, seine Region auf der Karte und seine Markierung, seine Nachbarn, die Knoten, die vorher gewonnen sein müssen (`requires`), die Knoten, die er freischaltet (`unlocks`), und die Stufe jedes Computergenerals (Rekrut, Veteran, Elite; [Computergegner](ai-opponents.md)). Generäle der Geschichte lassen sich auf bestimmte Knoten setzen; die übrigen werden nach Stufe aus dem Zufallswert des Feldzugs verteilt.
+- **Text** steht in der Datei selbst oder wird als Schlüssel einer Zeile in den Texten des Spiels angegeben (`Languages\Language.txt` oder die Ergänzungen eines Mods).
+- Ein Knoten ist gewonnen, wenn sein Skript `CONQUER_LEVEL` aufruft. Der Feldzug merkt sich dann den Knoten, die mitgenommenen Werte und das neue Datum. Ein noch einmal gespielter Knoten ändert nichts.
 
-## Branching campaigns <!-- #branching-campaigns -->
+## Verzweigte Feldzüge <!-- #branching-campaigns -->
 
-In a branching campaign (`campaign.json` version 2), the way a node is won decides the next node.
+In einem verzweigten Feldzug (`campaign.json` Version 2) entscheidet die Art, wie ein Knoten gewonnen wird, über den nächsten.
 
-- **Outcomes:** a mission is won with a named outcome, for example `spared` or `razed`. Each outcome of a node names the nodes that come next, the flags it sets, and an outro of its own; `*` stands for any other outcome. The next node can depend on flags too.
-- **The end:** when the outcome a node was won with leads nowhere, that branch is over, and the campaign map says the campaign has come to its end.
-- **Intro and outro:** a campaign, and each node, can have steps played before (intro) or after its first win (outro). A step is a text in a box with OK, a video (played as the intro video is), or a **cinematic level**: a level played with a mission of its own that wins nothing; the campaign map goes on when it ends, and leaving it from the menu skips it.
+- **Ausgänge:** Eine Mission wird mit einem benannten Ausgang gewonnen, zum Beispiel `spared` oder `razed`. Jeder Ausgang eines Knotens nennt die Knoten, die danach kommen, die Merker, die er setzt, und einen eigenen Epilog; `*` steht für jeden anderen Ausgang. Der nächste Knoten kann auch von Merkern abhängen.
+- **Das Ende:** Führt der Ausgang, mit dem ein Knoten gewonnen wurde, nirgendwohin, ist dieser Zweig zu Ende, und die Feldzugkarte sagt, dass der Feldzug sein Ende erreicht hat.
+- **Prolog und Epilog:** Ein Feldzug und jeder Knoten können Schritte haben, die davor (Prolog) oder nach dem ersten Sieg (Epilog) ablaufen. Ein Schritt ist ein Text in einem Kasten mit OK, ein Video (abgespielt wie das Introvideo) oder ein **Filmlevel**: ein Level mit einer eigenen Mission, das nichts gewinnt; die Feldzugkarte macht weiter, wenn es endet, und wer es über das Menü verlässt, überspringt es.
 
-## Outcomes and flags <!-- #outcomes-and-flags -->
+## Ausgänge und Merker <!-- #outcomes-and-flags -->
 
-Flags are named numbers carried from mission to mission, such as whether you showed mercy. A node's game starts with the campaign's flags; its script reads and sets them. When the node is won, the game's flags and the outcome's flags are kept in the campaign, with the outcome itself. A flag never set is 0. As with the items, a node played again changes nothing.
+Merker (im Skript „flags“) sind benannte Zahlen, die von Mission zu Mission mitgenommen werden, etwa ob du Gnade gezeigt hast. Das Spiel eines Knotens beginnt mit den Merkern des Feldzugs; sein Skript liest und setzt sie. Wird der Knoten gewonnen, behält der Feldzug die Merker des Spiels und die des Ausgangs, dazu den Ausgang selbst. Ein nie gesetzter Merker ist 0. Wie bei den mitgenommenen Werten ändert ein noch einmal gespielter Knoten nichts.
 
 ## mission.json <!-- #missionjson -->
 
-A node can name a `mission.json` (a name alone is in the campaign's folder). It holds:
+Ein Knoten kann eine `mission.json` nennen (ein bloßer Name liegt im Ordner des Feldzugs). Sie enthält:
 
-- **Objectives**, each with its text and a marker on the minimap, shown, greyed or hidden, and marked done.
-- **Triggers**, checked every second of game time: at the start, after some seconds, by a flag, by a player's item, by a player's units near a place, when the objects of an alias are gone, when an objective or another trigger is done, and any of these together (all, any, not). A trigger fires once, or every second it holds, and can start switched off.
-- **Actions:** objectives and markers, text windows of one or more pages (with up to 4 buttons, each with its own actions, for a choice), flags and items set or added to, camera paths, cinematics, triggers switched on and off, actions some seconds later, winning with an outcome, losing, locking the time and the interface.
-- **Camera paths** of key positions, each with where the camera is, where it looks and the seconds to it.
-- **Cinematics** (the intro, the outro or any action): the interface off and the time held while a camera path plays and a text window is shown; they end with OK, a button, or the path's time.
-- **Settings:** an environment block, applied after the campaign's and the node's.
+- **Ziele**, jedes mit seinem Text und einer Markierung auf der Minikarte, sichtbar, ausgegraut oder verborgen, und als erledigt markiert.
+- **Auslöser**, die jede Sekunde Spielzeit geprüft werden: zu Beginn, nach einigen Sekunden, durch einen Merker, durch einen Wert eines Spielers, durch Einheiten eines Spielers nahe einem Ort, wenn die Objekte eines Alias verschwunden sind, wenn ein Ziel oder ein anderer Auslöser erledigt ist, und jede Verbindung davon (alle, eines, nicht). Ein Auslöser wirkt einmal oder jede Sekunde, solange er zutrifft, und kann ausgeschaltet beginnen.
+- **Aktionen:** Ziele und Markierungen, Textfenster mit einer oder mehreren Seiten (mit bis zu 4 Schaltflächen, jede mit eigenen Aktionen, für eine Wahl), Merker und Werte setzen oder erhöhen, Kamerafahrten, Filmszenen, Auslöser ein- und ausschalten, Aktionen einige Sekunden später, mit einem Ausgang gewinnen, verlieren, die Zeit und die Oberfläche sperren.
+- **Kamerafahrten** aus Stützpunkten, jeder mit dem Standort der Kamera, ihrem Blickziel und den Sekunden bis dorthin.
+- **Filmszenen** (der Prolog, der Epilog oder eine beliebige Aktion): Die Oberfläche ist aus und die Zeit steht still, während eine Kamerafahrt läuft und ein Textfenster zu sehen ist; sie enden mit OK, einer Schaltfläche oder der Dauer der Fahrt.
+- **Einstellungen:** ein Umgebungsblock, der nach denen des Feldzugs und des Knotens gilt.
 
-wkbai turns a mission into ordinary game set script when its node starts, so it runs as the original's missions do: the [objectives window](help:ui/hud/objectives), the text windows, the camera paths and the time lock. A game saved during a mission keeps the mission, so it goes on after loading, and so do replays.
+wkbai macht aus einer Mission gewöhnliches Skript der Spieldaten, wenn ihr Knoten beginnt. Sie läuft also wie die Missionen des Originals: das [Fenster der Missionsziele](help:ui/hud/objectives), die Textfenster, die Kamerafahrten und die Zeitsperre. Ein Spielstand aus einer Mission bewahrt die Mission; sie geht nach dem Laden weiter, und ebenso machen es Wiederholungen.
 
-## New script words <!-- #new-script-words -->
+## Neue Skriptwörter <!-- #new-script-words -->
 
-Game set scripts, a mission's included, have four new words:
+Skripte der Spieldaten, auch die einer Mission, haben vier neue Wörter:
 
-| Word | Kind | What it does |
+| Wort | Art | Was es tut |
 |---|---|---|
-| `CONQUER_LEVEL "<outcome>"` | action | wins the level, as the original's `CONQUER_LEVEL`, with an outcome for a branching campaign (without one, as before) |
-| `SET_CAMPAIGN_FLAG "<name>" <value>` | action | sets a campaign flag |
-| `CAMPAIGN_FLAG "<name>"` | value | a campaign flag, 0 when never set |
-| `UNITS_NEAR_POSITION <players> <position> <radius>` | value | how many of the players' characters are within that many metres of the place |
+| `CONQUER_LEVEL "<outcome>"` | Aktion | gewinnt das Level wie das `CONQUER_LEVEL` des Originals, mit einem Ausgang für einen verzweigten Feldzug (ohne einen wie bisher) |
+| `SET_CAMPAIGN_FLAG "<name>" <value>` | Aktion | setzt einen Merker des Feldzugs |
+| `CAMPAIGN_FLAG "<name>"` | Wert | ein Merker des Feldzugs, 0, wenn er nie gesetzt wurde |
+| `UNITS_NEAR_POSITION <players> <position> <radius>` | Wert | wie viele Figuren der Spieler höchstens so viele Meter vom Ort entfernt sind |
 
-## Checking and converting <!-- #checking-and-converting -->
+## Prüfen und umwandeln <!-- #checking-and-converting -->
 
-From a command prompt in wkbai's folder:
+In einer Eingabeaufforderung im Ordner von wkbai:
 
-- `wkbai --campaign check <id>` loads a campaign and says what is wrong with it; `wkbai --campaign list` lists the campaigns found, with where each comes from.
-- `wkbai --campaign convert` writes Kingmaker's conversion to `exported\Campaigns\Kingmaker\campaign.json` in your user folder, as a start for your own.
-- `wkbai --mission check <mission.json>` checks a mission; `wkbai --mission compile <mission.json>` writes its game set script to `exported\Missions`.
+- `wkbai --campaign check <id>` lädt einen Feldzug und sagt, was daran falsch ist; `wkbai --campaign list` zählt die gefundenen Feldzüge auf und sagt, woher jeder stammt.
+- `wkbai --campaign convert` schreibt die Umwandlung von Kingmaker nach `exported\Campaigns\Kingmaker\campaign.json` in deinem Benutzerordner, als Ausgangspunkt für deinen eigenen.
+- `wkbai --mission check <mission.json>` prüft eine Mission; `wkbai --mission compile <mission.json>` schreibt ihr Skript der Spieldaten nach `exported\Missions`.
 
-A file that is wrong is refused with the reason, also a newer version of the format than your wkbai reads.
+Eine fehlerhafte Datei wird mit dem Grund abgelehnt, ebenso eine Formatversion, die neuer ist, als dein wkbai lesen kann.
 
-## The sample: Jarl's Ford <!-- #the-sample-jarls-ford -->
+## Das Beispiel: Jarl's Ford <!-- #the-sample-jarls-ford -->
 
-wkbai's source (not the installed game) has a sample campaign, `samples\JarlsFord`: a mod of format 3. Copy the folder into your mods folder, and the campaign screen lists "Jarl's Ford" beside Kingmaker. It plays on the original's 4 Peaks map, so nothing of the game is in it, and all its text is in its own files.
+Der Quelltext von wkbai (nicht das installierte Spiel) enthält einen Beispielfeldzug, `samples\JarlsFord`: ein Mod im Format 3. Kopiere den Ordner in deinen Mod-Ordner, dann steht „Jarl's Ford“ auf dem Feldzugbildschirm neben Kingmaker. Er spielt auf der Karte „Vier Gipfel“ des Originals, enthält also nichts vom Spiel, und sein ganzer Text steht in seinen eigenen Dateien.
 
-- Four nodes: the ford, then the hall or the pursuit, then the crown.
-- The ford has a text intro and a cinematic level (the camera circles the ford). It ends with a choice: spare the jarl (the flag `mercy` becomes 1 and the hall comes next) or burn his hall (the pursuit comes next), each with its own outro.
-- The hall reads the flag: with mercy, the jarl's men bring gold and food. The crown, the end of both branches, reads it again for its last words.
+- Vier Knoten: die Furt, dann die Halle oder die Verfolgung, dann die Krone.
+- Die Furt hat einen Prolog als Text und ein Filmlevel (die Kamera umkreist die Furt). Sie endet mit einer Wahl: den Jarl verschonen (der Merker `mercy` wird 1, und die Halle kommt als Nächstes) oder seine Halle niederbrennen (die Verfolgung kommt als Nächstes), beide mit eigenem Epilog.
+- Die Halle liest den Merker: Hast du Gnade gezeigt, bringen die Leute des Jarls Gold und Nahrung. Die Krone, das Ende beider Zweige, liest ihn noch einmal für ihre letzten Worte.
 
-> wkbai: the original's campaigns are `.cam` files and their missions game set script only; campaign.json, mission.json, branching, flags and the four script words are wkbai's own.
+> wkbai: Die Feldzüge des Originals sind `.cam`-Dateien und ihre Missionen reines Skript der Spieldaten; campaign.json, mission.json, Verzweigungen, Merker und die vier Skriptwörter sind Eigenheiten von wkbai.

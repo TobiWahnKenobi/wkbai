@@ -49,6 +49,9 @@ namespace Loc {
 	// A test run ("test", "benchmark", "menuTest" and the like) takes "auto" as English, asks
 	// nothing and saves nothing, unless "testSystemLanguage" names a language to act on as the system's.
 	void Init();
+	// for a message before Init (the settings file is broken, the game not found): the language
+	// Init would take, nothing saved and nobody asked
+	void InitForMessage();
 	// "auto" decided: the system's language ("" if wkbai doesn't know it), "" to ask the player,
 	// English when there is no other to choose
 	std::string FirstLanguage(const std::string& system, const std::vector<std::string>& available, const std::vector<std::string>& complete);

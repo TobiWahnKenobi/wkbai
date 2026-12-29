@@ -1,25 +1,25 @@
 ---
-title: Players
+title: Spieler
 order: 50
 translation-of: 8e1c98782322
 ---
 
-# Players <!-- #players -->
+# Spieler <!-- #players -->
 
-The **Players** mode sets what each player of the map starts with and how the players stand towards each other. It lists every player but the Neutral Player, each under its number and kind ("1027 Human Player"). Click a player's name to open or close its settings.
+Der Modus **Spieler** legt fest, womit jeder Spieler der Karte beginnt und wie die Spieler zueinander stehen. Er führt alle Spieler außer dem „Neutral Player“ auf, jeden mit seiner Nummer und Art („1027 Human Player“). Klicke auf den Namen eines Spielers, um seine Einstellungen zu öffnen oder zu schließen.
 
-The editor can't add or remove players: a map keeps the players of the map you started from. A player of the kind **Human Player** is a start position in the skirmish lobby.
+Der Editor kann keine Spieler hinzufügen oder entfernen: Eine Karte behält die Spieler der Karte, mit der du begonnen hast. Ein Spieler der Art **Human Player** (menschlicher Spieler) ist in der Gefechtslobby eine Startposition.
 
-## Starting resources <!-- #starting-resources -->
+## Startrohstoffe <!-- #starting-resources -->
 
-**Food**, **Wood**, **Gold** and **Stone**: what the player has at the start. The buttons step by 50; type a number for any other amount.
+**Nahrung**, **Material**, **Gold** und **Stein**: was der Spieler am Anfang hat. Die Schaltflächen ändern die Menge um je 50; für jede andere tippe eine Zahl ein.
 
-When your map is played as a skirmish, the lobby's [Start Food, Wood and Gold](../frontend/skirmish/settings.md#start-food-wood-and-gold) replace these.
+Wird deine Karte als Gefecht gespielt, gelten stattdessen [Nahrung, Holz und Gold](../frontend/skirmish/settings.md#start-food-wood-and-gold) aus der Lobby.
 
-## Diplomacy <!-- #diplomacy -->
+## Diplomatie <!-- #diplomacy -->
 
-For each other player, a list: **Allied**, **Neutral** or **Enemy**. A change applies both ways: if A is allied towards B, B is allied towards A.
+Für jeden anderen Spieler eine Liste: **Verbündet**, **Neutral** oder **Feind**. Eine Änderung gilt in beide Richtungen: Ist A mit B verbündet, ist auch B mit A verbündet.
 
-In a skirmish, the [teams](../frontend/skirmish/players.md#team) chosen in the lobby decide who is allied. With no teams chosen at all, the map's own diplomacy, set here, applies.
+In einem Gefecht bestimmen die [Teams](../frontend/skirmish/players.md#team) aus der Lobby, wer verbündet ist. Sind gar keine Teams gewählt, gilt die Diplomatie der Karte, die du hier einstellst.
 
-These settings are saved with the map. They are not part of undo.
+Diese Einstellungen werden mit der Karte gespeichert. Rückgängig machen lassen sie sich nicht.

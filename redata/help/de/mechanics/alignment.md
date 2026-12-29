@@ -1,70 +1,70 @@
 ---
-title: Alignment and the five paths
+title: Gesinnung und die fünf Wege
 order: 60
 translation-of: 60a93d2b81ca
 ---
 
-# Alignment and the five paths <!-- #alignment-and-the-five-paths -->
+# Gesinnung und die fünf Wege <!-- #alignment-and-the-five-paths -->
 
-You don't choose a side at the start. Your **alignment** grows out of what you build. There are three ways of life, and each has its own buildings, units and powers:
+Zu Beginn wählst du keine Seite. Deine **Gesinnung** ergibt sich daraus, was du baust. Es gibt drei Lebensweisen, jede mit eigenen Gebäuden, Einheiten und Kräften:
 
-- **Imperial**: the church, monks, knights and the Archangel. The game set calls it *Celestial*.
-- **Renaissance**: mills, science, gunpowder and machines. The game set calls it *Technological*.
-- **Pagan**: the old gods, druids, beasts and demons.
+- **Imperial**: die Kirche, Mönche, Ritter und der Erzengel. In den Spieldaten heißt sie *Celestial*.
+- **Renaissance**: Mühlen, Wissenschaft, Schießpulver und Maschinen. In den Spieldaten heißt sie *Technological*.
+- **Heidnisch**: die alten Götter, Druiden, Bestien und Dämonen.
 
-Your headquarters shows the path you are on. It starts as a [Manor](../buildings/manor.md) and is rebuilt three times, each time as the Imperial, Renaissance or Pagan version of a **Keep**, a **Castle** and finally a **Palace**.
+Dein Hauptsitz zeigt, auf welchem Weg du bist. Er beginnt als [Gutshof](../buildings/manor.md) und wird dreimal umgebaut, jedes Mal in der imperialen, heidnischen oder Renaissance-Ausführung: zum **Bergfried**, zur **Burg** und zuletzt zum **Palast**.
 
-![The five paths and the buildings that make the Keep, Castle and Palace](../../img/mechanics/alignment-tree.svg)
+![Die fünf Wege und die Gebäude, die Bergfried, Burg und Palast hervorbringen](../../img/mechanics/alignment-tree.svg)
 
-## The ladder <!-- #the-ladder -->
+## Die Stufenleiter <!-- #the-ladder -->
 
-| Step | Imperial | Renaissance | Pagan |
+| Stufe | Imperial | Renaissance | Heidnisch |
 |---|---|---|---|
-| Start, after a [Village](../buildings/village-wood.md) | [Church](../buildings/church-stone.md) | [Guildhall](../buildings/guildhall-stone.md) | [Maypole](../buildings/maypole.md) |
-| Manor → Keep | [Monastery](../buildings/monastery.md) | [Windmill](../buildings/windmill.md) or [Sawmill](../buildings/sawmill.md) | [Sacred Grove](../buildings/temple.md) |
-| Keep → Castle | [Cathedral](../buildings/cathedral-stone.md) | [Observatory](../buildings/observatory.md) (needs the Sawmill) | [Temple of the Moon](../buildings/black-mass.md) |
-| Castle → Palace | [Statue of the Archangel](../buildings/michael-statue.md) (after the *Crusade* research at the Cathedral) | [University](../buildings/university.md) | [The Wickerman](../buildings/wickerman.md) |
+| Beginn, nach einem [Dorf](../buildings/village-wood.md) | [Kirche](../buildings/church-stone.md) | [Gildenhaus](../buildings/guildhall-stone.md) | [Maibaum](../buildings/maypole.md) |
+| Gutshof → Bergfried | [Kloster](../buildings/monastery.md) | [Windmühle](../buildings/windmill.md) oder [Sägewerk](../buildings/sawmill.md) | [Heiliger Hain](../buildings/temple.md) |
+| Bergfried → Burg | [Kathedrale](../buildings/cathedral-stone.md) | [Observatorium](../buildings/observatory.md) (braucht das Sägewerk) | [Mondtempel](../buildings/black-mass.md) |
+| Burg → Palast | [Statue des Erzengels](../buildings/michael-statue.md) (nach der Forschung *Kreuzzug* in der Kathedrale) | [Universität](../buildings/university.md) | [Der Weidenmann](../buildings/wickerman.md) |
 
-- **The first one decides.** The first second-step building you finish turns the Manor into its kind of Keep; the first third-step building turns the Keep into its kind of Castle. Building another path's building later doesn't change the Keep or Castle again.
-- **Mixing is allowed at first.** You can have a Monastery and a Sacred Grove, or a Cathedral and an Observatory. The fourth step is where the paths close.
+- **Das erste Gebäude entscheidet.** Das erste Gebäude der zweiten Stufe, das du fertigstellst, macht aus dem Gutshof einen Bergfried seiner Art; das erste Gebäude der dritten Stufe macht aus dem Bergfried eine Burg seiner Art. Baust du später das Gebäude eines anderen Weges, ändert das Bergfried oder Burg nicht mehr.
+- **Anfangs darfst du mischen.** Du kannst ein Kloster und einen Heiligen Hain haben oder eine Kathedrale und ein Observatorium. Erst auf der vierten Stufe trennen sich die Wege.
 
-## The five paths <!-- #the-five-paths -->
+## Die fünf Wege <!-- #the-five-paths -->
 
-The two mixed Palaces come from combining an Observatory with another path's third step:
+Die beiden gemischten Paläste entstehen, wenn du ein Observatorium mit der dritten Stufe eines anderen Weges verbindest:
 
-| Path | Palace building | Needs | Palace you get |
+| Weg | Gebäude für den Palast | Braucht | Palast, den du bekommst |
 |---|---|---|---|
-| **Imperial** | [Statue of the Archangel](../buildings/michael-statue.md) | Cathedral, Crusade | [Imperial Palace](../buildings/palace-celestial.md) |
-| **Imperial Renaissance** | [Scriptorium](../buildings/scriptorium.md) | Cathedral and Observatory | Imperial if your Castle is Imperial, else Renaissance |
-| **Renaissance** | [University](../buildings/university.md) | Observatory | [Renaissance Palace](../buildings/palace-tech.md) |
-| **Pagan Renaissance** | [Arcanum](../buildings/arcanum.md) | Temple of the Moon and Observatory | Pagan if your Castle is Pagan, else Renaissance |
-| **Pagan** | [The Wickerman](../buildings/wickerman.md) | Temple of the Moon | [Pagan Palace](../buildings/palace-pagan.md) |
+| **Imperial** | [Statue des Erzengels](../buildings/michael-statue.md) | Kathedrale, Kreuzzug | [Imperialer Palast](../buildings/palace-celestial.md) |
+| **Imperiale Renaissance** | [Skriptorium](../buildings/scriptorium.md) | Kathedrale und Observatorium | imperial, wenn deine Burg imperial ist, sonst Renaissance |
+| **Renaissance** | [Universität](../buildings/university.md) | Observatorium | [Renaissance-Palast](../buildings/palace-tech.md) |
+| **Heidnische Renaissance** | [Arkanum](../buildings/arcanum.md) | Mondtempel und Observatorium | heidnisch, wenn deine Burg heidnisch ist, sonst Renaissance |
+| **Heidnisch** | [Der Weidenmann](../buildings/wickerman.md) | Mondtempel | [Heidnischer Palast](../buildings/palace-pagan.md) |
 
-## What closes <!-- #what-closes -->
+## Was sich verschließt <!-- #what-closes -->
 
-Building one path's buildings takes others away, some for good, some only while the building stands:
+Wer die Gebäude eines Weges baut, verliert andere, manche für immer, manche nur, solange das Gebäude steht:
 
-- **Cathedral or Temple of the Moon:** no University.
-- **Observatory:** no Statue of the Archangel or Inquisitor; no Imperial Archers, Imperial Knights, Imperial Pikemen or Imperial War Elephants; no Warriors of the Sun. No Wickerman while it stands.
-- **Statue of the Archangel:** no Scriptorium, University, Observatory or Bank; no Dragoons.
-- **University:** no Statue of the Archangel, Scriptorium, Arcanum, Wickerman, Cathedral, Temple of the Moon, stone fort or Hell's Barracks; no Dragoons, Fomorian Beasts or DeathWyrms.
-- **Scriptorium:** no Statue of the Archangel, Arcanum, University or Wickerman; no Rocket Launchers.
-- **Arcanum:** no Statue of the Archangel, Scriptorium, University or Wickerman; no Warriors of the Sun or Rocket Launchers.
-- **Cathedral and Temple of the Moon** also shut out the Rocket Launcher and the Galleass.
+- **Kathedrale oder Mondtempel:** keine Universität.
+- **Observatorium:** keine Statue des Erzengels und keine Inquisitoren; keine Imperialen Bogenschützen, Imperialen Ritter, Imperialen Pikeniere oder Imperialen Kriegselefanten; keine Krieger der Sonne. Kein Weidenmann, solange es steht.
+- **Statue des Erzengels:** kein Skriptorium, keine Universität, kein Observatorium und keine Bank; keine Dragoner.
+- **Universität:** keine Statue des Erzengels, kein Skriptorium, kein Arkanum, kein Weidenmann, keine Kathedrale, kein Mondtempel, keine Heilige Festung und keine Höllenkaserne; keine Dragoner, Fomorischen Bestien oder Todeswürmer.
+- **Skriptorium:** keine Statue des Erzengels, kein Arkanum, keine Universität und kein Weidenmann; keine Raketenwerfer.
+- **Arkanum:** keine Statue des Erzengels, kein Skriptorium, keine Universität und kein Weidenmann; keine Krieger der Sonne oder Raketenwerfer.
+- **Kathedrale und Mondtempel** schließen außerdem den Raketenwerfer und die Galeasse aus.
 
-A button whose building is ruled out shows its ghost icon with the reason in its tooltip.
+Eine Schaltfläche, deren Gebäude ausgeschlossen ist, zeigt ihr Geisterbild; der Grund steht im Tooltip.
 
-## What each step brings <!-- #what-each-step-brings -->
+## Was jede Stufe bringt <!-- #what-each-step-brings -->
 
-Each step opens units, research and powers of its own; the building pages list them. A few examples:
+Jede Stufe schaltet eigene Einheiten, Forschungen und Kräfte frei; die Seiten der Gebäude zählen sie auf. Ein paar Beispiele:
 
-- The Monastery, Sacred Grove and Sawmill each open the second tier of armour and weapons; the University the third ([training and research](upgrades-and-research.md#armour-and-weapons)).
-- The Cathedral opens the Bishop and the Crusade; the Statue of the Archangel the Inquisitor.
-- The Sacred Grove opens heavy horsemen and mounted bowwomen; the Hall of Warriors Pagan spearwomen and archers.
-- The University opens Gunners; the Arcanum the elementals and the Dark Portal.
+- Kloster, Heiliger Hain und Sägewerk schalten jeweils die zweite Stufe der Rüstungen und Waffen frei, die Universität die dritte ([Ausbildung und Forschung](upgrades-and-research.md#armour-and-weapons)).
+- Die Kathedrale schaltet den Bischof und den Kreuzzug frei, die Statue des Erzengels den Inquisitor.
+- Der Heilige Hain schaltet schwere Reiter und berittene Bogenschützinnen frei, die Halle der Krieger heidnische Speerkämpferinnen und Bogenschützinnen.
+- Die Universität schaltet Musketiere frei, das Arkanum die Elementare und das Dunkle Portal.
 
-## In the campaign <!-- #in-the-campaign -->
+## Im Feldzug <!-- #in-the-campaign -->
 
-In the [Kingmaker campaign](campaign.md) each building also needs enough **Advances** of its kind: Imperial, Renaissance or Pagan. A Monastery, Sacred Grove, Windmill or Sawmill needs 1; a Cathedral, Temple of the Moon, Observatory or Bank 2; a University or Wickerman 3. The Scriptorium needs 2 Imperial and 2 Renaissance, the Arcanum 2 Pagan and 2 Renaissance. You earn Advances by conquering provinces. In skirmish and multiplayer they don't apply.
+Im [Kingmaker-Feldzug](campaign.md) braucht jedes Gebäude außerdem genug **Fortschritte** seiner Art: imperiale, heidnische oder solche der Renaissance. Kloster, Heiliger Hain, Windmühle und Sägewerk brauchen 1; Kathedrale, Mondtempel, Observatorium und Bank 2; Universität und Weidenmann 3. Das Skriptorium braucht 2 imperiale und 2 der Renaissance, das Arkanum 2 heidnische und 2 der Renaissance. Fortschritte verdienst du dir, indem du Provinzen eroberst. Im Gefecht und im Mehrspieler gelten sie nicht.
 
-![The build menu's Alignment tab with some buildings ruled out](shot:mech-alignment-menu)
+![Die Gesinnungsgebäude im Baumenü, einige davon ausgeschlossen](shot:mech-alignment-menu)

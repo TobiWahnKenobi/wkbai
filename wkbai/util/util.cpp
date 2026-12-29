@@ -36,12 +36,22 @@ void fc_ferr(const char *f, int l, const char *s, ...)
 	fflush(stdout); abort(); exit(-2);
 }
 
-void ShowWarningDialog(const char *title, const char *msg)
+void ShowErrorBox(const std::string& title, const std::string& msg, bool warning)
+{
+#ifdef _WIN32
+	const auto wide = [](const std::string& s) {
+		std::wstring w(MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0), L'\0');
+		MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), w.data(), (int)w.size());
+		return w;
+	};
+	MessageBoxW(nullptr, wide(msg).c_str(), wide(title).c_str(), MB_OK | (warning ? MB_ICONWARNING : MB_ICONERROR));
+#endif
+}
+
+void ShowWarningDialog(const char *title, const char *msg, const std::string& shownTitle, const std::string& shownMsg)
 {
 	printf("WARNING: %s\n%s\n", title, msg);
 	fflush(stdout);
-#ifdef _WIN32
 	if (DialogsAllowed())
-		MessageBoxA(NULL, msg, title, MB_OK | MB_ICONWARNING);
-#endif
+		ShowErrorBox(shownTitle.empty() ? title : shownTitle, shownMsg.empty() ? msg : shownMsg, true);
 }

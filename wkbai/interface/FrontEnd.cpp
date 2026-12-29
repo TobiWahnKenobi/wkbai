@@ -996,6 +996,14 @@ struct FrontEnd::Impl {
 		lua.set_function("isCampaignTest", []() { return g_settings.contains("campaignTest"); });
 		lua.set_function("getJoinAddress", []() { return g_settings.value("joinAddress", std::string("localhost")); });
 
+		// a matchmaking service's name and state in the player's language (Nakama's name is the server's own)
+		static const auto serviceTitle = [](const MatchmakingService& s) {
+			return s.id() == "local" ? Tr("mm.local-network", "Local network") : s.title();
+		};
+		static const auto serviceState = [](const std::string& state) {
+			return state == "off" ? Tr("mm.off", "off") : state == "signing in" ? Tr("mm.signing-in", "signing in")
+				: state == "failed" ? Tr("mm.failed", "failed") : Tr("mm.ready", "ready");
+		};
 		// Matchmaking: the games every service found, a group per service (the local network
 		// first): { id, title, state ("ready", "off", "signing in", "failed"), text, games = {
 		// { id, name, host, map, players, places, spectators, maxSpectators, allowSpectators,
@@ -1050,8 +1058,8 @@ struct FrontEnd::Impl {
 					t["ping"] = MatchmakingPing(l);
 					games[i++] = t;
 				}
-				groups[g++] = lua.create_table_with("id", s->id(), "title", s->title(), "state", states[(int)s->state()],
-					"text", s->stateText(), "icon", s->icon(), "games", games);
+				groups[g++] = lua.create_table_with("id", s->id(), "title", serviceTitle(*s), "state", states[(int)s->state()],
+					"stateLabel", serviceState(states[(int)s->state()]), "text", HostReasonText(s->stateText()), "icon", s->icon(), "games", games);
 			}
 			return groups;
 		});
@@ -1070,8 +1078,8 @@ struct FrontEnd::Impl {
 			int i = 1;
 			static const char* states[] = { "off", "signing in", "ready", "failed" };
 			for (const auto& s : Matchmaking::get().services())
-				list[i++] = lua.create_table_with("id", s->id(), "title", s->title(), "state", states[(int)s->state()],
-					"text", s->stateText(), "offered", Matchmaking::get().hostedOn().count(s->id()) > 0,
+				list[i++] = lua.create_table_with("id", s->id(), "title", serviceTitle(*s), "state", states[(int)s->state()],
+					"stateLabel", serviceState(states[(int)s->state()]), "text", HostReasonText(s->stateText()), "offered", Matchmaking::get().hostedOn().count(s->id()) > 0,
 					"chosen", Matchmaking::get().offerOn.count(s->id()) > 0);
 			return list;
 		});

@@ -1,39 +1,39 @@
 ---
-title: Tides
+title: Gezeiten
 order: 87
 translation-of: 78214bfd01bc
 ---
 
-# Tides <!-- #tides -->
+# Gezeiten <!-- #tides -->
 
-The **Tides** section sets how far the open sea falls at low tide on your map, in games with the lobby's [Ebb and tide](../frontend/skirmish/wind.md#ebb-and-tide). It is shown in every mode of the [map editor](index.md), under [Climate](climate.md); click its title to open it.
+Der Abschnitt **Gezeiten** legt fest, wie weit das offene Meer auf deiner Karte bei Niedrigwasser fällt, in Spielen mit [Ebbe und Flut](../frontend/skirmish/wind.md#ebb-and-tide) aus der Lobby. Er erscheint in jedem Modus des [Karteneditors](index.md), unter [Klima](climate.md); klicke auf seinen Titel, um ihn zu öffnen.
 
-The map's water line is the spring high water: the tide only lowers the sea from there, by the range at springs and by 37 % of it at neaps ([Ebb and tide](../../mechanics/tides.md)). Lakes and rivers have no tide.
+Die Wasserlinie der Karte ist das Springhochwasser: Die Gezeiten senken das Meer nur von dort aus ab, bei Springtide um den ganzen Tidenhub und bei Nipptide um 37 % davon ([Ebbe und Flut](../../mechanics/tides.md)). Seen und Flüsse haben keine Gezeiten.
 
-## The range <!-- #the-range -->
+## Der Tidenhub <!-- #the-range -->
 
-- **Automatic range** (on at first): the game works the range out from the map: 1.5 m on an open coast, less in a sea mostly closed in by land, more over shallow shelves and in bays (at most 3 m).
-- **Open coast's spring range:** with the automatic range off, the range of an open coast at springs, 0 to 3 m. Shelves and bays still get more than it.
+- **Automatischer Tidenhub** (am Anfang an): Das Spiel berechnet den Tidenhub aus der Karte: 1,5 m an einer offenen Küste, weniger in einem Meer, das fast ganz von Land umschlossen ist, mehr über flachem Meeresboden und in Buchten (höchstens 3 m).
+- **Springtidenhub (offene Küste):** wenn der automatische Tidenhub aus ist, der Tidenhub einer offenen Küste bei Springtide, 0 bis 3 m. Flacher Meeresboden und Buchten bekommen weiterhin mehr.
 
-## Time of high water <!-- #time-of-high-water -->
+## Zeit des Hochwassers <!-- #time-of-high-water -->
 
-When in the day the high waters come, as a share of a half day (0 to 0.99). The tide's two highs a day move by this much.
+Wann am Tag das Hochwasser kommt, als Anteil eines halben Tages (0 bis 0,99). Die beiden Hochwasser eines Tages verschieben sich um diesen Betrag.
 
-## Each region's own range <!-- #each-regions-own-range -->
+## Der eigene Tidenhub jeder Region <!-- #each-regions-own-range -->
 
-When the map has more than one sea region ([sea regions](water.md#sea-regions-wind)), each has a line with its letter (A to H) and name: tick **own range** to give that region a range of its own with the slider beside it. Unticked, it takes the map's.
+Hat die Karte mehr als eine Meeresregion ([Meeresregionen](water.md#sea-regions-wind)), gibt es für jede eine Zeile mit ihrem Buchstaben (A bis H) und Namen: Setze ein Häkchen bei **eigener Tidenhub**, um dieser Region mit dem Regler daneben einen eigenen zu geben. Ohne Häkchen gilt der Tidenhub der Karte.
 
-## Preview high and low water <!-- #preview-high-and-low-water -->
+## Hoch- und Niedrigwasser zeigen <!-- #preview-high-and-low-water -->
 
-- **Preview high water** and **Preview low water** switch the tides on in the editor, at springs, and set the hour to that high or low water, so you see where the flats open and which water boats lose.
-- **Tides off** puts the sea back at the map's line.
+- **Hochwasser zeigen** und **Niedrigwasser zeigen** schalten die Gezeiten im Editor ein, bei Springtide, und stellen die Stunde auf dieses Hoch- oder Niedrigwasser. So siehst du, wo das Watt frei wird und wo Boote ihr Wasser verlieren.
+- **Gezeiten aus** setzt das Meer auf die Linie der Karte zurück.
 
-## The report <!-- #the-report -->
+## Der Bericht <!-- #the-report -->
 
-Under the buttons, for each sea region: its spring and neap range (and "(enclosed)" for a sea closed in by land), and what spring low water does on the map: how many tiles of flats it opens (too deep to wade at high water, wadeable at low), how much sea bed it leaves dry and where boats lose their water. A map without open sea says it has no tides.
+Unter den Schaltflächen steht für jede Meeresregion ihr Spring- und Nipptidenhub (und „(abgeschlossen)“ bei einem von Land umschlossenen Meer) und was das Springniedrigwasser auf der Karte bewirkt: wie viele Felder Watt es freigibt (bei Hochwasser zu tief zum Waten, bei Niedrigwasser zu durchwaten), wie viel Meeresboden trockenfällt und wo Boote ihr Wasser verlieren. Bei einer Karte ohne offenes Meer steht dort, dass sie keine Gezeiten hat.
 
-## Saving <!-- #saving -->
+## Speichern <!-- #saving -->
 
-[Save](saving.md#save-map) writes the tides into the map's `map.json`, as `environment.tides` ([wkbai's map format](map-format.md)), once you have changed them.
+[Speichern](saving.md#save-map) schreibt die Gezeiten in die Datei `map.json` der Karte, als `environment.tides` ([wkbais Kartenformat](map-format.md)), sobald du sie geändert hast.
 
-> wkbai: the original game has no tides.
+> wkbai: Das Originalspiel hat keine Gezeiten.

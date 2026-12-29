@@ -1,56 +1,56 @@
 ---
-title: Peasants and their work
+title: Bauern und ihre Arbeit
 order: 20
 translation-of: cff017e28bac
 ---
 
-# Peasants and their work <!-- #peasants-and-their-work -->
+# Bauern und ihre Arbeit <!-- #peasants-and-their-work -->
 
-[Peasants](../units/peasant.md) do all the work of your town. A peasant costs 50 food and eats nothing, so the only limit on how many you keep is your population limit.
+[Bauern](../units/peasant.md) erledigen alle Arbeit in deiner Stadt. Ein Bauer kostet 50 Nahrung und isst nichts; wie viele du hältst, begrenzt also nur deine Bevölkerungsgrenze.
 
-## Giving work <!-- #giving-work -->
+## Arbeit geben <!-- #giving-work -->
 
-Select peasants and right-click what they should work on. The cursor shows the job:
+Wähle Bauern aus und rechtsklicke auf das, woran sie arbeiten sollen. Der Mauszeiger zeigt die Arbeit:
 
-| Right-click on | Job | What they do |
+| Rechtsklick auf | Arbeit | Was sie tun |
 |---|---|---|
-| a farm | [Farm](../commands/farm.md) | work the field, carry the food home |
-| a tree | [Gather Materials](../commands/chop-tree.md) | cut wood, then the next tree nearby |
-| a stone outcrop | [Mine for Stone](../commands/mine.md) | cut stone (each stone = 2 materials) |
-| a gold outcrop | [Mine Gold](../commands/mine-gold.md) | mine gold |
-| a shop | [Trade at Shop](../commands/shop.md) | turn materials into gold ([resources](resources.md#gold)) |
-| a foundation | [Build](../commands/build.md) | raise the building |
-| a damaged building | [Repair](../commands/repair.md) | repair it, at a cost |
-| a burning building | [Extinguish Fire](../commands/extinguish.md) | put the fire out |
-| a sack | [Pick Up Sack](../commands/peasant-pick-up-sack.md) | carry its goods home |
+| einen Bauernhof | [Bauernhof](../commands/farm.md) | das Feld bestellen, die Nahrung heimtragen |
+| einen Baum | [Material sammeln](../commands/chop-tree.md) | Holz fällen, dann den nächsten Baum in der Nähe |
+| ein Steinvorkommen | [Stein brechen](../commands/mine.md) | Stein brechen (jeder Stein = 2 Material) |
+| ein Goldvorkommen | [Gold schürfen](../commands/mine-gold.md) | Gold schürfen |
+| einen Laden | [Im Laden handeln](../commands/shop.md) | Material zu Gold machen ([Rohstoffe](resources.md#gold)) |
+| ein Fundament | [Bauen](../commands/build.md) | das Gebäude errichten |
+| ein beschädigtes Gebäude | [Reparieren](../commands/repair.md) | es gegen Rohstoffe reparieren |
+| ein brennendes Gebäude | [Feuer löschen](../commands/extinguish.md) | das Feuer löschen |
+| einen Sack | [Rohstoffsack aufheben](../commands/peasant-pick-up-sack.md) | seine Waren heimtragen |
 
-- **One farmer a farm.** A second peasant sent to a busy farm looks for a free one.
-- **After building**, a builder goes on to the next unfinished foundation within 50 m; a peasant who built a sawmill goes to chop the nearest tree.
-- **New peasants** go to the building's rally point. If you set the rally point on a tree, a farm or a mine, they start working there at once.
-- **Idle peasants** stand and doze. The idle count and a button that selects them are on the peasant activity panel above the minimap ([peasant activity](../ui/hud/peasant-activity.md)).
+- **Ein Feldarbeiter je Hof.** Ein zweiter Bauer, den du auf einen besetzten Hof schickst, sucht sich einen freien.
+- **Nach dem Bauen** geht ein Baumeister zum nächsten unfertigen Fundament im Umkreis von 50 m; ein Bauer, der ein Sägewerk gebaut hat, fällt danach den nächsten Baum.
+- **Neue Bauern** gehen zum Sammelpunkt des Gebäudes. Legst du ihn auf einen Baum, einen Bauernhof oder ein Vorkommen, fangen sie dort sofort an zu arbeiten.
+- **Untätige Bauern** stehen herum und dösen. Ihre Zahl und eine Schaltfläche, die sie auswählt, findest du in der Übersicht der Bauern über der Minikarte ([Übersicht der Bauern](../ui/hud/peasant-activity.md)).
 
-## How fast they work <!-- #how-fast-they-work -->
+## Wie schnell sie arbeiten <!-- #how-fast-they-work -->
 
-- Each stroke of the axe, pick or hoe adds 1 to the load (a farmer 0.5 to 1.5 by the farm's ground; see [farms and the ground](resources.md#farms-and-the-ground)).
-- The load is full at **10**. The peasant then walks to deliver, and walks back. A short way home is the biggest gain: build a [Village](../buildings/village-wood.md) near the work, or a [Stone Warehouse](../buildings/warehouse-stone.md).
-- A [Windmill](../buildings/windmill.md) or [Sawmill](../buildings/sawmill.md) within 40 m of the way home doubles a farmer's or woodcutter's load (×2.5 after the advanced research).
+- Jeder Schlag mit Axt, Hacke oder Pickel fügt der Last 1 hinzu (beim Feldarbeiter 0,5 bis 1,5 je nach Boden des Hofs; siehe [Bauernhöfe und der Boden](resources.md#farms-and-the-ground)).
+- Bei **10** ist die Last voll. Dann geht der Bauer zum Abliefern und wieder zurück. Am meisten bringt ein kurzer Heimweg: Baue ein [Dorf](../buildings/village-wood.md) in der Nähe der Arbeit oder ein [Lagerhaus](../buildings/warehouse-stone.md).
+- Eine [Windmühle](../buildings/windmill.md) oder ein [Sägewerk](../buildings/sawmill.md) im Umkreis von 40 m um den Heimweg verdoppelt die Last eines Feldarbeiters oder Holzfällers (×2,5 nach der Verbesserungsforschung).
 
-## Church and maypole <!-- #church-and-maypole -->
+## Kirche und Maibaum <!-- #church-and-maypole -->
 
-Every seventh delivery is a day of rest. On the way back from it, a peasant visits a place of worship of yours or an ally's within 50 m, if there is one:
+Jede siebte Lieferung ist ein Ruhetag. Auf dem Rückweg davon besucht ein Bauer eine Andachtsstätte von dir oder einem Verbündeten im Umkreis von 50 m, wenn es eine gibt:
 
-- **[Church](../buildings/church-stone.md):** he prays, and from then on carries **12** instead of 10. The more a church is prayed at ([Pray](../commands/pray-at-church.md)), the more its piety, and up to 3 more on top.
-- **[Maypole](../buildings/maypole.md):** he dances, and from then on farms at **1.5 times** the rate, but carries the plain 10.
+- **[Kirche](../buildings/church-stone.md):** Er betet und trägt von da an **12** statt 10. Je mehr in einer Kirche gebetet wird ([Beten](../commands/pray-at-church.md)), desto größer ihre Frömmigkeit, und das bringt bis zu 3 mehr dazu.
+- **[Maibaum](../buildings/maypole.md):** Er tanzt und arbeitet von da an auf dem Feld mit **1,5-fachem** Ertrag, trägt aber die einfachen 10.
 
-The last visit counts: a peasant who prays after dancing loses the dance's bonus, and the other way round.
+Der letzte Besuch zählt: Ein Bauer, der nach dem Tanzen betet, verliert den Bonus des Tanzes, und umgekehrt.
 
-## Danger <!-- #danger -->
+## Gefahr <!-- #danger -->
 
-- **Panic.** A peasant who is hit while not fighting runs about 15 m away from the attacker, and goes back to work after about 5 seconds.
-- **Fighting back.** Peasants can attack, weakly (5 damage a blow, 80 hit points).
-- **Militia.** [Conscript Peasant into Militia](../commands/convert-to-militia.md) turns peasants into [Militia](../units/militia.md) for a fight, and back again afterwards. A Manor-type building can call up all your peasants at once ([Conscript All Peasants](../commands/conscript-all-peasants.md)).
-- **Shelter.** Peasants can [garrison](../commands/garrison.md) in your Manor, Keep, Castle or Palace (50 places).
+- **Panik.** Wird ein Bauer getroffen, der nicht kämpft, läuft er etwa 15 m vom Angreifer weg und kehrt nach etwa 5 Sekunden zur Arbeit zurück.
+- **Gegenwehr.** Bauern können angreifen, aber schwach (5 Schaden pro Schlag, 80 Trefferpunkte).
+- **Miliz.** [Bauern zur Miliz einziehen](../commands/convert-to-militia.md) macht aus Bauern für einen Kampf [Miliz](../units/militia.md) und danach wieder Bauern. Ein Hauptsitz (Gutshof oder eine seiner späteren Stufen) kann alle deine Bauern auf einmal zu den Waffen rufen ([Alle Bauern zur Miliz einziehen](../commands/conscript-all-peasants.md)).
+- **Schutz.** Bauern können deinen Gutshof, Bergfried, deine Burg oder deinen Palast [besetzen](../commands/garrison.md) (50 Plätze).
 
-![Peasants farming, chopping and carrying, with the peasant activity panel open](shot:mech-peasants-at-work)
+![Bauern bei Feldarbeit, Holzfällen und Tragen, die Übersicht der Bauern geöffnet](shot:mech-peasants-at-work)
 
-> **wkbai.** With wkbai's day and night or seasons on, peasants can sleep indoors at night and farmers spend the winter inside: see [peasants at night and in winter](peasant-lodging.md).
+> **wkbai.** Mit Tag und Nacht oder den Jahreszeiten von wkbai können Bauern nachts im Haus schlafen und Feldarbeiter den Winter darin verbringen: siehe [Bauern bei Nacht und im Winter](peasant-lodging.md).

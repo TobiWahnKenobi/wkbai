@@ -1,31 +1,31 @@
 ---
-title: Peasant activity
+title: Bauernübersicht
 order: 55
 translation-of: 815994497f2b
 ---
 
-# Peasant activity <!-- #peasant-activity -->
+# Bauernübersicht <!-- #peasant-activity -->
 
-![All five peasant activity tubes above the minimap](shot:hud-peasant-activity)
+![Alle fünf Röhren der Bauernübersicht über der Minikarte](shot:hud-peasant-activity)
 
-The top arc of the [minimap](minimap.md#the-four-buttons) opens a column of glass tubes above the minimap that count what your peasants are doing. Click the arc to go through its three steps:
+Der obere Bogen der [Minikarte](minimap.md#the-four-buttons) öffnet über ihr eine Säule aus Glasröhren, die zählen, was deine Bauern gerade tun. Klicke auf den Bogen, um seine drei Stufen durchzugehen:
 
-1. **the idle peasants' tube** only;
-2. **all five tubes**, framed by two rods;
-3. **closed** again.
+1. nur **die Röhre der untätigen Bauern**;
+2. **alle fünf Röhren**, eingerahmt von zwei Stäben;
+3. wieder **geschlossen**.
 
-## The five tubes <!-- #the-five-tubes -->
+## Die fünf Röhren <!-- #the-five-tubes -->
 
-Each tube has the activity's icon at its right end, the count in cyan, and a red bar that grows from the right with the count.
+Jede Röhre hat am rechten Ende das Symbol der Tätigkeit, die Anzahl in Türkis und einen roten Balken, der mit der Anzahl von rechts her wächst.
 
-| Tube | Counts |
+| Röhre | Zählt |
 |---|---|
-| Shop | Shop keepers + gold miners ("3 + 5") |
-| Farm | Farmers |
-| Wood | Wood choppers + stone miners |
-| Build | Builders (repairers included) |
-| Idle | Peasants with nothing to do |
+| Laden | Händler + Goldgräber („3 + 5“) |
+| Bauernhof | Feldarbeiter |
+| Material | Holzfäller + Steinmetze |
+| Bauen | Baumeister (auch die, die reparieren) |
+| Untätig | Bauern, die nichts zu tun haben |
 
-## Selecting by activity <!-- #selecting-by-activity -->
+## Nach Tätigkeit auswählen <!-- #selecting-by-activity -->
 
-Click a tube's **icon**: the peasants doing that activity become the selection. **Shift-click** adds them to it. The idle tube is the quickest way to find lazy peasants; **I** does the same one at a time ([selection keys](../../controls/selection.md#selection-keys)).
+Klicke auf das **Symbol** einer Röhre: Die Bauern mit dieser Tätigkeit werden zur Auswahl. Ein **Umschalt-Klick** fügt sie ihr hinzu. Über die Röhre der Untätigen findest du faule Bauern am schnellsten; **I** macht dasselbe, einen nach dem anderen ([Auswahltasten](../../controls/selection.md#selection-keys)).

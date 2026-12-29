@@ -1,53 +1,53 @@
 ---
-title: Rules of the game
+title: Spielregeln
 order: 40
 translation-of: e70208bba777
 ---
 
-# Rules of the game <!-- #rules-of-the-game -->
+# Spielregeln <!-- #rules-of-the-game -->
 
-These pages explain how the game works underneath: where resources come from, why a unit hits harder from a hill, what makes your Manor grow into a Palace, and how a game is won. The controls are in [mouse, keys and camera](../controls/index.md), and each unit and building has its own page under [units](../units/index.md) and [buildings](../buildings/index.md).
+Diese Seiten erklären, wie das Spiel im Inneren funktioniert: woher Rohstoffe kommen, warum eine Einheit von einem Hügel aus härter zuschlägt, was deinen Gutshof zum Palast wachsen lässt und wie man ein Spiel gewinnt. Die Steuerung steht unter [Maus, Tasten und Kamera](../controls/index.md), und jede Einheit und jedes Gebäude hat eine eigene Seite unter [Einheiten](../units/index.md) und [Gebäude](../buildings/index.md).
 
-Almost every rule here comes from the game set, the script files of *Warrior Kings: Battles* that wkbai runs unchanged. Numbers are the shipped game set's; a mod can change them. Where wkbai adds or changes something, the page says so in a **wkbai** note.
+Fast jede Regel hier stammt aus den Spieldaten, den Skriptdateien von *Warrior Kings: Battles*, die wkbai unverändert ausführt. Die Zahlen sind die der ausgelieferten Spieldaten; ein Mod kann sie ändern. Wo wkbai etwas hinzufügt oder ändert, sagt die Seite es in einer Anmerkung **wkbai**.
 
-## Economy <!-- #economy -->
+## Wirtschaft <!-- #economy -->
 
-- [Resources](resources.md): food, materials, stone and gold, and how they reach your stock.
-- [Peasants and their work](peasants-and-work.md): farming, chopping, mining, shopping, building, and the church and maypole.
-- [Food, population and upkeep](population-and-food.md): the food support, the upkeep penalty, starving and the population limit.
-- [Peasants at night and in winter](peasant-lodging.md): wkbai's sleeping and wintering peasants.
+- [Rohstoffe](resources.md): Nahrung, Material, Stein und Gold und wie sie in deinen Vorrat kommen.
+- [Bauern und ihre Arbeit](peasants-and-work.md): Feldarbeit, Holzfällen, Bergbau, Handel im Laden, Bauen sowie Kirche und Maibaum.
+- [Nahrung, Bevölkerung und Nahrungsverbrauch](population-and-food.md): die Versorgung, der Abzug durch den Verbrauch, Hunger und die Bevölkerungsgrenze.
+- [Bauern bei Nacht und im Winter](peasant-lodging.md): die schlafenden und überwinternden Bauern von wkbai.
 
-## Your town <!-- #your-town -->
+## Deine Stadt <!-- #your-town -->
 
-- [Buildings and construction](buildings-and-construction.md): placing, building, repairing, damage, fire, garrisons and destruction.
-- [Alignment and the five paths](alignment.md): how your choice of buildings turns the Manor into a Keep, Castle and Palace of one kind.
-- [Training and research](upgrades-and-research.md): training units, research, and the armour and weapon tiers.
+- [Gebäude und Bauen](buildings-and-construction.md): Platzieren, Bauen, Reparieren, Schaden, Feuer, Garnisonen und Zerstörung.
+- [Gesinnung und die fünf Wege](alignment.md): wie deine Wahl der Gebäude den Gutshof zu Bergfried, Burg und Palast einer Art macht.
+- [Ausbildung und Forschung](upgrades-and-research.md): Einheiten ausbilden, Forschung und die Stufen der Rüstungen und Waffen.
 
-## War <!-- #war -->
+## Krieg <!-- #war -->
 
-- [Combat](combat.md): hand-to-hand damage, armour by side, missiles, friendly fire, high ground, ammunition and healing.
-- [Experience](experience.md): how units grow better and the Training Dummy.
-- [Formations](formations.md): the four shapes, their bonuses and how they break.
-- [Movement and terrain](movement.md): speed by ground, where units can go, and paths.
-- [River currents and swimming](water-and-currents.md): wkbai's moving water that carries, hurts and swims units.
-- [Siege](siege.md): attacking buildings and walls, siege engines and garrisons.
-- [Ships](naval.md): docks, transports and war boats.
-- [Disguises and spies](disguises-and-spies.md): units that look like peasants, and who sees through them.
-- [Unit history and heroes](unit-history.md): wkbai's names, kills and heroes.
+- [Kampf](combat.md): Schaden im Nahkampf, Rüstung je Seite, Geschosse, Eigenbeschuss, hoher Boden, Munition und Heilung.
+- [Erfahrung](experience.md): wie Einheiten besser werden, und die Übungspuppe.
+- [Formationen](formations.md): die vier Formen, ihre Boni und wie sie zerfallen.
+- [Bewegung und Gelände](movement.md): Tempo je nach Boden, wohin Einheiten gehen können, und Wege.
+- [Flussströmung und Schwimmen](water-and-currents.md): das fließende Wasser von wkbai, das Einheiten mitreißt, verletzt und schwimmen lässt.
+- [Belagerung](siege.md): Angriffe auf Gebäude und Mauern, Belagerungsgeräte und Garnisonen.
+- [Schiffe](naval.md): Häfen, Transporte und Kriegsschiffe.
+- [Verkleidungen und Spione](disguises-and-spies.md): Einheiten, die wie Bauern aussehen, und wer sie durchschaut.
+- [Einheitengeschichte und Helden](unit-history.md): Namen, Tötungen und Helden in wkbai.
 
-## The world <!-- #the-world -->
+## Die Welt <!-- #the-world -->
 
-- [Fog of war and sight](fog-of-war.md): what you see, and what you remember.
-- [Day and night](day-night.md): wkbai's clock, the moon and night sight.
-- [Seasons and weather](seasons-weather.md): wkbai's temperature, snow, rain, floods, ice, fires and wind.
+- [Kriegsnebel und Sicht](fog-of-war.md): was du siehst und woran du dich erinnerst.
+- [Tag und Nacht](day-night.md): die Uhr von wkbai, der Mond und die Sicht bei Nacht.
+- [Jahreszeiten und Wetter](seasons-weather.md): Temperatur, Schnee, Regen, Überschwemmungen, Eis, Brände und Wind in wkbai.
 
-## Opponents, modes and files <!-- #opponents-modes-and-files -->
+## Gegner, Modi und Dateien <!-- #opponents-modes-and-files -->
 
-- [Diplomacy](diplomacy.md): allies, peace and war, offers and tributes.
-- [AI opponents](ai-opponents.md): the AI Generals, their tiers and wkbai's AIs.
-- [Victory and defeat](victory-conditions.md): the game modes and how each is won.
-- [The Kingmaker campaign](campaign.md): provinces, generals and the spoils of war.
-- [Multiplayer](multiplayer.md): the rules that only apply with other people.
-- [Saves and replays](saves-and-replays.md): what a save keeps and how a recording plays back.
-- [Mods](mods.md): what a mod can change, and what must match in multiplayer.
-- [Making campaigns and missions](campaigns-and-missions.md): campaign.json, branching campaigns, flags and mission.json.
+- [Diplomatie](diplomacy.md): Verbündete, Frieden und Krieg, Angebote und Tribute.
+- [Computergegner](ai-opponents.md): die Computergeneräle, ihre Stufen und die KIs von wkbai.
+- [Sieg und Niederlage](victory-conditions.md): die Spielmodi und wie man jeden gewinnt.
+- [Der Kingmaker-Feldzug](campaign.md): Provinzen, Generäle und die Kriegsbeute.
+- [Mehrspieler](multiplayer.md): die Regeln, die nur mit anderen Menschen gelten.
+- [Spielstände und Wiederholungen](saves-and-replays.md): was ein Spielstand bewahrt und wie eine Aufzeichnung abläuft.
+- [Mods](mods.md): was ein Mod ändern kann und was im Mehrspieler übereinstimmen muss.
+- [Feldzüge und Missionen erstellen](campaigns-and-missions.md): campaign.json, verzweigte Feldzüge, Merker und mission.json.

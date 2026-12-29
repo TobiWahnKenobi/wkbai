@@ -1,52 +1,52 @@
 ---
-title: Sun and latitude
+title: Sonne und Breitengrad
 order: 85
 translation-of: a8c1599f2a59
 ---
 
-# Sun and latitude <!-- #sun-and-latitude -->
+# Sonne und Breitengrad <!-- #sun-and-latitude -->
 
-The **Sun and latitude** section sets how far north or south of the equator your map lies. It is shown in every mode of the [map editor](index.md), above the map's name.
+Der Abschnitt **Sonne und Breitengrad** legt fest, wie weit nördlich oder südlich des Äquators deine Karte liegt. Er erscheint in jedem Modus des [Karteneditors](index.md), über dem Namen der Karte.
 
-The latitude drives the sun's path and the length of the day by the season, in games with [day and night](../../mechanics/day-night.md) or [the seasons](../../mechanics/seasons-weather.md). The further from the equator, the lower the sun and the longer the summer days and winter nights. It also sets how high the night sky's pole stands, and the [climate](climate.md) worked out for the map.
+Der Breitengrad bestimmt die Bahn der Sonne und die Länge des Tages je nach Jahreszeit, in Spielen mit [Tag und Nacht](../../mechanics/day-night.md) oder den [Jahreszeiten](../../mechanics/seasons-weather.md). Je weiter vom Äquator, desto tiefer steht die Sonne und desto länger sind die Sommertage und Winternächte. Er bestimmt auch, wie hoch der Himmelspol am Nachthimmel steht, und das [Klima](climate.md), das für die Karte berechnet wird.
 
-## The latitude <!-- #the-latitude -->
+## Der Breitengrad <!-- #the-latitude -->
 
-- **Latitude:** the slider, from 75° S to 75° N.
-- **Britain:** sets 53° N. A map that has no latitude of its own opens at Britain's; an original map opens at its latitude from wkbai's table ([the original maps](../../mechanics/climate.md#the-original-maps)).
-- **Like...:** a list of places to start from: the Equator, the Sahara, Rome, Central Europe, London, Edinburgh, Oslo and the Arctic Circle.
+- **Breitengrad:** der Regler, von 75° S bis 75° N.
+- **Britannien:** stellt 53° N ein. Eine Karte ohne eigenen Breitengrad öffnet sich mit dem Britanniens, eine Originalkarte mit ihrem Breitengrad aus wkbais Tabelle ([die Originalkarten](../../mechanics/climate.md#the-original-maps)).
+- **Wie ...:** eine Liste von Orten als Ausgangspunkt: der Äquator, die Sahara, Rom, Mitteleuropa, London, Edinburgh, Oslo und der Polarkreis.
 
-South of the equator the game's summer is still the season of long days; the noon sun then stands in the north.
+Südlich des Äquators ist der Sommer des Spiels weiterhin die Jahreszeit der langen Tage; die Mittagssonne steht dann im Norden.
 
-## The three days <!-- #the-three-days -->
+## Die drei Tage <!-- #the-three-days -->
 
-A picture shows the sun's height over 24 hours at midsummer, at the equinox and at midwinter, against the horizon. Below it, for each of those days:
+Ein Bild zeigt die Höhe der Sonne über dem Horizont im Lauf von 24 Stunden, zu Mittsommer, zur Tagundnachtgleiche und zu Mittwinter. Darunter stehen für jeden dieser Tage:
 
-- **the day's length,** or **midnight sun** when the sun doesn't set, or **polar night** when it doesn't rise;
-- **the noon sun's height.**
+- **die Länge des Tages** oder **Mitternachtssonne**, wenn die Sonne nicht untergeht, oder **Polarnacht**, wenn sie nicht aufgeht;
+- **die Höhe der Mittagssonne.**
 
-The last line turns the hours into the game's clock: how many minutes of daylight a game day has at midsummer and at midwinter.
+Die letzte Zeile rechnet die Stunden in die Uhr des Spiels um: wie viele Minuten Tageslicht ein Spieltag zu Mittsommer und zu Mittwinter hat.
 
-| Latitude | Midsummer day | Midwinter day | Noon sun at midsummer |
+| Breitengrad | Tag zu Mittsommer | Tag zu Mittwinter | Mittagssonne zu Mittsommer |
 |---|---|---|---|
-| 0° (the equator) | 12 h | 12 h | 67° |
-| 47° N (Central Europe) | 15.7 h | 8.3 h | 66° |
-| 53° N (Britain) | 16.7 h | 7.3 h | 60° |
-| 70° N | midnight sun | polar night | 43° |
+| 0° (der Äquator) | 12 h | 12 h | 67° |
+| 47° N (Mitteleuropa) | 15,7 h | 8,3 h | 66° |
+| 53° N (Britannien) | 16,7 h | 7,3 h | 60° |
+| 70° N | Mitternachtssonne | Polarnacht | 43° |
 
-With a 20-minute game day at 53° N, that is about 14 minutes of daylight at midsummer and 6 at midwinter.
+Bei einem Spieltag von 20 Minuten auf 53° N sind das etwa 14 Minuten Tageslicht zu Mittsommer und 6 zu Mittwinter.
 
-## Preview the day here <!-- #preview-the-day-here -->
+## Den Tag hier zeigen <!-- #preview-the-day-here -->
 
-**Preview the day here** turns on day and night and the seasons, with clear weather, so you can see the sun on your map. Two controls come with it:
+**Den Tag hier zeigen** schaltet Tag und Nacht und die Jahreszeiten ein, mit klarem Wetter, damit du die Sonne auf deiner Karte sehen kannst. Dazu kommen zwei Regler:
 
-- **Season:** spring, summer (midsummer), autumn or winter (midwinter).
-- **Hour:** the time of day, 0 to 24 h.
+- **Jahreszeit:** Frühling, Sommer (Mittsommer), Herbst oder Winter (Mittwinter).
+- **Stunde:** die Tageszeit, 0 bis 24 h.
 
-The clock runs on from the hour you set. Turn the box off and the settings from before come back; the map is saved without the preview.
+Die Uhr läuft von der eingestellten Stunde weiter. Nimmst du das Häkchen weg, kommen die vorherigen Einstellungen zurück; die Karte wird ohne die Vorschau gespeichert.
 
-## Saving <!-- #saving -->
+## Speichern <!-- #saving -->
 
-[Save](saving.md#save-map) writes the latitude into the map's `map.json`, as `environment.latitude` ([wkbai's map format](map-format.md)). It takes effect in every game started on the map.
+[Speichern](saving.md#save-map) schreibt den Breitengrad in die Datei `map.json` der Karte, als `environment.latitude` ([wkbais Kartenformat](map-format.md)). Er gilt in jedem Spiel, das auf der Karte beginnt.
 
-> wkbai: the original game's sun always runs as at 47° N. wkbai gives the original maps latitudes of their own (35° to 62° N); maps of your own without a latitude keep 47° N. The lobby's [Latitude](../frontend/skirmish/weather.md#latitude) can set another for a game.
+> wkbai: Im Originalspiel läuft die Sonne immer wie auf 47° N. wkbai gibt den Originalkarten eigene Breitengrade (35° bis 62° N); eigene Karten ohne Breitengrad behalten 47° N. Der [Breitengrad](../frontend/skirmish/weather.md#latitude) in der Lobby kann für ein Spiel einen anderen festlegen.

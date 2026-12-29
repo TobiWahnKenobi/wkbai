@@ -1,47 +1,47 @@
 ---
-title: Ebb and tide
+title: Ebbe und Flut
 order: 106
 translation-of: 3d4056041a30
 ---
 
-# Ebb and tide <!-- #ebb-and-tide -->
+# Ebbe und Flut <!-- #ebb-and-tide -->
 
-With the lobby's [Ebb and tide](../ui/frontend/skirmish/wind.md#ebb-and-tide) on (on at first), the open sea falls and rises twice a game day, the same for every player. The water on the map, as its maker drew it, is the highest the tide ever comes: the tide only falls below it, so the land, the buildings and the docks on the shore never flood.
+Ist [Ebbe und Flut](../ui/frontend/skirmish/wind.md#ebb-and-tide) in der Lobby an (anfangs ist es so), fällt und steigt das offene Meer zweimal am Spieltag, für alle Spieler gleich. Das Wasser auf der Karte, wie ihr Erbauer es gezeichnet hat, ist der höchste Stand der Flut: Es sinkt nur darunter, das Land, die Gebäude und die Häfen am Ufer werden also nie überflutet.
 
-## The tide's day and month <!-- #the-tides-day-and-month -->
+## Der Tag und der Monat der Gezeiten <!-- #the-tides-day-and-month -->
 
-- **Two high waters and two low waters a game day.** With the 20-minute day, a high water comes about every 10 minutes. The moon rises a little later every day, and the high waters come a little later with it.
-- **Springs and neaps:** at new and full moon the tide is at its largest (springs): from the map's water line down to the full range. At the half moons it is at its smallest (neaps): about a third of the range (37 %), so even its high water stays a little below the line.
-- The [weather line](../ui/hud/top-bar.md#weather-line) shows the tide, for example "Tide rising, high in 1.5 h (springs)" (game hours).
+- **Zweimal Hochwasser und zweimal Niedrigwasser je Spieltag.** Beim 20-Minuten-Tag kommt etwa alle 10 Minuten ein Hochwasser. Der Mond geht jeden Tag etwas später auf, und die Hochwasser kommen mit ihm etwas später.
+- **Springtide und Nipptide:** Bei Neu- und Vollmond sind die Gezeiten am stärksten (Springtide): von der Wasserlinie der Karte bis zum vollen Tidenhub hinunter. Bei Halbmond sind sie am schwächsten (Nipptide): etwa ein Drittel des Hubs (37 %), sodass selbst das Hochwasser etwas unter der Linie bleibt.
+- Die [Wetterzeile](../ui/hud/top-bar.md#weather-line) zeigt die Gezeiten, zum Beispiel „Flut, Hochwasser in 1,5 Std. (Springtide)“ (Spielstunden).
 
-## Where the tide runs <!-- #where-the-tide-runs -->
+## Wo die Gezeiten wirken <!-- #where-the-tide-runs -->
 
-- **Only the open sea** has a tide: the sea that reaches the map's edge. Lakes, rivers and enclosed water have none. Up a river mouth the tide dies away over a few tiles, so the water has no step.
-- **The range** (from high to low water at springs) is about 1.5 m on an open coast. Shallow shelves and bays get more, up to 3 m; a sea mostly closed in by land gets less, down to a quarter of a metre.
-- A map can set its own ranges and the hour of its high water, per sea region ([the editor's Tides panel](../ui/editor/tides.md)).
-- The tide ends at the map's edge: the sea drawn beyond it stays at the map's line.
+- **Nur das offene Meer** hat Gezeiten: das Meer, das bis an den Kartenrand reicht. Seen, Flüsse und eingeschlossenes Wasser haben keine. In einer Flussmündung laufen die Gezeiten über ein paar Felder aus, sodass das Wasser keine Stufe hat.
+- **Der Tidenhub** (vom Hochwasser zum Niedrigwasser bei Springtide) beträgt an einer offenen Küste etwa 1,5 m. Flache Küstengewässer und Buchten bekommen mehr, bis 3 m; ein größtenteils von Land umschlossenes Meer weniger, bis hinunter auf einen Viertelmeter.
+- Eine Karte kann je Meeresregion einen eigenen Hub und die Stunde ihres Hochwassers festlegen ([der Bereich „Gezeiten“ im Editor](../ui/editor/tides.md)).
+- Die Gezeiten enden am Kartenrand: Das dahinter gezeichnete Meer bleibt auf der Linie der Karte.
 
-## Flats and crossings <!-- #flats-and-crossings -->
+## Watt und Übergänge <!-- #flats-and-crossings -->
 
-- Units wade sea water up to 1.5 m deep, as they wade fords. At low tide the flats and sandbanks off the shore open up: units walk over them, and their paths take them where that is shorter.
-- At high tide the flats are sea again. While the tide is rising, paths over the flats are avoided; while it falls, they are taken.
+- Einheiten waten durch Meerwasser bis 1,5 m Tiefe, wie sie durch Furten waten. Bei Niedrigwasser fallen Watt und Sandbänke vor der Küste trocken: Einheiten gehen darüber, und ihre Wege führen darüber, wenn das kürzer ist.
+- Bei Hochwasser ist das Watt wieder Meer. Solange das Wasser steigt, meiden Wege das Watt; solange es fällt, nutzen sie es.
 
-## Cut off by the flood <!-- #cut-off-by-the-flood -->
+## Von der Flut abgeschnitten <!-- #cut-off-by-the-flood -->
 
-A unit still out on the flats when the water comes back over 1 m (the undead 0.5 m) is in deep water. It loses 5 % of its hit points a second (the undead 10 %; siege machines sink) and swims to the nearest land it can stand on, as in a [flood](seasons-weather.md). Bring your units in before the tide turns.
+Eine Einheit, die noch draußen auf dem Watt ist, wenn das Wasser über 1 m zurückkommt (Untote 0,5 m), steht im tiefen Wasser. Sie verliert 5 % ihrer Trefferpunkte pro Sekunde (Untote 10 %; Belagerungsgeräte versinken) und schwimmt zum nächsten Land, auf dem sie stehen kann, wie bei einer [Überschwemmung](seasons-weather.md). Hol deine Einheiten zurück, bevor das Wasser steigt.
 
-## Boats aground <!-- #boats-aground -->
+## Schiffe auf Grund <!-- #boats-aground -->
 
-A boat needs 0.8 m of water. Where the falling tide leaves less, it runs aground: it can't move until the water comes back (to 0.9 m), and it is an easy target meanwhile. Boats' paths keep off water that is too shallow. A dock in shallow water may be out of a boat's reach at low tide for a while ([ships](naval.md)).
+Ein Schiff braucht 0,8 m Wasser. Lässt das fallende Wasser weniger übrig, läuft es auf Grund: Es kann sich nicht bewegen, bis das Wasser wiederkommt (auf 0,9 m), und ist so lange leichte Beute. Die Wege der Schiffe meiden zu flaches Wasser. Ein Hafen in flachem Wasser kann bei Niedrigwasser für ein Schiff eine Zeit lang unerreichbar sein ([Schiffe](naval.md)).
 
-## The AI Generals <!-- #the-ai-generals -->
+## Die Computergeneräle <!-- #the-ai-generals -->
 
-The AI knows the tide: it brings its units off the flats before the water comes back, holds an attack across the flats until the ebb (at most 4 minutes), and lands troops only where the water will stay deep enough.
+Die KI kennt die Gezeiten: Sie holt ihre Einheiten vom Watt, bevor das Wasser zurückkommt, hält einen Angriff über das Watt bis zur Ebbe zurück (höchstens 4 Minuten) und landet Truppen nur dort, wo das Wasser tief genug bleibt.
 
-## How it looks <!-- #how-it-looks -->
+## Wie es aussieht <!-- #how-it-looks -->
 
-- The sea's surface sinks with the tide, and the sea bed and the flats show.
-- The ground the water has left is dark and wet with pools in its hollows, with a sheen of sky and sun on it; the band just above the falling water is the wettest.
-- When snow lies, it lies down to the water as the tide stands: the flats the ebb leaves are white like the land, not dark.
+- Der Meeresspiegel sinkt mit der Ebbe, und Meeresgrund und Watt werden sichtbar.
+- Der Boden, den das Wasser verlassen hat, ist dunkel und nass, mit Pfützen in den Mulden und einem Glanz von Himmel und Sonne; der Streifen knapp über dem fallenden Wasser ist am nassesten.
+- Liegt Schnee, so liegt er bis hinunter ans Wasser, wie es gerade steht: Das Watt, das die Ebbe freigibt, ist weiß wie das Land, nicht dunkel.
 
-> wkbai: the original game has no tides. With Ebb and tide off, or on a map without open sea, the sea stays at the map's line. Saves and recordings keep the tide's settings; the level itself follows from the game's clock, so every computer sees the same tide.
+> wkbai: Im Originalspiel gibt es keine Gezeiten. Ist „Ebbe und Flut“ aus oder hat eine Karte kein offenes Meer, bleibt das Meer auf der Linie der Karte. Spielstände und Aufzeichnungen bewahren die Einstellungen der Gezeiten; der Wasserstand selbst ergibt sich aus der Uhr des Spiels, sodass jeder Computer dieselben Gezeiten sieht.

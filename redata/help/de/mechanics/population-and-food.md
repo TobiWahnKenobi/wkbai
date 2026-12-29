@@ -1,52 +1,52 @@
 ---
-title: Food, population and upkeep
+title: Nahrung, Bevölkerung und Nahrungsverbrauch
 order: 30
 translation-of: adbd4673bdd7
 ---
 
-# Food, population and upkeep <!-- #food-population-and-upkeep -->
+# Nahrung, Bevölkerung und Nahrungsverbrauch <!-- #food-population-and-upkeep -->
 
-Soldiers eat. Every military unit has a **food consumption** (most foot soldiers 1, cavalry and siege engines 2, priests and big creatures more; peasants and militia 0). Your farmers provide **food support**. While the support covers the consumption all is well; when it doesn't, your food store drains and, once it is empty, your soldiers go hungry.
+Soldaten essen. Jede Militäreinheit hat einen **Nahrungsverbrauch** (die meisten Fußsoldaten 1, Kavallerie und Belagerungsgeräte 2, Priester und große Kreaturen mehr; Bauern und Miliz 0). Deine Feldarbeiter liefern die **Versorgung**. Solange die Versorgung den Verbrauch deckt, ist alles gut; reicht sie nicht, schrumpft dein Nahrungsvorrat, und ist er leer, hungern deine Soldaten.
 
-## The food support <!-- #the-food-support -->
+## Die Versorgung <!-- #the-food-support -->
 
-Support = **4 + the number of farmers at work × the support per farmer**.
+Versorgung = **4 + Zahl der arbeitenden Feldarbeiter × Versorgung je Feldarbeiter**.
 
-| Research (at the [Guildhall](../buildings/guildhall-stone.md)) | Support per farmer |
+| Forschung (im [Gildenhaus](../buildings/guildhall-stone.md)) | Versorgung je Feldarbeiter |
 |---|---|
-| none | 4 |
-| [Heavy Plough](../upgrades/heavy-plough.md) | 6 |
-| [Horse Harness](../upgrades/horse-harness.md) | 10 |
-| [Crop Rotation](../upgrades/crop-rotation.md) | 15 |
+| keine | 4 |
+| [Schwerer Pflug](../upgrades/heavy-plough.md) | 6 |
+| [Pferdegeschirr](../upgrades/horse-harness.md) | 10 |
+| [Fruchtfolge](../upgrades/crop-rotation.md) | 15 |
 
-A farmer counts only while he is doing the Farm job (walking to deliver included). The top bar's food bar compares the consumption with the support.
+Ein Feldarbeiter zählt nur, solange er auf dem Bauernhof arbeitet (der Weg zum Abliefern gehört dazu). Der Nahrungsbalken der oberen Leiste vergleicht den Verbrauch mit der Versorgung.
 
-## The upkeep penalty <!-- #the-upkeep-penalty -->
+## Der Abzug durch den Verbrauch <!-- #the-upkeep-penalty -->
 
-Two things happen whenever your army eats more than a little:
+Zweierlei geschieht, sobald deine Armee mehr als nur ein wenig isst:
 
-1. **Food is taxed on delivery.** Each load of food a peasant delivers is cut by the share consumption ÷ support. With an army eating half your support, farmers bring in half their food; at or above the support, they bring in nothing. (When you are over the support, a "0" shows over peasants as they deliver.)
-2. **The store drains.** Every 3.1 seconds, if the consumption is above the support, a tenth of the shortfall is taken from your food store.
+1. **Beim Abliefern geht Nahrung ab.** Von jeder Last Nahrung, die ein Bauer abliefert, wird der Anteil Verbrauch ÷ Versorgung abgezogen. Isst die Armee die Hälfte deiner Versorgung, bringen Feldarbeiter nur die Hälfte ihrer Nahrung ein; ist der Verbrauch so hoch wie die Versorgung oder höher, bringen sie nichts ein. (Liegst du darüber, erscheint beim Abliefern eine „0“ über den Bauern.)
+2. **Der Vorrat schrumpft.** Ist der Verbrauch höher als die Versorgung, wird alle 3,1 Sekunden ein Zehntel des Fehlbetrags aus deinem Nahrungsvorrat genommen.
 
-So a small, well-fed army costs little; an army near your support eats most of your harvest.
+Eine kleine, gut genährte Armee kostet also wenig; eine Armee nahe deiner Versorgung isst den größten Teil deiner Ernte auf.
 
-## Starving <!-- #starving -->
+## Hunger <!-- #starving -->
 
-When the food store is empty and the consumption is still above the support:
+Ist der Nahrungsvorrat leer und der Verbrauch noch immer höher als die Versorgung:
 
-- every 3.1 seconds soldiers that eat lose hit points: a tenth of the shortfall in all, spread over as many of them as the shortfall (an army 20 over its support hurts 20 soldiers by 0.1 each);
-- only units above a tenth of their hit points suffer, and **starvation never kills**: a unit stops at 1 hit point;
-- the cure is more farmers, the farming research, fewer soldiers, or food from tribute.
+- Alle 3,1 Sekunden verlieren essende Soldaten Trefferpunkte: insgesamt ein Zehntel des Fehlbetrags, verteilt auf so viele von ihnen, wie der Fehlbetrag groß ist (eine Armee, die 20 über der Versorgung liegt, schadet 20 Soldaten um je 0,1).
+- Nur Einheiten über einem Zehntel ihrer Trefferpunkte leiden, und **Hunger tötet nie**: Bei 1 Trefferpunkt ist Schluss.
+- Dagegen helfen mehr Feldarbeiter, die Forschungen für die Landwirtschaft, weniger Soldaten oder Nahrung aus Tribut.
 
-Training a unit that would take you over your support shows a warning on its button, but doesn't stop you.
+Bildest du eine Einheit aus, die dich über deine Versorgung bringen würde, zeigt ihre Schaltfläche eine Warnung, hindert dich aber nicht daran.
 
-## The population limit <!-- #the-population-limit -->
+## Die Bevölkerungsgrenze <!-- #the-population-limit -->
 
-- **What counts:** every character you own, the ones garrisoned in buildings and carried on ships included (ghost army members don't). Peasants count like soldiers.
-- **The limit** is set in the lobby (default 200, up to 10,000 in wkbai). At the limit, training waits: a building's queue holds until a place is free.
-- **AI Generals** of the Conscript tier get half the human's limit and Veterans three quarters; Elite generals get the full limit ([AI opponents](ai-opponents.md)).
-- **In the campaign** the limit grows with the provinces you conquer ([campaign](campaign.md)).
+- **Was zählt:** jede Figur, die dir gehört, auch die in Gebäuden und auf Schiffen (Geister der Geisterarmee zählen nicht). Bauern zählen wie Soldaten.
+- **Die Grenze** legst du in der Lobby fest (Standard 200, in wkbai bis 10.000). An der Grenze wartet die Ausbildung: Die Warteschlange eines Gebäudes steht still, bis ein Platz frei wird.
+- **Computergeneräle** der Stufe Rekrut bekommen die Hälfte der Grenze des Menschen, Veteranen drei Viertel; Elitegeneräle die volle Grenze ([Computergegner](ai-opponents.md)).
+- **Im Feldzug** wächst die Grenze mit den Provinzen, die du eroberst ([Feldzug](campaign.md)).
 
-![The top bar's food bar and population, with an army over its support](shot:mech-food-support)
+![Der Nahrungsbalken und die Bevölkerung in der oberen Leiste, mit einer Armee über ihrer Versorgung](shot:mech-food-support)
 
-> **wkbai.** In winter with wkbai's seasons on, fields lie fallow and the support per farmer is cut (a half in a gentle winter, a quarter in a normal one, nothing in a harsh one). A town then lives off the food it stored. See [seasons and weather](seasons-weather.md#fields-in-winter).
+> **wkbai.** Im Winter liegen mit den Jahreszeiten von wkbai die Felder brach, und die Versorgung je Feldarbeiter sinkt (auf die Hälfte in einem milden Winter, ein Viertel in einem normalen, nichts in einem strengen). Eine Stadt lebt dann von der Nahrung, die sie eingelagert hat. Siehe [Jahreszeiten und Wetter](seasons-weather.md#fields-in-winter).

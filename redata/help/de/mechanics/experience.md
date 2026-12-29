@@ -1,39 +1,39 @@
 ---
-title: Experience
+title: Erfahrung
 order: 80
 translation-of: 9a70a898a59f
 ---
 
-# Experience <!-- #experience -->
+# Erfahrung <!-- #experience -->
 
-Units get better by fighting. Each unit has an **experience** value that starts at 0 and grows to its type's maximum. The selection panel shows it as an arc of 16 segments around the unit's portrait ([selection panel](../ui/hud/selection-panel.md)).
+Einheiten werden durch Kämpfen besser. Jede Einheit hat einen Wert für **Erfahrung**, der bei 0 beginnt und bis zum Höchstwert ihres Typs wächst. Die Auswahlanzeige zeigt ihn als Bogen aus 16 Abschnitten um das Porträt der Einheit ([Auswahlanzeige](../ui/hud/selection-panel.md)).
 
-## How it is gained <!-- #how-it-is-gained -->
+## Wie man sie sammelt <!-- #how-it-is-gained -->
 
-| Action | Experience gained |
+| Handlung | Gewonnene Erfahrung |
 |---|---|
-| a hand-to-hand blow that lands | 0.008 |
-| an arrow or javelin fired | 0.016 |
-| a bullet fired | 0.008 |
-| a shot from a siege engine, a flaming arrow, grapeshot, a rocket | 0.02 |
-| a swing at a [Training Dummy](../buildings/training-dummy.md) | 0.0025 |
+| ein Treffer im Nahkampf | 0,008 |
+| ein abgeschossener Pfeil oder geworfener Speer | 0,016 |
+| eine abgefeuerte Kugel | 0,008 |
+| ein Schuss eines Belagerungsgeräts, ein Brandpfeil, Kartätschen, eine Rakete | 0,02 |
+| ein Schlag gegen eine [Übungspuppe](../buildings/training-dummy.md) | 0,0025 |
 
-The **maximum** is 0.75 for the plain early troops (spearmen, archers, javelineers, scouts, mercenaries and the like), 1 for most others, and 1.15 for a few great units and heroes. Gains stop at the maximum.
+Der **Höchstwert** ist 0,75 bei den einfachen frühen Truppen (Speerkämpfer, Bogenschützen, Speerwerfer, Späher, Söldner und Ähnliche), 1 bei den meisten anderen und 1,15 bei einigen großen Einheiten und Helden. Beim Höchstwert kommt nichts mehr dazu.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Hand to hand:** experience adds that share of the unit's attack to every blow. At 0.75 a blow does 75% more before armour; at 1, double.
-- **Missiles:** experience makes shots land closer. An archer's scatter falls from 3 m to 2.25 m at full range when fully experienced; a mangonel's or trebuchet's halves. It doesn't raise the missile's damage.
-- **In a formation** each member fights with its own experience or the formation's average, whichever is higher ([formations](formations.md)).
+- **Nahkampf:** Erfahrung fügt jedem Schlag diesen Anteil des Angriffs der Einheit hinzu. Bei 0,75 richtet ein Schlag vor Abzug der Rüstung 75 % mehr an, bei 1 das Doppelte.
+- **Geschosse:** Erfahrung lässt Schüsse näher am Ziel landen. Die Streuung eines voll erfahrenen Bogenschützen sinkt auf volle Reichweite von 3 m auf 2,25 m, die eines Mangonels oder Triboks halbiert sich. Den Schaden des Geschosses erhöht sie nicht.
+- **In einer Formation** kämpft jedes Mitglied mit seiner eigenen Erfahrung oder dem Durchschnitt der Formation, je nachdem, was höher ist ([Formationen](formations.md)).
 
-## Training Dummy <!-- #training-dummy -->
+## Übungspuppe <!-- #training-dummy -->
 
-A [Training Dummy](../buildings/training-dummy.md) (once you have a Barracks) lets soldiers gain experience without a fight:
+An einer [Übungspuppe](../buildings/training-dummy.md) (sobald du eine Kaserne hast) sammeln Soldaten Erfahrung ohne Kampf:
 
-- **Four at a time.** A dummy has four places, two in front and two behind. A fifth unit sent there goes to the nearest dummy with a free place within 350 m, or waits.
-- **Half way only.** Training stops at half the unit's maximum experience; the rest has to be earned in battle.
-- Use [Train](../commands/train.md), or set a barracks' rally point on a dummy so new recruits train at once.
+- **Vier auf einmal.** Eine Puppe hat vier Plätze, zwei vorn und zwei hinten. Eine fünfte Einheit, die du hinschickst, geht zur nächsten Puppe mit freiem Platz im Umkreis von 350 m oder wartet.
+- **Nur bis zur Hälfte.** Das Üben endet bei der Hälfte des Höchstwerts der Einheit; den Rest muss sie sich in der Schlacht verdienen.
+- Benutze [Üben](../commands/train.md) oder lege den Sammelpunkt einer Kaserne auf eine Puppe, dann üben neue Rekruten sofort.
 
-![The selection panel's experience arc for a veteran knight](shot:mech-experience-arc)
+![Der Erfahrungsbogen in der Auswahlanzeige bei einem altgedienten Ritter](shot:mech-experience-arc)
 
-> **wkbai.** wkbai also counts each unit's kills and age, names it, and makes the best fighters heroes: see [unit history and heroes](unit-history.md). That doesn't change how they fight.
+> **wkbai.** wkbai zählt außerdem Tötungen und Alter jeder Einheit, gibt ihr einen Namen und macht die besten Kämpfer zu Helden: siehe [Einheitengeschichte und Helden](unit-history.md). Auf ihren Kampf hat das keinen Einfluss.

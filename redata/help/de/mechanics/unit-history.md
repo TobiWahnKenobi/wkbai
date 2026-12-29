@@ -1,33 +1,33 @@
 ---
-title: Unit history and heroes
+title: Einheitengeschichte und Helden
 order: 170
 translation-of: 177d4a124507
 ---
 
-# Unit history and heroes <!-- #unit-history-and-heroes -->
+# Einheitengeschichte und Helden <!-- #unit-history-and-heroes -->
 
-> **wkbai.** Names, kills and heroes are wkbai's own. They don't change how a unit fights; they tell its story.
+> **wkbai.** Namen, Tötungen und Helden gibt es nur in wkbai. Sie ändern nicht, wie eine Einheit kämpft; sie erzählen ihre Geschichte.
 
-## Names, age and kills <!-- #names-age-and-kills -->
+## Namen, Alter und Tötungen <!-- #names-age-and-kills -->
 
-- **Every soldier gets a name** when it is made, drawn from English, French, Norse and Nordic names by its side, unique among your units. Boats get ships' names. Peasants, siege engines, carts, wagons and summoned creatures have none. Named characters (Archangel, Abaddon, the campaign heroes) keep their own.
-- **In another [language](help:option/language) than English** the English bynames ("Sigurd Ironside", "of Gotland", "daughter of") and the English ships' names are translated on the screen, where that language has them. Given names stay, and so do French, Swedish and Danish bynames.
-- **Militia** get a name when called up; a peasant who killed as militia keeps it.
-- **Kills** are counted from the last blow before an enemy dies. A missile's kill goes to whoever shot it; a tower's or fort's kills go to the troops inside. Buildings destroyed are counted apart. Allies, your own units and animals don't count.
-- **Age** is shown as years from 25 with wkbai's seasons on, in days with only day and night on, otherwise as playing time.
+- **Jeder Soldat bekommt einen Namen**, wenn er entsteht, je nach Seite aus englischen, französischen, altnordischen und nordischen Namen gezogen und unter deinen Einheiten einmalig. Schiffe bekommen Schiffsnamen. Bauern, Belagerungsgeräte, Karren, Wagen und beschworene Kreaturen haben keine. Figuren mit eigenem Namen (Erzengel, Abaddon, die Helden des Feldzugs) behalten ihn.
+- **In einer anderen [Sprache](help:option/language) als Englisch** werden die englischen Beinamen („Sigurd Ironside“, „of Gotland“, „daughter of“) und die englischen Schiffsnamen auf dem Bildschirm übersetzt, sofern die Sprache sie hat. Rufnamen bleiben, ebenso französische, schwedische und dänische Beinamen.
+- **Miliz** bekommt einen Namen, wenn sie eingezogen wird; ein Bauer, der als Milizionär getötet hat, behält ihn.
+- **Tötungen** zählen nach dem letzten Schlag, bevor ein Feind stirbt. Die Tötung eines Geschosses bekommt, wer es abgeschossen hat; die eines Turms oder einer Festung die Truppen darin. Zerstörte Gebäude zählen getrennt. Verbündete, eigene Einheiten und Tiere zählen nicht.
+- **Das Alter** wird mit den Jahreszeiten von wkbai in Jahren ab 25 angezeigt, nur mit Tag und Nacht in Tagen, sonst als Spielzeit.
 
-The [selection panel](../ui/hud/selection-panel.md) shows the name, age and kills; the hover tooltip shows the name and kills.
+Die [Auswahlanzeige](../ui/hud/selection-panel.md) zeigt Name, Alter und Tötungen, der Tooltip unter der Maus Name und Tötungen.
 
-## Heroes <!-- #heroes -->
+## Helden <!-- #heroes -->
 
-- **The threshold:** all players' population limits added together, divided by 10, but at least **50** kills. Two players at 200 need 50; eight at 200 need 160.
-- A unit that reaches it becomes a **hero** and gains an epithet ("the Valiant"; a French name gets a French one). In another [language](help:option/language) than English the English epithets are translated on the screen; the French ones stay French.
-- **Formations:** a formation makes at most one hero of its own. A member who leaves keeps only half the kills it made in the formation, unless it is a hero.
-- Heroes' names can be shown over their heads (an interface option).
-- **A hero's fall** is announced and recorded in the [timeline](../ui/hud/chronicle.md), with who slew it.
+- **Die Schwelle:** die Bevölkerungsgrenzen aller Spieler zusammengezählt, geteilt durch 10, mindestens aber **50** Tötungen. Bei zwei Spielern mit 200 sind es 50, bei acht mit 200 sind es 160.
+- Eine Einheit, die sie erreicht, wird zum **Helden** und bekommt einen Beinamen („the Valiant“, der Tapfere; ein französischer Name bekommt einen französischen). In einer anderen [Sprache](help:option/language) als Englisch werden die englischen Beinamen auf dem Bildschirm übersetzt; die französischen bleiben französisch.
+- **Formationen:** Eine Formation bringt höchstens einen eigenen Helden hervor. Ein Mitglied, das sie verlässt, behält nur die Hälfte der Tötungen, die es in der Formation gemacht hat, außer es ist ein Held.
+- Die Namen von Helden lassen sich über ihren Köpfen anzeigen (eine Option der Oberfläche).
+- **Der Fall eines Helden** wird angesagt und in der [Zeitleiste](../ui/hud/chronicle.md) festgehalten, samt dem, der ihn erschlagen hat.
 
-## The timeline <!-- #the-timeline -->
+## Die Zeitleiste <!-- #the-timeline -->
 
-The battle timeline (F7) lists the game's battles, sieges and raids. Each entry names every side's best fighter in it, and the heroes who were there. It shows only what you saw, unless the game is over for you.
+Die Zeitleiste (F7) zählt die Schlachten, Belagerungen und Überfälle des Spiels auf. Jeder Eintrag nennt den besten Kämpfer jeder Seite und die Helden, die dabei waren. Sie zeigt nur, was du gesehen hast, außer das Spiel ist für dich vorbei.
 
-![The selection panel of a hero knight with its name, age and kills](shot:mech-hero-panel)
+![Die Auswahlanzeige eines Ritters, der ein Held ist, mit Name, Alter und Tötungen](shot:mech-hero-panel)

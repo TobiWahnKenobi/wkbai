@@ -1,55 +1,55 @@
 ---
-title: On the battlefield
+title: Auf dem Schlachtfeld
 order: 120
 translation-of: b762114314b0
 ---
 
-# On the battlefield <!-- #on-the-battlefield -->
+# Auf dem Schlachtfeld <!-- #on-the-battlefield -->
 
-Besides the panels, the interface draws some marks into the world itself.
+Neben den Anzeigen zeichnet die Oberfläche einige Markierungen in die Welt selbst.
 
-![Selected spearmen with their health rings, a waypoint flag and a tower's range circle](shot:hud-world-markers)
+![Ausgewählte Speerkämpfer mit ihren Lebensringen, eine Wegpunktflagge und der Reichweitenkreis eines Turms](shot:hud-world-markers)
 
-## Selected and pointed at <!-- #selected-and-pointed-at -->
+## Ausgewählt und unter der Maus <!-- #selected-and-pointed-at -->
 
-Selected units and buildings, and the one under the mouse, are drawn **brighter**, without shading. Pointing at one member of a formation lights the whole formation.
+Ausgewählte Einheiten und Gebäude und das Objekt unter der Maus sind **heller** gezeichnet, ohne Schattierung. Zeigst du auf ein Mitglied einer Formation, leuchtet die ganze Formation auf.
 
-### Health ring <!-- #health-ring -->
+### Lebensring <!-- #health-ring -->
 
-Under each selected or pointed-at unit, a ring on the ground shows its health in eight steps, full to nearly gone.
+Unter jeder Einheit, die ausgewählt ist oder auf die du zeigst, zeigt ein Ring auf dem Boden ihre Gesundheit in acht Stufen, von voll bis fast tot.
 
-### Charge bar <!-- #charge-bar -->
+### Aufladebalken <!-- #charge-bar -->
 
-Beside the health ring, a second arc shows a unit's charge, where it has one: what a peasant or cart carries, an archer's arrows. It is shown while it is above nothing.
+Neben dem Lebensring zeigt ein zweiter Bogen die Ladung einer Einheit, wenn sie eine hat: was ein Bauer oder Karren trägt, die Pfeile eines Bogenschützen. Er ist zu sehen, solange sie nicht leer ist.
 
-## Building health bars <!-- #building-health-bars -->
+## Lebensbalken der Gebäude <!-- #building-health-bars -->
 
-Over a selected building, and over the one under the mouse, a small bar shows its structural integrity: green when whole, through yellow, to red. Switch them off with [Building health bars](help:option/buildingHealthBars).
+Über einem ausgewählten Gebäude und über dem unter der Maus zeigt ein kleiner Balken die Festigkeit: grün, wenn es heil ist, über Gelb bis Rot. Abschalten kannst du sie mit [Lebensbalken der Gebäude](help:option/buildingHealthBars).
 
-## Hero names <!-- #hero-names -->
+## Heldennamen <!-- #hero-names -->
 
-Heroes carry their name over their heads, in their player's colour, fading out between 120 and 220 metres from the camera. Option: [Show hero names](help:option/showHeroNames).
+Helden tragen ihren Namen über dem Kopf, in der Farbe ihres Spielers; er verblasst zwischen 120 und 220 Metern Abstand zur Kamera. Option: [Heldennamen anzeigen](help:option/showHeroNames).
 
-## The name under the mouse <!-- #the-name-under-the-mouse -->
+## Der Name unter der Maus <!-- #the-name-under-the-mouse -->
 
-Point at a unit that has a name and a tooltip gives its name, its type and its kills: "Guillaume le Hardi · Knight · 9 kills". Not for units hidden in the fog of war. Option: [Show unit names on hover](help:option/showUnitNamesOnHover).
+Zeige auf eine Einheit, die einen Namen hat, und ein Tooltip nennt ihren Namen, ihren Typ und ihre besiegten Gegner: „Guillaume le Hardi · Ritter · 9 getötet“. Das gilt nicht für Einheiten, die der Kriegsnebel verbirgt. Option: [Einheitennamen unter dem Mauszeiger](help:option/showUnitNamesOnHover).
 
-## Range circles <!-- #range-circles -->
+## Reichweitenkreise <!-- #range-circles -->
 
-Some selected things draw a ring of arrows, dots or links on the ground round them, a reach or an area that matters for them; the game set decides which and how far. Some also ring other objects they work with. A building being placed shows its own (see [Building placement](../../controls/building-placement.md)).
+Um manche ausgewählten Dinge zieht sich auf dem Boden ein Ring aus Pfeilen, Punkten oder Kettengliedern, eine Reichweite oder ein Gebiet, das für sie wichtig ist; welche und wie weit, bestimmen die Spieldaten. Manche umkreisen auch andere Objekte, mit denen sie zusammenarbeiten. Ein Gebäude zeigt beim Platzieren seinen eigenen Kreis (siehe [Gebäude platzieren](../../controls/building-placement.md)).
 
-## Order flags <!-- #order-flags -->
+## Befehlsflaggen <!-- #order-flags -->
 
-A move to the ground plants a **flag** at the destination (a **buoy** on water). The flag stays until the units get there or stop. Orders queued with **Shift** each get their flag, so you can see the whole route. See [Orders](../../controls/orders.md#flags).
+Ein Bewegungsbefehl auf den Boden setzt am Ziel eine **Flagge** (auf dem Wasser eine **Boje**). Sie bleibt, bis die Einheiten ankommen oder anhalten. Befehle, die du mit **Umschalt** anhängst, bekommen jeweils ihre eigene Flagge, sodass du die ganze Route siehst. Siehe [Befehle](../../controls/orders.md#flags).
 
-## Rally flags <!-- #rally-flags -->
+## Sammelflaggen <!-- #rally-flags -->
 
-A selected building that sends its new units somewhere shows its **rally flag** there, in your colour.
+Ein ausgewähltes Gebäude, das seine neuen Einheiten irgendwohin schickt, zeigt dort seine **Sammelflagge** in deiner Farbe.
 
-## Facing line <!-- #facing-line -->
+## Blickrichtungslinie <!-- #facing-line -->
 
-While you hold the right button after a move order and drag, a short **white line** from the flag points the way the units will face. See [Orders](../../controls/orders.md#facing-with-a-right-drag).
+Hältst du nach einem Bewegungsbefehl die rechte Maustaste und ziehst, zeigt eine kurze **weiße Linie** von der Flagge aus, wohin die Einheiten blicken werden. Siehe [Befehle](../../controls/orders.md#facing-with-a-right-drag).
 
-## Selection box <!-- #selection-box -->
+## Auswahlrahmen <!-- #selection-box -->
 
-Dragging with the left button draws a white **box**; what is inside it when you let go is selected. See [Selection](../../controls/selection.md#box-selection).
+Ziehst du mit der linken Maustaste, entsteht ein weißer **Rahmen**; was beim Loslassen darin ist, wird ausgewählt. Siehe [Auswählen](../../controls/selection.md#box-selection).

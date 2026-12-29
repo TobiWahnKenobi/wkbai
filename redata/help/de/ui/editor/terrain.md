@@ -1,55 +1,55 @@
 ---
-title: Terrain
+title: Gelände
 order: 10
 translation-of: 0eb738fafb71
 ---
 
-# Terrain <!-- #terrain -->
+# Gelände <!-- #terrain -->
 
-The **Terrain** mode shapes the ground: hills, valleys, ramps, plateaus and the hollows that lakes fill.
+Der Modus **Gelände** formt den Boden: Hügel, Täler, Rampen, Plateaus und die Mulden, die sich mit Seen füllen.
 
-Choose a tool, then hold the left mouse button on the ground and move the mouse. The brush is round. It works hardest at its centre and fades out towards its edge, so hills come out rounded.
+Wähle ein Werkzeug, dann halte die linke Maustaste auf dem Boden und bewege die Maus. Der Pinsel ist rund. In der Mitte wirkt er am stärksten und zum Rand hin immer schwächer, so werden Hügel rund.
 
-## Raise <!-- #raise -->
+## Anheben <!-- #raise -->
 
-Lifts the ground under the brush, a little more for every moment you hold the button.
+Hebt den Boden unter dem Pinsel an, ein wenig mehr mit jedem Moment, den du die Maustaste hältst.
 
-## Lower <!-- #lower -->
+## Absenken <!-- #lower -->
 
-Sinks the ground under the brush. Lower the ground to make the hollow for a lake ([Water](water.md)).
+Senkt den Boden unter dem Pinsel ab. So entsteht die Mulde für einen See ([Wasser](water.md)).
 
-## Smooth <!-- #smooth -->
+## Glätten <!-- #smooth -->
 
-Moves each point of the ground towards the height of its neighbours. Use it to round off sharp edges, soften a slope units should climb, or blend a raised area into the land around it.
+Bewegt jeden Punkt des Bodens zur Höhe seiner Nachbarn hin. Damit rundest du scharfe Kanten ab, machst einen Hang sanfter, den Einheiten erklimmen sollen, oder lässt eine Erhebung in das Land ringsum übergehen.
 
-## Flatten <!-- #flatten -->
+## Einebnen <!-- #flatten -->
 
-Brings the ground under the brush to the height where you started the stroke. Start on a hilltop and paint outwards to make a plateau, or start in a valley to cut a level path. Buildings and farms want level ground.
+Bringt den Boden unter dem Pinsel auf die Höhe, bei der du den Strich begonnen hast. Beginne auf einer Hügelkuppe und male nach außen, um ein Plateau zu bauen, oder beginne in einem Tal, um einen ebenen Weg zu schneiden. Gebäude und Bauernhöfe brauchen ebenen Boden.
 
 ## Radius (m) <!-- #radius-m -->
 
-The brush's size: from 5 to 100 metres (20 at first). A tile is 5 m wide, so a radius of 20 m covers about 8 tiles across.
+Die Größe des Pinsels: von 5 bis 100 Metern (am Anfang 20). Ein Feld ist 5 m breit, ein Radius von 20 m deckt also etwa 8 Felder in der Breite ab.
 
-## Strength <!-- #strength -->
+## Stärke <!-- #strength -->
 
-How fast the brush works: 1 to 100 (20 at first). For **Raise** and **Lower** it is the number of height steps per second at the brush's centre. For **Smooth** and **Flatten** it is how quickly the ground moves towards its target.
+Wie schnell der Pinsel arbeitet: 1 bis 100 (am Anfang 20). Bei **Anheben** und **Absenken** ist es die Zahl der Höhenstufen pro Sekunde in der Mitte des Pinsels. Bei **Glätten** und **Einebnen** ist es, wie schnell sich der Boden seinem Ziel nähert.
 
-## Fine heights <!-- #fine-heights -->
+## Feine Höhen <!-- #fine-heights -->
 
-On at first. The ground can then take any height between the map's steps, which gives smooth slopes.
+Am Anfang an. Der Boden kann dann jede Höhe zwischen den Stufen der Karte annehmen, das ergibt sanfte Hänge.
 
-- **Off:** the brush works in whole steps, as the original game's maps do.
-- **Where they are kept:** the fine part of each height goes into a file of wkbai's own beside the map (`.wkbmap`). The original game reads the map's whole steps only, so it sees your hills slightly rounded down.
+- **Aus:** Der Pinsel arbeitet in ganzen Stufen, wie bei den Karten des Originalspiels.
+- **Wo sie gespeichert sind:** Der feine Teil jeder Höhe kommt in eine eigene Datei von wkbai neben der Karte (`.wkbmap`). Das Originalspiel liest nur die ganzen Stufen der Karte und sieht deine Hügel daher leicht abgerundet.
 
-## What happens after a stroke <!-- #what-happens-after-a-stroke -->
+## Was nach einem Strich geschieht <!-- #what-happens-after-a-stroke -->
 
-- **Water fills again:** the lakes flood the new ground. A hollow you dig beside a lake fills if it is lower than the water.
-- **Objects stand on the new ground:** buildings, units and trees in the area you changed are moved up or down to it.
-- **Undo** takes back the whole stroke ([Undo and redo](index.md#undo-and-redo)).
+- **Das Wasser füllt sich neu:** Die Seen fluten den neuen Boden. Eine Mulde, die du neben einem See gräbst, füllt sich, wenn sie tiefer liegt als das Wasser.
+- **Objekte stehen auf dem neuen Boden:** Gebäude, Einheiten und Bäume im geänderten Gebiet rücken mit ihm nach oben oder unten.
+- **Rückgängig** nimmt den ganzen Strich zurück ([Rückgängig und Wiederholen](index.md#undo-and-redo)).
 
 ## Tipps <!-- #tips -->
 
-- **Heights are steps:** the map has 256 whole steps. A map's scale sets how tall one step is, so the same strength makes taller hills on some maps than on others.
-- **Steep slopes stop units:** units get stuck on very steep ground. Leave ramps up to every plateau you want armies to reach, and run [Check](saving.md#check) to make sure every start can reach the others by land.
-- **Height matters in battle:** units on higher ground see further, which gives archers more range. A hill near the centre is worth fighting for.
-- **The edge band:** the brushes also reach the strip of land around the playable area. Nobody plays there; it is the backdrop. With [Extend map](help:option/extendMap) on, wkbai continues the land beyond it from this strip.
+- **Höhen sind Stufen:** Die Karte hat 256 ganze Stufen. Der Maßstab einer Karte bestimmt, wie hoch eine Stufe ist, daher ergibt dieselbe Stärke auf manchen Karten höhere Hügel als auf anderen.
+- **Steile Hänge halten Einheiten auf:** Auf sehr steilem Boden bleiben Einheiten stecken. Lass zu jedem Plateau, das Armeen erreichen sollen, eine Rampe und starte [Prüfen](saving.md#check), um sicherzugehen, dass jeder Start die anderen auf dem Landweg erreichen kann.
+- **Höhe zählt in der Schlacht:** Einheiten auf höherem Boden sehen weiter, das gibt Bogenschützen mehr Reichweite. Um einen Hügel nahe der Mitte lohnt sich der Kampf.
+- **Der Randstreifen:** Die Pinsel erreichen auch den Landstreifen rund um das bespielbare Gebiet. Dort spielt niemand; er ist die Kulisse. Ist [Karte erweitern](help:option/extendMap) an, setzt wkbai das Land von diesem Streifen aus fort.

@@ -1,58 +1,58 @@
 ---
-title: Fog of war and sight
+title: Kriegsnebel und Sicht
 order: 120
 translation-of: cbc250f557db
 ---
 
-# Fog of war and sight <!-- #fog-of-war-and-sight -->
+# Kriegsnebel und Sicht <!-- #fog-of-war-and-sight -->
 
-You see only what your units and buildings see. Everything else on the map is darker, and enemy units there are hidden, on the map and on the minimap.
+Du siehst nur, was deine Einheiten und Gebäude sehen. Alles andere auf der Karte ist dunkler, und feindliche Einheiten dort sind verborgen, auf der Karte und auf der Minikarte.
 
-## What is hidden <!-- #what-is-hidden -->
+## Was verborgen ist <!-- #what-is-hidden -->
 
-- **Enemy units** (and their arrows and shots) outside your sight aren't shown.
-- **Enemy buildings** are shown only once you have seen them, and then **as you last saw them**: a building destroyed out of your sight stays on your map until you look again. Neutral buildings that belong to the map are always shown.
-- **Trees** are shown as you last saw them (below).
-- **The ground** itself is always drawn, only darker.
-- **Your allies' units** are always shown, but they don't light the map for you unless they share their sight (below).
+- **Feindliche Einheiten** (und ihre Pfeile und Schüsse) außerhalb deiner Sicht werden nicht gezeigt.
+- **Feindliche Gebäude** erscheinen erst, wenn du sie gesehen hast, und dann so, **wie du sie zuletzt gesehen hast**: Ein Gebäude, das außer Sicht zerstört wurde, bleibt auf deiner Karte, bis du wieder hinschaust. Neutrale Gebäude, die zur Karte gehören, sind immer zu sehen.
+- **Bäume** siehst du so, wie du sie zuletzt gesehen hast (siehe unten).
+- **Der Boden** selbst wird immer gezeichnet, nur dunkler.
+- **Die Einheiten deiner Verbündeten** sind immer zu sehen, erhellen dir die Karte aber nicht, wenn sie ihre Sicht nicht mit dir teilen (siehe unten).
 
-## Trees <!-- #trees -->
+## Bäume <!-- #trees -->
 
-You know every tree on the map as it stands at the start. After that you see a tree change only where you, or an ally who shares sight with you, can see it:
+Zu Beginn kennst du jeden Baum auf der Karte. Danach siehst du eine Veränderung an einem Baum nur dort, wo du oder ein Verbündeter, der seine Sicht mit dir teilt, ihn sehen kann:
 
-- **Felled, used up or removed out of your sight:** still drawn standing, on the map and on the minimap, until you see its ground again.
-- **New or grown again out of your sight:** not shown until you see it.
-- A tree in the fog makes no sound and no effects when it falls.
+- **Außer Sicht gefällt, aufgebraucht oder entfernt:** Er steht auf der Karte und der Minikarte weiter da, bis du seinen Boden wieder siehst.
+- **Außer Sicht neu oder nachgewachsen:** Er erscheint erst, wenn du ihn siehst.
+- Ein Baum im Nebel fällt ohne Geräusch und ohne Effekte.
 
-So an enemy's woodcutters can clear a wood behind the fog without your map showing it. Your memory of the trees is kept in a save game. In multiplayer, a guest's memory stays on the guest's computer and isn't saved.
+Die Holzfäller eines Feindes können also einen Wald hinter dem Nebel abholzen, ohne dass deine Karte es zeigt. Was du über die Bäume weißt, wird im Spielstand gespeichert. Im Mehrspieler bleibt das Gedächtnis eines Gastes auf dessen Computer und wird nicht gespeichert.
 
-## How far a unit sees <!-- #how-far-a-unit-sees -->
+## Wie weit eine Einheit sieht <!-- #how-far-a-unit-sees -->
 
-- Each type has a **sight range** (a peasant 7, so 35 m; many soldiers more). It is counted in 5 m tiles, in all three directions.
-- **Height.** Every metre a unit stands above the lowest point of the map adds 0.6 m to its sight. A scout on a hill 50 m up sees 30 m further than one in the valley. Buildings gain the same way.
-- **Missile range is sight range.** An archer shoots as far as it sees, so high ground lengthens its range too ([combat](combat.md#missiles)).
-- **Night and weather** (wkbai's own, when the lobby turns them on) shorten it away from light: at night to between 0.40 and 0.70 by the moon and the clouds ([night sight](day-night.md#night-sight)), in fog to 0.6, in a blizzard to half ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)).
-- Some powers and buildings change sight: the Observatory's research, the Acts of God *Vision* and *Blindness*, and others listed on their pages.
+- Jeder Typ hat eine **Sichtweite** (ein Bauer 7, also 35 m; viele Soldaten mehr). Sie wird in Feldern von 5 m gezählt, in allen drei Richtungen.
+- **Höhe.** Jeder Meter, den eine Einheit über dem tiefsten Punkt der Karte steht, gibt 0,6 m Sicht dazu. Ein Späher auf einem Hügel in 50 m Höhe sieht 30 m weiter als einer im Tal. Gebäude gewinnen ebenso.
+- **Die Schussweite ist die Sichtweite.** Ein Bogenschütze schießt so weit, wie er sieht; hoher Boden verlängert also auch seine Reichweite ([Kampf](combat.md#missiles)).
+- **Nacht und Wetter** (nur in wkbai, wenn die Lobby sie einschaltet) verkürzen sie fern vom Licht: nachts je nach Mond und Wolken auf 0,40 bis 0,70 ([Sicht bei Nacht](day-night.md#night-sight)), im Nebel auf 0,6, im Schneesturm auf die Hälfte ([Sicht bei schlechtem Wetter](seasons-weather.md#sight-in-bad-weather)).
+- Einige Kräfte und Gebäude ändern die Sicht: die Forschung des Observatoriums, die Taten Gottes *Visionen* und *Blindheit* und andere, die auf ihren Seiten stehen.
 
-## Allies <!-- #allies -->
+## Verbündete <!-- #allies -->
 
-- With **Team Reconnaissance** on in the lobby, allies see what each other sees from the start.
-- Otherwise a player shares its sight with its allies once it has the [Shared Vision](../upgrades/reconnaissance.md) research (at the Trading Post).
+- Ist in der Lobby **Teamaufklärung** an, sehen Verbündete von Anfang an, was die anderen sehen.
+- Sonst teilt ein Spieler seine Sicht mit seinen Verbündeten, sobald er die Forschung [Gemeinsame Sicht](../upgrades/reconnaissance.md) (im Handelsposten) hat.
 
-## Brief reveals <!-- #brief-reveals -->
+## Kurzes Aufdecken <!-- #brief-reveals -->
 
-Some events show the enemy to you for a moment, even in the fog:
+Manche Ereignisse zeigen dir den Feind für einen Augenblick, sogar im Nebel:
 
-- a unit hit by a missile sees its shooter for about 3 seconds;
-- artillery shelling you, and a priest's Act of God on you, are shown for 10 seconds around the caster;
-- a spy's [Spy on Infantry](../commands/spy-on-infantry.md) reveals the enemy's troops for 10 seconds.
+- Eine Einheit, die von einem Geschoss getroffen wird, sieht den Schützen etwa 3 Sekunden lang.
+- Artillerie, die dich beschießt, und die Tat Gottes eines Priesters gegen dich werden 10 Sekunden lang rund um den Urheber gezeigt.
+- [Infanterie ausspionieren](../commands/spy-on-infantry.md) eines Spions deckt die Truppen des Feindes 10 Sekunden lang auf.
 
-## Settings <!-- #settings -->
+## Einstellungen <!-- #settings -->
 
-- **Clear Fog Of War** (lobby) shows the whole map to everyone all game. It is off by default. The campaign always has the fog.
-- **After the game ends** for you (won or lost) while others still play, the fog lifts and you watch everything. You can then only chat with other watchers.
-- **Replays and spectators** see the whole map.
+- **Ohne Nebel des Krieges** (Lobby) zeigt allen das ganze Spiel lang die ganze Karte. Standardmäßig ist das aus. Im Feldzug ist der Nebel immer da.
+- **Ist das Spiel für dich zu Ende** (gewonnen oder verloren), während andere noch spielen, hebt sich der Nebel, und du siehst alles. Chatten kannst du dann nur noch mit anderen Zuschauenden.
+- **Wiederholungen und Zuschauer** sehen die ganze Karte.
 
-![The same valley seen from a scout on a hill and from one below it](shot:mech-fog-hill-scout)
+![Dasselbe Tal, gesehen von einem Späher auf einem Hügel und von einem darunter](shot:mech-fog-hill-scout)
 
-> **wkbai.** Earlier versions of wkbai showed every tree in the fog as it really was. The original's exact fog darkness wasn't read from its files; wkbai's is an estimate from screenshots.
+> **wkbai.** Frühere Versionen von wkbai zeigten jeden Baum im Nebel so, wie er wirklich war. Wie dunkel der Nebel im Original genau ist, wurde nicht aus seinen Dateien gelesen; der Wert von wkbai ist nach Bildschirmfotos geschätzt.

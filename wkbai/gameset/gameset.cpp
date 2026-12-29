@@ -7,6 +7,7 @@
 #include "../util/GSFileParser.h"
 #include "../tags.h"
 #include "../util/util.h"
+#include "../Localization.h"
 #include "../util/LoadingProgress.h"
 #include "../util/StriCompare.h"
 #include <vector>
@@ -946,7 +947,13 @@ void GameSet::load(const char * fn)
 			msg += "- " + missing + "\n";
 		msg += "\nThe game may not work correctly. This usually means the active mods don't fit together "
 			"in the current load order. Try \"Use original order\" or disabling a mod in the Mods menu.";
-		ShowWarningDialog("Missing game set files", msg.c_str());
+		std::string files;
+		for (const std::string& missing : missingLinkedFiles)
+			files += "- " + missing + "\n";
+		ShowWarningDialog("Missing game set files", msg.c_str(), Tr("box.missing-files-title", "Missing game set files"),
+			Tr("box.missing-files", "These game set files are linked but missing, and were skipped:") + "\n\n" + files + "\n"
+			+ Tr("box.missing-files-advice", "The game may not work correctly. This usually means the active mods don't fit together "
+				"in the current load order. Try \"Use original order\" or disabling a mod in the Mods menu."));
 	}
 }
 

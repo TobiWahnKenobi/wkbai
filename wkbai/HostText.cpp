@@ -133,6 +133,26 @@ namespace {
 		TrLine("host.relay-ended", "The game ended"),
 		TrLine("host.relay-no-room", "The relay had no room for the map (it holds {n} MB of all games): watch with the map installed"),
 		TrLine("host.relay-map-too-large", "The map is larger than this relay keeps ({n} MB): watch with the map installed"),
+		// the matchmaking server's (NakamaService, HttpClient)
+		TrLine("host.mm-no-server", "no server set (wkconfig.json: \"matchmaking\": { \"nakama\": { \"server\": \"http://host:7350\" } })"),
+		TrLine("host.mm-signing-in", "signing in to {server}"),
+		TrLine("host.mm-refused", "the server refused the sign-in ({status})"),
+		TrLine("host.mm-no-answer-why", "no answer from {server}: {why}"),
+		TrLine("host.mm-no-answer", "no answer from {server}"),
+		TrLine("host.mm-not-understood", "the server's answer to the sign-in wasn't understood"),
+		TrLine("host.mm-socket", "the realtime socket: {why}"),
+		TrLine("host.mm-lost", "the connection to the server was lost"),
+		TrLine("host.mm-match-gone", "the game's match is gone"),
+		TrLine("host.mm-host-gone", "the host isn't there"),
+		TrLine("host.mm-relay-off", "no direct connection, and the relay is off (\"relay\": \"never\")"),
+		TrLine("host.mm-host-left", "the host left"),
+		TrLine("host.mm-relay-silent", "the host didn't answer through the relay"),
+		TrLine("host.mm-server-silent", "the server didn't answer"),
+		TrLine("host.mm-status", "the server answered {status}"),
+		TrLine("host.mm-too-large", "the answer is too large"),
+		TrLine("host.mm-bad-address-of", "bad address {server}"),
+		TrLine("host.mm-bad-address", "bad address"),
+		TrLine("host.mm-step-failed", "{step} failed ({code})"),
 	};
 
 	// what the map compiler (MapFolder, MapMaterials, MapObjects, MapWater) says of a map: English in
@@ -350,7 +370,7 @@ namespace {
 			if (!Match(line.english, text, args))
 				continue;
 			for (auto& [name, value] : args)
-				if (name == "reason" || value == "A player" || value == "A guest" || value == "a guest" || value == "the host")
+				if (name == "reason" || name == "why" || name == "step" || value == "A player" || value == "A guest" || value == "a guest" || value == "the host")
 					value = MapCompilerText(HostReasonText(value));
 				else if (name == "what" || name == "by" || name == "direction" || name == "status")
 					value = MapCompilerText(value);

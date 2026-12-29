@@ -1,75 +1,75 @@
 ---
-title: Formations
+title: Formationen
 order: 90
 translation-of: 9abf0f4bde53
 ---
 
-# Formations <!-- #formations -->
+# Formationen <!-- #formations -->
 
-Eight or more soldiers of one type can form up as a block. A formation moves together, fights together and shares the blows it takes. How to give the order is in [the formation command](../commands/formation.md); this page is about the rules.
+Acht oder mehr Soldaten eines Typs können sich zu einem Block formieren. Eine Formation bewegt sich gemeinsam, kämpft gemeinsam und teilt die Schläge, die sie einsteckt. Wie du den Befehl gibst, steht unter [der Befehl Formieren](../commands/formation.md); auf dieser Seite geht es um die Regeln.
 
-## Forming up <!-- #forming-up -->
+## Formieren <!-- #forming-up -->
 
-- **At least 8** units. Foot and horse, archers and pikes may be mixed in one formation ([mixed formations](#mixed-formations)).
-- **Four shapes:** Line, Column, Orb and Wedge. The Wedge is for heavy units only.
-- **Joining:** more units of the type can [join](../commands/join-formation.md) a formation; it re-forms with them.
-- **Breaking up:** a formation that falls below **8** members disbands into single units.
+- **Mindestens 8** Einheiten. Fußvolk und Reiter, Bogenschützen und Piken dürfen in einer Formation gemischt sein ([gemischte Formationen](#mixed-formations)).
+- **Vier Formen:** Linie, Kolonne, Kreis und Keil. Der Keil ist nur für schwere Einheiten.
+- **Beitreten:** Weitere Einheiten des Typs können einer Formation [beitreten](../commands/join-formation.md); sie formiert sich dann mit ihnen neu.
+- **Auflösen:** Eine Formation, die unter **8** Mitglieder fällt, zerfällt in einzelne Einheiten.
 
-| Shape | How it stands |
+| Form | Wie sie steht |
 |---|---|
-| **Line** | at least two ranks, up to 12 a rank |
-| **Column** | about ten ranks deep, narrow |
-| **Wedge** | one at the point, then 2, 3, 4 ... |
-| **Orb** | rings facing out; the outer ring's radius is 12 m or more |
+| **Linie** | mindestens zwei Reihen, bis zu 12 je Reihe |
+| **Kolonne** | etwa zehn Reihen tief, schmal |
+| **Keil** | einer an der Spitze, dann 2, 3, 4 ... |
+| **Kreis** | Ringe mit Blick nach außen; der äußere Ring hat einen Radius von 12 m oder mehr |
 
-## Bonuses <!-- #bonuses -->
+## Boni <!-- #bonuses -->
 
-A formation multiplies its members' attack and armour, and changes how fast they march:
+Eine Formation vervielfacht Angriff und Rüstung ihrer Mitglieder und ändert ihr Marschtempo:
 
-| Shape | Attack | Armour | Speed (foot / horse) | Shares a hit with | Total damage taken |
+| Form | Angriff | Rüstung | Tempo (zu Fuß / zu Pferd) | Teilt einen Treffer mit | Erlittener Schaden insgesamt |
 |---|---|---|---|---|---|
-| Line | ×1.2 | ×1.2 | −10% / −10% | 5 nearest | 60% |
-| Column | ×0.7 | ×0.5 | +40% / ±0 | 2 nearest | 20% |
-| Wedge | ×1.5 | ×0.5 | ±0 / +10% | 4 nearest | 40% |
-| Orb | ×1.0 | ×1.5 | ±0 / ±0 | 8 nearest | 80% |
+| Linie | ×1,2 | ×1,2 | −10 % / −10 % | den 5 nächsten | 60 % |
+| Kolonne | ×0,7 | ×0,5 | +40 % / ±0 | den 2 nächsten | 20 % |
+| Keil | ×1,5 | ×0,5 | ±0 / +10 % | den 4 nächsten | 40 % |
+| Kreis | ×1,0 | ×1,5 | ±0 / ±0 | den 8 nächsten | 80 % |
 
-- **Armour above 1 protects more:** armour is taken off the attack, so ×1.5 armour takes half as much again off every blow.
-- **Shared damage.** A hit of more than 4 hit points on a formed member isn't taken by that member alone: the stated share of it is spread evenly over the nearest members, the one hit included. A Line hit for 10 loses 6 hit points in all, 1.2 each over 5 men. A formation that isn't formed up (still marching into shape) doesn't share.
-- **The Wedge's first blow** does three times the damage, once per Wedge order.
-- **Heavy infantry in an Orb** take 30% less from missiles, and an Orb answers attacks from every side.
-- **Experience** is the formation's average for everyone below it ([experience](experience.md)).
+- **Rüstung über 1 schützt mehr:** Rüstung wird vom Angriff abgezogen, ×1,5 zieht also von jedem Schlag anderthalbmal so viel ab.
+- **Geteilter Schaden.** Ein Treffer von mehr als 4 Trefferpunkten auf ein formiertes Mitglied trifft nicht dieses allein: Der angegebene Anteil verteilt sich gleichmäßig auf die nächsten Mitglieder, das getroffene mitgezählt. Eine Linie, die für 10 getroffen wird, verliert insgesamt 6 Trefferpunkte, je 1,2 bei 5 Mann. Eine Formation, die noch nicht steht (noch in ihre Form marschiert), teilt nicht.
+- **Der erste Schlag des Keils** richtet dreifachen Schaden an, einmal je Keilbefehl.
+- **Schwere Infanterie im Kreis** erleidet durch Geschosse 30 % weniger Schaden, und ein Kreis wehrt Angriffe von allen Seiten ab.
+- **Erfahrung** gilt für alle, die darunter liegen, mit dem Durchschnitt der Formation ([Erfahrung](experience.md)).
 
-## Fighting <!-- #fighting -->
+## Kämpfen <!-- #fighting -->
 
-- **Ordered to attack**, a formation marches to its target as a block and attacks as soon as it arrives: each member picks a victim within 40 m (8 m for an Orb) and goes for it, riding or marching out to it when it is not yet in reach. Every member that has no victim of its own yet is sent at one, so the whole formation fights, in a Line, Column or Orb as in a Wedge, not only the first few to make contact. Every 2.5 seconds stragglers more than 30 m away are called back, and when the fight is over the block re-forms where it stands.
-- **Not ordered**, a hand-to-hand formation doesn't charge what comes near. It reacts to blows:
-  - a blow on a member's **front** (or anywhere on an Orb) makes the whole formation fight back;
-  - a blow on a member's **flank or rear** makes that member leave the formation and fight alone; after 5 seconds the rest of the formation takes up the fight too. The member rejoins when it is idle.
-- **Missile formations** shoot from their places and never walk out of the block to shoot. They fire at anything in range while standing, and ignore Hold Fire. Attacked hand to hand, they fight back.
-- **A Wedge's charge** works the same: the riders at the tip strike first, and the rest join in within a few seconds, also when the Wedge is ordered to move through the enemy.
-- **Riding into the enemy:** a rider that ends up among enemy soldiers, for example after a Wedge rides through a line of Javelineers or other skirmishers, fights them instead of standing among them.
-- **After a change of formation**, the formation counts as idle once it has formed up, so archers and other missile troops in it shoot at the enemies they see again.
-- **Light troops in formation don't skirmish.**
-- **Badly hurt members** (15% of their hit points or less) leave and run home.
-- There is no morale: a formation doesn't rout.
+- **Auf Angriffsbefehl** marschiert eine Formation als Block zu ihrem Ziel und greift an, sobald sie da ist: Jedes Mitglied sucht sich ein Opfer im Umkreis von 40 m (8 m beim Kreis) und geht darauf los; ist es noch nicht in Reichweite, reitet oder marschiert es hin. Jedes Mitglied ohne eigenes Opfer wird auf eines geschickt, sodass die ganze Formation kämpft, in Linie, Kolonne oder Kreis wie im Keil, nicht nur die ersten, die Feindberührung haben. Alle 2,5 Sekunden werden Nachzügler, die mehr als 30 m entfernt sind, zurückgerufen, und wenn der Kampf vorbei ist, formiert sich der Block dort neu, wo er steht.
+- **Ohne Befehl** stürmt eine Nahkampfformation nicht auf das los, was sich nähert. Sie reagiert auf Schläge:
+  - Ein Schlag gegen die **Vorderseite** eines Mitglieds (beim Kreis: egal wohin) bringt die ganze Formation dazu, sich zu wehren.
+  - Bei einem Schlag in **Flanke oder Rücken** verlässt das Mitglied die Formation und kämpft allein; nach 5 Sekunden greift auch der Rest der Formation ein. Das Mitglied kehrt zurück, wenn es nichts mehr zu tun hat.
+- **Schützenformationen** schießen von ihren Plätzen und treten nie aus dem Block, um zu schießen. Im Stehen feuern sie auf alles in Reichweite und beachten „Nicht schießen“ nicht. Im Nahkampf angegriffen, wehren sie sich.
+- **Der Ansturm eines Keils** läuft genauso ab: Die Reiter an der Spitze schlagen zuerst zu, die übrigen steigen binnen Sekunden ein, auch wenn der Keil durch den Feind hindurchziehen soll.
+- **In den Feind hineinreiten:** Ein Reiter, der mitten unter feindliche Soldaten gerät, etwa nachdem ein Keil durch eine Linie von Speerwerfern oder anderen Plänklern geritten ist, kämpft gegen sie, statt bei ihnen herumzustehen.
+- **Nach einem Formationswechsel** gilt die Formation als untätig, sobald sie steht, sodass Bogenschützen und andere Schützen darin auf Feinde schießen, die sie wieder sehen.
+- **Leichte Truppen in Formation plänkeln nicht.**
+- **Schwer verletzte Mitglieder** (15 % ihrer Trefferpunkte oder weniger) verlassen sie und laufen nach Hause.
+- Es gibt keine Moral: Eine Formation flieht nicht.
 
-## Moving <!-- #moving -->
+## Bewegung <!-- #moving -->
 
-- A formation keeps together at about the pace of its slowest member, changed by the shape (table above).
-- Over rough ground members may fall out of their places for a while and catch up.
+- Eine Formation hält etwa das Tempo ihres langsamsten Mitglieds, verändert durch die Form (Tabelle oben).
+- Auf unebenem Gelände können Mitglieder eine Weile aus ihren Plätzen fallen und dann aufschließen.
 
-## Mixed formations <!-- #mixed-formations -->
+## Gemischte Formationen <!-- #mixed-formations -->
 
-In the original, a mixed formation took its spacing from whichever unit came first and put each member where it happened to stand, so archers ended up in the front rank and knights crowded spearmen.
+Im Original richteten sich die Abstände einer gemischten Formation nach der Einheit, die zufällig zuerst kam, und jedes Mitglied blieb dort, wo es gerade stand. So landeten Bogenschützen in der ersten Reihe, und Ritter bedrängten Speerkämpfer.
 
-With wkbai's **Improved mixed formations** (on by default, [the option](../options/controls/mouse.md#improved-mixed-formations)):
+Mit der Option **Verbesserte gemischte Formationen** von wkbai (standardmäßig an, [die Option](../options/controls/mouse.md#improved-mixed-formations)):
 
-- the places are spaced for the widest member, but never more than 25 m from the centre, so the ends stay in the fight;
-- in a Line, Column or Wedge, horsemen take the outer files, hand-to-hand troops the front rows and archers and gunners the rear;
-- whether the formation is in reach of a target is judged for each kind of member, and when the formation is sent to fight, its archers and gunners shoot instead of drawing swords.
+- Die Plätze richten sich nach dem breitesten Mitglied, aber nie mehr als 25 m von der Mitte entfernt, sodass die Enden im Kampf bleiben.
+- In Linie, Kolonne oder Keil nehmen Reiter die äußeren Reihen, Nahkämpfer die vorderen und Bogenschützen und Musketiere die hinteren.
+- Ob die Formation ein Ziel erreichen kann, wird für jede Art von Mitglied geprüft, und wenn sie in den Kampf geschickt wird, schießen ihre Bogenschützen und Musketiere, statt zum Schwert zu greifen.
 
-The formation marches at its slowest member's pace either way.
+Die Formation marschiert in beiden Fällen im Tempo ihres langsamsten Mitglieds.
 
-![A Line of pikemen holding against cavalry, with an Orb behind](shot:mech-formations-line-orb)
+![Eine Linie aus Waffenknechten hält gegen Kavallerie, dahinter ein Kreis](shot:mech-formations-line-orb)
 
-> **wkbai.** In this version of wkbai a standing formation without an order turns to face an attack from its flank or rear, when the attackers are more than 50° off its front: wkbai's own rule. The original never turns a formation; its members only leave it. This version also doesn't share damage between members yet: each member takes its own hits in full. Both are being brought in line with the original. Earlier versions of wkbai let only the first three members of a formation fight while the rest stood by; now every member fights, as in the original.
+> **wkbai.** In dieser Version von wkbai dreht sich eine stehende Formation ohne Befehl zu einem Angriff aus Flanke oder Rücken, wenn die Angreifer mehr als 50° neben ihrer Front stehen: eine eigene Regel von wkbai. Das Original dreht eine Formation nie; nur ihre Mitglieder verlassen sie. Diese Version teilt den Schaden auch noch nicht zwischen den Mitgliedern auf: Jedes steckt seine Treffer voll ein. Beides wird dem Original angeglichen. Frühere Versionen von wkbai ließen nur die ersten drei Mitglieder einer Formation kämpfen, während die übrigen zusahen; jetzt kämpfen alle, wie im Original.

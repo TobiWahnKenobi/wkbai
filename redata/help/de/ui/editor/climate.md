@@ -1,45 +1,45 @@
 ---
-title: Climate
+title: Klima
 order: 86
 translation-of: 0288015748d8
 ---
 
-# Climate <!-- #climate -->
+# Klima <!-- #climate -->
 
-The **Climate** section sets the map's [climate](../../mechanics/climate.md): the seasons' lengths, temperatures and weather, and how its rivers rise, in games with the seasons on. It is shown in every mode of the [map editor](index.md), under [Sun and latitude](latitude.md); click its title to open it. The lobby can choose another climate for a game ([Climate](../frontend/skirmish/weather.md#climate)).
+Der Abschnitt **Klima** legt das [Klima](../../mechanics/climate.md) der Karte fest: Länge, Temperatur und Wetter der Jahreszeiten und wie die Flüsse steigen, in Spielen mit Jahreszeiten. Er erscheint in jedem Modus des [Karteneditors](index.md) unter [Sonne und Breitengrad](latitude.md); klicke auf seinen Titel, um ihn zu öffnen. In der Lobby lässt sich für ein Spiel ein anderes Klima wählen ([Klima](../frontend/skirmish/weather.md#climate)).
 
-## Class <!-- #class -->
+## Klasse <!-- #class -->
 
-- **From the latitude and the map:** the game works the climate out from the latitude and the map's tiles each time the map is played, so it follows your changes.
-- **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather, as the original game played. It stays Classic in the saved map.
-- **One of the ten climates** (Temperate oceanic to Subarctic, and Maritime subarctic): that climate, whatever the map says.
+- **Nach Breitengrad und Karte:** Das Spiel berechnet das Klima bei jedem Start der Karte aus dem Breitengrad und den Feldern der Karte, es folgt also deinen Änderungen.
+- **Klassisch (die Jahreszeiten des Spiels):** vier gleich lange Jahreszeiten mit etwa 12, 24, 11 und −3 °C und das Wetter des Spiels, wie im Originalspiel. In der gespeicherten Karte bleibt es klassisch.
+- **Eines der zehn Klimas** (von „Gemäßigt ozeanisch“ bis „Subarktisch“, dazu „Maritim subarktisch“): dieses Klima, egal was die Karte ergibt.
 
-**The map says** names the climate the latitude and the tiles give, and why: for example "Mediterranean (from 38° N, 31% sea, 4% forest, coastal)", with ", mountain" on a map of high relief.
+**Die Karte ergibt** nennt das Klima, das aus dem Breitengrad und den Feldern folgt, und den Grund: zum Beispiel „Mediterran (38° N, 31 % Meer, 4 % Wald, Küste)“, mit „, Gebirge“ auf einer Karte mit großen Höhenunterschieden.
 
-## Measure again <!-- #measure-again -->
+## Neu messen <!-- #measure-again -->
 
-Measures the map's tiles again (its sea, water, forest, sand and snow, its height and slopes, a river from the edge) after you have changed them, and updates what the map says.
+Misst die Felder der Karte neu (Meer, Gewässer, Wald, Sand und Schnee, Höhe und Hänge, einen Fluss vom Rand her), nachdem du sie geändert hast, und aktualisiert, was die Karte ergibt.
 
-## The year <!-- #the-year -->
+## Das Jahr <!-- #the-year -->
 
-A bar of the year: each season's share of it and its mean temperature. The monsoon and the rainforest show a dry and a wet season.
+Ein Balken für das Jahr: der Anteil jeder Jahreszeit und ihre mittlere Temperatur. Monsun und Regenwald zeigen eine Trocken- und eine Regenzeit.
 
-## The chart <!-- #the-chart -->
+## Das Diagramm <!-- #the-chart -->
 
-The year as a chart: **orange** the mean temperature, **blue** how wet each season is, and **cyan** the [annual flood](../../mechanics/climate.md#the-annual-flood) where the climate has one. The lines mark midsummer and midwinter.
+Das Jahr als Diagramm: **orange** die mittlere Temperatur, **blau**, wie nass jede Jahreszeit ist, und **türkis** die [jährliche Flut](../../mechanics/climate.md#the-annual-flood), wo das Klima eine hat. Die Linien markieren Mittsommer und Mittwinter.
 
-## Floods, snowmelt and forest <!-- #floods-snowmelt-and-forest -->
+## Überschwemmungen, Schneeschmelze und Wald <!-- #floods-snowmelt-and-forest -->
 
-Under the chart, what the climate does to the water:
+Unter dem Diagramm steht, was das Klima mit dem Wasser macht:
 
-- **The annual flood** (a river oasis): how far the river rises from upstream every year, and that the farmland it covered yields 25 % more for a year.
-- **Snowmelt:** how much high water a snowy winter brings in spring.
-- **The forest** holds the rain: how much lower and slower the floods are.
+- **Die jährliche Flut** (einer Flussoase): wie weit der Fluss jedes Jahr vom Oberlauf her steigt und dass das überschwemmte Ackerland ein Jahr lang 25 % mehr Ertrag bringt.
+- **Schneeschmelze:** wie viel Hochwasser ein schneereicher Winter im Frühling bringt.
+- **Der Wald** hält den Regen zurück: um wie viel niedriger und langsamer die Überschwemmungen sind.
 
-## Saving <!-- #saving -->
+## Speichern <!-- #saving -->
 
-[Save](saving.md#save-map) writes the climate into the map's `map.json`, as `environment.climate` ([wkbai's map format](map-format.md)): Classic as `classic`, **From the latitude and the map** as `auto`. A map folder without the key plays as `auto` too.
+[Speichern](saving.md#save-map) schreibt das Klima in die Datei `map.json` der Karte, als `environment.climate` ([wkbais Kartenformat](map-format.md)): „Klassisch“ als `classic`, **Nach Breitengrad und Karte** als `auto`. Auch ein Kartenordner ohne diesen Schlüssel spielt sich wie `auto`.
 
-On an original map, the editor takes the map's latitude from wkbai's table of the originals ([the original maps](../../mechanics/climate.md#the-original-maps)).
+Bei einer Originalkarte nimmt der Editor den Breitengrad aus wkbais Tabelle der Originale ([die Originalkarten](../../mechanics/climate.md#the-original-maps)).
 
-> wkbai: the original game has no climate.
+> wkbai: Das Originalspiel kennt kein Klima.

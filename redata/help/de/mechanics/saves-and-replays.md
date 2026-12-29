@@ -1,46 +1,46 @@
 ---
-title: Saves and replays
+title: Spielstände und Wiederholungen
 order: 220
 translation-of: e705cc676a03
 ---
 
-# Saves and replays <!-- #saves-and-replays -->
+# Spielstände und Wiederholungen <!-- #saves-and-replays -->
 
-## Saving <!-- #saving -->
+## Speichern <!-- #saving -->
 
-- **Save** and **Save As** are in the in-game menu (Esc). Saves go to your own folder (`saved\Save_Games` under `%APPDATA%\wkbai`), never into the game's folder.
-- A save holds the whole game: every unit and building with its orders (patrols with their points and the next one, a building's rally target with the place it was last seen), the players' stocks and research, relations, offers and the AI's state. It also keeps the objective markers on the minimap, and for a player an AI General took over, the kind of player it was before, so a human who takes the place back plays it as before. A loaded game goes on as it stood: a formation forming up or marching carries on with every member in its place and at its pace; a unit waiting for an action that can't be cut short (a Rocket Launcher limbering, a Siege Tower climb, an explosive cart's fuse) still gets its next order; an attack on an enemy that can't be reached still gives up; idle units still trigger the scripts that wait for them, a trainee still steps off its dummy, a worker at its tree or field goes on just as it would have, a unit keeps its size (and its arrows leave from the same height), an arrow or shot in flight flies on, and an AI army that gave up chasing a fleeing enemy still leaves it alone for the rest of its 30 seconds; the values the game's scripts keep for each player about another are kept as well. [Night sight](day-night.md#night-sight) stays as short as it was, and a [brief reveal](fog-of-war.md#brief-reveals) runs out when it would have; an AI General keeps its character and settings. Saving a loaded game again writes the same file. wkbai keeps its own extras beside the save file: the AI settings, the weather and season, disguises, the unit history and the timeline. With ice, tides or river currents on, a loaded game has them from its first moment, as does a guest who joins or rejoins a running game.
-- **Loading** (main menu or in-game menu) puts every human's camera back at their start position.
-- **Deleting:** the Load Game screen can delete your own saves; the game's own can't be deleted.
-- **Multiplayer:** only the host saves, and each guest when the host leaves a game in progress ([multiplayer](multiplayer.md#the-host)). A saved game keeps the AI Generals it was played with.
+- **Spiel speichern** und **Speichern unter** findest du im Menü im Spiel (Esc). Spielstände landen in deinem eigenen Ordner (`saved\Save_Games` unter `%APPDATA%\wkbai`), nie im Ordner des Spiels.
+- Ein Spielstand enthält das ganze Spiel: jede Einheit und jedes Gebäude mit ihren Befehlen (Patrouillen mit ihren Punkten und dem nächsten, das Sammelziel eines Gebäudes mit dem Ort, an dem es zuletzt gesehen wurde), Vorräte und Forschung der Spieler, Beziehungen, Angebote und den Zustand der KI. Er bewahrt auch die Zielmarkierungen auf der Minikarte und bei einem Spieler, den ein Computergeneral übernommen hat, welche Art von Spieler er vorher war; ein Mensch, der den Platz zurücknimmt, spielt ihn also wie zuvor. Ein geladenes Spiel geht weiter, wie es stand: Eine Formation, die sich formiert oder marschiert, macht mit jedem Mitglied an seinem Platz und in ihrem Tempo weiter; eine Einheit, die auf das Ende einer nicht unterbrechbaren Handlung wartet (ein Raketenwerfer beim Aufprotzen, das Erklimmen eines Belagerungsturms, die Lunte eines Sprengkarrens), bekommt trotzdem ihren nächsten Befehl; ein Angriff auf einen unerreichbaren Feind wird trotzdem aufgegeben; untätige Einheiten lösen weiter die Skripte aus, die auf sie warten, ein Übender tritt weiter von seiner Puppe zurück, ein Arbeiter an seinem Baum oder Feld macht genau so weiter, wie er es getan hätte, eine Einheit behält ihre Größe (und ihre Pfeile fliegen von derselben Höhe los), ein Pfeil oder Schuss in der Luft fliegt weiter, und eine KI-Armee, die die Verfolgung eines fliehenden Feindes aufgegeben hat, lässt ihn für den Rest ihrer 30 Sekunden in Ruhe; auch die Werte, die die Skripte des Spiels für jeden Spieler über einen anderen führen, bleiben erhalten. Die [Sicht bei Nacht](day-night.md#night-sight) bleibt so kurz, wie sie war, und ein [kurzes Aufdecken](fog-of-war.md#brief-reveals) endet, wann es geendet hätte; ein Computergeneral behält seinen Charakter und seine Einstellungen. Speicherst du ein geladenes Spiel noch einmal, entsteht dieselbe Datei. Eigene Zusätze bewahrt wkbai neben der Spielstanddatei auf: die KI-Einstellungen, Wetter und Jahreszeit, Verkleidungen, die Einheitengeschichte und die Zeitleiste. Sind Eis, Gezeiten oder Flussströmung an, hat ein geladenes Spiel sie vom ersten Augenblick an, ebenso ein Gast, der einem laufenden Spiel beitritt oder wieder beitritt.
+- **Laden** (Hauptmenü oder Menü im Spiel) setzt die Kamera jedes Menschen an seine Startposition zurück.
+- **Löschen:** Auf dem Bildschirm „Spiel laden“ kannst du deine eigenen Spielstände löschen; die des Spiels lassen sich nicht löschen.
+- **Mehrspieler:** Nur der Host speichert, und jeder Gast, wenn der Host ein laufendes Spiel verlässt ([Mehrspieler](multiplayer.md#the-host)). Ein Spielstand bewahrt die Computergeneräle, mit denen gespielt wurde.
 
-wkbai writes saves in the original's text format, and reads the original's saves.
+wkbai schreibt Spielstände im Textformat des Originals und liest die Spielstände des Originals.
 
-## Not kept by a save <!-- #not-kept-by-a-save -->
+## Was ein Spielstand nicht bewahrt <!-- #not-kept-by-a-save -->
 
-- The AI's plan in progress restarts after loading (its towns, armies and orders stay).
-- Game text windows open at the moment of saving don't come back.
-- Units and buildings the game set doesn't have (a save from a map or mod made for another one) are left out, with everything inside them; the rest of the game loads.
-- A damaged save (a line missing, a number out of range) still loads, without what can't be read. One cut short so far that its game set or level is lost can't be played: wkbai says "The save game ... is damaged or not a save game" and closes.
+- Der laufende Plan der KI beginnt nach dem Laden von vorn (ihre Städte, Armeen und Befehle bleiben).
+- Textfenster des Spiels, die beim Speichern offen waren, kommen nicht wieder.
+- Einheiten und Gebäude, die die Spieldaten nicht haben (ein Spielstand von einer Karte oder einem Mod für andere Spieldaten), werden ausgelassen, samt allem darin; der Rest des Spiels wird geladen.
+- Ein beschädigter Spielstand (eine fehlende Zeile, eine Zahl außerhalb des Bereichs) wird trotzdem geladen, ohne das, was sich nicht lesen lässt. Ist er so weit abgeschnitten, dass Spieldaten oder Level verloren sind, lässt er sich nicht spielen: wkbai meldet, dass der Spielstand beschädigt oder keiner ist („The save game ... is damaged or not a save game“), und schließt sich.
 
-## Recordings <!-- #recordings -->
+## Aufzeichnungen <!-- #recordings -->
 
-> **wkbai.** Recordings and replays are wkbai's own.
+> **wkbai.** Aufzeichnungen und Wiederholungen gibt es nur in wkbai.
 
-- Turn on **Record game** in the lobby's settings. The multiplayer host records too, and in a lockstep game so does every guest. A guest can also record the games it joins on its own ([the option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
-- A recording isn't a film: it keeps the start and every order given, so the game can be played again exactly as it went. A 25-minute game without human orders takes a few bytes; one with yours a little more.
-- Because the game is played again, a recording from another version of wkbai may go differently from the game it recorded. That holds for recordings with AI players from 0.9.2 or earlier: the AI plays differently now.
-- Recordings are kept in `saved\Recordings`, one folder per game.
-- If a recording can't be written on (a full disk, say), it ends at the last part that was written whole, and the game goes on; the [log](../troubleshooting.md#the-log) says so. The replay then plays up to that point. A recording that can't even start leaves nothing in the list.
+- Schalte in den Einstellungen der Lobby **Spiel aufzeichnen** ein. Auch der Host im Mehrspieler zeichnet auf, und in einem Lockstep-Spiel auch jeder Gast. Ein Gast kann die Spiele, denen er beitritt, auch von sich aus aufzeichnen ([die Option](../options/online.md#record-the-multiplayer-games-i-join-lockstep)).
+- Eine Aufzeichnung ist kein Film: Sie hält den Start und jeden gegebenen Befehl fest, sodass sich das Spiel genau so wieder abspielen lässt, wie es verlief. Ein 25-Minuten-Spiel ohne menschliche Befehle braucht ein paar Bytes, eines mit deinen Befehlen etwas mehr.
+- Weil das Spiel noch einmal gespielt wird, kann eine Aufzeichnung aus einer anderen Version von wkbai anders verlaufen als das aufgezeichnete Spiel. Das gilt für Aufzeichnungen mit KI-Spielern aus 0.9.2 oder älter: Die KI spielt inzwischen anders.
+- Aufzeichnungen liegen in `saved\Recordings`, ein Ordner je Spiel.
+- Lässt sich eine Aufzeichnung nicht weiterschreiben (etwa weil die Festplatte voll ist), endet sie beim letzten vollständig geschriebenen Teil, und das Spiel geht weiter; das [Protokoll](../troubleshooting.md#the-log) vermerkt es. Die Wiederholung läuft dann bis zu dieser Stelle. Eine Aufzeichnung, die gar nicht erst beginnen kann, hinterlässt nichts in der Liste.
 
-## Watching a replay <!-- #watching-a-replay -->
+## Eine Wiederholung ansehen <!-- #watching-a-replay -->
 
-Open **Load Game → Replays** ([replay controls](../ui/hud/replay-controls.md)). The list shows each recording's name, map, date and length; *Rename* gives it a name of your own.
+Öffne **Spiel laden → Aufzeichnungen** ([Steuerung der Wiederholung](../ui/hud/replay-controls.md)). Die Liste zeigt Name, Karte, Datum und Länge jeder Aufzeichnung; *Umbenennen* gibt ihr einen eigenen Namen.
 
-- You watch as the recorded player, **without fog of war**, and can't give orders.
-- **Controls:** pause and play (P), speeds from 0.5× to 16× (keypad + and −), and a jump forward. A replay can't go back.
-- **The progress bar** marks the game's battles (red) and new settlements (white); click one to jump there.
-- **Announcements** at the top: battles and sieges, buildings finished, destroyed or captured, players defeated and units trained, with markers on the minimap. **L** opens the log of them all; click an entry to move the camera.
-- A damaged recording plays without what can't be read (an order for a unit that isn't there is left out). One that can't be read at all is refused with an "Error:" message, and wkbai closes.
+- Du schaust als der aufgezeichnete Spieler zu, **ohne Kriegsnebel**, und kannst keine Befehle geben.
+- **Steuerung:** Pause und Abspielen (P), Tempo von 0,5× bis 16× (+ und − auf dem Ziffernblock) und ein Sprung nach vorn. Zurück geht es in einer Wiederholung nicht.
+- **Der Fortschrittsbalken** markiert die Schlachten (rot) und neuen Siedlungen (weiß) des Spiels; klicke auf eine Markierung, um dorthin zu springen.
+- **Ansagen** am oberen Rand: Schlachten und Belagerungen, fertige, zerstörte oder eroberte Gebäude, besiegte Spieler und ausgebildete Einheiten, mit Markierungen auf der Minikarte. **L** öffnet das Protokoll davon; klicke auf einen Eintrag, um die Kamera hinzubewegen.
+- Eine beschädigte Aufzeichnung läuft ohne das, was sich nicht lesen lässt (ein Befehl für eine Einheit, die es nicht gibt, wird ausgelassen). Eine, die sich gar nicht lesen lässt, wird mit einer Fehlermeldung („Error:“) abgelehnt, und wkbai schließt sich.
 
-![A replay with its controls, the progress bar and a battle announced](shot:mech-replay-viewer)
+![Eine Wiederholung mit ihrer Steuerung, dem Fortschrittsbalken und einer angesagten Schlacht](shot:mech-replay-viewer)

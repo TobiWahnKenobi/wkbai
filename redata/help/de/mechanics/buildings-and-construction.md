@@ -1,66 +1,66 @@
 ---
-title: Buildings and construction
+title: Gebäude und Bauen
 order: 50
 translation-of: 59bd1e56ecc8
 ---
 
-# Buildings and construction <!-- #buildings-and-construction -->
+# Gebäude und Bauen <!-- #buildings-and-construction -->
 
-## Placing a building <!-- #placing-a-building -->
+## Ein Gebäude platzieren <!-- #placing-a-building -->
 
-Pick a building from the top bar's Military, Alignment or Economic menu (or a peasant's build buttons) and move it over the ground. Its tiles show green where it may stand and red where it may not; a red box under the cursor says why. `[` and `]` (the two keys right of P) turn it by a quarter before you place it.
+Wähle ein Gebäude in der oberen Leiste unter Militärgebäude, Gesinnungsgebäude oder Wirtschaftsgebäude (oder über die Bauschaltflächen eines Bauern) und bewege es über den Boden. Seine Felder sind grün, wo es stehen darf, und rot, wo nicht; ein roter Kasten unter dem Mauszeiger nennt den Grund. `[` und `]` (die beiden Tasten rechts vom P) drehen es um eine Vierteldrehung, bevor du es setzt.
 
-- **The cost is paid when you place the foundation.** A building whose button is grey is waiting for resources; a ghost button names the building or research it still needs ([alignment](alignment.md), [training and research](upgrades-and-research.md)).
-- **City buildings** (barracks, church, shops and the like) must join your **city**: their outline has to reach into the city's area or onto its walls. The city starts as your Manor's ground and grows with every city building, so a long street of buildings can lead far from the Manor.
-- **Walls grow by themselves.** Each new city building pushes the city's palisade out around it; the old wall pieces left inside come down. Building over a gatehouse is refused.
-- **A gatehouse goes into a wall.** Point it at a straight stretch of your own wall: it turns along the wall and takes the place of the wall pieces under it ([placing buildings](../controls/building-placement.md#a-gatehouse-in-a-wall)).
-- **A [Village](../buildings/village-wood.md)** starts a settlement of its own: it must stand clear of every city.
-- **Farms and other country buildings** stand outside the walls; a city may not grow around one.
-- The ground under a new building is levelled.
+- **Du bezahlst, wenn du das Fundament setzt.** Ist die Schaltfläche eines Gebäudes grau, fehlen noch Rohstoffe; ein Geisterbild nennt das Gebäude oder die Forschung, die noch fehlt ([Gesinnung](alignment.md), [Ausbildung und Forschung](upgrades-and-research.md)).
+- **Stadtgebäude** (Kaserne, Kirche, Läden und Ähnliches) müssen an deine **Stadt** anschließen: Ihr Umriss muss in das Stadtgebiet oder auf die Stadtmauern reichen. Die Stadt beginnt als Grund deines Gutshofs und wächst mit jedem Stadtgebäude. Eine lange Häuserzeile kann also weit vom Gutshof wegführen.
+- **Mauern wachsen von selbst.** Jedes neue Stadtgebäude schiebt die Palisade der Stadt um sich herum nach außen; die alten Mauerstücke im Inneren verschwinden. Über ein Torhaus lässt sich nicht bauen.
+- **Ein Torhaus kommt in eine Mauer.** Zeige damit auf ein gerades Stück deiner eigenen Mauer: Es dreht sich nach der Mauer und ersetzt die Mauerstücke darunter ([Gebäude platzieren](../controls/building-placement.md#a-gatehouse-in-a-wall)).
+- **Ein [Dorf](../buildings/village-wood.md)** gründet eine eigene Siedlung: Es muss Abstand zu jeder Stadt halten.
+- **Bauernhöfe und andere ländliche Gebäude** stehen außerhalb der Mauern; eine Stadt darf nicht um sie herumwachsen.
+- Der Boden unter einem neuen Gebäude wird eingeebnet.
 
-## Building it <!-- #building-it -->
+## Der Bau <!-- #building-it -->
 
-- Peasants on [Build](../commands/build.md) raise a foundation step by step. Each swing adds a fixed share of its strength, so two builders finish twice as fast.
-- The foundation's frame rises with the work; when it reaches full strength it turns into the finished building and can do its job.
-- Some buildings unlock others only when finished; some already when their foundation is placed ([alignment](alignment.md)).
+- Bauern mit dem Befehl [Bauen](../commands/build.md) ziehen ein Fundament Schritt für Schritt hoch. Jeder Schlag fügt einen festen Anteil seiner Festigkeit hinzu, zwei Bauleute sind also doppelt so schnell fertig.
+- Das Gerüst des Fundaments wächst mit der Arbeit; erreicht es die volle Festigkeit, wird es zum fertigen Gebäude und kann seine Aufgabe erfüllen.
+- Manche Gebäude schalten andere erst frei, wenn sie fertig sind, manche schon, wenn ihr Fundament gesetzt ist ([Gesinnung](alignment.md)).
 
-## Strength, damage and repair <!-- #strength-damage-and-repair -->
+## Festigkeit, Schaden und Reparatur <!-- #strength-damage-and-repair -->
 
-A building's health is its **structural integrity** (the bar over it, and its panel).
+Die Gesundheit eines Gebäudes ist seine **Festigkeit** (der Balken darüber und in seiner Anzeige).
 
-- **How it looks:** above 75% whole, above 33% damaged, below that derelict.
-- **Who can hurt it:** ordinary soldiers barely scratch a building (0.1 a blow). Siege engines, sappers and fire do the work ([siege](siege.md)).
-- **[Repair](../commands/repair.md):** peasants repair one step a second. Repairing a building from nothing to full costs **half its price**; each step costs its share. With the resources lacking, they wait and try again every 3 seconds.
-- **Destroyed:** a building at 0 collapses into a ruin that belongs to no one.
-- **Taking down your own:** a building you delete gives back half of its repair price, by how much strength it had left; a foundation gives back what was paid for it.
+- **Wie es aussieht:** über 75 % unversehrt, über 33 % beschädigt, darunter baufällig.
+- **Wer ihm schadet:** Gewöhnliche Soldaten kratzen ein Gebäude kaum an (0,1 pro Schlag). Belagerungsgeräte, Sappeure und Feuer erledigen die Arbeit ([Belagerung](siege.md)).
+- **[Reparieren](../commands/repair.md):** Bauern reparieren jede Sekunde einen Schritt. Ein Gebäude von null auf voll zu reparieren kostet die **Hälfte seines Preises**; jeder Schritt kostet seinen Anteil. Fehlen die Rohstoffe, warten sie und versuchen es alle 3 Sekunden wieder.
+- **Zerstört:** Ein Gebäude bei 0 stürzt zu einer Ruine zusammen, die niemandem gehört.
+- **Eigenes abreißen:** Ein Gebäude, das du löschst, bringt die Hälfte seines Reparaturpreises zurück, je nachdem, wie viel Festigkeit es noch hatte; ein Fundament bringt zurück, was dafür bezahlt wurde.
 
-## Fire <!-- #fire -->
+## Feuer <!-- #fire -->
 
-- Flaming arrows, Greek fire, rockets, arson by spies and lightning set buildings alight.
-- A burning building loses strength steadily, and the fire grows. It can leap to other buildings within 25 m. Walls don't burn.
-- A fire doesn't die out by itself: it burns the building down unless peasants put it out. The better the building's fire proofing, the less often a flaming arrow sets it alight.
-- **With wkbai's seasons on**, rain puts burning buildings out by itself (about 2.5 minutes of rain, a minute of heavy rain), and snow on a roof makes a fire burn less fiercely and spread to that building less often ([rain and snow on burning buildings](seasons-weather.md#rain-and-snow-on-burning-buildings)).
-- Peasants on [Extinguish Fire](../commands/extinguish.md) put it out. Your minimap marks burning buildings with an orange circle.
+- Brandpfeile, Griechisches Feuer, Raketen, Brandstiftung durch Spione und Blitze setzen Gebäude in Brand.
+- Ein brennendes Gebäude verliert stetig Festigkeit, und das Feuer wächst. Es kann auf andere Gebäude im Umkreis von 25 m überspringen. Mauern brennen nicht.
+- Ein Feuer geht nicht von selbst aus: Es brennt das Gebäude nieder, wenn Bauern es nicht löschen. Je besser das Gebäude gegen Feuer geschützt ist, desto seltener setzt ein Brandpfeil es in Brand.
+- **Sind die Jahreszeiten von wkbai an**, löscht Regen brennende Gebäude von selbst (nach etwa 2,5 Minuten Regen, einer Minute Starkregen), und Schnee auf einem Dach lässt ein Feuer schwächer brennen und seltener auf dieses Gebäude übergreifen ([Regen und Schnee auf brennenden Gebäuden](seasons-weather.md#rain-and-snow-on-burning-buildings)).
+- Bauern mit dem Befehl [Feuer löschen](../commands/extinguish.md) löschen es. Deine Minikarte markiert brennende Gebäude mit einem orangefarbenen Kreis.
 
-## Garrisons <!-- #garrisons -->
+## Garnisonen <!-- #garrisons -->
 
-Units can [garrison](../commands/garrison.md) inside some buildings. Missile units shoot out of them. Into the Manor and its later stages (Keep, Castle, Palace) only peasants go, through the [Sanctuary (Ring Bell)](../commands/ring-bell.md), and Baron Artos; your soldiers go into forts, towers and churches. Each building's page says who fits and how it shoots.
+Einheiten können manche Gebäude [besetzen](../commands/garrison.md). Schützen schießen daraus. In den Gutshof und seine späteren Stufen (Bergfried, Burg, Palast) gehen nur Bauern, über [Zuflucht (Glocke läuten)](../commands/ring-bell.md), und Baron Artos; deine Soldaten gehen in Festungen, Türme und Kirchen. Auf der Seite jedes Gebäudes steht, wer hineinpasst und wie es schießt.
 
-| Building | Places |
+| Gebäude | Plätze |
 |---|---|
-| Manor, Keep, Castle, Palace | 50 |
-| Church | 20 |
-| Stone fort | 20 |
-| Wooden fort | 10 |
-| Watch tower, towers | 5 |
+| Gutshof, Bergfried, Burg, Palast | 50 |
+| Kirche | 20 |
+| Heilige Festung | 20 |
+| Fort | 10 |
+| Wachturm, Türme | 5 |
 
-- A fort shoots only while someone is inside.
-- When a building drops below **10%** of its strength, or is destroyed, everyone inside runs out 10 to 20 m. Nobody inside dies with it.
+- Eine Festung schießt nur, solange jemand darin ist.
+- Fällt ein Gebäude unter **10 %** seiner Festigkeit oder wird es zerstört, laufen alle darin 10 bis 20 m weit hinaus. Niemand darin stirbt mit ihm.
 
-## Capture <!-- #capture -->
+## Erobern <!-- #capture -->
 
-Only the flags of Valhalla mode can be captured in the shipped game: walk a unit next to one (within 5 m) with [Capture](../commands/capture.md) ([victory and defeat](victory-conditions.md#valhalla-mode)). Buildings change hands otherwise only by scripts in a campaign level.
+Im ausgelieferten Spiel lassen sich nur die Flaggen des Walhalla-Modus erobern: Stelle eine Einheit neben eine (höchstens 5 m entfernt) und gib den Befehl [Erobern](../commands/capture.md) ([Sieg und Niederlage](victory-conditions.md#valhalla-mode)). Gebäude wechseln sonst nur durch Skripte in einem Feldzuglevel den Besitzer.
 
-![A city growing: a new building placed at the end of a street, the palisade moving out](shot:mech-city-placement)
+![Eine wachsende Stadt: Ein neues Gebäude am Ende einer Straße, die Palisade rückt nach außen](shot:mech-city-placement)
 
-> **wkbai.** The original's city rule is followed exactly, a corner inside the city counting twice. wkbai shows the refusal reason in the original's red box. Lightning in wkbai's weather only scratches a building (6% of its strength) but sets it alight.
+> **wkbai.** Die Stadtregel des Originals wird genau befolgt; eine Ecke im Stadtgebiet zählt doppelt. wkbai zeigt den Grund der Ablehnung im roten Kasten des Originals. Blitze im Wetter von wkbai kratzen ein Gebäude nur an (6 % seiner Festigkeit), setzen es aber in Brand.

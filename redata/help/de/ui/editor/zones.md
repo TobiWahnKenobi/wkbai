@@ -1,35 +1,35 @@
 ---
-title: Zones
+title: Zonen
 order: 60
 translation-of: aa51302a317a
 ---
 
-# Zones <!-- #zones -->
+# Zonen <!-- #zones -->
 
-A zone is a named area of tiles. A mission's scripts use zones: they notice when a unit enters or leaves one, and find the things inside it. A skirmish map doesn't need any.
+Eine Zone ist ein benanntes Gebiet aus Feldern. Die Skripte einer Mission verwenden Zonen: Sie bemerken, wenn eine Einheit eine betritt oder verlässt, und finden, was darin ist. Eine Gefechtskarte braucht keine.
 
-## Type and New zone <!-- #type-and-new-zone -->
+## Art und Neue Zone <!-- #type-and-new-zone -->
 
-Choose a zone type from **Type** (the game set's types), then click **New zone**. It is named "Zone 1", "Zone 2"... and selected, ready to paint.
+Wähle bei **Art** eine Zonenart (aus denen der Spieldaten), dann klicke auf **Neue Zone**. Sie heißt „Zone 1“, „Zone 2“ ... und ist ausgewählt, bereit zum Malen.
 
-## The zone list <!-- #the-zone-list -->
+## Die Zonenliste <!-- #the-zone-list -->
 
-The map's zones, each with its name, type and number of tiles. Click one to select it. Its tiles are drawn over the ground in light blue.
+Die Zonen der Karte, jede mit Name, Art und Zahl der Felder. Klicke eine an, um sie auszuwählen. Ihre Felder sind hellblau über den Boden gezeichnet.
 
 ## Name <!-- #name -->
 
-The selected zone's name. Scripts find a zone by its name, so it must be the name the script uses.
+Der Name der ausgewählten Zone. Skripte finden eine Zone über ihren Namen, es muss also der Name sein, den das Skript verwendet.
 
-## Add tiles and Remove tiles <!-- #add-tiles-and-remove-tiles -->
+## Felder hinzufügen und Felder entfernen <!-- #add-tiles-and-remove-tiles -->
 
-Choose one, then hold the left mouse button on the ground: the tiles under the brush join the zone, or leave it. A tile belongs to one zone at most, so adding it to this zone takes it out of any other.
+Wähle eines davon, dann halte die linke Maustaste auf dem Boden: Die Felder unter dem Pinsel kommen zur Zone hinzu oder verlassen sie. Ein Feld gehört zu höchstens einer Zone; fügst du es dieser hinzu, verliert es eine andere.
 
 ## Radius (m) <!-- #radius-m -->
 
-The brush's size: 2.5 to 100 metres.
+Die Größe des Pinsels: 2,5 bis 100 Meter.
 
-## Delete zone <!-- #delete-zone -->
+## Zone löschen <!-- #delete-zone -->
 
-Removes the selected zone and frees its tiles.
+Entfernt die ausgewählte Zone und gibt ihre Felder frei.
 
-Zones are saved with the map. Zone changes are not part of undo.
+Zonen werden mit der Karte gespeichert. Änderungen an Zonen lassen sich nicht rückgängig machen.

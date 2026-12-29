@@ -1,54 +1,54 @@
 ---
-title: Siege
+title: Belagerung
 order: 110
 translation-of: 5cb1ea8e2fff
 ---
 
-# Siege <!-- #siege -->
+# Belagerung <!-- #siege -->
 
-Buildings and walls are tough. A sword or a spear does only **0.1** structural damage a blow, so an army without siege engines can take an age over a single house. To break a town you need the right tools.
+Gebäude und Mauern sind zäh. Ein Schwert oder Speer richtet nur **0,1** Gebäudeschaden pro Schlag an; eine Armee ohne Belagerungsgeräte kann also ewig an einem einzigen Haus sitzen. Um eine Stadt zu knacken, brauchst du das richtige Werkzeug.
 
-## Structural damage <!-- #structural-damage -->
+## Gebäudeschaden <!-- #structural-damage -->
 
-Damage to buildings is counted separately from damage to units. Some examples from the game set:
+Schaden an Gebäuden zählt getrennt vom Schaden an Einheiten. Einige Beispiele aus den Spieldaten:
 
-| Attacker | Structural damage |
+| Angreifer | Gebäudeschaden |
 |---|---|
-| soldiers, peasants | 0.1 a blow |
-| [Sapper](../units/sapper.md) | 20 a blow |
-| [Battering Ram](../units/battering-ram.md), [Fomorian Beast](../units/rock-thrower.md) | 40 a blow |
-| [Mangonel](../units/mangonel.md) ball | 40 |
-| [Bombard](../units/bombard.md) ball | 50 |
-| [Trebuchet](../units/trebuchet.md) ball | 65 |
-| [Rocket Launcher](../units/rocket-launcher.md) | 135 a blow, rockets 250 near where they land |
-| [Imperial War Elephant](../units/war-elephant.md), large elementals | 80 to 100 |
-| [Archangel](../units/michael.md), [Abaddon](../units/abaddon.md) | 150 |
+| Soldaten, Bauern | 0,1 pro Schlag |
+| [Sappeur](../units/sapper.md) | 20 pro Schlag |
+| [Rammbock](../units/battering-ram.md), [Fomorische Bestie](../units/rock-thrower.md) | 40 pro Schlag |
+| Kugel des [Mangonels](../units/mangonel.md) | 40 |
+| Kugel der [Bombarde](../units/bombard.md) | 50 |
+| Kugel des [Triboks](../units/trebuchet.md) | 65 |
+| [Raketenwerfer](../units/rocket-launcher.md) | 135 pro Schlag, Raketen 250 nahe dem Einschlag |
+| [Imperialer Kriegselefant](../units/war-elephant.md), große Elementare | 80 bis 100 |
+| [Erzengel](../units/michael.md), [Abaddon](../units/abaddon.md) | 150 |
 
-Fire does steady damage too ([buildings and construction](buildings-and-construction.md#fire)).
+Auch Feuer richtet stetig Schaden an ([Gebäude und Bauen](buildings-and-construction.md#fire)).
 
-## Siege engines <!-- #siege-engines -->
+## Belagerungsgeräte <!-- #siege-engines -->
 
-- **Ranges.** Siege engines shoot far (a mangonel 90 m, a bombard 150 m, a trebuchet 160 m, rockets 200 m) but can't hit anything close: 15 m for a mangonel, 20 m for a trebuchet or bombard, 25 m for rockets.
-- **Setting up.** A trebuchet is built on the spot and must be packed up ([Limber](../commands/limber.md), 5 seconds) to move and [unpacked](../commands/unlimber.md) to shoot. The rocket launcher does the same. Mangonels and bombards shoot straight away.
-- **Splash.** Stones hit everyone within 8 m of where they land, your own men included ([combat](combat.md#splash-and-friendly-fire)). Builders and repairers at a building that is hit are hurt too.
-- **Greek fire** (trebuchet research) sets buildings within 10 m alight.
-- **Ammunition** runs out; a [Supply Wagon](../units/supply-wagon.md) refills them.
-- **Protect them.** Siege engines are slow and weak close up. Light cavalry and hand-to-hand troops make short work of an unguarded one.
+- **Reichweiten.** Belagerungsgeräte schießen weit (ein Mangonel 90 m, eine Bombarde 150 m, ein Tribok 160 m, Raketen 200 m), treffen aber nichts in der Nähe: 15 m beim Mangonel, 20 m bei Tribok und Bombarde, 25 m bei Raketen.
+- **Aufbau.** Ein Tribok wird vor Ort gebaut und muss zum Bewegen zusammengepackt ([Aufprotzen](../commands/limber.md), 5 Sekunden) und zum Schießen [abgeprotzt](../commands/unlimber.md) werden. Der Raketenwerfer macht es genauso. Mangonels und Bombarden schießen sofort.
+- **Streuschaden.** Steine treffen jeden im Umkreis von 8 m um den Einschlag, auch deine eigenen Leute ([Kampf](combat.md#splash-and-friendly-fire)). Auch Bauleute und Reparierende an einem getroffenen Gebäude werden verletzt.
+- **Griechisches Feuer** (Forschung für den Tribok) setzt Gebäude im Umkreis von 10 m in Brand.
+- **Munition** geht aus; ein [Vorratswagen](../units/supply-wagon.md) füllt sie wieder auf.
+- **Schütze sie.** Belagerungsgeräte sind langsam und im Nahkampf schwach. Leichte Kavallerie und Nahkämpfer machen mit einem unbewachten kurzen Prozess.
 
-## Getting over and through walls <!-- #getting-over-and-through-walls -->
+## Über und durch Mauern <!-- #getting-over-and-through-walls -->
 
-- **[Siege Tower](../units/siege-tower.md):** pushed up to a wall, it lets the troops inside [scale](../commands/scale-siege-tower.md) it and come down on the far side.
-- **[Sappers](../units/sapper.md)** dig [explosive mines](../buildings/explosive-mine.md) (research at the Armoury) under walls and buildings and set them off. An enemy sapper can [defuse](../commands/defuse-mine.md) a mine.
-- **[Spies](../units/spy.md)** can set buildings on fire ([Arson Attack](../commands/arson.md)) and [blow open gates](../commands/blow-open-gates.md).
-- **A blocked path:** when a wall stands between soldiers and their target, the original makes them attack the wall (not yet in this version of wkbai).
+- **[Belagerungsturm](../units/siege-tower.md):** An eine Mauer geschoben, lässt er die Truppen darin sie [erklimmen](../commands/scale-siege-tower.md) und auf der anderen Seite hinuntersteigen.
+- **[Sappeure](../units/sapper.md)** graben [Sprengminen](../buildings/explosive-mine.md) (Forschung in der Waffenkammer) unter Mauern und Gebäude und zünden sie. Ein feindlicher Sappeur kann eine Mine [entschärfen](../commands/defuse-mine.md).
+- **[Spione](../units/spy.md)** können Gebäude in Brand setzen ([Brandstiftung](../commands/arson.md)) und [Tore aufsprengen](../commands/blow-open-gates.md).
+- **Ein versperrter Weg:** Steht eine Mauer zwischen Soldaten und ihrem Ziel, lässt das Original sie die Mauer angreifen (in dieser Version von wkbai noch nicht).
 
-## Defending <!-- #defending -->
+## Verteidigen <!-- #defending -->
 
-- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), [Unaligned to Technological](../upgrades/unaligned-wall-to-technological-wall.md), [Technological to Celestial](../upgrades/technological-wall-to-celestial-wall.md)).
-- **Gatehouses** let your troops out and keep enemies in front of the wall. Open and close them from their panel.
-- **Towers and forts** shoot when garrisoned ([garrisons](buildings-and-construction.md#garrisons)). A garrison is thrown out, unhurt, when its building falls below 10%.
-- **Repair** walls with peasants ([Repair Wall](../commands/repair-wall.md)), even under attack.
+- **Mauern** kommen mit der Stadt. Die Forschungen des Gildenhauses machen aus deiner Palisade Steinmauern und dann die Mauern der Renaissance und des Imperiums ([Ausbau zur befestigten Mauer](../upgrades/stockade-to-unaligned-wall.md), [Ausbau zur Zinnenmauer](../upgrades/unaligned-wall-to-technological-wall.md), [Ausbau zur Wallmauer](../upgrades/technological-wall-to-celestial-wall.md)).
+- **Torhäuser** lassen deine Truppen hinaus und halten Feinde vor der Mauer. Öffne und schließe sie über ihre Befehlsleiste.
+- **Türme und Festungen** schießen, wenn sie besetzt sind ([Garnisonen](buildings-and-construction.md#garrisons)). Fällt ihr Gebäude unter 10 %, wird die Besatzung unverletzt hinausgeworfen.
+- **Repariere** Mauern mit Bauern ([Mauer reparieren](../commands/repair-wall.md)), auch unter Beschuss.
 
-![A trebuchet and mangonels shelling a stone wall while pikemen guard them](shot:mech-siege-trebuchet)
+![Ein Tribok und Mangonels beschießen eine Steinmauer, während Waffenknechte sie bewachen](shot:mech-siege-trebuchet)
 
-> **wkbai.** Neither the original nor wkbai has walkable wall tops: the siege tower's troops land on the ground beyond the wall.
+> **wkbai.** Weder das Original noch wkbai hat begehbare Mauerkronen: Die Truppen des Belagerungsturms landen auf dem Boden hinter der Mauer.

@@ -2064,7 +2064,7 @@ local function offerRow(x, y)
 			request("host_offer", table.concat(ids, ","))
 		end
 		local label = s.title
-		if not ready then label = label .. " (" .. s.state .. ")" end
+		if not ready then label = label .. " (" .. s.stateLabel .. ")" end
 		drawText(FONT_LIST, x + L(28), y + L(4), label, ready and YELLOW or GREY, S)
 		if hovered(x, y, L(28) + textWidth(FONT_LIST, label, S), L(22)) and s.text ~= "" then
 			drawText(FONT_LIST, X(28), y - L(22), s.text, GREY, S)
@@ -3502,7 +3502,7 @@ local function gameRows()
 	local rows = {}
 	for _, g in ipairs(getGameList()) do
 		local heading = g.title
-		if g.state ~= "ready" then heading = heading .. "  (" .. g.state .. (g.text ~= "" and (": " .. g.text) or "") .. ")"
+		if g.state ~= "ready" then heading = heading .. "  (" .. g.stateLabel .. (g.text ~= "" and (": " .. g.text) or "") .. ")"
 		elseif #g.games == 0 then heading = heading .. "  (" .. tr("fe.no-games-found", "no games found") .. ")" end
 		rows[#rows + 1] = { heading = heading, ready = g.state == "ready" }
 		for _, game in ipairs(g.games) do

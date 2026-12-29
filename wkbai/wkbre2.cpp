@@ -57,6 +57,10 @@
 #undef LoadBitmap
 #pragma comment(lib, "dbghelp.lib")
 
+// What PrintCrash's box says, translated at the start: a crash is no time for look-ups
+static std::string g_crashText[2] = { "wkbai has crashed. A crash report was saved to",
+	"Please attach it (and wkbai's log) when you report the problem." };
+
 // Prints the exception and a symbolized stack to stdout (the log of scripted runs), then lets
 // Windows handle the crash as usual.
 static LONG WINAPI PrintCrash(EXCEPTION_POINTERS* info)
@@ -113,9 +117,7 @@ static LONG WINAPI PrintCrash(EXCEPTION_POINTERS* info)
 		const bool scripted = g_settings.value("test", false) || g_settings.contains("benchmark") || g_settings.contains("menuTest")
 			|| g_settings.contains("lobbyTest") || g_settings.contains("campaignTest");
 		if (ok && !scripted) {
-			const std::string text = "wkbai has crashed. A crash report was saved to\n\n" + PathToUtf8(dumpPath)
-				+ "\n\nPlease attach it (and wkbai's log) when you report the problem.";
-			MessageBoxA(nullptr, text.c_str(), "wkbai", MB_ICONERROR);
+			ShowErrorBox("wkbai", g_crashText[0] + "\n\n" + PathToUtf8(dumpPath) + "\n\n" + g_crashText[1]);
 		}
 	}
 	return EXCEPTION_CONTINUE_SEARCH;
@@ -204,6 +206,8 @@ static void ExportGltfModels(const nlohmann::json& list)
 void LaunchQSM() {
 	LoadBCP("data.bcp");
 	Loc::Init(); // the player's language (after the mods, which may bring one)
+	g_crashText[0] = Tr("box.crash", "wkbai has crashed. A crash report was saved to");
+	g_crashText[1] = Tr("box.crash-report", "Please attach it (and wkbai's log) when you report the problem.");
 	InitWindow();
 	AgentServer::ApplySettings(); // agent control, if the option is on (off by default)
 	ImGuiImpl_Init();
@@ -445,9 +449,10 @@ int main(int argc, char** argv)
 		message += PathToUtf8(std::filesystem::absolute(g_gamePath));
 		message += "\n\nYou can also change the entire path in the configuration file \"wkconfig.json\".";
 		printf("%s\n", message.c_str());
-#ifdef _WIN32
-		MessageBoxA(NULL, message.c_str(), "wkbai", 16);
-#endif
+		Loc::InitForMessage();
+		ShowErrorBox("wkbai", Tr("box.no-data", "Could not find the file \"data.bcp\".\n\nYou need to copy \"data.bcp\" from Warrior Kings (Battles) game to the following path:")
+			+ "\n\n" + PathToUtf8(std::filesystem::absolute(g_gamePath)) + "\n\n"
+			+ Tr("box.no-data-config", "You can also change the entire path in the configuration file \"wkconfig.json\"."));
 		return -5;
 	}
 

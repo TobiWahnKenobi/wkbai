@@ -116,6 +116,72 @@ msgctxt "bench.yes"
 msgid "yes"
 msgstr "ja"
 
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.crash"
+msgid "wkbai has crashed. A crash report was saved to"
+msgstr "wkbai ist abgestürzt. Ein Absturzbericht wurde hier gespeichert:"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.crash-report"
+msgid "Please attach it (and wkbai's log) when you report the problem."
+msgstr "Bitte hänge ihn (und das Protokoll von wkbai) an, wenn du das Problem meldest."
+
+#: wkbai/gfx/renderer_diligent.cpp
+#, machine
+msgctxt "box.gpu-lost"
+msgid "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+msgstr "Die Grafikkarte hat angehalten (ein Neustart des Treibers oder ein Hänger der Grafikkarte), deshalb muss wkbai beendet werden.\nWenn das wieder passiert, versuche es mit niedrigeren Grafikeinstellungen oder aktualisiere den Grafiktreiber."
+
+#: wkbai/gfx/renderer_diligent.cpp
+#, machine
+msgctxt "box.gpu-lost-title"
+msgid "GPU device lost"
+msgstr "Grafikkarte ausgefallen"
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files"
+msgid "These game set files are linked but missing, and were skipped:"
+msgstr "Diese Spieldaten sind verknüpft, fehlen aber und wurden ausgelassen:"
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files-advice"
+msgid "The game may not work correctly. This usually means the active mods don't fit together "
+msgstr "Das Spiel läuft vielleicht nicht richtig. Meist heißt das, dass die aktiven Mods in dieser Ladereihenfolge nicht zusammenpassen. Versuche es im Mod-Menü mit der Schaltfläche „Originalreihenfolge verwenden“ oder schalte einen Mod aus."
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files-title"
+msgid "Missing game set files"
+msgstr "Fehlende Spieldaten"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.no-data"
+msgid "Could not find the file \"data.bcp\".\n\nYou need to copy \"data.bcp\" from Warrior Kings (Battles) game to the following path:"
+msgstr "Die Datei „data.bcp“ wurde nicht gefunden.\n\nKopiere „data.bcp“ aus dem Spiel Warrior Kings (Battles) in diesen Ordner:"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.no-data-config"
+msgid "You can also change the entire path in the configuration file \"wkconfig.json\"."
+msgstr "Du kannst auch den ganzen Pfad in der Einstellungsdatei „wkconfig.json“ ändern."
+
+#: wkbai/settings.cpp
+#, machine
+msgctxt "box.settings-open"
+msgid "The settings file wkconfig.json could not be opened."
+msgstr "Die Einstellungsdatei wkconfig.json konnte nicht geöffnet werden."
+
+#: wkbai/settings.cpp
+#, machine
+msgctxt "box.settings-parse"
+msgid "The settings file wkconfig.json can't be read:"
+msgstr "Die Einstellungsdatei wkconfig.json ist nicht lesbar:"
+
 #: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "chat.mark.allies"
@@ -5933,6 +5999,120 @@ msgstr "Die Karte fehlt noch bei {names}"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.mm-bad-address"
+msgid "bad address"
+msgstr "ungültige Adresse"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-bad-address-of"
+msgid "bad address {server}"
+msgstr "ungültige Adresse {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-host-gone"
+msgid "the host isn't there"
+msgstr "der Host ist nicht da"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-host-left"
+msgid "the host left"
+msgstr "der Host ist gegangen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-lost"
+msgid "the connection to the server was lost"
+msgstr "die Verbindung zum Server ist abgebrochen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-match-gone"
+msgid "the game's match is gone"
+msgstr "die Partie auf dem Server gibt es nicht mehr"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-answer"
+msgid "no answer from {server}"
+msgstr "keine Antwort von {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-answer-why"
+msgid "no answer from {server}: {why}"
+msgstr "keine Antwort von {server}: {why}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-server"
+msgid "no server set (wkconfig.json: \"matchmaking\": { \"nakama\": { \"server\": \"http://host:7350\" } })"
+msgstr "kein Server eingestellt (wkconfig.json: \"matchmaking\": { \"nakama\": { \"server\": \"http://host:7350\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-not-understood"
+msgid "the server's answer to the sign-in wasn't understood"
+msgstr "die Antwort des Servers auf die Anmeldung war nicht verständlich"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-refused"
+msgid "the server refused the sign-in ({status})"
+msgstr "der Server hat die Anmeldung abgelehnt ({status})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-relay-off"
+msgid "no direct connection, and the relay is off (\"relay\": \"never\")"
+msgstr "keine direkte Verbindung, und das Relay ist aus (\"relay\": \"never\")"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-relay-silent"
+msgid "the host didn't answer through the relay"
+msgstr "der Host hat über das Relay nicht geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-server-silent"
+msgid "the server didn't answer"
+msgstr "der Server hat nicht geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-signing-in"
+msgid "signing in to {server}"
+msgstr "Anmeldung bei {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-socket"
+msgid "the realtime socket: {why}"
+msgstr "die Echtzeitverbindung: {why}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-status"
+msgid "the server answered {status}"
+msgstr "der Server hat {status} geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-failed"
+msgid "{step} failed ({code})"
+msgstr "{step} fehlgeschlagen ({code})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-too-large"
+msgid "the answer is too large"
+msgstr "die Antwort ist zu groß"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.mods-base-differs"
 msgid "the game's own data (data.bcp) differs"
 msgstr "die Daten des Spiels selbst (data.bcp) sind anders"
@@ -8330,6 +8510,36 @@ msgstr "Übersicht der Bauern anzeigen"
 msgctxt "minimap.resources"
 msgid "Resources on the minimap"
 msgstr "Rohstoffe auf der Minikarte"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.failed"
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.local-network"
+msgid "Local network"
+msgstr "Lokales Netzwerk"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.off"
+msgid "off"
+msgstr "aus"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.ready"
+msgid "ready"
+msgstr "bereit"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.signing-in"
+msgid "signing in"
+msgstr "Anmeldung läuft"
 
 #: wkbai/interface/ModMenu.cpp
 #, machine

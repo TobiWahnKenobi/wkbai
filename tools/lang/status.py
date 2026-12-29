@@ -51,7 +51,8 @@ WITHOUT_KEYS = {
 }
 # What writes the sentences HostText.cpp knows
 HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
-                'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp', 'wkbai/NetMaps.cpp']
+                'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp', 'wkbai/NetMaps.cpp',
+                'wkbai/matchmaking/NakamaService.cpp', 'wkbai/matchmaking/HttpClient.cpp']
 # and those of its other sentences: the map compiler's, the frame's passes
 WRITERS = {'host.': HOST_SOURCES, 'mapc.': ['wkbai/MapFolder.cpp', 'wkbai/MapMaterials.cpp', 'wkbai/MapObjects.cpp', 'wkbai/MapWater.cpp', 'wkbai/WaterDesign.cpp'],
            'pass.': ['wkbai']}
