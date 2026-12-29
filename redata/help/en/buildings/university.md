@@ -69,5 +69,5 @@ The university is the Renaissance centre of research: bombards, rocketry, espion
 
 ## Tips
 
-- The [Bombard Upgrade](../upgrades/gunpowder.md) unlocks bombards and Galleasses.
+- Building it unlocks [gunners](../units/gunner.md) at once. Bombards and Galleasses need the [Bombard Upgrade](../upgrades/gunpowder.md).
 - Finishing it also turns your Castle into the Renaissance Palace.
