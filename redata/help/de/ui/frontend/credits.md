@@ -1,19 +1,19 @@
 ---
-title: Credits
+title: Mitwirkende
 order: 110
 translation-of: 20220dabb031
 ---
 
-# Credits <!-- #credits -->
+# Mitwirkende <!-- #credits -->
 
-The names of the people who made Warrior Kings: Battles at Black Cactus and its publisher, followed by wkbai's, scroll slowly up the screen over a dark column. When the last line has passed, the credits start again.
+Die Namen der Leute, die bei Black Cactus und dem Herausgeber Warrior Kings: Battles gemacht haben, und danach die von wkbai ziehen in einer dunklen Spalte langsam nach oben. Ist die letzte Zeile durch, beginnt alles von vorn.
 
-wkbai's licence and the other free software it is built with are on [about wkbai](../../about.md).
+Die Lizenz von wkbai und die übrige freie Software, die darin steckt, findest du unter [Über wkbai](../../about.md).
 
-![The credits scrolling](shot:frontend-credits)
+![Die Namen der Mitwirkenden laufen durch](shot:frontend-credits)
 
-## Back <!-- #back -->
+## Zurück <!-- #back -->
 
-Returns to the [main menu](main.md). Esc does the same.
+Führt zurück ins [Hauptmenü](main.md). Esc tut dasselbe.
 
-> wkbai: the original's credits are built into its program; wkbai shows the same names in the same order, then adds its own and the statement that wkbai is an independent fan project, not affiliated with or endorsed by Black Cactus, the rights holders of Warrior Kings, wkbre2 or AdrienTD.
+> wkbai: Im Original stecken die Namen fest im Programm. wkbai zeigt dieselben Namen in derselben Reihenfolge und danach seine eigenen, dazu den Hinweis, dass wkbai ein unabhängiges Fanprojekt ist, das weder mit Black Cactus, den Rechteinhabern von Warrior Kings, wkbre2 oder AdrienTD verbunden ist noch von ihnen unterstützt wird.

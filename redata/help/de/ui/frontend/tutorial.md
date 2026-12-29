@@ -6,37 +6,37 @@ translation-of: f4464bd81b9e
 
 # Tutorials <!-- #tutorials -->
 
-Five guided games that teach Warrior Kings step by step. Each button starts its level at once; text windows in the game explain what to do next.
+Fünf geführte Spiele, die dir Warrior Kings Schritt für Schritt beibringen. Jede Schaltfläche startet sofort ihr Level; Textfenster im Spiel erklären, was als Nächstes zu tun ist.
 
-![The Tutorials screen](shot:frontend-tutorial)
+![Die Seite „Tutorials“](shot:frontend-tutorial)
 
-## Interactive Tutorial <!-- #interactive-tutorial -->
+## Interaktives Tutorial <!-- #interactive-tutorial -->
 
-The place to begin: the controls, from the camera to selecting units and giving orders.
+Hier fängst du am besten an: die Steuerung, von der Kamera bis zum Auswählen von Einheiten und zu ihren Befehlen.
 
-## Basic Economy <!-- #basic-economy -->
+## Wirtschaft: Grundlagen <!-- #basic-economy -->
 
-The first steps of running a town: peasants gathering food, wood and gold.
+Die ersten Schritte beim Führen einer Stadt: Bauern sammeln Nahrung, Holz und Gold.
 
-## Advanced Economy <!-- #advanced-economy -->
+## Wirtschaft: Fortgeschritten <!-- #advanced-economy -->
 
-More of the town's buildings, and how to make it grow.
+Weitere Gebäude der Stadt und wie du sie wachsen lässt.
 
-## Basic Military <!-- #basic-military -->
+## Militär: Grundlagen <!-- #basic-military -->
 
-Training soldiers and leading them into a fight.
+Soldaten ausbilden und in den Kampf führen.
 
-## Advanced Military <!-- #advanced-military -->
+## Militär: Fortgeschritten <!-- #advanced-military -->
 
-More of warfare: larger armies and how to use them.
+Mehr über die Kriegführung: größere Armeen und wie du sie einsetzt.
 
-## Back <!-- #back -->
+## Zurück <!-- #back -->
 
-Returns to the [main menu](main.md).
+Führt zurück ins [Hauptmenü](main.md).
 
 ## Tipps <!-- #tips -->
 
-- In a tutorial, the in-game menu's Restart Level starts the lesson from the beginning.
-- A lesson's last page can take you straight to the next lesson, or back to the main menu.
+- „Level neu starten“ im Spielmenü beginnt eine Lektion von vorn.
+- Von der letzten Seite einer Lektion kommst du direkt zur nächsten oder zurück ins Hauptmenü.
 
-> wkbai: the lessons are the original game's own levels and scripts, run as the original runs them.
+> wkbai: Die Lektionen sind die Level und Skripte des Originalspiels und laufen ab wie im Original.

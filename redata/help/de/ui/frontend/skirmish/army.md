@@ -1,62 +1,62 @@
 ---
-title: Army Enlistment tab
+title: Reiter „Armee ausheben“
 order: 40
 translation-of: 16b046b5b48f
 ---
 
-# Army Enlistment tab <!-- #army-enlistment-tab -->
+# Reiter „Armee ausheben“ <!-- #army-enlistment-tab -->
 
-In [Valhalla mode](settings.md#standard-mode-and-valhalla-mode) you don't build an army, you enlist one before the game. This tab appears when Valhalla mode is chosen. Spend your Resource Points on companies; at the start they muster around your Manor. Start stays grey until every human player has enlisted an army.
+Im [Walhalla-Modus](settings.md#standard-mode-and-valhalla-mode) baust du keine Armee auf, du hebst sie vor dem Spiel aus. Dieser Reiter erscheint, wenn der Walhalla-Modus gewählt ist. Gib deine Rohstoffpunkte für Kompanien aus; zu Beginn sammeln sie sich um deinen Gutshof. „Starten“ bleibt grau, bis jeder menschliche Spieler eine Armee ausgehoben hat.
 
-![The Army Enlistment tab with a few companies enlisted](shot:frontend-skirmish-army)
+![Der Reiter „Armee ausheben“ mit einigen ausgehobenen Kompanien](shot:frontend-skirmish-army)
 
-## Alignment <!-- #alignment -->
+## Gesinnung <!-- #alignment -->
 
-The six buttons at the top left: **Pagan**, **Pagan Renaissance**, **Renaissance**, **Imperial Renaissance**, **Imperial** and **Random Alignment**. Each alignment has its own companies. Changing it removes the companies the new alignment can't have from your army.
+Die sechs Schaltflächen oben links: **Heidnisch**, **Heidnische Renaissance**, **Renaissance**, **Imperiale Renaissance**, **Imperial** und **Zufällige Gesinnung**. Jede Gesinnung hat ihre eigenen Kompanien. Wechselst du sie, verschwinden die Kompanien aus deiner Armee, die es in der neuen nicht gibt.
 
-**Random Alignment** picks one of the five at the start of the game, and companies of it at random while the points last. You then don't enlist anything yourself.
+**Zufällige Gesinnung** wählt zu Spielbeginn eine der fünf und dazu zufällige Kompanien, solange die Punkte reichen. Du selbst hebst dann nichts aus.
 
-## Weapon platforms <!-- #weapon-platforms -->
+## Truppenarten <!-- #weapon-platforms -->
 
-The buttons below the alignments filter the list of companies: **All**, **HI** (heavy infantry), **LI** (light infantry), **HC** (heavy cavalry), **LC** (light cavalry) and **Misc** (the companies that are none of these).
+Die Schaltflächen unter den Gesinnungen filtern die Liste der Kompanien. Hinter „Truppenarten“ steht jeweils: **alle**, **schwere Infanterie**, **leichte Infanterie**, **schwere Kavallerie**, **leichte Kavallerie** oder **Sonstige** (die Kompanien, die nichts davon sind).
 
-## Resource points left <!-- #resource-points-left -->
+## Übrige Rohstoffpunkte <!-- #resource-points-left -->
 
-The points you have left of the Resource Points set on the [Settings tab](settings.md#resource-points). It turns red if the army costs more than you have.
+Was von den Rohstoffpunkten übrig ist, die im [Reiter „Einstellungen“](settings.md#resource-points) festgelegt sind. Die Zahl wird rot, wenn die Armee mehr kostet, als du hast.
 
-## Companies <!-- #companies -->
+## Kompanien <!-- #companies -->
 
-The companies of your alignment and the chosen platform, each with its cost in points. One you can't afford any more is grey. Click one to see its details; a double click enlists it.
+Die Kompanien deiner Gesinnung und der gewählten Truppenart, jede mit ihren Kosten in Punkten. Kannst du dir eine nicht mehr leisten, ist sie grau. Ein Klick zeigt ihre Einzelheiten, ein Doppelklick hebt sie aus.
 
-## Chosen units <!-- #chosen-units -->
+## Gewählte Einheiten <!-- #chosen-units -->
 
-The companies in your army so far, with their costs. A double click on one disbands it.
+Die Kompanien, die bisher zu deiner Armee gehören, mit ihren Kosten. Ein Doppelklick entlässt eine.
 
-## Enlist <!-- #enlist -->
+## Ausheben <!-- #enlist -->
 
-Adds the selected company to your army. A company can be enlisted more than once. Grey when you can't afford it.
+Nimmt die gewählte Kompanie in deine Armee auf. Du kannst dieselbe Kompanie mehrmals ausheben. Grau, wenn du sie dir nicht leisten kannst.
 
-## Disband <!-- #disband -->
+## Entlassen <!-- #disband -->
 
-Removes the selected company from your army and gives its points back.
+Nimmt die gewählte Kompanie aus deiner Armee und gibt dir ihre Punkte zurück.
 
-## The company's details <!-- #the-companys-details -->
+## Einzelheiten der Kompanie <!-- #the-companys-details -->
 
-The panel on the right shows the selected company's picture, name, unit type, cost and description.
+Das Feld rechts zeigt Bild, Name, Einheitentyp, Kosten und Beschreibung der gewählten Kompanie.
 
-## Saving and loading armies <!-- #saving-and-loading-armies -->
+## Armeen speichern und laden <!-- #saving-and-loading-armies -->
 
-The bottom panel keeps armies for another game:
+Das untere Feld bewahrt Armeen für ein anderes Spiel auf:
 
-- **Filename:** the name to save the army under (up to 40 characters).
-- **Save Army:** saves your alignment and companies under that name.
-- **The list of saved armies:** click one to select it; a double click loads it.
-- **Load Army:** replaces your army with the selected one. Companies that no longer exist are left out.
+- **Dateiname:** der Name, unter dem die Armee gespeichert wird (höchstens 40 Zeichen).
+- **Armee speichern:** speichert deine Gesinnung und deine Kompanien unter diesem Namen.
+- **Die Liste der gespeicherten Armeen:** Ein Klick wählt eine aus, ein Doppelklick lädt sie.
+- **Armee laden:** ersetzt deine Armee durch die gewählte. Kompanien, die es nicht mehr gibt, werden weggelassen.
 
-Saved armies are kept in your user folder (`%APPDATA%\wkbai\saved\Armies`).
+Gespeicherte Armeen liegen in deinem Benutzerordner (`%APPDATA%\wkbai\saved\Armies`).
 
-## In multiplayer <!-- #in-multiplayer -->
+## Im Mehrspielermodus <!-- #in-multiplayer -->
 
-A guest opens the same panel with the **Army Enlistment** button in the [guest's lobby](../multiplayer/guest.md#army-enlistment); the host sees each guest's points in the positions list. The AI Generals choose their own armies.
+Ein Gast öffnet dasselbe Feld mit der Schaltfläche **Armee ausheben** in der [Lobby des Gastes](../multiplayer/guest.md#army-enlistment); der Host sieht die Punkte jedes Gastes in der Liste der Positionen. Die KI-Generäle stellen ihre Armeen selbst zusammen.
 
-> wkbai: the tab follows the original's Army Enlistment, with its alignments, filters and buttons.
+> wkbai: Der Reiter folgt „Armee ausheben“ im Original, mit dessen Gesinnungen, Filtern und Schaltflächen.

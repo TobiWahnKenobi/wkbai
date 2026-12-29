@@ -1,61 +1,61 @@
 ---
-title: Keyboard
+title: Tastatur
 order: 10
 translation-of: c5b413e9196b
 ---
 
-# Keyboard <!-- #keyboard -->
+# Tastatur <!-- #keyboard -->
 
-Every key action of the game, grouped under headings, each with two keys. Any of them can be changed, including combinations with Ctrl, Shift and Alt. What each action does is described in [the list of keys](help:controls/keys).
+Alle Tastenaktionen des Spiels, nach Gruppen geordnet, jede mit zwei Tasten. Jede davon lässt sich ändern, auch auf Kombinationen mit Strg, Umschalt und Alt. Was jede Aktion tut, steht in der [Liste der Tasten](help:controls/keys).
 
-![Controls > Keyboard](shot:options-keyboard)
+![Steuerung > Tastatur](shot:options-keyboard)
 
-## The groups <!-- #the-groups -->
+## Die Gruppen <!-- #the-groups -->
 
-- **Camera:** scrolling, turning the camera, jumping to the selection.
-- **Selection and orders:** selecting buildings and units of a kind, orders such as halt, patrol, follow and guard, turning a building while placing it.
-- **Control groups:** storing and selecting groups 0 to 9.
-- **Game:** the in-game menu, Options, chat, pause, game speed, the mission objectives, agent control's take-over key.
-- **Windows and tools:** hiding the interface, statistics, the timeline, frame timings, the map editor.
-- **Map editor (F8):** undo, redo, moving and turning objects in the editor.
-- **Replays:** pause, the log, faster and slower while watching a replay.
-- **Cheat keys (cheat mode only):** shown in grey; they work only in a skirmish with [Cheat mode](../../ui/frontend/skirmish/weather.md#cheat-mode) on.
+- **Kamera:** Scrollen, Drehen der Kamera, Sprung zur Auswahl.
+- **Auswahl und Befehle:** Gebäude und Einheiten einer Art auswählen, Befehle wie Halt, Patrouille, Folgen und Bewachen, ein Gebäude beim Platzieren drehen.
+- **Kontrollgruppen:** Gruppen 0 bis 9 speichern und auswählen.
+- **Spiel:** Spielmenü, Optionen, Chat, Pause, Spielgeschwindigkeit, Missionsziele, die Übernahmetaste der Agentensteuerung.
+- **Fenster und Werkzeuge:** Oberfläche ausblenden, Statistik, Zeitleiste, Bildzeiten, Karteneditor.
+- **Karteneditor (F8):** Rückgängig, Wiederholen, Objekte im Editor bewegen und drehen.
+- **Wiederholungen:** Pause, Protokoll, schneller und langsamer beim Ansehen einer Wiederholung.
+- **Cheat-Tasten (nur im Cheat-Modus):** grau dargestellt; sie wirken nur in einem Gefecht mit eingeschaltetem [Cheat-Modus](../../ui/frontend/skirmish/weather.md#cheat-mode).
 
-The mouse wheel scrolls the list; "Scroll for more keys" shows when there are more than fit.
+Mit dem Mausrad scrollst du durch die Liste; „Für mehr Tasten scrollen“ erscheint, wenn nicht alle hineinpassen.
 
-## Key and Second key <!-- #key-and-second-key -->
+## Taste und Zweite Taste <!-- #key-and-second-key -->
 
-The two buttons in each row: the action's first and second key, or "(none)". Either one triggers the action.
+Die beiden Schaltflächen in jeder Zeile: die erste und die zweite Taste der Aktion oder „(keine)“. Beide lösen die Aktion aus.
 
-## Changing a key <!-- #changing-a-key -->
+## Eine Taste ändern <!-- #changing-a-key -->
 
-Click a key button: it reads "Press a key...". Press the key, or hold Ctrl, Shift or Alt and press the key for a combination. **Esc** stops waiting and leaves the key as it was.
+Klicke auf die Schaltfläche einer Taste: Dort steht nun „Taste drücken ...“. Drücke die Taste, oder halte Strg, Umschalt oder Alt und drücke die Taste für eine Kombination. **Esc** bricht ab und lässt die Taste, wie sie war.
 
-## Clear <!-- #clear -->
+## Löschen <!-- #clear -->
 
-Shown while a key is being waited for: leaves that slot with no key at all.
+Erscheint, während auf eine Taste gewartet wird: Dieser Platz bleibt dann ganz ohne Taste.
 
-## Default <!-- #default -->
+## Standard <!-- #default -->
 
-Puts the action's own two keys back. Grey when they are the defaults already.
+Stellt die beiden ursprünglichen Tasten der Aktion wieder her. Grau, wenn sie es schon sind.
 
-## When a key is already used <!-- #when-a-key-is-already-used -->
+## Wenn eine Taste schon belegt ist <!-- #when-a-key-is-already-used -->
 
-A key that another action uses at the same time and place has a red frame. When you give an action such a key, you are asked what to do:
+Eine Taste, die eine andere Aktion zur selben Zeit am selben Ort nutzt, hat einen roten Rahmen. Gibst du einer Aktion eine solche Taste, wirst du gefragt, was geschehen soll:
 
-- **Swap:** the other action gets this action's old key.
-- **Clear the other:** the other action loses the key.
-- **Cancel:** nothing changes.
+- **Tauschen:** Die andere Aktion bekommt die alte Taste dieser Aktion.
+- **Andere löschen:** Die andere Aktion verliert die Taste.
+- **Abbrechen:** Nichts ändert sich.
 
-Keys only clash where both actions work: the map editor's keys and the replay keys can share keys with the game's, since they work at other times.
+Tasten kommen sich nur in die Quere, wo beide Aktionen wirken: Die Tasten des Karteneditors und der Wiederholungen dürfen dieselben sein wie die des Spiels, denn sie gelten zu anderen Zeiten.
 
-## Reset all to defaults <!-- #reset-all-to-defaults -->
+## Alle zurücksetzen <!-- #reset-all-to-defaults -->
 
-Puts every key of every action back to its default, after asking.
+Setzt nach einer Rückfrage jede Taste jeder Aktion auf den Standard zurück.
 
 ## Tipps <!-- #tips -->
 
-- Changes are kept when you press OK, and undone by Cancel, like every other setting.
-- The keys are saved in the settings file under `keyBindings`.
+- Wie bei allen anderen Einstellungen behält OK die Änderungen, und Abbrechen verwirft sie.
+- Die Tasten stehen in der Einstellungsdatei unter `keyBindings`.
 
-> wkbai: the original's keys can't be changed. wkbai's defaults follow the original's where it has a key for the action (O for the mission objectives, for example), and every key can be changed.
+> wkbai: Im Original lassen sich die Tasten nicht ändern. Die Standardtasten von wkbai folgen dem Original, wo es für die Aktion eine Taste hat (zum Beispiel O für die Missionsziele), und jede Taste lässt sich ändern.

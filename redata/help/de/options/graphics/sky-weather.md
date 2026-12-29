@@ -1,118 +1,118 @@
 ---
-title: Sky and weather
+title: Himmel und Wetter
 order: 20
 translation-of: 13db882d4ff3
 ---
 
-# Sky and weather <!-- #sky-and-weather -->
+# Himmel und Wetter <!-- #sky-and-weather -->
 
-The sky and its clouds, and how much of the weather is drawn. Which weather a game has, and whether its clouds are fair or stormy, is chosen in the lobby's [Seasons & Weather tab](../../ui/frontend/skirmish/weather.md); this page only decides how it looks.
+Der Himmel und seine Wolken und wie viel vom Wetter gezeichnet wird. Welches Wetter eine Partie hat und ob ihre Wolken freundlich oder stürmisch sind, wählst du in der Lobby auf dem [Reiter „Jahreszeiten & Wetter“](../../ui/frontend/skirmish/weather.md); diese Seite bestimmt nur, wie es aussieht.
 
-![Graphics > Sky and weather](shot:options-sky)
+![Grafik > Himmel und Wetter](shot:options-sky)
 
-## Sky <!-- #sky -->
+## Himmel <!-- #sky -->
 
-On (the default): the sky is drawn. Off: no sky is drawn behind the landscape, and Sky model is greyed out.
+An (Standard): Der Himmel wird gezeichnet. Aus: Hinter der Landschaft wird kein Himmel gezeichnet, und „Himmelsmodell“ ist ausgegraut.
 
-## Sky model <!-- #sky-model -->
+## Himmelsmodell <!-- #sky-model -->
 
-How the sky behind the volumetric clouds is drawn:
+Wie der Himmel hinter den volumetrischen Wolken gezeichnet wird:
 
-- **Normal:** the original's painted sky.
-- **Physical** (the default): a sky worked out from the sun's place: the blue overhead (a light blue at noon), the haze at the horizon in the sky's own colours, warmer towards a low sun, and the earth's shadow rising after sunset. At dawn and dusk the sky runs from the sun's yellow through turquoise to blue, and opposite the sun the dark band of the earth's shadow rises with a pink band above it. Near the horizon the sun and the moon look up to half as wide again.
+- **Normal:** der gemalte Himmel des Originals.
+- **Physikalisch** (Standard): ein Himmel, der aus dem Stand der Sonne berechnet wird: das Blau über dir (mittags ein helles Blau), der Dunst am Horizont in den Farben des Himmels, wärmer zu einer tief stehenden Sonne hin, und der Erdschatten, der nach Sonnenuntergang aufsteigt. In der Morgen- und Abenddämmerung geht der Himmel vom Gelb der Sonne über Türkis in Blau über, und der Sonne gegenüber steigt das dunkle Band des Erdschattens auf, mit einem rosa Band darüber. Nahe am Horizont wirken Sonne und Mond bis zur Hälfte breiter.
 
-Needs Sky on and Clouds set to Volumetric. **Cost:** none to speak of.
+Braucht „Himmel“ und „Wolken“ auf Volumetrisch. **Kosten:** praktisch keine.
 
-## Cloud shadows <!-- #cloud-shadows -->
+## Wolkenschatten <!-- #cloud-shadows -->
 
-On (the default): the shadows of clouds pass over the land. Off: no cloud shadows, and the Clouds settings below are greyed out.
+An (Standard): Die Schatten der Wolken ziehen über das Land. Aus: keine Wolkenschatten, und die Wolkeneinstellungen darunter sind ausgegraut.
 
-## Clouds <!-- #clouds -->
+## Wolken <!-- #clouds -->
 
-How the clouds are made. Needs Cloud shadows.
+Wie die Wolken gemacht sind. Braucht „Wolkenschatten“.
 
-- **Original:** the original's cloud shadows, a pattern scrolling over the ground.
-- **Moving shadows:** a field of clouds drifting with the wind; its shadows fall where the sun puts them.
-- **Light shafts:** the same, with shafts of sunlight through the air between the shadows.
-- **Volumetric** (the default): real clouds in the sky as well, lit through their depth, with bright edges towards the sun. Their edges look soft close up and firmer far away. The sky holds several kinds of cloud by region: long streets of cloud lying along the wind (as it blew when the game began), flocks of small puffs, round cumulus and huge heaps over a kilometre across. They form, drift and change with the weather. Their undersides are grey by how much cloud stands above them: a thin sheet stays white to its base, a tall heap goes grey underneath and a deep rain cloud dark. In moist air the clouds grow taller, in dry air they stay flatter.
+- **Original:** die Wolkenschatten des Originals, ein Muster, das über den Boden zieht.
+- **Ziehende Schatten:** ein Wolkenfeld, das mit dem Wind treibt; seine Schatten fallen dorthin, wo die Sonne sie hinwirft.
+- **Lichtstrahlen:** dasselbe, dazu Sonnenstrahlen in der Luft zwischen den Schatten.
+- **Volumetrisch** (Standard): dazu echte Wolken am Himmel, bis in die Tiefe beleuchtet, mit hellen Rändern zur Sonne hin. Aus der Nähe wirken ihre Ränder weich, in der Ferne fester. Der Himmel zeigt je nach Gegend mehrere Arten von Wolken: lange Wolkenstraßen entlang des Windes (wie er zu Beginn der Partie wehte), Schwärme kleiner Bäusche, runde Haufenwolken und riesige Türme von über einem Kilometer Breite. Sie entstehen, treiben und verändern sich mit dem Wetter. Ihre Unterseiten sind umso grauer, je mehr Wolke darüber steht: Eine dünne Schicht bleibt bis unten weiß, eine hohe Haufenwolke wird unten grau und eine mächtige Regenwolke dunkel. In feuchter Luft wachsen die Wolken höher, in trockener bleiben sie flacher.
 
-**Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
+**Sonnenuntergang und Morgendämmerung:** Mit dem [Himmelsmodell „Physikalisch“](#sky-model) glühen die Kämme der Wolken und ihre der Sonne zugewandten Flanken, solange die Sonne ein paar Grad über oder knapp unter dem Horizont steht: golden, orange und dann rot, je tiefer sie sinkt, vor violettgrauen Wolkenkörpern. Die Wolken abseits der Sonne bekommen einen rosa Hauch, die hohen Schleier glühen als letzte, und der tiefe Himmel wird ringsum orange. Bei Gewitter, Regen oder Schnee oder unter geschlossener Wolkendecke gibt es davon wenig oder nichts: Die Dämmerung bleibt schiefrig blaugrau.
 
-**Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
+**Kosten:** Die ersten drei kosten fast nichts (etwa 0,1 ms). Volumetrisch in mittlerer Qualität kostet etwa 0,4 ms mehr.
 
-## Cloud quality <!-- #cloud-quality -->
+## Wolkenqualität <!-- #cloud-quality -->
 
-With Volumetric clouds: how finely the clouds are worked out.
+Mit volumetrischen Wolken: wie fein die Wolken berechnet werden.
 
-- **Low:** at a quarter of the screen's size, the fewest steps.
-- **Medium** (the default): at half size.
+- **Niedrig:** in einem Viertel der Bildschirmgröße, mit den wenigsten Schritten.
+- **Mittel** (Standard): in halber Größe.
 
-Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
-- **High:** at full size, more steps.
-- **Ultra:** at full size, the most steps and finer light.
+Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
+- **Hoch:** in voller Größe, mehr Schritte.
+- **Ultra:** in voller Größe, die meisten Schritte und feineres Licht.
 
-**Cost:** the heaviest graphics setting. Against Medium, Low saves a little; High and Ultra cost several times as much as Medium when much sky is in view. No time goes on sky hidden behind the land or below the horizon. Ultra costs about a third less than in earlier versions.
+**Kosten:** die aufwendigste Grafikeinstellung. Gegenüber Mittel spart Niedrig ein wenig; Hoch und Ultra kosten ein Mehrfaches von Mittel, wenn viel Himmel zu sehen ist. Himmel hinter dem Land oder unter dem Horizont kostet keine Zeit. Ultra kostet etwa ein Drittel weniger als in früheren Versionen.
 
-## Cloud detail <!-- #cloud-detail -->
+## Wolkendetails <!-- #cloud-detail -->
 
-With Volumetric clouds: how detailed the clouds' shapes are.
+Mit volumetrischen Wolken: wie detailliert die Formen der Wolken sind.
 
-Every level has billows that bulge the clouds' surface in and out, with darker creases between them.
+Auf jeder Stufe wölben Ballen die Oberfläche der Wolken nach außen und innen, mit dunkleren Falten dazwischen.
 
-- **Low:** one even density through the cloud layer.
-- **Medium** (the default): thick and thin clouds; a cloud deck with denser and thinner parts.
-- **High:** also storm clouds as towers under wide anvils.
-- **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
-- **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
+- **Niedrig:** eine gleichmäßige Dichte in der ganzen Wolkenschicht.
+- **Mittel** (Standard): dicke und dünne Wolken; eine Wolkendecke mit dichteren und dünneren Stellen.
+- **Hoch:** auch Gewitterwolken als Türme unter breiten Ambossen.
+- **Sehr hoch:** auch Ballen, die einander beschatten, mehr Schritte durch die Wolke und Licht, das der Boden von unten zurückwirft.
+- **Ultra:** auch das Licht, das in der Wolke vielfach gestreut wird, je nachdem, wie dicht sie dort ist: Die dicken Mitten der Wolken sind etwas heller und weicher.
 
-**Cost:** small next to Cloud quality; the higher levels add a few texture reads per pixel of sky. Ultra costs no more than Very high to speak of.
+**Kosten:** gering neben der Wolkenqualität; die höheren Stufen brauchen einige Texturzugriffe mehr pro Pixel Himmel. Ultra kostet kaum mehr als Sehr hoch.
 
-From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
+Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Schultern abfällt, mit Kuppen und Überhängen an den Seiten und einem Amboss aus Fasern, die der Wind auskämmt, mit Beuteln an der Unterseite. Ihre Wolkentürme haben ein eigenes Leben: Kommt das Gewitter, schießt eine niedrige Haufenwolke in etwa 12 Sekunden empor, ihr Kopf schwillt breiter an als ihr Stamm, und oben breitet sich ein Amboss aus. Ist es vorüber, lösen sich die Türme in etwa 15 Sekunden auf: Der Amboss wird dünner, der Turm sinkt ein und geht in die Breite, Löcher tun sich auf, und seine Ränder fransen zu Schleiern aus. Ihre Schatten am Boden machen das mit.
 
-> wkbai: before this version, Ultra was what Very high is now.
+> wkbai: Vor dieser Version war Ultra das, was jetzt Sehr hoch ist.
 
-## Weather and season effects <!-- #weather-and-season-effects -->
+## Wetter- und Jahreszeiteneffekte <!-- #weather-and-season-effects -->
 
-How much of the weather is drawn, when the game has [seasons and weather](../../ui/frontend/skirmish/weather.md#seasons-and-weather):
+Wie viel vom Wetter gezeichnet wird, wenn die Partie [Jahreszeiten und Wetter](../../ui/frontend/skirmish/weather.md#seasons-and-weather) hat:
 
-- **Low:** a third of the rain and snow.
-- **Medium:** two thirds; snow on roofs and models, wet models darker.
-- **High** (the default): all of it; footprints in snow and mud.
-- **Ultra:** half as much rain and snow again, and more footprints that last longer.
+- **Niedrig:** ein Drittel des Regens und Schnees.
+- **Mittel:** zwei Drittel; Schnee auf Dächern und Modellen, nasse Modelle dunkler.
+- **Hoch** (Standard): alles; Fußspuren in Schnee und Schlamm.
+- **Ultra:** noch einmal halb so viel Regen und Schnee dazu und mehr Fußspuren, die länger bleiben.
 
-Floods, the snow and ice on the ground and the light of day and night are drawn at every level: they are part of the game, not decoration. **Cost:** mostly on the processor, in heavy rain or snow.
+Überschwemmungen, der Schnee und das Eis am Boden und das Licht von Tag und Nacht werden auf jeder Stufe gezeichnet: Sie gehören zum Spiel und sind keine Zierde. **Kosten:** vor allem für den Prozessor, bei starkem Regen oder Schnee.
 
-## Snow quality <!-- #snow-quality -->
+## Schneequalität <!-- #snow-quality -->
 
-How lying snow looks:
+Wie liegender Schnee aussieht:
 
-- **Low:** plain white patches.
-- **Medium** (the default): softer patches that keep their cover far into the distance, bluer where the snow is thin.
-- **High:** also the sun glinting in the snow.
-- **Ultra:** also on buildings, trees and units the snow settles by their surfaces' own relief: on the tops of the bricks and stones, the ridges of the bark and the leaves turned up, and as it deepens it fills the hollows of what faces up.
+- **Niedrig:** einfache weiße Flecken.
+- **Mittel** (Standard): weichere Flecken, die bis weit in die Ferne geschlossen bleiben, bläulicher, wo der Schnee dünn ist.
+- **Hoch:** auch das Glitzern der Sonne im Schnee.
+- **Ultra:** Auf Gebäuden, Bäumen und Einheiten folgt der Schnee außerdem dem Relief ihrer Oberflächen: Er liegt oben auf den Ziegeln und Steinen, auf den Graten der Rinde und auf den nach oben gedrehten Blättern, und wird er tiefer, füllt er die Vertiefungen aller nach oben gerichteten Flächen.
 
-**Cost:** very small up to High; Ultra costs a little more on the models in snow (a few more texture reads a pixel).
+**Kosten:** bis Hoch sehr gering; Ultra kostet etwas mehr auf den Modellen im Schnee (einige Texturzugriffe mehr pro Pixel).
 
-## Ice quality <!-- #ice-quality -->
+## Eisqualität <!-- #ice-quality -->
 
-How frozen water looks:
+Wie gefrorenes Wasser aussieht:
 
-- **Low:** a plain grey-blue.
-- **Medium** (the default): lit, mirroring the sky, with cracks.
-- **High:** also a glossy highlight, glittering frost and bubbles frozen in.
+- **Niedrig:** ein einfaches Graublau.
+- **Mittel** (Standard): beleuchtet, spiegelt den Himmel, mit Rissen.
+- **Hoch:** auch ein glänzendes Licht, glitzernder Reif und eingefrorene Blasen.
 
-At Medium and High the ice is a pale grey-white, lit like the open land round it. When snow lies, a dusting covers the ice with broader drifts, and the shallow ice along the shores lies under the snow.
+Bei Mittel und Hoch ist das Eis blass grauweiß und beleuchtet wie das offene Land ringsum. Liegt Schnee, bedeckt ein Hauch davon das Eis, mit breiteren Verwehungen, und das flache Eis an den Ufern liegt unter dem Schnee.
 
-Holes that artillery breaks into the ice ([breaking the ice](../../mechanics/seasons-weather.md#breaking-the-ice)) show as broken plates and floes at every level, lit flat at Low.
+Löcher, die Artillerie ins Eis schlägt ([das Eis brechen](../../mechanics/seasons-weather.md#breaking-the-ice)), sind auf jeder Stufe als zerbrochene Platten und Schollen zu sehen, bei Niedrig flach beleuchtet.
 
-**Cost:** very small.
+**Kosten:** sehr gering.
 
-## Rainbows <!-- #rainbows -->
+## Regenbögen <!-- #rainbows -->
 
-On (the default): a rainbow can appear opposite the sun when the sun is low and shines while rain falls or has just fallen.
+An (Standard): Gegenüber der Sonne kann ein Regenbogen erscheinen, wenn sie tief steht und scheint, während es regnet oder gerade geregnet hat.
 
-## Heat shimmer in a heatwave <!-- #heat-shimmer-in-a-heatwave -->
+## Flimmern bei Hitzewellen <!-- #heat-shimmer-in-a-heatwave -->
 
-On (the default): in a heatwave, the air over the distance shimmers very slightly by day.
+An (Standard): Bei einer Hitzewelle flimmert tagsüber die Luft in der Ferne ganz leicht.
 
-> wkbai: the original has a painted sky and a scrolling cloud shadow, which Original keeps. Everything else on this page is wkbai's own.
+> wkbai: Das Original hat einen gemalten Himmel und einen ziehenden Wolkenschatten; beides bleibt mit Original erhalten. Alles andere auf dieser Seite gibt es nur in wkbai.

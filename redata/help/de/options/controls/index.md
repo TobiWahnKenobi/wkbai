@@ -1,15 +1,15 @@
 ---
-title: Controls
+title: Steuerung
 order: 20
 translation-of: 72b3da11fd07
 ---
 
-# Controls <!-- #controls -->
+# Steuerung <!-- #controls -->
 
-The Controls tab has three pages:
+Der Reiter „Steuerung“ hat drei Seiten:
 
-- **[Keyboard](keyboard.md):** every key of the game, two keys per action, all changeable.
-- **[Mouse](mouse.md):** turning the camera with the middle button, the wheel, scrolling at the window's edge, how clicks select.
-- **[Camera](camera.md):** scroll speeds, how low and high the camera goes, the fixed camera, the minimap's camera jump.
+- **[Tastatur](keyboard.md):** jede Taste des Spiels, zwei Tasten pro Aktion, alle änderbar.
+- **[Maus](mouse.md):** Drehen der Kamera mit der mittleren Taste, das Mausrad, Scrollen am Fensterrand, wie Klicks auswählen.
+- **[Kamera](camera.md):** Scrolltempo, wie tief und wie hoch die Kamera kommt, die feste Kamera, der Kamerasprung über die Minikarte.
 
-How to use the mouse and the keys in the game is explained under [Controls](help:controls).
+Wie du Maus und Tasten im Spiel benutzt, steht unter [Steuerung](help:controls).

@@ -1,41 +1,41 @@
 ---
-title: Camera
+title: Kamera
 order: 30
 translation-of: 3ff6eaa206bf
 ---
 
-# Camera <!-- #camera -->
+# Kamera <!-- #camera -->
 
-How the camera moves over the battlefield. How to steer it is explained in [the camera](help:controls/camera).
+Wie sich die Kamera über das Schlachtfeld bewegt. Wie du sie steuerst, steht unter [Kamera](help:controls/camera).
 
-![Controls > Camera](shot:options-camera)
+![Steuerung > Kamera](shot:options-camera)
 
-## Movement speed <!-- #movement-speed -->
+## Bewegungstempo <!-- #movement-speed -->
 
-How fast the view moves over the map with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
+Wie schnell sich die Ansicht mit den Pfeiltasten oder W, A, S, D über die Karte bewegt (und am Fensterrand, wenn das eingeschaltet ist): 0,1- bis 5-mal so schnell wie üblich, Standard 1.
 
-## Scroll speed (mouse wheel) <!-- #scroll-speed-mouse-wheel -->
+## Zoomtempo (Mausrad) <!-- #scroll-speed-mouse-wheel -->
 
-How far one notch of the mouse wheel moves the camera up or down (with the fixed camera: how far it zooms): 0.25 to 4 times the usual 2 metres, default 1.
+Wie weit eine Raste des Mausrads die Kamera hebt oder senkt (bei der festen Kamera: wie weit sie zoomt): das 0,25- bis 4-Fache der üblichen 2 Meter, Standard 1.
 
-## Held faster (Shift) <!-- #held-faster-shift -->
+## Schneller mit Umschalttaste <!-- #held-faster-shift -->
 
-How many times faster the camera moves, and how many times farther a wheel notch takes it, while you hold Shift: 1 to 10, default 3. Each speed above is multiplied by it.
+Wievielmal schneller sich die Kamera bewegt und wievielmal weiter eine Raste des Mausrads sie bringt, solange du die Umschalttaste hältst: 1 bis 10, Standard 3. Beide Tempi oben werden damit malgenommen.
 
-## Lowest height above ground <!-- #lowest-height-above-ground -->
+## Niedrigste Höhe über dem Boden <!-- #lowest-height-above-ground -->
 
-How close to the ground the camera may come, 0.5 to 50 units, default 3.
+Wie nah die Kamera dem Boden kommen darf, 0,5 bis 50 Einheiten, Standard 3.
 
-## Highest camera height <!-- #highest-camera-height -->
+## Größte Kamerahöhe <!-- #highest-camera-height -->
 
-How high the camera may rise, 100 to 3,000 units, default 1,000. High values let you look over the whole map; the View distance on the [View and fog](../graphics/view-fog.md) page decides how much of it is drawn.
+Wie hoch die Kamera steigen darf, 100 bis 3.000 Einheiten, Standard 1.000. Mit hohen Werten überblickst du die ganze Karte; wie viel davon gezeichnet wird, bestimmt die Sichtweite auf der Seite [Sicht und Nebel](../graphics/view-fog.md).
 
-## Fixed camera (no free look) <!-- #fixed-camera-no-free-look -->
+## Feste Kamera (keine freie Sicht) <!-- #fixed-camera-no-free-look -->
 
-Off by default. On: the original's fixed camera. It keeps its height above the ground, zooming tilts it to a set angle, and the middle mouse button only turns it round. Off: the free camera, which can look in any direction.
+Standardmäßig aus. An: die feste Kamera des Originals. Sie hält ihre Höhe über dem Boden, neigt sich beim Zoomen in einem festgelegten Winkel, und die mittlere Maustaste dreht sie nur im Kreis. Aus: die freie Kamera, die in jede Richtung blicken kann.
 
-## Camera Snapping (minimap) <!-- #camera-snapping-minimap -->
+## Kamera rastet ein (Minikarte) <!-- #camera-snapping-minimap -->
 
-Off by default, as in the original. Off: a click on the minimap glides the camera there in about a third of a second. On: the camera jumps there at once. Dragging on the minimap follows the mouse either way.
+Standardmäßig aus, wie im Original. Aus: Nach einem Klick auf die Minikarte gleitet die Kamera in etwa einer Drittelsekunde dorthin. An: Die Kamera springt sofort dorthin. Beim Ziehen auf der Minikarte folgt sie der Maus in beiden Fällen.
 
-> wkbai: Camera Snapping is the original's setting, and Fixed camera is the original's camera (its free look is the setting the other way round). The other values are wkbai's own.
+> wkbai: „Kamera rastet ein“ ist eine Einstellung des Originals, und die feste Kamera ist die Kamera des Originals (dort heißt die Einstellung freie Sicht und wirkt umgekehrt). Die anderen Werte gibt es nur in wkbai.

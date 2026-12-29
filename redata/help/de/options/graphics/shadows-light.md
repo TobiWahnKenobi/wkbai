@@ -1,118 +1,118 @@
 ---
-title: Shadows and light
+title: Schatten und Licht
 order: 30
 translation-of: 0046afd0de65
 ---
 
-# Shadows and light <!-- #shadows-and-light -->
+# Schatten und Licht <!-- #shadows-and-light -->
 
-The sun's shadows, and the other light that falls on the land: from fires, from the sky, and bounced off the ground and the walls.
+Die Schatten der Sonne und das übrige Licht, das auf das Land fällt: von Feuern, vom Himmel und zurückgeworfen von Boden und Mauern.
 
-![Graphics > Shadows and light](shot:options-lighting)
+![Grafik > Schatten und Licht](shot:options-lighting)
 
-## Building shadows <!-- #building-shadows -->
+## Gebäudeschatten <!-- #building-shadows -->
 
-On (the default): buildings and trees cast shadows from the sun. Off: none, and the shadow settings that depend on them are greyed out.
+An (Standard): Gebäude und Bäume werfen Schatten in der Sonne. Aus: keine, und die Schatteneinstellungen, die davon abhängen, sind ausgegraut.
 
-wkbai also gives sun shadows to the standing things the original leaves without: ruins and destroyed buildings (the Henge's too), rock outcrops, gold deposits, shipwrecks, fallen trees, stones, stumps, portals, the Observatory, the Stone Shop, the Rural Tavern, the statue plinth, the training dummy, the broken supply wagon and the giants.
+wkbai gibt auch den feststehenden Dingen Sonnenschatten, die im Original keine haben: Ruinen und zerstörten Gebäuden (auch denen des Steinkreises), Felsvorkommen, Goldvorkommen, Schiffswracks, umgestürzten Bäumen, Steinen, Baumstümpfen, Portalen, dem Observatorium, dem Steinladen, der unabhängigen örtlichen Taverne, dem Statuensockel, der Übungspuppe, dem kaputten Vorratswagen und den Riesen.
 
-## Light in building shadows <!-- #light-in-building-shadows -->
+## Licht in Gebäudeschatten <!-- #light-in-building-shadows -->
 
-With Building shadows: how much light is left in the shadows, 0 (black) to 1 (no shadow at all). Default 0.71, the original's.
+Mit Gebäudeschatten: wie viel Licht in den Schatten bleibt, 0 (schwarz) bis 1 (gar kein Schatten). Standard 0,71, wie im Original.
 
-## Wall shadows <!-- #wall-shadows -->
+## Mauerschatten <!-- #wall-shadows -->
 
-With Building shadows; on by default. Walls and palisades cast shadows too. The original gives them none.
+Mit Gebäudeschatten; standardmäßig an. Auch Mauern und Palisaden werfen Schatten. Im Original haben sie keine.
 
-## Building shadow detail <!-- #building-shadow-detail -->
+## Details der Gebäudeschatten <!-- #building-shadow-detail -->
 
-With Building shadows: how sharp the shadows are.
+Mit Gebäudeschatten: wie scharf die Schatten sind.
 
-- **Original** (the default): as the original's.
-- **High:** twice as fine.
-- **Very high:** four times as fine.
+- **Original** (Standard): wie im Original.
+- **Hoch:** doppelt so fein.
+- **Sehr hoch:** viermal so fein.
 
-The finer shadow map takes effect from the next map. **Cost:** more graphics memory and a little more time to draw the shadows.
+Die feinere Schattenkarte gilt ab der nächsten Karte. **Kosten:** mehr Grafikspeicher und etwas mehr Zeit, um die Schatten zu zeichnen.
 
-## Character shadows <!-- #character-shadows -->
+## Figurenschatten <!-- #character-shadows -->
 
-On (the default): units cast shadows. In wkbai the chickens, sheep, carts, Peasant Farmers and the Squires cast them too; the original leaves them without.
+An (Standard): Einheiten werfen Schatten. In wkbai werfen auch die Hühner, Schafe, Karren, Bauern bei der Feldarbeit und die Knappen welche; im Original haben sie keine.
 
-## Real character shadows <!-- #real-character-shadows -->
+## Echte Figurenschatten <!-- #real-character-shadows -->
 
-With Character shadows and Building shadows; on by default. Units cast shadows of their real shape, moving with them, instead of the original's round dark spot under each one.
+Mit Figurenschatten und Gebäudeschatten; standardmäßig an. Einheiten werfen Schatten in ihrer echten Form, die sich mit ihnen bewegen, statt des runden dunklen Flecks, den das Original unter jede setzt.
 
-## Ray-traced shadows <!-- #ray-traced-shadows -->
+## Raytracing-Schatten <!-- #ray-traced-shadows -->
 
-With Building shadows; off by default. The sun's shadows of buildings, trees and units are traced ray by ray instead of drawn from a shadow map, so they are exact at any distance and never blocky. Needs a graphics card with ray tracing; see [Graphics](index.md#ray-tracing). **Cost:** less work for the processor than before, but more for the graphics card: in wkbai's performance test, about 5 to 6 ms more graphics-card time a frame than the shadow map they replace (10 ms in all instead of 4.4, Radeon RX 6900 XT). Where the processor holds the game back, as on that test machine, the game still runs faster; on a weaker graphics card it may run slower.
+Mit Gebäudeschatten; standardmäßig aus. Die Sonnenschatten von Gebäuden, Bäumen und Einheiten werden Strahl für Strahl verfolgt statt aus einer Schattenkarte gezeichnet; sie sind also in jeder Entfernung genau und nie klotzig. Braucht eine Grafikkarte mit Raytracing; siehe [Grafik](index.md#ray-tracing). **Kosten:** weniger Arbeit für den Prozessor als vorher, aber mehr für die Grafikkarte: im Leistungstest von wkbai etwa 5 bis 6 ms mehr Grafikkartenzeit pro Bild als die Schattenkarte, die sie ersetzen (insgesamt 10 ms statt 4,4, Radeon RX 6900 XT). Wo der Prozessor das Spiel bremst, wie auf diesem Testcomputer, läuft das Spiel trotzdem schneller; auf einer schwächeren Grafikkarte läuft es vielleicht langsamer.
 
-## Contact shadows <!-- #contact-shadows -->
+## Kontaktschatten <!-- #contact-shadows -->
 
-On (the default): the small shadows where units' feet, fences and walls meet the ground, which the ordinary shadows are too coarse to show. **Cost:** small.
+An (Standard): die kleinen Schatten, wo die Füße von Einheiten, Zäune und Mauern den Boden berühren; die gewöhnlichen Schatten sind zu grob, um sie zu zeigen. **Kosten:** gering.
 
-## Tree ground shadows <!-- #tree-ground-shadows -->
+## Baumschatten am Boden <!-- #tree-ground-shadows -->
 
-On from Low up (off with Original). The sun's shadow map only reaches a stretch in front of the camera, so trees further off stood without shadows. With this on each of them gets a soft shadow on the ground, its foot and its crown's shadow away from the sun, as dark as the ordinary shadows, fading in where those end. Not used with [ray-traced shadows](#ray-traced-shadows), which shade every tree already. **Cost:** small.
+Ab Niedrig an (bei Original aus). Die Schattenkarte der Sonne reicht nur ein Stück weit vor die Kamera, sodass weiter entfernte Bäume ohne Schatten dastanden. Damit bekommt jeder von ihnen einen weichen Schatten am Boden, am Fuß und von der Krone, von der Sonne weg, so dunkel wie die gewöhnlichen Schatten, der dort eingeblendet wird, wo diese enden. Mit [Raytracing-Schatten](#ray-traced-shadows) nicht im Einsatz, denn die geben schon jedem Baum einen Schatten. **Kosten:** gering.
 
-## Light from fires <!-- #light-from-fires -->
+## Licht von Feuern <!-- #light-from-fires -->
 
-On (the default): fires light the ground and the models around them: burning buildings, flaming arrows, fire spells, up to 16 at once. With [Fire](#fire) on Low or High the light is more orange and flickers and sways with the flames; on High it is also stronger and reaches further the more a building is damaged. Fires close together share one larger light, a burning tree lights a wider area, and lit windows keep their light beside a big fire. By day the sun outshines the fires' light; at night it is stronger. Many fires close together don't light the ground any brighter than a few.
+An (Standard): Feuer beleuchten den Boden und die Modelle ringsum: brennende Gebäude, Brandpfeile, Feuerzauber, bis zu 16 gleichzeitig. Mit [Feuer](#fire) auf Niedrig oder Hoch ist das Licht orangefarbener und flackert und schwankt mit den Flammen; auf Hoch ist es außerdem stärker und reicht weiter, je schwerer ein Gebäude beschädigt ist. Dicht beieinander liegende Feuer teilen sich ein größeres Licht, ein brennender Baum beleuchtet einen weiteren Umkreis, und erleuchtete Fenster behalten ihr Licht auch neben einem großen Feuer. Tagsüber überstrahlt die Sonne das Licht der Feuer; nachts ist es stärker. Viele Feuer dicht beieinander beleuchten den Boden nicht heller als einige wenige.
 
-## Fire <!-- #fire -->
+## Feuer <!-- #fire -->
 
-How fires look.
+Wie Feuer aussehen.
 
-- **Original:** the original game's flame pictures.
-- **Low:** drawn flames that rise and flicker, sunk into a burning building rather than standing in front of it, with soot that thins out and fades as it rises, and a column of smoke above a burning building.
-- **High** (the default): Low's flames, finer, with a glow around each fire, a thicker column of smoke and the hot air shimmering above it.
+- **Original:** die Flammenbilder des Originalspiels.
+- **Niedrig:** gezeichnete Flammen, die aufsteigen und flackern und in einem brennenden Gebäude stecken, statt davor zu stehen, mit Ruß, der beim Aufsteigen dünner wird und verblasst, und einer Rauchsäule über einem brennenden Gebäude.
+- **Hoch** (Standard): die Flammen von Niedrig, nur feiner, mit einem Schein um jedes Feuer, einer dichteren Rauchsäule und heißer Luft, die darüber flimmert.
 
-With Low and High, the flames lean and drift with the [wind](../../mechanics/seasons-weather.md#wind), and a burning tree sends up one column of smoke. The [light from fires](#light-from-fires) is more orange and flickers and sways with the flames. Low and High need the enhanced renderers; without them fires look as with Original. Fire is only looks: it changes nothing in the game, and replays stay the same.
+Bei Niedrig und Hoch neigen sich die Flammen und treiben mit dem [Wind](../../mechanics/seasons-weather.md#wind), und von einem brennenden Baum steigt eine einzige Rauchsäule auf. Das [Licht von Feuern](#light-from-fires) ist orangefarbener und flackert und schwankt mit den Flammen. Niedrig und Hoch brauchen die erweiterten Renderer; ohne sie sehen Feuer aus wie bei Original. Feuer ist reine Optik: Es ändert nichts am Spiel, und Wiederholungen bleiben gleich.
 
-## Light from the sky <!-- #light-from-the-sky -->
+## Licht vom Himmel <!-- #light-from-the-sky -->
 
-On (the default): the land and the models are lit by the sky's colours as much as they can see of the sky, so that valleys, the spaces between houses and the shaded sides are darker and coloured by the sky; where the sky is hidden, the sun's light bounced off the ground fills in. Off: the original's simple rule, which keeps every slope at least a little lit. **Cost:** about 0.3 ms.
+An (Standard): Das Land und die Modelle werden von den Farben des Himmels so stark beleuchtet, wie sie vom Himmel sehen können. Täler, die Räume zwischen Häusern und die Schattenseiten sind dadurch dunkler und vom Himmel gefärbt; wo der Himmel verdeckt ist, füllt das vom Boden zurückgeworfene Sonnenlicht auf. Aus: die einfache Regel des Originals, die jeden Hang immer ein wenig beleuchtet. **Kosten:** etwa 0,3 ms.
 
-## Bounced light (dynamic GI) <!-- #bounced-light-dynamic-gi -->
+## Indirektes Licht (dynamische GI) <!-- #bounced-light-dynamic-gi -->
 
-With Light from the sky. The light of the sun, the moon, the sky and fires bounces off the ground and the buildings onto what is around them, in the colour of what it bounced off.
+Mit „Licht vom Himmel“. Das Licht der Sonne, des Mondes, des Himmels und der Feuer wird vom Boden und von den Gebäuden auf die Umgebung zurückgeworfen, in der Farbe dessen, was es zurückwirft.
 
-- **Off** (the default): only the plain bounce of Light from the sky.
-- **Low:** off the ground and the buildings, once.
-- **High:** off the units too, twice, gathered from further away.
-- **Ultra:** High, and the lit windows, fires and lamps of buildings at night give real light from where they are, in their colour.
+- **Aus** (Standard): nur das einfache zurückgeworfene Licht von „Licht vom Himmel“.
+- **Niedrig:** vom Boden und von den Gebäuden, einmal.
+- **Hoch:** auch von den Einheiten, zweimal, aus größerer Entfernung gesammelt.
+- **Ultra:** wie Hoch, und die erleuchteten Fenster, Feuer und Lampen der Gebäude geben nachts echtes Licht von dort, wo sie sind, in ihrer Farbe.
 
-**Cost:** Low about 0.1 ms, High about 0.2 to 0.3 ms; Ultra's window lights add a few hundredths more.
+**Kosten:** Niedrig etwa 0,1 ms, Hoch etwa 0,2 bis 0,3 ms; das Fensterlicht von Ultra kommt mit einigen Hundertsteln dazu.
 
-## Bounced light strength <!-- #bounced-light-strength -->
+## Stärke des indirekten Lichts <!-- #bounced-light-strength -->
 
-With Bounced light on: how strong the bounce is, 0 to 3, default 1.
+Mit „Indirektes Licht“: wie stark das zurückgeworfene Licht ist, 0 bis 3, Standard 1.
 
-## Window light strength (Ultra) <!-- #window-light-strength-ultra -->
+## Stärke des Fensterlichts (Ultra) <!-- #window-light-strength-ultra -->
 
-With Bounced light at Ultra: how strong the light from windows, fires and lamps is, 0 to 3, default 1, on top of the bounce.
+Mit „Indirektes Licht“ auf Ultra: wie stark das Licht von Fenstern, Feuern und Lampen ist, 0 bis 3, Standard 1, zusätzlich zum zurückgeworfenen Licht.
 
-## Night light distance <!-- #night-light-distance -->
+## Reichweite der Nachtlichter <!-- #night-light-distance -->
 
-How far from the point you look at the light of windows, lamps, torches and fires reaches, 100 to 600, default 240. The lights shine at full strength out to 70% of it and fade out towards it, so they come and go smoothly as you move. Further costs a little more with Bounced light at Ultra.
+Wie weit das Licht von Fenstern, Lampen, Fackeln und Feuern reicht, gerechnet von dem Punkt, auf den du schaust, 100 bis 600, Standard 240. Bis 70 % davon leuchten die Lichter mit voller Stärke, danach verblassen sie bis zum Ende; so kommen und gehen sie sanft, wenn du dich bewegst. Eine größere Reichweite kostet mit „Indirektes Licht“ auf Ultra etwas mehr.
 
-## Weather haze (air fog) <!-- #weather-haze-air-fog -->
+## Wetterdunst (Luftnebel) <!-- #weather-haze-air-fog -->
 
-On (the default): the haze in the distance follows the weather. Dry, clear air after rain lets you see far; a humid or hot summer day is hazier; rain, snow and drizzle close the view in, heavy rain and a blizzard most; a drought's dust makes the air warm and hazy; and on a misty morning the fog lies low in the valleys. The far clouds and the far land fade into the same haze, which takes the sky's colour in each direction, brighter towards the sun. The sky itself gets milkier in hazy air. Off: the fog as before, the same distance in any weather. Has no effect when Fog off or Own fog distances is on, or in a game with the lobby's [day and night and seasons](../../ui/frontend/skirmish/weather.md) both off.
+An (Standard): Der Dunst in der Ferne folgt dem Wetter. Trockene, klare Luft nach dem Regen lässt dich weit sehen; ein schwüler oder heißer Sommertag ist dunstiger; Regen, Schnee und Nieselregen verkürzen die Sicht, Starkregen und Schneesturm am meisten; der Staub einer Dürre macht die Luft warm und dunstig; und an einem nebligen Morgen liegt der Nebel tief in den Tälern. Die fernen Wolken und das ferne Land verschwinden im selben Dunst, der in jeder Richtung die Farbe des Himmels annimmt und zur Sonne hin heller ist. Der Himmel selbst wird in dunstiger Luft milchiger. Aus: der Nebel wie früher, bei jedem Wetter gleich weit weg. Bewirkt nichts, wenn „Ohne Nebel“ oder „Eigene Nebelentfernungen“ an ist, oder in einer Partie, in der in der Lobby [Tag und Nacht und Jahreszeiten](../../ui/frontend/skirmish/weather.md) beide aus sind.
 
-- **Cost:** very small.
+- **Kosten:** sehr gering.
 
-## Fog banks (kinds of fog) <!-- #fog-banks-kinds-of-fog -->
+## Nebelbänke (Nebelarten) <!-- #fog-banks-kinds-of-fog -->
 
-On (from High up): in a game with the lobby's [Kinds of fog](../../ui/frontend/skirmish/weather.md#kinds-of-fog), morning fog, sea fog and the cloud on the hilltops are drawn where they lie, as banks with a top. Off: a thin low fog all over the map stands for morning and sea fog, and the cloud on the hills isn't drawn. The rules are the same either way: sight is short where the fog lies, drawn or not. Needs Weather haze.
+An (ab Hoch): In einer Partie mit [Nebelarten](../../ui/frontend/skirmish/weather.md#kinds-of-fog) aus der Lobby werden Morgennebel, Seenebel und die Wolke auf den Hügelkuppen dort gezeichnet, wo sie liegen, als Bänke mit einer Obergrenze. Aus: Ein dünner, niedriger Nebel über der ganzen Karte steht für Morgen- und Seenebel, und die Wolke auf den Hügeln wird nicht gezeichnet. Die Regeln sind in beiden Fällen gleich: Wo der Nebel liegt, ist die Sichtweite kurz, ob gezeichnet oder nicht. Braucht „Wetterdunst“.
 
-- **Cost:** small, and none while there is no such fog.
+- **Kosten:** gering und keine, solange es keinen solchen Nebel gibt.
 
-## Ambient occlusion <!-- #ambient-occlusion -->
+## Umgebungsverdeckung <!-- #ambient-occlusion -->
 
-On (the default): corners, the ground under buildings and the spaces between things are a little darker, as they are in real light. **Cost:** small.
+An (Standard): Ecken, der Boden unter Gebäuden und die Räume zwischen den Dingen sind etwas dunkler, wie in echtem Licht. **Kosten:** gering.
 
-## Ambient occlusion strength <!-- #ambient-occlusion-strength -->
+## Stärke der Umgebungsverdeckung <!-- #ambient-occlusion-strength -->
 
-With Ambient occlusion on: how much darker those places get, 0 (not at all) to 1, default 0.7. How far it reaches is set in the [settings file](../config-file.md#ssaoradius).
+Mit Umgebungsverdeckung: wie viel dunkler diese Stellen werden, 0 (gar nicht) bis 1, Standard 0,7. Wie weit sie reicht, wird in der [Einstellungsdatei](../config-file.md#ssaoradius) festgelegt.
 
-> wkbai: the original has the building shadows (at Original detail, without walls), the round unit shadows and its own simple lighting. The rest of this page is wkbai's own.
+> wkbai: Das Original hat die Gebäudeschatten (mit den Details von Original, ohne Mauern), die runden Schatten der Einheiten und seine eigene einfache Beleuchtung. Alles andere auf dieser Seite gibt es nur in wkbai.

@@ -1,43 +1,43 @@
 ---
-title: Hosting a saved game
+title: Ein gespeichertes Spiel hosten
 order: 30
 translation-of: 553d30cf6f92
 ---
 
-# Hosting a saved game <!-- #hosting-a-saved-game -->
+# Ein gespeichertes Spiel hosten <!-- #hosting-a-saved-game -->
 
-Carries on with a saved multiplayer game. Each human player of the saved game gets a row; you decide who plays it: you, a guest, or an AI General.
+Setzt ein gespeichertes Mehrspielerspiel fort. Jeder menschliche Spieler des Spielstands bekommt eine Zeile; du legst fest, wer ihn spielt: du, ein Gast oder ein KI-General.
 
-![The saved game's lobby](shot:frontend-mpload)
+![Die Lobby des gespeicherten Spiels](shot:frontend-mpload)
 
-## Saved players <!-- #saved-players -->
+## Gespeicherte Spieler <!-- #saved-players -->
 
-One row per human player in the save: "saved player -> played by". Players are matched by name by themselves: your own name takes your old side, and a guest who joins with the name of a saved player takes that player's side. Click a row to select it.
+Eine Zeile je menschlichem Spieler im Spielstand: „Gespeicherter Spieler -> gespielt von“. Die Spieler werden von selbst nach Namen zugeordnet: Dein eigener Name übernimmt deine alte Seite, und ein Gast mit dem Namen eines gespeicherten Spielers übernimmt dessen Seite. Ein Klick wählt eine Zeile aus.
 
-## Me <!-- #me -->
+## Ich <!-- #me -->
 
-You play the selected saved player. The side you played before goes to an AI General.
+Du spielst den gewählten gespeicherten Spieler. Die Seite, die du vorher hattest, geht an einen KI-General.
 
-## AI General <!-- #ai-general -->
+## KI-General <!-- #ai-general -->
 
-An AI General plays the selected saved player.
+Ein KI-General spielt den gewählten gespeicherten Spieler.
 
-## The guests <!-- #the-guests -->
+## Die Gäste <!-- #the-guests -->
 
-The guests who have joined. A click on a guest gives them the selected saved player; the number of the side they play follows their name.
+Die Gäste, die beigetreten sind. Ein Klick auf einen Gast gibt ihm den gewählten gespeicherten Spieler; hinter seinem Namen steht die Nummer der Seite, die er spielt.
 
 ## Chat <!-- #chat -->
 
-Under the guests: type and press Enter to send.
+Unter den Gästen: Schreib etwas und drücke die Eingabetaste, um es zu senden.
 
-## Offer on <!-- #offer-on -->
+## Anbieten über <!-- #offer-on -->
 
-As in the [host's lobby](host.md#offer-on): where the game is offered.
+Wie in der [Lobby des Hosts](host.md#offer-on): wo das Spiel angeboten wird.
 
-## Start <!-- #start -->
+## Starten <!-- #start -->
 
-Loads the saved game with these players. You need a side of your own, and every guest needs one. Sides nobody takes are played by AI Generals.
+Lädt das gespeicherte Spiel mit diesen Spielern. Du brauchst eine eigene Seite, und jeder Gast auch. Seiten, die niemand nimmt, spielen KI-Generäle.
 
-## Back <!-- #back -->
+## Zurück <!-- #back -->
 
-Stops hosting and returns to the Multiplayer screen. Esc does the same.
+Beendet das Hosten und führt zurück zur Seite „Mehrspieler“. Esc tut dasselbe.

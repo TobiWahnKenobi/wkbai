@@ -1,59 +1,59 @@
 ---
-title: Options
+title: Optionen
 order: 30
 translation-of: 67ac7608e9a7
 ---
 
-# Options <!-- #options -->
+# Optionen <!-- #options -->
 
-wkbai's settings: graphics, controls and keys, the interface, sound, the display, online play and agent control. Every setting has its own entry in these pages, with what it does, its range and its default, and for graphics what it costs.
+Die Einstellungen von wkbai: Grafik, Steuerung und Tasten, Oberfläche, Ton, Anzeige, Online-Spiel und Agentensteuerung. Jede Einstellung hat auf diesen Seiten ihren eigenen Eintrag: was sie tut, ihren Bereich, ihren Standardwert und bei der Grafik, was sie kostet.
 
-![The Options screen, Graphics > View and fog](shot:options-view)
+![Der Optionenbildschirm, Grafik > Sicht und Nebel](shot:options-view)
 
-> wkbai: wkbai's other windows (Statistics, Timeline, the map editor's panels, the environment panel and the developer windows) are drawn in Warrior Kings' colours: dark brown windows, bronze title bars, tabs and buttons, gold check marks and sliders, and parchment text.
+> wkbai: Die anderen Fenster von wkbai (Statistik, Zeitleiste, die Fenster des Karteneditors, das Umgebungsfenster und die Entwicklerfenster) sind in den Farben von Warrior Kings gehalten: dunkelbraune Fenster, bronzene Titelleisten, Reiter und Schaltflächen, goldene Häkchen und Regler und Text in Pergamentfarbe.
 
-## Opening the options <!-- #opening-the-options -->
+## Die Optionen öffnen <!-- #opening-the-options -->
 
-- **From the main menu:** Options.
-- **In a game:** Esc, then Options, or **F10** at any time (the key [`openOptions`](help:key/openOptions) can be changed). The game stays open behind, and most changes show at once.
+- **Im Hauptmenü:** Optionen.
+- **Im Spiel:** Esc, dann Optionen, oder jederzeit **F10** (die Taste [`openOptions`](help:key/openOptions) lässt sich ändern). Das Spiel bleibt dahinter offen, und die meisten Änderungen siehst du sofort.
 
-## The tabs <!-- #the-tabs -->
+## Die Reiter <!-- #the-tabs -->
 
-The top row of tabs holds the groups; Graphics, Controls and Sound have a second row with their pages.
+Die obere Reihe der Reiter enthält die Gruppen; Grafik, Steuerung und Ton haben eine zweite Reihe mit ihren Seiten.
 
-| Tab | Pages |
+| Reiter | Seiten |
 |---|---|
-| **Graphics** | [Quality](graphics/quality.md), [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
-| **Controls** | [Keyboard](controls/keyboard.md), [Mouse](controls/mouse.md), [Camera](controls/camera.md) |
-| **Interface** | [Interface](interface.md) |
-| **Sound** | [General](sound.md), [Ambience](ambience.md) |
+| **Grafik** | [Qualität](graphics/quality.md), [Sicht und Nebel](graphics/view-fog.md), [Himmel und Wetter](graphics/sky-weather.md), [Schatten und Licht](graphics/shadows-light.md), [Wasser](graphics/water.md), [Gelände und Gras](graphics/terrain-grass.md), [Modelle](graphics/models.md), [Bild](graphics/picture.md), [Kantenglättung](graphics/anti-aliasing.md), [Effekte](graphics/effects.md) |
+| **Steuerung** | [Tastatur](controls/keyboard.md), [Maus](controls/mouse.md), [Kamera](controls/camera.md) |
+| **Oberfläche** | [Oberfläche](interface.md) |
+| **Ton** | [Allgemein](sound.md), [Umgebung](ambience.md) |
 | **System** | [System](system.md) |
 | **Online** | [Online](online.md) |
-| **Agent control** | [Agent control](agent-control.md) |
+| **Agentensteuerung** | [Agentensteuerung](agent-control.md) |
 
-Each group remembers the page you had open in it. Some settings have no place in the menus at all; they are listed in [settings without a menu](config-file.md).
+Jede Gruppe merkt sich, welche Seite du darin offen hattest. Einige Einstellungen haben gar keinen Platz in den Menüs; sie stehen unter [Einstellungen ohne Menü](config-file.md).
 
-## The kinds of setting <!-- #the-kinds-of-setting -->
+## Die Arten von Einstellungen <!-- #the-kinds-of-setting -->
 
-- **On / Off:** a button that switches the setting.
-- **Choice:** a button showing the current choice; each click takes the next one, and after the last comes the first again.
-- **Slider:** drag the knob; the value is shown after it.
-- **Text:** a field to type in; a grey hint shows while it is empty, and the default applies then.
-- **Greyed out:** a setting that has no effect with the others as they are (its entry says what it needs).
-- **(after a restart):** the setting is saved with OK, but takes effect the next time wkbai starts.
-- **More than fits:** a scrollbar along the page's right edge: drag it, click the track to jump there, or use the mouse wheel.
+- **An / Aus:** eine Schaltfläche, die die Einstellung umschaltet.
+- **Auswahl:** eine Schaltfläche mit der aktuellen Wahl; jeder Klick nimmt die nächste, und nach der letzten kommt wieder die erste.
+- **Regler:** Zieh den Knopf; der Wert steht dahinter.
+- **Text:** ein Feld zum Hineinschreiben; ist es leer, steht dort ein grauer Hinweis, und es gilt der Standard.
+- **Ausgegraut:** eine Einstellung, die mit den anderen in ihrem jetzigen Stand nichts bewirkt (ihr Eintrag sagt, was sie braucht).
+- **(nach einem Neustart):** Die Einstellung wird mit OK gespeichert, gilt aber erst, wenn wkbai das nächste Mal startet.
+- **Mehr, als hineinpasst:** eine Bildlaufleiste am rechten Rand der Seite: Zieh sie, klicke in die Leiste, um dorthin zu springen, oder nimm das Mausrad.
 
-## OK and Cancel <!-- #ok-and-cancel -->
+## OK und Abbrechen <!-- #ok-and-cancel -->
 
-- **OK** saves every change to the settings file `wkconfig.json` and applies those that need it, such as the sound volumes, the Extend map and the online settings.
-- **Cancel** (or Esc) puts every setting back as it was when you opened the Options, keys included.
+- **OK** speichert alle Änderungen in der Einstellungsdatei `wkconfig.json` und wendet die an, die darauf warten, etwa die Lautstärken, „Karte erweitern“ und die Online-Einstellungen.
+- **Abbrechen** (oder Esc) stellt alles wieder so ein, wie es beim Öffnen der Optionen war, auch die Tasten.
 
-## Default <!-- #default -->
+## Standard <!-- #default -->
 
-On every Graphics page except Quality, the **Default** button at the bottom left puts that page's settings back to wkbai's defaults. Those are not the settings of your [graphics quality](graphics/quality.md): to get these back, choose the quality again. The other pages are left as they are. OK keeps the change; Cancel undoes it with the rest.
+Auf jeder Grafikseite außer „Qualität“ setzt die Schaltfläche **Standard** unten links die Einstellungen dieser Seite auf die Standardwerte von wkbai zurück. Das sind nicht die Einstellungen deiner [Grafikqualität](graphics/quality.md): Um diese zurückzubekommen, wähle die Qualität erneut. Die anderen Seiten bleiben, wie sie sind. OK behält die Änderung; Abbrechen macht sie mit allem anderen rückgängig.
 
-## Where to start with graphics <!-- #where-to-start-with-graphics -->
+## Wo du bei der Grafik anfängst <!-- #where-to-start-with-graphics -->
 
-See [Graphics](graphics/index.md) for what each page does, which settings cost the most, and what to turn down on a slower computer.
+Unter [Grafik](graphics/index.md) steht, was jede Seite tut, welche Einstellungen am meisten kosten und was du auf einem langsameren Computer herunterstellst.
 
-> wkbai: the original's Options have a handful of settings on a few pages. wkbai's are its own, many times more, drawn with the original's sliders and buttons. The original's own switches that still matter (Camera Snapping, Single click selects all units, 3D Sound) are here too.
+> wkbai: Das Original hat in seinen Optionen eine Handvoll Einstellungen auf wenigen Seiten. wkbai hat eigene und um ein Vielfaches mehr, gezeichnet mit den Reglern und Schaltflächen des Originals. Die Schalter des Originals, die noch eine Rolle spielen („Kamera rastet ein“, „Ein Klick wählt alle Einheiten“, „3D-Ton“), sind auch hier.

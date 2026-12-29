@@ -1,57 +1,57 @@
 ---
-title: Load Game
+title: Spiel laden
 order: 30
 translation-of: d4066010c7a5
 ---
 
-# Load Game <!-- #load-game -->
+# Spiel laden <!-- #load-game -->
 
-Opens a saved game, or plays back a recorded one. You reach it from the [main menu](main.md) and from the [in-game menu](ingame-menu.md).
+Öffnet einen Spielstand oder spielt ein aufgezeichnetes Spiel ab. Du kommst aus dem [Hauptmenü](main.md) und aus dem [Spielmenü](ingame-menu.md) hierher.
 
-![Load Game with the saved games listed](shot:frontend-load)
+![„Spiel laden“ mit der Liste der Spielstände](shot:frontend-load)
 
-## The tabs <!-- #the-tabs -->
+## Die Reiter <!-- #the-tabs -->
 
-- **Skirmish:** every saved game: the ones you saved, and the scenario saves that come with the game (such as "Marjoria's Keep").
-- **Campaign** and **Multiplayer:** greyed out for now. Saved games aren't sorted by mode yet, so all of them are under Skirmish.
-- **Replays:** the recorded games, see below.
+- **Gefecht:** alle Spielstände: deine eigenen und die Szenarien, die dem Spiel als Spielstand beiliegen (zum Beispiel „Marjoria's Keep“).
+- **Kampagne** und **Mehrspieler:** vorerst grau. Spielstände sind noch nicht nach Spielart sortiert, deshalb stehen alle unter „Gefecht“.
+- **Aufzeichnungen:** die aufgezeichneten Spiele, siehe unten.
 
-## The list <!-- #the-list -->
+## Die Liste <!-- #the-list -->
 
-One row per saved game, by name. Click one to select it; a double click loads it at once. The mouse wheel scrolls; with more games than fit, so does the scrollbar on the right.
+Eine Zeile je Spielstand, mit seinem Namen. Ein Klick wählt ihn aus, ein Doppelklick lädt ihn sofort. Das Mausrad scrollt; passen nicht alle Spielstände hinein, geht es auch mit der Bildlaufleiste rechts.
 
-## Replays <!-- #replays -->
+## Aufzeichnungen <!-- #replays -->
 
-The games recorded with **Record game** on the skirmish lobby's [Settings tab](skirmish/settings.md#record-game), newest first, with four columns:
+Die Spiele, die mit **Spiel aufzeichnen** im [Reiter „Einstellungen“](skirmish/settings.md#record-game) der Gefechtslobby aufgenommen wurden, die neuesten zuerst, in vier Spalten:
 
-- **Name:** the recording's name (at first the map, the date and the time).
-- **Map:** the map it was played on.
-- **Recorded:** when.
-- **Length:** how long the game ran.
+- **Name:** der Name der Aufzeichnung (am Anfang Karte, Datum und Uhrzeit).
+- **Karte:** die Karte, auf der gespielt wurde.
+- **Aufgezeichnet:** wann.
+- **Länge:** wie lange das Spiel dauerte.
 
-A replay plays the whole game again in the game itself, as it happened, with no fog of war. While it plays you can pause it, change its speed and jump forward; see [watching a replay](help:ui/hud/replay).
+Eine Aufzeichnung spielt das ganze Spiel im Spiel selbst noch einmal ab, genau wie es war, und ohne Kriegsnebel. Dabei kannst du anhalten, das Tempo ändern und vorspringen; siehe [Eine Aufzeichnung ansehen](help:ui/hud/replay).
 
-![The Replays tab](shot:frontend-load-replays)
+![Der Reiter „Aufzeichnungen“](shot:frontend-load-replays)
 
-## Load <!-- #load -->
+## Laden <!-- #load -->
 
-Loads the selected saved game, or starts the selected replay. A double click on a row does the same.
+Lädt den gewählten Spielstand oder startet die gewählte Aufzeichnung. Ein Doppelklick auf eine Zeile tut dasselbe.
 
-## Rename <!-- #rename -->
+## Umbenennen <!-- #rename -->
 
-On the Replays tab only: gives the selected recording a new name. A box opens with the name to change; **OK** (or Enter) keeps the new name, **Cancel** (or Esc) leaves it as it was. Only the shown name changes, not the recording's folder.
+Nur im Reiter „Aufzeichnungen“: gibt der gewählten Aufzeichnung einen neuen Namen. Ein Fenster mit dem Namen öffnet sich; **OK** (oder die Eingabetaste) übernimmt den neuen, **Abbrechen** (oder Esc) lässt den alten. Nur der angezeigte Name ändert sich, nicht der Ordner der Aufzeichnung.
 
-## Delete <!-- #delete -->
+## Löschen <!-- #delete -->
 
-Deletes the selected saved game after asking you. Only saves you made yourself can be deleted; the game's own saves and levels can't, and the button stays grey for them. The save's side files go with it.
+Löscht nach einer Rückfrage den gewählten Spielstand. Löschen kannst du nur Spielstände, die du selbst angelegt hast; bei denen des Spiels und bei Levels bleibt die Schaltfläche grau. Die Begleitdateien des Spielstands werden mit gelöscht.
 
-## Back <!-- #back -->
+## Zurück <!-- #back -->
 
-Returns to the screen you came from. Esc does the same.
+Führt auf die Seite zurück, von der du gekommen bist. Esc tut dasselbe.
 
 ## Tipps <!-- #tips -->
 
-- Your saves are in your user folder, `%APPDATA%\wkbai\saved\Save_Games`, never in the game folder.
-- A saved multiplayer game is continued from [Multiplayer > Load Game](multiplayer/index.md#load-game), not from here, so that the other players can take their places again.
+- Deine Spielstände liegen in deinem Benutzerordner, `%APPDATA%\wkbai\saved\Save_Games`, nie im Spielordner.
+- Ein gespeichertes Mehrspielerspiel setzt du nicht hier fort, sondern unter [Mehrspieler > Spiel laden](multiplayer/index.md#load-game), damit die anderen Spieler ihre Plätze wieder einnehmen können.
 
-> wkbai: replays are wkbai's own. Saves are written in the original game's own text format.
+> wkbai: Aufzeichnungen gibt es nur in wkbai. Spielstände werden im eigenen Textformat des Originalspiels geschrieben.

@@ -1,76 +1,76 @@
 ---
-title: Anti-aliasing
+title: Kantenglättung
 order: 80
 translation-of: 1a9266bccc36
 ---
 
-# Anti-aliasing <!-- #anti-aliasing -->
+# Kantenglättung <!-- #anti-aliasing -->
 
-Smooth edges, rendering at a lower resolution and scaling up for speed, sharpening, and the sharpness of textures seen at a low angle.
+Glatte Kanten, Zeichnen in niedrigerer Auflösung mit anschließendem Vergrößern für mehr Tempo, Schärfen und die Schärfe von Texturen, die du in flachem Winkel siehst.
 
-![Graphics > Anti-aliasing](shot:options-quality)
+![Grafik > Kantenglättung](shot:options-quality)
 
-## Anti-aliasing <!-- #anti-aliasing -->
+## Kantenglättung <!-- #anti-aliasing -->
 
-How jagged edges are smoothed:
+Wie gezackte Kanten geglättet werden:
 
-- **Off:** no smoothing; edges and thin lines shimmer as the camera moves.
-- **FXAA** (the default): a quick pass that softens edges in the finished picture.
-- **TAA:** the camera shifts by a fraction of a pixel each frame and the frames are blended; smoother edges with no shimmer, a little softer (Sharpening makes up for it).
-- **AMD FSR 3.1:** AMD's temporal anti-aliasing at full resolution, which also follows how things move: the cleanest edges and the least smearing.
+- **Aus:** keine Glättung; Kanten und dünne Linien flimmern, wenn sich die Kamera bewegt.
+- **FXAA** (Standard): ein schneller Durchgang, der die Kanten im fertigen Bild weicher macht.
+- **TAA:** Die Kamera verschiebt sich in jedem Bild um den Bruchteil eines Pixels, und die Bilder werden überblendet; glattere Kanten ohne Flimmern, etwas weicher (das gleicht „Schärfen“ aus).
+- **AMD FSR 3.1:** AMDs zeitliche Kantenglättung in voller Auflösung, die auch verfolgt, wie sich Dinge bewegen: die saubersten Kanten und das geringste Verwischen.
 
-Greyed out while Upscaling is on with the FSR 3.1 or FSR 4 upscaler, which smooths edges itself. **Cost:** FXAA and TAA almost nothing; FSR 3.1 at full resolution about 0.5 ms.
+Ausgegraut, solange die Hochskalierung mit dem Upscaler FSR 3.1 oder FSR 4 läuft, der die Kanten selbst glättet. **Kosten:** FXAA und TAA fast nichts; FSR 3.1 in voller Auflösung etwa 0,5 ms.
 
-## Upscaling (AMD FSR) <!-- #upscaling-amd-fsr -->
+## Hochskalierung (AMD FSR) <!-- #upscaling-amd-fsr -->
 
-Draws the 3D scene at a lower resolution and scales it up to the window, which makes each frame faster. The interface stays sharp at the window's own resolution.
+Zeichnet die 3D-Szene in niedrigerer Auflösung und vergrößert sie auf das Fenster; so wird jedes Bild schneller fertig. Die Oberfläche bleibt scharf, in der Auflösung des Fensters.
 
-- **Off** (the default): the window's resolution.
-- **Ultra quality:** 77 % of the width and height.
-- **Quality:** 67 %.
-- **Balanced:** 59 %.
-- **Performance:** 50 %.
+- **Aus** (Standard): die Auflösung des Fensters.
+- **Ultra-Qualität:** 77 % der Breite und Höhe.
+- **Qualität:** 67 %.
+- **Ausgewogen:** 59 %.
+- **Leistung:** 50 %.
 
-**Cost:** it saves time instead. In one measurement, FSR 3.1 at Quality took 2.2 ms a frame against 2.6 ms with TAA at full resolution; Performance 2.1 ms. The gain is largest on a slow graphics card or a large window.
+**Kosten:** Sie spart stattdessen Zeit. In einer Messung brauchte FSR 3.1 bei Qualität 2,2 ms pro Bild gegenüber 2,6 ms mit TAA in voller Auflösung, bei Leistung 2,1 ms. Am meisten bringt es bei einer langsamen Grafikkarte oder einem großen Fenster.
 
 ## Upscaler <!-- #upscaler -->
 
-With Upscaling on: which AMD FSR does the scaling.
+Mit Hochskalierung: welches AMD FSR das Vergrößern übernimmt.
 
-- **FSR 1:** scales the finished, anti-aliased picture up; quick, a little softer.
-- **FSR 3.1** (the default): smooths edges and scales up together, using the frames before; sharper and steadier. It takes the place of the Anti-aliasing setting.
-- **FSR 4.1** (shown with its version, such as *FSR 4.1.2*): AMD's upscaler that learned from pictures; the finest detail and the steadiest edges, also in motion. Only in the list once you have [added AMD's FSR 4 files](#amd-fsr-4) and your graphics card can run it. Like FSR 3.1, it takes the place of the Anti-aliasing setting.
+- **FSR 1:** vergrößert das fertige, geglättete Bild; schnell, etwas weicher.
+- **FSR 3.1** (Standard): glättet Kanten und vergrößert in einem Schritt und nutzt dazu die vorigen Bilder; schärfer und ruhiger. Es tritt an die Stelle der Einstellung „Kantenglättung“.
+- **FSR 4.1** (mit seiner Version angezeigt, etwa *FSR 4.1.2*): AMDs Upscaler, der aus Bildern gelernt hat; die feinsten Details und die ruhigsten Kanten, auch in Bewegung. Steht erst in der Liste, wenn du [die FSR-4-Dateien von AMD hinzugefügt](#amd-fsr-4) hast und deine Grafikkarte es ausführen kann. Wie FSR 3.1 tritt es an die Stelle der Einstellung „Kantenglättung“.
 
-**Cost** of the upscaler itself, measured on a Radeon RX 6900 XT scaling 1280 × 720 to 1920 × 1080 (Quality): FSR 3.1 about 0.5 ms a frame, FSR 4.1 about 1.9 ms with Direct3D 12 and about 5 ms with Vulkan.
+**Kosten** des Upscalers selbst, gemessen auf einer Radeon RX 6900 XT beim Vergrößern von 1280 × 720 auf 1920 × 1080 (Qualität): FSR 3.1 etwa 0,5 ms pro Bild, FSR 4.1 etwa 1,9 ms mit Direct3D 12 und etwa 5 ms mit Vulkan.
 
 ## AMD FSR 4 <!-- #amd-fsr-4 -->
 
-FSR 4 runs only through AMD's own signed files, which AMD licenses differently from wkbai, so wkbai can't include them. You add them yourself:
+FSR 4 läuft nur über AMDs eigene signierte Dateien. AMD gibt sie unter einer anderen Lizenz heraus als wkbai seine, deshalb kann wkbai sie nicht mitliefern. Du fügst sie selbst hinzu:
 
-1. Download AMD's FSR SDK, version 2.4.0 or later, from [its releases page](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/releases).
-2. From its `Kits\FidelityFX\signedbin` folder, copy these four files into `plugins\fsr4` in wkbai's folder, beside `wkbai_fsr4.dll`:
-   - `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll` (for Direct3D 12)
-   - `amd_fidelityfx_loader_vk.dll` and `amd_fidelityfx_upscaler_vk.dll` (for [Vulkan](../system.md#renderer))
-3. Start wkbai, set an **Upscaling** level and choose **FSR 4.1** as the **Upscaler**.
+1. Lade das FSR SDK von AMD, Version 2.4.0 oder neuer, von [seiner Download-Seite](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/releases) herunter.
+2. Kopiere aus seinem Ordner `Kits\FidelityFX\signedbin` diese vier Dateien nach `plugins\fsr4` im Ordner von wkbai, neben `wkbai_fsr4.dll`:
+   - `amd_fidelityfx_loader_dx12.dll` und `amd_fidelityfx_upscaler_dx12.dll` (für Direct3D 12)
+   - `amd_fidelityfx_loader_vk.dll` und `amd_fidelityfx_upscaler_vk.dll` (für [Vulkan](../system.md#renderer))
+3. Starte wkbai, stelle eine Stufe der **Hochskalierung** ein und wähle **FSR 4.1** als **Upscaler**.
 
-**What it needs:**
+**Was es braucht:**
 
-- **Radeon RX 9000** (RDNA 4): runs AMD's full model.
-- **Radeon RX 7000** (RDNA 3): a lighter model of the same upscaler.
-- **Radeon RX 6000** (RDNA 2): the same lighter model, but only with **AMD Software: Adrenalin Edition 26.10.1** (October 2026) or later.
-- **Vulkan** and Ryzen processors with Radeon graphics also need Adrenalin 26.10.1 or later.
-- Windows 10 or 11.
+- **Radeon RX 9000** (RDNA 4): führt AMDs volles Modell aus.
+- **Radeon RX 7000** (RDNA 3): ein leichteres Modell desselben Upscalers.
+- **Radeon RX 6000** (RDNA 2): dasselbe leichtere Modell, aber nur mit **AMD Software: Adrenalin Edition 26.10.1** (Oktober 2026) oder neuer.
+- **Vulkan** und Ryzen-Prozessoren mit Radeon-Grafik brauchen ebenfalls Adrenalin 26.10.1 oder neuer.
+- Windows 10 oder 11.
 
-On any other graphics card AMD's files offer only FSR 3.1, so FSR 4.1 doesn't appear and wkbai's own FSR 3.1 stays.
+Auf jeder anderen Grafikkarte bieten AMDs Dateien nur FSR 3.1 an; FSR 4.1 erscheint dann nicht, und es bleibt bei wkbais eigenem FSR 3.1.
 
-**If FSR 4.1 doesn't appear:** a file is missing or not signed by AMD, the driver is too old, or the card can't run it. wkbai then keeps FSR 3.1, and if FSR 4 stops working during a game it changes over to FSR 3.1 by itself. To see why, start `wkbai.exe` from a command prompt: its output says what the FSR 4 plugin found.
+**Wenn FSR 4.1 nicht erscheint:** Eine Datei fehlt oder ist nicht von AMD signiert, der Treiber ist zu alt oder die Karte kann es nicht ausführen. wkbai bleibt dann bei FSR 3.1, und wenn FSR 4 während einer Partie aussetzt, wechselt es von selbst zu FSR 3.1. Willst du den Grund wissen, starte `wkbai.exe` aus einer Eingabeaufforderung: Die Ausgabe sagt, was das FSR-4-Plugin gefunden hat.
 
-## Sharpening <!-- #sharpening -->
+## Schärfen <!-- #sharpening -->
 
-With Upscaling on, or Anti-aliasing at TAA or FSR 3.1: how much the picture is sharpened afterwards, 0 (soft) to 1 (sharpest). Default 0.8.
+Mit Hochskalierung oder mit „Kantenglättung“ auf TAA oder FSR 3.1: wie stark das Bild danach geschärft wird, 0 (weich) bis 1 (am schärfsten). Standard 0,8.
 
-## Anisotropic filtering <!-- #anisotropic-filtering -->
+## Anisotrope Filterung <!-- #anisotropic-filtering -->
 
-Keeps the textures of the ground, the water and the models sharp where you see them at a low angle, as on distant ground: **Off**, **2x**, **4x**, **8x** or **16x** (the default). Takes effect after a restart (or with the next map). **Cost:** very small on today's graphics cards.
+Hält die Texturen des Bodens, des Wassers und der Modelle scharf, wo du sie in flachem Winkel siehst, etwa auf fernem Boden: **Aus**, **2x**, **4x**, **8x** oder **16x** (Standard). Gilt nach einem Neustart (oder ab der nächsten Karte). **Kosten:** auf heutigen Grafikkarten sehr gering.
 
-> wkbai: the original has no anti-aliasing or upscaling; these are wkbai's own. AMD FidelityFX Super Resolution (FSR) is AMD's technique; FSR 1 and 3.1 are used under their open-source licence. wkbai's FSR 4 plugin is wkbai's own code under the MIT licence; AMD's FSR 4 files are AMD's and not part of wkbai.
+> wkbai: Das Original hat weder Kantenglättung noch Hochskalierung; beides gibt es nur in wkbai. AMD FidelityFX Super Resolution (FSR) ist eine Technik von AMD; FSR 1 und 3.1 werden unter ihrer Open-Source-Lizenz genutzt. Das FSR-4-Plugin von wkbai ist eigener Code von wkbai unter der MIT-Lizenz; die FSR-4-Dateien von AMD gehören AMD und sind nicht Teil von wkbai.

@@ -1,34 +1,34 @@
 ---
-title: Save Game As
+title: Speichern unter
 order: 35
 translation-of: 930477d27d97
 ---
 
-# Save Game As <!-- #save-game-as -->
+# Speichern unter <!-- #save-game-as -->
 
-Saves the game you are playing under a name. It opens from the [in-game menu](ingame-menu.md) (Esc) with **Save Game As**, and with **Save Game** the first time you save a game.
+Speichert das laufende Spiel unter einem Namen. Das Fenster öffnet sich aus dem [Spielmenü](ingame-menu.md) (Esc) mit **Speichern unter** und, wenn du ein Spiel zum ersten Mal speicherst, auch mit **Spiel speichern**.
 
-![The Save Game As window](shot:frontend-save)
+![Das Fenster „Speichern unter“](shot:frontend-save)
 
-## The list of saves <!-- #the-list-of-saves -->
+## Die Liste der Spielstände <!-- #the-list-of-saves -->
 
-Your saved games so far. Clicking one fills in its name below, so that you can save over it. A double click saves over it straight away (after the question).
+Deine bisherigen Spielstände. Ein Klick trägt den Namen unten ein, damit du den Spielstand überschreiben kannst. Ein Doppelklick überschreibt ihn sofort (nach der Rückfrage).
 
-## Filename <!-- #filename -->
+## Dateiname <!-- #filename -->
 
-The name to save under. It starts with the name this game was last saved as. Characters a file name can't hold (`\ / : * ? " < > |`) are ignored, and a name of dots only isn't accepted.
+Der Name für den Spielstand. Vorgegeben ist der, unter dem du dieses Spiel zuletzt gespeichert hast. Zeichen, die in Dateinamen nicht erlaubt sind (`\ / : * ? " < > |`), werden ignoriert, und ein Name nur aus Punkten wird nicht angenommen.
 
-## Save <!-- #save -->
+## Speichern <!-- #save -->
 
-Saves the game. If a save of that name exists, you are asked whether to overwrite it. Enter in the name field does the same. When the save is written, "Game saved successfully" appears and you are back in the in-game menu; if it can't be written, a message says so. Every save is written beside its place first, flushed to the disk and put in place only once it is whole: if the game stops partway or the power goes, or the older save can't be replaced (a read-only file, say), the older save is kept as it was. What a stopped save left behind is cleared away.
+Speichert das Spiel. Gibt es schon einen Spielstand mit diesem Namen, wirst du gefragt, ob er überschrieben werden soll. Die Eingabetaste im Namensfeld tut dasselbe. Ist der Spielstand geschrieben, erscheint „Spiel gespeichert“, und du bist wieder im Spielmenü; lässt er sich nicht schreiben, sagt dir das eine Meldung. Jeder Spielstand wird zuerst neben seinem Platz geschrieben, vollständig auf den Datenträger gebracht und erst dann an seine Stelle gesetzt, wenn er ganz ist: Bricht das Spiel mittendrin ab, fällt der Strom aus oder lässt sich der ältere Spielstand nicht ersetzen (etwa weil die Datei schreibgeschützt ist), bleibt der ältere, wie er war. Reste eines abgebrochenen Speicherns werden aufgeräumt.
 
-## Back <!-- #back -->
+## Zurück <!-- #back -->
 
-Returns to the in-game menu without saving.
+Führt zurück ins Spielmenü, ohne zu speichern.
 
 ## Tipps <!-- #tips -->
 
-- **Save Game** in the in-game menu saves straight over the last name used, without this window.
-- Saving works in single player and for the host of a multiplayer game. A guest in someone else's game can't save; the buttons are grey.
+- **Spiel speichern** im Spielmenü überschreibt direkt den zuletzt benutzten Namen, ohne dieses Fenster.
+- Speichern können Einzelspieler und der Host eines Mehrspielerspiels. Ein Gast im Spiel eines anderen kann nicht speichern; die Schaltflächen sind dann grau.
 
-> wkbai: saves are written in the original game's own format, so they look like the original's saves. A few things the original keeps are not saved yet: the AI's progress through its plan starts again after loading.
+> wkbai: Spielstände werden im Format des Originalspiels geschrieben und sehen deshalb aus wie die des Originals. Einiges, was das Original festhält, wird noch nicht gespeichert: Nach dem Laden beginnt die KI ihren Plan wieder von vorn.

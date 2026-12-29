@@ -1,124 +1,124 @@
 ---
-title: Terrain and grass
+title: Gelände und Gras
 order: 50
 translation-of: a548599176f7
 ---
 
-# Terrain and grass <!-- #terrain-and-grass -->
+# Gelände und Gras <!-- #terrain-and-grass -->
 
-The ground: its shape and sheen, the land drawn beyond the map's edge, the grass on it, and how trees and grass move in the wind.
+Der Boden: seine Form und sein Glanz, das Land, das jenseits des Kartenrands gezeichnet wird, das Gras darauf und wie sich Bäume und Gras im Wind bewegen.
 
-![Graphics > Terrain and grass](shot:options-terrain)
+![Grafik > Gelände und Gras](shot:options-terrain)
 
-## Ground Fresnel (sky sheen) <!-- #ground-fresnel-sky-sheen -->
+## Boden-Fresnel (Himmelsglanz) <!-- #ground-fresnel-sky-sheen -->
 
-How much the ground reflects the sky when you look across it at a low angle, as real ground does: 0 (off) to 1, default 0.35. **Cost:** about 0.1 ms when much distant ground is in view.
+Wie stark der Boden den Himmel spiegelt, wenn du in flachem Winkel darüber schaust, wie es echter Boden tut: 0 (aus) bis 1, Standard 0,35. **Kosten:** etwa 0,1 ms, wenn viel ferner Boden zu sehen ist.
 
-## Terrain tessellation <!-- #terrain-tessellation -->
+## Gelände-Tessellation <!-- #terrain-tessellation -->
 
-The ground is divided into finer pieces near the camera, smoothed between the map's height points, so hills are round instead of faceted. Buildings and units stand on the smoothed ground; the game's own heights don't change. On wkbai's own maps, cliffs across the grid's diagonal stay straight faces instead of being rounded into steps ([cliffs across the diagonal](../../ui/editor/map-format.md#cliffs-across-the-diagonal)).
+Nahe der Kamera wird der Boden in feinere Stücke geteilt und zwischen den Höhenpunkten der Karte geglättet, sodass Hügel rund sind statt kantig. Gebäude und Einheiten stehen auf dem geglätteten Boden; die Höhen, mit denen das Spiel rechnet, ändern sich nicht. Auf wkbais eigenen Karten bleiben Klippen, die schräg durch das Raster laufen, gerade Wände, statt zu Stufen verrundet zu werden ([schräge Klippen](../../ui/editor/map-format.md#cliffs-across-the-diagonal)).
 
-- **Off:** the original's ground.
-- **Low:** up to 4 pieces per tile edge.
-- **Medium** (the default): up to 8.
-- **High:** up to 16.
+- **Aus:** der Boden des Originals.
+- **Niedrig:** bis zu 4 Stücke pro Feldkante.
+- **Mittel** (Standard): bis zu 8.
+- **Hoch:** bis zu 16.
 
-Needs a graphics card that can tessellate. **Cost:** small at Medium, more at High with the camera low.
+Braucht eine Grafikkarte, die Tessellation beherrscht. **Kosten:** gering bei Mittel, mehr bei Hoch, wenn die Kamera tief steht.
 
-## Parallax occlusion mapping (terrain) <!-- #parallax-occlusion-mapping-terrain -->
+## Parallax Occlusion Mapping (Gelände) <!-- #parallax-occlusion-mapping-terrain -->
 
-Gives the ground's textures real relief: stones, ruts and clods stand out and hide what lies behind them, and cast their own small shadows. It needs ground textures with height maps, from a mod or texture pack ([material maps](../../mechanics/mods.md#material-maps-for-the-ground)); the game's own textures have none, so without such a pack this setting changes nothing.
+Gibt den Texturen des Bodens echtes Relief: Steine, Furchen und Erdklumpen stehen hervor, verdecken, was hinter ihnen liegt, und werfen eigene kleine Schatten. Es braucht Bodentexturen mit Höhenkarten aus einer Mod oder einem Texturpaket ([Materialkarten](../../mechanics/mods.md#material-maps-for-the-ground)); die Texturen des Spiels selbst haben keine, ohne ein solches Paket ändert diese Einstellung also nichts.
 
-- **Off** (the default).
-- **Low**, **Medium**, **High:** more steps along each view and sun ray, so the relief is finer and its edges cleaner.
+- **Aus** (Standard).
+- **Niedrig**, **Mittel**, **Hoch:** mehr Schritte entlang jedes Blick- und Sonnenstrahls, also ein feineres Relief mit saubereren Kanten.
 
-Ground far enough away that its relief would be less than a third of a pixel deep is drawn without it. **Cost:** up to about 0.5 ms with near ground filling the screen at High, about 0.2 ms over usual views (Radeon RX 6900 XT, 1920 x 1080).
+Boden, der so weit weg ist, dass sein Relief weniger als ein Drittel Pixel tief wäre, wird ohne Relief gezeichnet. **Kosten:** bis zu etwa 0,5 ms bei Hoch, wenn naher Boden den Bildschirm füllt, etwa 0,2 ms bei üblichem Blick (Radeon RX 6900 XT, 1920 x 1080).
 
-## Parallax depth (terrain) <!-- #parallax-depth-terrain -->
+## Parallaxentiefe (Gelände) <!-- #parallax-depth-terrain -->
 
-With Parallax occlusion mapping (terrain) on: how deep the ground's relief is, 0 to 4 times its real depth (default 1, up to 12 cm; 4 makes it 48 cm). At the game's usual zoom the real depth is shallow: raise it to see the relief more. **Cost:** none.
+Mit „Parallax Occlusion Mapping (Gelände)“: wie tief das Relief des Bodens ist, das 0- bis 4-Fache seiner echten Tiefe (Standard 1, bis zu 12 cm; mit 4 werden daraus 48 cm). Beim üblichen Zoom des Spiels wirkt die echte Tiefe flach: Erhöhe den Wert, um mehr vom Relief zu sehen. **Kosten:** keine.
 
-## Extend map <!-- #extend-map -->
+## Karte erweitern <!-- #extend-map -->
 
-The land goes on beyond the map's edge, with hills, coasts and seas made to match the map, so the world doesn't end at the border. It is only drawn: units can't go there, and the game itself is unchanged. A map that brings its own far land (a map of a real place, for example) shows that instead ([stored far land](../../ui/editor/map-format.md#stored-far-land)); a map can also hint at what lies beyond each side, such as a sea, mountains or where its rivers run ([hints for the far land](../../ui/editor/map-format.md#hints-for-the-far-land)). The far land takes the map's own look: its ground and grass carry on over the edge, its trees are the map's kinds, a desert map's (one whose land is over 30 % sand) runs on as sand with few trees, its mountains are white above the map's snow line, and the sun glitters on its sea as on the map's water.
+Das Land geht jenseits des Kartenrands weiter, mit Hügeln, Küsten und Meeren, die zur Karte passen, sodass die Welt nicht an der Grenze endet. Es wird nur gezeichnet: Einheiten können nicht dorthin, und das Spiel selbst bleibt unverändert. Eine Karte, die ihr eigenes fernes Land mitbringt (zum Beispiel die Karte eines echten Ortes), zeigt stattdessen dieses ([gespeichertes fernes Land](../../ui/editor/map-format.md#stored-far-land)); eine Karte kann auch andeuten, was jenseits jeder Seite liegt, etwa ein Meer, Berge oder wohin ihre Flüsse laufen ([Hinweise für das ferne Land](../../ui/editor/map-format.md#hints-for-the-far-land)). Das ferne Land übernimmt das Aussehen der Karte: Boden und Gras setzen sich über den Rand fort, seine Bäume sind von den Arten der Karte, das einer Wüstenkarte (mit über 30 % Sand) geht als Sand mit wenigen Bäumen weiter, seine Berge sind über der Schneegrenze der Karte weiß, und die Sonne glitzert auf seinem Meer wie auf dem Wasser der Karte.
 
-- **Off** (the default).
-- **Near:** a band of land around the map, 64 tiles wide.
-- **Far:** coarser land further out, to about 3.6 km beyond the map.
-- **Horizon:** to about 30 km, as far as the eye can see.
+- **Aus** (Standard).
+- **Nah:** ein Streifen Land rund um die Karte, 64 Felder breit.
+- **Fern:** gröberes Land weiter draußen, bis etwa 3,6 km jenseits der Karte.
+- **Horizont:** bis etwa 30 km, so weit das Auge reicht.
 
-To see Far and Horizon you need a long [view distance](view-fog.md#view-distance); the qualities Very high and Ultra set one.
+Um Fern und Horizont zu sehen, brauchst du eine große [Sichtweite](view-fog.md#view-distance); die Qualitäten Sehr hoch und Ultra stellen eine ein.
 
-A change is applied when you press OK (and when a map loads), since building the far land takes a few seconds. Not shown in the map editor. **Cost:** almost nothing per frame (0.1 to 0.2 ms); the building time is in Extend map detail.
+Eine Änderung gilt, wenn du auf OK klickst (und wenn eine Karte geladen wird), denn der Aufbau des fernen Landes dauert einige Sekunden. Im Karteneditor wird es nicht gezeigt. **Kosten:** fast nichts pro Bild (0,1 bis 0,2 ms); die Zeit für den Aufbau steht unter „Details der Erweiterung“.
 
-## Extend map detail <!-- #extend-map-detail -->
+## Details der Erweiterung <!-- #extend-map-detail -->
 
-With Extend map at Far or Horizon: how fine the far land is: **Low**, **Medium** (the default), **High** or **Ultra**. Each level is twice as fine as the one before. **Cost:** the time to build it when a map loads: a few seconds at Medium and High, up to about 12 seconds at Ultra. Keeping it on disk (below) saves that time the next time.
+Mit „Karte erweitern“ auf Fern oder Horizont: wie fein das ferne Land ist: **Niedrig**, **Mittel** (Standard), **Hoch** oder **Ultra**. Jede Stufe ist doppelt so fein wie die davor. **Kosten:** die Zeit für den Aufbau beim Laden einer Karte: einige Sekunden bei Mittel und Hoch, bis zu etwa 12 Sekunden bei Ultra. Liegt es auf der Festplatte (siehe unten), sparst du diese Zeit beim nächsten Mal.
 
-## Far land textures <!-- #far-land-textures -->
+## Texturen im fernen Land <!-- #far-land-textures -->
 
-With Extend map at Far or Horizon; on with the qualities Very high and Ultra, off below. The far land shows the map's ground pictures (grass, forest, sand, rock and snow) over its colours: at a tile's scale near the map, then coarser and coarser into the distance, until only the colours are left. Off, it shows its colours alone. **Cost:** a few texture reads for each pixel of far land.
+Mit „Karte erweitern“ auf Fern oder Horizont; an bei den Qualitäten Sehr hoch und Ultra, darunter aus. Das ferne Land zeigt über seinen Farben die Bodenbilder der Karte (Gras, Wald, Sand, Fels und Schnee): nahe der Karte im Maßstab eines Feldes, dann in die Ferne immer gröber, bis nur noch die Farben übrig sind. Aus: Es zeigt nur seine Farben. **Kosten:** einige Texturzugriffe für jeden Pixel fernen Landes.
 
-## Far land trees <!-- #far-land-trees -->
+## Bäume im fernen Land <!-- #far-land-trees -->
 
-With Extend map at Far or Horizon; on with the qualities Very high and Ultra, off below. The far land's woods and copses get trees, out to about 4 km beyond the map: pictures of the map's own kinds of tree, in the map's own mix, seen from the side you look from and lit like the far land around them (sun, the hills' shadows, sky, snow and haze). Beyond about 1.2 km they thin out, the ones left a little bigger. They cast no shadows of their own; see Far land tree shadows. **Cost:** about 0.5 ms a frame on a big map with some 20,000 far trees, and under a second once when the far land is built.
+Mit „Karte erweitern“ auf Fern oder Horizont; an bei den Qualitäten Sehr hoch und Ultra, darunter aus. Die Wälder und Gehölze des fernen Landes bekommen Bäume, bis etwa 4 km jenseits der Karte: Bilder der Baumarten der Karte, in ihrer Mischung, von der Seite gesehen, von der du schaust, und beleuchtet wie das ferne Land ringsum (Sonne, Schatten der Hügel, Himmel, Schnee und Dunst). Jenseits von etwa 1,2 km werden sie spärlicher und die übrigen etwas größer. Sie werfen selbst keine Schatten; siehe „Baumschatten im fernen Land“. **Kosten:** etwa 0,5 ms pro Bild auf einer großen Karte mit rund 20.000 fernen Bäumen und einmalig unter einer Sekunde beim Aufbau des fernen Landes.
 
-## Far land tree shadows <!-- #far-land-tree-shadows -->
+## Baumschatten im fernen Land <!-- #far-land-tree-shadows -->
 
-With Far land trees; on with Very high and Ultra, off below. A soft shadow under each far tree: a dark patch at its foot in any light and its crown's shadow away from the sun, longer as the sun gets low, fading at night, under cloud and in the haze. **Cost:** too small to measure.
+Mit „Bäume im fernen Land“; an bei Sehr hoch und Ultra, darunter aus. Ein weicher Schatten unter jedem fernen Baum: ein dunkler Fleck am Fuß bei jedem Licht und der Schatten der Krone, von der Sonne weg, länger bei tief stehender Sonne; nachts, unter Wolken und im Dunst verblasst er. **Kosten:** zu gering, um sie zu messen.
 
-## Far land shadows <!-- #far-land-shadows -->
+## Schatten im fernen Land <!-- #far-land-shadows -->
 
-With Extend map at Far or Horizon; on by default. The far land's hills shade each other in the low sun. They take a little longer to build.
+Mit „Karte erweitern“ auf Fern oder Horizont; standardmäßig an. Bei tief stehender Sonne werfen die Hügel des fernen Landes Schatten aufeinander. Ihr Aufbau dauert etwas länger.
 
-## Keep the far land on disk <!-- #keep-the-far-land-on-disk -->
+## Fernes Land auf der Festplatte behalten <!-- #keep-the-far-land-on-disk -->
 
-With Extend map at Far or Horizon; on by default. The far land, once built, is kept in your user folder, and built again only when the map or a setting that changes it changes. The next game on the same map starts sooner.
+Mit „Karte erweitern“ auf Fern oder Horizont; standardmäßig an. Ist das ferne Land einmal aufgebaut, bleibt es in deinem Benutzerordner und wird nur dann neu aufgebaut, wenn sich die Karte oder eine Einstellung ändert, von der es abhängt. Die nächste Partie auf derselben Karte startet schneller.
 
-## Far land cache size (MB) <!-- #far-land-cache-size-mb -->
+## Speicherplatz für fernes Land (MB) <!-- #far-land-cache-size-mb -->
 
-With Keep the far land on disk: the most space it may take, 256 to 32,768 MB, in steps of 256; default 4,096. When it is full, the far land used least recently goes first.
+Mit „Fernes Land auf der Festplatte behalten“: wie viel Platz es höchstens belegt, 256 bis 32.768 MB, in Schritten von 256; Standard 4.096. Ist der Platz voll, wird zuerst das ferne Land gelöscht, das am längsten nicht benutzt wurde.
 
-## Trees in the wind <!-- #trees-in-the-wind -->
+## Bäume im Wind <!-- #trees-in-the-wind -->
 
-How the trees and bushes move in the game's [wind](../../ui/frontend/skirmish/wind.md). The trunk stays rooted and the crown and branches bend downwind, more in a stronger wind and in the gusts. The trees sway in a few dozen groups, so neighbours don't move in step. Their shadows bend with them, the [ray-traced shadows](shadows-light.md#ray-traced-shadows) too.
+Wie sich Bäume und Büsche im [Wind](../../ui/frontend/skirmish/wind.md) des Spiels bewegen. Der Stamm bleibt fest verwurzelt, Krone und Äste biegen sich mit dem Wind, stärker bei mehr Wind und in den Böen. Die Bäume schwanken in einigen Dutzend Gruppen, sodass sich Nachbarn nicht im Gleichtakt bewegen. Ihre Schatten biegen sich mit, auch die [Raytracing-Schatten](shadows-light.md#ray-traced-shadows).
 
-- **Off:** the trees stand still.
-- **Sway:** the trees bend and sway.
-- **Sway and leaves** (the default): also the twigs and leaves flutter.
+- **Aus:** Die Bäume stehen still.
+- **Schwanken:** Die Bäume biegen sich und schwanken.
+- **Schwanken und Blätter** (Standard): Auch die Zweige und Blätter flattern.
 
-With the lobby's Wind off, the trees and grass still move as in a steady gentle breeze. **Cost:** none to speak of (at most about 0.04 ms with hundreds of trees in view).
+Ist der Wind in der Lobby aus, bewegen sich Bäume und Gras trotzdem wie in einer gleichmäßigen schwachen Brise. **Kosten:** praktisch keine (höchstens etwa 0,04 ms mit Hunderten von Bäumen im Blick).
 
-Large forests are drawn by the graphics card itself: trees that stand still stay there, and it picks and draws the ones in view, with their shadows. A map with 30,000 trees draws several times faster than before. A tree that is being chopped, is selected or is under the mouse is drawn the old way while it is. If forests look wrong on your graphics card, [`forest`](../config-file.md#forest) switches this off.
+Große Wälder zeichnet die Grafikkarte selbst: Bäume, die still stehen, bleiben in ihrem Speicher, und sie sucht die sichtbaren heraus und zeichnet sie samt ihren Schatten. Eine Karte mit 30.000 Bäumen wird so mehrmals schneller gezeichnet als früher. Ein Baum, der gerade gefällt wird, ausgewählt ist oder unter der Maus liegt, wird so lange auf die alte Art gezeichnet. Sehen Wälder auf deiner Grafikkarte falsch aus, schaltet [`forest`](../config-file.md#forest) das ab.
 
-## Grass <!-- #grass -->
+## Gras <!-- #grass -->
 
-On (the default): blades of grass grow on green ground near the camera. They take the colour and light of the ground they grow on, so a meadow and the ground between and beyond its blades look like one surface. Close to the camera each blade has a shade of its own, a little lighter or darker, yellower or bluer, in patches a few metres across; from about 15 m to 70 m away this fades into the ground's colour. A patch of earth, rock or sand among grassy tiles has no blades.
+An (Standard): Nahe der Kamera wachsen auf grünem Boden Grashalme. Sie übernehmen Farbe und Licht des Bodens, auf dem sie wachsen, sodass eine Wiese und der Boden zwischen und hinter ihren Halmen wie eine Fläche wirken. Dicht an der Kamera hat jeder Halm seinen eigenen Ton, etwas heller oder dunkler, gelber oder bläulicher, in Flecken von einigen Metern Breite; zwischen etwa 15 m und 70 m Entfernung geht das in die Farbe des Bodens über. Auf einem Fleck Erde, Fels oder Sand zwischen grasbewachsenen Feldern wachsen keine Halme.
 
-## Grass in the wind <!-- #grass-in-the-wind -->
+## Gras im Wind <!-- #grass-in-the-wind -->
 
-With Grass: how the blades move in the game's [wind](../../ui/frontend/skirmish/wind.md).
+Mit Gras: wie sich die Halme im [Wind](../../ui/frontend/skirmish/wind.md) des Spiels bewegen.
 
-- **Off:** the blades stand still.
-- **Waves:** the blades lean downwind, with waves of gusts running over the grass.
-- **Field** (the default): the wind near the ground. It is calmer in the lee of hills, woods, buildings and walls, and stronger on crests. Gusts drift over in patches, the wind's way swirls a little, and the tips flutter.
+- **Aus:** Die Halme stehen still.
+- **Wellen:** Die Halme neigen sich mit dem Wind, und Böen laufen in Wellen über das Gras.
+- **Feld** (Standard): der Wind dicht über dem Boden. Im Windschatten von Hügeln, Wäldern, Gebäuden und Mauern ist er ruhiger, auf Kämmen stärker. Böen ziehen fleckenweise darüber, die Windrichtung wirbelt ein wenig, und die Spitzen flattern.
 
-**Cost:** Waves almost nothing; Field about 0.14 ms more.
+**Kosten:** Wellen fast nichts; Feld etwa 0,14 ms mehr.
 
-## Grass density <!-- #grass-density -->
+## Grasdichte <!-- #grass-density -->
 
-With Grass: how many blades grow on each square unit of ground, 0 to 24, default 3. **Cost:** small; more blades mean more to draw with the camera low.
+Mit Gras: wie viele Halme auf jeder Quadrateinheit Boden wachsen, 0 bis 24, Standard 3. **Kosten:** gering; mehr Halme heißt mehr zu zeichnen, wenn die Kamera tief steht.
 
-## Grass height <!-- #grass-height -->
+## Grashöhe <!-- #grass-height -->
 
-With Grass: how tall the blades are, 0.2 to 3 times their usual height, default 1.
+Mit Gras: wie hoch die Halme sind, das 0,2- bis 3-Fache ihrer üblichen Höhe, Standard 1.
 
-## Grass distance <!-- #grass-distance -->
+## Grasentfernung <!-- #grass-distance -->
 
-With Grass: how far from the camera grass is drawn, 10 to 250 units, default 80. **Cost:** the further, the more blades to draw.
+Mit Gras: bis zu welcher Entfernung von der Kamera Gras gezeichnet wird, 10 bis 250 Einheiten, Standard 80. **Kosten:** Je weiter, desto mehr Halme sind zu zeichnen.
 
-## Terrain bump mapping <!-- #terrain-bump-mapping -->
+## Bump-Mapping (Gelände) <!-- #terrain-bump-mapping -->
 
-On (the default): the ground's texture shows small bumps in the light, as in the original.
+An (Standard): Die Textur des Bodens zeigt im Licht kleine Unebenheiten, wie im Original.
 
-> wkbai: the original's ground has the bump mapping and nothing else on this page. The original has no wind.
+> wkbai: Von dieser Seite hat das Original nur das Bump-Mapping. Wind gibt es im Original nicht.

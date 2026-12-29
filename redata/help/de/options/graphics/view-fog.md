@@ -1,79 +1,79 @@
 ---
-title: View and fog
+title: Sicht und Nebel
 order: 10
 translation-of: be9c88d402b3
 ---
 
-# View and fog <!-- #view-and-fog -->
+# Sicht und Nebel <!-- #view-and-fog -->
 
-How far you can see, the haze in the distance, and how wide the camera's view is. Distances are in the game's units (a tile of the map is 5 units).
+Wie weit du sehen kannst, der Dunst in der Ferne und wie weit der Blickwinkel der Kamera ist. Entfernungen stehen in den Einheiten des Spiels (ein Feld der Karte ist 5 Einheiten breit).
 
-The [graphics quality](quality.md) sets the view distance and the fog; you can change them here afterwards without losing the level.
+Die [Grafikqualität](quality.md) stellt Sichtweite und Nebel ein; du kannst sie danach hier ändern, ohne die Stufe zu verlieren.
 
-![Graphics > View and fog](shot:options-view)
+![Grafik > Sicht und Nebel](shot:options-view)
 
-## View distance: whole map <!-- #view-distance-whole-map -->
+## Sichtweite: ganze Karte <!-- #view-distance-whole-map -->
 
-On: everything on the map is drawn, however far away. Off (the default): the View distance below applies.
+An: Alles auf der Karte wird gezeichnet, wie weit es auch weg ist. Aus (Standard): Es gilt die Sichtweite darunter.
 
-- **Cost:** with the camera high above a large map, a lot more is drawn. On today's computers usually little.
+- **Kosten:** Steht die Kamera hoch über einer großen Karte, wird viel mehr gezeichnet. Auf heutigen Computern meist wenig.
 
-## View distance <!-- #view-distance -->
+## Sichtweite <!-- #view-distance -->
 
-How far from the camera the landscape and everything on it is drawn: 100 to 50,000, default 350 (the original's). The distance fog grows with it, so the far edge fades out instead of ending sharply. Greyed out while View distance: whole map is on.
+Bis zu welcher Entfernung von der Kamera die Landschaft und alles darauf gezeichnet wird: 100 bis 50.000, Standard 350 (wie im Original). Der Entfernungsnebel wächst mit, sodass der ferne Rand verblasst, statt scharf abzubrechen. Ausgegraut, solange „Sichtweite: ganze Karte“ an ist.
 
-- **Cost:** more to draw the further it reaches; noticeable only with the camera high up.
+- **Kosten:** Je weiter sie reicht, desto mehr ist zu zeichnen; spürbar nur, wenn die Kamera hoch oben steht.
 
-## Fog off <!-- #fog-off -->
+## Ohne Nebel <!-- #fog-off -->
 
-On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default and with every quality; Ultra has no distance fog on the map without it, only the weather's haze.
+An: gar kein Entfernungsnebel; die Landschaft bleibt bis zur Sichtweite klar, und auch Regen, Schnee und Nebel verkürzen die Sicht nicht ([Wetterdunst](shadows-light.md#weather-haze-air-fog)). Aus als Standard und bei jeder Qualität; Ultra hat auch ohne diese Einstellung keinen Entfernungsnebel auf der Karte, nur den Dunst des Wetters.
 
-## Own fog distances <!-- #own-fog-distances -->
+## Eigene Nebelentfernungen <!-- #own-fog-distances -->
 
-On: the fog uses the two distances below instead of following the view distance. Off by default. Greyed out while Fog off is on.
+An: Der Nebel nutzt die beiden Entfernungen darunter, statt der Sichtweite zu folgen. Standardmäßig aus. Ausgegraut, solange „Ohne Nebel“ an ist.
 
-## Fog near <!-- #fog-near -->
+## Nebel beginnt <!-- #fog-near -->
 
-With Own fog distances: where the fog begins, 1 to 50,000. Default 166.
+Mit „Eigene Nebelentfernungen“: wo der Nebel beginnt, 1 bis 50.000. Standard 166.
 
-## Fog far (opaque) <!-- #fog-far-opaque -->
+## Nebel endet (undurchsichtig) <!-- #fog-far-opaque -->
 
-With Own fog distances: where the fog has hidden everything, 1 to 50,000. Default 332. Keep it within the view distance, or the landscape ends before the fog does.
+Mit „Eigene Nebelentfernungen“: wo der Nebel alles verdeckt, 1 bis 50.000. Standard 332. Bleib damit innerhalb der Sichtweite, sonst endet die Landschaft vor dem Nebel.
 
-## Fog start (of fog end) <!-- #fog-start-of-fog-end -->
+## Nebelbeginn (Anteil des Endes) <!-- #fog-start-of-fog-end -->
 
-Without Own fog distances: where the fog begins, as a part of the distance where it ends: 0 to 0.99, default 0.5 (half way). Smaller values give a long, soft haze; larger ones a short band near the end. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, [Weather haze](shadows-light.md#weather-haze-air-fog) takes this fog's place: the distance fog is then only a short band before the end of the view, and this setting has no effect and is greyed out.
+Ohne „Eigene Nebelentfernungen“: wo der Nebel beginnt, als Anteil der Entfernung, in der er endet: 0 bis 0,99, Standard 0,5 (auf halbem Weg). Kleinere Werte ergeben einen langen, weichen Dunst, größere einen kurzen Streifen kurz vor dem Ende. In einer Partie, in der in der Lobby [Tag und Nacht oder Jahreszeiten](../../ui/frontend/skirmish/weather.md) an sind, tritt der [Wetterdunst](shadows-light.md#weather-haze-air-fog) an die Stelle dieses Nebels: Der Entfernungsnebel ist dann nur ein kurzer Streifen vor dem Ende der Sicht, und diese Einstellung bewirkt nichts und ist ausgegraut.
 
-## Own fog colour <!-- #own-fog-colour -->
+## Eigene Nebelfarbe <!-- #own-fog-colour -->
 
-On: the fog has the colour set below instead of the map's own. Off by default.
+An: Der Nebel hat die unten eingestellte Farbe statt der Farbe der Karte. Standardmäßig aus.
 
-## Fog colour: red <!-- #fog-colour-red -->
+## Nebelfarbe: Rot <!-- #fog-colour-red -->
 
-With Own fog colour: the fog colour's red part, 0 to 1. Default 0.62.
+Mit „Eigene Nebelfarbe“: der Rotanteil der Nebelfarbe, 0 bis 1. Standard 0,62.
 
-## Fog colour: green <!-- #fog-colour-green -->
+## Nebelfarbe: Grün <!-- #fog-colour-green -->
 
-With Own fog colour: the green part, 0 to 1. Default 0.77.
+Mit „Eigene Nebelfarbe“: der Grünanteil, 0 bis 1. Standard 0,77.
 
-## Fog colour: blue <!-- #fog-colour-blue -->
+## Nebelfarbe: Blau <!-- #fog-colour-blue -->
 
-With Own fog colour: the blue part, 0 to 1. Default 0.90. A swatch after this slider shows the colour the three make.
+Mit „Eigene Nebelfarbe“: der Blauanteil, 0 bis 1. Standard 0,90. Ein Farbfeld hinter diesem Regler zeigt die Farbe, die die drei ergeben.
 
-## Map-edge fog <!-- #map-edge-fog -->
+## Nebel am Kartenrand <!-- #map-edge-fog -->
 
-On (the default): the land outside the playable area fades into fog before the map's mesh ends, so you never see its edge drop away. With [Extend map](terrain-grass.md#extend-map) on, the drawn land reaches further out beyond the map.
+An (Standard): Das Land außerhalb des spielbaren Bereichs verschwindet im Nebel, bevor das Gitter der Karte endet, sodass du nie siehst, wie ihr Rand abbricht. Mit [Karte erweitern](terrain-grass.md#extend-map) reicht das gezeichnete Land weiter über die Karte hinaus.
 
-## Edge fog starts <!-- #edge-fog-starts -->
+## Randnebel beginnt <!-- #edge-fog-starts -->
 
-With Map-edge fog: where the fog begins, measured across the band between the playable area's edge (0) and the end of the map's mesh (1). -1 to 0.95, default -0.25: a little inside the playable area.
+Mit „Nebel am Kartenrand“: wo der Nebel beginnt, gemessen über den Streifen zwischen dem Rand des spielbaren Bereichs (0) und dem Ende des Kartengitters (1). -1 bis 0,95, Standard -0,25: ein wenig innerhalb des spielbaren Bereichs.
 
-## Edge fog opaque at <!-- #edge-fog-opaque-at -->
+## Randnebel undurchsichtig ab <!-- #edge-fog-opaque-at -->
 
-With Map-edge fog: where it hides everything, on the same scale, 0 to 0.95. Default 0.5, half way out.
+Mit „Nebel am Kartenrand“: wo er alles verdeckt, auf derselben Skala, 0 bis 0,95. Standard 0,5, auf halbem Weg nach draußen.
 
-## Field of view <!-- #field-of-view -->
+## Sichtfeld <!-- #field-of-view -->
 
-How wide the camera sees, from top to bottom, in degrees: 20 to 100, default 52. Narrow values look like a telephoto lens, wide ones show more around you.
+Wie weit der Blick der Kamera ist, von oben nach unten, in Grad: 20 bis 100, Standard 52. Kleine Werte wirken wie ein Teleobjektiv, große zeigen mehr um dich herum.
 
-> wkbai: the original has a fixed view distance and fog. All of these are wkbai's own; the defaults and the quality Original give the original's.
+> wkbai: Das Original hat eine feste Sichtweite und festen Nebel. Alle diese Einstellungen gibt es nur in wkbai; die Standardwerte und die Qualität Original entsprechen dem Original.

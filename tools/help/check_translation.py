@@ -11,8 +11,8 @@ import argparse, collections, os, re, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HELP = os.path.join(ROOT, "redata", "help")
-ENGLISH = set("the a an and or of to in on is are was it its you your that this with for from by when which who not "
-              "than then there they their can will has have be at as if only each every all but does no more them "
+ENGLISH = set("the a and or of to on is are it its you your that this with for from by when which who not "
+              "than then there they their can has have be at as if only each every all but does no more them "
               "until while after before into out up".split())
 
 

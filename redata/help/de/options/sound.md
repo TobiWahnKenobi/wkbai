@@ -1,43 +1,43 @@
 ---
-title: Sound
+title: Ton
 order: 40
 translation-of: 7dae781d84f7
 ---
 
-# Sound <!-- #sound -->
+# Ton <!-- #sound -->
 
-Music, the sound effects, and how the world's sounds are placed around you.
+Musik, Toneffekte und wie die Geräusche der Welt um dich herum verteilt sind.
 
-![The Sound page](shot:options-sound)
+![Die Seite „Ton“](shot:options-sound)
 
-## Music <!-- #music -->
+## Musik <!-- #music -->
 
-The **Music** switch at the top of the page: **On** (the default) plays music in the menus and in the game; **Off** plays none, and stops the music playing when you press OK. Turned on again, the last music starts over.
+Der Schalter **Musik** oben auf der Seite: **An** (Standard) spielt Musik in den Menüs und im Spiel; **Aus** spielt keine und beendet die laufende Musik, sobald du auf OK klickst. Schaltest du sie wieder ein, beginnt das letzte Stück von vorn.
 
-## Music volume <!-- #music-volume -->
+## Musiklautstärke <!-- #music-volume -->
 
-How loud the music is, 0 to 100 %, default 100 %. Applied when you press OK.
+Wie laut die Musik ist, 0 bis 100 %, Standard 100 %. Gilt, sobald du auf OK klickst.
 
-## Effects volume <!-- #effects-volume -->
+## Effektlautstärke <!-- #effects-volume -->
 
-How loud the units, buildings, battle and interface are (the wind, thunder and waterfalls have their own volume: see [Ambience](ambience.md)), 0 to 100 %, default 100 %. Applied when you press OK.
+Wie laut Einheiten, Gebäude, Kampf und Oberfläche sind (Wind, Donner und Wasserfälle haben ihre eigene Lautstärke: siehe [Umgebung](ambience.md)), 0 bis 100 %, Standard 100 %. Gilt, sobald du auf OK klickst.
 
-## Output <!-- #output -->
+## Ausgabe <!-- #output -->
 
-Where the sound plays: **System default** (the default) or one of the outputs your computer has (speakers, headphones, a headset, a screen with speakers). Applied when you press OK, without a restart and without the music or the sounds stopping.
+Wo der Ton herauskommt: **Systemstandard** (Standard) oder eines der Ausgabegeräte deines Computers (Lautsprecher, Kopfhörer, ein Headset, ein Bildschirm mit Lautsprechern). Gilt, sobald du auf OK klickst, ohne Neustart und ohne dass Musik oder Geräusche aussetzen.
 
-On **System default** the game follows your system: plug in headphones, or pick another output in Windows, macOS or Linux, and the sound moves there within a moment. With an output chosen, the game keeps to it; when it is unplugged, the sound moves to the system's default, and back to the chosen one once it is plugged in again (it shows as *not connected* in the list meanwhile).
+Bei **Systemstandard** folgt das Spiel deinem System: Steckst du Kopfhörer ein oder wählst du in Windows, macOS oder Linux ein anderes Ausgabegerät, wechselt der Ton gleich darauf dorthin. Hast du ein Gerät gewählt, bleibt das Spiel dabei; ziehst du es ab, wechselt der Ton zum Standardgerät des Systems und zurück zum gewählten, sobald es wieder eingesteckt ist (in der Liste steht es so lange als *nicht angeschlossen*).
 
-## 3D Sound <!-- #3d-sound -->
+## 3D-Ton <!-- #3d-sound -->
 
-On by default, as in the original. On: the world's sounds come from where they happen, left or right of the camera. Off: they all play from the middle, without direction, though still quieter the further away they are.
+Standardmäßig an, wie im Original. An: Die Geräusche der Welt kommen von dort, wo sie entstehen, links oder rechts von der Kamera. Aus: Alle kommen ohne Richtung aus der Mitte, sind aber weiterhin leiser, je weiter weg sie sind.
 
-## Headphone 3D sound (HRTF) <!-- #headphone-3d-sound-hrtf -->
+## 3D-Ton für Kopfhörer (HRTF) <!-- #headphone-3d-sound-hrtf -->
 
-Off by default. On: sounds are shaped the way your ears hear them, so that with headphones they seem to come from in front, behind, above or below. Through speakers it sounds dull; leave it off then.
+Standardmäßig aus. An: Die Geräusche werden so geformt, wie deine Ohren sie hören, sodass sie mit Kopfhörern von vorn, hinten, oben oder unten zu kommen scheinen. Über Lautsprecher klingt es dumpf; lass es dann aus.
 
-## Reverb <!-- #reverb -->
+## Hall <!-- #reverb -->
 
-Off by default. On: the world's sounds echo softly as over an open plain, and distant sounds lose their high notes. The music and the interface's sounds are not changed.
+Standardmäßig aus. An: Die Geräusche der Welt hallen leise nach wie über einer offenen Ebene, und ferne Geräusche verlieren ihre Höhen. Die Musik und die Töne der Oberfläche bleiben unverändert.
 
-> wkbai: Music, the volumes and 3D Sound are the original's settings. Output, Headphone 3D sound and Reverb are wkbai's own, from its sound library (OpenAL Soft).
+> wkbai: Musik, die Lautstärken und 3D-Ton sind Einstellungen des Originals. Ausgabe, 3D-Ton für Kopfhörer und Hall gibt es nur in wkbai; sie kommen aus seiner Tonbibliothek (OpenAL Soft).
