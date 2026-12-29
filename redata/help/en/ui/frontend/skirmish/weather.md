@@ -112,7 +112,7 @@ With the seasons on; on at first. Moving water carries the units in it downstrea
 
 ## Kinds of fog
 
-With the seasons on; off at first. Off: there is one kind of fog, the fog weather, always equally dense and the same all over the map. On: the fog weather runs from thin mist to dense fog, and three fogs come that lie only in some places: morning fog in the valleys, sea fog on the coasts and cloud on the hilltops. They shorten sight where they lie. In multiplayer the host's choice holds for everyone. See [the kinds of fog](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
+Beside the Seasons and weather switch, with the seasons on; off at first. Off: there is one kind of fog, the fog weather, always equally dense and the same all over the map. On: the fog weather runs from thin mist to dense fog, and three fogs come that lie only in some places: morning fog in the valleys, sea fog on the coasts and cloud on the hilltops. They shorten sight where they lie. Morning fog needs day and night on too. The three come even when Fog is switched off under [Weather that may come](#weather-that-may-come), which is about the fog weather only. In multiplayer the host's choice holds for everyone. See [the kinds of fog](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
 
 ## Cheat mode
 

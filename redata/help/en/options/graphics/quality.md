@@ -19,6 +19,7 @@ Six levels. Each sets the settings of the other graphics pages (the view distanc
 | [View distance](view-fog.md#view-distance) | 350 (the original's) | 500 | 700 | 1000 | 5000 | Whole map |
 | [Fog](view-fog.md) | The original's | From half way | From half way | From 60 % | From 70 % | None on the map |
 | [Weather haze](shadows-light.md#weather-haze-air-fog) | Off | On | On | On | On | On |
+| [Fog banks](shadows-light.md#fog-banks-kinds-of-fog) | Off | Off | Off | On | On | On |
 | [Water](water.md#water) | Original | Low | Medium | High | Very high | Ultra |
 | [Waterfalls](water.md) | Off | Low | Medium | High | High | Ultra |
 | [Clouds](sky-weather.md) | Original | Moving shadows | Volumetric | Volumetric | Volumetric | Volumetric |
@@ -56,7 +57,7 @@ The Fog row is where the distance fog begins, as a part of the distance where it
 
 Change any of these settings on another page afterwards and the quality shows **Custom**: your own mix. Choosing a level again sets them all once more.
 
-The view distance, the fog, the weather haze, the HDR look and the ground Fresnel are set by a level too, but you can change them without losing it: the page then says, for example, that you play High **with your own view distance and fog**.
+The view distance, the fog, the weather haze, the HDR look and the ground Fresnel are set by a level too, but you can change them without losing it: the page then says, for example, that you play High **with your own view distance and fog**. The fog banks can be changed without losing the level as well; the page doesn't mention that.
 
 A level leaves alone what is a matter of taste or of your screen: the [picture](picture.md)'s sliders, the field of view, the upscaling, the motion blur and tilt-shift, V-sync and the display mode.
 
