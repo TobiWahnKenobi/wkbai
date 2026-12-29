@@ -52,7 +52,7 @@ The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](.
 
 <!-- gen:needs -->
 - building a [Temple of the Moon](black-mass.md)
-- building a [Observatory](observatory.md)
+- building an [Observatory](observatory.md)
 - Pagan or neutral side only: the button goes once you build a [Church](church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

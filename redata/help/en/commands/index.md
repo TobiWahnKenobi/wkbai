@@ -33,7 +33,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Halt](halt.md) | no | every unit except [Abaddon](../units/abaddon.md), [Explosive Cart](../units/explosive-cart.md), [Monk](../units/monk.md), [The Archangel, Sword of God](../units/michael.md) |
 | [Hold Fire](hold-fire.md) | yes | 20 units and 16 buildings |
 | [Hold Ground](hold-ground.md) | yes | 9 units |
-| [Move](move.md) | yes | every unit except [Abaddon](../units/abaddon.md), [Monk](../units/monk.md), [The Archangel, Sword of God](../units/michael.md), [Trebuchet](../units/trebuchet.md) |
+| [Move](move.md) | no | every unit except [Abaddon](../units/abaddon.md), [Monk](../units/monk.md), [The Archangel, Sword of God](../units/michael.md), [Trebuchet](../units/trebuchet.md) |
 | [Skirmish](skirmish-mode.md) | yes | 9 units |
 | [Stand your Ground](passivity.md) | yes | 21 units |
 | [Throw Javelin](fire-javelin.md) | no | [Javelineer](../units/javelineer.md) |
@@ -62,8 +62,8 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Explosive Mine](detonate-mine.md) | yes | [Sapper](../units/sapper.md) |
 | [Farm](farm.md) | yes | [Peasant](../units/peasant.md) |
 | [Gather Materials](chop-tree.md) | yes | [Peasant](../units/peasant.md) |
-| [Mine for Stone](mine.md) | yes | [Peasant](../units/peasant.md) |
-| [Mine Gold](mine-gold.md) | yes | [Peasant](../units/peasant.md) |
+| [Mine for Stone](mine.md) | no | [Peasant](../units/peasant.md) |
+| [Mine Gold](mine-gold.md) | no | [Peasant](../units/peasant.md) |
 | [Pause trading at Shop](pause-shopping.md) | yes | [Shop](../buildings/shop-stone.md) |
 | [Pick Up Resource Sack (Peasant Pick up Sack)](peasant-pick-up-sack.md) | no | [Peasant](../units/peasant.md) |
 | [Pick Up Resource Sack (Supply Wagon - Pick up Sack)](supply-wagon-pick-up-sack.md) | no | [Supply Wagon](../units/supply-wagon.md) |
@@ -143,8 +143,8 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Inflict Wrath of Heaven](inflict-firestorm.md) | yes | [Bishop](../units/bishop.md) |
 | [Polymorph to Gibbering Horde](summon-gibbering-horde.md) | yes | [High Priestess](../units/high-priestess.md) |
 | [Possess](possess.md) | yes | [Succubus](../units/succubus.md) |
-| [Pray](pray-at-church.md) | yes | [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priest](../units/priest.md) |
-| [Pray for Righteousness](pray-for-righteousness.md) | yes | [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priest](../units/priest.md) |
+| [Pray](pray-at-church.md) | no | [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priest](../units/priest.md) |
+| [Pray for Righteousness](pray-for-righteousness.md) | no | [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [Priest](../units/priest.md) |
 | [Visions](inflict-vision.md) | yes | [Bishop](../units/bishop.md) |
 
 ## Special abilities

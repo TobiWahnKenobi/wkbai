@@ -40,7 +40,7 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 
 - **Real soldiers.** A [Spearman](spearman.md) hits militia for 23 and takes 12; a [Knight](knight.md) kills one in four blows.
 - **Their back**, armour 0.
-- The [Archangel](michael.md) and similar demons make idle militia flee.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle militia flee.
 
 ## Trained at / Built by
 

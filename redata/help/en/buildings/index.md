@@ -25,10 +25,10 @@ Every building you can put up, grouped by purpose. Each page has its cost and st
 | [Manor](manor.md) | 750 wood, 150 gold | [Peasant](../units/peasant.md) |
 | [Pagan Castle](castle-pagan.md) |  | building a [Temple of the Moon](../buildings/black-mass.md) |
 | [Pagan Keep](keep-pagan.md) |  | building a [Sacred Grove](../buildings/temple.md) |
-| [Pagan Palace](palace-pagan.md) |  | building a [Arcanum](../buildings/arcanum.md), building a [The Wickerman](../buildings/wickerman.md) |
-| [Renaissance Castle](castle-tech.md) |  | building a [Observatory](../buildings/observatory.md) |
+| [Pagan Palace](palace-pagan.md) |  | building an [Arcanum](../buildings/arcanum.md), building [The Wickerman](../buildings/wickerman.md) |
+| [Renaissance Castle](castle-tech.md) |  | building an [Observatory](../buildings/observatory.md) |
 | [Renaissance Keep](keep-tech.md) |  | building a [Sawmill](../buildings/sawmill.md), building a [Windmill](../buildings/windmill.md) |
-| [Renaissance Palace](palace-tech.md) |  | building a [Arcanum](../buildings/arcanum.md), building a [Scriptorium](../buildings/scriptorium.md), building a [University](../buildings/university.md) |
+| [Renaissance Palace](palace-tech.md) |  | building an [Arcanum](../buildings/arcanum.md), building a [Scriptorium](../buildings/scriptorium.md), building a [University](../buildings/university.md) |
 
 ## Economy and supply
 

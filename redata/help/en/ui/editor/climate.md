@@ -14,7 +14,7 @@ The **Climate** section sets the map's [climate](../../mechanics/climate.md): th
 - **Classic (the game's own seasons):** four even seasons of about 12, 24, 11 and −3 °C and the game's own weather, as the original game played. It stays Classic in the saved map.
 - **One of the ten climates** (Temperate oceanic to Subarctic, and Maritime subarctic): that climate, whatever the map says.
 
-**The map says** names the climate the latitude and the tiles give, and why: for example "Mediterranean (from 38° N, 31% sea, 4% forest, coastal)", with ", mountain" on a map of high relief.
+**The map says** names the climate the latitude and the tiles give, and why: for example "The map says: Mediterranean (38.0 N: 31% sea, 4% forest, 6% desert, 0% snow, relief 45 m)", with ", mountain" after the climate on a map of high relief and "a river from beyond" where one runs in from the edge.
 
 ## Measure again
 

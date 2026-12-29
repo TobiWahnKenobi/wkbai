@@ -50,7 +50,7 @@ The scriptorium researches [Greek Fire](../upgrades/greek-fire.md), [Gunpowder](
 ## Needs
 
 <!-- gen:needs -->
-- building a [Observatory](observatory.md)
+- building an [Observatory](observatory.md)
 - building a [Cathedral](cathedral-stone.md)
 - Imperial or neutral side only: the button goes once you build a [Maypole](maypole.md) (the Pagan path).
 <!-- /gen:needs -->

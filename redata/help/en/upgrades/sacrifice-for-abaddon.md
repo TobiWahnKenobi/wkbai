@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
+Made at [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
 
 ## Researched at
 
@@ -32,7 +32,7 @@ Made at the [The Wickerman](../buildings/wickerman.md): after it, the demon lord
 ## Needs
 
 <!-- gen:needs -->
-- building a [The Wickerman](../buildings/wickerman.md)
+- building [The Wickerman](../buildings/wickerman.md)
 <!-- /gen:needs -->
 
 ## Leads to

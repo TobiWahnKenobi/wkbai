@@ -59,7 +59,7 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 ## Needs
 
 <!-- gen:needs -->
-- building a [Hall of Warriors](../buildings/hall-of-warriors.md) or building a [The Wickerman](../buildings/wickerman.md)
+- building a [Hall of Warriors](../buildings/hall-of-warriors.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

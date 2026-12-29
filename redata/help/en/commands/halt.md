@@ -8,7 +8,7 @@ order: 10
 
 ## Role
 
-Stops the selected units and cancels what they were doing. Press **H**, or its button.
+Stops the selected units and cancels what they were doing. Press **H**; there is no button for it.
 
 ## How it works
 

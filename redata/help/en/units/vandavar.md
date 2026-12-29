@@ -50,7 +50,7 @@ Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../build
 - **Heavy cavalry**: a [Knight](knight.md) does 24 a blow and takes 15.
 - **Formed spears and pikes**: a [Man-at-Arms](pikeman.md) does 30 a blow.
 - **Missiles**: a [Huntress of the Dawn](pagan-archer.md) or [Gunner](gunner.md) does 15 a shot through its front.
-- The [Archangel](michael.md) and similar demons make idle barbarians flee.
+- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle barbarians flee.
 
 ## Trained at / Built by
 

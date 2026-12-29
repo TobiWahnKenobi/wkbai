@@ -27,7 +27,7 @@ blueprint: Dock Wood
 
 ## Role
 
-The dock builds ships: cogs to carry troops and goods, and warships (arrow boats, fire boats, mangonel boats, bombard boats). It can also run supply routes over sea or land.
+The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, Fire Boats, Carracks, Galleasses). It can also run supply routes over sea or land.
 
 ## What it does
 

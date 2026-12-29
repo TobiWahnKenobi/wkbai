@@ -61,7 +61,7 @@ The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../build
 ## Needs
 
 <!-- gen:needs -->
-- [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) or building a [University](../buildings/university.md)
+- [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

@@ -1,6 +1,6 @@
 ---
 title: Terrain and grass
-ids: [ui/frontend/options/terrain, option/terrainFresnel#ground-fresnel-sky-sheen, option/terrainTessellation#terrain-tessellation, option/pomTerrain#parallax-occlusion-mapping-terrain, option/pomTerrainDepth#parallax-depth-terrain, option/extendMap#extend-map, option/extendMapDetail#extend-map-detail, option/farLandTextures#far-land-textures, option/farLandTrees#far-land-trees, option/farLandTreeShadows#far-land-tree-shadows, option/extendMapShadows#far-land-shadows, option/farLandCache#keep-the-far-land-on-disk, option/farLandCacheMB#far-land-cache-size-mb, option/windTrees#trees-in-the-wind, option/grass#grass, option/grassWind#grass-in-the-wind, option/grassDensity#grass-density, option/grassHeight#grass-height, option/grassDistance#grass-distance, option/bumpMapping#terrain-bump-mapping]
+ids: [ui/frontend/options/terrain, option/terrainFresnel#ground-fresnel-sky-sheen, option/terrainTessellation#terrain-tessellation, option/pomTerrain#parallax-occlusion-mapping-terrain, option/pomTerrainDepth#parallax-depth-terrain, option/extendMap#extend-map, option/extendMapDetail#extend-map-detail, option/farLandTextures#far-land-textures, option/farLandTrees#far-land-trees, option/farLandTreeShadows#far-land-tree-shadows, option/extendMapShadows#far-land-shadows, option/farLandCache#keep-the-far-land-on-disk, option/farLandCacheMB#far-land-cache-size-mb, option/windTrees#trees-in-the-wind, option/leafScattering#light-through-leaves-and-skin, option/grass#grass, option/grassWind#grass-in-the-wind, option/grassDensity#grass-density, option/grassHeight#grass-height, option/grassDistance#grass-distance, option/bumpMapping#terrain-bump-mapping]
 order: 50
 ---
 
@@ -90,6 +90,10 @@ How the trees and bushes move in the game's [wind](../../ui/frontend/skirmish/wi
 With the lobby's Wind off, the trees and grass still move as in a steady gentle breeze. **Cost:** none to speak of (at most about 0.04 ms with hundreds of trees in view).
 
 Large forests are drawn by the graphics card itself: trees that stand still stay there, and it picks and draws the ones in view, with their shadows. A map with 30,000 trees draws several times faster than before. A tree that is being chopped, is selected or is under the mouse is drawn the old way while it is. If forests look wrong on your graphics card, [`forest`](../config-file.md#forest) switches this off.
+
+## Light through leaves and skin
+
+On (the default): sunlight shines through leaves, so a crown lit from behind glows yellow-green, brightest when you look through it towards the sun. On skin the light wraps softly and warmly round the form. **Cost:** very small.
 
 ## Grass
 

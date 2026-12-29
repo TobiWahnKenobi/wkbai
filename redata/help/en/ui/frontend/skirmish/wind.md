@@ -44,7 +44,7 @@ On at first. Off: the wind is only seen. On, it does this:
 - **Wind chill:** with the seasons, a wind makes the cold bite harder: about 1.5 degrees colder in a gentle breeze, 5 in a gale. Units in the open freeze sooner, most of all in a blizzard. In the heat it cools them a little.
 - **Boats:** they sail faster with the wind behind them and slower into it ([ships](../../../mechanics/naval.md#sailing-and-the-wind)).
 
-The wind also raises the sea's waves: higher and longer the stronger it blows and the more open water lies upwind, low on a lake, none in a calm, and running the way the wind blows. The surf breaks on the shores the waves run onto; a lee shore only laps. Without the wind the waves are as in the original.
+The wind also raises the sea's waves: higher and longer the stronger it blows and the more open water lies upwind, low on a lake, none in a calm, and running the way the wind blows. The surf breaks on the shores the waves run onto; on a shore sheltered from the wind the water only laps. Without the wind the waves are as in the original.
 
 ## Ebb and tide
 

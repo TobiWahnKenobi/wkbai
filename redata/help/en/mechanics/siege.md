@@ -29,7 +29,7 @@ Fire does steady damage too ([buildings and construction](buildings-and-construc
 ## Siege engines
 
 - **Ranges.** Siege engines shoot far (a mangonel 90 m, a bombard 150 m, a trebuchet 160 m, rockets 200 m) but can't hit anything close: 15 m for a mangonel, 20 m for a trebuchet or bombard, 25 m for rockets.
-- **Setting up.** A trebuchet is built on the spot and must be packed up ([Limber](../commands/limber.md), 5 seconds) to move and [unpacked](../commands/unlimber.md) to shoot. The rocket launcher does the same. Mangonels and bombards shoot straight away.
+- **Setting up.** A trebuchet is built on the spot and stays there: it can't move. A rocket launcher must be packed up ([Limber](../commands/limber.md), 5 seconds) to move and [set up](../commands/unlimber.md) to shoot. Mangonels and bombards shoot straight away.
 - **Splash.** Stones hit everyone within 8 m of where they land, your own men included ([combat](combat.md#splash-and-friendly-fire)). Builders and repairers at a building that is hit are hurt too.
 - **Greek fire** (trebuchet research) sets buildings within 10 m alight.
 - **Ammunition** runs out; a [Supply Wagon](../units/supply-wagon.md) refills them.
@@ -44,7 +44,7 @@ Fire does steady damage too ([buildings and construction](buildings-and-construc
 
 ## Defending
 
-- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md), [Unaligned to Technological](../upgrades/unaligned-wall-to-technological-wall.md), [Technological to Celestial](../upgrades/technological-wall-to-celestial-wall.md)).
+- **Walls** come with the city. The Guildhall's research turns your palisade into stone walls and then into the Renaissance and Imperial walls ([Fortified Wall Upgrade](../upgrades/stockade-to-unaligned-wall.md), [Battlements Upgrade](../upgrades/unaligned-wall-to-technological-wall.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md)).
 - **Gatehouses** let your troops out and keep enemies in front of the wall. Open and close them from their panel.
 - **Towers and forts** shoot when garrisoned ([garrisons](buildings-and-construction.md#garrisons)). A garrison is thrown out, unhurt, when its building falls below 10%.
 - **Repair** walls with peasants ([Repair Wall](../commands/repair-wall.md)), even under attack.

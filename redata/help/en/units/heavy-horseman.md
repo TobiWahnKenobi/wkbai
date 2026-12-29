@@ -41,7 +41,7 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 ## Needs
 
 <!-- gen:needs -->
-- building a [Sacred Grove](../buildings/temple.md) or building a [The Wickerman](../buildings/wickerman.md)
+- building a [Sacred Grove](../buildings/temple.md)
 - Pagan or neutral side only: the button goes once you build a [Church](../buildings/church-stone.md) (the Imperial path).
 <!-- /gen:needs -->
 

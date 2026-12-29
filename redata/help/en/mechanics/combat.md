@@ -37,7 +37,7 @@ and never less than 0.
 - **Research** multiplies attack and armour (×1.15, ×1.3, ×1.45; [training and research](upgrades-and-research.md#armour-and-weapons)).
 - **Formations** multiply both again ([formations](formations.md#bonuses)).
 - **Three at a time.** At most three units fight one enemy hand to hand; others look for another victim nearby.
-- **Charge.** Cavalry gallop at their target, but a charge does no extra damage by itself. In a [Wedge](formations.md) the first blow does three times the damage. Heavy cavalry that hits formed heavy infantry from the front, outside a Wedge, breaks off after one blow and rides back.
+- **Charge.** Cavalry gallop at their target, but a charge does no extra damage by itself. Only a Wedge's first blow does (below).
 - **The Wedge's first blow** does three times the damage ([formations](formations.md)). Every rider takes part in a charge, in a Wedge and in a Line, Column or Orb alike, not only those in front ([fighting in formation](formations.md#fighting)).
 - **Cavalry against pikes.** Heavy cavalry that strikes formed heavy infantry from the front breaks off after its blow and rides away, unless it attacks in a Wedge.
 
@@ -45,7 +45,7 @@ and never less than 0.
 
 - **Range** is the unit's sight in metres (sight range × 5): an archer sees and shoots 70 m. Higher ground lengthens both ([fog of war and sight](fog-of-war.md#how-far-a-unit-sees)).
 - **Rate:** about one shot every 3 s for an archer, 4 s for a gunner, 7 s for a mangonel, 12 s for a trebuchet; each time a little faster or slower at random.
-- **Aim, not dice.** There is no hit roll: a missile hits whatever its flight path meets. Each shot scatters around its target, more the further away and less the more experienced the shooter. An inexperienced archer at full range misses by up to 3 m, a gunner by up to 5 m. Shots at buildings go straight at them.
+- **Aim, not dice.** There is no hit roll: a missile hits whatever its flight path meets. Each shot scatters around its target, more the further away and less the more experienced the shooter. An inexperienced archer at full range misses by up to 3 m, a gunner by up to 5 m. Shots at a building aren't scattered: they all go for the same point on it.
 - **Over obstacles.** Archers and javelin throwers lob over walls and hills when they can't see their target directly, but much less accurately (three times the scatter). **Gunners need a clear line of sight** and don't fire without one.
 - **Damage:** the missile's damage × research, less the armour on the side it strikes, but always at least 1. Shooting from above adds 5% a metre of height, up to double. Heavy infantry in an Orb take 30% less from missiles.
 - **Minimum range.** Mangonels can't shoot closer than 15 m, trebuchets and bombards 20 m, rocket launchers 25 m.
@@ -53,7 +53,7 @@ and never less than 0.
 
 ## Splash and friendly fire
 
-- **Arrows, bolts and javelins** fly through trees and through your and your allies' units, but **buildings stop them**, allied ones too (see the wkbai note below).
+- **Missiles of every kind** (arrows, bullets, javelins, balls, rockets) fly through trees and fields, and through your own and your allies' units. **Buildings stop them**, your own and your allies' too.
 - **Stones from mangonels, trebuchets and bombards** hurt **everyone within 8 m** of where they land, by a tenth of their damage: your own units and allies as well.
 - **Rockets** ignore armour and hurt everything within 30 m, much more within 10 m.
 - Being shot reveals the shooter to its target's owner for a few seconds, even in the fog of war.
@@ -81,4 +81,4 @@ Set on the unit's command panel ([commands](../commands/index.md)):
 
 ![Archers in a line firing down on cavalry from a hill](shot:mech-combat-archers-hill)
 
-> **wkbai.** In this version of wkbai, arrows, bolts and javelins can still hit allied units and fly into farms, and a blocked path doesn't yet make soldiers attack the wall in their way. Matching the original here is work in progress. Kills are counted per unit for [unit history](unit-history.md).
+> **wkbai.** Kills are counted per unit for [unit history](unit-history.md).

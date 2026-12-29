@@ -27,11 +27,11 @@ blueprint: University
 
 ## Role
 
-The university is the Renaissance centre of research: gunpowder, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
+The university is the Renaissance centre of research: bombards, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
 
 ## What it does
 
-- **Research:** gunpowder, rocketry, espionage, the bayonet and the advanced mills (see the list below).
+- **Research:** the Bombard Upgrade, rocketry, espionage, the bayonet and the advanced mills (see the list below).
 - **Renaissance Palace:** finishing it turns your Castle into the Renaissance Palace.
 
 ## Defence
@@ -50,15 +50,15 @@ The university is the Renaissance centre of research: gunpowder, rocketry, espio
 ## Needs
 
 <!-- gen:needs -->
-- building a [Temple of the Moon](black-mass.md) or building a [Cathedral](cathedral-stone.md) or building a [Observatory](observatory.md)
-- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or a [The Wickerman](wickerman.md).
+- building an [Observatory](observatory.md)
+- Not on the pure paths: the button goes once you build a [Statue of the Archangel](michael-statue.md) or [The Wickerman](wickerman.md).
 <!-- /gen:needs -->
 
 ## Leads to
 
 <!-- gen:leads -->
 - **Research here:** [Advanced Windmill](../upgrades/advanced-windmill.md), [Advanced Sawmill](../upgrades/advanced-sawmill.md), [Bombard Upgrade](../upgrades/gunpowder.md), [Rocketry](../upgrades/rocketry.md), [Espionage](../upgrades/espionage.md), [Bayonet](../upgrades/upgrade-to-bayonet.md)
-- **Building it unlocks:** [Gunner](../units/gunner.md), [DeathWyrm](../units/infernal-engine.md), [Fomorian Beast](../units/rock-thrower.md), [Crop Rotation](../upgrades/crop-rotation.md), [Heavy Cavalry Plate Barding](../upgrades/heavy-cavalry-plate-barding.md), [Heavy Infantry Plate Armour](../upgrades/heavy-infantry-plate-armour.md), [Heavy Infantry Tempered Steel](../upgrades/heavy-infantry-tempered-steel-blade.md), [Light Cavalry Armour Piercing Weapon](../upgrades/light-cavalry-armour-piercing-weapon.md), [Light Cavalry Plate Barding](../upgrades/light-cavalry-plate-barding.md), [Light Infantry Armour Piercing](../upgrades/light-infantry-armour-piercing-weapon.md), [Light Infantry Ringmail Armour](../upgrades/light-infantry-ringmail-armour.md), [Bayonet](../upgrades/upgrade-to-bayonet.md)
+- **Building it unlocks:** [Gunner](../units/gunner.md), [Crop Rotation](../upgrades/crop-rotation.md), [Heavy Cavalry Plate Barding](../upgrades/heavy-cavalry-plate-barding.md), [Heavy Infantry Plate Armour](../upgrades/heavy-infantry-plate-armour.md), [Heavy Infantry Tempered Steel](../upgrades/heavy-infantry-tempered-steel-blade.md), [Light Cavalry Armour Piercing Weapon](../upgrades/light-cavalry-armour-piercing-weapon.md), [Light Cavalry Plate Barding](../upgrades/light-cavalry-plate-barding.md), [Light Infantry Armour Piercing](../upgrades/light-infantry-armour-piercing-weapon.md), [Light Infantry Ringmail Armour](../upgrades/light-infantry-ringmail-armour.md), [Bayonet](../upgrades/upgrade-to-bayonet.md)
 <!-- /gen:leads -->
 
 ## Commands
@@ -69,5 +69,5 @@ The university is the Renaissance centre of research: gunpowder, rocketry, espio
 
 ## Tips
 
-- Gunpowder here unlocks gunners, bombards and bombard boats.
-- Finishing it also turns your Manor into the Renaissance Palace.
+- The [Bombard Upgrade](../upgrades/gunpowder.md) unlocks bombards and Galleasses.
+- Finishing it also turns your Castle into the Renaissance Palace.

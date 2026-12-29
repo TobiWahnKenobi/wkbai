@@ -109,7 +109,7 @@ Every unit you can train, build or call up in a normal game, grouped by what it 
 
 | Name | Cost | Trained at / built by |
 |---|---|---|
-| [Abaddon](abaddon.md) | 500 food, 250 gold | building a [The Wickerman](../buildings/wickerman.md) |
+| [Abaddon](abaddon.md) | 500 food, 250 gold | building [The Wickerman](../buildings/wickerman.md) |
 | [Behemoth](behemoth.md) | 1000 food, 50 gold | [Henge](../buildings/henge.md) |
 | [Gibbering Horde](gibbering-horde.md) | 30 food | [Henge](../buildings/henge.md) |
 | [Gold Elemental](gold-elemental-large.md) |  | [Awaken Gold Elemental](../commands/awaken-gold-elemental.md) |

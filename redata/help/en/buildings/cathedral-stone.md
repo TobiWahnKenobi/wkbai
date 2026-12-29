@@ -31,8 +31,8 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 
 ## What it does
 
-- **Piety.** After the Crusade every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute), up to 400 each; 1200 each once you build the [Statue of the Archangel](michael-statue.md).
-- **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Lightning](../commands/inflict-lightning.md) 700, [Inflict Earthquake](../commands/inflict-earthquake.md) 900.
+- **Piety.** After the [Crusade](../upgrades/crusade.md) every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute). Each holds up to 100 before the Crusade, 400 after it, 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you build the [Statue of the Archangel](michael-statue.md).
+- **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Earthquake](../commands/inflict-earthquake.md) 900 (after Witch Hunt), [Inflict Lightning](../commands/inflict-lightning.md) 700 (with the Statue). The [Bishop's page](../units/bishop.md) has them all.
 - **Imperial Castle:** finishing it turns your Keep into the Imperial Castle.
 
 ## Defence
@@ -60,7 +60,7 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 <!-- gen:leads -->
 - **Trains:** [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md)
 - **Research here:** [Shield of God](../upgrades/masonry.md), [Surgery](../upgrades/surgery.md), [Crusade](../upgrades/crusade.md), [Crossbow](../upgrades/crossbow.md)
-- **Building it unlocks:** [Bishop](../units/bishop.md), [Galleass](../units/bombard-boat.md), [Scriptorium](scriptorium.md), [University](university.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md), [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md)
+- **Building it unlocks:** [Bishop](../units/bishop.md), [Scriptorium](scriptorium.md), [Ramparts Upgrade](../upgrades/technological-wall-to-celestial-wall.md), [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md)
 <!-- /gen:leads -->
 
 ## Commands

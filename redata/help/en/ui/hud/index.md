@@ -21,7 +21,7 @@ The battlefield fills the window. The interface sits around its edges, so the mi
 | Under the top bar, middle | **Notices:** diplomacy news and tributes, in the colour of the player concerned. | [Chat and notices](chat.md#notices) |
 | Upper left | **The build menu** (a builder selected), or **the train and research buttons** (a building selected). | [Command buttons](command-panel.md) |
 | Lower left | **The selection panel:** the selected unit or building turning in its window, its hit points, its name and its stats, with the command buttons around the rim. | [Selection panel](selection-panel.md) |
-| Bottom, middle | **Formation buttons** (a formation selected). | [Command buttons](command-panel.md#formation-buttons) |
+| Lower left, in the selection panel | **The formation pad** (a formation selected). | [Command buttons](command-panel.md#formation-buttons) |
 | Lower right | **The minimap** with its four buttons, and above it the **peasant activity** tubes. | [Minimap](minimap.md), [Peasant activity](peasant-activity.md) |
 | Left, a tenth of the way down | **Chat lines** (multiplayer). | [Chat and notices](chat.md) |
 | On the battlefield | Health rings, building health bars, hero names, range circles, order flags. | [On the battlefield](world-markers.md) |

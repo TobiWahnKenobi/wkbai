@@ -27,7 +27,7 @@ The second wall research at the Guildhall: your stone walls, towers and gates ar
 ## Needs
 
 <!-- gen:needs -->
-- building a [Monastery](../buildings/monastery.md) or building a [Observatory](../buildings/observatory.md)
+- building a [Monastery](../buildings/monastery.md) or building an [Observatory](../buildings/observatory.md)
 <!-- /gen:needs -->
 
 ## Leads to

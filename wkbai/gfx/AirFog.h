@@ -115,7 +115,8 @@
 // The haze's colour there is the sky 2 degrees up along the bearing, orange nearly all round: right
 // for the far haze, the light's long way through the air, but a thick fog bank near by is lit by the
 // whole sky over it, a dim grey-blue (FogHorizon[0..2].w), and warm only towards the sun, whose
-// light the droplets scatter forward (2026-12-29: the sea fog was one flat orange). haze: FogTintDir's,
+// light the droplets scatter forward (2026-12-29: the sea fog was one flat orange), and orange around a sun
+// on the horizon seen through the fog (the user, 2026-12-29). haze: FogTintDir's,
 // v: from the eye to the point. A rough depth: three points.
 #define WKB_LOCAL_FOG_TINT_HLSL \
 	"float3 LocalFogTint(float3 haze, float3 v)\n" \
@@ -124,6 +125,13 @@
 	"		return haze;\n" \
 	"	float d = max(length(v), 1e-3);\n" \
 	"	float share = AirInfo.w * (1 - exp(-2 * LocalFogDepthN(FogCamera.xyz, FogCamera.xyz + v, d, 3)));\n" \
-	"	float warm = 0.6 * pow(saturate(0.5 + 0.5 * dot(v, FogSun.xyz) / d), 8);\n" \
-	"	return lerp(haze, lerp(float3(FogHorizon[0].w, FogHorizon[1].w, FogHorizon[2].w), haze, warm), share);\n" \
+	"	float h = pow(saturate(0.5 + 0.5 * dot(v, FogSun.xyz) / d), 8);\n" \
+	"	float3 c = lerp(float3(FogHorizon[0].w, FogHorizon[1].w, FogHorizon[2].w), haze, 0.6 * h);\n" \
+	"	// the sun on the horizon shining through the fog: orange around it, half gone 9 and 20 degrees\n" \
+	"	// out; none once it stands over the fog (from 2 to 6 degrees up) or has set (to 3 below)\n" \
+	"	float low = (1 - smoothstep(0.035, 0.105, FogSun.y)) * smoothstep(-0.055, -0.01, FogSun.y);\n" \
+	"	float h3 = h * h * h;\n" \
+	"	float glow = low * saturate(max(FogSunColour.r, max(FogSunColour.g, FogSunColour.b))) * (0.45 * pow(h3, 5) + 0.4 * h3);\n" \
+	"	c = lerp(c, float3(1, 0.56, 0.24) * (1.6 * dot(haze, float3(0.3, 0.59, 0.11))), glow);\n" \
+	"	return lerp(haze, c, share);\n" \
 	"}\n"

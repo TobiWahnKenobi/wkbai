@@ -48,7 +48,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 
 <!-- gen:trained -->
 - **Built by:** [Peasant](../units/peasant.md)
-- **Comes from:** building a [Imperial Castle](castle-celestial.md), building a [Pagan Castle](castle-pagan.md), building a [Renaissance Castle](castle-tech.md), building a [Imperial Keep](keep-celestial.md), building a [Pagan Keep](keep-pagan.md), building a [Renaissance Keep](keep-tech.md), building a [Manor](manor.md), building a [Imperial Palace](palace-celestial.md), building a [Pagan Palace](palace-pagan.md), building a [Renaissance Palace](palace-tech.md)
+- **Comes from:** building an [Imperial Castle](castle-celestial.md), building a [Pagan Castle](castle-pagan.md), building a [Renaissance Castle](castle-tech.md), building an [Imperial Keep](keep-celestial.md), building a [Pagan Keep](keep-pagan.md), building a [Renaissance Keep](keep-tech.md), building a [Manor](manor.md), building an [Imperial Palace](palace-celestial.md), building a [Pagan Palace](palace-pagan.md), building a [Renaissance Palace](palace-tech.md)
 <!-- /gen:trained -->
 
 ## Needs
