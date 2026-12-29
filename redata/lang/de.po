@@ -128,6 +128,18 @@ msgctxt "box.crash-report"
 msgid "Please attach it (and wkbai's log) when you report the problem."
 msgstr "Bitte hänge ihn (und das Protokoll von wkbai) an, wenn du das Problem meldest."
 
+#: wkbai/util/util.cpp
+#, machine
+msgctxt "box.fatal"
+msgid "Error: {error}\n\nPlace in the program: {file}, line {line}"
+msgstr "Fehler: {error}\n\nStelle im Programm: {file}, Zeile {line}"
+
+#: wkbai/util/util.cpp
+#, machine
+msgctxt "box.fatal-title"
+msgid "Fatal Error"
+msgstr "Schwerer Fehler"
+
 #: wkbai/gfx/renderer_diligent.cpp
 #, machine
 msgctxt "box.gpu-lost"
@@ -4651,6 +4663,132 @@ msgctxt "editor.zones"
 msgid "Zones"
 msgstr "Zonen"
 
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.d3d12"
+msgid "Diligent: could not create the Direct3D 12 device."
+msgstr "Die Grafik konnte nicht starten: Das Direct3D-12-Gerät ließ sich nicht anlegen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.d3d12-dll"
+msgid "Diligent: could not load d3d12.dll."
+msgstr "Die Grafik konnte nicht starten: d3d12.dll ließ sich nicht laden."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.data-bcp"
+msgid "Cannot load BCP file."
+msgstr "Die BCP-Datei kann nicht geladen werden."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.exception"
+msgid "Unhandled exception: {detail}"
+msgstr "Unerwarteter Fehler: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.file-missing"
+msgid "The file \"{file}\" is missing. It is neither in the game (data.bcp) nor in a mod.\n\nIf you use mods, one of them may need a file it doesn't bring: take the mods out of the game folder and try again. Without mods, let Steam check the game's files, and check \"gamePath\" in wkconfig.json."
+msgstr "Die Datei „{file}“ fehlt. Sie ist weder im Spiel (data.bcp) noch in einer Mod.\n\nWenn du Mods benutzt, braucht vielleicht eine davon eine Datei, die sie nicht mitbringt: Nimm die Mods aus dem Spielordner und versuche es noch einmal. Ohne Mods lass Steam die Spieldateien überprüfen, und sieh in wkconfig.json bei \"gamePath\" nach."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.graphics-compile"
+msgid "Diligent: failed to compile {detail}"
+msgstr "Die Grafik konnte etwas nicht kompilieren: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.graphics-create"
+msgid "Diligent: could not create {detail}"
+msgstr "Die Grafik konnte etwas nicht anlegen: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.image"
+msgid "Could not read an image: {detail}"
+msgstr "Ein Bild konnte nicht gelesen werden: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.image-short"
+msgid "{file}: the file is too short."
+msgstr "{file}: Die Datei ist zu kurz."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.map-folder"
+msgid "The map folder \"{file}\" could not be found or compiled (its build\\report.json says why)."
+msgstr "Der Kartenordner „{file}“ wurde nicht gefunden oder ließ sich nicht kompilieren (der Grund steht in seiner build\\report.json)."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.model-vertices"
+msgid "glTF model {file} has {n} vertices; at most 65535 are supported."
+msgstr "Das glTF-Modell {file} hat {n} Eckpunkte; höchstens 65535 sind möglich."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.no-memory"
+msgid "No mem. left for reading the file \"{file}\"."
+msgstr "Zu wenig Speicher, um die Datei „{file}“ zu lesen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.save-no-game-set"
+msgid "The save game \"{file}\" is damaged or not a save game: it has no game set."
+msgstr "Der Spielstand „{file}“ ist beschädigt oder kein Spielstand: Die Spieldaten fehlen darin."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.save-no-level"
+msgid "The save game \"{file}\" is damaged or not a save game: it has no level."
+msgstr "Der Spielstand „{file}“ ist beschädigt oder kein Spielstand: Das Level fehlt darin."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-kinds"
+msgid "The terrain file \"{file}\" is damaged: {n} tile kinds listed after its tiles."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Nach ihren Feldern sind {n} Feldarten aufgeführt."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-short"
+msgid "The terrain file \"{file}\" is damaged: it ends too soon."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Sie endet zu früh."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-size"
+msgid "The terrain file \"{file}\" is damaged: a size of {size} tiles with an edge of {edge}."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: eine Größe von {size} Feldern mit einem Rand von {edge}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-step"
+msgid "The terrain file \"{file}\" is damaged: a height step of {step}."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: eine Höhenstufe von {step}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-texture"
+msgid "The terrain file \"{file}\" uses a texture its group \"{group}\" doesn't have ({id})."
+msgstr "Die Geländedatei „{file}“ benutzt eine Textur, die ihre Gruppe „{group}“ nicht hat ({id})."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-tiles"
+msgid "The terrain file \"{file}\" is damaged: its tiles don't match its texture tables."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Ihre Felder passen nicht zu ihren Texturtabellen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.vulkan"
+msgid "Diligent: could not create the Vulkan device."
+msgstr "Die Grafik konnte nicht starten: Das Vulkan-Gerät ließ sich nicht anlegen."
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "fe.a-quality-sets-the-settings-of-the-other"
@@ -6335,6 +6473,30 @@ msgstr "Das Relay ist voll"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.relay-game-ended"
+msgid "The game ended: {reason}."
+msgstr "Das Spiel ist zu Ende: {reason}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-game-host-left"
+msgid "the game's host left"
+msgstr "der Host des Spiels ist gegangen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-game-too-large"
+msgid "The game sent more than this relay keeps of a game ({n} MB)"
+msgstr "Das Spiel hat mehr gesendet, als dieses Relay von einem Spiel aufbewahrt ({n} MB)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-games-too-large"
+msgid "The game sent more than this relay keeps (it holds {n} MB of all games)"
+msgstr "Das Spiel hat mehr gesendet, als dieses Relay aufbewahrt ({n} MB für alle Spiele zusammen)"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.relay-host-away"
 msgid "The game's host is away for a moment: try again in a minute"
 msgstr "Der Host des Spiels ist kurz weg: Versuch es in einer Minute noch einmal"
@@ -6350,6 +6512,12 @@ msgstr "Diese Spielkennung wird auf dem Relay schon verwendet"
 msgctxt "host.relay-lost"
 msgid "lost the spectator relay"
 msgstr "Verbindung zum Zuschauer-Relay verloren"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-lost-host"
+msgid "the spectator relay lost the host for a moment: join it again from the Multiplayer menu"
+msgstr "das Zuschauer-Relay hat den Host kurz verloren: Tritt im Mehrspielermenü noch einmal bei"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -6431,6 +6599,12 @@ msgstr "Zu viele falsche Passwörter: Warte eine Minute"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.relay-play-too-large"
+msgid "the game sent more than the spectator relay keeps"
+msgstr "das Spiel hat mehr gesendet, als das Zuschauer-Relay aufbewahrt"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.relay-protocol"
 msgid "This relay speaks {version}, the game another version"
 msgstr "Dieses Relay spricht {version}, das Spiel eine andere Version"
@@ -6452,6 +6626,12 @@ msgstr "Das Zuschauer-Relay {address} hat das Spiel vorerst abgelehnt: {reason}"
 msgctxt "host.relay-retry"
 msgid "{reason}; trying again in {seconds} s"
 msgstr "{reason}; neuer Versuch in {seconds} s"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-shown-later"
+msgid "(The game is shown {seconds} s late: it appears here once that long has passed.)"
+msgstr "(Das Spiel wird {seconds} s später gezeigt: Es erscheint hier, sobald diese Zeit um ist.)"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -6482,6 +6662,12 @@ msgstr "Die Version deines Spiels ({yours}) ist nicht die des Hosts ({hosts})"
 msgctxt "host.relay-wrong-key"
 msgid "Wrong relay key"
 msgstr "Falscher Relay-Schlüssel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-you-too-slow"
+msgid "your connection to the spectator relay was too slow for this game"
+msgstr "deine Verbindung zum Zuschauer-Relay war für dieses Spiel zu langsam"
 
 #: wkbai/HostText.cpp
 #, machine

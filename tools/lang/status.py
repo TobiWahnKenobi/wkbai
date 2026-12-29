@@ -55,7 +55,7 @@ HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRel
                 'wkbai/matchmaking/NakamaService.cpp', 'wkbai/matchmaking/HttpClient.cpp']
 # and those of its other sentences: the map compiler's, the frame's passes
 WRITERS = {'host.': HOST_SOURCES, 'mapc.': ['wkbai/MapFolder.cpp', 'wkbai/MapMaterials.cpp', 'wkbai/MapObjects.cpp', 'wkbai/MapWater.cpp', 'wkbai/WaterDesign.cpp'],
-           'pass.': ['wkbai']}
+           'pass.': ['wkbai'], 'err.': ['wkbai']}
 STRING = r'"((?:[^"\\]|\\.)*)"'
 # whole numbers' plural forms (Localization.cpp's KnownLanguages), where not 2
 FORMS = {'zh-CN': 1, 'zh-TW': 1, 'ja': 1, 'ko': 1, 'th': 1, 'vi': 1, 'id': 1, 'ru': 3, 'uk': 3, 'pl': 3, 'cs': 3,

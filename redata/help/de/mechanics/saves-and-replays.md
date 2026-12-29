@@ -41,6 +41,6 @@ wkbai schreibt Spielstände im Textformat des Originals und liest die Spielstän
 - **Steuerung:** Pause und Abspielen (P), Tempo von 0,5× bis 16× (+ und − auf dem Ziffernblock) und ein Sprung nach vorn. Zurück geht es in einer Aufzeichnung nicht.
 - **Der Fortschrittsbalken** markiert die Schlachten (rot) und neuen Siedlungen (weiß) des Spiels; klicke auf eine Markierung, um dorthin zu springen.
 - **Ansagen** am oberen Rand: Schlachten und Belagerungen, fertige, zerstörte oder eroberte Gebäude, besiegte Spieler und ausgebildete Einheiten, mit Markierungen auf der Minikarte. **L** öffnet das Protokoll davon; klicke auf einen Eintrag, um die Kamera hinzubewegen.
-- Eine beschädigte Aufzeichnung läuft ohne das, was sich nicht lesen lässt (ein Befehl für eine Einheit, die es nicht gibt, wird ausgelassen). Eine, die sich gar nicht lesen lässt, wird mit einer Fehlermeldung („Error:“) abgelehnt, und wkbai schließt sich.
+- Eine beschädigte Aufzeichnung läuft ohne das, was sich nicht lesen lässt (ein Befehl für eine Einheit, die es nicht gibt, wird ausgelassen). Eine, die sich gar nicht lesen lässt, wird mit einer Fehlermeldung („Fehler: …“) abgelehnt, und wkbai schließt sich.
 
 ![Eine Aufzeichnung mit ihrer Steuerung, dem Fortschrittsbalken und einer angesagten Schlacht](shot:mech-replay-viewer)

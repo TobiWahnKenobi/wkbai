@@ -40,9 +40,9 @@ Weist das Relay einen Zuschauer ab, sagt dessen Computer immer, warum, bevor er 
 
 Das Spiel eines Zuschauers wird laufend mit dem des Hosts verglichen. Weicht es je ab („nicht mehr synchron mit dem Host“), klicke auf **Wieder beitreten**.
 
-Bricht die Verbindung des Hosts zum Relay ab, behält das Relay das Spiel noch eine Minute, und das Spiel des Hosts stellt es von selbst wieder ein. Die Zuschauer werden dann gebeten, wieder beizutreten („the spectator relay lost the host for a moment“, das Relay hatte den Host kurz verloren): Sieh auf demselben Weg wieder zu.
+Bricht die Verbindung des Hosts zum Relay ab, behält das Relay das Spiel noch eine Minute, und das Spiel des Hosts stellt es von selbst wieder ein. Die Zuschauer werden dann gebeten, wieder beizutreten („das Zuschauer-Relay hat den Host kurz verloren“): Sieh auf demselben Weg wieder zu.
 
-Ein Zuschauer, dessen Verbindung für das Spiel zu langsam ist, wird getrennt und erfährt den Grund („your connection to the spectator relay was too slow for this game“, deine Verbindung zum Zuschauer-Relay war zu langsam für dieses Spiel).
+Ein Zuschauer, dessen Verbindung für das Spiel zu langsam ist, wird getrennt und erfährt den Grund („deine Verbindung zum Zuschauer-Relay war für dieses Spiel zu langsam“).
 
 Was ein Relay schickt, hat Grenzen, damit ein defektes oder böswilliges Relay weder Host noch Zuschauer überfluten kann: Seine Begrüßung, Name, Host und Karte des Spiels und die Namen der Spieler werden auf 100 Zeichen gekürzt (der Name eines Mods auf 200), mehr als 1000 Mods werden nicht angenommen, und von seinen Zeilen erscheinen 300 auf einmal, danach höchstens 100 pro Sekunde. Eine Karte mit einem absurd langen Pfad wird weggelassen.
 
