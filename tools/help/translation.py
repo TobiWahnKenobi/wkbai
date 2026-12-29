@@ -207,7 +207,7 @@ def cmd_status(a):
             print("  not started:", p)
     for p in problems:
         print("PROBLEM", p)
-    sys.exit(1 if problems else 0)
+    sys.exit(1 if problems or a.complete and (stale or missing) else 0)
 
 
 def main():
@@ -225,6 +225,7 @@ def main():
     st = sub.add_parser("status")
     st.add_argument("lang")
     st.add_argument("--list", action="store_true")
+    st.add_argument("--complete", action="store_true", help="fail when a page is missing or out of date (a release)")
     a = ap.parse_args()
     if a.cmd != "new" and a.lang == "en":
         sys.exit("en is the original, not a translation")
