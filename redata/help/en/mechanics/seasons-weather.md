@@ -47,7 +47,7 @@ Bad weather shortens every player's sight ranges, the AI's included, and the lit
 | Rain, a shower | 0.9 |
 | Thunderstorm, sleet | 0.8 |
 | Heavy rain, snow | 0.75 |
-| Fog | 0.6 (0.9 to 0.5 with the [kinds of fog](#the-kinds-of-fog)) |
+| Fog | 0.6 (0.85 to 0.3 with the [kinds of fog](#the-kinds-of-fog)) |
 | Blizzard | 0.5 |
 
 - **At night** the darkness comes on top, down to 0.3 at the least ([night sight](day-night.md#night-sight)).
@@ -67,12 +67,12 @@ Bad weather shortens every player's sight ranges, the AI's included, and the lit
 
 The lobby's [Kinds of fog](../ui/frontend/skirmish/weather.md#kinds-of-fog) switch, off at first, makes the fog weather vary and adds three fogs that lie only in some places:
 
-- **The fog weather** is a different fog each time: from mist, which hardly shortens sight, to dense fog, which cuts it to about half. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
+- **The fog weather** is a different fog each time: from mist, which leaves about 0.85 of a unit's sight by day, to dense fog, which leaves only 0.3. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
 - **Morning fog** lies in the valleys, in hollows and near water after a clear or cloudy, calm night. It gathers from about three hours before sunrise, is thickest at sunrise and is gone about three hours after. Autumn has the most of it. It needs day and night on.
 - **Sea fog** comes in over the coast with a light wind off the open sea, up to about 350 m inland, mostly in spring and summer. The midday sun thins it and drives it back to the shore; a strong wind or rain ends it.
 - **Cloud on the hills** covers the hilltops of a map with high ones, in rain, snow and damp weather. The heavier the rain, the lower it hangs.
 
-**Sight** is shorter for a unit in such a fog, and towards whatever stands in one, down to half in the thickest. The thicker of the two counts: the fog around the one who looks or the fog around the one looked at. A bank that only lies between them doesn't matter. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near finished buildings and fires is seen at the full range, as at night. The AI's sight is cut in the same way.
+**Sight** is shorter for a unit in such a fog, and towards whatever stands in one: by day to about 0.65 in a fog of middling strength and to 0.3 in the thickest, which is also the least there is with night, rain and snow added. The thicker of the two counts: the fog around the one who looks or the fog around the one looked at. A bank that only lies between them doesn't matter. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near finished buildings and fires is seen at the full range, as at night. The AI's sight is cut in the same way.
 
 These three fogs change nothing but sight: the wind, the temperature and wildfires go by the weather. The [weather line](../ui/hud/top-bar.md#weather-line) names them, for example "Clear, morning fog", when they lie somewhere on the map, not only where you look.
 
