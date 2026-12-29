@@ -9,7 +9,7 @@ translation-of: 61c5386a12a8
 Diese Fenster sind für Mod-Bauer, Tester und Neugierige. Sie zeigen den Zustand des ganzen Spiels und können ihn ändern. Darum sind sie **Cheat-Tasten** und funktionieren nur
 
 - im **Einzelspieler**,
-- nicht in einer Wiederholung,
+- nicht in einer Aufzeichnung,
 - wenn der **Cheat-Modus** in den Gefechtseinstellungen an ist oder ein Level zum Bearbeiten geöffnet wurde.
 
 Sonst tun die Tasten nichts. Die Fenster sind schlichte Werkzeugfenster (du kannst sie verschieben und ihre Größe ändern), nur auf Englisch. Der [Karteneditor](#map-editor) erscheint in der [Sprache](help:option/language), die du gewählt hast, soweit es seine Texte in ihr gibt.

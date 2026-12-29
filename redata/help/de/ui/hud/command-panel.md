@@ -17,7 +17,7 @@ Was du der Auswahl befehlen kannst, erscheint als quadratische Schaltflächen. W
 
 Die Schaltflächen gehören immer zum **ersten** ausgewählten Objekt. Sind mehrere Einheiten ausgewählt, geht der Befehl einer Schaltfläche an jede davon, die ihn kennt.
 
-In einer Wiederholung gibt es keine Befehlsschaltflächen: Sie nimmt keine Befehle an.
+In einer Aufzeichnung gibt es keine Befehlsschaltflächen: Sie nimmt keine Befehle an.
 
 ## Wie eine Schaltfläche aussieht <!-- #how-a-button-looks -->
 

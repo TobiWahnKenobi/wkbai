@@ -13,10 +13,10 @@ Ein Mod ergänzt oder ersetzt Dateien des Spiels. wkbai liest die Regeln aus den
 | Art | Was sie ändert |
 |---|---|
 | **Die Spieldaten** (`Warrior Kings Game Set\*.cpp`, `.gsf`) | die Regeln: Einheiten, Gebäude, Kosten, Trefferpunkte, Schaden, Forschung, Nahrungsverbrauch, Gesinnung, Sieg, die Skripte der KI |
-| **Karten und Level** | neue Karten, Feldzuglevel, Szenarien; auch die eigenen [Kartenordner](../ui/editor/map-format.md) von wkbai im Ordner `Maps` des Mods |
+| **Karten und Level** | neue Karten, Kampagnenlevel, Szenarien; auch die eigenen [Kartenordner](../ui/editor/map-format.md) von wkbai im Ordner `Maps` des Mods |
 | **Modelle, Texturen, Klänge, Musik** | wie alles aussieht und klingt (wkbai nimmt statt der ursprünglichen auch Texturen als `.png`, `.dds` und `.ktx2` in jeder Größe) |
 | **Lua-Skripte** | die Menüs und die Oberfläche im Spiel; neue Menüpunkte und Bildschirme |
-| **Feldzüge** (`Campaigns\<id>\campaign.json`, Format 3) | neue Feldzüge neben Kingmaker oder ein geänderter Kingmaker ([Feldzüge und Missionen erstellen](campaigns-and-missions.md)) |
+| **Kampagnen** (`Campaigns\<id>\campaign.json`, Format 3) | neue Kampagnen neben Kingmaker oder ein geänderter Kingmaker ([Kampagnen und Missionen erstellen](campaigns-and-missions.md)) |
 | **Texte** (`Languages\Add\<name>.txt`, Format 3) | neue Zeilen in den Texten des Spiels oder geänderte Zeilen, nach Schlüssel (siehe unten) |
 | **Lua-KIs** (`LuaAI\<name>.lua`) | neue Computerspieler, in der Lobby je Platz wählbar ([Computergegner](ai-opponents.md)) |
 
@@ -68,7 +68,7 @@ Jeder Fall schreibt eine Zeile, die mit `WARNING:` beginnt, ins Protokoll des Sp
 
 Die `mod.json` eines Mods sagt, für welches Format er gemacht ist (`"wkbai": 3`). Format 3 bringt zwei Dinge dazu:
 
-- **Feldzüge:** `Campaigns\<id>\campaign.json` im Mod, mit seinen Missionen ([Feldzüge und Missionen erstellen](campaigns-and-missions.md)). Der Mods-Bildschirm nennt die Feldzüge eines Mods, und der Feldzugbildschirm zählt sie auf.
+- **Kampagnen:** `Campaigns\<id>\campaign.json` im Mod, mit seinen Missionen ([Kampagnen und Missionen erstellen](campaigns-and-missions.md)). Der Mods-Bildschirm nennt die Kampagnen eines Mods, und der Kampagnenbildschirm zählt sie auf.
 - **Texte nach Schlüssel:** Eine Datei `Languages\Add\<name>.txt`, geschrieben wie die `Language.txt` des Spiels (`KEY "text"`), wird in die Texte des Spiels eingefügt: Neue Schlüssel kommen dazu, vorhandene werden ersetzt. Benenne die Datei nach deinem Mod, denn gleichnamige Dateien ersetzen einander wie alle Spieldateien. Eine Datei, die durchgehend gültiges UTF-8 ist, wird als UTF-8 gelesen, jede andere wie der Text des Spiels.
 
 Mods im Format 1 oder 2 oder ohne Format laden wie bisher. Ein Mod in einem neueren Format, als dein wkbai liest, trägt den Vermerk „für ein neueres wkbai gemacht“ und lädt trotzdem.

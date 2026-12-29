@@ -13,8 +13,8 @@ Die Hauptaufgabe des [Karrens](../units/cart.md): Er bringt immer wieder die War
 ## So funktioniert es <!-- #how-it-works -->
 
 - **Laden:** Der Karren wartet am Dorf, bis dort mindestens 50 Waren lagern und kein anderer Karren lädt (er sieht alle 5 Sekunden nach). Dann nimmt er bis zu 500, von jeder Ware im Dorf einen Anteil.
-- **Entladen:** am nächsten erreichbaren eigenen Gebäude vom Typ Gutshof oder [Lagerhaus](../buildings/warehouse-stone.md) oder in einem eigenen Dorf auf dem Weg, das näher daran liegt. Holz, Nahrung und Gold kommen unverändert an, jeder Stein als 2 Material.
-- **Nachschublinien:** Hat das Dorf eine [Nachschublinie](set-up-overland-supply-route.md), bringt der Karren seine Waren stattdessen dorthin. Ist über Land kein Gebäude vom Typ Gutshof zu erreichen (bei einem Dorf auf einer Insel), gehen die Waren des Dorfs an deinen nächsten Hafen, wo eine [Kogge](../units/cog.md) sie verschifft ([Nachschublinie übers Meer einrichten](set-up-oversea-supply-route.md)).
+- **Entladen:** am nächsten erreichbaren eigenen Hauptsitz oder [Lagerhaus](../buildings/warehouse-stone.md) oder in einem eigenen Dorf auf dem Weg, das näher daran liegt. Holz, Nahrung und Gold kommen unverändert an, jeder Stein als 2 Material.
+- **Nachschublinien:** Hat das Dorf eine [Nachschublinie](set-up-overland-supply-route.md), bringt der Karren seine Waren stattdessen dorthin. Ist über Land kein Hauptsitz zu erreichen (bei einem Dorf auf einer Insel), gehen die Waren des Dorfs an deinen nächsten Hafen, wo eine [Kogge](../units/cog.md) sie verschifft ([Nachschublinie übers Meer einrichten](set-up-oversea-supply-route.md)).
 - **Ein Spion darin:** Ein Spion, der sich im Karren versteckt ([Karren besteigen](enter-cart.md)), steigt beim Entladen aus.
 - **Er macht weiter**, bis du ihm einen anderen Befehl gibst oder das Dorf nicht mehr steht.
 

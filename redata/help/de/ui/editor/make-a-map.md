@@ -13,7 +13,7 @@ Diese Anleitung führt dich von einer leeren Karte zu einer, die du im Gefecht g
 Der Editor kann keine Spieler hinzufügen oder entfernen, deine Karte hat also die Spieler der Karte, mit der du beginnst. Wähle eine mit der gewünschten Spielerzahl.
 
 1. Klicke im Hauptmenü auf **Editoren**, dann auf **Karteneditor**.
-2. Wähle eine Karte. Die Zahl in Klammern ist ihre Spielerzahl: „4 Peaks (2)“ hat zwei.
+2. Wähle eine Karte. Die Zahl in Klammern ist ihre Spielerzahl: „Vier Gipfel (2)“ hat zwei.
 3. Klicke auf **Bearbeiten**. Die Karte öffnet sich pausiert, mit dem Fenster **Karteneditor (F8)** links.
 
 ## 2. Der Karte einen Namen geben <!-- #2-name-your-map -->

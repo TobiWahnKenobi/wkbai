@@ -18,7 +18,7 @@ Alle Tastenaktionen des Spiels, nach Gruppen geordnet, jede mit zwei Tasten. Jed
 - **Spiel:** Spielmenü, Optionen, Chat, Pause, Spielgeschwindigkeit, Missionsziele, die Übernahmetaste der Agentensteuerung.
 - **Fenster und Werkzeuge:** Oberfläche ausblenden, Statistik, Zeitleiste, Bildzeiten, Karteneditor.
 - **Karteneditor (F8):** Rückgängig, Wiederholen, Objekte im Editor bewegen und drehen.
-- **Wiederholungen:** Pause, Protokoll, schneller und langsamer beim Ansehen einer Wiederholung.
+- **Aufzeichnungen:** Pause, Protokoll, schneller und langsamer beim Ansehen einer Aufzeichnung.
 - **Cheat-Tasten (nur im Cheat-Modus):** grau dargestellt; sie wirken nur in einem Gefecht mit eingeschaltetem [Cheat-Modus](../../ui/frontend/skirmish/weather.md#cheat-mode).
 
 Mit dem Mausrad scrollst du durch die Liste; „Für mehr Tasten scrollen“ erscheint, wenn nicht alle hineinpassen.
@@ -47,7 +47,7 @@ Eine Taste, die eine andere Aktion zur selben Zeit am selben Ort nutzt, hat eine
 - **Andere löschen:** Die andere Aktion verliert die Taste.
 - **Abbrechen:** Nichts ändert sich.
 
-Tasten kommen sich nur in die Quere, wo beide Aktionen wirken: Die Tasten des Karteneditors und der Wiederholungen dürfen dieselben sein wie die des Spiels, denn sie gelten zu anderen Zeiten.
+Tasten kommen sich nur in die Quere, wo beide Aktionen wirken: Die Tasten des Karteneditors und der Aufzeichnungen dürfen dieselben sein wie die des Spiels, denn sie gelten zu anderen Zeiten.
 
 ## Alle zurücksetzen <!-- #reset-all-to-defaults -->
 

@@ -66,7 +66,7 @@ Wie Feuer aussehen.
 - **Niedrig:** gezeichnete Flammen, die aufsteigen und flackern und in einem brennenden Gebäude stecken, statt davor zu stehen, mit Ruß, der beim Aufsteigen dünner wird und verblasst, und einer Rauchsäule über einem brennenden Gebäude.
 - **Hoch** (Standard): die Flammen von Niedrig, nur feiner, mit einem Schein um jedes Feuer, einer dichteren Rauchsäule und heißer Luft, die darüber flimmert.
 
-Bei Niedrig und Hoch neigen sich die Flammen und treiben mit dem [Wind](../../mechanics/seasons-weather.md#wind), und von einem brennenden Baum steigt eine einzige Rauchsäule auf. Das [Licht von Feuern](#light-from-fires) ist orangefarbener und flackert und schwankt mit den Flammen. Niedrig und Hoch brauchen die erweiterten Renderer; ohne sie sehen Feuer aus wie bei Original. Feuer ist reine Optik: Es ändert nichts am Spiel, und Wiederholungen bleiben gleich.
+Bei Niedrig und Hoch neigen sich die Flammen und treiben mit dem [Wind](../../mechanics/seasons-weather.md#wind), und von einem brennenden Baum steigt eine einzige Rauchsäule auf. Das [Licht von Feuern](#light-from-fires) ist orangefarbener und flackert und schwankt mit den Flammen. Niedrig und Hoch brauchen die erweiterten Renderer; ohne sie sehen Feuer aus wie bei Original. Feuer ist reine Optik: Es ändert nichts am Spiel, und Aufzeichnungen bleiben gleich.
 
 ## Licht vom Himmel <!-- #light-from-the-sky -->
 

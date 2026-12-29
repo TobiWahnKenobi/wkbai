@@ -64,6 +64,6 @@ Die Farbe bestimmt das Skript: Rot, Orange, Grün, Gelb, Weiß, Blau oder die Fa
 
 In den Tutorials und einigen Kampagnenleveln markiert ein **goldener Ring**, der wie atmend größer und kleiner wird, den Ort, um den es bei einem Ziel geht, oder er folgt der betreffenden Einheit.
 
-## In einer Wiederholung <!-- #in-a-replay -->
+## In einer Aufzeichnung <!-- #in-a-replay -->
 
-Eine Wiederholung markiert ihre Ereignisse eine Zeit lang auf der Minikarte, mit den Symbolen des Spiels: gekreuzte Schwerter für eine Schlacht, ein Belagerungsgerät, ein Schwert für einen Überfall, ein Gebäude für eine neue Siedlung, ein flackerndes Feuer für ein zerstörtes Gebäude, ein blinkendes rotes Kreuz für einen besiegten Spieler. Das Symbol eines Kampfes pulsiert, solange er dauert. Siehe [Steuerung der Wiederholung](replay-controls.md).
+Eine Aufzeichnung markiert ihre Ereignisse eine Zeit lang auf der Minikarte, mit den Symbolen des Spiels: gekreuzte Schwerter für eine Schlacht, ein Belagerungsgerät, ein Schwert für einen Überfall, ein Gebäude für eine neue Siedlung, ein flackerndes Feuer für ein zerstörtes Gebäude, ein blinkendes rotes Kreuz für einen besiegten Spieler. Das Symbol eines Kampfes pulsiert, solange er dauert. Siehe [Steuerung der Aufzeichnung](replay-controls.md).

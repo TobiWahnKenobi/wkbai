@@ -10,27 +10,27 @@ Für ein Mehrspielerspiel gelten die Regeln eines Gefechts. Auf dieser Seite ste
 
 ## Der Host <!-- #the-host -->
 
-- **Jeder Computer berechnet das Spiel** (Lockstep, standardmäßig an: [Spiele im Lockstep anbieten](../options/online.md#host-games-in-lockstep)). Alle Befehle gehen an den Host, der sie in Runden an alle Computer weitergibt, Sekundenbruchteile im Voraus, sodass jeder Computer sie im selben Augenblick ausführt und dasselbe Spiel erhält. Das braucht wenig Datenverkehr: etwa 1 kB pro Sekunde in einem Spiel zu sechst mit Computergenerälen.
-- **Die Prüfung:** Alle paar Schritte vergleicht der Host sein Spiel mit dem jedes Gastes. Ein Gast, dessen Spiel abweicht, verlässt es (ein Computergeneral übernimmt seine Seite) und kann sofort [wieder beitreten](#during-the-game); die anderen spielen weiter.
+- **Jeder Computer berechnet das Spiel** (Lockstep, standardmäßig an: [Spiele im Lockstep anbieten](../options/online.md#host-games-in-lockstep)). Alle Befehle gehen an den Host, der sie in Runden an alle Computer weitergibt, Sekundenbruchteile im Voraus, sodass jeder Computer sie im selben Augenblick ausführt und dasselbe Spiel erhält. Das braucht wenig Datenverkehr: etwa 1 kB pro Sekunde in einem Spiel zu sechst mit KI-Generälen.
+- **Die Prüfung:** Alle paar Schritte vergleicht der Host sein Spiel mit dem jedes Gastes. Ein Gast, dessen Spiel abweicht, verlässt es (ein KI-General übernimmt seine Seite) und kann sofort [wieder beitreten](#during-the-game); die anderen spielen weiter.
 - **Ist die Option aus,** läuft das Spiel nur auf dem Computer des Hosts, die anderen schicken ihre Befehle dorthin und bekommen geschickt, was geschieht (7 bis 9 kB pro Sekunde im selben Spiel).
 - **Verlässt der Host** ein laufendes Spiel, endet es, und jeder Gast speichert es (`saved\Save_Games\Host left <date time>.sav`). Einer von ihnen kann diesen Spielstand über das Mehrspieler-Menü anbieten, und die anderen treten wieder bei. Verlässt der Host ein Spiel, das schon vorbei ist, endet es einfach.
-- **Bis zu 8 Spieler**, Menschen und Computergeneräle zusammen.
+- **Bis zu 8 Spieler**, Menschen und KI-Generäle zusammen.
 - **Jeder Spieler befehligt nur seine eigene Seite:** Ein Gast kann mit den Einheiten und Gebäuden eines anderen Spielers weder etwas befehlen noch löschen noch bauen.
-- **Der Host speichert** (und die Gäste, wenn der Host geht). Ein geladenes Mehrspielerspiel öffnet seine Lobby: Jeden gespeicherten Spieler übernimmt der gleichnamige Gast, oder der Host teilt ihn zu; Spieler, die niemand übernimmt, spielen Computergeneräle.
-- **Die Computergeneräle des Hosts:** Die Generäle, die der Host im [KI-General-Editor](help:ui/frontend/generaleditor) gemacht hat, werden für das Spiel an jeden Gast geschickt (die eigenen Dateien des Gastes bleiben, wie sie sind). Ein Spielstand bewahrt sie, ein geladenes Spiel spielt also mit den Generälen, mit denen es begann, auch auf einem Computer, der sie nicht hat. Die Datei eines Generals über 4 MB (eine bearbeitete hat wenige kB) wird nicht geschickt; das Protokoll des Hosts nennt sie, und die Gäste benutzen ihre eigene.
+- **Der Host speichert** (und die Gäste, wenn der Host geht). Ein geladenes Mehrspielerspiel öffnet seine Lobby: Jeden gespeicherten Spieler übernimmt der gleichnamige Gast, oder der Host teilt ihn zu; Spieler, die niemand übernimmt, spielen KI-Generäle.
+- **Die KI-Generäle des Hosts:** Die Generäle, die der Host im [KI-General-Editor](help:ui/frontend/generaleditor) gemacht hat, werden für das Spiel an jeden Gast geschickt (die eigenen Dateien des Gastes bleiben, wie sie sind). Ein Spielstand bewahrt sie, ein geladenes Spiel spielt also mit den Generälen, mit denen es begann, auch auf einem Computer, der sie nicht hat. Die Datei eines Generals über 4 MB (eine bearbeitete hat wenige kB) wird nicht geschickt; das Protokoll des Hosts nennt sie, und die Gäste benutzen ihre eigene.
 - **Der Schummelmodus** ist mit Gästen nie verfügbar.
 
 ## Vor dem Start <!-- #before-the-start -->
 
 - Jeder Mensch muss eine eigene Farbe wählen und auf „Bereit“ klicken.
 - Teams, „Diplomatie erlauben“ und „Teamaufklärung“ bestimmen die Beziehungen ([Diplomatie](diplomacy.md)).
-- **Häfen** gibt es nur, wenn kein Computergeneral mitspielt ([Schiffe](naval.md)).
+- **Häfen** gibt es nur, wenn kein KI-General mitspielt ([Schiffe](naval.md)).
 - **Passwort** und **Server sperren** halten Fremde draußen: Ein gesperrter Server lässt keine neuen Gäste herein; wer schon da ist, bleibt.
 
 ## Während des Spiels <!-- #during-the-game -->
 
 - **Chat:** Die Eingabetaste (oder Tab) öffnet eine Zeile für alle; Tab in der Zeile schaltet auf deine Verbündeten um ([Chat](../ui/hud/chat.md#typing-a-message)).
-- **Ein Spieler, der geht:** Mit *KI übernimmt Spieler, die gehen* (standardmäßig an) übernimmt ein zufälliger Computergeneral die Stadt und Armee dieses Spielers, und alle erfahren davon. Sonst steht die Seite des Spielers still.
+- **Ein Spieler, der geht:** Mit *KI übernimmt Spieler, die gehen* (standardmäßig an) übernimmt ein zufälliger KI-General die Stadt und Armee dieses Spielers, und alle erfahren davon. Sonst steht die Seite des Spielers still.
 - **Einem laufenden Spiel beitreten:** Ein Gast, der später dazukommt, kann einen Spieler übernehmen, den eine KI spielt (oder dessen Mensch gegangen ist), oder zuschauen. Er bekommt das Spiel geschickt, wie es steht, und holt in wenigen Sekunden auf.
 - **Gemeinsam beginnen:** Die Uhr steht, bis der Host und jeder mitspielende Gast die Karte geladen haben, sodass das Spiel für alle zu seiner Startstunde beginnt. Der Host wartet auf seinen eigenen Bildschirm, egal wie lange es dauert, und auf einen Gast danach bis zu 3 Minuten.
 - **Warten:** Hält der Computer oder die Verbindung eines Gastes das Spiel länger als eine Sekunde auf, sehen alle „Warten auf <name> ...“ mit den Sekunden. Nach einer Minute verlässt dieser Gast das Spiel, so wie einer, dessen Spiel abweicht. Ein Gast, der nichts vom Host hört, sieht „Warte auf den Host ...“. Schickt der Computer eines Gastes im Spiel 15 Sekunden lang gar nichts, trennt ihn der Host vom Spiel.
@@ -48,4 +48,4 @@ Für ein Mehrspielerspiel gelten die Regeln eines Gefechts. Auf dieser Seite ste
 
 > **wkbai.** Den GameSpy-Dienst des Originals gibt es längst nicht mehr; wkbai hat eine eigene Spielvermittlung und ein eigenes Netzwerkprotokoll und kann deshalb nicht gegen das Originalspiel spielen. Lockstep, das Beitreten zu laufenden Spielen, Zuschauer, die Übernahme durch die KI und die Programmprüfung sind eigene Funktionen von wkbai.
 
-![Eine Mehrspieler-Lobby mit zwei Menschen und einem Computergeneral](shot:mech-multiplayer-lobby)
+![Eine Mehrspieler-Lobby mit zwei Menschen und einem KI-General](shot:mech-multiplayer-lobby)

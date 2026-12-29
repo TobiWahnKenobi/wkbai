@@ -42,13 +42,13 @@ Die obere Leiste hat drei Schaltflächen ([die Diplomatiefenster](../ui/hud/dipl
 
 - Wähle Mengen je Spieler und Ware: Ein Klick gibt 10 dazu, Umschalttaste+Klick 50, ein Rechtsklick nimmt 10 weg. Mehr, als du hast, kannst du nicht geben.
 - **Senden** liefert alles auf einmal, direkt in den Vorrat des anderen. Er bekommt eine Nachricht.
-- Computergeneräle können dich um Tribut bitten, manchmal mit einer Drohung.
+- KI-Generäle können dich um Tribut bitten, manchmal mit einer Drohung.
 
-## Computergeneräle und Diplomatie <!-- #ai-generals-and-diplomacy -->
+## KI-Generäle und Diplomatie <!-- #ai-generals-and-diplomacy -->
 
-- Computergeneräle machen und beantworten Angebote untereinander und mit dir, wie es ihrem Charakter entspricht: manche kriecherisch, manche schlicht, manche arrogant. Ihre Nachrichten erscheinen in einem Fenster mit ihrem Porträt.
+- KI-Generäle machen und beantworten Angebote untereinander und mit dir, wie es ihrem Charakter entspricht: manche kriecherisch, manche schlicht, manche arrogant. Ihre Nachrichten erscheinen in einem Fenster mit ihrem Porträt.
 - Ihre Werte im Editor (Gier, Verrat, Stolz, Freundlichkeit, Redseligkeit) bestimmen, wie sie sich verhalten ([Computergegner](ai-opponents.md)).
 
-![Das Fenster „Diplomatie“ mit einem Bündnisangebot eines Computergenerals](shot:mech-diplomacy-offer)
+![Das Fenster „Diplomatie“ mit einem Bündnisangebot eines KI-Generals](shot:mech-diplomacy-offer)
 
 > **wkbai.** Alle drei Fenster, Angebote, Tribute und die Nachrichten der KI funktionieren wie im Original. wkbai benachrichtigt die andere Seite, sobald ein Skript eine Beziehung ändert; das Original aktualisierte nur sein Fenster.

@@ -26,7 +26,7 @@ blueprint: Celestial Hero
 
 ## Rolle <!-- #role -->
 
-Großherzog Artos ist der imperiale Held des Feldzugs: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 15. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
+Großherzog Artos ist der imperiale Held der Kampagne: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 15. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

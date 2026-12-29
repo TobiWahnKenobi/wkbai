@@ -22,7 +22,7 @@ Mit wkbais Karteneditor änderst du eine Karte, während sie im Spiel offen ist:
 Die Karte öffnet sich pausiert, mit dem Fenster des Editors links. Deine Änderungen wirken sofort im laufenden Spiel; auf die Festplatte kommt nichts, bis du [speicherst](saving.md#save-map).
 
 - **F8** ([`mapEditor`](help:key/mapEditor)) blendet das Fenster des Editors aus und wieder ein. Auch das Kreuz in der Titelleiste blendet es aus.
-- F8 geht nur bei einer so geöffneten Karte, im Einzelspieler. In einem normalen Spiel, einem Gefecht, im Mehrspieler oder in einer Wiederholung bewirkt die Taste nichts.
+- F8 geht nur bei einer so geöffneten Karte, im Einzelspieler. In einem normalen Spiel, einem Gefecht, im Mehrspieler oder in einer Aufzeichnung bewirkt die Taste nichts.
 - Zum Verlassen nimm wie in jedem Spiel das Spielmenü (Esc). Was du nicht gespeichert hast, ist verloren.
 
 Solange der Editor an ist:

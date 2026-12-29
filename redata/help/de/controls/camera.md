@@ -48,7 +48,7 @@ Ohne diese Option ist die Kamera frei: jede Höhe, jeder Winkel.
 | Eine **Gruppentaste zweimal** (1 ... 0 innerhalb von 0,4 s) | der Mitte dieser Gruppe |
 | Eine [Auswahltaste](selection.md#selection-keys) (V, I, B, ...) | der Einheit oder dem Gebäude, das sie ausgewählt hat |
 | **Pos1** | dem Ort der letzten Warnung; noch einmal: zur vorigen (bis zu vier) |
-| Ein Eintrag der **Zeitleiste** (F7), des **Protokolls der Wiederholung** oder der Wiederholungsleiste | dem Ort dieses Ereignisses |
+| Ein Eintrag der **Zeitleiste** (F7), des **Protokolls der Aufzeichnung** oder der Aufzeichnungsleiste | dem Ort dieses Ereignisses |
 
 Bei jedem Sprung behält die Kamera Höhe und Winkel und rückt so, dass der Ort in der Bildmitte liegt.
 

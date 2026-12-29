@@ -14,7 +14,7 @@ Ein [Bauer](../units/peasant.md) hebt die Waren aus einem Sack am Boden auf und 
 
 - **Ziel:** ein Sack, in dem noch etwas ist, solange der Bauer noch etwas tragen kann.
 - **Tempo:** Jede Fünftelsekunde nimmt er von jeder Ware im Sack 1, bis er voll beladen ist (10) oder der Sack leer ist.
-- **Danach:** Er liefert an dein nächstes Gebäude vom Typ Gutshof, [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)) und kommt zurück, um mehr zu holen. Ein leerer Sack verschwindet, und er geht zum nächsten Sack im Umkreis von 30 m.
+- **Danach:** Er liefert an deinen nächsten Hauptsitz, [Lagerhaus](../buildings/warehouse-stone.md) oder [Dorf](../buildings/village-wood.md) ([Rohstoffe abliefern](deliver-resources-to-deliverable-building.md)) und kommt zurück, um mehr zu holen. Ein leerer Sack verschwindet, und er geht zum nächsten Sack im Umkreis von 30 m.
 - **Was ankommt:** Wie bei jeder Lieferung zählt Stein als 2 Material, und von der Nahrung geht der Verbrauch deiner Truppen ab.
 
 ## Angeboten von <!-- #offered-by -->

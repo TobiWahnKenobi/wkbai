@@ -6,7 +6,7 @@ translation-of: e29e6818734d
 
 # Jahreszeiten und Wetter <!-- #seasons-and-weather -->
 
-> **wkbai.** Jahreszeiten, Temperatur und Wetter gibt es nur in wkbai; das Originalspiel hat nichts davon. Sie sind aus, solange du sie nicht in der Lobby im Reiter *Jahreszeiten & Wetter* einschaltest ([der Reiter für das Wetter](../ui/frontend/skirmish/weather.md)). Sind sie aus, spielt sich ein Spiel genau wie das Original. Im Feldzug gibt es sie nie. Länge, Temperaturen und Wetter der Jahreszeiten auf dieser Seite sind die **klassischen**; das [Klima](climate.md) einer Karte ändert sie.
+> **wkbai.** Jahreszeiten, Temperatur und Wetter gibt es nur in wkbai; das Originalspiel hat nichts davon. Sie sind aus, solange du sie nicht in der Lobby im Reiter *Jahreszeiten & Wetter* einschaltest ([der Reiter für das Wetter](../ui/frontend/skirmish/weather.md)). Sind sie aus, spielt sich ein Spiel genau wie das Original. In der Kampagne gibt es sie nie. Länge, Temperaturen und Wetter der Jahreszeiten auf dieser Seite sind die **klassischen**; das [Klima](climate.md) einer Karte ändert sie.
 
 ## Das Jahr <!-- #the-year -->
 
@@ -138,7 +138,7 @@ Ist [Wind](../ui/frontend/skirmish/wind.md) in der Lobby an (anfangs ist er es),
 - **Windigkeit:** Mit einem Klima und der Stärke nach dem Wetter macht das Klima es windiger oder ruhiger: vom 0,6-Fachen im Regenwald bis zum 1,8-Fachen in einem maritim subarktischen Winter und am Meer bis zu einem Viertel mehr ([die Tabelle](climate.md#how-fast-the-weather-changes)).
 - **Fronten** drehen ihn ([Wetter in Fronten](climate.md#weather-in-fronts)). Klart der Regen hinter einer Kaltfront auf, dreht der Wind um 30 bis 60 Grad (im Norden im Uhrzeigersinn, im Süden andersherum) und weht in Böen bis zur Hälfte stärker. Kommt Regen vor einer Warmfront auf, dreht er 20 bis 40 Grad zurück und frischt etwas auf, gleichmäßiger. Ein Gewitter dreht ihn bis zu 30 Grad nach beiden Seiten und bringt starke Böen; ein Sturm dreht ihn um 15 bis 35 Grad. Die Drehung lässt in etwa vier Minuten nach, die Böen in etwa zwei.
 - **Waldbrände** breiten sich mit ihm aus (siehe oben).
-- **Windkälte:** Der Wind lässt die Kälte schärfer beißen, etwa 1,5 °C kälter bei 5 m/s, 3 °C bei 11 m/s und fast 5 °C bei 17 m/s. Einheiten im Freien erfrieren schneller, am meisten im Schneesturm. Bei Hitze kühlt sie ein Wind ein wenig. Die Computergeneräle spüren dasselbe.
+- **Windkälte:** Der Wind lässt die Kälte schärfer beißen, etwa 1,5 °C kälter bei 5 m/s, 3 °C bei 11 m/s und fast 5 °C bei 17 m/s. Einheiten im Freien erfrieren schneller, am meisten im Schneesturm. Bei Hitze kühlt sie ein Wind ein wenig. Die KI-Generäle spüren dasselbe.
 - **Schiffe** fahren vor dem Wind schneller und gegen ihn langsamer, auch ohne Jahreszeiten ([Schiffe](naval.md#sailing-and-the-wind)).
 - **Das Aussehen:** Wolken, Regen und Schnee, Rauch und Flammen, die Wellen des Meeres, Banner, Bäume und Gras bewegen sich alle mit ihm. Die Wellen wachsen mit der Windstärke und dem offenen Wasser auf der Luvseite (auf einem See bleiben sie klein), werden bei starkem Wind länger und laufen, wohin er weht; sie bauen sich in Sekunden auf, und der Seegang eines Sturms legt sich nur langsam. Die Brandung bricht an den Ufern, auf die sie zulaufen. Der [Windmesser](../ui/hud/top-bar.md#wind-gauge) zeigt ihn.
 
@@ -153,4 +153,4 @@ Die Untote Legion und die Schnatternde Horde spüren weder Kälte noch Hitze, ab
 
 ![Regen über einem Fluss, der über die Ufer tritt; die obere Leiste zeigt Temperatur und Wetter](shot:mech-weather-flood)
 
-> **wkbai.** Die Computergeneräle kennen das Wetter: Sie suchen Schutz vor der Kälte, halten Nahrung für den Winter zurück, lassen Bauern die Brände nach Blitzeinschlägen löschen und ziehen Einheiten aus Überschwemmungen und von tauendem Eis ab.
+> **wkbai.** Die KI-Generäle kennen das Wetter: Sie suchen Schutz vor der Kälte, halten Nahrung für den Winter zurück, lassen Bauern die Brände nach Blitzeinschlägen löschen und ziehen Einheiten aus Überschwemmungen und von tauendem Eis ab.

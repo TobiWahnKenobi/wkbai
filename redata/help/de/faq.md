@@ -37,10 +37,10 @@ Zeige darauf und drücke F1, oder klicke sie mit rechts an und wähle „Hilfe�
 Ja, jede einzelne, mit zwei Tasten je Aktion ([Tastatur](options/controls/keyboard.md)).
 
 **Kann ich meine Spielstände aus dem Originalspiel laden?**
-Ja. wkbai liest und schreibt Spielstände im Format des Originals ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md)).
+Ja. wkbai liest und schreibt Spielstände im Format des Originals ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md)).
 
-**Kann ich einen Feldzug fortsetzen, den ich im Originalspiel begonnen habe?**
-Nein. wkbai speichert Feldzüge in eigenen Dateien und kann die Profile des Originals nicht lesen ([Kampagne](ui/frontend/campaign.md)).
+**Kann ich eine Kampagne fortsetzen, die ich im Originalspiel begonnen habe?**
+Nein. wkbai speichert Kampagnen in eigenen Dateien und kann die Profile des Originals nicht lesen ([Kampagne](ui/frontend/campaign.md)).
 
 **Warum ist es Nacht? Warum sind meine Felder kahl?**
 Du hast in der Lobby im [Reiter „Jahreszeiten & Wetter“](ui/frontend/skirmish/weather.md) Tag und Nacht oder die Jahreszeiten eingeschaltet. Zu Beginn sind sie aus. Siehe [Tag und Nacht](mechanics/day-night.md) und [Jahreszeiten und Wetter](mechanics/seasons-weather.md).
@@ -55,11 +55,11 @@ Nicht die Chatcodes des Originals. In einem Gefecht kannst du den [Cheat-Modus](
 Ja, mit + und − auf dem Ziffernblock: Jeder Druck verdoppelt oder halbiert das Tempo ([obere Leiste](ui/hud/top-bar.md)).
 
 **Kann ich mir eine Partie noch einmal ansehen?**
-Schalte vor dem Start in den Einstellungen der Lobby „Spiel aufzeichnen“ ein und öffne danach Spiel laden > Aufzeichnungen ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md#recordings)).
+Schalte vor dem Start in den Einstellungen der Lobby „Spiel aufzeichnen“ ein und öffne danach Spiel laden > Aufzeichnungen ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md#recordings)).
 
 ## Gegner und Mehrspieler <!-- #opponents-and-multiplayer -->
 
-**Die Computergeneräle sind zu passiv oder zu stark. Was kann ich ändern?**
+**Die KI-Generäle sind zu passiv oder zu stark. Was kann ich ändern?**
 Ihre Stufe, Aggressive KI, die Ministerien-KI oder eine Lua-KI, alles in der Lobby ([Computergegner](mechanics/ai-opponents.md)).
 
 **Kann ich gegen Leute mit dem Originalspiel antreten?**

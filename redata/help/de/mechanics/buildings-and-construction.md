@@ -59,7 +59,7 @@ Einheiten können manche Gebäude [besetzen](../commands/garrison.md). Schützen
 
 ## Erobern <!-- #capture -->
 
-Im ausgelieferten Spiel lassen sich nur die Flaggen des Walhalla-Modus erobern: Stelle eine Einheit neben eine (höchstens 5 m entfernt) und gib den Befehl [Erobern](../commands/capture.md) ([Sieg und Niederlage](victory-conditions.md#valhalla-mode)). Gebäude wechseln sonst nur durch Skripte in einem Feldzuglevel den Besitzer.
+Im ausgelieferten Spiel lassen sich nur die Flaggen des Walhalla-Modus erobern: Stelle eine Einheit neben eine (höchstens 5 m entfernt) und gib den Befehl [Erobern](../commands/capture.md) ([Sieg und Niederlage](victory-conditions.md#valhalla-mode)). Gebäude wechseln sonst nur durch Skripte in einem Kampagnenlevel den Besitzer.
 
 ![Eine wachsende Stadt: Ein neues Gebäude am Ende einer Straße, die Palisade rückt nach außen](shot:mech-city-placement)
 

@@ -26,7 +26,7 @@ blueprint: Artos
 
 ## Rolle <!-- #role -->
 
-Baron Artos ist ein Held des Feldzugs: 350 Trefferpunkte, Rüstung 22 vorn, 13 an den Seiten und 7 hinten und jede Sekunde ein Schlag mit 45 Schaden. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
+Baron Artos ist ein Held der Kampagne: 350 Trefferpunkte, Rüstung 22 vorn, 13 an den Seiten und 7 hinten und jede Sekunde ein Schlag mit 45 Schaden. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

@@ -16805,7 +16805,7 @@ void Test_Localization()
 	}
 	// the host's sentences, sent in English
 	check("host's lines", HostChatText("Ann joined the game") == "Ann ist dem Spiel beigetreten"
-		&& HostChatText("Ann: an AI General took over") == "Ann: Ein Computergeneral hat \xC3\xBC" "bernommen"
+		&& HostChatText("Ann: an AI General took over") == "Ann: Ein KI-General hat \xC3\xBC" "bernommen"
 		&& HostChatText("[AGENT] Ann: agent control OFF") == "[AGENT] Ann: Agentensteuerung AUS"
 		&& HostChatText("Ann's pause time is used up (5 min in every 30): the game goes on").find("(5 Min. je 30)") != std::string::npos);
 	check("typed lines stay", HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game" && HostChatText("Ann: Wrong password") == "Ann: Wrong password"
@@ -16827,6 +16827,13 @@ void Test_Localization()
 		&& MapCompilerText("water.json design: not JSON: left out").find("kein JSON: ausgelassen") != std::string::npos
 		&& MapCompilerText("reading the map") == "Karte wird gelesen" && MapCompilerText("a newer build's warning") == "a newer build's warning");
 	check("passes", PassText("Depth pre-pass") == "Tiefenvorlauf" && PassText("Something new") == "Something new");
+	check("online states", HostReasonText("no answer from http://x:7350") == "keine Antwort von http://x:7350"
+		&& HostReasonText("the server refused the sign-in (401)") == "der Server hat die Anmeldung abgelehnt (401)"
+		&& HostReasonText("the connection to the server was lost") == "die Verbindung zum Server ist abgebrochen");
+	check("online states with a reason", HostReasonText("no answer from http://x:7350: the answer is too large")
+		== "keine Antwort von http://x:7350: die Antwort ist zu gro\xC3\x9F"
+		&& HostReasonText("no answer from http://x:7350: the request failed (12029)")
+		== "keine Antwort von http://x:7350: Anfrage fehlgeschlagen (12029)");
 	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");

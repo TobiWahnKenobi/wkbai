@@ -34,7 +34,7 @@ Der Hafen baut Schiffe: Koggen, die Truppen und Waren befördern, und Kriegsschi
 - **Baut Schiffe** (siehe Liste unten; [Schiffe](../mechanics/naval.md)).
 - **Repariert Schiffe:** Ein beschädigtes Schiff wird in einem Hafen ausgebessert ([Reparieren (im Hafen)](../commands/docking.md)).
 - **Nachschublinien:** Koggen bringen Waren von Hafen zu Hafen, Karren über Land ([Nachschublinien](../mechanics/naval.md#supply-routes)).
-- **Nur ohne Computergeneräle:** Er wird nur angeboten, wenn kein Computergeneral mitspielt ([Häfen](../mechanics/naval.md#docks-only-without-ai-generals)).
+- **Nur ohne KI-Generäle:** Er wird nur angeboten, wenn kein KI-General mitspielt ([Häfen](../mechanics/naval.md#docks-only-without-ai-generals)).
 
 ## Verteidigung <!-- #defence -->
 

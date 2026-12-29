@@ -903,7 +903,7 @@ msgstr "Eroberbare Flaggen"
 #, machine
 msgctxt "dev.changes-are-recorded-and-replay-the-same"
 msgid "Changes are recorded and replay the same."
-msgstr "Änderungen werden aufgezeichnet und laufen in der Wiederholung genauso ab."
+msgstr "Änderungen werden aufgezeichnet und laufen in der Aufzeichnung genauso ab."
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -921,7 +921,7 @@ msgstr "Klar"
 #, machine
 msgctxt "dev.clear-fog-of-war"
 msgid "Clear Fog of War"
-msgstr "Kein Kriegsnebel"
+msgstr "Ohne Kriegsnebel"
 
 #: wkbai/interface/ClientDebugger.cpp
 #, machine
@@ -4111,7 +4111,7 @@ msgstr "Regionen"
 #, machine
 msgctxt "editor.regions-about"
 msgid "The timeline (F7) names its events after the region they happen in (\"Battle of Ergor\"). A region is cells of {n} x {n} tiles; paint cells into the chosen region, or pick one by clicking it. Saved regions are kept when the map is edited, as long as it keeps its size; Save map keeps them under the new name."
-msgstr "Die Zeitleiste (F7) benennt ihre Ereignisse nach der Region, in der sie geschehen („Schlacht von Ergor“). Eine Region besteht aus Zellen von {n} x {n} Feldern; male Zellen zur gewählten Region hinzu oder wähle eine Region mit einem Klick. Gespeicherte Regionen bleiben beim Bearbeiten der Karte erhalten, solange sie ihre Größe behält; „Karte speichern“ übernimmt sie unter dem neuen Namen."
+msgstr "Die Zeitleiste (F7) benennt ihre Ereignisse nach der Region, in der sie geschehen („Schlacht bei Ergor“). Eine Region besteht aus Zellen von {n} x {n} Feldern; male Zellen zur gewählten Region hinzu oder wähle eine Region mit einem Klick. Gespeicherte Regionen bleiben beim Bearbeiten der Karte erhalten, solange sie ihre Größe behält; „Karte speichern“ übernimmt sie unter dem neuen Namen."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -5821,7 +5821,7 @@ msgstr "[AGENT] {name}: Agentensteuerung EIN"
 #, machine
 msgctxt "host.ai-took-over"
 msgid "{name}: an AI General took over"
-msgstr "{name}: Ein Computergeneral hat übernommen"
+msgstr "{name}: Ein KI-General hat übernommen"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -5875,7 +5875,7 @@ msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat
 #, machine
 msgctxt "host.desync-left-ai"
 msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
-msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein Computergeneral spielt für ihn weiter"
+msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein KI-General spielt für ihn weiter"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -6101,9 +6101,39 @@ msgstr "der Server hat {status} geantwortet"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.mm-step-connecting"
+msgid "connecting"
+msgstr "Verbinden"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.mm-step-failed"
 msgid "{step} failed ({code})"
 msgstr "{step} fehlgeschlagen ({code})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-reading"
+msgid "reading the answer"
+msgstr "Lesen der Antwort"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-request"
+msgid "the request"
+msgstr "Anfrage"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-socket"
+msgid "the WebSocket"
+msgstr "WebSocket"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-upgrade"
+msgid "the WebSocket upgrade"
+msgstr "Umstellung auf WebSocket"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -6487,7 +6517,7 @@ msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Sch
 #, machine
 msgctxt "host.slow-left-ai"
 msgid "this computer held the game back too long ({seconds} s, at step {step}): it left the game, an AI General plays its side"
-msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen, ein Computergeneral spielt für ihn weiter"
+msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen, ein KI-General spielt für ihn weiter"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -7225,7 +7255,7 @@ msgstr "Karteneditor (F8)"
 #, machine
 msgctxt "keygroup.Replays"
 msgid "Replays"
-msgstr "Wiederholungen"
+msgstr "Aufzeichnungen"
 
 #: the options and keys
 #, machine
@@ -8775,7 +8805,7 @@ msgstr "Das offene Meer fällt und steigt zweimal am Tag, am stärksten bei Neu-
 #, machine
 msgctxt "note.the-sun-moves-over-the-day-its-shadows"
 msgid "The sun moves over the day; its shadows follow it. At night sight ranges and the fog of war are shorter, except near lit buildings and fires."
-msgstr "Die Sonne wandert über den Tag, ihre Schatten wandern mit. Nachts sind Sichtweite und Nebel des Krieges kürzer, außer bei beleuchteten Gebäuden und Feuern."
+msgstr "Die Sonne wandert über den Tag, ihre Schatten wandern mit. Nachts reicht die Sicht weniger weit, auch im Kriegsnebel, außer bei beleuchteten Gebäuden und Feuern."
 
 #: redata/FrontEndUI.lua
 #, machine

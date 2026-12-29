@@ -33,8 +33,8 @@ Die Flaggenregeln sind die Skripte „King of the Hill“ der Spieldaten.
 
 > **wkbai.** Das ausgelieferte Skript sagte dem Spieler, der die Grenze der Siegpunkte erreichte, er habe verloren, und dem Verlierer, er habe gewonnen. Der Patch von wkbai gibt dem richtigen Spieler den Sieg.
 
-## Der Feldzug <!-- #the-campaign -->
+## Die Kampagne <!-- #the-campaign -->
 
-Jede Provinz des [Kingmaker-Feldzugs](campaign.md) hat eigene Ziele, die du zu Beginn und in den Missionszielen (O) erfährst. Ein Sieg erobert die Provinz; eine Niederlage bringt dich ohne Gewinn zurück ins Hauptmenü.
+Jede Provinz der [Kingmaker-Kampagne](campaign.md) hat eigene Ziele, die du zu Beginn und in den Missionszielen (O) erfährst. Ein Sieg erobert die Provinz; eine Niederlage bringt dich ohne Gewinn zurück ins Hauptmenü.
 
 ![Die Siegmeldung nach dem Fall des letzten feindlichen Gutshofs](shot:mech-victory-message)

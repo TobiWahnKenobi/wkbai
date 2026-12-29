@@ -63,8 +63,8 @@ Jede Stufe schaltet eigene Einheiten, Forschungen und Kräfte frei; die Seiten d
 - Der Heilige Hain schaltet schwere Reiter und berittene Bogenschützinnen frei, die Halle der Krieger heidnische Speerkämpferinnen und Bogenschützinnen.
 - Die Universität schaltet Musketiere frei, das Arkanum die Elementare und das Dunkle Portal.
 
-## Im Feldzug <!-- #in-the-campaign -->
+## In der Kampagne <!-- #in-the-campaign -->
 
-Im [Kingmaker-Feldzug](campaign.md) braucht jedes Gebäude außerdem genug **Fortschritte** seiner Art: imperiale, heidnische oder solche der Renaissance. Kloster, Heiliger Hain, Windmühle und Sägewerk brauchen 1; Kathedrale, Mondtempel, Observatorium und Bank 2; Universität und Weidenmann 3. Das Skriptorium braucht 2 imperiale und 2 der Renaissance, das Arkanum 2 heidnische und 2 der Renaissance. Fortschritte verdienst du dir, indem du Provinzen eroberst. Im Gefecht und im Mehrspieler gelten sie nicht.
+In der [Kingmaker-Kampagne](campaign.md) braucht jedes Gebäude außerdem genug **Fortschritte** seiner Art: imperiale, heidnische oder solche der Renaissance. Kloster, Heiliger Hain, Windmühle und Sägewerk brauchen 1; Kathedrale, Mondtempel, Observatorium und Bank 2; Universität und Weidenmann 3. Das Skriptorium braucht 2 imperiale und 2 der Renaissance, das Arkanum 2 heidnische und 2 der Renaissance. Fortschritte verdienst du dir, indem du Provinzen eroberst. Im Gefecht und im Mehrspieler gelten sie nicht.
 
 ![Die Gesinnungsgebäude im Baumenü, einige davon ausgeschlossen](shot:mech-alignment-menu)

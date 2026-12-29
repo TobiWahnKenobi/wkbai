@@ -44,10 +44,10 @@ Fast jede Regel hier stammt aus den Spieldaten, den Skriptdateien von *Warrior K
 ## Gegner, Modi und Dateien <!-- #opponents-modes-and-files -->
 
 - [Diplomatie](diplomacy.md): Verbündete, Frieden und Krieg, Angebote und Tribute.
-- [Computergegner](ai-opponents.md): die Computergeneräle, ihre Stufen und die KIs von wkbai.
+- [Computergegner](ai-opponents.md): die KI-Generäle, ihre Stufen und die KIs von wkbai.
 - [Sieg und Niederlage](victory-conditions.md): die Spielmodi und wie man jeden gewinnt.
-- [Der Kingmaker-Feldzug](campaign.md): Provinzen, Generäle und die Kriegsbeute.
+- [Die Kingmaker-Kampagne](campaign.md): Provinzen, Generäle und die Kriegsbeute.
 - [Mehrspieler](multiplayer.md): die Regeln, die nur mit anderen Menschen gelten.
-- [Spielstände und Wiederholungen](saves-and-replays.md): was ein Spielstand bewahrt und wie eine Aufzeichnung abläuft.
+- [Spielstände und Aufzeichnungen](saves-and-replays.md): was ein Spielstand bewahrt und wie eine Aufzeichnung abläuft.
 - [Mods](mods.md): was ein Mod ändern kann und was im Mehrspieler übereinstimmen muss.
-- [Feldzüge und Missionen erstellen](campaigns-and-missions.md): campaign.json, verzweigte Feldzüge, Merker und mission.json.
+- [Kampagnen und Missionen erstellen](campaigns-and-missions.md): campaign.json, verzweigte Kampagnen, Merker und mission.json.

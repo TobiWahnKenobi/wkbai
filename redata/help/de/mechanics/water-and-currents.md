@@ -53,7 +53,7 @@ Einmal pro Sekunde wird jede Einheit in fließendem Wasser mit der Strömung ges
 ## Wege und die KI <!-- #paths-and-the-ai -->
 
 - **Wege** führen nach Möglichkeit um das gefährliche Wasser herum: Der Weg einer Landeinheit meidet Wasser, das sie mitreißen oder verletzen würde, umso mehr, je gefährlicher es ist. Ein zugefrorener Fluss hat keine Strömung, Wege führen also geradewegs über sein Eis.
-- **Die Computergeneräle** führen ihre Einheiten aus Wasser, das ihnen schadet, und Kriegsmaschinen aus Wasser, das sie mitreißen würde, auf das nächste trockene Land.
+- **Die KI-Generäle** führen ihre Einheiten aus Wasser, das ihnen schadet, und Kriegsmaschinen aus Wasser, das sie mitreißen würde, auf das nächste trockene Land.
 
 ## Einstellungen <!-- #settings -->
 

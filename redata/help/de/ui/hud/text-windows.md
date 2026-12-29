@@ -41,6 +41,6 @@ Level mit Zielen (die Tutorials) führen sie in einem Fenster oben rechts unter 
 
 ![Die Nachricht eines KI-Generals mit seinem Porträt](shot:hud-ai-message)
 
-Die Nachricht eines Computergenerals erscheint im selben Rahmen, mit seinem Porträt links und seinem Namen als Titel in seiner Farbe. Die Nachrichten warten in einer Schlange: **OK** zeigt die nächste.
+Die Nachricht eines KI-Generals erscheint im selben Rahmen, mit seinem Porträt links und seinem Namen als Titel in seiner Farbe. Die Nachrichten warten in einer Schlange: **OK** zeigt die nächste.
 
 > wkbai: Das Original zeichnete diese Fenster genauso; wkbai zeichnet sie in einem ganzzahligen Vielfachen der ursprünglichen Pixel, damit der Text bei jeder Fenstergröße scharf bleibt. Textfenster und Ziele bleiben in einem Spielstand nicht erhalten.

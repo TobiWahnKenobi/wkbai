@@ -34,7 +34,7 @@ Eine Einheit, die noch draußen auf dem Watt ist, wenn das Wasser über 1 m zur�
 
 Ein Schiff braucht 0,8 m Wasser. Lässt das fallende Wasser weniger übrig, läuft es auf Grund: Es kann sich nicht bewegen, bis das Wasser wiederkommt (auf 0,9 m), und ist so lange leichte Beute. Die Wege der Schiffe meiden zu flaches Wasser. Ein Hafen in flachem Wasser kann bei Niedrigwasser für ein Schiff eine Zeit lang unerreichbar sein ([Schiffe](naval.md)).
 
-## Die Computergeneräle <!-- #the-ai-generals -->
+## Die KI-Generäle <!-- #the-ai-generals -->
 
 Die KI kennt die Gezeiten: Sie holt ihre Einheiten vom Watt, bevor das Wasser zurückkommt, hält einen Angriff über das Watt bis zur Ebbe zurück (höchstens 4 Minuten) und landet Truppen nur dort, wo das Wasser tief genug bleibt.
 

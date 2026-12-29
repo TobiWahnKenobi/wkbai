@@ -83,7 +83,7 @@ Der [Abschnitt „Klima“ im Karteneditor](../ui/editor/climate.md) zeigt, was 
 
 ## Die jährliche Flut <!-- #the-annual-flood -->
 
-In einer Flussoase steigt der Fluss jedes Jahr im Spätsommer und Herbst vom Oberlauf her um bis zu 2,5 m, egal wie das Wetter auf der Karte ist, und fällt wieder. Er überschwemmt das tiefe Land am Fluss wie ein Regenhochwasser ([Überschwemmungen](seasons-weather.md#floods)). Das überflutete Ackerland bringt danach ein Jahr lang **25 % mehr** ein. Die Computergeneräle bauen außerhalb des Überschwemmungslands.
+In einer Flussoase steigt der Fluss jedes Jahr im Spätsommer und Herbst vom Oberlauf her um bis zu 2,5 m, egal wie das Wetter auf der Karte ist, und fällt wieder. Er überschwemmt das tiefe Land am Fluss wie ein Regenhochwasser ([Überschwemmungen](seasons-weather.md#floods)). Das überflutete Ackerland bringt danach ein Jahr lang **25 % mehr** ein. Die KI-Generäle bauen außerhalb des Überschwemmungslands.
 
 ## Schneeschmelze und Wälder <!-- #snowmelt-and-forests -->
 
@@ -92,6 +92,6 @@ In einer Flussoase steigt der Fluss jedes Jahr im Spätsommer und Herbst vom Obe
 
 ## Die ursprünglichen Karten <!-- #the-original-maps -->
 
-Die ursprünglichen Karten haben Breitengrade, die wkbai vergeben hat: die Provinzen des Feldzugs von 37° N (Samnos) bis 52° N (Angland), je nachdem, wo sie auf der Feldzugkarte liegen, die Mehrspielerkarten von 35° N (Schlacht von Abbasid) bis 62° N (Schneegipfel) nach Name und Aussehen. Steht „Klima“ in der Lobby auf **Wie die Karte**, spielen sie das Klima, das sich aus diesem Breitengrad und ihren Feldern ergibt (die meisten sind gemäßigt ozeanisch oder mediterran). Eigene Kartenordner von wkbai ohne Klima in ihrer `map.json` (aus dem Karteneditor oder den Kartenwerkzeugen) werden genauso aus Breitengrad und Feldern berechnet. Andere Karten ohne Klima und Spielstände aus der Zeit vor den Klimaten behalten die klassischen Jahreszeiten.
+Die ursprünglichen Karten haben Breitengrade, die wkbai vergeben hat: die Provinzen der Kampagne von 37° N (Samnos) bis 52° N (Angland), je nachdem, wo sie auf der Kampagnenkarte liegen, die Mehrspielerkarten von 35° N (Schlacht von Abbasid) bis 62° N (Schneegipfel) nach Name und Aussehen. Steht „Klima“ in der Lobby auf **Wie die Karte**, spielen sie das Klima, das sich aus diesem Breitengrad und ihren Feldern ergibt (die meisten sind gemäßigt ozeanisch oder mediterran). Eigene Kartenordner von wkbai ohne Klima in ihrer `map.json` (aus dem Karteneditor oder den Kartenwerkzeugen) werden genauso aus Breitengrad und Feldern berechnet. Andere Karten ohne Klima und Spielstände aus der Zeit vor den Klimaten behalten die klassischen Jahreszeiten.
 
 > wkbai: Das Originalspiel hat weder Jahreszeiten noch Klima. Wähle in der Lobby **Klassisch**, wenn du die Jahreszeiten so willst, wie sie vor den Klimaten waren.

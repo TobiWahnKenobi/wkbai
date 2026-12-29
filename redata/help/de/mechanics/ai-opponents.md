@@ -6,7 +6,7 @@ translation-of: 3509acef2d3f
 
 # Computergegner <!-- #ai-opponents -->
 
-Computerspieler sind **Computergeneräle**: Fürsten mit Namen, jeder mit einem Porträt, einer Geschichte und einem eigenen Charakter. Du wählst sie in der Lobby aus oder überlässt die Wahl dem Zufall ([die Gefechtslobby](help:ui/frontend/skirmish)).
+Computerspieler sind **KI-Generäle**: Fürsten mit Namen, jeder mit einem Porträt, einer Geschichte und einem eigenen Charakter. Du wählst sie in der Lobby aus oder überlässt die Wahl dem Zufall ([die Gefechtslobby](help:ui/frontend/skirmish)).
 
 ## Stufen <!-- #tiers -->
 
@@ -36,7 +36,7 @@ Die KI von *Warrior Kings: Battles* besteht größtenteils aus Skripten der Spie
 
 ## Die KI-Auswahl in wkbai <!-- #wkbais-ai-choices -->
 
-> **wkbai.** Neben den ursprünglichen Skripten bietet wkbai weitere Spielweisen für einen Computergeneral:
+> **wkbai.** Neben den ursprünglichen Skripten bietet wkbai weitere Spielweisen für einen KI-General:
 
 | Auswahl | Wo | Was läuft |
 |---|---|---|
@@ -49,7 +49,7 @@ Die KI von *Warrior Kings: Battles* besteht größtenteils aus Skripten der Spie
 - **Wetter und Nacht:** Die KIs von wkbai suchen Schutz vor der Kälte, legen Nahrung für den Winter zurück, löschen Brände und warten manchmal die Nacht ab, um anzugreifen ([Jahreszeiten und Wetter](seasons-weather.md)).
 - **Zur See:** Jede KI setzt Schiffe ein, wenn auf der Karte Wasser zwischen ihr und ihren Feinden liegt ([siehe unten](#the-ai-at-sea)).
 - **Bogenschützen und Hinhaltetaktik:** Ein Soldat der KI gibt eine Verfolgung auf, bei der er nicht näher kommt, und KI-Armeen beachten Feinde nicht, die ihre Soldaten nicht erreichen können. Du kannst sie also nicht mehr im Kreis herumführen oder am Wasser festhalten. Eigene Bogenschützen einer KI, die im Zurückweichen schießen, gelten weiterhin als frei für die Verteidigung ihrer Heimat.
-- **Spieler, die ein Mehrspielerspiel verlassen,** kann ein Computergeneral ersetzen ([Mehrspieler](multiplayer.md)).
+- **Spieler, die ein Mehrspielerspiel verlassen,** kann ein KI-General ersetzen ([Mehrspieler](multiplayer.md)).
 
 ## Die Ministerien-KI <!-- #the-ministry-ai -->
 
@@ -83,6 +83,6 @@ Jede KI (die Kingmaker-Skripte, die Aggressive KI, eine Lua-KI und die Ministeri
 - **Siedler auf See:** Sie gehen an Bord einer Kogge, die nahe bei ihnen hält, und die Kogge fährt dicht ans Ufer zu denen, die noch warten; kann sie das nicht, gehen die Siedler zum Ufer an der Kogge. Kriegsschiffe begleiten die Kogge der Siedler, und sind Siedler an einer Insel verloren gegangen, fährt keiner mehr ohne zwei Kriegsschiffe dorthin.
 - **Eine Burg früher:** Lohnt sich auf einer Insel ein Gutshof, darf die KI ihn aber noch nicht bauen, errichtet sie nach den Regeln des Spiels zuerst das Gebäude, das den Bergfried freischaltet, und dann das für die Burg; das für die Burg wartet, bis genug Gold dafür da ist.
 - **Spielstände** bewahren die Schiffe, Fähren und Kolonien jeder KI (und die Missionen der Ministerien-KI auf See), sodass ein geladenes Spiel mit ihnen weitergeht.
-- **Inselkarten:** „Drei Inseln“ und „Vier Inseln“ lassen in der Lobby weiterhin keine Computergeneräle zu, wie im Original.
+- **Inselkarten:** „Drei Inseln“ und „Vier Inseln“ lassen in der Lobby weiterhin keine KI-Generäle zu, wie im Original.
 
-![Die Spielerliste der Lobby mit drei Computergenerälen verschiedener Stufen](shot:mech-ai-lobby)
+![Die Spielerliste der Lobby mit drei KI-Generälen verschiedener Stufen](shot:mech-ai-lobby)

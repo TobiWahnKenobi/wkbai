@@ -153,6 +153,12 @@ namespace {
 		TrLine("host.mm-bad-address-of", "bad address {server}"),
 		TrLine("host.mm-bad-address", "bad address"),
 		TrLine("host.mm-step-failed", "{step} failed ({code})"),
+		// (its steps)
+		TrLine("host.mm-step-connecting", "connecting"),
+		TrLine("host.mm-step-request", "the request"),
+		TrLine("host.mm-step-reading", "reading the answer"),
+		TrLine("host.mm-step-socket", "the WebSocket"),
+		TrLine("host.mm-step-upgrade", "the WebSocket upgrade"),
 	};
 
 	// what the map compiler (MapFolder, MapMaterials, MapObjects, MapWater) says of a map: English in

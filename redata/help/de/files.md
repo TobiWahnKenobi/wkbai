@@ -29,11 +29,11 @@ Der Ordner, in dem wkbai installiert ist, normalerweise `%LOCALAPPDATA%\Programs
 | Ordner oder Datei | Was darin liegt |
 |---|---|
 | `saved\Save_Games` | deine Spielstände ([Speichern unter](ui/frontend/save.md)) |
-| `saved\Recordings` | aufgezeichnete Partien, jede in ihrem Ordner ([Spielstände und Wiederholungen](mechanics/saves-and-replays.md)) |
-| `saved\Campaigns` | deine Feldzüge ([Kampagne](ui/frontend/campaign.md)) und selbst gemachte Feldzüge in eigenen Ordnern (`saved\Campaigns\<id>\campaign.json`, [Feldzüge und Missionen bauen](mechanics/campaigns-and-missions.md)) |
+| `saved\Recordings` | aufgezeichnete Partien, jede in ihrem Ordner ([Spielstände und Aufzeichnungen](mechanics/saves-and-replays.md)) |
+| `saved\Campaigns` | deine Kampagnen ([Kampagne](ui/frontend/campaign.md)) und selbst gemachte Kampagnen in eigenen Ordnern (`saved\Campaigns\<id>\campaign.json`, [Kampagnen und Missionen bauen](mechanics/campaigns-and-missions.md)) |
 | `saved\Armies` | die Walhalla-Armeen, die du gespeichert hast ([Armee ausheben](ui/frontend/skirmish/army.md)) |
-| `saved\Warrior Kings Game Set\AI Generals` | die Computergeneräle, die du gemacht hast ([KI-General-Editor](ui/frontend/general-editor.md)) |
-| `saved\Unlocked Levels.txt` | die Level, die ein Feldzug freigeschaltet hat |
+| `saved\Warrior Kings Game Set\AI Generals` | die KI-Generäle, die du gemacht hast ([KI-General-Editor](ui/frontend/general-editor.md)) |
+| `saved\Unlocked Levels.txt` | die Level, die eine Kampagne freigeschaltet hat |
 | `saved`, andere Ordner | Karten, die du im Karteneditor gebaut hast, und Dateien, die Spieldateien ersetzen (siehe unten) |
 | `crashes` | Absturzberichte ([Fehlerbehebung](troubleshooting.md#when-wkbai-crashes)) |
 | `shadercache` | die für deine Grafikkarte vorbereiteten Shader; du kannst ihn gefahrlos löschen, wkbai erstellt sie neu |

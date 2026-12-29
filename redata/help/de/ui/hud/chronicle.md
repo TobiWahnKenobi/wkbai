@@ -26,7 +26,7 @@ Die Zahlen werden alle 10 Spielsekunden erfasst.
 
 Wähle unter der Tabelle bei **Kurve** einen Wert (Nahrung, Material, Gold, Bauern, Soldaten oder Gebäude). Die Linie jedes Spielers zeigt in seiner Farbe den bisherigen Verlauf des Spiels. Oben links steht der höchste Wert, unten rechts die Spielzeit.
 
-**Wer zu sehen ist:** du und deine Verbündeten. Hast du gewonnen oder verloren (und siehst weiter zu) oder läuft eine Wiederholung, alle Spieler.
+**Wer zu sehen ist:** du und deine Verbündeten. Hast du gewonnen oder verloren (und siehst weiter zu) oder läuft eine Aufzeichnung, alle Spieler.
 
 ## Zeitleiste <!-- #timeline -->
 
@@ -34,7 +34,7 @@ Wähle unter der Tabelle bei **Kurve** einen Wert (Nahrung, Material, Gold, Baue
 
 **F7.** Die Ereignisse des Spiels: Schlachten, Belagerungen, Überfälle, gegründete und zerstörte Dörfer. Jedes ist nach der Region benannt, in der es geschah („Schlacht bei Ergor“, „Belagerung von Karak Ungor“, „Überfall bei Fenmoor“). wkbai gibt den Regionen jeder Karte eigene Namen.
 
-Im Spiel siehst du (bei eingeschaltetem Kriegsnebel) nur die Ereignisse, die du mitbekommen hast: in deiner Sichtweite oder mit eigenen Einheiten darin. In einer Wiederholung und nach dem Ende des Spiels siehst du alle.
+Im Spiel siehst du (bei eingeschaltetem Kriegsnebel) nur die Ereignisse, die du mitbekommen hast: in deiner Sichtweite oder mit eigenen Einheiten darin. In einer Aufzeichnung und nach dem Ende des Spiels siehst du alle.
 
 Es gibt zwei Ansichten, umschaltbar oben im Fenster (die Wahl bleibt gespeichert, Option [Zeitleiste (F7) als Chronik erzählt](help:option/timelineChronicle)):
 
@@ -60,8 +60,8 @@ Die nackten Zahlen, das Neueste zuerst: die Zeit, das Ereignis und für jede Sei
 - **Markdown (.md):** einfacher Text mit leichten Auszeichnungen (Namen fett, Einheiten kursiv), für Foren, Wikis und Notizen;
 - **Webseite (.html):** öffnet sich in jedem Browser, mit den Spielern in ihren Farben auf einer dunklen Seite.
 
-Die Datei enthält, was das Fenster zeigt (die Ereignisse, die du gesehen hast, oder alle in einer Wiederholung und nach dem Spiel), und beide Ansichten in einem: Datum, Titel und Absatz jedes Ereignisses, dann seine Zahlen. Sie landet im Ordner **chronicles** in [wkbais eigenem Ordner](../../files.md#your-own-folder) (`%APPDATA%\wkbai\chronicles`) und ist nach Datum und Uhrzeit benannt („Chronicle 2026-11-24 21-05-12.html“). Die Zeile unter der Umschaltung nennt sie dann: **Öffnen** zeigt die Datei, **Ordner** den Ordner, **x** blendet die Zeile aus.
+Die Datei enthält, was das Fenster zeigt (die Ereignisse, die du gesehen hast, oder alle in einer Aufzeichnung und nach dem Spiel), und beide Ansichten in einem: Datum, Titel und Absatz jedes Ereignisses, dann seine Zahlen. Sie landet im Ordner **chronicles** in [wkbais eigenem Ordner](../../files.md#your-own-folder) (`%APPDATA%\wkbai\chronicles`) und ist nach Datum und Uhrzeit benannt („Chronicle 2026-11-24 21-05-12.html“). Die Zeile unter der Umschaltung nennt sie dann: **Öffnen** zeigt die Datei, **Ordner** den Ordner, **x** blendet die Zeile aus.
 
 ## Meldungen <!-- #announcements -->
 
-Wenn auf deiner Seite (oder der eines Verbündeten) ein Held aufsteigt oder fällt, gleitet oben auf dem Bildschirm eine Zeile mit seinem Namen herein und verblasst nach 6 Sekunden. In einer Wiederholung wird jedes Ereignis so gemeldet: siehe [Steuerung der Wiederholung](replay-controls.md#events).
+Wenn auf deiner Seite (oder der eines Verbündeten) ein Held aufsteigt oder fällt, gleitet oben auf dem Bildschirm eine Zeile mit seinem Namen herein und verblasst nach 6 Sekunden. In einer Aufzeichnung wird jedes Ereignis so gemeldet: siehe [Steuerung der Aufzeichnung](replay-controls.md#events).

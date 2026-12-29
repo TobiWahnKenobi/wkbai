@@ -26,7 +26,7 @@ Lässt einen [Bauern](../units/peasant.md) oder [Händler](../units/merchant.md)
 
 - **Ziel:** ein eigener Laden, in dem niemand arbeitet. Für jeden Laden gibt es nur einen Betreiber: Ist er vergeben, geht die Einheit zu deinem nächsten freien Laden und gibt auf, wenn es keinen gibt.
 - **Handel:** Alle 2,75 Sekunden nimmt der Betreiber 1 Material aus deinem Vorrat und macht daraus 0,28 Gold (ein Händler 0,42 Gold).
-- **Ladung:** Ein Bauer ist mit 10 Gold voll beladen, nach etwa 36 Runden (100 Sekunden); ein Händler trägt 20. Dann bringt er das Gold zu deinem nächsten Gebäude vom Typ Gutshof oder [Lagerhaus](../buildings/warehouse-stone.md) oder in ein eigenes [Dorf](../buildings/village-wood.md) auf dem Weg und kommt zurück.
+- **Ladung:** Ein Bauer ist mit 10 Gold voll beladen, nach etwa 36 Runden (100 Sekunden); ein Händler trägt 20. Dann bringt er das Gold zu deinem nächsten Hauptsitz oder [Lagerhaus](../buildings/warehouse-stone.md) oder in ein eigenes [Dorf](../buildings/village-wood.md) auf dem Weg und kommt zurück.
 - **Bank:** Steht eine [Bank](../buildings/bank.md) von dir oder einem Verbündeten im Umkreis von 60 m (oder näher als das nächste Dorf), geht er zuerst dorthin, und sein Gold zählt 1,5-mal.
 - **Kein Material:** Geht dir das Material aus, wartet der Betreiber im Laden und sieht alle 5 Sekunden nach.
 - **Angehalten:** Solange der [Handel angehalten](pause-shopping.md) ist, wartet der Betreiber und verbraucht nichts.

@@ -15,7 +15,7 @@ Damit stehlen plündernde [Barbaren der Vandavar](../units/vandavar.md) Rohstoff
 - **So gibst du den Befehl:** Wähle die Plünderer aus und klicke mit der rechten Maustaste auf das Ziel. Der Mauszeiger zeigt das Plünderungssymbol.
 - **Ziele:** ein feindliches [Dorf](../buildings/village-wood.md), in dem Rohstoffe lagern; ein feindliches [Lagerhaus](../buildings/warehouse-stone.md), ein feindlicher Gutshof, Bergfried oder Palast oder eine feindliche Burg; oder ein [Karren](../units/cart.md), dessen Fahrer getötet wurde.
 - **Reichweite:** bis 5 m.
-- **Beute:** alle 5 Sekunden eine Einheit Gold, oder Holz, wenn kein Gold da ist, oder Nahrung, wenn beides fehlt. Bei einem Dorf oder Karren stammt sie aus dem, was dort lagert, bei einem Lagerhaus oder einem Gebäude vom Typ Gutshof aus den Vorräten des Besitzers. Sie wandert direkt in deine Vorräte.
+- **Beute:** alle 5 Sekunden eine Einheit Gold, oder Holz, wenn kein Gold da ist, oder Nahrung, wenn beides fehlt. Bei einem Dorf oder Karren stammt sie aus dem, was dort lagert, bei einem Lagerhaus oder einem Hauptsitz aus den Vorräten des Besitzers. Sie wandert direkt in deine Vorräte.
 - **Wenn nichts mehr da ist:** Der Plünderer setzt das Gebäude in Brand ([Brandstiftung](arson.md)). Einen leeren Karren lässt er einfach stehen.
 
 ## Angeboten von <!-- #offered-by -->

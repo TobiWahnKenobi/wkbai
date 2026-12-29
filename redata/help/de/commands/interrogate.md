@@ -12,9 +12,9 @@ translation-of: 170e20a480df
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Ziel:** alles, was als ansprechbar gekennzeichnet ist. Nach den Regeln des Spiels ist das die Vorratskiste; in einem Feldzug oder auf einer eigenen Karte kann es auch anderes sein.
+- **Ziel:** alles, was als ansprechbar gekennzeichnet ist. Nach den Regeln des Spiels ist das die Vorratskiste; in einer Kampagne oder auf einer eigenen Karte kann es auch anderes sein.
 - **Reichweite:** Die Einheit geht bis auf 12 m heran.
-- **Kisten:** In Walhalla-Partien und Gefechtslevels des Feldzugs steht eine Kiste an einer zufälligen Stelle, und alle 300 s verschwindet sie und eine neue erscheint an einem anderen Ort. Die erste Einheit, die sie erreicht, öffnet sie; ein zweites Mal lässt sie sich nicht öffnen.
+- **Kisten:** In Walhalla-Partien und Gefechtslevels der Kampagne steht eine Kiste an einer zufälligen Stelle, und alle 300 s verschwindet sie und eine neue erscheint an einem anderen Ort. Die erste Einheit, die sie erreicht, öffnet sie; ein zweites Mal lässt sie sich nicht öffnen.
 - **Was darin ist**, entscheidet der Zufall:
   - **In 24 von 25 Fällen** schließt sich dir etwas an: ein Belagerungsgerät (1 zu 5: meist ein [Mangonel](../units/mangonel.md), sonst eine [Bombarde](../units/bombard.md) oder ein [Raketenwerfer](../units/rocket-launcher.md)), ein Ungeheuer (1 zu 5: [Imperialer Kriegselefant](../units/war-elephant.md), [Fomorische Bestie](../units/rock-thrower.md), [Behemoth](../units/behemoth.md), [Spinnendämon](../units/horde-spewer.md) oder [Todeswurm](../units/infernal-engine.md), der Spinnendämon doppelt so oft) oder 6 bis 12 Soldaten einer Art (3 zu 5: [Krieger der Sonne](../units/pagan-pikeman.md), [Jägerinnen der Sonne](../units/pagan-archer-upgrade.md), [Imperiale Pikeniere](../units/man-at-arms.md), [Imperiale Bogenschützen](../units/celestial-archer.md), [Musketiere](../units/gunner.md), [Kriegsreiter](../units/heavy-horseman-upgrade.md) oder [Imperiale Ritter](../units/celestial-knight.md)).
   - **In 1 von 25 Fällen** ist es eine Falle: Die Kiste geht in Flammen auf und verletzt deine Einheiten im Umkreis von 10 m, oder die fünf nächststehenden Einheiten, egal von welcher Seite, verwandeln sich in Hühner oder Schafe.

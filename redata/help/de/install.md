@@ -34,7 +34,7 @@ Starte **wkbai** aus dem Startmenü oder `wkbai.exe` in seinem Ordner. Beim erst
 1. **Es sucht das Spiel.** Liegt in dem Ordner aus seinen Einstellungen keine `data.bcp`, sucht es die Steam-Installation von *Warrior Kings: Battles*, in Steams eigenem Ordner und in jedem Steam-Bibliotheksordner. Wird es fündig, merkt es sich den Ordner.
 2. **Es stellt fest, welches Spiel es ist.** Ein Ordner mit dem Programm von *Battles* oder dessen `WKB_Plus.bcp` gilt als *Warrior Kings: Battles*.
 3. **Es schreibt seine Einstellungsdatei** `wkconfig.json` in den Ordner, aus dem es gestartet wurde ([Einstellungen ohne Menü](options/config-file.md)).
-4. **Es legt deinen eigenen Ordner an,** `%APPDATA%\wkbai`, für Spielstände, Aufzeichnungen, Feldzüge und Absturzberichte ([Dateien und Ordner](files.md)).
+4. **Es legt deinen eigenen Ordner an,** `%APPDATA%\wkbai`, für Spielstände, Aufzeichnungen, Kampagnen und Absturzberichte ([Dateien und Ordner](files.md)).
 5. **Es spielt das Startvideo des Spiels ab**, falls es im Spielordner liegt, und zeigt dann das [Hauptmenü](ui/frontend/main.md). Esc, Leertaste, Eingabe oder ein Linksklick überspringt das Video.
 
 ### Die Sprache <!-- #the-language -->
@@ -64,6 +64,6 @@ Du kannst auch `data.bcp` (mit dem Rest des Spielordners) in wkbais eigenen Ordn
 
 ## wkbai aktualisieren <!-- #updating-wkbai -->
 
-Starte das Installationsprogramm der neuen Version und behalte den Ordner bei, den es vorschlägt: Deine Einstellungen und der Ordner des Spiels bleiben, wie sie sind. Eine ZIP-Datei entpackst du über die alte Version oder in einen neuen Ordner. Deine Spielstände, Aufzeichnungen, Feldzüge und Armeen bleiben in deinem eigenen Ordner, und jede Version findet sie dort. Kopiere `wkconfig.json` mit, wenn du in einen neuen Ordner entpackst und deine Einstellungen behalten willst.
+Starte das Installationsprogramm der neuen Version und behalte den Ordner bei, den es vorschlägt: Deine Einstellungen und der Ordner des Spiels bleiben, wie sie sind. Eine ZIP-Datei entpackst du über die alte Version oder in einen neuen Ordner. Deine Spielstände, Aufzeichnungen, Kampagnen und Armeen bleiben in deinem eigenen Ordner, und jede Version findet sie dort. Kopiere `wkconfig.json` mit, wenn du in einen neuen Ordner entpackst und deine Einstellungen behalten willst.
 
 > wkbai: Zum Originalspiel gehört ein Startprogramm, „Game Starter.exe“. wkbai braucht es nicht: In seinem Hauptmenü findest du alle Optionen und die [Mod-Verwaltung](ui/frontend/mods.md).

@@ -1,12 +1,12 @@
 ---
-title: Steuerung der Wiederholung
+title: Steuerung der Aufzeichnung
 order: 100
 translation-of: 6096666dc6a9
 ---
 
-# Steuerung der Wiederholung <!-- #replay-controls -->
+# Steuerung der Aufzeichnung <!-- #replay-controls -->
 
-![Die Steuerung der Wiederholung unter der oberen Leiste](shot:hud-replay-controls)
+![Die Steuerung der Aufzeichnung unter der oberen Leiste](shot:hud-replay-controls)
 
 Ein aufgezeichnetes Spiel läuft im normalen Spielbildschirm ab, mit einer Steuerleiste in der Mitte unter der oberen Leiste. Du kannst die Kamera bewegen, Einheiten auswählen, um sie anzusehen, und [Statistik und Zeitleiste](chronicle.md) öffnen, die alle Spieler zeigen. Befehle geben kannst du nicht: Es gibt keine Befehlsschaltflächen. Lade eine Aufzeichnung über **Spiel laden > Aufzeichnungen** (siehe [Spiel laden](help:ui/frontend/load)).
 
@@ -28,11 +28,11 @@ Unter den Schaltflächen füllt sich ein Balken, während die Aufzeichnung läuf
 
 ## Vorspringen <!-- #jumping-ahead -->
 
-Klicke auf den Balken **hinter** dem schon gespielten Teil, um dorthin zu springen, oder drücke „>> 1:00“. Das Spiel läuft vor deinen Augen so schnell wie möglich bis zu diesem Punkt; das Ziel ist auf dem Balken heller. Zurück kann eine Wiederholung nicht.
+Klicke auf den Balken **hinter** dem schon gespielten Teil, um dorthin zu springen, oder drücke „>> 1:00“. Das Spiel läuft vor deinen Augen so schnell wie möglich bis zu diesem Punkt; das Ziel ist auf dem Balken heller. Zurück kann eine Aufzeichnung nicht.
 
 ## Das Ereignisprotokoll <!-- #the-event-log -->
 
-![Das Ereignisprotokoll der Wiederholung mit allen Filtern an](shot:hud-replay-log)
+![Das Ereignisprotokoll der Aufzeichnung mit allen Filtern an](shot:hud-replay-log)
 
 **L** oder **Protokoll** öffnet ein Fenster mit allen bisher gemeldeten Ereignissen, das neueste zuerst, jeweils mit Zeit und Symbol. Die Schalter oben filtern es: **Kämpfe**, **Siedlungen**, **Gebäude**, **Einheiten**. Klicke auf eine Zeile, um den Ort zu sehen.
 
@@ -40,7 +40,7 @@ Die Zeilen erscheinen in der [Sprache](help:option/language), die du gewählt ha
 
 ## Ereignisse <!-- #events -->
 
-Während die Wiederholung läuft, wird jedes Ereignis oben auf dem Bildschirm in einer Zeile gemeldet (sie verblasst nach 6 Sekunden) und eine Zeit lang auf der Minikarte markiert:
+Während die Aufzeichnung läuft, wird jedes Ereignis oben auf dem Bildschirm in einer Zeile gemeldet (sie verblasst nach 6 Sekunden) und eine Zeit lang auf der Minikarte markiert:
 
 - Schlachten (gekreuzte Schwerter; ein Boot für eine Seeschlacht), Belagerungen, Überfälle, und am Ende einer Schlacht, wer wie viele verloren hat;
 - gegründete Siedlungen, fertige, zerstörte oder eroberte Gebäude;
@@ -48,4 +48,4 @@ Während die Wiederholung läuft, wird jedes Ereignis oben auf dem Bildschirm in
 - besiegte Spieler (ein rotes Kreuz);
 - aufgestiegene und gefallene Helden.
 
-> wkbai: Aufzeichnungen und Wiederholungen sind eine eigene Funktion von wkbai. „Spiel aufzeichnen“ in den Einstellungen der Lobby schaltet die Aufzeichnung ein.
+> wkbai: Aufzeichnungen und Aufzeichnungen sind eine eigene Funktion von wkbai. „Spiel aufzeichnen“ in den Einstellungen der Lobby schaltet die Aufzeichnung ein.

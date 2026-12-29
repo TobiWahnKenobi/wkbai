@@ -81,7 +81,7 @@ Unter dem linken Ende der Leiste zeigt eine Zeile das Tempo:
 - dahinter **„(erreicht 1,6x)“**, wenn der Computer auf einer vollen Karte dieses Tempo nicht halten kann;
 - **„Pause“**, solange das Spiel stillsteht (**P**).
 
-In einer Wiederholung steht an dieser Stelle die [Steuerung der Wiederholung](replay-controls.md).
+In einer Aufzeichnung steht an dieser Stelle die [Steuerung der Aufzeichnung](replay-controls.md).
 
 > wkbai: Das Original kannte drei Geschwindigkeiten. wkbai halbiert oder verdoppelt das Tempo mit jedem Druck, ohne Grenze, und zeigt das Tempo, das es wirklich erreicht.
 

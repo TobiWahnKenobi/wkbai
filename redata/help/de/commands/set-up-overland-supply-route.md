@@ -16,7 +16,7 @@ Sagt den Karren dieses [Dorfs](../buildings/village-wood.md) (oder [Hafens](../b
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Ziel:** ein anderes eigenes Gebäude: ein Gebäude vom Typ Gutshof, ein Dorf, ein Hafen oder ein [Lagerhaus](../buildings/warehouse-stone.md).
+- **Ziel:** ein anderes eigenes Gebäude: ein Hauptsitz, ein Dorf, ein Hafen oder ein [Lagerhaus](../buildings/warehouse-stone.md).
 - **Wirkung:** Von nun an bringen die Karren, die für dieses Gebäude arbeiten, ihre Ladung zum gewählten Gebäude statt zum nächsten Lager ([Rohstoffe in den Vorrat bringen](transport-resources-from-village-to-global-stocks.md)).
 - **Übers Meer:** Richte die Linie auf einen Hafen und gib diesem Hafen dann eine [Nachschublinie übers Meer](set-up-oversea-supply-route.md), damit eine [Kogge](../units/cog.md) die Waren weiterbringt.
 - **Rückgängig machen:** [Nachschublinie aufheben](clear-supply-route.md).

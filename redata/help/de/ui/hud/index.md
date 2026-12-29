@@ -45,7 +45,7 @@ In manchen Szenen von Kampagne und Tutorial (einer Einleitung, einem Schluss) sc
 - das Spiel nimmt keine Klicks und keine Tasten an, du kannst also nichts auswählen, keine Befehle geben und die Kamera nicht bewegen;
 - **Esc** öffnet weiterhin das Spielmenü, und das Fenster der Szene nimmt weiterhin Klicks an, sodass seine OK-Schaltfläche die Oberfläche zurückbringt.
 
-Eine Wiederholung ist nie gesperrt.
+Eine Aufzeichnung ist nie gesperrt.
 
 ## Bilder pro Sekunde <!-- #frames-per-second -->
 

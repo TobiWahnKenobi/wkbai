@@ -15,7 +15,7 @@ Neu im Editor? [Eine Gefechtskarte erstellen](../editor/make-a-map.md) führt di
 
 ## Die Kartenliste <!-- #the-list-of-maps -->
 
-Alle Karten, die du spielen kannst: die Gefechtskarten in der Form „4 Peaks (2)“ (erst der Name, dann die Zahl der Spieler), dann die Provinzen der Kingmaker-Kampagne unter ihren Namen, dann die mit dem Editor gespeicherten Karten unter ihren eigenen Namen. Der Editor speichert jede Karte als [Kartenordner](../editor/map-format.md); der steht am Ende der Liste mit seinem ganzen Namen („2 Player Green Vale“). Eine Karte im Format des Originals, deren Name mit der Spielerzahl beginnt, steht dagegen bei den Gefechtskarten, als „Green Vale (2)“. Die Tutorials und die Level der Geschichte stehen nicht in der Liste. Ein Klick wählt eine Karte aus, ein Doppelklick öffnet sie.
+Alle Karten, die du spielen kannst: die Gefechtskarten in der Form „Vier Gipfel (2)“ (erst der Name, dann die Zahl der Spieler), dann die Provinzen der Kingmaker-Kampagne unter ihren Namen, dann die mit dem Editor gespeicherten Karten unter ihren eigenen Namen. Der Editor speichert jede Karte als [Kartenordner](../editor/map-format.md); der steht am Ende der Liste mit seinem ganzen Namen („2 Player Green Vale“). Eine Karte im Format des Originals, deren Name mit der Spielerzahl beginnt, steht dagegen bei den Gefechtskarten, als „Green Vale (2)“. Die Tutorials und die Level der Geschichte stehen nicht in der Liste. Ein Klick wählt eine Karte aus, ein Doppelklick öffnet sie.
 
 Der Editor kann keine Spieler hinzufügen oder entfernen. Wähle also eine Karte mit so vielen Spielern, wie deine haben soll.
 

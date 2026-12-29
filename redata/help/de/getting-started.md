@@ -13,7 +13,7 @@ Ein Gefecht ist eine einzelne Partie gegen den Computer auf einer Karte deiner W
 ## Eine Partie beginnen <!-- #start-a-game -->
 
 1. Wähle im [Hauptmenü](ui/frontend/main.md) **Gefecht**.
-2. Such dir im [Reiter „Spieler“](ui/frontend/skirmish/players.md) eine Karte aus; *4 Peaks (2)* ist gut für den Anfang. Setze einen Computergeneral auf den zweiten Platz.
+2. Such dir im [Reiter „Spieler“](ui/frontend/skirmish/players.md) eine Karte aus; *Vier Gipfel (2)* ist gut für den Anfang. Setze einen KI-General auf den zweiten Platz.
 3. Lass die [Einstellungen](ui/frontend/skirmish/settings.md), wie sie sind, und klicke auf **Starten**.
 
 ## Was du siehst <!-- #what-you-see -->

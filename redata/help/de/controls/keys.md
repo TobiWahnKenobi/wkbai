@@ -8,7 +8,7 @@ translation-of: 95f8787ff9d4
 
 Jede Taste auf dieser Seite gehört zu einer **Tastenaktion**: Diese hat bis zu zwei Tasten, und beide lassen sich ändern (siehe [Tasten ändern](#changing-the-keys)). Die Tabellen zeigen die Voreinstellung, geordnet wie auf der Seite **Optionen > Steuerung > Tastatur**. Tasten mit dem Vermerk *halten* wirken, solange du sie hältst; die übrigen wirken einmal je Druck.
 
-„Wo“ sagt, wann eine Taste funktioniert: **immer** (in einer Partie, einer Wiederholung oder den Menüs darüber), **Spiel** (beim Spielen, nicht in einer Wiederholung), **Editor** oder **Wiederholung**.
+„Wo“ sagt, wann eine Taste funktioniert: **immer** (in einer Partie, einer Aufzeichnung oder den Menüs darüber), **Spiel** (beim Spielen, nicht in einer Aufzeichnung), **Editor** oder **Aufzeichnung**.
 
 ## Kamera <!-- #camera -->
 
@@ -102,16 +102,16 @@ Jede Gruppennummer ist eine eigene Aktion (insgesamt 20). Siehe [Gruppen](select
 
 Zum Editor selbst siehe [der Karteneditor](help:ui/editor).
 
-## Wiederholungen <!-- #replays -->
+## Aufzeichnungen <!-- #replays -->
 
 | Aktion | Tasten | Wo |
 |---|---|---|
-| Pause oder Wiedergabe | P | Wiederholung |
-| Protokoll anzeigen | L | Wiederholung |
-| Schneller | Ziffernblock + | Wiederholung |
-| Langsamer | Ziffernblock − | Wiederholung |
+| Pause oder Wiedergabe | P | Aufzeichnung |
+| Protokoll anzeigen | L | Aufzeichnung |
+| Schneller | Ziffernblock + | Aufzeichnung |
+| Langsamer | Ziffernblock − | Aufzeichnung |
 
-Siehe [Steuerung der Wiederholung](../ui/hud/replay-controls.md).
+Siehe [Steuerung der Aufzeichnung](../ui/hud/replay-controls.md).
 
 ## Cheat-Tasten (nur im Cheat-Modus) <!-- #cheat-keys-cheat-mode-only -->
 

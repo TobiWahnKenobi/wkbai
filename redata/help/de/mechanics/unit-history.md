@@ -10,7 +10,7 @@ translation-of: 177d4a124507
 
 ## Namen, Alter und Tötungen <!-- #names-age-and-kills -->
 
-- **Jeder Soldat bekommt einen Namen**, wenn er entsteht, je nach Seite aus englischen, französischen, altnordischen und nordischen Namen gezogen und unter deinen Einheiten einmalig. Schiffe bekommen Schiffsnamen. Bauern, Belagerungsgeräte, Karren, Wagen und beschworene Kreaturen haben keine. Figuren mit eigenem Namen (Erzengel, Abaddon, die Helden des Feldzugs) behalten ihn.
+- **Jeder Soldat bekommt einen Namen**, wenn er entsteht, je nach Seite aus englischen, französischen, altnordischen und nordischen Namen gezogen und unter deinen Einheiten einmalig. Schiffe bekommen Schiffsnamen. Bauern, Belagerungsgeräte, Karren, Wagen und beschworene Kreaturen haben keine. Figuren mit eigenem Namen (Erzengel, Abaddon, die Helden der Kampagne) behalten ihn.
 - **In einer anderen [Sprache](help:option/language) als Englisch** werden die englischen Beinamen („Sigurd Ironside“, „of Gotland“, „daughter of“) und die englischen Schiffsnamen auf dem Bildschirm übersetzt, sofern die Sprache sie hat. Rufnamen bleiben, ebenso französische, schwedische und dänische Beinamen.
 - **Miliz** bekommt einen Namen, wenn sie eingezogen wird; ein Bauer, der als Milizionär getötet hat, behält ihn.
 - **Tötungen** zählen nach dem letzten Schlag, bevor ein Feind stirbt. Die Tötung eines Geschosses bekommt, wer es abgeschossen hat; die eines Turms oder einer Festung die Truppen darin. Zerstörte Gebäude zählen getrennt. Verbündete, eigene Einheiten und Tiere zählen nicht.

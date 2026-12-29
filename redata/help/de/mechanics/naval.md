@@ -6,9 +6,9 @@ translation-of: 4d9ac6e4ba99
 
 # Schiffe <!-- #ships -->
 
-## Häfen nur ohne Computergeneräle <!-- #docks-only-without-ai-generals -->
+## Häfen nur ohne KI-Generäle <!-- #docks-only-without-ai-generals -->
 
-Der [Hafen](../buildings/dock-wood.md) erscheint nur dann in deinem Baumenü, wenn **kein Computergeneral mitspielt**: in Mehrspielerspielen nur mit Menschen oder in einem Gefecht, in dem du allein auf der Karte bist. Die KI des Originals konnte keine Schiffe benutzen, deshalb nehmen die Spieldaten sie heraus, wenn sie mitspielt. Ein Hafen braucht ein [Dorf](../buildings/village-wood.md).
+Der [Hafen](../buildings/dock-wood.md) erscheint nur dann in deinem Baumenü, wenn **kein KI-General mitspielt**: in Mehrspielerspielen nur mit Menschen oder in einem Gefecht, in dem du allein auf der Karte bist. Die KI des Originals konnte keine Schiffe benutzen, deshalb nehmen die Spieldaten sie heraus, wenn sie mitspielt. Ein Hafen braucht ein [Dorf](../buildings/village-wood.md).
 
 > wkbai: Seine KIs benutzen Schiffe von sich aus ([die KI zur See](ai-opponents.md#the-ai-at-sea)); deine Schaltfläche für den Hafen folgt weiter der Regel der Spieldaten.
 

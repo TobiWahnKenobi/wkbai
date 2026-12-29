@@ -44,8 +44,8 @@ Bildest du eine Einheit aus, die dich über deine Versorgung bringen würde, zei
 
 - **Was zählt:** jede Figur, die dir gehört, auch die in Gebäuden und auf Schiffen (Geister der Geisterarmee zählen nicht). Bauern zählen wie Soldaten.
 - **Die Grenze** legst du in der Lobby fest (Standard 200, in wkbai bis 10.000). An der Grenze wartet die Ausbildung: Die Warteschlange eines Gebäudes steht still, bis ein Platz frei wird.
-- **Computergeneräle** der Stufe Rekrut bekommen die Hälfte der Grenze des Menschen, Veteranen drei Viertel; Elitegeneräle die volle Grenze ([Computergegner](ai-opponents.md)).
-- **Im Feldzug** wächst die Grenze mit den Provinzen, die du eroberst ([Feldzug](campaign.md)).
+- **KI-Generäle** der Stufe Rekrut bekommen die Hälfte der Grenze des Menschen, Veteranen drei Viertel; Elitegeneräle die volle Grenze ([Computergegner](ai-opponents.md)).
+- **In der Kampagne** wächst die Grenze mit den Provinzen, die du eroberst ([Kampagne](campaign.md)).
 
 ![Der Nahrungsbalken und die Bevölkerung in der oberen Leiste, mit einer Armee über ihrer Versorgung](shot:mech-food-support)
 

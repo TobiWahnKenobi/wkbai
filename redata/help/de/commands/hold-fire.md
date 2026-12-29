@@ -20,7 +20,7 @@ Schützen und schießende Gebäude eröffnen das Feuer nicht mehr von selbst, bi
 - **Einheiten:** Eine Einheit mit diesem Befehl schießt nicht auf Feinde, die sie sieht, und bricht einen laufenden Angriff vor dem nächsten Schuss ab. Jeder Angriffsbefehl hebt „Nicht schießen“ wieder auf.
 - **Gebäude:** Ein Gebäude mit diesem Befehl sucht sich keine Ziele mehr. Klickst du ein Ziel mit der rechten Maustaste an, beschießt es dieses trotzdem, denn der Rechtsklick hebt „Nicht schießen“ auf.
 - **Belagerungsgeräte beginnen so:** Neue Mangonels, Triboke, Bombarden, Raketenwerfer, [Fomorische Bestien](../units/rock-thrower.md) und [Todeswürmer](../units/infernal-engine.md) schießen nicht, bis du auf „Feuer frei“ klickst oder einen Angriff befiehlst.
-- **Grenzen:** Nur deine eigenen Befehle zählen: Die Einheiten von Computergenerälen beachten „Nicht schießen“ nicht.
+- **Grenzen:** Nur deine eigenen Befehle zählen: Die Einheiten von KI-Generälen beachten „Nicht schießen“ nicht.
 
 ## Angeboten von <!-- #offered-by -->
 

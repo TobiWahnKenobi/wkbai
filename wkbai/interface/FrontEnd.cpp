@@ -1234,10 +1234,10 @@ struct FrontEnd::Impl {
 		});
 
 		// the interface's language: its own name, how many there are, the share of its texts that no
-		// person has checked, whether every text is translated (Localization.h)
+		// person has checked, whether every text is translated, its code (Localization.h)
 		lua.set_function("getLanguage", []() {
 			const Loc::LanguageInfo* l = Loc::FindLanguage(Loc::CurrentLanguage());
-			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare(), !l || Loc::IsComplete(l->code));
+			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare(), !l || Loc::IsComplete(l->code), Loc::CurrentLanguage());
 		});
 		// the first start in a system language without a complete translation: the languages to
 		// choose from { code, name, complete }, else nil

@@ -20,7 +20,7 @@ Von welchem Spiel die Dateien stammen: `2` f체r *Warrior Kings: Battles*, `0` f�
 
 ## userPath <!-- #userpath -->
 
-Dein eigener Ordner f체r Spielst채nde, Wiederholungen, Feldz체ge und Absturzberichte. Fehlt der Eintrag (Standard), ist es `%APPDATA%\wkbai`. Siehe [Dateien und Ordner](../files.md#your-own-folder).
+Dein eigener Ordner f체r Spielst채nde, Aufzeichnungen, Kampagnen und Absturzberichte. Fehlt der Eintrag (Standard), ist es `%APPDATA%\wkbai`. Siehe [Dateien und Ordner](../files.md#your-own-folder).
 
 ## enhancedGraphics <!-- #enhancedgraphics -->
 

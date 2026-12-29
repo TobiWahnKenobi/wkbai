@@ -851,7 +851,7 @@ Screens.load = {
 			recordings = getRecordings()
 			for i, r in ipairs(recordings) do
 				saves[i] = r.folder
-				names[i] = { r.name, YELLOW, columns = { { r.map, L(REPLAY_COLUMNS[2][2]), WHITE },
+				names[i] = { r.name, YELLOW, columns = { { FE_Help.mapName(r.map), L(REPLAY_COLUMNS[2][2]), WHITE },
 					{ r.date, L(REPLAY_COLUMNS[3][2]), GREY }, { lengthText(r.length), L(REPLAY_COLUMNS[4][2]), WHITE } } }
 			end
 		else
@@ -979,6 +979,23 @@ local function isStoryLevel(level)
 		or string.match(base, "^level %d+ %- ") ~= nil
 end
 
+-- An original map's name in the player's language, from its file's name or its title in a list
+-- ("2 Player 4 Peaks" or "4 Peaks (2)" -> TWO_PLAYERS_FOUR_PEAKS); in English, and for any other
+-- map, as it is
+function FE_Help.mapName(shown)
+	local _, _, _, _, code = getLanguage()
+	if code == "en" then return shown end
+	local players, name = string.match(shown, "^(%d+) Player (.+)$")
+	if not players then name, players = string.match(shown, "^(.+) %((%d+)%)$") end
+	local COUNTS = { "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT" }
+	if not players or not COUNTS[tonumber(players)] then return shown end
+	name = string.gsub(name, "^%d+", function(n) return COUNTS[tonumber(n)] end)
+	local key = COUNTS[tonumber(players)] .. "_PLAYERS_" .. string.gsub(string.gsub(string.upper(name), "'", ""), " ", "_")
+	if key == "FOUR_PLAYERS_FOUR_ISLANDS" then key = "FOUR_PLAYERS_FOUR_ISLES" end
+	local translated = getText(key)
+	return translated ~= key and translated ~= "" and translated or shown
+end
+
 -- A level as the skirmish list names it: "2 Player 4 Peaks.lvl" -> "4 Peaks (2)",
 -- "CH2_Angland_Multi.lvl" -> "Angland (3)" (FRONT_END_CAMPAIGN_MAP_Angland), others as they are
 local function levelDisplayName(level)
@@ -1031,7 +1048,7 @@ local function levelList(filter)
 		elseif players then
 			if wanted(players) then
 				levels[#levels + 1] = l
-				names[#names + 1] = name .. " (" .. players .. ")"
+				names[#names + 1] = FE_Help.mapName(name .. " (" .. players .. ")")
 			end
 		elseif province then
 			local isMulti = string.match(base, "_[Mm]ulti$") ~= nil
@@ -1554,7 +1571,7 @@ local function settingsTab()
 	panel(X(106), Y(123), L(742), L(364))
 	-- the map's image, square and centred (the original letterboxes it the same way)
 	if skirmish.level and not drawLevelPreview(skirmish.level, X(106) + (L(742) - L(364)) / 2, Y(123), L(364), L(364)) then
-		local name = levelDisplayName(skirmish.level)
+		local name = FE_Help.mapName(levelDisplayName(skirmish.level))
 		centredText(FONT_BUTTON, name, X(106), Y(123), L(742), L(364), WHITE)
 	end
 	if button(T("FRONT_END_SETTINGS_MAP_ALL"), X(965), Y(127), L(680), L(30), true, skirmish.playerFilter == 0) then
@@ -2495,7 +2512,7 @@ Screens.mpguest = {
 		local valhallaPoints = lines[1] and tonumber(string.match(lines[1], "\tV(%d+)$"))
 		-- each player's pause in the host's game ("\tP<minutes>/<window>")
 		local pauseMinutes, pauseWindow = string.match(lines[1] or "", "\tP(%d+)/(%d+)")
-		if lines[1] then lines[1] = string.gsub(lines[1], "\t.*$", "") end
+		if lines[1] then lines[1] = FE_Help.mapName((string.gsub(lines[1], "\t.*$", ""))) end
 		if not valhallaPoints then mpGuestArmyOpen = false end
 		panel(X(20), Y(130), L(930), L(870))
 		-- agent control: who has it on (the host's list)
@@ -3551,7 +3568,7 @@ local function drawGameList(x, y, w, h)
 			local players = game.players .. " / " .. game.places
 			if game.allowSpectators then players = players .. "  " .. (game.relay ~= "" and tr("fe.count-watch-relay", "+{count} watch (relay)", { count = game.spectators }) or tr("fe.count-watch", "+{count} watch", { count = game.spectators })) end
 			local cells = {
-				game.name, game.map, players, game.password and tr("games.locked", "locked") or "",
+				game.name, FE_Help.mapName(game.map), players, game.password and tr("games.locked", "locked") or "",
 				game.versionOk and game.mods or tr("fe.other-version", "other version"),
 				game.ping >= 0 and tr("fe.ping-ms", "{ping} ms", { ping = game.ping }) or "-",
 				game.running and tr("games.in-progress", "in progress") or tr("games.lobby", "lobby"),

@@ -6,7 +6,7 @@ translation-of: a39cbfdce336
 
 # Reiter „Einstellungen“ <!-- #settings-tab -->
 
-Die Karte und die Regeln des Spiels. Am Anfang stehen hier die Standardwerte des Originalspiels, nur „Ohne Nebel des Krieges“ ist aus.
+Die Karte und die Regeln des Spiels. Am Anfang stehen hier die Standardwerte des Originalspiels, nur „Ohne Kriegsnebel“ ist aus.
 
 ![Der Reiter „Einstellungen“ im Standardmodus](shot:frontend-skirmish-settings)
 
@@ -20,7 +20,7 @@ Oben links: das Bild der gewählten Karte. Hat eine Karte kein Bild, steht dort 
 
 ## Die Kartenliste <!-- #the-map-list -->
 
-Die Karten zum Spielen, in der Form „4 Peaks (2)“: erst der Name, dann die Zahl der Startpositionen. Zuerst kommen die Gefechtskarten, dann die Provinzen der Kingmaker-Kampagne als Gefechtskarten, dann Karten aus dem [Karteneditor](../map-editor.md) und andere [Kartenordner](../../editor/map-format.md) unter ihren eigenen Namen (nur bei „Alle“). Eine Karte, die „N Player ...“ heißt, steht dagegen bei den Gefechtskarten ([Der Name für das Gefecht](../../editor/saving.md#name-it-for-skirmish)). Ein Kartenordner kann eigene Tageszeit, Jahreszeiten und eigenes Wetter mitbringen; das Spiel beginnt dann damit statt mit den Einstellungen aus [Jahreszeiten & Wetter](weather.md), die du auf dem Standard gelassen hast ([Tag und Wetter der Karte](../../editor/map-format.md#the-maps-own-day-and-weather)). Ein Klick wählt eine Karte; der [Reiter „Spieler“](players.md) besetzt ihre Positionen neu. Eine Karte, deren Name nicht mit „N Player“ beginnt, bekommt für jeden ihrer Startplätze eine Position.
+Die Karten zum Spielen, in der Form „Vier Gipfel (2)“: erst der Name, dann die Zahl der Startpositionen. Zuerst kommen die Gefechtskarten, dann die Provinzen der Kingmaker-Kampagne als Gefechtskarten, dann Karten aus dem [Karteneditor](../map-editor.md) und andere [Kartenordner](../../editor/map-format.md) unter ihren eigenen Namen (nur bei „Alle“). Eine Karte, die „N Player ...“ heißt, steht dagegen bei den Gefechtskarten ([Der Name für das Gefecht](../../editor/saving.md#name-it-for-skirmish)). Ein Kartenordner kann eigene Tageszeit, Jahreszeiten und eigenes Wetter mitbringen; das Spiel beginnt dann damit statt mit den Einstellungen aus [Jahreszeiten & Wetter](weather.md), die du auf dem Standard gelassen hast ([Tag und Wetter der Karte](../../editor/map-format.md#the-maps-own-day-and-weather)). Ein Klick wählt eine Karte; der [Reiter „Spieler“](players.md) besetzt ihre Positionen neu. Eine Karte, deren Name nicht mit „N Player“ beginnt, bekommt für jeden ihrer Startplätze eine Position.
 
 **Karte wird vorbereitet:** Ein Kartenordner, der neu ist oder sich geändert hat, wird zuerst aufgebaut ([der build-Ordner](../../editor/map-format.md#the-build-folder)). Bis das fertig ist, verdeckt ein Fenster „Karte wird vorbereitet“ mit Fortschrittsbalken und aktuellem Schritt die Lobby; bei einer großen Karte dauert das etwa 40 Sekunden, einmal nach jeder Änderung. Das Spiel friert dabei nicht ein.
 
@@ -71,7 +71,7 @@ Sind im Reiter „Spieler“ Teams gewählt, beginnen Mitspieler eines Teams an 
 
 Nur im Standardmodus. Jeder Spieler bekommt einen König mit Banner vor seinen Gutshof; stirbt dein König, verlierst du. Am Anfang aus.
 
-## Ohne Nebel des Krieges <!-- #clear-fog-of-war -->
+## Ohne Kriegsnebel <!-- #clear-fog-of-war -->
 
 An: Die ganze Karte ist das ganze Spiel über für alle sichtbar. Aus (der Standard von wkbai): Du siehst nur, was deine Einheiten und Gebäude sehen, und was du erkundet hast, bleibt abgedunkelt. Siehe [Kriegsnebel](help:mechanic/fog-of-war).
 
@@ -103,4 +103,4 @@ Nur in wkbai, am Anfang aus: Das Spiel wird aufgezeichnet, damit du es unter [Sp
 
 Die Lobby des Hosts hat in diesem Reiter weitere Einstellungen, siehe [die Lobby des Hosts](../multiplayer/host.md#the-hosts-settings): „Server sperren“, „KI übernimmt Spieler, die gehen“, „Zuschauer erlauben“ und die Regeln für Mods, Versionen und Agenten der Gäste.
 
-> wkbai: Alle Schalter und Werte des Originals sind da, mit denselben Standardwerten; nur „Ohne Nebel des Krieges“ lässt wkbai aus.
+> wkbai: Alle Schalter und Werte des Originals sind da, mit denselben Standardwerten; nur „Ohne Kriegsnebel“ lässt wkbai aus.

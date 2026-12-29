@@ -19,7 +19,7 @@ Die Grafikschnittstelle, mit der wkbai zeichnet: **Direct3D 12** (Standard) oder
 Die Sprache der Menüs, Fenster und Meldungen von wkbai, jede in ihrem eigenen Namen geschrieben. Ein Klick wählt die nächste, und du siehst sie sofort. Hier stehen nur die Sprachen, die dein wkbai mitbringt: Veröffentlichte Versionen haben bisher nur Englisch, dann ändert ein Klick nichts.
 
 - **Die Texte des Originalspiels** (Namen, Tooltips, Meldungen) werden ebenfalls übersetzt, wenn deine Kopie des Spiels englisch ist. Die Texte einer Kopie in einer anderen Sprache und die von Mods bleiben, wie sie sind.
-- **Die [Zeitleiste](../ui/hud/chronicle.md#timeline)**, ihr Export, die Ansagen, das Ereignisprotokoll der Wiederholung, die Namen der Computergeneräle und die [Namen, das Alter und die Zahl der besiegten Gegner](../mechanics/unit-history.md) der Einheiten richten sich auch nach der Sprache.
+- **Die [Zeitleiste](../ui/hud/chronicle.md#timeline)**, ihr Export, die Ansagen, das Ereignisprotokoll der Aufzeichnung, die Namen der KI-Generäle und die [Namen, das Alter und die Zahl der besiegten Gegner](../mechanics/unit-history.md) der Einheiten richten sich auch nach der Sprache.
 - **„Unvollständig: Teile sind auf Englisch“:** Einige Texte sind noch nicht übersetzt und erscheinen auf Englisch.
 - **„Maschinell übersetzt“:** Einige der Übersetzungen hat noch niemand geprüft. Wie du helfen kannst, steht in der Datei `redata\lang\TRANSLATING.md` im Ordner von wkbai.
 - **Im Mehrspielermodus** hat jeder Spieler seine eigene Sprache. Was Spieler im Chat schreiben, bleibt so, wie sie es geschrieben haben.

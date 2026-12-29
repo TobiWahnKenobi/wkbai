@@ -7352,7 +7352,7 @@ msgstr "Eroberbare Flaggen"
 #, machine
 msgctxt "267a4815fc2a8511"
 msgid "FRONT_END_SETTINGS_FOG_OF_WAR"
-msgstr "Ohne Nebel des Krieges"
+msgstr "Ohne Kriegsnebel"
 
 #, machine
 msgctxt "1a320a09f866b58c"

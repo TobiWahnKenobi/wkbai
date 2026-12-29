@@ -6,7 +6,7 @@ translation-of: 975d2819586e
 
 # Tag und Nacht <!-- #day-and-night -->
 
-> **wkbai.** Tag und Nacht gibt es nur in wkbai. Im Originalspiel ist immer Mittag. Sie sind aus, solange du sie nicht in der Lobby im Reiter *Jahreszeiten & Wetter* einschaltest ([der Reiter für das Wetter](../ui/frontend/skirmish/weather.md)), und im Feldzug gibt es sie nie.
+> **wkbai.** Tag und Nacht gibt es nur in wkbai. Im Originalspiel ist immer Mittag. Sie sind aus, solange du sie nicht in der Lobby im Reiter *Jahreszeiten & Wetter* einschaltest ([der Reiter für das Wetter](../ui/frontend/skirmish/weather.md)), und in der Kampagne gibt es sie nie.
 
 ![Ein Tag und eine Nacht: Sichtweite und der Tag der Bauern](../../img/mechanics/day-night.svg)
 

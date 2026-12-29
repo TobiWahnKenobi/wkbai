@@ -26,7 +26,7 @@ blueprint: Hero Pagan
 
 ## Rolle <!-- #role -->
 
-Artos, der Kriegsherr, ist der heidnische Held des Feldzugs: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 15. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
+Artos, der Kriegsherr, ist der heidnische Held der Kampagne: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 15. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

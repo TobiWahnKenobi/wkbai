@@ -26,7 +26,7 @@ blueprint: Hero Technological
 
 ## Rolle <!-- #role -->
 
-König Artos ist der Renaissance-Held des Feldzugs: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 17. Anders als die übrigen Gestalten des Artos kann er auch Gebäude und Belagerungsgeräte reparieren. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
+König Artos ist der Renaissance-Held der Kampagne: 400 Trefferpunkte, Rüstung 24 vorn, 14 an den Seiten und 4 hinten, jede Sekunde ein Schlag mit 55 Schaden und Sichtweite 17. Anders als die übrigen Gestalten des Artos kann er auch Gebäude und Belagerungsgeräte reparieren. Er wird nicht ausgebildet, die Missionen bringen ihn ins Spiel.
 
 ## Ausgebildet in / gebaut von <!-- #trained-at--built-by -->
 

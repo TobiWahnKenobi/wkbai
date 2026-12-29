@@ -19,7 +19,7 @@ Sagt den Koggen dieses [Hafens](../buildings/dock-wood.md), in welchen Hafen sie
 - **Ziel:** ein anderer Hafen.
 - **Wirkung:** Eine [Kogge](../units/cog.md), die für diesen Hafen arbeitet ([Rohstoffe abliefern (Kogge)](cog-set-up-drop-off-dock.md)), lädt bis zu 500 der hier gelagerten Waren, sobald mindestens 50 bereitliegen, segelt damit zum gewählten Hafen und lädt sie dort aus.
 - **Den Hafen füllen:** Gib einem Dorf eine [Nachschublinie über Land](set-up-overland-supply-route.md) zu diesem Hafen, dann bringen seine Karren ihre Waren hierher.
-- **Ohne Linie:** Eine Kogge bringt die Waren zu dem deiner Häfen, der einem Gebäude vom Typ Gutshof am nächsten liegt und von dem aus ein Karren es erreichen kann.
+- **Ohne Linie:** Eine Kogge bringt die Waren zu dem deiner Häfen, der einem Hauptsitz am nächsten liegt und von dem aus ein Karren ihn erreichen kann.
 - **Rückgängig machen:** [Nachschublinie aufheben](clear-supply-route.md).
 
 ## Angeboten von <!-- #offered-by -->

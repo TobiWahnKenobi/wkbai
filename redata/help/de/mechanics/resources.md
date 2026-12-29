@@ -19,7 +19,7 @@ Die obere Leiste zeigt drei Vorräte: **Nahrung**, **Material** und **Gold**. Al
 | **Stein** | Steinvorkommen: je 10 bis 200 Stein | Stein ist kein eigener Vorrat: Jeder abgelieferte Stein gibt **2 Material**. |
 | **Gold** | Goldvorkommen (10 bis 200 Gold), [Läden](../buildings/shop-stone.md), [Händler](../units/merchant.md), Tribut | Ein Vorkommen schrumpft beim Schürfen und verschwindet, wenn es leer ist. |
 
-**Startvorrat.** Die Lobby legt ihn fest: standardmäßig 500 Nahrung, 500 Material und 200 Gold. *Zufällige Rohstoffe* (Aus, Niedrig, Mittel, Hoch; Standard ist Mittel) entfernt zu Beginn die Stein- und Goldvorkommen der Karte und verteilt neue: einige nahe dem Gutshof jedes Spielers und weitere über die ganze Karte, je höher die Einstellung, desto mehr. „Aus“ behält die Vorkommen der Karte. Bäume bleiben immer, wie sie sind. (Vorkommen in eigenen Karten setzen: [der Modus „Objekte“ im Karteneditor](../ui/editor/objects.md#tips).) Im Feldzug beginnst du mit dem, was dein Profil mitbringt ([Feldzug](campaign.md)).
+**Startvorrat.** Die Lobby legt ihn fest: standardmäßig 500 Nahrung, 500 Material und 200 Gold. *Zufällige Rohstoffe* (Aus, Niedrig, Mittel, Hoch; Standard ist Mittel) entfernt zu Beginn die Stein- und Goldvorkommen der Karte und verteilt neue: einige nahe dem Gutshof jedes Spielers und weitere über die ganze Karte, je höher die Einstellung, desto mehr. „Aus“ behält die Vorkommen der Karte. Bäume bleiben immer, wie sie sind. (Vorkommen in eigenen Karten setzen: [der Modus „Objekte“ im Karteneditor](../ui/editor/objects.md#tips).) In der Kampagne beginnst du mit dem, was dein Profil mitbringt ([Kampagne](campaign.md)).
 
 ## Bauernhöfe und der Boden <!-- #farms-and-the-ground -->
 

@@ -49,9 +49,9 @@ Manche Ereignisse zeigen dir den Feind für einen Augenblick, sogar im Nebel:
 
 ## Einstellungen <!-- #settings -->
 
-- **Ohne Nebel des Krieges** (Lobby) zeigt allen das ganze Spiel lang die ganze Karte. Standardmäßig ist das aus. Im Feldzug ist der Nebel immer da.
+- **Ohne Kriegsnebel** (Lobby) zeigt allen das ganze Spiel lang die ganze Karte. Standardmäßig ist das aus. In der Kampagne ist der Nebel immer da.
 - **Ist das Spiel für dich zu Ende** (gewonnen oder verloren), während andere noch spielen, hebt sich der Nebel, und du siehst alles. Chatten kannst du dann nur noch mit anderen Zuschauenden.
-- **Wiederholungen und Zuschauer** sehen die ganze Karte.
+- **Aufzeichnungen und Zuschauer** sehen die ganze Karte.
 
 ![Dasselbe Tal, gesehen von einem Späher auf einem Hügel und von einem darunter](shot:mech-fog-hill-scout)
 
