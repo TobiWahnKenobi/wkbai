@@ -35,7 +35,7 @@ Die Berittene Jägerin ist die heidnische Bogenschützin zu Pferd: Tempo 12, 140
 
 ## Fähigkeiten <!-- #abilities -->
 
-- **[Brandpfeil](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen, dann aber weniger genau.
+- **[Pfeil schießen](../commands/fire-arrow.md):** 10 Pfeile bei vollem Aufladebalken, der sich um etwa 1 pro Sekunde füllt. Ohne freie Sicht schießt sie den Pfeil im hohen Bogen, dann aber weniger genau.
 - **[Plänkeln](../commands/skirmish-mode.md):** Kommt feindliche schwere Infanterie, schwere Kavallerie oder ein kämpfendes Belagerungstier auf etwa 37 m heran, reitet sie zur abgewandten Seite davon und schießt weiter (nicht in einer Formation). [Stellung halten](../commands/hold-ground.md) schaltet das aus.
 
 ## Stark gegen <!-- #strong-against -->
@@ -82,7 +82,7 @@ Die Berittene Jägerin ist die heidnische Bogenschützin zu Pferd: Tempo 12, 140
 - [Stellung halten (Formation)](../commands/hold-ground.md)
 - [Plänkeln](../commands/skirmish-mode.md)
 - [Verhören](../commands/interrogate.md)
-- [Brandpfeil](../commands/fire-arrow.md)
+- [Pfeil schießen](../commands/fire-arrow.md)
 - [Truppen zu Bauern machen](../commands/military-unit-convert-to-peasant.md)
 - [Besetzen](../commands/garrison.md)
 - [An Bord gehen](../commands/board-vessel.md)

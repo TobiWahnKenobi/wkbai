@@ -7797,7 +7797,7 @@ msgstr "Findet alle Eure Sukkuben und zeigt sie auf der Minikarte."
 #, machine
 msgctxt "8e1e58c07aca35b0"
 msgid "Fire_Arrow"
-msgstr "Brandpfeil"
+msgstr "Pfeil schießen"
 
 #, machine
 msgctxt "10aabac3bfeb2095"
