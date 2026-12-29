@@ -36,7 +36,9 @@ Other languages (see redata/help/TRANSLATING.md): --lang <code> works on redata/
 It never creates pages there (a translator starts them with translation.py start); it refreshes
 the generated parts of the pages that exist, in that language: the names from --language (that
 language's Language.txt) and the fixed phrases from tools/help/strings/<code>.json. A phrase without
-a translation stays English. --phrases writes the list of phrases (tools/help/strings/template.json).
+a translation stays English. Its "titles" ({"commands/repair-wall": "..."}) name pages the game has no
+plain name for, and "title-drop" is a pattern taken off upgrade names (the "Research" of "Research
+Chivalry"). --phrases writes the list of phrases (tools/help/strings/template.json).
 
 Standard library only.
 """
@@ -1707,6 +1709,8 @@ def main():
             strings = json.load(open(sp, encoding="utf-8"))
             LANG["phrases"] = strings.get("phrases", {})
             LANG["decimal"] = strings.get("decimal", ".") or "."
+            LANG["titles"] = strings.get("titles", {})
+            LANG["title-drop"] = strings.get("title-drop", "")
     gs = GameSet(a.gameset)
     data = Data(gs)
     cat = Catalogue(data)
@@ -1724,6 +1728,13 @@ def main():
         cat._fill()
     if a.language:
         renamed = apply_game_titles(cat, data, load_language(a.language))
+        titles, drop = LANG.get("titles", {}), LANG.get("title-drop", "")
+        for ps in folders.values():
+            for p in ps.values():
+                if p.path in titles:           # the translator's own title for it
+                    p.title, p.game_title = titles[p.path], True
+                elif drop and p.folder == "upgrades":
+                    p.title = re.sub(drop, "", p.title)
         cat._fill()   # the generated sections link by title: fill them again with the new ones
         print(f"{sum(len(v) for v in renamed.values())} titles taken from the game's names")
         if a.renames:
