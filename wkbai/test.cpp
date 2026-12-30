@@ -10079,6 +10079,10 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::title(events[0]) == "Bataille devant Nen Hithoel", "French: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanciers", "French: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
+	if (ChronicleNarrator::load("es")) {
+		check(ChronicleNarrator::title(events[0]) == "Batalla en Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
@@ -10097,7 +10101,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false;
+	bool english = true, french = false, spanish = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10227,7 +10231,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos && !(french && (!strcmp(word, " a ") || !strcmp(word, "illage")))) // (its own words)
+				if (rest.find(word) != std::string::npos && !((french || spanish) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10250,7 +10254,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr";
+	french = code == "fr", spanish = code == "es";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;

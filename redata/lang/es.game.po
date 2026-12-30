@@ -7547,7 +7547,7 @@ msgstr "Procura que a tus tropas de tiro y a tus máquinas de asedio nunca les f
 #, machine
 msgctxt "d50a5f55dd1503b3"
 msgid "FRONT_END_TIP_24"
-msgstr "Puedes indicar de antemano adónde irán tus nuevas unidades. Por ejemplo, selecciona un cuartel y haz clic derecho en el lugar al que deba enviar a los recién reclutados. - Grayhame, Príncipe de los Pasteles"
+msgstr "Puedes indicar de antemano adónde irán tus nuevas unidades. Por ejemplo, selecciona un cuartel y haz clic derecho en el lugar al que deba enviar a los recién reclutados. - Grayhame, Príncipe de las Empanadas"
 
 #, machine
 msgctxt "5d7eeba4a97348aa"
@@ -8712,7 +8712,7 @@ msgstr "Gran duque Guiscard"
 #, machine
 msgctxt "5be740ddebf13492"
 msgid "KINGMAKER_AI_NAME_GRAYHAME"
-msgstr "Grayhame, Príncipe de los Pasteles"
+msgstr "Grayhame, Príncipe de las Empanadas"
 
 #, machine
 msgctxt "8b77f03bbea61919"
