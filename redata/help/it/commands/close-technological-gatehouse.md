@@ -12,14 +12,14 @@ translation-of: 9e389fb81442
 
 ## Ruolo <!-- #role -->
 
-Shuts your open [Gatehouse Battlements](../buildings/technological-gatehouse-closed.md), so nobody can pass through it.
+Chiude la tua [porta delle mura merlate](../buildings/technological-gatehouse-closed.md) aperta, così nessuno può attraversarla.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the open gatehouse and click the button.
-- **What happens:** the gate plays its closing animation and sound; when that ends, the gatehouse is closed and blocks the way like the wall. Its button is now [Open](open-technological-gatehouse.md).
-- **Limits:** clicking again while it closes does nothing.
-- **Counter:** an enemy [Spy](../units/spy.md) can wreck a closed gatehouse with [Blow Open Gates](blow-open-gates.md).
+- **Come darlo:** seleziona la porta aperta e fai clic sul pulsante.
+- **Cosa succede:** parte l'animazione di chiusura, con il suo suono; alla fine la porta è chiusa e sbarra il passaggio come il muro. Il suo pulsante diventa [Aprire](open-technological-gatehouse.md).
+- **Limiti:** un altro clic mentre si chiude non ha effetto.
+- **Contromisura:** una [spia](../units/spy.md) nemica può distruggere una porta chiusa con [Far saltare le porte](blow-open-gates.md).
 
 ## Disponibile in <!-- #offered-by -->
 

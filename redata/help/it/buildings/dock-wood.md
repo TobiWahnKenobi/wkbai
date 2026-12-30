@@ -27,20 +27,20 @@ blueprint: Dock Wood
 
 ## Ruolo <!-- #role -->
 
-The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, Fire Boats, Carracks, Galleasses). It can also run supply routes over sea or land.
+Il porto costruisce navi: cocche per trasportare truppe e merci, e navi da guerra (corsari, brulotti, caracche, galeazze). Può anche gestire linee di rifornimento per mare o per terra.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Builds ships** (see the list below; [ships](../mechanics/naval.md)).
-- **Repairs ships:** a damaged boat is mended at a dock ([Repair (Docking)](../commands/docking.md)).
-- **Supply lines:** cogs carry goods between docks, carts overland ([supply routes](../mechanics/naval.md#supply-routes)).
-- **Only without AI Generals:** it is offered only when no AI plays ([docks](../mechanics/naval.md#docks-only-without-ai-generals)).
+- **Costruisce navi** (vedi l'elenco più sotto; [navi](../mechanics/naval.md)).
+- **Ripara le navi:** una nave danneggiata si ripara in un porto ([Riparare (in porto)](../commands/docking.md)).
+- **Linee di rifornimento:** le cocche trasportano merci da un porto all'altro, i carretti via terra ([linee di rifornimento](../mechanics/naval.md#supply-routes)).
+- **Solo senza generali IA:** è disponibile solo quando non gioca nessuna IA ([porti](../mechanics/naval.md#docks-only-without-ai-generals)).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 600.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -65,10 +65,10 @@ The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, F
 <!-- gen:commands -->
 - [Stabilire una linea di rifornimento via mare](../commands/set-up-oversea-supply-route.md)
 - [Stabilire una linea di rifornimento via terra](../commands/set-up-overland-supply-route.md)
-- [Annullare linea di rifornimento](../commands/clear-supply-route.md)
+- [Annullare la linea di rifornimento](../commands/clear-supply-route.md)
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Only maps with water need one.
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.
+- Serve solo nelle mappe con l'acqua.
+- Con [Stabilire una linea di rifornimento via mare](../commands/set-up-oversea-supply-route.md) le cocche portano a casa merci da molto lontano.

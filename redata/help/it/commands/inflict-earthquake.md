@@ -12,19 +12,19 @@ translation-of: 99b7f001c560
 
 ## Ruolo <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves once around the target, battering every building and wounding every unit over a wide area. No other Act of God strikes so wide an area.
+Un Atto di Dio invocato dal [vescovo](../units/bishop.md): la terra sussulta una volta attorno al bersaglio, danneggia ogni edificio e ferisce ogni unità in una vasta area. Nessun altro Atto di Dio colpisce un'area così ampia.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building. A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the earth shakes.
-- **Area:** every unit and building within 50 m of the target, whoever it belongs to: your own and your allies' too.
-- **Effect:** each building there loses about 200 to 420 of its structure, each unit about 30 to 120 hit points (a random amount for each one). The target itself is struck twice.
-- **Duration:** a single shock.
-- **Cost:** 900 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico. Con il clic destro non si lancia mai.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Portata:** il vescovo si avvicina fino a 100 m. Un secondo dopo il suo arrivo la terra trema.
+- **Area:** ogni unità e ogni edificio entro 50 m dal bersaglio, di chiunque sia: anche i tuoi e quelli dei tuoi alleati.
+- **Effetto:** ogni edificio perde circa da 200 a 420 di solidità, ogni unità circa da 30 a 120 punti vita (una quantità casuale per ciascuno). Il bersaglio stesso è colpito due volte.
+- **Durata:** una sola scossa.
+- **Costo:** 900 di devozione, pagati dalle tue cattedrali e da quelle dei tuoi alleati (vedi [Devozione](pray-for-righteousness.md#piety)). Una sola cattedrale può contenerne tanta solo dopo la [Caccia alle streghe](../upgrades/malleus-maleficarum.md). Il pulsante resta grigio finché non raggiungono insieme questa somma.
+- **Uno sguardo al bersaglio:** la nebbia di guerra si apre sul bersaglio per circa 6 s, così vedi che cosa colpisci.
+- **Ti tradisce:** dopo l'invocazione, il proprietario del bersaglio vede il tuo vescovo per 10 s.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves
 
 ## Consigli <!-- #tips -->
 
-- Aim at the middle of a crowded town or castle: the shock reaches every building within 50 m.
-- Pull your own troops back first; the earthquake doesn't spare them.
+- Mira al centro di una città o di un castello affollato: la scossa raggiunge ogni edificio entro 50 m.
+- Prima ritira le tue truppe: il terremoto non le risparmia.

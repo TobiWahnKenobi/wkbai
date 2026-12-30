@@ -12,14 +12,14 @@ translation-of: 3159ec1ebd2c
 
 ## Ruolo <!-- #role -->
 
-The selected [Gunners (with Bayonet)](../units/gunner-bayonet.md) fix their bayonets: they can no longer shoot, and fight hand to hand as heavy infantry. [Convert to Gunner](convert-to-gunner.md) takes the bayonets off again.
+I [moschettieri con baionetta](../units/gunner-bayonet.md) selezionati inastano la baionetta: non possono più sparare e combattono in corpo a corpo come fanteria pesante. [Togliere la baionetta](convert-to-gunner.md) la rimuove.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Effect:** each hand-to-hand blow does 35 damage instead of 10. The shooting commands, Hold Ground and Skirmish are gone; Attack, Attack at Will and Stand your Ground come instead.
-- **Heavy infantry:** they now count as heavy infantry, so enemies, and the attack cursor's colours, treat them as such.
-- **Time:** the swap takes as long as fixing the bayonet takes on screen, and they drop whatever they were doing.
-- **Formations:** a formation of these gunners stays formed while they swap. A formation with other troops in it breaks up first.
+- **Effetto:** ogni colpo in corpo a corpo fa 35 danni invece di 10. Spariscono gli ordini di tiro, Tenere la posizione (formazione) e Tormentare il nemico; al loro posto arrivano Attaccare, Attaccare a volontà e Tenere la posizione.
+- **Fanteria pesante:** ora contano come fanteria pesante, e così li considerano i nemici e i colori del cursore dell'attacco.
+- **Tempo:** il cambio dura quanto l'animazione con cui inastano la baionetta, e i soldati interrompono quello che stavano facendo.
+- **Formazioni:** una formazione di soli moschettieri di questo tipo resta unita durante il cambio. Se comprende altre truppe, prima si scioglie.
 
 ## Disponibile in <!-- #offered-by -->
 

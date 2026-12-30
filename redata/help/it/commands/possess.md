@@ -12,16 +12,16 @@ translation-of: 0e50a0084fc2
 
 ## Ruolo <!-- #role -->
 
-The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes your secret agent: it still looks like the enemy's peasant, and it can [Spread Heresy](become-heretic.md), open the way for a [Dark Portal](dark-portal.md), or be sacrificed in your rites ([Wickerman Sacrifice](wickerman-sacrifice.md)).
+La [succube](../units/succubus.md) prende possesso di un contadino nemico, che diventa il tuo agente segreto: ha ancora l'aspetto di un contadino del nemico e può [diffondere l'eresia](become-heretic.md), aprire la via a un [portale oscuro](dark-portal.md) o essere sacrificato nei tuoi riti ([Sacrificio all'Uomo di vimini](wickerman-sacrifice.md)).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy [Peasant](../units/peasant.md).
-- **Range:** 50 m.
-- **Effect:** 4 s after she reaches range, the peasant drops its work and becomes your possessed peasant, in the enemy's peasant clothes. Enemies see it as one of their own peasants.
-- **Cost:** you need 60 mana to cast it; it spends 45. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s. Not offered in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the peasant, the spell fizzles. Enemy priests, bishops, inquisitors, spies and Pagan casters who see a possessed peasant unmask it; it takes on its disguise again once none of them sees it (see [Disguises and spies](../mechanics/disguises-and-spies.md)).
+- **Bersaglio:** un [contadino](../units/peasant.md) nemico.
+- **Portata:** 50 m.
+- **Effetto:** 4 s dopo che la succube è arrivata a portata, il contadino lascia il lavoro e diventa il tuo contadino posseduto, con gli abiti dei contadini nemici. I nemici lo vedono come uno dei loro.
+- **Costo:** servono 60 di mana per lanciarlo; ne consuma 45. La barra di mana della succube è di 60 e si ricarica di 2 ogni 1,9 s (circa un minuto da vuota a piena). I carri di rifornimenti non la ricaricano.
+- **Limiti:** l'incantesimo rivela il suo vero aspetto per 8 s. Non disponibile nella [modalità Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
+- **Contromisura:** se entro 50 m dal contadino c'è un [monaco](../units/monk.md), un [inquisitore](../units/inquisitor.md), un [arcidruido](../units/arch-druid.md) o una [somma sacerdotessa](../units/high-priestess.md) del nemico, l'incantesimo svanisce. Sacerdoti, vescovi, inquisitori, spie e incantatori pagani del nemico che vedono un contadino posseduto lo smascherano; riprende il travestimento quando nessuno di loro lo vede più (vedi [Travestimenti e spie](../mechanics/disguises-and-spies.md)).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [Succubus](../units/succubus.md) takes over an enemy peasant. It becomes you
 
 ## Consigli <!-- #tips -->
 
-- Walk the possessed peasant into the enemy village and start [Spread Heresy](become-heretic.md) there: it stops their peasants from working.
+- Porta il contadino posseduto nel villaggio nemico e fagli [diffondere l'eresia](become-heretic.md): i contadini del nemico smetteranno di lavorare.

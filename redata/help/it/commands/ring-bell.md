@@ -12,14 +12,14 @@ translation-of: 165106860f00
 
 ## Ruolo <!-- #role -->
 
-Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in your buildings. Use it when raiders come.
+Suona l'allarme: tutti i tuoi [contadini](../units/peasant.md) smettono di lavorare e si nascondono nei tuoi edifici. Usalo quando arrivano i predoni.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Who:** every peasant you own, wherever he is, except those listening to an enemy's heresy.
-- **Where:** each one notes his job (farming, woodcutting, stone or gold mining, shop keeping, building or repairing) and goes to the nearest of your buildings within 200 m that still has room for a [Garrison](garrison.md). If it is full when he gets there, he tries the next.
-- **Sound:** an alarm plays for you.
-- **Limits:** the bell rings once: the button stays hidden until you call the peasants out with [Sanctuary (Recall Peasants)](recall-peasants.md). Not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **Chi:** tutti i tuoi contadini, ovunque siano, tranne quelli che stanno ascoltando l'eresia di un nemico.
+- **Dove:** ognuno ricorda il suo lavoro (coltivare, tagliare legna, estrarre pietra o oro, tenere una bottega, costruire o riparare) e va al più vicino dei tuoi edifici entro 200 m che abbia ancora posto per un [presidio](garrison.md). Se al suo arrivo è pieno, prova con il successivo.
+- **Suono:** senti un allarme.
+- **Limiti:** la campana suona una volta: il pulsante resta nascosto finché non fai uscire i contadini con [Rifugio (richiamare i contadini)](recall-peasants.md). Non disponibile nella [modalità Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in 
 
 ## Consigli <!-- #tips -->
 
-- Ring it when raiders appear, then use [Sanctuary (Recall Peasants)](recall-peasants.md) to send them back once the danger has passed.
-- A peasant with no building with room within 200 m stays outside.
+- Suonala quando compaiono i predoni, poi usa [Rifugio (richiamare i contadini)](recall-peasants.md) per rimandarli al lavoro a pericolo passato.
+- Un contadino che non trova entro 200 m un edificio con posto libero resta fuori.

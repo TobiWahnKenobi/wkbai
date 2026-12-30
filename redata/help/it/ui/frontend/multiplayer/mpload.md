@@ -1,43 +1,43 @@
 ---
-title: Hosting a saved game
+title: Ospitare una partita salvata
 order: 30
 translation-of: 553d30cf6f92
 ---
 
-# Hosting a saved game <!-- #hosting-a-saved-game -->
+# Ospitare una partita salvata <!-- #hosting-a-saved-game -->
 
-Carries on with a saved multiplayer game. Each human player of the saved game gets a row; you decide who plays it: you, a guest, or an AI General.
+Continua una partita multigiocatore salvata. Ogni giocatore umano del salvataggio ha una riga; tu decidi chi gioca al suo posto: tu, un invitato o un generale IA.
 
-![The saved game's lobby](shot:frontend-mpload)
+![La sala della partita salvata](shot:frontend-mpload)
 
-## Saved players <!-- #saved-players -->
+## Giocatori salvati <!-- #saved-players -->
 
-One row per human player in the save: "saved player -> played by". Players are matched by name by themselves: your own name takes your old side, and a guest who joins with the name of a saved player takes that player's side. Click a row to select it.
+Una riga per ogni giocatore umano del salvataggio: «Giocatore salvato -> giocato da». I giocatori vengono abbinati da soli in base al nome: il tuo nome riprende la tua vecchia parte, e un invitato con il nome di un giocatore salvato prende la parte di quel giocatore. Fai clic su una riga per selezionarla.
 
-## Me <!-- #me -->
+## Io <!-- #me -->
 
-You play the selected saved player. The side you played before goes to an AI General.
+Giochi tu al posto del giocatore salvato selezionato. La parte che giocavi prima passa a un generale IA.
 
-## AI General <!-- #ai-general -->
+## Generale IA <!-- #ai-general -->
 
-An AI General plays the selected saved player.
+Un generale IA gioca al posto del giocatore salvato selezionato.
 
-## The guests <!-- #the-guests -->
+## Gli invitati <!-- #the-guests -->
 
-The guests who have joined. A click on a guest gives them the selected saved player; the number of the side they play follows their name.
+Gli invitati che si sono uniti. Un clic su un invitato gli assegna il giocatore salvato selezionato; dopo il suo nome compare il numero della parte che gioca.
 
 ## Chat <!-- #chat -->
 
-Under the guests: type and press Enter to send.
+Sotto gli invitati: scrivi e premi Invio per mandare il messaggio.
 
-## Offer on <!-- #offer-on -->
+## Offri su <!-- #offer-on -->
 
-As in the [host's lobby](host.md#offer-on): where the game is offered.
+Come nella [sala dell'ospitante](host.md#offer-on): dove viene offerta la partita.
 
-## Start <!-- #start -->
+## Inizia <!-- #start -->
 
-Loads the saved game with these players. You need a side of your own, and every guest needs one. Sides nobody takes are played by AI Generals.
+Carica la partita salvata con questi giocatori. Tu devi avere una parte, e così ogni invitato. Le parti che nessuno prende le giocano i generali IA.
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Stops hosting and returns to the Multiplayer screen. Esc does the same.
+Smette di ospitare e torna alla schermata Multigiocatore. Esc fa lo stesso.

@@ -12,12 +12,12 @@ translation-of: 73633a491cd6
 
 ## Ruolo <!-- #role -->
 
-Sets everyone on board a [Cog](../units/cog.md) ashore.
+Fa scendere a terra tutti quelli a bordo di una [cocca](../units/cog.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Limits:** the button shows only while the Cog carries passengers and there is land they can walk on right next to it. Bring the Cog to the shore first.
-- **Effect:** all passengers get off at once, at the nearest free places around the Cog, and its load goes back to 0.
+- **Limiti:** il pulsante compare solo se la cocca porta passeggeri e ha proprio accanto un terreno su cui possono camminare. Prima porta la cocca a riva.
+- **Effetto:** tutti i passeggeri scendono insieme nei punti liberi più vicini alla cocca, e il suo carico torna a 0.
 
 ## Disponibile in <!-- #offered-by -->
 

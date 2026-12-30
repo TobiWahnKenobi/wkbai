@@ -1,158 +1,158 @@
 ---
-title: Seasons and weather
+title: Stagioni e tempo
 order: 140
 translation-of: 531e121ee4e1
 ---
 
-# Seasons and weather <!-- #seasons-and-weather -->
+# Stagioni e tempo <!-- #seasons-and-weather -->
 
-> **wkbai.** Seasons, temperature and weather are wkbai's own; the original game has none of them. They are off unless the lobby's *Seasons & Weather* tab turns them on ([the weather tab](../ui/frontend/skirmish/weather.md)). With them off, a game plays exactly as the original. The campaign never has them. The seasons' lengths, temperatures and weather below are the **classic** ones; a map's [climate](climate.md) changes them.
+> **wkbai.** Stagioni, temperatura e tempo sono propri di wkbai; il gioco originale non ne ha. Sono disattivati finché non li attivi nella scheda *Stagioni e tempo* della sala ([la scheda del tempo](../ui/frontend/skirmish/weather.md)). Quando sono disattivati, una partita si svolge esattamente come nell'originale. La campagna non li ha mai. La durata delle stagioni, le temperature e il tempo descritti qui sotto sono quelli **classici**; il [clima](climate.md) di una mappa li cambia.
 
-## The year <!-- #the-year -->
+## L'anno <!-- #the-year -->
 
-- **Season length:** set in the lobby (30 minutes by default). With day and night on too, a season lasts at least one day.
-- **Start season:** spring, summer, autumn or winter.
-- **Severity per season:** gentle, normal, harsh, or random (chosen again each year; the default).
-- **Temperature** follows the season (classic: about 12 °C in mid-spring, 24 °C in summer, 11 °C in autumn, −3 °C in winter), swings over the day, and is pulled by the weather. Severity widens it: a harsh winter averages about −9 °C, a harsh summer's heatwave reaches 40 °C. The HUD shows it in °C, °F or K as chosen.
+- **Durata della stagione:** si imposta nella sala (30 minuti per impostazione predefinita). Se sono attivi anche il giorno e la notte, una stagione dura almeno un giorno.
+- **Stagione iniziale:** primavera, estate, autunno o inverno.
+- **Rigore di ogni stagione:** mite, normale, inclemente o casuale (scelto di nuovo ogni anno; è l'impostazione predefinita).
+- **La temperatura** segue la stagione (classico: circa 12 °C a metà primavera, 24 °C in estate, 11 °C in autunno, −3 °C in inverno), oscilla durante il giorno e risente del tempo. Il rigore accentua gli estremi: un inverno inclemente ha una media di circa −9 °C, l'ondata di caldo di un'estate inclemente arriva a 40 °C. L'interfaccia la mostra in °C, °F o K, a tua scelta.
 
-## Weather <!-- #weather -->
+## Tempo <!-- #weather -->
 
-Each season has its own mix (classic; a [climate](climate.md) has its own): spring clear, cloudy and rainy in equal parts, with some storms and fog; summer mostly clear, with thunderstorms, heatwaves and droughts; autumn cloud, rain and fog, often heavy rain; winter mostly snow, with cloud, fog and some blizzards. Harsh seasons bring the rough weather (heavy rain, thunderstorms, blizzards, heatwaves, droughts and gales) more often, gentle ones less.
+Ogni stagione ha la sua combinazione (classica; un [clima](climate.md) ha la propria): primavera in parti uguali serena, nuvolosa e piovosa, con qualche temporale e un po' di nebbia; estate per lo più serena, con temporali, ondate di caldo e siccità; autunno con nuvole, pioggia e nebbia, e spesso pioggia battente; inverno per lo più nevoso, con nuvole, nebbia e qualche bufera di neve. Le stagioni inclementi portano più spesso il maltempo (pioggia battente, temporali, bufere di neve, ondate di caldo, siccità e burrasche), quelle miti meno.
 
-- **Rain or snow** depends on the temperature: snow below about 0.5 °C, rain above 2.5 °C, sleet between. With a climate the weather itself turns with the temperature, also in the middle of a spell: rain above about 2 °C, **Sleet** between 0 and 2 °C, **Snow** at 0 °C and below; heavy rain turns to sleet or a blizzard the same way, and showers fall as snow below 0 °C. What is falling holds on for half a degree more, so rain doesn't flicker into sleet and back.
-- **How often it changes** (the lobby's *Weather changes*): frequent (1 to 4 minutes), normal (3 to 10), seldom (8 to 20), random (a share of the season; the default), or custom, with your own times and the kinds of weather allowed. A season with none of the allowed kinds stays clear. A climate has a pace of its own: the maritime subarctic changes every minute or two, a desert keeps its weather for long spells ([how fast the weather changes](climate.md#how-fast-the-weather-changes)), and the weather runs in fronts: clear, cloud, rain, showers, clear again ([weather in fronts](climate.md#weather-in-fronts)).
-- **The ground** reacts: it gets wet in rain and dries in sun and heat; snow settles below 1 °C and melts above; water freezes below 0 °C; the trees follow the seasons, broadleaf trees bare in winter and firs under snow; rivers and lakes rise in rain (up to 1.5 m in heavy rain) and sink in heat and drought.
+- **Pioggia o neve** dipende dalla temperatura: neve sotto circa 0,5 °C, pioggia sopra 2,5 °C, acquaneve nel mezzo. Con un clima è il tempo stesso a cambiare con la temperatura, anche a metà di un periodo: pioggia sopra circa 2 °C, **Acquaneve** tra 0 e 2 °C, **Neve** a 0 °C e sotto; allo stesso modo la pioggia battente diventa acquaneve o bufera di neve, e sotto 0 °C i rovesci cadono come neve. Ciò che sta cadendo resiste per mezzo grado in più, così la pioggia non passa di continuo ad acquaneve e viceversa.
+- **Ogni quanto cambia** (*Cambi del tempo* nella sala): frequente (da 1 a 4 minuti), normale (da 3 a 10), raro (da 8 a 20), casuale (una parte della stagione; è l'impostazione predefinita) o personalizzato, con tempi scelti da te e i tipi di tempo ammessi. Una stagione che non ha nessuno dei tipi ammessi resta serena. Un clima ha un ritmo suo: il subartico marittimo cambia ogni minuto o due, un deserto mantiene a lungo lo stesso tempo ([quanto in fretta cambia il tempo](climate.md#how-fast-the-weather-changes)), e il tempo procede per fronti: sereno, nuvole, pioggia, rovesci, di nuovo sereno ([tempo a fronti](climate.md#weather-in-fronts)).
+- **Il terreno** reagisce: si bagna con la pioggia e si asciuga con il sole e il caldo; la neve si posa sotto 1 °C e sopra si scioglie; l'acqua gela sotto 0 °C; gli alberi seguono le stagioni, con le latifoglie spoglie d'inverno e gli abeti sotto la neve; fiumi e laghi salgono con la pioggia (fino a 1,5 m con la pioggia battente) e calano con il caldo e la siccità.
 
-The [climates](climate.md#showers-sleet-and-gales) have three more weathers, which the top bar names **Showers**, **Sleet** and **Gale**. Classic never has them.
+I [climi](climate.md#showers-sleet-and-gales) hanno altri tre tipi di tempo, che la barra superiore chiama **Rovesci**, **Acquaneve** e **Burrasca**. Il classico non li ha mai.
 
-- **Showers** (with sunny intervals): a shower comes every minute or two, with sun and broken cloud between. It wets the ground and puts fires out while it rains, and raises the rivers less than rain does (about 0.3 m against 0.5 m). The wind is fresh and squally (about 8 m/s).
-- **Sleet:** rain and snow together, near 0 °C. Half of it falls as rain and wets the ground, half as snow, which settles below 1 °C. Units feel the cold more, as in snow and on wet ground. It raises the rivers as much as showers do; the wind is a raw breeze (about 7 m/s).
-- **Gale:** a dry storm of wind under torn, racing cloud: about 19 m/s, the strongest wind of any weather (a blizzard's is 17). No rain and no lightning, but a bitter [wind chill](#wind); boats run fast before it and the sea's waves run high. It counts as rough weather: harsh seasons bring it more often.
+- **Rovesci** (con schiarite): arriva un rovescio ogni minuto o due, con sole e nuvole sparse nel mezzo. Bagna il terreno e spegne gli incendi finché piove, e fa salire i fiumi meno della pioggia (circa 0,3 m contro 0,5 m). Il vento è fresco e a raffiche (circa 8 m/s).
+- **Acquaneve:** pioggia e neve insieme, intorno a 0 °C. Metà cade come pioggia e bagna il terreno, metà come neve, che si posa sotto 1 °C. Le unità sentono di più il freddo, come nella neve e sul terreno bagnato. Fa salire i fiumi quanto i rovesci; il vento è una brezza pungente (circa 7 m/s).
+- **Burrasca:** una tempesta di vento asciutta sotto nuvole lacere che corrono: circa 19 m/s, il vento più forte di tutti (quello di una bufera di neve è di 17). Niente pioggia né fulmini, ma un aspro [freddo da vento](#wind); le barche corrono veloci con il vento in poppa e le onde del mare sono alte. Conta come maltempo: le stagioni inclementi la portano più spesso.
 
-## Effects on play <!-- #effects-on-play -->
+## Effetti sulla partita <!-- #effects-on-play -->
 
-- **Slow going.** Wet and snowy ground slows everyone on foot and on horseback, down to 0.55 of their speed in deep snow. Boats aren't slowed.
-- **Cold.** Below about 2 °C (felt colder in a blizzard, in snow, on wet ground or in the [wind](#wind)) units grow cold, faster while marching. Once they are frozen through, they lose hit points: slowly at −8 °C, faster when colder (about two minutes to death at −12 °C).
-- **Heat.** Above 30 °C (33 °C in a drought) units suffer the same way, losing hit points above about 34 °C.
-- **Shelter** from cold and heat: within 45 m of your own or an ally's finished Manor, Keep, Castle, Palace or Village, or inside a building. Carts, siege engines, boats and elementals don't feel the weather.
-- **Sight** is shorter in fog, rain and snow, by day and by night ([below](#sight-in-bad-weather)).
+- **Marcia lenta.** Il terreno bagnato e innevato rallenta chiunque vada a piedi o a cavallo, fino a 0,55 della velocità nella neve alta. Le barche non vengono rallentate.
+- **Freddo.** Sotto circa 2 °C (il freddo si sente di più in una bufera di neve, nella neve, sul terreno bagnato o nel [vento](#wind)) le unità si raffreddano, più in fretta se sono in marcia. Una volta congelate perdono punti vita: lentamente a −8 °C, più in fretta se fa più freddo (a −12 °C muoiono in circa due minuti).
+- **Caldo.** Sopra 30 °C (33 °C in una siccità) le unità soffrono allo stesso modo, e perdono punti vita sopra circa 34 °C.
+- **Riparo** dal freddo e dal caldo: entro 45 m da un maniero, mastio, castello, palazzo o villaggio terminato, tuo o di un alleato, oppure dentro un edificio. Carretti, macchine d'assedio, barche ed elementali non risentono del tempo.
+- **Il raggio visivo** è più corto con nebbia, pioggia e neve, di giorno e di notte ([vedi sotto](#sight-in-bad-weather)).
 
-### Sight in bad weather <!-- #sight-in-bad-weather -->
+### Il raggio visivo con il maltempo <!-- #sight-in-bad-weather -->
 
-Bad weather shortens every player's sight ranges, the AI's included, and the lit part of the fog of war with them. By day, once the weather has fully come in, a unit sees about this much of its usual range:
+Il maltempo accorcia il raggio visivo di ogni giocatore, IA compresa, e con esso la parte illuminata della nebbia di guerra. Di giorno, quando il tempo si è stabilito del tutto, un'unità vede all'incirca questa parte del suo raggio abituale:
 
-| Weather | Sight by day |
+| Tempo | Raggio visivo di giorno |
 |---|---|
-| Clear, cloudy, heatwave, drought, gale | full |
-| Rain, a shower | 0.9 |
-| Thunderstorm, sleet | 0.8 |
-| Heavy rain, snow | 0.75 |
-| Fog | 0.6 (0.85 to 0.25 with the [kinds of fog](#the-kinds-of-fog)) |
-| Blizzard | 0.5 |
+| Sereno, nuvoloso, ondata di caldo, siccità, burrasca | intero |
+| Pioggia, un rovescio | 0,9 |
+| Temporale, acquaneve | 0,8 |
+| Pioggia battente, neve | 0,75 |
+| Nebbia | 0,6 (da 0,85 a 0,25 con i [tipi di nebbia](#the-kinds-of-fog)) |
+| Bufera di neve | 0,5 |
 
-- **At night** the darkness comes on top, down to 0.3 at the least, or 0.25 in a fog with the [kinds of fog](#the-kinds-of-fog) on ([night sight](day-night.md#night-sight)).
-- **Near buildings and fires** nothing is lost: what stands within 20 m of a finished building, or within 40 m of a burning one, is seen at the full range.
-- **Missile range** stays as it is, but an archer shoots only at what it sees.
+- **Di notte** si aggiunge il buio, fino a un minimo di 0,3, o di 0,25 nella nebbia con i [tipi di nebbia](#the-kinds-of-fog) attivi ([raggio visivo notturno](day-night.md#night-sight)).
+- **Vicino a edifici e fuochi** non si perde nulla: ciò che si trova entro 20 m da un edificio terminato, o entro 40 m da uno in fiamme, si vede all'intero raggio.
+- **La gittata** resta com'è, ma un arciere tira solo a ciò che vede.
 
-### Fog <!-- #fog -->
+### Nebbia <!-- #fog -->
 
-- **Sight** falls to about 0.6 by day (the table above). This is its main effect: an army can come much closer before it is seen.
-- **The wind** all but drops, to about 1 m/s, when the lobby lets it follow the weather: boats get little help or hindrance from it, and there is hardly any wind chill.
-- **Wildfires** spread about half as fast in the damp air, and slower still without wind. Fog doesn't put them out.
-- **Temperature:** about 1 °C cooler in the classic seasons, and days and nights differ less.
-- **It doesn't** slow, hurt or freeze anyone. (The Bishop's freezing fog does: [Inflict Fimblewinter](../commands/inflict-fimblewinter.md).)
-- **How it comes:** it thickens and clears over about half a minute and is always equally dense (unless the lobby has the [kinds of fog](#the-kinds-of-fog) on). It is thickest on the low ground and thins out with height. It is most common in autumn and winter, and with a climate by the sea, in forests and in the mountains.
+- **Il raggio visivo** scende a circa 0,6 di giorno (vedi la tabella sopra). È il suo effetto principale: un esercito può avvicinarsi molto di più prima di essere visto.
+- **Il vento** cala quasi del tutto, a circa 1 m/s, quando nella sala è impostato in base al tempo: aiuta e ostacola poco le barche, e il freddo da vento quasi non esiste.
+- **Gli incendi boschivi** si propagano a circa metà velocità nell'aria umida, e ancora più lentamente senza vento. La nebbia non li spegne.
+- **Temperatura:** circa 1 °C in meno nelle stagioni classiche, e tra giorno e notte c'è meno differenza.
+- **Non** rallenta, ferisce né congela nessuno. (La nebbia gelida del vescovo sì: [Infliggere il Fimbulvetr](../commands/inflict-fimblewinter.md).)
+- **Come arriva:** si infittisce e si dirada in circa mezzo minuto ed è sempre ugualmente densa (a meno che nella sala non siano attivi i [tipi di nebbia](#the-kinds-of-fog)). È più fitta nelle zone basse e si assottiglia salendo. È più comune in autunno e in inverno e, con un clima, vicino al mare, nei boschi e in montagna.
 
-### The kinds of fog <!-- #the-kinds-of-fog -->
+### I tipi di nebbia <!-- #the-kinds-of-fog -->
 
-The lobby's [Kinds of fog](../ui/frontend/skirmish/weather.md#kinds-of-fog) switch, off at first, makes the fog weather vary and adds three fogs that lie only in some places:
+L'opzione [Tipi di nebbia](../ui/frontend/skirmish/weather.md#kinds-of-fog) della sala, disattivata all'inizio, rende variabile il tempo nebbioso e aggiunge tre nebbie che si trovano solo in certi luoghi:
 
-- **The fog weather** is a different fog each time: from mist, which leaves about 0.85 of a unit's sight by day, to dense fog, which leaves only 0.25. Autumn's is the densest, summer's the thinnest, and a climate has its own. It comes less often than with the switch off, as the other fogs come besides it.
-- **Morning fog** lies in the valleys, in hollows and near water after a clear or cloudy, calm night. It gathers from about three hours before sunrise, is thickest at sunrise and is gone about three hours after. Autumn has the most of it. It needs day and night on.
-- **Sea fog** comes in over the coast with a light wind off the open sea, up to about 350 m inland, mostly in spring and summer. The midday sun thins it and drives it back to the shore; a strong wind or rain ends it.
-- **Cloud on the hills** covers the hilltops of a map with high ones, in rain, snow and damp weather. The heavier the rain, the lower it hangs.
+- **Il tempo nebbioso** porta ogni volta una nebbia diversa: dalla foschia, che lascia circa 0,85 del raggio visivo di un'unità di giorno, alla nebbia fitta, che ne lascia solo 0,25. Quella d'autunno è la più densa, quella d'estate la più sottile, e un clima ha la propria. Arriva meno spesso che con l'opzione disattivata, perché si aggiungono le altre nebbie.
+- **La nebbia mattutina** si stende nelle valli, negli avvallamenti e vicino all'acqua dopo una notte calma, serena o nuvolosa. Si raccoglie da circa tre ore prima dell'alba, è più fitta al sorgere del sole e sparisce circa tre ore dopo. È più frequente in autunno. Richiede il giorno e la notte attivi.
+- **La nebbia marina** arriva sulla costa con un vento leggero dal mare aperto, fino a circa 350 m nell'entroterra, per lo più in primavera e in estate. Il sole di mezzogiorno la dirada e la respinge verso la riva; un vento forte o la pioggia la fanno sparire.
+- **Le nubi sulle colline** coprono le cime di una mappa che ne ha di alte, con pioggia, neve e tempo umido. Più forte è la pioggia, più sono basse.
 
-**Sight** is shorter for a unit in such a fog, and towards whatever stands in one: by day to 0.6 or 0.65 in a fog of middling strength, to 0.4 in a strong one and to 0.25 in the thickest, which is also the least there is with night, rain and snow added. The thicker of the two counts: the fog around the one who looks or the fog around the one looked at. A bank that only lies between them doesn't matter. So a scout on a clear hill sees far over open land, but not down into a foggy valley, and an army in the fog is seen late and sees little itself. What stands near finished buildings and fires is seen at the full range, as at night. The AI's sight is cut in the same way.
+**Il raggio visivo** è più corto per un'unità immersa in una di queste nebbie, e verso ciò che vi si trova: di giorno scende a 0,6 o 0,65 in una nebbia di media intensità, a 0,4 in una forte e a 0,25 nella più fitta, che è anche il minimo quando si aggiungono notte, pioggia e neve. Conta la più fitta delle due: la nebbia intorno a chi guarda o quella intorno a chi è guardato. Un banco che si trova solo nel mezzo non conta. Un esploratore su una collina limpida vede quindi lontano sul terreno aperto, ma non dentro una valle nebbiosa, e un esercito nella nebbia viene visto tardi e vede poco a sua volta. Ciò che è vicino a edifici terminati e a fuochi si vede all'intero raggio, come di notte. Il raggio visivo dell'IA è ridotto allo stesso modo.
 
-These three fogs change nothing but sight: the wind, the temperature and wildfires go by the weather. The [weather line](../ui/hud/top-bar.md#weather-line) names them, for example "Clear, morning fog", when they lie somewhere on the map, not only where you look.
+Queste tre nebbie cambiano solo il raggio visivo: vento, temperatura e incendi boschivi dipendono dal tempo. La [riga del tempo](../ui/hud/top-bar.md#weather-line) le nomina, per esempio «Sereno, nebbia mattutina», quando sono in qualche punto della mappa, non solo dove stai guardando.
 
-The [distance fog](../options/graphics/view-fog.md) and the [weather haze](../options/graphics/shadows-light.md#weather-haze-air-fog) of the graphics options are only drawn: they change nothing in what a unit sees.
+La [nebbia in lontananza](../options/graphics/view-fog.md) e la [foschia del tempo](../options/graphics/shadows-light.md#weather-haze-air-fog) delle opzioni grafiche sono solo disegnate: non cambiano nulla di ciò che un'unità vede.
 
-### Fields in winter <!-- #fields-in-winter -->
+### I campi d'inverno <!-- #fields-in-winter -->
 
-- **Fields lie fallow.** Farmers work but bring in nothing all winter.
-- **Food support** per farmer is cut: to a half in a gentle winter, a quarter in a normal one, nothing in a harsh one ([food support](population-and-food.md#the-food-support)). Your army then eats from your store.
-- **Farmers can winter indoors**, and give a small bonus to wood and gold while they do ([peasants at night and in winter](peasant-lodging.md#winter)).
+- **I campi restano a maggese.** I coltivatori lavorano ma non portano nulla per tutto l'inverno.
+- **Il sostentamento** per coltivatore è ridotto: a metà in un inverno mite, a un quarto in uno normale, a zero in uno inclemente ([sostentamento](population-and-food.md#the-food-support)). Il tuo esercito mangia allora dalle scorte.
+- **I coltivatori possono svernare al chiuso**, e intanto danno un piccolo bonus a legna e oro ([i contadini di notte e d'inverno](peasant-lodging.md#winter)).
 
-### Thunderstorms <!-- #thunderstorms -->
+### Temporali <!-- #thunderstorms -->
 
-A bolt strikes every 5 to 20 seconds (less often when gentle, more when harsh). It comes down anywhere on the map, over the open sea a third more often than over land. Whatever stands near enough takes it: a tree, a house or tower, a wall piece or a unit, the taller the further its reach, so a tower draws it from further than a man and a wood more than a lone tree; otherwise it hits the ground or the sea. A building struck loses 6% of its strength and catches fire; a unit struck loses 400 hit points, and those within 12 m are hurt; a tree struck is charred and sets the land at its foot alight, a fire that spreads as any other ([wildfires](#wildfires)); in the storm's rain it burns out sooner and spreads little. The storm's rain then fights the fire ([below](#rain-and-snow-on-burning-buildings)).
+Un fulmine cade ogni 5-20 secondi (meno spesso se la stagione è mite, più spesso se è inclemente). Può cadere ovunque sulla mappa, sul mare aperto un terzo più spesso che sulla terra. Lo prende ciò che è abbastanza vicino: un albero, una casa o una torre, un tratto di muro o un'unità. Più una cosa è alta, da più lontano lo attira: una torre quindi più di un uomo, e un bosco più di un albero isolato. Altrimenti colpisce il terreno o il mare. Un edificio colpito perde il 6% della sua solidità e prende fuoco; un'unità colpita perde 400 punti vita, e chi si trova entro 12 m resta ferito; un albero colpito si carbonizza e incendia il terreno ai suoi piedi, un fuoco che si propaga come ogni altro ([incendi boschivi](#wildfires)); sotto la pioggia del temporale si consuma prima e si propaga poco. La pioggia del temporale combatte poi l'incendio ([vedi sotto](#rain-and-snow-on-burning-buildings)).
 
-Each strike is seen as a jagged bolt coming out of the storm cloud's base down to where it strikes. Most bolts fork, with a few thinner branches reaching down and out into the air; one in four comes down as a single channel. A strike flickers with one to three strokes down the same channel. Its blue-white flash lights the land, the buildings, the haze, the rain and the water, much more at night than by day, and the cloud lights up from inside, up into its tower. Between the strikes the storm clouds around flash from inside without a bolt, every 3 to 11 seconds; about a third of these flashes are followed by a distant rumble. They are only for the eye and ear and strike nothing. Its thunder follows at the speed of sound ([Ambience](../options/ambience.md#thunder)).
+Ogni fulmine si vede come una saetta frastagliata che esce dalla base della nube temporalesca e scende fino al punto colpito. Quasi tutti si ramificano, con qualche ramo più sottile che si protende nell'aria verso il basso e di lato; uno su quattro scende in un unico canale. Un fulmine guizza da una a tre volte lungo lo stesso canale. Il suo lampo bianco-azzurro illumina la terra, gli edifici, la foschia, la pioggia e l'acqua, molto più di notte che di giorno, e la nube si accende dall'interno, fin su nella sua torre. Tra un fulmine e l'altro le nubi temporalesche intorno lampeggiano dall'interno senza saetta, ogni 3-11 secondi; circa un terzo di questi lampi è seguito da un brontolio lontano. Sono solo per gli occhi e per le orecchie e non colpiscono nulla. Il tuono segue il fulmine alla velocità del suono ([Ambiente](../options/ambience.md#thunder)).
 
-### Floods <!-- #floods -->
+### Piene <!-- #floods -->
 
-Heavy rain raises the rivers and lakes. Low land near water (within 50 m and less than 4 m above it) can flood:
-- buildings standing in the flood slowly lose strength, more the deeper the water (up to 2 m);
-- units in more than 1 m of flood water drown, 5% of their hit points a second.
+La pioggia battente fa salire fiumi e laghi. I terreni bassi vicino all'acqua (entro 50 m e a meno di 4 m sopra di essa) possono allagarsi:
+- gli edifici che si trovano nella piena perdono lentamente solidità, tanto più quanto più l'acqua è profonda (fino a 2 m);
+- le unità in più di 1 m d'acqua di piena annegano, perdendo il 5% dei punti vita al secondo.
 
-With [river currents](water-and-currents.md) on, the flood water also carries units away and hurts them in shallower water.
+Con le [correnti dei fiumi](water-and-currents.md) attive, l'acqua di piena trascina anche via le unità e le ferisce dove è meno profonda.
 
-On the shipped maps towns stand above the floods; they matter mostly on shores and on custom maps. A [climate](climate.md#snowmelt-and-forests) adds snowmelt in spring, the river oasis's annual flood, and forests that hold the floods down.
+Sulle mappe di serie le città si trovano al di sopra delle piene, che contano soprattutto sulle rive e sulle mappe personalizzate. Un [clima](climate.md#snowmelt-and-forests) aggiunge lo scioglimento delle nevi in primavera, la piena annuale dell'oasi fluviale e i boschi che frenano le piene.
 
-### Ice <!-- #ice -->
+### Ghiaccio <!-- #ice -->
 
-In a hard frost rivers and lakes freeze. Once the ice is thick, land units can walk across water of any depth and boats are held fast. When it thaws, anyone still on deep water falls through and drowns quickly.
+Con un gelo intenso fiumi e laghi ghiacciano. Quando il ghiaccio è spesso, le unità di terra possono attraversare a piedi acqua di qualsiasi profondità e le barche restano bloccate. Quando si scioglie, chi è ancora sopra l'acqua profonda sprofonda e annega in fretta.
 
-### Breaking the ice <!-- #breaking-the-ice -->
+### Rompere il ghiaccio <!-- #breaking-the-ice -->
 
-> **wkbai.** On by default in a skirmish with the seasons; the lobby has no switch for it.
+> **wkbai.** Attivo per impostazione predefinita in una schermaglia con le stagioni; nella sala non c'è un'opzione per disattivarlo.
 
-Artillery shots that land on the ice, or hit a unit standing on it, break a hole into it. Its radius, from the middle to the edge: a [Trebuchet](../units/trebuchet.md)'s ball 5.5 m (about 11 m across), a [Bombard](../units/bombard.md)'s 4 m, a [Mangonel](../units/mangonel.md)'s 3.5 m (also a Carrack's), a [Rocket Launcher](../units/rocket-launcher.md)'s rocket 2.5 m. Arrows, bullets, javelins and fire balls break nothing, nor does a shot that hits more than 4 m above the ice (a unit on a tower).
+I colpi d'artiglieria che cadono sul ghiaccio, o che colpiscono un'unità che vi sta sopra, vi aprono un buco. Il suo raggio, dal centro al bordo: la palla di un [trabucco](../units/trebuchet.md) 5,5 m (circa 11 m di larghezza), quella di una [bombarda](../units/bombard.md) 4 m, quella di un [mangano](../units/mangonel.md) 3,5 m (anche quella di una caracca), il razzo di un [lanciarazzi](../units/rocket-launcher.md) 2,5 m. Frecce, proiettili, giavellotti e palle di fuoco non rompono nulla, e nemmeno un colpo che va a segno a più di 4 m sopra il ghiaccio (un'unità su una torre).
 
-- **Falling in:** every unit over deep water in the hole (deeper than 1.5 m) falls in and loses a tenth of its health at once, then 6 % a second while it stays in the icy water (the undead 12 %). War machines lose 25 % a second and sink. In shallow water inside a hole units just wade.
-- **Swimming out:** a unit that can swim swims at half its speed to the nearest ice or shore it can stand on. Units that can't swim drown where they are, and the huge creatures can't swim out. Members of a formation are hurt but stay with their formation. The Archangel and Abaddon walk the bed unharmed.
-- **Drowned:** a unit that dies in the hole counts as the shooter's kill, if their players are enemies, and as drowned in the statistics.
-- **Holes on the map:** walkers go round them, and a boat in a hole is free to move.
-- **Freezing over:** while it freezes, a hole closes from its edges, faster the harder the frost: a Bombard's hole in about a minute and a half at -10 °C, about 13 minutes at -1 °C. Above 0 °C it stays open; when the ice thaws away, its holes go with it. A shot into a hole that is freezing over breaks the new ice again.
-- **Drawn** as broken ice: the edge runs along the ice's plates, the plates round it are sunk and tilted with open cracks between them, and floes drift in the dark water ([ice quality](../options/graphics/sky-weather.md#ice-quality)). Once a hole has closed, its new ice is drawn darker and thinner for a while. Saved games keep the holes.
+- **Cadere dentro:** ogni unità che nel buco si trova sopra acqua profonda (più di 1,5 m) cade e perde subito un decimo della sua salute, poi il 6% al secondo finché resta nell'acqua gelida (i non morti il 12%). Le macchine da guerra perdono il 25% al secondo e affondano. Dove in un buco l'acqua è bassa, le unità la guadano soltanto.
+- **Uscire a nuoto:** un'unità che sa nuotare nuota a metà della sua velocità verso il ghiaccio o la riva più vicina su cui può stare. Le unità che non sanno nuotare annegano dove sono, e le creature enormi non sanno uscire a nuoto. I membri di una formazione vengono feriti ma restano nella formazione. L'Arcangelo e Abaddon camminano illesi sul fondo.
+- **Annegati:** un'unità che muore nel buco conta tra i nemici uccisi da chi ha tirato, se i loro giocatori sono nemici, e tra gli annegati nelle statistiche.
+- **I buchi sulla mappa:** chi cammina li aggira, e una barca in un buco può muoversi.
+- **Richiudersi:** finché gela, un buco si richiude dai bordi, tanto più in fretta quanto più il gelo è intenso: quello di una bombarda in circa un minuto e mezzo a -10 °C, in circa 13 minuti a -1 °C. Sopra 0 °C resta aperto; quando il ghiaccio si scioglie, spariscono anche i suoi buchi. Un colpo in un buco che si sta richiudendo rompe di nuovo il ghiaccio nuovo.
+- **Disegnato** come ghiaccio rotto: il bordo segue le lastre di ghiaccio, le lastre intorno sono affondate e inclinate con crepe aperte tra l'una e l'altra, e nell'acqua scura galleggiano blocchi alla deriva ([qualità del ghiaccio](../options/graphics/sky-weather.md#ice-quality)). Quando un buco si è richiuso, il ghiaccio nuovo appare per un po' più scuro e sottile. I salvataggi conservano i buchi.
 
-### Wildfires <!-- #wildfires -->
+### Incendi boschivi <!-- #wildfires -->
 
-In a heatwave or drought fires can start on dry land, from burning buildings and from flaming arrows, Greek fire and fire trebuchets coming down. Fire spreads over grass, fields and forest floor, not over rock, sand, snow, roads or water. Units within 4.5 m of the flames lose 4% of their hit points a second; buildings beside them may catch fire. Burnt trees stay charred; their wood is still there. In any weather, a tree struck by [lightning](#thunderstorms) starts a fire too, and burns at once.
+In un'ondata di caldo o in una siccità possono scoppiare incendi sulla terra secca, causati da edifici in fiamme e da frecce infuocate, fuoco greco e colpi incendiari dei trabucchi che cadono a terra. Il fuoco si propaga su erba, campi e sottobosco, non su roccia, sabbia, neve, strade o acqua. Le unità entro 4,5 m dalle fiamme perdono il 4% dei punti vita al secondo; gli edifici accanto possono prendere fuoco. Gli alberi bruciati restano carbonizzati; la loro legna c'è ancora. Con qualsiasi tempo, anche un albero colpito da un [fulmine](#thunderstorms) appicca un incendio, e brucia subito.
 
-Fire leaps from tree to tree only to trees that haven't burned yet, for about the first minute of a tree's fire, and not in the rain. Trees caught together flare up one after another, within about 6 seconds. The ground under a burning tree stays dangerous for about 80 seconds, less in the rain, even after the grass round it is burnt out. A burnt wood doesn't burn again, so it stops the next fire like a firebreak. Up to 100 patches of ground burn at once. Wildfires burn low over open grass and tall under trees. They leave the ground blackened; it fades over about 15 minutes, and snow hides it.
+Il fuoco passa da un albero all'altro solo se il secondo non è ancora bruciato, più o meno per il primo minuto in cui un albero brucia, e non sotto la pioggia. Gli alberi raggiunti insieme divampano uno dopo l'altro, nel giro di circa 6 secondi. Il terreno sotto un albero in fiamme resta pericoloso per circa 80 secondi, meno sotto la pioggia, anche quando l'erba intorno si è già consumata. Un bosco bruciato non brucia di nuovo, quindi ferma l'incendio successivo come una fascia tagliafuoco. Possono bruciare insieme fino a 100 chiazze di terreno. Gli incendi hanno fiamme basse sull'erba aperta e alte sotto gli alberi. Lasciano il terreno annerito; la traccia svanisce in circa 15 minuti, e la neve la nasconde.
 
-In the [wind](#wind) wildfires are worse: they break out more often, spread faster and further, mostly downwind, burn hotter and out sooner, and set buildings alight more often. In a strong wind they throw embers ahead of the fire.
+Con il [vento](#wind) gli incendi sono peggiori: scoppiano più spesso, si propagano più in fretta e più lontano, soprattutto sottovento, bruciano più caldi e si consumano prima, e incendiano più spesso gli edifici. Con un vento forte lanciano tizzoni davanti al fronte del fuoco.
 
-### Rain and snow on burning buildings <!-- #rain-and-snow-on-burning-buildings -->
+### Pioggia e neve sugli edifici in fiamme <!-- #rain-and-snow-on-burning-buildings -->
 
-- **Rain puts burning buildings out.** The fire dies down by itself in the rain: a fully burning building is out after about 2.5 minutes of rain, or about a minute of heavy rain. A thunderstorm's rain is in between. Its flames grow smaller as it dies down.
-- **Snow on a roof slows a fire.** A building with snow on its roof burns at most half as fiercely with a full cover, and catches fire from its neighbours less often (a house about 1 time in 20 instead of 1 in 5). The fire melts the snow on its own roof, and falling snow covers it again.
+- **La pioggia spegne gli edifici in fiamme.** Sotto la pioggia il fuoco si spegne da solo: un edificio completamente in fiamme è spento dopo circa 2,5 minuti di pioggia, o circa un minuto di pioggia battente. La pioggia di un temporale sta nel mezzo. Mentre il fuoco si spegne, le fiamme si riducono.
+- **La neve sul tetto rallenta un incendio.** Un edificio con il tetto tutto coperto di neve brucia al massimo con metà della forza, e prende fuoco dai vicini meno spesso (una casa circa 1 volta su 20 invece di 1 su 5). Il fuoco scioglie la neve sul proprio tetto, e la neve che cade lo ricopre.
 
-## Wind <!-- #wind -->
+## Vento <!-- #wind -->
 
-With the lobby's [Wind](../ui/frontend/skirmish/wind.md) on (on at first), a wind blows over the map, the same for every player. It works with or without the seasons, but most of its effects need them.
+Con il [Vento](../ui/frontend/skirmish/wind.md) attivo nella sala (lo è dall'inizio), sulla mappa soffia un vento uguale per ogni giocatore. Funziona con o senza le stagioni, ma quasi tutti i suoi effetti ne hanno bisogno.
 
-- **Its direction** is set in the lobby, or chosen at random, mostly from the west. It veers slowly, up to 35 degrees either way, faster in storms, unless the lobby holds it steady.
-- **Its strength** follows the weather, or is fixed in the lobby. About: fog 1 m/s, heatwave 3, clear 3.5, snow 5, cloudy 5.5, rain 7, sleet 7, drought 7.5, showers 8, heavy rain 10, thunderstorm 14, blizzard 17, gale 19. It swings slowly up and down around that, and gusts.
-- **With a climate** ([the map's climate](climate.md)) the wind prevails from where the latitude has it: from the north-east up to 25° N (the trade winds), from the west-south-west between 35° and 63° N (the westerlies), and from the east-north-east beyond 73° N (the polar easterlies), turning gradually in between. South of the equator: from the south-east, the west-north-west and the east-south-east. The monsoon's wet season blows from the south-west (north-west south of the equator). With the lobby's random direction, each spell of weather brings its own wind: mostly the prevailing one, now and then from anywhere, and in some climates a second favourite (the easterlies of Britain and Iceland). Rain comes mostly on the prevailing wind; clear, foggy and hot spells come more often from elsewhere. A wind often holds into the next spell while the weather stays wet or dry. A wind from the far side brings its air: an oceanic winter's easterly is a few degrees colder than its westerly; a direction chosen in the lobby is kept, though a passing front still turns it for a while (below).
-- **Windiness:** with a climate and the strength by the weather, the climate makes it windier or calmer: from 0.6 times in the rainforest to 1.8 times in a maritime subarctic winter, and up to a quarter more by the sea ([the table](climate.md#how-fast-the-weather-changes)).
-- **Fronts** turn it ([weather in fronts](climate.md#weather-in-fronts)). When the rain clears behind a cold front, the wind veers 30 to 60 degrees (clockwise in the north, the other way in the south) and blows up to half as hard again in squalls. When rain comes in ahead of a warm front, it backs 20 to 40 degrees and freshens a little, more steadily. A thunderstorm turns it up to 30 degrees either way and gusts it hard; a gale veers it 15 to 35 degrees. The turn eases back over about four minutes, the gusts over about two.
-- **Wildfires** spread with it (above).
-- **Wind chill:** the wind makes the cold bite harder, about 1.5 °C colder at 5 m/s, 3 °C at 11 m/s and almost 5 °C at 17 m/s. Units in the open freeze sooner, most of all in a blizzard. In the heat a wind cools them a little. The AI Generals feel the same.
-- **Boats** sail faster before the wind and slower into it, also without the seasons ([ships](naval.md#sailing-and-the-wind)).
-- **The look:** clouds, rain and snow, smoke and flames, the sea's waves, banners, trees and grass all move with it. The waves grow with the wind's strength and the open water upwind (a lake's stay small), lengthen in a strong wind and run the way it blows; they build up over seconds and a storm's sea dies down slowly. The surf breaks on the shores they run onto. The [wind gauge](../ui/hud/top-bar.md#wind-gauge) shows it.
+- **La direzione** si imposta nella sala o è scelta a caso, per lo più da ovest. Gira lentamente, fino a 35 gradi da una parte o dall'altra, più in fretta nelle tempeste, a meno che nella sala non sia impostata come fissa.
+- **La forza** segue il tempo, o è fissa se così impostata nella sala. All'incirca: nebbia 1 m/s, ondata di caldo 3, sereno 3,5, neve 5, nuvoloso 5,5, pioggia 7, acquaneve 7, siccità 7,5, rovesci 8, pioggia battente 10, temporale 14, bufera di neve 17, burrasca 19. Oscilla lentamente intorno a quei valori, e ha raffiche.
+- **Con un clima** ([il clima della mappa](climate.md)) il vento prevale dalla direzione che gli dà la latitudine: da nord-est fino a 25° N (gli alisei), da ovest-sud-ovest tra 35° e 63° N (i venti occidentali) e da est-nord-est oltre 73° N (i venti polari orientali), con un passaggio graduale nel mezzo. A sud dell'equatore: da sud-est, da ovest-nord-ovest e da est-sud-est. La stagione delle piogge del monsone soffia da sud-ovest (da nord-ovest a sud dell'equatore). Con la direzione casuale della sala, ogni periodo di tempo porta il proprio vento: per lo più quello prevalente, ogni tanto uno da qualsiasi parte e, in alcuni climi, un secondo vento frequente (i venti da est di Gran Bretagna e Islanda). La pioggia arriva per lo più con il vento prevalente; i periodi sereni, nebbiosi e caldi vengono più spesso da altre direzioni. Spesso un vento dura anche nel periodo seguente, finché il tempo resta umido o secco. Un vento dalla parte opposta porta la sua aria: in un inverno oceanico il vento da est è di qualche grado più freddo di quello da ovest; una direzione scelta nella sala viene mantenuta, anche se il passaggio di un fronte la fa comunque girare per un po' (vedi sotto).
+- **Ventosità:** con un clima e la forza in base al tempo, è il clima a rendere tutto più ventoso o più calmo: da 0,6 volte nella foresta pluviale a 1,8 volte in un inverno subartico marittimo, e fino a un quarto in più vicino al mare ([la tabella](climate.md#how-fast-the-weather-changes)).
+- **I fronti** lo fanno girare ([tempo a fronti](climate.md#weather-in-fronts)). Quando la pioggia cessa dietro un fronte freddo, il vento gira da 30 a 60 gradi (in senso orario a nord, al contrario a sud) e nelle raffiche soffia fino a metà più forte. Quando arriva la pioggia davanti a un fronte caldo, gira al contrario da 20 a 40 gradi e rinforza un po', in modo più costante. Un temporale lo fa girare fino a 30 gradi da una parte o dall'altra e gli dà raffiche violente; una burrasca lo fa girare da 15 a 35 gradi. La deviazione si riassorbe in circa quattro minuti, le raffiche in circa due.
+- **Gli incendi boschivi** si propagano con il vento (vedi sopra).
+- **Freddo da vento:** il vento rende il freddo più pungente, di circa 1,5 °C a 5 m/s, 3 °C a 11 m/s e quasi 5 °C a 17 m/s. Le unità allo scoperto si congelano prima, soprattutto in una bufera di neve. Nel caldo il vento le rinfresca un po'. Per i generali IA vale lo stesso.
+- **Le barche** vanno più veloci con il vento in poppa e più lente con il vento in prua, anche senza le stagioni ([navi](naval.md#sailing-and-the-wind)).
+- **L'aspetto:** nuvole, pioggia e neve, fumo e fiamme, onde del mare, stendardi, alberi ed erba si muovono tutti con il vento. Le onde crescono con la sua forza e con lo specchio d'acqua libero sopravvento (quelle di un lago restano piccole), si allungano con un vento forte e corrono nella sua direzione; si formano in pochi secondi, mentre il mare di una tempesta si placa lentamente. La risacca si frange sulle rive che le onde raggiungono. Lo mostra l'[anemometro](../ui/hud/top-bar.md#wind-gauge).
 
-With **Effects on the game** off in the lobby, the wind is only seen. The sea's tides are on the same tab: [Ebb and tide](tides.md).
+Con **Effetti sulla partita** disattivato nella sala, il vento si vede soltanto. Le maree del mare sono nella stessa scheda: [Alta e bassa marea](tides.md).
 
 
-### The undead <!-- #the-undead -->
+### I non morti <!-- #the-undead -->
 
-The Undead Legion and the Gibbering Horde feel no cold or heat, but mud drags at them much more than at the living (down to a quarter of their speed), and water drowns them twice as fast.
+La Legione di non morti e l'Orda farneticante non sentono né freddo né caldo, ma il fango le frena molto più dei vivi (fino a un quarto della loro velocità), e l'acqua le fa annegare due volte più in fretta.
 
-![A town in a harsh winter: snow on the roofs, fields fallow, the river frozen](shot:mech-weather-winter)
+![Una città in un inverno inclemente: neve sui tetti, campi a maggese, il fiume ghiacciato](shot:mech-weather-winter)
 
-![Rain over a flooding river, the top bar showing the temperature and weather](shot:mech-weather-flood)
+![Pioggia su un fiume in piena, con la temperatura e il tempo nella barra superiore](shot:mech-weather-flood)
 
-> **wkbai.** The AI Generals know the weather: they shelter from the cold, keep food back for winter, send peasants to put out lightning fires, pull units out of floods and off thawing ice.
+> **wkbai.** I generali IA conoscono il tempo: si riparano dal freddo, tengono da parte il cibo per l'inverno, mandano contadini a spegnere gli incendi causati dai fulmini, ritirano le unità dalle piene e dal ghiaccio che si scioglie.

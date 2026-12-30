@@ -12,14 +12,14 @@ translation-of: a0153a7f849f
 
 ## Ruolo <!-- #role -->
 
-The sapper's way of speeding up a line of [Palings](../buildings/palings.md) that is still being put up. Despite the name, it doesn't mend damaged siege engines.
+Il modo in cui lo zappatore accelera la costruzione di una [staccionata](../buildings/palings.md) non ancora finita. Nonostante il nome, non ripara le macchine d'assedio danneggiate.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an unfinished line of Palings of yours or an ally's. The cursor shows the repair cursor only over one.
-- **Speed:** a fixed share each second; one sapper alone finishes a piece in 5 s.
-- **Cost:** none.
-- **When it ends:** when the piece is whole, the sapper stops.
+- **Bersaglio:** una staccionata non finita, tua o di un alleato. Il cursore mostra il simbolo della riparazione solo sopra una di queste.
+- **Velocità:** una quota fissa al secondo; uno zappatore da solo finisce un tratto in 5 s.
+- **Costo:** nessuno.
+- **Fine:** quando il tratto è completo, lo zappatore si ferma.
 
 ## Disponibile in <!-- #offered-by -->
 

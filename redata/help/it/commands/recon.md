@@ -12,15 +12,15 @@ translation-of: bd007e8e63c3
 
 ## Ruolo <!-- #role -->
 
-Sends a [Scout](../units/scout.md) off to explore the enemy's lands by himself, keeping out of harm's way.
+Manda un [esploratore](../units/scout.md) a perlustrare da solo le terre del nemico, tenendosi lontano dai pericoli.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the scout and click the button. While he explores, the button is [Stop Recon](stop-recon.md).
-- **Where he goes:** he picks an enemy Manor, Keep, Castle, Palace or [Warehouse](../buildings/warehouse-stone.md) at random and goes there. When he has reached it, he picks the next. With more than one enemy, he doesn't go to the player he looked at last.
-- **Danger:** when he sees an enemy able to kill him (light infantry, light cavalry, towers, forts, gatehouses, Manors and palaces), or when he is hurt, he backs off about 100 m away from it and the enemies within 50 m of it, then carries on.
-- **Healing:** below half his health, if you have a manned [Monastery](../buildings/monastery.md), he goes to heal before he carries on.
-- **Limits:** not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **Come darlo:** seleziona l'esploratore e fai clic sul pulsante. Mentre esplora, il pulsante è [Smettere di esplorare](stop-recon.md).
+- **Dove va:** sceglie a caso un maniero, mastio, castello, palazzo o [magazzino](../buildings/warehouse-stone.md) nemico e ci va. Quando l'ha raggiunto sceglie il successivo. Se i nemici sono più di uno, non va dal giocatore che ha osservato per ultimo.
+- **Pericolo:** quando vede un nemico in grado di ucciderlo (fanteria leggera, cavalleria leggera, torri, forti, porte fortificate, manieri e palazzi), o quando è ferito, si allontana di circa 100 m da quello e dai nemici entro 50 m da esso, poi riprende.
+- **Cure:** sotto metà della salute, se hai un [monastero](../buildings/monastery.md) presidiato, va a farsi curare prima di riprendere.
+- **Limiti:** non disponibile nella [modalità Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -8,18 +8,18 @@ translation-of: 9333fc3271ea
 
 ## Ruolo <!-- #role -->
 
-The volley of the [Corsair](../units/arrow-boat.md) (ballista bolts) and the [Fire Boat](../units/fire-boat.md) (flaming arrows). The boats shoot by themselves at enemy units they see; right-click a target to make them concentrate on it.
+La salva del [corsaro](../units/arrow-boat.md) (dardi di balista) e del [brulotto](../units/fire-boat.md) (frecce infuocate). Le navi tirano da sole alle unità nemiche che vedono; con un clic destro su un bersaglio le fai concentrare su quello.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **By itself:** when the boat sees enemies and isn't already shooting, it looses 3 shots every 4 s (Fire Boat every 2 s), spread over the 3 nearest enemy units in range, the least-targeted first.
-- **Right-click:** the boat moves into range of the target (unit or building) and puts all 3 shots into it every 5 s, until it is dead or out of range.
-- **Range:** 70 m for the Corsair, 35 m for the Fire Boat (sight range × 5 m).
-- **Damage:** Corsair 26, Fire Boat 30 per shot, minus the target's armour on the side it strikes; at least 1. Buildings lose 0.1 (Corsair) or 5 (Fire Boat) structure per shot. Arrow-proof targets take only a quarter of a Corsair bolt; Fire Boat arrows ignore that.
-- **Flaming arrows:** despite the fire, the Fire Boat's arrows do ordinary damage. They don't set buildings alight.
-- **Aim:** each shot leaves after a random delay of up to 2 s. The scatter grows with distance, up to about 4 m either way at full range, down to 1 m with [experience](../mechanics/experience.md).
-- **Ammunition:** none: the boats never run out.
-- **Hold fire:** [Hold Fire](hold-fire.md) stops the volleys, even a right-click target. This order switches Hold Fire off.
+- **Da sola:** quando vede dei nemici e non sta già tirando, la nave scaglia 3 colpi ogni 4 s (il brulotto ogni 2 s), distribuiti sulle 3 unità nemiche più vicine a tiro, a partire da quelle meno prese di mira.
+- **Clic destro:** la nave si porta a tiro del bersaglio (unità o edificio) e gli scaglia contro tutti e 3 i colpi ogni 5 s, finché non è morto o fuori portata.
+- **Gittata:** 70 m per il corsaro, 35 m per il brulotto (raggio visivo × 5 m).
+- **Danni:** corsaro 26, brulotto 30 a colpo, meno l'armatura del bersaglio sul lato colpito; almeno 1. Gli edifici perdono 0,1 (corsaro) o 5 (brulotto) di solidità a colpo. I bersagli resistenti alle frecce subiscono solo un quarto di un dardo del corsaro; le frecce del brulotto ignorano questa resistenza.
+- **Frecce infuocate:** nonostante il fuoco, le frecce del brulotto fanno danni normali. Non incendiano gli edifici.
+- **Mira:** ogni colpo parte con un ritardo casuale fino a 2 s. La dispersione cresce con la distanza, fino a circa 4 m per lato alla gittata massima, e scende a 1 m con l'[esperienza](../mechanics/experience.md).
+- **Munizioni:** nessuna: le navi non le esauriscono mai.
+- **Non tirare:** [Non tirare](hold-fire.md) ferma le salve, anche contro un bersaglio scelto con il clic destro. Quest'ordine disattiva Non tirare.
 
 ## Disponibile in <!-- #offered-by -->
 

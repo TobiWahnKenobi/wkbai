@@ -30,21 +30,21 @@ blueprint: Pikeman
 
 ## Ruolo <!-- #role -->
 
-The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points, a 35-point blow every 2.5 seconds and armour 12 from the front, 6 on the sides and 1 from behind. It costs 60 food and 30 wood and needs [Chivalry](../upgrades/chivalry.md) (or a [Statue of the Archangel](../buildings/michael-statue.md)) before the [Barracks](../buildings/barracks-stone.md) can train it. It is heavy infantry, the anvil of an Imperial army.
+L'armigero è il fante più pesante dello schieramento imperiale: 150 punti vita, un colpo da 35 ogni 2,5 secondi e un'armatura di 12 sul fronte, 6 sui fianchi e 1 alle spalle. Costa 60 cibo e 30 legna e richiede la [cavalleria errante](../upgrades/chivalry.md) (o una [statua dell'Arcangelo](../buildings/michael-statue.md)) prima che la [caserma](../buildings/barracks-stone.md) possa addestrarlo. È fanteria pesante, l'incudine di un esercito imperiale.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** It hits a [Knight](knight.md) for 23 a blow and takes 17. Against a [Squire](mounted-spearman.md) it is 27 against 13.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot.** It hits a [Spearman](spearman.md) for 27 and takes 18; a [Militia](militia.md) man lasts three blows.
-- **Arrows from the front.** An [Archer](archer.md)'s 15-point arrow does only 3 through armour 12.
+- **Cavalleria pesante, dal fronte.** Colpisce un [cavaliere](knight.md) per 23 a colpo e ne subisce 17. Contro uno [scudiero](mounted-spearman.md) è 27 contro 13.
+- **Cavalleria che carica una linea schierata.** La cavalleria pesante che colpisce il fronte di una fanteria pesante schierata s'impenna e si allontana dopo un solo colpo, a meno che non attacchi a cuneo.
+- **Fanteria più leggera.** Colpisce un [lanciere](spearman.md) per 27 e ne subisce 18; un uomo della [milizia](militia.md) resiste tre colpi.
+- **Frecce, dal fronte.** La freccia da 15 di un [arciere](archer.md) fa solo 3 contro un'armatura di 12.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Mounted archers and gunners**, which the game rates as its worst enemy: they outrun it (speed 12 against 3) and shoot it in the flank (armour 6) and back (armour 1).
-- **Flanks and rear.** A knight from behind does 28 a blow.
-- **Siege stones**: a [Mangonel](mangonel.md) does 18 through the front, and the splash hurts everyone within 8 m.
-- **Bigger heavy infantry**: a [Warrior of the Sun](pagan-pikeman.md) hits it for 28 and takes 17.
+- **Arcieri e moschettieri a cavallo**, che il gioco considera i suoi peggiori nemici: sono più veloci (12 contro 3) e lo colpiscono sul fianco (armatura 6) e alle spalle (armatura 1).
+- **Fianchi e spalle.** Un cavaliere alle spalle infligge 28 a colpo.
+- **Pietre d'assedio**: un [mangano](mangonel.md) fa 18 sul fronte, e il danno ad area colpisce chiunque si trovi entro 8 m.
+- **Fanteria pesante più robusta**: un [guerriero del sole](pagan-pikeman.md) lo colpisce per 28 e ne subisce 17.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -90,7 +90,7 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 
 ## Consigli <!-- #tips -->
 
-- Keep Men-at-Arms in a [Line](../commands/formation.md) in front of your archers; it raises attack and armour by a fifth.
-- Turn the line towards the threat: the front is armoured 12 times better than the back.
-- They are slow (speed 3): let cavalry do the chasing.
-- Building a [Statue of the Archangel](../buildings/michael-statue.md) turns your Men-at-Arms into [Imperial Pikemen](man-at-arms.md).
+- Tieni gli armigeri in [linea](../commands/formation.md) davanti agli arcieri: attacco e armatura aumentano di un quinto.
+- Rivolgi la linea verso la minaccia: davanti l'armatura è 12 volte quella alle spalle.
+- Sono lenti (velocità 3): lascia gli inseguimenti alla cavalleria.
+- Costruire una [statua dell'Arcangelo](../buildings/michael-statue.md) trasforma i tuoi armigeri in [picchieri imperiali](man-at-arms.md).

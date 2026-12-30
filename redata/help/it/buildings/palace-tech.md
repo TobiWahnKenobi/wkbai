@@ -23,23 +23,23 @@ blueprint: Palace_Tech
 
 ## Ruolo <!-- #role -->
 
-The Renaissance Palace is the last level of your Manor, reached by finishing a University, Scriptorium or Arcanum. It is as strong as a Castle and marks the top of your path.
+Il palazzo rinascimentale è l'ultimo livello del tuo maniero: lo ottieni terminando un'università, uno scriptorium o un arcanum. È robusto quanto un castello e segna il culmine della tua via.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Its own archers:** four archers live inside. About every 5 seconds each looses an arrow. Its range is its sight (10, about 50 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Shelter for peasants:** 50 places. [Sanctuary (Ring Bell)](../commands/ring-bell.md) sends every peasant to the nearest of your buildings with room within 200 m; [Sanctuary (Recall Peasants)](../commands/recall-peasants.md) sends them back to the work they left. Soldiers can't be ordered inside (only Artos can enter). After the [Crossbow](../upgrades/crossbow.md) research everyone inside shoots too, sheltering peasants included.
-- **Stores goods:** peasants and carts deliver here, straight into your stock. If an enemy destroys it, they take a share of your stock ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
-- **Militia:** [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms every peasant at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Falling:** below 10% of its strength, everyone inside runs out unhurt.
+- **Arcieri propri:** all'interno vivono quattro arcieri. Ogni 5 secondi circa ciascuno scocca una freccia. La gittata è pari al raggio visivo (10, circa 50 m, un po' di più dalle alture). Mirano solo alle unità nemiche, mai agli edifici: alle più vicine, un bersaglio ogni due tiri. Le frecce infliggono 15 danni, di più se il bersaglio sta più in basso (fino al doppio), e le [armi della fanteria leggera](../upgrades/light-infantry-iron-tipped-weapon.md) della fucina le rendono più efficaci.
+- **Rifugio per i contadini:** 50 posti. [Rifugio (suonare la campana)](../commands/ring-bell.md) manda ogni contadino nel più vicino dei tuoi edifici con posti liberi entro 200 m; [Rifugio (richiamare i contadini)](../commands/recall-peasants.md) li rimanda al lavoro che avevano lasciato. Ai soldati non si può ordinare di entrare (può farlo solo Artos). Dopo la ricerca [Balestra](../upgrades/crossbow.md) tira anche chiunque si trovi all'interno, compresi i contadini al riparo.
+- **Conserva le merci:** contadini e carretti consegnano qui, direttamente nelle tue scorte. Se un nemico distrugge l'edificio, si prende una parte delle tue scorte ([sacchi e perdite](../mechanics/resources.md#sacks-and-losses)).
+- **Milizia:** [Arruolare tutti i contadini nella milizia](../commands/conscript-all-peasants.md) arma in un colpo solo tutti i contadini; [Rimandare tutta la milizia nei campi](../commands/demob-all-militia.md) li fa tornare al lavoro.
+- **Munizioni:** arcieri, moschettieri, macchine d'assedio e altre truppe che usano munizioni, tuoi e dei tuoi alleati, ne recuperano 10 ogni 5 secondi circa finché restano entro 25 m dall'edificio; entro 50 m dopo la ricerca [Logistica](../upgrades/logistics.md).
+- **Crollo:** sotto il 10% della solidità, chi si trova all'interno corre fuori illeso.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 2000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 0.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 2000.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha lo 0,5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -74,5 +74,5 @@ The Renaissance Palace is the last level of your Manor, reached by finishing a U
 
 ## Consigli <!-- #tips -->
 
-- Use [Sanctuary (Ring Bell)](../commands/ring-bell.md) to send peasants into shelter during a raid.
-- With strength 2000 and fire proofing 99 it is the hardest building to take: only siege engines bring it down.
+- Durante un'incursione usa [Rifugio (suonare la campana)](../commands/ring-bell.md) per mettere al riparo i contadini.
+- Con solidità 2000 e resistenza al fuoco 99 è l'edificio più difficile da espugnare: solo le macchine d'assedio possono abbatterlo.

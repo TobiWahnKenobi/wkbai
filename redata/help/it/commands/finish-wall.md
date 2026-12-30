@@ -8,13 +8,13 @@ translation-of: 204f78062cba
 
 ## Ruolo <!-- #role -->
 
-Sends peasants or sappers to finish an unfinished wall. Right-click a wall piece or gatehouse under construction; the cursor shows the repair cursor when it fits.
+Manda contadini o zappatori a completare un muro incompiuto. Fai clic destro su un pezzo di muro o su una porta in costruzione; quando l'ordine è possibile, il cursore mostra il simbolo della riparazione.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an unfinished wall piece, corner or gatehouse that isn't burning.
-- **The work:** the same as [Build Wall](build-wall.md): a fixed share each second, at most two builders on one piece, and from there on to the nearest unfinished piece within 50 m until none are left. Because they always take the nearest piece, they may start next to the one you clicked.
-- **Cost:** nothing more; the wall was paid when you placed it.
+- **Bersaglio:** un pezzo di muro, un angolo o una porta incompiuti che non stiano bruciando.
+- **Il lavoro:** come in [Costruire un muro](build-wall.md): una quota fissa al secondo, al massimo due costruttori per pezzo, e da lì al pezzo incompiuto più vicino entro 50 m finché non ne resta nessuno. Poiché scelgono sempre il pezzo più vicino, possono cominciare da quello accanto a quello su cui hai fatto clic.
+- **Costo:** nient'altro; il muro l'hai pagato quando l'hai collocato.
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -21,7 +21,7 @@ translation-of: a22306f4efd4
 
 ## Ruolo <!-- #role -->
 
-The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
+Il secondo livello delle armi della cavalleria pesante alla fucina (dopo [Cavalleria pesante: Ferri di cavallo](horse-shoe.md)): la tua cavalleria pesante ([scudieri](../units/mounted-spearman.md), [cavalieri](../units/knight.md), [cavalieri di battaglia](../units/heavy-horseman.md), [guerrieri santi](../units/monastic-knight.md)) colpisce ancora più forte. È disponibile quando il tuo maniero è diventato un mastio.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The second step of the heavy cavalry's weapon line at the Blacksmith (after the 
 
 ## Consigli <!-- #tips -->
 
-- Stirrups make the most of a cavalry charge: research them before a big push.
+- Le staffe sfruttano al massimo una carica di cavalleria: ricercale prima di una grande offensiva.

@@ -8,15 +8,15 @@ translation-of: 7ad62588ae84
 
 ## Ruolo <!-- #role -->
 
-Takes over a building that the map has made capturable, by walking a unit up to it. Right-click it; the cursor shows the capture sign over a target you can take.
+Prende possesso di un edificio che la mappa ha reso catturabile, avvicinandovi un'unità. Fai clic destro su di esso; sopra un bersaglio che puoi prendere il cursore mostra il simbolo della cattura.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an object marked as capturable that isn't yours already. No unit or building of the game is capturable by itself: only a map can mark one so. On most maps the capture cursor never shows.
-- **Range:** the unit walks to within 5 m, and the target becomes yours.
-- **King of the Hill:** the game's King of the Hill rules use it. A hill building you capture adds its victory points to your score every second.
-- **Valhalla flags** are not taken with this command: a flag goes to the side whose units are near it alone, and turns neutral while units of two sides are near it ([Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode)).
-- **Who:** nearly every land unit, peasants and siege engines too.
+- **Bersaglio:** un oggetto segnato come catturabile che non sia già tuo. Nessuna unità e nessun edificio del gioco è catturabile di per sé: solo una mappa può renderlo tale. Sulla maggior parte delle mappe il cursore della cattura non compare mai.
+- **Portata:** l'unità si avvicina fino a 5 m e il bersaglio diventa tuo.
+- **Re della collina:** le regole di Re della collina del gioco usano quest'ordine. Un edificio sulla collina che hai catturato aggiunge ogni secondo i suoi punti vittoria al tuo punteggio.
+- Le **bandiere della modalità Valhalla** non si prendono con quest'ordine: una bandiera va alla parte che è l'unica ad avere unità vicino a essa, e diventa neutrale finché ci sono vicino unità di due parti ([modalità Valhalla](../mechanics/victory-conditions.md#valhalla-mode)).
+- **Chi:** quasi tutte le unità di terra, anche i contadini e le macchine d'assedio.
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -1,55 +1,55 @@
 ---
-title: Terrain
+title: Terreno
 order: 10
 translation-of: 0eb738fafb71
 ---
 
-# Terrain <!-- #terrain -->
+# Terreno <!-- #terrain -->
 
-The **Terrain** mode shapes the ground: hills, valleys, ramps, plateaus and the hollows that lakes fill.
+La modalità **Terreno** dà forma al suolo: colline, valli, rampe, altopiani e le conche che i laghi riempiono.
 
-Choose a tool, then hold the left mouse button on the ground and move the mouse. The brush is round. It works hardest at its centre and fades out towards its edge, so hills come out rounded.
+Scegli uno strumento, poi tieni premuto il pulsante sinistro del mouse sul terreno e muovi il mouse. Il pennello è rotondo. Agisce di più al centro e sempre meno verso il bordo, quindi le colline vengono arrotondate.
 
-## Raise <!-- #raise -->
+## Alza <!-- #raise -->
 
-Lifts the ground under the brush, a little more for every moment you hold the button.
+Solleva il terreno sotto il pennello, un po' di più per ogni istante in cui tieni premuto il pulsante.
 
-## Lower <!-- #lower -->
+## Abbassa <!-- #lower -->
 
-Sinks the ground under the brush. Lower the ground to make the hollow for a lake ([Water](water.md)).
+Fa scendere il terreno sotto il pennello. Abbassa il terreno per creare la conca di un lago ([Acqua](water.md)).
 
-## Smooth <!-- #smooth -->
+## Leviga <!-- #smooth -->
 
-Moves each point of the ground towards the height of its neighbours. Use it to round off sharp edges, soften a slope units should climb, or blend a raised area into the land around it.
+Avvicina ogni punto del terreno all'altezza dei punti vicini. Usalo per arrotondare gli spigoli, addolcire un pendio che le unità devono salire o raccordare un'area rialzata con il terreno intorno.
 
-## Flatten <!-- #flatten -->
+## Spiana <!-- #flatten -->
 
-Brings the ground under the brush to the height where you started the stroke. Start on a hilltop and paint outwards to make a plateau, or start in a valley to cut a level path. Buildings and farms want level ground.
+Porta il terreno sotto il pennello all'altezza del punto in cui hai iniziato la pennellata. Comincia in cima a una collina e dipingi verso l'esterno per creare un altopiano, oppure comincia in una valle per scavare un passaggio in piano. Edifici e fattorie vogliono terreno piano.
 
-## Radius (m) <!-- #radius-m -->
+## Raggio (m) <!-- #radius-m -->
 
-The brush's size: from 5 to 100 metres (20 at first). A tile is 5 m wide, so a radius of 20 m covers about 8 tiles across.
+La dimensione del pennello: da 5 a 100 metri (all'inizio 20). Una casella è larga 5 m, quindi un raggio di 20 m copre circa 8 caselle in larghezza.
 
-## Strength <!-- #strength -->
+## Intensità <!-- #strength -->
 
-How fast the brush works: 1 to 100 (20 at first). For **Raise** and **Lower** it is the number of height steps per second at the brush's centre. For **Smooth** and **Flatten** it is how quickly the ground moves towards its target.
+Quanto è veloce il pennello: da 1 a 100 (all'inizio 20). Per **Alza** e **Abbassa** è il numero di gradini d'altezza al secondo al centro del pennello. Per **Leviga** e **Spiana** è la velocità con cui il terreno si avvicina al risultato.
 
-## Fine heights <!-- #fine-heights -->
+## Altezze fini <!-- #fine-heights -->
 
-On at first. The ground can then take any height between the map's steps, which gives smooth slopes.
+All'inizio è attivato. Il terreno può allora assumere qualsiasi altezza tra un gradino e l'altro della mappa, e i pendii sono lisci.
 
-- **Off:** the brush works in whole steps, as the original game's maps do.
-- **Where they are kept:** the fine part of each height goes into a file of wkbai's own beside the map (`.wkbmap`). The original game reads the map's whole steps only, so it sees your hills slightly rounded down.
+- **Disattivato:** il pennello lavora a gradini interi, come nelle mappe del gioco originale.
+- **Dove si conservano:** la parte fine di ogni altezza va in un file proprio di wkbai accanto alla mappa (`.wkbmap`). Il gioco originale legge solo i gradini interi della mappa, quindi vede le tue colline leggermente arrotondate per difetto.
 
-## What happens after a stroke <!-- #what-happens-after-a-stroke -->
+## Che cosa succede dopo una pennellata <!-- #what-happens-after-a-stroke -->
 
-- **Water fills again:** the lakes flood the new ground. A hollow you dig beside a lake fills if it is lower than the water.
-- **Objects stand on the new ground:** buildings, units and trees in the area you changed are moved up or down to it.
-- **Undo** takes back the whole stroke ([Undo and redo](index.md#undo-and-redo)).
+- **L'acqua si ridistribuisce:** i laghi inondano il nuovo terreno. Una conca scavata accanto a un lago si riempie se è più bassa dell'acqua.
+- **Gli oggetti poggiano sul nuovo terreno:** edifici, unità e alberi nell'area modificata salgono o scendono con esso.
+- **Annulla** disfa l'intera pennellata ([Annulla e ripeti](index.md#undo-and-redo)).
 
 ## Consigli <!-- #tips -->
 
-- **Heights are steps:** the map has 256 whole steps. A map's scale sets how tall one step is, so the same strength makes taller hills on some maps than on others.
-- **Steep slopes stop units:** units get stuck on very steep ground. Leave ramps up to every plateau you want armies to reach, and run [Check](saving.md#check) to make sure every start can reach the others by land.
-- **Height matters in battle:** units on higher ground see further, which gives archers more range. A hill near the centre is worth fighting for.
-- **The edge band:** the brushes also reach the strip of land around the playable area. Nobody plays there; it is the backdrop. With [Extend map](help:option/extendMap) on, wkbai continues the land beyond it from this strip.
+- **Le altezze sono gradini:** la mappa ha 256 gradini interi. La scala della mappa stabilisce quanto è alto un gradino, quindi la stessa intensità crea colline più alte su alcune mappe che su altre.
+- **I pendii ripidi fermano le unità:** sul terreno molto ripido le unità restano bloccate. Lascia delle rampe verso ogni altopiano che gli eserciti devono poter raggiungere, e usa [Controlla](saving.md#check) per assicurarti che ogni partenza possa raggiungere le altre via terra.
+- **L'altezza conta in battaglia:** le unità più in alto vedono più lontano, e questo dà agli arcieri una gittata maggiore. Vale la pena di combattere per una collina vicino al centro.
+- **La fascia esterna:** i pennelli raggiungono anche la striscia di terra intorno all'area di gioco. Lì non gioca nessuno: fa da sfondo. Con [Estendi la mappa](help:option/extendMap) attivato, wkbai prosegue il territorio a partire da questa striscia.

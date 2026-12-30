@@ -1,75 +1,75 @@
 ---
-title: Formations
+title: Formazioni
 order: 90
 translation-of: cd776bd8af82
 ---
 
-# Formations <!-- #formations -->
+# Formazioni <!-- #formations -->
 
-Eight or more soldiers of one type can form up as a block. A formation moves together, fights together and shares the blows it takes. How to give the order is in [the formation command](../commands/formation.md); this page is about the rules.
+Otto o più soldati di un tipo possono schierarsi in un blocco. Una formazione si muove unita, combatte unita e si divide i colpi che riceve. Come dare l'ordine è spiegato in [l'ordine di formazione](../commands/formation.md); questa pagina parla delle regole.
 
-## Forming up <!-- #forming-up -->
+## Schierarsi <!-- #forming-up -->
 
-- **At least 8** units. Foot and horse, archers and pikes may be mixed in one formation ([mixed formations](#mixed-formations)).
-- **Four shapes:** Line, Column, Orb and Wedge. The Wedge is for heavy units only.
-- **Joining:** more units of the type can [join](../commands/join-formation.md) a formation; it re-forms with them.
-- **Breaking up:** a formation that falls below **8** members disbands into single units.
+- **Almeno 8** unità. In una formazione si possono mescolare fanti e cavalieri, arcieri e picchieri ([formazioni miste](#mixed-formations)).
+- **Quattro forme:** linea, colonna, cerchio e cuneo. Il cuneo è riservato alle unità pesanti.
+- **Aggregarsi:** altre unità del tipo possono [unirsi](../commands/join-formation.md) a una formazione, che si schiera di nuovo insieme a loro.
+- **Scioglimento:** una formazione che scende sotto gli **8** membri si scioglie in unità singole.
 
-| Shape | How it stands |
+| Forma | Come si dispone |
 |---|---|
-| **Line** | at least two ranks, up to 12 a rank |
-| **Column** | about ten ranks deep, narrow |
-| **Wedge** | one at the point, then 2, 3, 4 ... |
-| **Orb** | rings facing out; the outer ring's radius is 12 m or more |
+| **Linea** | almeno due righe, fino a 12 per riga |
+| **Colonna** | circa dieci righe in profondità, stretta |
+| **Cuneo** | uno in punta, poi 2, 3, 4 ... |
+| **Cerchio** | anelli rivolti all'esterno; il raggio dell'anello esterno è di 12 m o più |
 
-## Bonuses <!-- #bonuses -->
+## Bonus <!-- #bonuses -->
 
-A formation multiplies its members' attack and armour, and changes how fast they march:
+Una formazione moltiplica l'attacco e l'armatura dei suoi membri e cambia la loro velocità di marcia:
 
-| Shape | Attack | Armour | Speed (foot / horse) | Shares a hit with | Total damage taken |
+| Forma | Attacco | Armatura | Velocità (a piedi / a cavallo) | Divide un colpo con | Danni totali subiti |
 |---|---|---|---|---|---|
-| Line | ×1.2 | ×1.2 | −10% / −10% | 5 nearest | 60% |
-| Column | ×0.7 | ×0.5 | +40% / ±0 | 2 nearest | 20% |
-| Wedge | ×1.5 | ×0.5 | ±0 / +10% | 4 nearest | 40% |
-| Orb | ×1.0 | ×1.5 | ±0 / ±0 | 8 nearest | 80% |
+| Linea | ×1,2 | ×1,2 | −10% / −10% | i 5 più vicini | 60% |
+| Colonna | ×0,7 | ×0,5 | +40% / ±0 | i 2 più vicini | 20% |
+| Cuneo | ×1,5 | ×0,5 | ±0 / +10% | i 4 più vicini | 40% |
+| Cerchio | ×1,0 | ×1,5 | ±0 / ±0 | gli 8 più vicini | 80% |
 
-- **Armour above 1 protects more:** armour is taken off the attack, so ×1.5 armour takes half as much again off every blow.
-- **Shared damage.** A hit of more than 4 hit points on a formed member isn't taken by that member alone: the stated share of it is spread evenly over the nearest members, the one hit included. A Line hit for 10 loses 6 hit points in all, 1.2 each over 5 men. A formation that isn't formed up (still marching into shape) doesn't share.
-- **The Wedge's first blow** does three times the damage, once per Wedge order.
-- **Heavy infantry in an Orb** take 30% less from missiles, and an Orb answers attacks from every side.
-- **Experience** is the formation's average for everyone below it ([experience](experience.md)).
+- **Un'armatura sopra 1 protegge di più:** l'armatura si sottrae all'attacco, quindi con ×1,5 toglie a ogni colpo una volta e mezza il suo valore.
+- **Danni divisi.** Un colpo da più di 4 punti vita a un membro schierato non ricade solo su di lui: la parte indicata si distribuisce in modo uguale tra i membri più vicini, compreso quello colpito. Una linea colpita per 10 perde in tutto 6 punti vita, 1,2 per ciascuno di 5 uomini. Una formazione non ancora schierata (che si sta ancora disponendo) non divide i danni.
+- **Il primo colpo del cuneo** infligge il triplo dei danni, una volta per ogni ordine di cuneo.
+- **La fanteria pesante in cerchio** subisce il 30% in meno dai proiettili, e un cerchio risponde agli attacchi da ogni lato.
+- **L'esperienza** è la media della formazione per tutti quelli che stanno sotto la media ([esperienza](experience.md)).
 
-## Fighting <!-- #fighting -->
+## Combattere <!-- #fighting -->
 
-- **Ordered to attack**, a formation marches to its target as a block and attacks as soon as it arrives: each member picks a victim within 40 m (8 m for an Orb) and goes for it, riding or marching out to it when it is not yet in reach. Every member that has no victim of its own yet is sent at one, so the whole formation fights, in a Line, Column or Orb as in a Wedge, not only the first few to make contact. Every 2.5 seconds stragglers more than 30 m away are called back, and when the fight is over the block re-forms where it stands.
-- **Not ordered**, a hand-to-hand formation doesn't charge what comes near. It reacts to blows:
-  - a blow on a member's **front** (or anywhere on an Orb) makes the whole formation fight back;
-  - a blow on a member's **flank or rear** makes that member leave the formation and fight alone; after 5 seconds the rest of the formation takes up the fight too. The member rejoins when it is idle.
-- **Missile formations** shoot from their places and never walk out of the block to shoot. They fire at anything in range while standing, and ignore Hold Fire. Attacked hand to hand, they fight back.
-- **A Wedge's charge** works the same: the riders at the tip strike first, and the rest join in within a few seconds, also when the Wedge is ordered to move through the enemy.
-- **Riding into the enemy:** a rider that ends up among enemy soldiers, for example after a Wedge rides through a line of Javelineers or other skirmishers, fights them instead of standing among them.
-- **After a change of formation**, the formation counts as idle once it has formed up, so archers and other missile troops in it shoot at the enemies they see again.
-- **Light troops in formation don't skirmish.**
-- **Badly hurt members** (15% of their hit points or less) leave and run home.
-- There is no morale: a formation doesn't rout.
+- **Se riceve l'ordine di attaccare**, una formazione marcia in blocco verso il bersaglio e attacca appena arriva: ogni membro sceglie una vittima entro 40 m (8 m per un cerchio) e la affronta, andandole incontro a piedi o a cavallo se non è ancora a portata. Ogni membro che non ha ancora una vittima viene mandato contro una, quindi combatte l'intera formazione, in una linea, in una colonna o in un cerchio come in un cuneo, non solo i primi che entrano in contatto. Ogni 2,5 secondi chi si trova a più di 30 m viene richiamato, e a scontro finito il blocco si schiera di nuovo dov'è.
+- **Senza ordini**, una formazione da corpo a corpo non carica chi si avvicina. Reagisce ai colpi:
+  - un colpo al **fronte** di un membro (o in qualsiasi punto di un cerchio) fa rispondere l'intera formazione;
+  - un colpo al **fianco o alle spalle** di un membro lo fa uscire dalla formazione e combattere da solo; dopo 5 secondi anche il resto della formazione entra nello scontro. Il membro rientra quando è inattivo.
+- **Le formazioni da tiro** tirano dai loro posti e non lasciano mai il blocco per farlo. Da ferme tirano a tutto ciò che è a portata e ignorano Non tirare. Se vengono attaccate corpo a corpo, si difendono.
+- **La carica di un cuneo** funziona allo stesso modo: colpiscono per primi i cavalieri in punta, e gli altri si uniscono nel giro di pochi secondi, anche quando il cuneo riceve l'ordine di muovere attraverso il nemico.
+- **Cavalcare in mezzo al nemico:** un cavaliere che finisce tra i soldati nemici, per esempio dopo che un cuneo ha attraversato una linea di giavellottisti o di altri tiratori leggeri, li combatte invece di restare fermo in mezzo a loro.
+- **Dopo un cambio di formazione**, la formazione conta come inattiva appena si è schierata, quindi i suoi arcieri e le altre truppe da tiro tornano a tirare ai nemici che vedono.
+- **Le truppe leggere in formazione non arretrano tirando.**
+- **I membri gravemente feriti** (15% dei punti vita o meno) escono e corrono a casa.
+- Il morale non esiste: una formazione non va in rotta.
 
-## Moving <!-- #moving -->
+## Muoversi <!-- #moving -->
 
-- A formation keeps together at about the pace of its slowest member, changed by the shape (table above).
-- Over rough ground members may fall out of their places for a while and catch up.
+- Una formazione resta unita, all'incirca al passo del suo membro più lento, modificato dalla forma (tabella qui sopra).
+- Su un terreno accidentato i membri possono uscire per un po' dai loro posti e poi raggiungere gli altri.
 
-## Mixed formations <!-- #mixed-formations -->
+## Formazioni miste <!-- #mixed-formations -->
 
-In the original, a mixed formation took its spacing from whichever unit came first and put each member where it happened to stand, so archers ended up in the front rank and knights crowded spearmen.
+Nell'originale una formazione mista regolava la distanza tra i posti sulla prima unità che capitava e metteva ogni membro dove si trovava per caso, quindi gli arcieri finivano in prima fila e i cavalieri stavano addosso ai lancieri.
 
-With wkbai's **Improved mixed formations** (on by default, [the option](../options/controls/mouse.md#improved-mixed-formations)):
+Con le **Formazioni miste migliorate** di wkbai (attivate per impostazione predefinita, [l'opzione](../options/controls/mouse.md#improved-mixed-formations)):
 
-- the places are spaced for the widest member, but never more than 25 m from the centre, so the ends stay in the fight;
-- in a Line, Column or Wedge, horsemen take the outer files, hand-to-hand troops the front rows and archers and gunners the rear;
-- whether the formation is in reach of a target is judged for each kind of member, and when the formation is sent to fight, its archers and gunners shoot instead of drawing swords.
+- le distanze tra i posti sono quelle del membro più ingombrante, ma mai oltre 25 m dal centro, così le estremità restano nello scontro;
+- in una linea, una colonna o un cuneo i cavalieri occupano i lati esterni, le truppe da corpo a corpo le righe davanti, e arcieri e moschettieri quelle dietro;
+- la formazione valuta per ogni tipo di membro se il bersaglio è a portata, e quando viene mandata a combattere i suoi arcieri e moschettieri tirano invece di sguainare la spada.
 
-The formation marches at its slowest member's pace either way.
+In entrambi i casi la formazione marcia al passo del suo membro più lento.
 
-![A Line of pikemen holding against cavalry, with an Orb behind](shot:mech-formations-line-orb)
+![Una linea di armigeri che resiste alla cavalleria, con un cerchio alle spalle](shot:mech-formations-line-orb)
 
-> **wkbai.** Earlier versions of wkbai let only the first three members of a formation fight while the rest stood by; now every member fights, as in the original.
+> **wkbai.** Nelle versioni precedenti di wkbai combattevano solo i primi tre membri di una formazione, mentre gli altri stavano a guardare; ora combattono tutti, come nell'originale.

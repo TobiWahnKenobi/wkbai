@@ -1,65 +1,65 @@
 ---
-title: Troubleshooting
+title: Risoluzione dei problemi
 order: 910
 translation-of: 846dac490bd0
 ---
 
-# Troubleshooting <!-- #troubleshooting -->
+# Risoluzione dei problemi <!-- #troubleshooting -->
 
-What to do when wkbai doesn't start, looks wrong, runs slowly or crashes.
+Che cosa fare quando wkbai non si avvia, si vede male, è lento o si blocca.
 
-## wkbai doesn't start <!-- #wkbai-doesnt-start -->
+## wkbai non si avvia <!-- #wkbai-doesnt-start -->
 
-- **"Could not find the file data.bcp":** wkbai doesn't know where the game is. Set `gamePath` in `wkconfig.json` ([installing wkbai](install.md#when-wkbai-cant-find-the-game)).
-- **"wkconfig.json Parsing Error":** the settings file has a mistake, often a missing comma, quote or brace after you edited it. The message says where. Correct it, or delete `wkconfig.json`: wkbai then starts with its default settings and writes a new file. You lose your settings and keys, and wkbai looks for the game again.
-- **It closes at once with no message:** look at the [log](#the-log) in its text window, and check `wkconfig.json` for mistakes as above.
-- **It starts on the wrong graphics card,** or doesn't start since you changed the [Renderer](options/system.md#renderer): open `wkconfig.json` and set `"diligentBackend": "d3d12"` (or `"vulkan"`) to choose the renderer, and `adapterIndex` to choose the card ([settings without a menu](options/config-file.md#adapterindex)).
+- **Il file «data.bcp» non è stato trovato:** wkbai non sa dov'è il gioco. Imposta `gamePath` in `wkconfig.json` ([installare wkbai](install.md#when-wkbai-cant-find-the-game)).
+- **«wkconfig.json Parsing Error»:** il file delle impostazioni contiene un errore, spesso una virgola, una virgoletta o una parentesi graffa che manca dopo una tua modifica. Il messaggio dice dove. Correggilo, oppure elimina `wkconfig.json`: wkbai si avvia allora con le impostazioni predefinite e scrive un nuovo file. Perdi impostazioni e tasti, e wkbai cerca di nuovo il gioco.
+- **Si chiude subito senza messaggi:** guarda il [log](#the-log) nella sua finestra di testo, e controlla che `wkconfig.json` non contenga errori come quelli descritti sopra.
+- **Si avvia sulla scheda grafica sbagliata,** o non si avvia più da quando hai cambiato [Renderer](options/system.md#renderer): apri `wkconfig.json` e imposta `"diligentBackend": "d3d12"` (o `"vulkan"`) per scegliere il renderer, e `adapterIndex` per scegliere la scheda ([impostazioni senza menu](options/config-file.md#adapterindex)).
 
-## Graphics problems <!-- #graphics-problems -->
+## Problemi grafici <!-- #graphics-problems -->
 
-- **"GPU device lost":** the graphics card stopped (a driver reset or a hang of the card), and wkbai can't go on drawing, so it says so and closes instead of crashing. The log names the reason Windows gave. If it happens again, lower the graphics settings or update the graphics driver. (Direct3D 12.)
-- **Trouble with one renderer** (black areas, flicker, a crash when a map loads): switch between Direct3D 12 and Vulkan in [Options > System](options/system.md#renderer) and restart. Update your graphics driver too.
-- **Black or wrong ground textures:** wkbai may take the game for the original *Warrior Kings*. Set `"gameVersion": 2` in `wkconfig.json` ([gameVersion](options/config-file.md#gameversion)).
-- **A blurry picture on a high-resolution screen:** switch on [Full display resolution (high DPI)](options/system.md#full-display-resolution-high-dpi), and set [Interface size](options/system.md#interface-size) if the interface is then too small.
-- **Torn pictures:** switch on [V-sync](options/system.md#v-sync).
-- **Something looks different from the original:** [enhancedGraphics](options/config-file.md#enhancedgraphics) set to `false` draws the game as the original draws it, without wkbai's effects.
+- **«Scheda grafica non disponibile»:** la scheda grafica si è fermata (il driver è stato reimpostato o la scheda si è bloccata) e wkbai non può continuare a disegnare: perciò lo segnala e si chiude, invece di interrompersi di colpo. Il log riporta il motivo indicato da Windows. Se succede di nuovo, abbassa le impostazioni grafiche o aggiorna il driver. (Direct3D 12.)
+- **Problemi con un renderer** (zone nere, sfarfallio, un arresto durante il caricamento di una mappa): passa da Direct3D 12 a Vulkan o viceversa in [Opzioni > Sistema](options/system.md#renderer) e riavvia. Aggiorna anche il driver della scheda grafica.
+- **Texture del terreno nere o sbagliate:** forse wkbai scambia il gioco per il primo *Warrior Kings*. Imposta `"gameVersion": 2` in `wkconfig.json` ([gameVersion](options/config-file.md#gameversion)).
+- **Immagine sfocata su uno schermo ad alta risoluzione:** attiva [Piena risoluzione dello schermo (DPI alti)](options/system.md#full-display-resolution-high-dpi), e regola [Dimensioni dell'interfaccia](options/system.md#interface-size) se poi l'interfaccia è troppo piccola.
+- **Immagini spezzate:** attiva [V-sync](options/system.md#v-sync).
+- **Qualcosa è diverso dall'originale:** con [enhancedGraphics](options/config-file.md#enhancedgraphics) impostato su `false` il gioco è disegnato come nell'originale, senza gli effetti di wkbai.
 
-## The game runs slowly <!-- #the-game-runs-slowly -->
+## Il gioco è lento <!-- #the-game-runs-slowly -->
 
-- Switch on [Show FPS](options/system.md#show-fps) to see the frame rate.
-- Turn down the most costly graphics settings first: [on a slower computer](options/graphics/index.md#on-a-slower-computer) lists them in order. [Upscaling](options/graphics/anti-aliasing.md#upscaling-amd-fsr) gives the most for the least.
-- **The first start and the first map load are slow:** wkbai prepares its shaders for your graphics card once, and again after a driver update or a new version of wkbai; with Ultra water this can take several minutes. Later starts are much faster.
-- **A map takes long to load:** [Extend map](options/graphics/terrain-grass.md#extend-map) builds the land beyond the map's edge, up to about 12 seconds at Ultra. [Keep the far land on disk](options/graphics/terrain-grass.md#keep-the-far-land-on-disk) makes the next load of the same map quicker.
-- **The game itself runs slow** (units move slowly, the speed line shows less than the speed you chose): the computer can't keep up with the simulation. This is rare even with eight players; fewer AI Generals help.
+- Attiva [Mostra gli fps](options/system.md#show-fps) per vedere i fotogrammi al secondo.
+- Abbassa prima le impostazioni grafiche più pesanti: [su un computer più lento](options/graphics/index.md#on-a-slower-computer) le elenca in ordine. L'[upscaling](options/graphics/anti-aliasing.md#upscaling-amd-fsr) dà il guadagno maggiore con la minima perdita.
+- **Il primo avvio e il primo caricamento di una mappa sono lenti:** wkbai prepara una volta i suoi shader per la tua scheda grafica, e di nuovo dopo un aggiornamento del driver o una nuova versione di wkbai; con l'acqua su Ultra possono volerci diversi minuti. Gli avvii successivi sono molto più veloci.
+- **Una mappa impiega molto a caricarsi:** [Estendi la mappa](options/graphics/terrain-grass.md#extend-map) crea le terre oltre il bordo della mappa, con Ultra in un tempo che arriva a circa 12 secondi. Con [Conserva le terre lontane sul disco](options/graphics/terrain-grass.md#keep-the-far-land-on-disk) la stessa mappa si carica più in fretta la volta dopo.
+- **È la partita stessa a essere lenta** (le unità si muovono piano, la riga della velocità mostra meno della velocità scelta): il computer non riesce a tenere il passo della simulazione. È raro anche con otto giocatori; aiuta ridurre i generali IA.
 
-## When wkbai crashes <!-- #when-wkbai-crashes -->
+## Quando wkbai si blocca <!-- #when-wkbai-crashes -->
 
-wkbai writes a crash report and tells you where it is: a file `crash-<date>-<time>.dmp` in the `crashes` folder of your own folder, `%APPDATA%\wkbai\crashes` ([files and folders](files.md#your-own-folder)).
+wkbai scrive un rapporto sull'arresto e ti dice dov'è: un file `crash-<date>-<time>.dmp` nella cartella `crashes` della tua cartella personale, `%APPDATA%\wkbai\crashes` ([file e cartelle](files.md#your-own-folder)).
 
-To report a crash:
+Per segnalare un arresto:
 
-1. Write down what you were doing: the map, the screen, the last order.
-2. Attach the `.dmp` file and the [log](#the-log).
-3. Send them to wkbai's project; `SOURCE.txt` beside `wkbai.exe` says where it is.
+1. Annota che cosa stavi facendo: la mappa, la schermata, l'ultimo ordine.
+2. Allega il file `.dmp` e il [log](#the-log).
+3. Inviali al progetto wkbai; `SOURCE.txt` accanto a `wkbai.exe` dice dove si trova.
 
-The report holds the state of the program at the crash, for a programmer's debugger. It holds no game files.
+Il rapporto contiene lo stato del programma al momento dell'arresto, per il debugger di un programmatore. Non contiene file del gioco.
 
-## The log <!-- #the-log -->
+## Il log <!-- #the-log -->
 
-The text window that opens with wkbai shows its log: what it loads, which game folder and mods it uses, the matchmaking's messages and errors. Closing that window closes wkbai.
+La finestra di testo che si apre con wkbai mostra il suo log: che cosa carica, quale cartella del gioco e quali mod usa, i messaggi della ricerca di partite e gli errori. Se chiudi quella finestra, si chiude anche wkbai.
 
-To keep the whole log in a file, start wkbai from a command prompt in its folder:
+Per conservare tutto il log in un file, avvia wkbai da un prompt dei comandi nella sua cartella:
 
 ```
 wkbai.exe > wkbai-log.txt
 ```
 
-The log then goes into `wkbai-log.txt` instead of the window, right up to a crash.
+Il log va allora in `wkbai-log.txt` invece che nella finestra, fino all'istante di un arresto.
 
-## Other problems <!-- #other-problems -->
+## Altri problemi <!-- #other-problems -->
 
-- **A mod makes trouble:** switch it off on the [Mods screen](ui/frontend/mods.md), or go back to the **Original order**.
-- **Keys don't do what they should:** [Reset all to defaults](options/controls/keyboard.md#reset-all-to-defaults) on the Keyboard page.
-- **You can't click or move the camera during a campaign scene:** the level has locked the interface for its scene ([when the interface is locked](ui/hud/index.md#when-the-interface-is-locked)). Its window's button gives it back; Esc still opens the menu.
-- **Guests can't join your game:** a hosted game uses the network port 1234, UDP ([hostPort](options/config-file.md#hostport)). Your firewall must let wkbai through. Over the Internet without a matchmaking service, the port has to reach your computer, which may mean forwarding it on your router. See [Multiplayer](ui/frontend/multiplayer/index.md) and the [Online](options/online.md) options.
-- **The help shows frames instead of screenshots:** they haven't been taken on your computer yet ([using the help](using-help.md#the-help-window)).
+- **Una mod dà problemi:** disattivala nella [schermata Mod](ui/frontend/mods.md), o torna all'**Ordine originale**.
+- **I tasti non fanno quello che dovrebbero:** [Ripristina tutti](options/controls/keyboard.md#reset-all-to-defaults) nella pagina Tastiera.
+- **Durante una scena della campagna non puoi fare clic né spostare la visuale:** il livello ha bloccato l'interfaccia per la sua scena ([quando l'interfaccia è bloccata](ui/hud/index.md#when-the-interface-is-locked)). Il pulsante della sua finestra la sblocca; Esc apre comunque il menu.
+- **Gli invitati non riescono a unirsi alla tua partita:** una partita ospitata usa la porta di rete 1234, UDP ([hostPort](options/config-file.md#hostport)). Il tuo firewall deve lasciar passare wkbai. Via Internet, senza un servizio per trovare le partite, la porta deve raggiungere il tuo computer: può essere necessario inoltrarla nel router. Vedi [Multigiocatore](ui/frontend/multiplayer/index.md) e le opzioni [Online](options/online.md).
+- **La guida mostra riquadri invece delle immagini:** non sono ancora state catturate sul tuo computer ([usare la guida](using-help.md#the-help-window)).

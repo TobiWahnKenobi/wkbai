@@ -21,7 +21,7 @@ translation-of: dbe241a00e1f
 
 ## Ruolo <!-- #role -->
 
-An Observatory research for your [scouts](../units/scout.md): a scout that stands still raises its telescope and sees twice as far, 200 m. Other units see no further.
+Una ricerca dell'osservatorio per i tuoi [esploratori](../units/scout.md): un esploratore fermo alza il cannocchiale e vede due volte più lontano, 200 m. Le altre unità non vedono più lontano.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Observatory research for your [scouts](../units/scout.md): a scout that stand
 
 ## Consigli <!-- #tips -->
 
-- Cheap (100 gold) and useful on large maps, if you keep a few scouts posted.
+- Costa poco (100 oro) ed è utile sulle mappe grandi, se tieni qualche esploratore appostato.

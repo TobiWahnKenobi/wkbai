@@ -12,17 +12,17 @@ translation-of: 7b4b277f3cef
 
 ## Ruolo <!-- #role -->
 
-Lights the [Explosive Cart](../units/explosive-cart.md)'s fuse. 30 seconds later the cart blows up, wrecking everything around it.
+Accende la miccia del [carretto esplosivo](../units/explosive-cart.md). Dopo 30 secondi il carretto salta in aria e devasta tutto ciò che ha intorno.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How:** press the button. The cart lights its fuse; its bar then counts the 30 s down.
-- **While the fuse burns:** the cart speeds up from 5 to 8, so you can still drive it into place.
-- **Area and damage:** every unit and building within 30 m, yours and your allies' included, is hit. Armour doesn't help. The damage falls off with distance: at the cart, 480 hit points and 300 structure; at 15 m, 240 and 150; nothing at 30 m.
-- **On a ship:** if the cart goes off while aboard, the ship is destroyed and the blast hits everything around it.
-- **The cart itself:** it is destroyed in the blast, which also uncovers the land 40 m around for a moment.
-- **Limits:** the button is greyed out once the fuse is lit; you can't put it out.
-- **Counter:** a cart destroyed before its fuse burns down doesn't explode. A flaming arrow that hits a cart has two chances in three of setting it off at once.
+- **Come darlo:** premi il pulsante. Il carretto accende la miccia; poi la sua barra segna il conto alla rovescia dei 30 s.
+- **Mentre la miccia brucia:** il carretto accelera da 5 a 8, così puoi ancora portarlo in posizione.
+- **Area e danni:** colpisce ogni unità e ogni edificio entro 30 m, compresi i tuoi e quelli dei tuoi alleati. L'armatura non serve. I danni diminuiscono con la distanza: presso il carretto 480 punti vita e 300 di solidità; a 15 m, 240 e 150; nulla a 30 m.
+- **Su una nave:** se il carretto esplode mentre è a bordo, la nave è distrutta e lo scoppio colpisce tutto ciò che ha intorno.
+- **Il carretto stesso:** viene distrutto dallo scoppio, che scopre anche per un momento il terreno per 40 m intorno.
+- **Limiti:** quando la miccia è accesa il pulsante diventa grigio; non puoi spegnerla.
+- **Contromisura:** un carretto distrutto prima che la miccia sia consumata non esplode. Una freccia infuocata che colpisce un carretto ha due probabilità su tre di farlo saltare subito.
 
 ## Disponibile in <!-- #offered-by -->
 

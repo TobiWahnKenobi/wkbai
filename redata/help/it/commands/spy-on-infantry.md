@@ -8,15 +8,15 @@ translation-of: 6f8e83945ff9
 
 ## Ruolo <!-- #role -->
 
-A [Spy](../units/spy.md) studies an enemy [Barracks](../buildings/barracks-stone.md) or [Hall of Warriors](../buildings/hall-of-warriors.md) and then shows you all that player's foot soldiers.
+Una [spia](../units/spy.md) studia una [caserma](../buildings/barracks-stone.md) o una [sala dei guerrieri](../buildings/hall-of-warriors.md) nemica e poi ti mostra tutti i soldati a piedi di quel giocatore.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click an enemy Barracks or Hall of Warriors. The cursor shows the spy sign over them.
-- **Range and time:** he goes within 5 m of the building and watches it for 5 seconds; a bar counts down.
-- **Effect:** every heavy and light infantry unit of the building's owner, wherever it is on the map, is shown to you through the fog of war for 10 seconds (see [Fog of war](../mechanics/fog-of-war.md#brief-reveals)).
-- **Cost:** nothing. The spy is free again afterwards.
-- **Cavalry:** right-clicking an enemy [Stables](../buildings/stables.md) does the same for his cavalry (Spy on Cavalry).
+- **Come darlo:** seleziona la spia e fai clic destro su una caserma o una sala dei guerrieri nemica. Il cursore mostra sopra di esse il simbolo della spia.
+- **Portata e tempo:** la spia si avvicina fino a 5 m dall'edificio e lo osserva per 5 secondi; una barra segna il tempo che resta.
+- **Effetto:** tutte le unità di fanteria pesante e leggera del proprietario dell'edificio, ovunque siano sulla mappa, ti vengono mostrate attraverso la nebbia di guerra per 10 secondi (vedi [Nebbia di guerra](../mechanics/fog-of-war.md#brief-reveals)).
+- **Costo:** nessuno. Dopo, la spia è di nuovo libera.
+- **Cavalleria:** un clic destro su una [scuderia](../buildings/stables.md) nemica fa lo stesso con la cavalleria (Spiare la cavalleria).
 
 ## Disponibile in <!-- #offered-by -->
 

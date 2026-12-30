@@ -21,7 +21,7 @@ translation-of: f12def4f67e4
 
 ## Ruolo <!-- #role -->
 
-A Blacksmith research that gives your light cavalry ([javelineers](../units/javelineer.md), [mounted bowwomen](../units/pagan-mounted-bowoman.md), [mounted hand gunners](../units/mounted-hand-gunner.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Una ricerca della fucina che dà armature migliori alla tua cavalleria leggera ([giavellottisti](../units/javelineer.md), [cacciatrici a cavallo](../units/pagan-mounted-bowoman.md), [dragoni](../units/mounted-hand-gunner.md)). È il secondo di tre livelli: è disponibile quando il tuo maniero è diventato un mastio e richiede il primo livello.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your light cavalry ([javelineers](../units/jave
 
 ## Consigli <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Ogni livello costa più del precedente: ricerca la serie su cui si basa il tuo esercito.
+- La ricerca vale sia per le unità già in campo sia per quelle nuove.

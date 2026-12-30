@@ -27,21 +27,21 @@ blueprint: Shop Stone
 
 ## Ruolo <!-- #role -->
 
-The shop is where trade turns goods into gold. Peasants and merchants go shopping there.
+La bottega è il luogo in cui il commercio trasforma le merci in oro. Ci vanno a commerciare contadini e mercanti.
 
 ## Effetto <!-- #what-it-does -->
 
-- **One shopkeeper.** One peasant at a time trades there ([Trade at Shop](../commands/shop.md)); others sent there look for a free shop.
-- **Materials into gold.** Each round takes 1 materials from your stock and makes 0.28 gold ([gold](../mechanics/resources.md#gold)). A [Merchant](../units/merchant.md) as shopkeeper makes half as much again.
-- **Bank.** With a [Bank](bank.md) within 60 m of the shopkeeper's way, the gold is worth 1.5 times as much. Selecting a shop shows your banks.
-- It stops when your materials run out.
+- **Un solo bottegaio.** Vi commercia un contadino alla volta ([Commerciare alla bottega](../commands/shop.md)); gli altri che mandi lì cercano una bottega libera.
+- **Materiali in oro.** Ogni giro preleva 1 unità di materiali dalle tue scorte e rende 0,28 oro ([oro](../mechanics/resources.md#gold)). Un [mercante](../units/merchant.md) come bottegaio rende la metà in più.
+- **Banca.** Con una [banca](bank.md) entro 60 m dal percorso del bottegaio, l'oro vale 1,5 volte tanto. Selezionando una bottega vedi le tue banche.
+- Si ferma quando finiscono i materiali.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 300.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 300.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -70,6 +70,6 @@ The shop is where trade turns goods into gold. Peasants and merchants go shoppin
 
 ## Consigli <!-- #tips -->
 
-- [Pause trading at Shop](../commands/pause-shopping.md) and [Continue trading at Shop](../commands/continue-shopping.md) start and stop its trade, for when you need the materials.
-- Build several shops around one Bank.
-- A Shop unlocks the Tavern.
+- [Smettere di commerciare alla bottega](../commands/pause-shopping.md) e [Riprendere di commerciare alla bottega](../commands/continue-shopping.md) fermano e riavviano il commercio, per quando i materiali ti servono.
+- Costruisci più botteghe intorno a una sola banca.
+- Una bottega sblocca la taverna.

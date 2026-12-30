@@ -8,14 +8,14 @@ translation-of: ec4115199714
 
 ## Ruolo <!-- #role -->
 
-Puts a [Cog](../units/cog.md) to work carrying goods overseas from a [Dock](../buildings/dock-wood.md). Select the Cog and right-click the Dock to load at; the cursor shows the delivery sign.
+Incarica una [cocca](../units/cog.md) di trasportare merci via mare da un [porto](../buildings/dock-wood.md). Seleziona la cocca e fai clic destro sul porto in cui deve caricare; il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a Dock of yours or of an ally.
-- **Loading:** the Cog waits at the Dock until at least 50 goods are stored there and no cart or other Cog is loading, checking every 5 s. Then it takes up to 500 food, wood and gold in one load.
-- **Delivery:** it sails to the Dock chosen with [Up Overseas Supply Line](set-up-oversea-supply-route.md), or, when none was chosen, to your Dock nearest to a Manor-type building that a cart can reach. It unloads there in 3 s.
-- **Again:** then it goes back for the next load, until you give it another order.
+- **Bersaglio:** un porto tuo o di un alleato.
+- **Carico:** la cocca aspetta al porto finché non vi sono depositate almeno 50 merci e nessun carretto o altra cocca sta caricando; controlla ogni 5 s. Poi prende in un solo carico fino a 500 tra cibo, legna e oro.
+- **Consegna:** naviga fino al porto scelto con [Stabilire una linea di rifornimento via mare](set-up-oversea-supply-route.md) oppure, se non ne hai scelto nessuno, fino al tuo porto più vicino a una residenza raggiungibile da un carretto. Lì scarica in 3 s.
+- **Di nuovo:** poi torna a prendere il carico successivo, finché non le dai un altro ordine.
 
 ## Disponibile in <!-- #offered-by -->
 

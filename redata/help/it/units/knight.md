@@ -30,9 +30,9 @@ blueprint: Knight
 
 ## Ruolo <!-- #role -->
 
-The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front, 5 at the sides and 1 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 15 gold and needs [Chivalry](../upgrades/chivalry.md) or a [Statue of the Archangel](../buildings/michael-statue.md).
+Il cavaliere è la cavalleria pesante imperiale: 180 punti vita, armatura 12 sul fronte, 5 sui fianchi e 1 sul retro, e un colpo da 29 con velocità 8,5. Costa 100 cibo e 15 oro e richiede [Cavalleria errante](../upgrades/chivalry.md) o una [statua dell'Arcangelo](../buildings/michael-statue.md).
 
-![Knights in a wedge charging enemy archers](shot:gamedata-knight-charge)
+![Cavalieri a cuneo alla carica contro arcieri nemici](shot:gamedata-knight-charge)
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -77,27 +77,27 @@ The knight is the Imperial heavy cavalry: 180 hit points, armour 12 at the front
 
 ## Abilità <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- **[Statue of the Archangel](../buildings/michael-statue.md):** finishing it turns all your knights into [Imperial Knights](celestial-knight.md).
+- **Cuneo.** In formazione a [cuneo](../mechanics/formations.md) il primo colpo di ogni cavaliere fa il triplo dei danni.
+- **Sganciamento.** Un cavaliere che colpisce di fronte la fanteria pesante in formazione, quando non è a cuneo, dopo il colpo si sgancia e si allontana di 25–35 m.
+- **[Prendere il carretto](../commands/take-cart.md):** può impossessarsi di un carretto il cui conducente è stato ucciso.
+- **[Statua dell'Arcangelo](../buildings/michael-statue.md):** quando la termini, tutti i tuoi cavalieri diventano [cavalieri imperiali](celestial-knight.md).
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner: two blows each. Arrows do it 3 from the front, bullets 8.
-- **Siege engines**: 24 a blow to a mangonel or a bombard; engines are rated poorly against heavy cavalry.
-- **Flanks and rears of infantry**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Truppe da tiro.** 27 danni a colpo contro un arciere o un moschettiere: due colpi ciascuno. Di fronte le frecce gli fanno 3 danni, i proiettili 8.
+- **Macchine d'assedio**: 24 a colpo contro un mangano o una bombarda; il gioco considera le macchine poco efficaci contro la cavalleria pesante.
+- **Fianchi e spalle della fanteria**: 23 contro il fianco di un [armigero](pikeman.md), 28 contro il retro.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 23, an [Imperial Pikeman](man-at-arms.md) 26, a [Warrior of the Sun](pagan-pikeman.md) 28, and it breaks off after one blow from the front unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it and too fast to catch.
-- **Being stuck in a melee**: its rear armour is 1.
+- **Picche e lance di fronte.** Un [armigero](pikeman.md) gli fa 23 danni, un [picchiere imperiale](man-at-arms.md) 26, un [guerriero del sole](pagan-pikeman.md) 28, e di fronte si sgancia dopo un colpo, a meno che non attacchi a cuneo. Il gioco considera picche, lance e milizia efficaci contro la cavalleria pesante.
+- **Cavalleria leggera**: il gioco considera giavellottisti e arcieri a cavallo efficaci contro di lui, e sono troppo veloci da raggiungere.
+- **Restare bloccato in una mischia**: la sua armatura sul retro è 1.
 
 ## Consigli <!-- #tips -->
 
-- Charge archers, siege engines and the flanks of infantry; avoid the front of a pike line.
-- Form a Wedge before the charge: the first blow does three times the damage.
-- Its rear armour is 1: once it is stuck in a melee, pull it out and charge again.
+- Carica arcieri, macchine d'assedio e i fianchi della fanteria; evita il fronte di una linea di picche.
+- Schierati a cuneo prima della carica: il primo colpo fa il triplo dei danni.
+- La sua armatura sul retro è 1: quando resta bloccato in una mischia, tiralo fuori e carica di nuovo.

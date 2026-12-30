@@ -1,188 +1,188 @@
 ---
-title: wkbai's map format
+title: Il formato di mappa di wkbai
 order: 95
 translation-of: 86a650713c5f
 ---
 
-# wkbai's map format <!-- #wkbais-map-format -->
+# Il formato di mappa di wkbai <!-- #wkbais-map-format -->
 
-wkbai keeps the maps it makes in a format of its own: a **map folder**, `<name>.wkbai`, that holds the map, its level and its water together. The [map editor](index.md) saves into one, and wkbai plays the original game's maps as well as map folders. This page is for map makers; to play a map, you only need to find it in [Skirmish](../frontend/skirmish/settings.md#the-map-list).
+wkbai conserva le mappe che crea in un formato proprio: una **cartella di mappa**, `<name>.wkbai`, che contiene insieme la mappa, il suo livello e la sua acqua. L'[editor di mappe](index.md) salva in una cartella di questo tipo, e wkbai gioca sia le mappe del gioco originale sia le cartelle di mappa. Questa pagina è per chi crea mappe; per giocarne una ti basta trovarla in [Schermaglia](../frontend/skirmish/settings.md#the-map-list).
 
-## Why a folder <!-- #why-a-folder -->
+## Perché una cartella <!-- #why-a-folder -->
 
-- **One thing to share.** The map, its level and its water design travel together.
-- **Your hand edits kept apart.** The folder keeps what a map maker changed by hand in layers of its own, on top of what the map was made from. When the map is built again from its source (by a tool, or after an import), your height strokes, painted tiles and moved objects stay.
-- **No old limits.** Any number of lakes, finer heights, a speed for each river, and cliffs that run straight across the grid's diagonal ([below](#cliffs-across-the-diagonal)).
+- **Una sola cosa da condividere.** La mappa, il suo livello e il suo progetto dell'acqua viaggiano insieme.
+- **Le modifiche a mano restano separate.** La cartella conserva ciò che è stato modificato a mano in strati propri, sopra ciò da cui la mappa è stata creata. Quando la mappa viene rigenerata dalla sua fonte (da uno strumento, o dopo un'importazione), le pennellate sulle altezze, le caselle dipinte e gli oggetti spostati restano.
+- **Niente vecchi limiti.** Laghi in qualsiasi numero, altezze più fini, una velocità per ogni fiume e scarpate che attraversano dritte la diagonale della griglia ([sotto](#cliffs-across-the-diagonal)).
 
-The original game can't read map folders. To play a map in the original, use [Export for the original](saving.md#export-for-the-original).
+Il gioco originale non può leggere le cartelle di mappa. Per giocare una mappa nell'originale usa [Esporta per l'originale](saving.md#export-for-the-original).
 
-## What's in a map folder <!-- #whats-in-a-map-folder -->
+## Che cosa c'è in una cartella di mappa <!-- #whats-in-a-map-folder -->
 
-| File | What |
+| File | Che cosa contiene |
 |---|---|
-| `map.json` | The map's settings: its size, edge, height scale, sky, sun and fog, its textures, its ground's material, its players, optionally its own day, seasons and weather (below), and optionally the plan its land is made from ([the land from a plan](#the-land-from-a-plan)) |
-| `heights.png` | The heights, as a 16-bit grey picture with a point for each corner of a 5 m tile; north at the top |
-| `heights.hand.png` | What the editor's brushes added to the heights |
-| `layers\source.png` | A heightmap or real land the heights were made from (optional, see [heightmaps and real land](#heightmaps-and-real-land)) |
-| `tiles.hand.json` | The tiles painted by hand |
-| `water.json` | The lakes (any number) and the [water design](water.md): surface, sea regions, waterways and their speeds, waterfalls |
-| `level.txt` | The level: players, objects, zones, aliases, and which objects were made by the map's rules and which by hand |
-| `minimap.png` | The minimap's picture (optional) |
-| `build\` | Made by wkbai, never edited (see [the build folder](#the-build-folder)) |
+| `map.json` | Le impostazioni della mappa: dimensioni, bordo, scala delle altezze, cielo, sole e nebbia, le texture, il materiale del terreno, i giocatori, se vuoi un giorno, stagioni e tempo propri (vedi sotto) e, se vuoi, il piano da cui nasce il territorio ([il territorio da un piano](#the-land-from-a-plan)) |
+| `heights.png` | Le altezze, come immagine in grigio a 16 bit con un punto per ogni angolo di una casella di 5 m; il nord è in alto |
+| `heights.hand.png` | Ciò che i pennelli dell'editor hanno aggiunto alle altezze |
+| `layers\source.png` | Una mappa di altezze o un territorio reale da cui sono state ricavate le altezze (facoltativo, vedi [mappe di altezze e territori reali](#heightmaps-and-real-land)) |
+| `tiles.hand.json` | Le caselle dipinte a mano |
+| `water.json` | I laghi (in qualsiasi numero) e il [progetto dell'acqua](water.md): superficie, regioni marine, corsi d'acqua con le loro velocità, cascate |
+| `level.txt` | Il livello: giocatori, oggetti, zone, alias, e quali oggetti sono nati dalle regole della mappa e quali a mano |
+| `minimap.png` | L'immagine della minimappa (facoltativa) |
+| `build\` | Creata da wkbai, da non modificare mai (vedi [la cartella build](#the-build-folder)) |
 
-The files are plain JSON, text and PNG pictures, so a map maker can also change them with other tools.
+I file sono semplice JSON, testo e immagini PNG, quindi chi crea mappe può modificarli anche con altri strumenti.
 
-## Where wkbai finds them <!-- #where-wkbai-finds-them -->
+## Dove le trova wkbai <!-- #where-wkbai-finds-them -->
 
-- `saved\Maps` in your [own folder](../../files.md#your-own-folder), where the editor saves;
-- the `Maps` folder of an enabled [mod](../../mechanics/mods.md);
-- the game folder's `saved\Maps`.
+- `saved\Maps` nella tua [cartella personale](../../files.md#your-own-folder), dove salva l'editor;
+- la cartella `Maps` di una [mod](../../mechanics/mods.md) attivata;
+- `saved\Maps` nella cartella del gioco.
 
-The skirmish lobby and the Map Editor list each folder once. A folder named "2 Player Green Vale" is listed among the skirmish maps as "Green Vale (2)" and found by the Players filter; under any other name it is at the end of the list, with the filter on All, with one player position for each of its starts. A level of the same name as a folder is not listed again.
+La sala della schermaglia e l'editor di mappe elencano ogni cartella una sola volta. Una cartella chiamata «2 Player Green Vale» compare tra le mappe per schermaglie come «Green Vale (2)» e il filtro Giocatori la trova; con qualsiasi altro nome è in fondo all'elenco, con il filtro su Tutte, con un posto per giocatore per ognuna delle sue partenze. Un livello con lo stesso nome di una cartella non viene elencato di nuovo.
 
-## The map's own day and weather <!-- #the-maps-own-day-and-weather -->
+## Il giorno e il tempo propri della mappa <!-- #the-maps-own-day-and-weather -->
 
-A map's `map.json` may carry an `environment` block: whether the map has day and night and how long a day is, the hour and moon it starts with, whether it has seasons, how long they are, which comes first and how harsh they are, and how often the weather changes and which weathers may come, and the map's `latitude` (degrees, -75 to 75, negative is south; 47 if missing), which sets the sun's path and the day's length ([Sun and latitude](latitude.md)), the `fog` (in a game with the lobby's [Kinds of fog](../frontend/skirmish/weather.md#kinds-of-fog) on: `strength` for the fog weather, `morning`, `sea` and `hills`, each held at that strength from 0 to 1 all game; left out, the weather decides; the map can't switch the kinds of fog on), the `climate` (a climate's key: `oceanic`, `continental`, `mediterranean`, `steppe`, `desert`, `river oasis`, `monsoon`, `rainforest`, `subarctic`, `maritime subarctic` (also `maritime` or `subpolar oceanic`), or `classic`; `auto` works it out from the latitude and the tiles, and so does a map folder without a `climate`; [Climate](climate.md)), `warmCurrent` (`true` for a warm sea current off the map's coast, like the Gulf Stream: milder seasons, most of all the winters beyond 40° north or south, and a sea climate further north; [the map's climate](../../mechanics/climate.md#how-the-map-sets-its-climate)), and the `tides`: an open coast's spring range in metres, the time of high water and a range per sea region ([Tides](tides.md)). A new game on the map from the lobby starts with these in place of the [Seasons & Weather tab](../frontend/skirmish/weather.md)'s settings that were left at their defaults. A setting changed in the lobby stays as it was set there.
+Il `map.json` di una mappa può contenere un blocco `environment`: se la mappa ha giorno e notte e quanto dura un giorno, l'ora e la luna con cui comincia, se ha le stagioni, quanto durano, quale viene per prima e quanto sono rigide, ogni quanto cambia il tempo e quale tempo può fare, e la `latitude` della mappa (gradi, da -75 a 75, negativa a sud; 47 se manca), che determina il percorso del sole e la durata del giorno ([Sole e latitudine](latitude.md)); poi `fog` (in una partita con [Tipi di nebbia](../frontend/skirmish/weather.md#kinds-of-fog) attivato nella sala: `strength` per il tempo nebbioso, `morning`, `sea` e `hills`, ciascuno fissato a quell'intensità da 0 a 1 per tutta la partita; se mancano, decide il tempo; la mappa non può attivare i tipi di nebbia), `climate` (la chiave di un clima: `oceanic`, `continental`, `mediterranean`, `steppe`, `desert`, `river oasis`, `monsoon`, `rainforest`, `subarctic`, `maritime subarctic` (anche `maritime` o `subpolar oceanic`), oppure `classic`; `auto` lo ricava dalla latitudine e dalle caselle, e lo stesso vale per una cartella di mappa senza `climate`; [Clima](climate.md)), `warmCurrent` (`true` per una corrente marina calda al largo della costa della mappa, come la Corrente del Golfo: stagioni più miti, soprattutto gli inverni oltre i 40° nord o sud, e un clima marittimo più a nord; [il clima della mappa](../../mechanics/climate.md#how-the-map-sets-its-climate)), e `tides`: l'escursione di marea viva di una costa aperta in metri, l'ora dell'alta marea e un'escursione per ogni regione marina ([Maree](tides.md)). Una nuova partita sulla mappa avviata dalla sala comincia con questi valori al posto delle impostazioni della [scheda Stagioni e tempo](../frontend/skirmish/weather.md) rimaste ai valori predefiniti. Un'impostazione cambiata nella sala resta come è stata scelta lì.
 
-## The land from a plan <!-- #the-land-from-a-plan -->
+## Il territorio da un piano <!-- #the-land-from-a-plan -->
 
-Instead of painting every hill by hand, a map maker (or an AI assistant) can describe the land in `map.json` and let wkbai make the heights from it:
+Invece di dipingere a mano ogni collina, chi crea la mappa (o un assistente IA) può descrivere il territorio in `map.json` e lasciare che wkbai ne ricavi le altezze:
 
-- **`terrain`:** the land in general: its base height, the sea's level and how wide its beaches are, how rough the land is (noise), and how much water and weather have worn it down (erosion).
-- **`features`:** a list of shapes, each at a position in metres, as objects are placed: **hill**, **range** (a ridge along a line, with passes through it), **plateau** (with ramps up), **valley**, **basin**, **coast**, **island**, **river** (with fords), **pass**, **terraces** and **flat** (a level site, for example for a base). Each may have a name and a note of what it is for ("player 1's base", "the ford").
+- **`terrain`:** il territorio in generale: l'altezza di base, il livello del mare e la larghezza delle spiagge, quanto è accidentato (rumore) e quanto l'hanno consumato l'acqua e le intemperie (erosione).
+- **`features`:** un elenco di forme, ognuna in una posizione in metri, come quando si posizionano gli oggetti: **hill** (collina), **range** (una dorsale lungo una linea, attraversata da passi), **plateau** (altopiano, con rampe per salirvi), **valley** (valle), **basin** (conca), **coast** (costa), **island** (isola), **river** (fiume, con guadi), **pass** (passo), **terraces** (terrazze) e **flat** (un punto in piano, per esempio per una base). Ognuna può avere un nome e una nota che dice a che cosa serve («base del giocatore 1», «il guado»).
 
-`wkbai --author terrain "<folder>"` turns the plan into `heights.png`: the shapes, then the roughness and the wearing, then the passes, ramps and river beds carved last, so that they stay passable. The same plan and seed always give the same land. Where the sea is, the folder's water gets a lake. It answers with numbers about the land: its heights, how steep it is, how much of it units can walk on (most units can stand on slopes up to 45 degrees), and for each shape whether it came out as asked: a plateau flat enough to build on, a pass or ramp not too steep, a river that never runs uphill. `wkbai --author terrain-stats "<folder>"` gives the same numbers for the land as it is now.
+`wkbai --author terrain "<folder>"` trasforma il piano in `heights.png`: prima le forme, poi le asperità e l'erosione, e per ultimi passi, rampe e letti dei fiumi, così restano percorribili. Lo stesso piano con lo stesso seme dà sempre lo stesso territorio. Dove c'è il mare, l'acqua della cartella riceve un lago. Il comando risponde con i numeri del territorio: le altezze, quanto è ripido, quanta parte possono percorrere le unità (la maggior parte può stare su pendii fino a 45 gradi) e, per ogni forma, se è riuscita come richiesto: un altopiano abbastanza piano per costruirvi, un passo o una rampa non troppo ripidi, un fiume che non scorre mai in salita. `wkbai --author terrain-stats "<folder>"` dà gli stessi numeri per il territorio com'è adesso.
 
-**Rivers with water:** a river in the plan with `"water": true` (and, if you like, a `"speed"` in metres a second) gets its water too: one sloped surface that runs down its course, with rapids, cascades and falls where the land drops ([waterfalls](../../options/graphics/water.md#waterfalls)). `grade` smooths its bed into an even fall over that many metres; `"trough": false` leaves out the broad valley it carves first, for rivers in real land that has its own valleys. The water never stands above its banks, and lakes on the land keep their rims. Where the land beside it is flat and lower than the water, it gets a low natural bank (at most half a metre over the water), so the water ends along the river's own curve instead of in steps of the tile grid. Where the bank would have to rise more than 0.75 m, the land is left as it is; the build's report (`terrain.generated.riverBanks`) counts those places and names every 50th (`leftLowAt`).
+**Fiumi con acqua:** un fiume del piano con `"water": true` (e, se vuoi, una `"speed"` in metri al secondo) riceve anche la sua acqua: un'unica superficie in pendenza che scende lungo il suo corso, con rapide, cascatelle e cascate dove il terreno precipita ([cascate](../../options/graphics/water.md#waterfalls)). `grade` leviga il letto in una discesa uniforme su quel numero di metri; `"trough": false` tralascia l'ampia valle che altrimenti scava per prima, per i fiumi in un territorio reale che ha già le proprie valli. L'acqua non sta mai sopra le sue sponde, e i laghi del territorio conservano i loro bordi. Dove il terreno accanto è piatto e più basso dell'acqua, riceve una bassa sponda naturale (al massimo mezzo metro sopra l'acqua), così l'acqua finisce lungo la curva del fiume e non a gradini seguendo la griglia delle caselle. Dove la sponda dovrebbe alzarsi di più di 0,75 m, il terreno resta com'è; il resoconto della compilazione (`terrain.generated.riverBanks`) conta quei punti e ne nomina uno ogni 50 (`leftLowAt`).
 
-**Your hand edits stay.** The plan only ever writes `heights.png`. What you changed with the [height brushes](terrain.md) is in `heights.hand.png`, which is never touched, and is added on top as before.
+**Le modifiche a mano restano.** Il piano scrive sempre e solo `heights.png`. Ciò che hai cambiato con i [pennelli delle altezze](terrain.md) è in `heights.hand.png`, che non viene mai toccato e si aggiunge sopra come prima.
 
-## The ground from rules <!-- #the-ground-from-rules -->
+## Il terreno dalle regole <!-- #the-ground-from-rules -->
 
-The ground's textures can come from rules too, in `map.json`'s `ground`: a preset (temperate, nordic or dry), the material where no rule holds, and a list of rules, the first that holds wins. A rule names a material (such as grass, rock, sand or snow) and when it applies: by height, height above the sea, slope, how the land curves, how wet it is, near a river or the sea, a painted mask, and so on. `wkbai --author materials "<folder>"` paints the tiles from them: it picks a material for each point, then a picture for each tile whose sides match its neighbours' by the texture database's own edge rules, so that one ground passes into the next without seams. Tiles you painted by hand stay. It answers with how much of each material there is and where tiles didn't fit, with `--png` also as a map from above. `wkbai --author material-presets` lists the materials and the presets.
+Anche le texture del terreno possono nascere da regole, in `ground` di `map.json`: un modello (temperato, nordico o secco), il materiale dove non vale nessuna regola e un elenco di regole, di cui vince la prima che vale. Una regola nomina un materiale (come erba, roccia, sabbia o neve) e dice quando si applica: in base all'altezza, all'altezza sul mare, alla pendenza, alla curvatura del terreno, all'umidità, alla vicinanza a un fiume o al mare, a una maschera dipinta e così via. `wkbai --author materials "<folder>"` dipinge le caselle in base a esse: sceglie un materiale per ogni punto, poi per ogni casella un'immagine i cui lati combaciano con quelli delle vicine secondo le regole dei bordi dell'archivio di texture, così un terreno passa nell'altro senza stacchi. Le caselle dipinte a mano restano. Il comando risponde con la quantità di ogni materiale e con i punti in cui le caselle non combaciavano, con `--png` anche come mappa vista dall'alto. `wkbai --author material-presets` elenca i materiali e i modelli.
 
-A material is a mix of grounds, as on the original maps: large patches with ragged edges and smaller ones scattered through them. `patchScale` sets the size of the largest patches, and each ground's weight sets its share. Grass, for example, is mostly GRASS1, with GRASS3 and some GRASS4. Most of the other built-in materials have a second ground in small patches: beach (SAND2, SAND3), farmland (GRASS2, GRASS1), meadow (GRASS3, GRASS2), dry and barren grass (GRASS3), hillside (ROCK1), rocky grass (GRASS1), scree (GRASS5) and mud (GRASS1). Where three of these grounds meet, [generated transitions](#generated-transitions) join them.
+Un materiale è un misto di terreni, come nelle mappe originali: grandi chiazze dai bordi frastagliati e altre più piccole sparse tra di esse. `patchScale` imposta la dimensione delle chiazze più grandi, e il peso di ogni terreno ne stabilisce la quota. L'erba, per esempio, è per lo più GRASS1, con GRASS3 e un po' di GRASS4. Quasi tutti gli altri materiali incorporati hanno un secondo terreno a piccole chiazze: spiaggia (SAND2, SAND3), terra coltivata (GRASS2, GRASS1), prato (GRASS3, GRASS2), erba secca e brulla (GRASS3), pendio (ROCK1), erba rocciosa (GRASS1), ghiaione (GRASS5) e fango (GRASS1). Dove si incontrano tre di questi terreni, li uniscono le [transizioni generate](#generated-transitions).
 
-## Generated transitions <!-- #generated-transitions -->
+## Transizioni generate <!-- #generated-transitions -->
 
-The game's textures have no transition for many pairs of grounds, such as grass to rock or sand to hillside, and none for three grounds meeting in one tile. Where the ground rules need one, wkbai makes it:
+Le texture del gioco non hanno transizioni per molte coppie di terreni, come dall'erba alla roccia o dalla sabbia al pendio, e nessuna per tre terreni che si incontrano in una casella. Dove le regole del terreno ne richiedono una, wkbai la crea:
 
-- **Made on your machine:** blended from the game's own pictures (the HD pack's when it is on) the first time a game loads its ground textures, which takes a while once (several at a time, on all but one of your processor's cores). Meanwhile the loading screen shows "Making the ground transitions (once)" with a count and a bar of its own, and the window keeps answering; the skirmish lobby no longer makes them when it opens (it waits for the game's loading screen). When a map folder is [built](#the-build-folder), its "Preparing the map" window (in the skirmish lobby and the map editor) makes them too and gives them most of its bar. They are kept in `saved\Maps\Map_Textures\Generated` in your user folder. They are made again on the next load when a picture they come from changes, for example when you switch the HD pack or a mod's ground pictures on or off. Deleting that folder makes them all anew. They are never shipped, and the game's own transitions are always used first; a generated one only fills a pattern the game lacks.
-- **Edges the rules leave out:** two pictures the texture database's edge rules don't allow side by side are still taken when their pixels meet well enough that no seam shows.
+- **Create sul tuo computer:** fuse dalle immagini del gioco (quelle del pacchetto HD quando è attivato) la prima volta che una partita carica le sue texture del terreno; la prima volta ci vuole un po' (ne crea diverse in parallelo, su tutti i core del processore tranne uno). Intanto la schermata di caricamento mostra «Creazione delle transizioni del terreno (una volta sola)» con un conteggio e una barra propria, e la finestra continua a rispondere; la sala della schermaglia non le crea più quando si apre (aspetta la schermata di caricamento della partita). Quando una cartella di mappa viene [compilata](#the-build-folder), le crea anche la sua finestra «Preparazione della mappa» (nella sala della schermaglia e nell'editor di mappe), dedicando loro gran parte della barra. Sono conservate in `saved\Maps\Map_Textures\Generated` nella tua cartella utente. Vengono ricreate al caricamento successivo quando cambia un'immagine da cui derivano, per esempio quando attivi o disattivi il pacchetto HD o le immagini del terreno di una mod. Se elimini quella cartella, vengono rifatte tutte. Non vengono mai distribuite, e le transizioni del gioco hanno sempre la precedenza; una generata colma soltanto una combinazione che al gioco manca.
+- **Bordi esclusi dalle regole:** due immagini che le regole dei bordi dell'archivio di texture non ammettono fianco a fianco vengono accettate comunque, quando i loro pixel combaciano tanto da non mostrare stacchi.
 
-With both, the tiles where no picture fits are rare: on large maps of real, hilly land a few dozen, where they had been thousands. The build's report still names them.
+Con entrambe, le caselle in cui nessuna immagine si adatta sono rare: qualche decina sulle grandi mappe di territori reali e collinosi, dove prima erano migliaia. Il resoconto della compilazione continua a nominarle.
 
-## Bases from rules <!-- #bases-from-rules -->
+## Basi dalle regole <!-- #bases-from-rules -->
 
-`map.json`'s `players` and `bases` lay out the players' bases when the map is built:
+`players` e `bases` di `map.json` dispongono le basi dei giocatori quando la mappa viene compilata:
 
-- **Starts:** each player's `start` is a place in metres, or `"auto"` for the build to choose one (`bases.auto` for every player without one). Chosen starts lie as far from each other as they can, away from the map's edge and from water, on ground level and roomy enough to build on.
-- **The civic centre** (a Manor unless `base` names another) goes on the nearest place near the start where the game's own rules would let a peasant build it, facing the map's middle, with a town of its own, so the player can build houses round it from the first minute.
-- **Buildings:** `buildings` (one player's, or `bases.buildings` for all) lists what else each base starts with: how many, at what distance from the civic centre, and on which side (towards the middle, away from it, or a direction). Each goes on the nearest place the game's rules allow, with a path kept free before the civic centre's door.
-- **Peasants** stand in rows before the door.
+- **Partenze:** la `start` di ogni giocatore è un punto in metri, oppure `"auto"` perché lo scelga la compilazione (`bases.auto` per tutti i giocatori che non ne hanno una). Le partenze scelte sono il più lontano possibile l'una dall'altra, distanti dal bordo della mappa e dall'acqua, su un terreno abbastanza piano e ampio per costruirvi.
+- **Il centro cittadino** (un maniero, se `base` non ne nomina un altro) va nel punto più vicino alla partenza in cui le regole del gioco permetterebbero a un contadino di costruirlo, rivolto verso il centro della mappa, con una città propria, così il giocatore può costruirvi case intorno fin dal primo minuto.
+- **Edifici:** `buildings` (quelli di un giocatore, oppure `bases.buildings` per tutti) elenca con che cos'altro comincia ogni base: quanti, a che distanza dal centro cittadino e da quale lato (verso il centro della mappa, dalla parte opposta o in una direzione). Ognuno va nel punto più vicino permesso dalle regole del gioco, lasciando libero un passaggio davanti alla porta del centro cittadino.
+- **I contadini** stanno in file davanti alla porta.
 
-The build's report (`bases`) says where each start, civic centre and building went, and names any that found no place.
+Il resoconto della compilazione (`bases`) dice dove sono finiti ogni partenza, centro cittadino ed edificio, e nomina quelli che non hanno trovato posto.
 
-## Woods and resources from rules <!-- #woods-and-resources-from-rules -->
+## Boschi e risorse dalle regole <!-- #woods-and-resources-from-rules -->
 
-`map.json`'s `scatter` places trees and resources for the map by rule each time it is built, as the Neutral Player's: forests on chosen materials, with their density, spacing, clumping, slope and distance from the bases, up to a most; gold and stone in groups near the bases or over the map.
+`scatter` di `map.json` dispone alberi e risorse secondo regole ogni volta che la mappa viene compilata, assegnandoli al Neutral Player (giocatore neutrale): foreste su materiali scelti, con densità, distanza tra gli alberi, raggruppamento, pendenza e distanza dalle basi, fino a un massimo; oro e pietra in gruppi vicino alle basi o sparsi per la mappa.
 
-- **Forests by habitat:** a rule with `habitat` grows its forest where trees would grow: on good soil in patches, more on shaded slopes than on sunny ones, likelier near water but not in lines along it, thinning out towards the high ground, with clearings, and never on waterlogged banks. `cover` sets the share of the land forested; the rule keeps to a budget of trees per square kilometre (`maxPerKm2`, 700 by default, about what the original maps have), so the woods stay dense where they are rather than thin everywhere.
-- **Fair resources:** groups near the bases (`fair`, on by default) are laid out the same for every base: the same number, of the same size, at the same distances; only the side differs.
-- **Other rules** can follow the ground's moisture (`moisture`) or a painted layer (`densityMask`). A forest's mix of trees can change with the height (`objectsHigh`), or follow a painted layer with `"highMask"` (for example a picture of where the pines are). Nothing is put on water, on steep ground, on another object, next to a building or in a town. The resources near the bases are laid first, then the rest. The build's report counts what was placed, for each rule and each base.
+- **Foreste secondo l'habitat:** una regola con `habitat` fa crescere la foresta dove gli alberi crescerebbero davvero: a chiazze sul terreno buono, di più sui pendii in ombra che su quelli assolati, più facilmente vicino all'acqua ma non in file lungo di essa, sempre più rada verso le alture, con radure, e mai su rive intrise d'acqua. `cover` imposta la quota di territorio coperta da foresta; la regola rispetta un tetto di alberi per chilometro quadrato (`maxPerKm2`, 700 in modo predefinito, più o meno quanti ne hanno le mappe originali), così i boschi restano fitti dove ci sono invece di essere radi ovunque.
+- **Risorse eque:** i gruppi vicino alle basi (`fair`, attivato in modo predefinito) sono disposti allo stesso modo per ogni base: lo stesso numero, della stessa grandezza, alle stesse distanze; cambia solo il lato.
+- **Altre regole** possono seguire l'umidità del terreno (`moisture`) o uno strato dipinto (`densityMask`). La mescolanza di alberi di una foresta può cambiare con l'altezza (`objectsHigh`) o seguire uno strato dipinto con `"highMask"` (per esempio un'immagine di dove si trovano i pini). Nulla viene messo sull'acqua, su terreno ripido, su un altro oggetto, accanto a un edificio o in una città. Prima si dispongono le risorse vicino alle basi, poi il resto. Il resoconto della compilazione conta ciò che è stato piazzato, per ogni regola e per ogni base.
 
-## Stored far land <!-- #stored-far-land -->
+## Terre lontane allegate <!-- #stored-far-land -->
 
-A map folder can bring the land around it: `farland.png` (16-bit heights, north at the top) and `farland.json` (where its south-west corner lies, its cell size, its lowest and highest heights and its sea level). With [Extend map](../../options/graphics/terrain-grass.md#extend-map) on, that land is drawn around the map in place of made-up hills and coasts, blending in from the map's edge.
+Una cartella di mappa può portare con sé il territorio che la circonda: `farland.png` (altezze a 16 bit, il nord in alto) e `farland.json` (dove si trova l'angolo sud-ovest, la dimensione delle celle, l'altezza minima e massima e il livello del mare). Con [Estendi la mappa](../../options/graphics/terrain-grass.md#extend-map) attivato, intorno alla mappa viene disegnato quel territorio al posto di colline e coste inventate, raccordandosi a partire dal bordo della mappa.
 
-## Hints for the far land <!-- #hints-for-the-far-land -->
+## Indicazioni per le terre lontane <!-- #hints-for-the-far-land -->
 
-Without stored far land, a map can still say what lies beyond its edges: `water.json`'s `farland` is a list of hints that Extend map follows. Each has a `kind`, a direction (`toward`: a compass name such as `"east"` or degrees; north is the top of the map) and how wide an angle it covers, seen from the map's middle (`spread`, 90 degrees by default):
+Anche senza terre lontane allegate, una mappa può dire che cosa c'è oltre i suoi bordi: `farland` di `water.json` è un elenco di indicazioni che Estendi la mappa segue. Ognuna ha un `kind`, una direzione (`toward`: un punto della bussola come `"east"` oppure dei gradi; il nord è il lato alto della mappa) e l'ampiezza dell'angolo che copre, visto dal centro della mappa (`spread`, 90 gradi in modo predefinito):
 
-- **`sea`:** sea beyond that side, with its own coast; `level` sets its height where the map has no sea of its own.
-- **`land`:** dry land, no sea.
-- **`mountains`:** high ranges.
-- **`lowland`:** gentle land, without the wild hills.
-- **`river`:** the river that leaves the map nearest `at` (or every one on that side) bends toward that direction as it runs on.
+- **`sea`:** mare oltre quel lato, con una costa propria; `level` ne imposta l'altezza dove la mappa non ha un mare suo.
+- **`land`:** terra asciutta, niente mare.
+- **`mountains`:** alte catene montuose.
+- **`lowland`:** terra dolce, senza le colline aspre.
+- **`river`:** il fiume che esce dalla mappa più vicino ad `at` (o tutti quelli su quel lato), proseguendo, piega verso quella direzione.
 
-`from` sets how far beyond the edge (in tiles, at least 8) the hint is at full strength, and `weight` how strong it is. A map without hints shows the far land as before.
+`from` imposta a quale distanza dal bordo (in caselle, almeno 8) l'indicazione ha piena forza, e `weight` quanto è forte. Una mappa senza indicazioni mostra le terre lontane come prima.
 
-## The water checks <!-- #the-water-checks -->
+## I controlli sull'acqua <!-- #the-water-checks -->
 
-When a map folder is built, its water is checked, and the build's report (`water`) and `wkbai --author describe` list what was found, with places in metres:
+Quando una cartella di mappa viene compilata, la sua acqua viene controllata, e il resoconto della compilazione (`water`) e `wkbai --author describe` elencano ciò che è stato trovato, con le posizioni in metri:
 
-- **Lakes:** how big and deep each one is, and whether it is the sea or a lake. A lake that leaks off the map's edge, runs into the next valley far beyond where it is painted, floods over half the map or drowns a lower lake is a warning, as is a puddle: a large lake less than a metre deep everywhere.
-- **Rivers:** how much of each one's course has water, its longest dry stretch, any place where its water rises downstream (a dam across it), and its speed. Painted river tiles that stay dry are named.
-- **Falls and rapids:** every waterfall that will be drawn, with its width and drop, every placed fall that draws nothing, and the steep stretches drawn as white water.
-- **Rivers leaving the map,** and every far-land hint; a river hint with no river leaving the map there is a warning.
+- **Laghi:** quanto è grande e profondo ciascuno, e se è il mare o un lago. Un lago che trabocca dal bordo della mappa, finisce nella valle accanto ben oltre il punto in cui è dipinto, allaga più di metà della mappa o sommerge un lago più basso è un avviso, e lo è anche una pozza: un lago grande ma profondo ovunque meno di un metro.
+- **Fiumi:** quanta parte del corso di ciascuno ha acqua, il suo tratto asciutto più lungo, ogni punto in cui l'acqua sale verso valle (uno sbarramento di traverso) e la sua velocità. Le caselle dipinte come fiume che restano asciutte vengono nominate.
+- **Cascate e rapide:** ogni cascata che verrà disegnata, con larghezza e dislivello, ogni cascata posizionata che non disegna nulla e i tratti ripidi disegnati come acque bianche.
+- **I fiumi che escono dalla mappa** e ogni indicazione per le terre lontane; un'indicazione di fiume dove nessun fiume esce dalla mappa è un avviso.
 
-## Placement and fairness checks <!-- #placement-and-fairness-checks -->
+## Controlli su posizioni ed equilibrio <!-- #placement-and-fairness-checks -->
 
-The build's report (`placement`, `fairness`) and `wkbai --author describe`, for original maps too, check the objects:
+Il resoconto della compilazione (`placement`, `fairness`) e `wkbai --author describe`, anche per le mappe originali, controllano gli oggetti:
 
-- **Placement:** every building against the game's own building rules, as if a peasant were putting it down there: ground, slope, room and its town. Each one that fails is named with its place. Units standing inside a building or in deep water, and resources on a building's ground, are named too.
-- **Fairness:** for each base, the wood, gold, stone and food within 200 m (`bases.fairnessRadiusM`), the ground it could farm and its nearest rival. Where the poorest base has less than three quarters of the richest's wood, gold or stone, it is a warning.
+- **Posizioni:** ogni edificio secondo le regole di costruzione del gioco, come se un contadino lo stesse piazzando lì: terreno, pendenza, spazio e la sua città. Quelli che non le rispettano vengono nominati con la loro posizione. Vengono nominate anche le unità che si trovano dentro un edificio o in acqua profonda, e le risorse sul terreno di un edificio.
+- **Equilibrio:** per ogni base, la legna, l'oro, la pietra e il cibo entro 200 m (`bases.fairnessRadiusM`), il terreno che potrebbe coltivare e il rivale più vicino. Se la base più povera ha meno di tre quarti della legna, dell'oro o della pietra di quella più ricca, è un avviso.
 
-The materials are data: `Maps\Materials\All_Textures.json` for the game's textures; a mod or texture set brings its own file of the same kind for its texture database.
+I materiali sono dati: `Maps\Materials\All_Textures.json` per le texture del gioco; una mod o una serie di texture porta un proprio file dello stesso tipo per il suo archivio di texture.
 
-## Heightmaps and real land <!-- #heightmaps-and-real-land -->
+## Mappe di altezze e territori reali <!-- #heightmaps-and-real-land -->
 
-- **A heightmap picture** (`wkbai --author heightmap`): a grey picture (PNG of 8 or 16 bits, a raw file, an SRTM `.hgt` or a GeoTIFF), cropped and fitted to a range of heights, becomes the base of the plan (`layers\source.png`). The plan's shapes are blended with it, so rivers and passes can be carved into it.
-- **Real land** (`wkbai --author elevation`): elevation data of a real place, from Copernicus GLO-30 GeoTIFF or SRTM `.hgt` files, or for Great Britain the Ordnance Survey's OS Terrain 50 (`.asc` tiles on the British National Grid, `"source": "os-terrain-50"`), fitted to the map: squeezed to the map's size, its slopes kept or made steeper, flattened where too steep to play, and the sea found. wkbai never downloads anything: without the files, `wkbai --author elevation-tiles` names the tiles the place needs, with where to get them, their size and their licence. The data's licence and the credit it asks for go into `map.json`'s references; keep them when you share the map. Maps of real places may carry more credits, for example for their woods and rivers, under `region.data`.
+- **L'immagine di una mappa di altezze** (`wkbai --author heightmap`): un'immagine in grigio (PNG a 8 o 16 bit, un file grezzo, un `.hgt` SRTM o un GeoTIFF), ritagliata e adattata a un intervallo di altezze, diventa la base del piano (`layers\source.png`). Le forme del piano vengono fuse con essa, quindi vi si possono scavare fiumi e passi.
+- **Un territorio reale** (`wkbai --author elevation`): dati altimetrici di un luogo reale, da file GeoTIFF Copernicus GLO-30 o `.hgt` SRTM, oppure per la Gran Bretagna da OS Terrain 50 dell'Ordnance Survey (riquadri `.asc` sulla British National Grid, `"source": "os-terrain-50"`), adattati alla mappa: compressi alle sue dimensioni, con i pendii conservati o resi più ripidi, spianati dove sono troppo ripidi per giocare, e con il mare individuato. wkbai non scarica mai nulla: se i file mancano, `wkbai --author elevation-tiles` nomina i riquadri necessari per quel luogo, dove trovarli, le loro dimensioni e la loro licenza. La licenza dei dati e la citazione che richiede vanno nei riferimenti di `map.json`; conservale quando condividi la mappa. Le mappe di luoghi reali possono riportare altre citazioni, per esempio per i boschi e i fiumi, sotto `region.data`.
 
-## The build folder <!-- #the-build-folder -->
+## La cartella build <!-- #the-build-folder -->
 
-Before a map folder can be played, wkbai builds it into `build\` inside the folder: a map, a level and the water in the form the game loads, with a report of what it found. It does this by itself when the folder is new, when something in it changed, or when a new version of wkbai builds maps differently (as the one that brought [the ground from rules](#the-ground-from-rules) does), so the first load after a change takes a moment longer. In the skirmish lobby this happens in the background, under a "Preparing the map" window with a progress bar ([the map list](../frontend/skirmish/settings.md#the-map-list)). You can delete `build\` at any time, or leave it out when you share the map; shared with it, the map loads on the other computer without being built again, if it keeps its name and place among the maps, nothing in it changed and both computers have the same version of wkbai.
+Prima che una cartella di mappa si possa giocare, wkbai la compila in `build\` al suo interno: una mappa, un livello e l'acqua nella forma che il gioco carica, con un resoconto di ciò che ha trovato. Lo fa da solo quando la cartella è nuova, quando qualcosa al suo interno è cambiato o quando una nuova versione di wkbai compila le mappe in modo diverso (come quella che ha introdotto [il terreno dalle regole](#the-ground-from-rules)), quindi il primo caricamento dopo una modifica dura un po' di più. Nella sala della schermaglia questo avviene in secondo piano, sotto una finestra «Preparazione della mappa» con una barra di avanzamento ([l'elenco delle mappe](../frontend/skirmish/settings.md#the-map-list)). Puoi eliminare `build\` quando vuoi, o tralasciarla quando condividi la mappa; se la includi, la mappa si carica sull'altro computer senza essere compilata di nuovo, purché mantenga il suo nome e il suo posto tra le mappe, nulla al suo interno sia cambiato ed entrambi i computer abbiano la stessa versione di wkbai.
 
-The build numbers the players as the original maps do (the Neutral Player 1026, the players from 1027), so the game's rules that name a player work on maps made in wkbai too: for example a cart that has lost its driver, the AI's diplomacy and the buildings along paths. Map folders built by an older wkbai are built again once, the first time they are loaded.
+La compilazione numera i giocatori come le mappe originali (il Neutral Player 1026, i giocatori da 1027), così le regole del gioco che nominano un giocatore funzionano anche sulle mappe create in wkbai: per esempio un carretto rimasto senza conducente, la diplomazia dell'IA e gli edifici lungo i sentieri. Le cartelle di mappa compilate da un wkbai più vecchio vengono ricompilate una volta, al loro primo caricamento.
 
-## Cliffs across the diagonal <!-- #cliffs-across-the-diagonal -->
+## Scarpate in diagonale <!-- #cliffs-across-the-diagonal -->
 
-The game draws each 5 m tile as two triangles. The original game always cuts every tile along the same diagonal, so a cliff or a steep coast that runs the other way across the grid comes out saw-toothed, one step per tile. On wkbai's own maps each tile is cut along the diagonal whose corners lie closest in height, so such a cliff is one straight face; with [terrain tessellation](../../options/graphics/terrain-grass.md#terrain-tessellation) on, the smoothed ground keeps to those faces. A cliff at another angle (not along a row, a column or a diagonal) still steps a little; ramping its heights over a few metres evens it out.
+Il gioco disegna ogni casella di 5 m come due triangoli. Il gioco originale taglia sempre ogni casella lungo la stessa diagonale, quindi una scarpata o una costa ripida che attraversa la griglia nell'altro senso risulta a denti di sega, un gradino per casella. Sulle mappe di wkbai ogni casella è tagliata lungo la diagonale i cui angoli hanno le altezze più vicine, e una scarpata del genere è un'unica parete dritta; con la [tassellazione del terreno](../../options/graphics/terrain-grass.md#terrain-tessellation) attivata, il terreno arrotondato rispetta quelle pareti. Una scarpata con un'altra angolazione (non lungo una riga, una colonna o una diagonale) fa ancora qualche piccolo gradino; se distribuisci il suo dislivello su qualche metro, si uniforma.
 
-`map.json`'s `heights.split` sets the cut: `"auto"` the new one, `"fixed"` the original's. Without it, maps made in wkbai (and original maps saved from the editor) take `"auto"`; imported maps (below) keep `"fixed"`, and the original maps themselves are drawn as they always were. The editor's height brushes update the cuts as you paint.
+`heights.split` di `map.json` imposta il taglio: `"auto"` quello nuovo, `"fixed"` quello dell'originale. Se manca, le mappe create in wkbai (e le mappe originali salvate dall'editor) usano `"auto"`; le mappe importate (vedi sotto) mantengono `"fixed"`, e le mappe originali stesse sono disegnate come sempre. I pennelli delle altezze dell'editor aggiornano i tagli mentre dipingi.
 
-The game follows the cut too:
+Anche il gioco segue il taglio:
 
-- **Units stand on the ground as it is drawn**, so nothing floats over or sinks into a cliff's cut corner.
-- **A cliff top's cut corners can be walked on:** a tile at the top whose flat half lies level counts by that half. The cliff itself still blocks, and so does the flat half at its foot.
-- **Ray-traced shadows** fall from the cliffs as they are drawn.
-- **A cliff tile's flat half** shows the ground of the plateau or the valley floor beside it instead of the cliff's picture, so the cliff's edge runs along the diagonal too.
+- **Le unità poggiano sul terreno così com'è disegnato**, quindi nulla fluttua sopra l'angolo tagliato di una scarpata né vi affonda.
+- **Sugli angoli tagliati in cima a una scarpata si può camminare:** per una casella in cima la cui metà piatta è in piano conta quella metà. La scarpata vera e propria continua a bloccare, e così la metà piatta ai suoi piedi.
+- **Le ombre in ray tracing** cadono dalle scarpate così come sono disegnate.
+- **La metà piatta di una casella di scarpata** mostra il terreno dell'altopiano o del fondovalle accanto invece dell'immagine della scarpata, così anche il bordo della scarpata corre lungo la diagonale.
 
-## Importing an original map <!-- #importing-an-original-map -->
+## Importare una mappa originale <!-- #importing-an-original-map -->
 
-`wkbai --author import "<level>"` turns an original map (for example `2 Player 4 Peaks.lvl`) into a map folder in `saved\Maps`, with every tile kept as it was. An imported map plays exactly as the original. Saving an original map from the editor also makes a map folder of it, with your changes in it.
+`wkbai --author import "<level>"` trasforma una mappa originale (per esempio `2 Player 4 Peaks.lvl`) in una cartella di mappa in `saved\Maps`, con ogni casella com'era. Una mappa importata si gioca esattamente come l'originale. Anche salvando una mappa originale dall'editor se ne ottiene una cartella di mappa, con le tue modifiche.
 
-## The catalog and describe <!-- #the-catalog-and-describe -->
+## Il catalogo e la descrizione <!-- #the-catalog-and-describe -->
 
-Two commands help a map maker see what can go on a map and what is on one. They run without opening the game's window and write their answer as JSON:
+Due comandi aiutano chi crea mappe a vedere che cosa può stare su una mappa e che cosa c'è su una mappa. Funzionano senza aprire la finestra del gioco e scrivono la risposta in JSON:
 
-- `wkbai --author catalog`: everything that can go on a map, read from the game set and the texture databases that are loaded (so a mod's units and textures are in it): every unit, building and object by kind, with its footprint and what it holds; every group of ground textures with its kind of terrain, how units pass over it and which textures may border it; the skies, the trees and the limits of a map's size. The [generated transitions](#generated-transitions) are counted (`generatedGroups`), not listed with the game's groups. `--mod <name>` reads one mod, `--mod none` the game alone.
-- `wkbai --author describe "<map>"`: a map, either a folder or an original level, in numbers: its size, its heights and slopes, its water, how much of each ground it has, and its objects by kind and player. `--png <file>` also draws it from above.
-- `wkbai --author <folder>` builds a map folder; its report, with any warnings and the tiles they are about, is `report.json` in its `build` folder.
+- `wkbai --author catalog`: tutto ciò che può stare su una mappa, letto dai dati di gioco e dagli archivi di texture caricati (quindi comprende le unità e le texture di una mod): ogni unità, edificio e oggetto per tipo, con la sua pianta e ciò che contiene; ogni gruppo di texture del terreno con il suo tipo di terreno, come lo attraversano le unità e quali texture possono confinare con esso; i cieli, gli alberi e i limiti alle dimensioni di una mappa. Le [transizioni generate](#generated-transitions) vengono contate (`generatedGroups`), non elencate con i gruppi del gioco. `--mod <name>` legge una mod, `--mod none` solo il gioco.
+- `wkbai --author describe "<map>"`: una mappa, che sia una cartella o un livello originale, in numeri: le dimensioni, le altezze e le pendenze, l'acqua, quanto ha di ogni terreno e gli oggetti per tipo e giocatore. `--png <file>` la disegna anche dall'alto.
+- `wkbai --author <folder>` compila una cartella di mappa; il resoconto, con gli eventuali avvisi e le caselle a cui si riferiscono, è `report.json` nella sua cartella `build`.
 
-## The map check and previews <!-- #the-map-check-and-previews -->
+## Il controllo della mappa e le anteprime <!-- #the-map-check-and-previews -->
 
-`wkbai --author check "<map>"` checks a map, a folder or an original level, in one pass, and names each problem with its place in metres, how serious it is (an error: the map can't be played as meant; a warning: it should be fixed; or worth knowing) and a suggested fix:
+`wkbai --author check "<map>"` controlla in un solo passaggio una mappa, che sia una cartella o un livello originale, e nomina ogni problema con la sua posizione in metri, la sua gravità (un errore: la mappa non si può giocare come previsto; un avviso: andrebbe corretto; oppure è solo bene saperlo) e una correzione suggerita:
 
-- **Players:** a player with no units or buildings, or no start camera.
-- **The land:** how much of it a peasant can walk on, what blocks the rest (slopes, terrain, water), and land cut off from the main land. Cut-off land with buildings, units, gold or stone on it is a warning, with a ramp to reach it as the fix.
-- **Ways between the starts:** for every two starts, their distance, the way by land and how much longer it is, and its narrowest point. Starts with no way by land between them are an error.
-- **Placement, water and fairness:** as in [the water checks](#the-water-checks) and [the placement and fairness checks](#placement-and-fairness-checks), and also each start's nearest rival by land, the high ground near each start, narrow passes and how symmetric the map is.
-- **Seams:** tiles whose ground pictures don't join, with the ground that would bridge them.
+- **Giocatori:** un giocatore senza unità né edifici, o senza telecamera iniziale.
+- **Il territorio:** quanta parte può percorrerne un contadino, che cosa blocca il resto (pendii, terreno, acqua) e le aree isolate dal territorio principale. Un'area isolata con edifici, unità, oro o pietra è un avviso, e la correzione è una rampa per raggiungerla.
+- **Vie tra le partenze:** per ogni coppia di partenze, la distanza, la via di terra e di quanto è più lunga, e il suo punto più stretto. Partenze senza una via di terra tra loro sono un errore.
+- **Posizioni, acqua ed equilibrio:** come nei [controlli sull'acqua](#the-water-checks) e nei [controlli su posizioni ed equilibrio](#placement-and-fairness-checks), e inoltre il rivale più vicino via terra a ogni partenza, le alture vicino a ogni partenza, i passaggi stretti e quanto è simmetrica la mappa.
+- **Stacchi:** le caselle le cui immagini del terreno non combaciano, con il terreno che le raccorderebbe.
 
-`--out <file>` writes the report as JSON; `--png <file>` draws the problems on the map.
+`--out <file>` scrive il resoconto in JSON; `--png <file>` disegna i problemi sulla mappa.
 
-`wkbai --author preview "<map>" --dir <folder>` draws the map from above in about a second: its relief, where units can walk (with the ways between the starts and their narrowest points), its water, the fairness circles round the bases, the problems, and the minimap. It also writes cameras above the ground for each start, the first problems, each side and the water (its falls, lakes and the river near the middle), for in-game pictures. The game takes those pictures without its interface, in clear weather, at the Ultra settings with the far land and the whole map in view. With [`hiddenWindow`](../../options/config-file.md#hiddenwindow) the game takes such pictures without showing its window.
+`wkbai --author preview "<map>" --dir <folder>` disegna in circa un secondo la mappa dall'alto: il rilievo, dove possono camminare le unità (con le vie tra le partenze e i loro punti più stretti), l'acqua, i cerchi dell'equilibrio intorno alle basi, i problemi e la minimappa. Scrive anche delle inquadrature sopra il terreno per ogni partenza, i primi problemi, ogni lato e l'acqua (le cascate, i laghi e il fiume vicino al centro), per ottenere immagini dal gioco. Il gioco le scatta senza interfaccia, con tempo sereno, con le impostazioni Ultra, le terre lontane e l'intera mappa in vista. Con [`hiddenWindow`](../../options/config-file.md#hiddenwindow) il gioco scatta queste immagini senza mostrare la sua finestra.
 
-## Designing maps with an AI assistant <!-- #designing-maps-with-an-ai-assistant -->
+## Progettare mappe con un assistente IA <!-- #designing-maps-with-an-ai-assistant -->
 
-The source code's `tools\agent` folder has a second server for AI assistants such as Claude Code, `wkbai_author_mcp.py`, beside the one for [agent control](../../options/agent-control.md). It lets an assistant design maps: look things up in the catalog, describe existing maps, make a new map folder, import an original map, read and change a folder's `map.json`, plan and make the land ([the land from a plan](#the-land-from-a-plan)), set the water (lakes, waterways and their speeds, seas, falls and [hints for the far land](#hints-for-the-far-land)) and read [the water checks](#the-water-checks), set the [tides](tides.md) and read what spring low water does, set the [climate](climate.md) and read what the map's latitude and tiles give, lay out the [bases](#bases-from-rules) and the [woods and resources](#woods-and-resources-from-rules) and read the [placement and fairness checks](#placement-and-fairness-checks), paint the ground by rules ([the ground from rules](#the-ground-from-rules)), bring in a heightmap or real land ([heightmaps and real land](#heightmaps-and-real-land)), build it, and [check it and draw previews](#the-map-check-and-previews), with pictures from the game itself. It can also open a map in the game and change it there: heights (with ramps up cliffs), ground, lakes and objects, check it, take pictures, undo and save. Each change is one undo step of the map editor's. This goes through [agent control](../../options/agent-control.md#changing-a-map). Before it uses real elevation data, it tells you which files it needs and where they come from, so you decide whether to fetch them. The game it opens runs with its window hidden unless you ask to see it. Its maps go into a work folder of its own, or into your own folder's `saved\Maps` so that Skirmish lists them. The file's own notes say how to set it up.
+La cartella `tools\agent` del codice sorgente contiene un secondo server per assistenti IA come Claude Code, `wkbai_author_mcp.py`, accanto a quello per il [controllo da agente](../../options/agent-control.md). Permette a un assistente di progettare mappe: consultare il catalogo, descrivere mappe esistenti, creare una nuova cartella di mappa, importare una mappa originale, leggere e modificare il `map.json` di una cartella, pianificare e creare il territorio ([il territorio da un piano](#the-land-from-a-plan)), impostare l'acqua (laghi, corsi d'acqua con le loro velocità, mari, cascate e [indicazioni per le terre lontane](#hints-for-the-far-land)) e leggere [i controlli sull'acqua](#the-water-checks), impostare le [maree](tides.md) e leggere che cosa fa la bassa marea viva, impostare il [clima](climate.md) e leggere quale risulta dalla latitudine e dalle caselle della mappa, disporre le [basi](#bases-from-rules) e i [boschi e le risorse](#woods-and-resources-from-rules) e leggere i [controlli su posizioni ed equilibrio](#placement-and-fairness-checks), dipingere il terreno secondo regole ([il terreno dalle regole](#the-ground-from-rules)), inserire una mappa di altezze o un territorio reale ([mappe di altezze e territori reali](#heightmaps-and-real-land)), compilare la mappa, [controllarla e disegnarne le anteprime](#the-map-check-and-previews), con immagini prese dal gioco stesso. Può anche aprire una mappa nel gioco e modificarla lì: altezze (con rampe sulle scarpate), terreno, laghi e oggetti, controllarla, scattare immagini, annullare e salvare. Ogni modifica è un passo da annullare dell'editor di mappe. Tutto questo passa per il [controllo da agente](../../options/agent-control.md#changing-a-map). Prima di usare dati altimetrici reali, ti dice quali file gli servono e da dove vengono, così decidi tu se procurarli. Il gioco che apre funziona con la finestra nascosta, a meno che tu non chieda di vederla. Le sue mappe vanno in una cartella di lavoro propria, oppure in `saved\Maps` nella tua cartella personale, così Schermaglia le elenca. Le note all'interno del file spiegano come configurarlo.
 
-`tools\agent\MAP_AUTHORING.md` is the assistant's guide: what to ask about the climate and the water, the order of the steps, and the rule that every stream starts at a spring and runs to a lake or the sea. The one exception is a great river that comes in from beyond the map and floods every year, like the Nile, where the climate and latitude fit a river oasis. `tools\agent\examples` holds two worked maps, 3 Player Fallen City and a Nile valley, as recipes: the assistant's steps in order, with notes on each choice. `run_recipe.py` replays such a recipe from start to finish.
+`tools\agent\MAP_AUTHORING.md` è la guida dell'assistente: che cosa chiedere sul clima e sull'acqua, l'ordine dei passi e la regola per cui ogni corso d'acqua nasce da una sorgente e arriva a un lago o al mare. L'unica eccezione è un grande fiume che arriva da oltre la mappa e straripa ogni anno, come il Nilo, dove il clima e la latitudine sono adatti a un'oasi fluviale. `tools\agent\examples` contiene due mappe già svolte, 3 Player Fallen City e una valle del Nilo, come ricette: i passi dell'assistente in ordine, con note su ogni scelta. `run_recipe.py` riesegue una ricetta del genere dall'inizio alla fine.
 
-## In multiplayer <!-- #in-multiplayer -->
+## In multigiocatore <!-- #in-multiplayer -->
 
-A map folder counts as game logic, like a level: every player needs the same copy, or the lobby says the logic doesn't match ([mods in multiplayer](../../mechanics/mods.md#mods-in-multiplayer)).
+Una cartella di mappa conta come logica di gioco, al pari di un livello: tutti i giocatori devono averne la stessa copia, altrimenti la sala dice che la logica non corrisponde ([le mod in multigiocatore](../../mechanics/mods.md#mods-in-multiplayer)).
 
-> wkbai: the original game has no map folders; its maps are a `.bcm` map and a `.lvl` level in its archives. wkbai still reads those, and the editor can still save them ([saving in the original format](saving.md#saving-in-the-original-format)).
+> wkbai: il gioco originale non ha cartelle di mappa; le sue mappe sono una mappa `.bcm` e un livello `.lvl` nei suoi archivi. wkbai continua a leggerli, e l'editor può ancora salvarli ([salvare nel formato originale](saving.md#saving-in-the-original-format)).

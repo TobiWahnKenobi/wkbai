@@ -28,21 +28,21 @@ blueprint: Trading Post
 
 ## Ruolo <!-- #role -->
 
-The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and offers the [Shared Vision](../upgrades/reconnaissance.md) research. It sees far (sight 30).
+Nella stazione commerciale ingaggi esploratori, barbari e barbari vandavar, e trovi la ricerca [Visuale condivisa](../upgrades/reconnaissance.md). Vede lontano (raggio visivo 30).
 
 ## Effetto <!-- #what-it-does -->
 
-- **Trade:** [Merchants](../units/merchant.md) load goods at a Trading Post (1 every 2 seconds, up to 10) and carry them to a Village, Warehouse or Manor-type building. Each trip brings gold: the goods × the distance ÷ 400, plus the distance ÷ 50, plus 50 if the post is an enemy's.
-- **Tributes:** while you own one, you can send food, materials or gold to other players ([tributes](../mechanics/diplomacy.md#tributes)).
-- **Lookout:** it sees far (sight 30, about 150 m).
-- **Hires** scouts, barbarians and Vandavar Barbarian raiders, and offers [Shared Vision](../upgrades/reconnaissance.md).
+- **Commercio:** i [mercanti](../units/merchant.md) caricano merci in una stazione commerciale (1 ogni 2 secondi, fino a 10) e le portano a un villaggio, a un magazzino o a una residenza. Ogni viaggio frutta oro: merci × distanza ÷ 400, più distanza ÷ 50, più 50 se la stazione è di un nemico.
+- **Tributi:** finché ne possiedi una, puoi inviare cibo, materiali od oro ad altri giocatori ([tributi](../mechanics/diplomacy.md#tributes)).
+- **Vedetta:** vede lontano (raggio visivo 30, circa 150 m).
+- **Ingaggia** esploratori, barbari e barbari vandavar, e offre la ricerca [Visuale condivisa](../upgrades/reconnaissance.md).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The trading post hires scouts, barbarians and Vandavar Barbarian raiders, and of
 
 ## Consigli <!-- #tips -->
 
-- A cheap way to get a scout out early.
-- The further the post from where the merchants deliver, the more each trip is worth: 400 m makes a full load worth about 18 gold.
-- Barbarians and Vandavar Barbarian raiders need the Pagan buildings (Maypole, Sacred Grove).
+- Un modo economico per mandare presto in giro un esploratore.
+- Più la stazione è lontana dal luogo di consegna dei mercanti, più vale ogni viaggio: a 400 m un carico pieno vale circa 18 oro.
+- Barbari e barbari vandavar richiedono gli edifici pagani (albero di maggio, bosco sacro).

@@ -8,13 +8,13 @@ translation-of: bfe497faf68f
 
 ## Ruolo <!-- #role -->
 
-Sends a unit through a dark portal that your [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) has opened ([Create Dark Portal](dark-portal.md)): it steps in beside the caster and comes out at the far portal.
+Manda un'unità attraverso un portale oscuro aperto dal tuo [arcidruido](../units/arch-druid.md) o dalla tua [somma sacerdotessa](../units/high-priestess.md) ([Creare un portale oscuro](dark-portal.md)): entra accanto all'incantatore ed esce dal portale lontano.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** one of your own portals. Right-click it with the units selected; the cursor changes over your portal.
-- **Effect:** each unit walks into the portal and appears 5 m in front of the other one.
-- **Limits:** a pair of portals carries 1200 hit points' worth of units: each unit uses up as much as it has hit points. When that runs out both portals close, and the unit that used up the last of it stays behind. Only the portal beside the caster sends units on; the far one is the way out.
+- **Bersaglio:** uno dei tuoi portali. Fai clic destro su di esso con le unità selezionate; sopra un tuo portale il cursore cambia.
+- **Effetto:** ogni unità entra nel portale e riappare 5 m davanti all'altro.
+- **Limiti:** una coppia di portali trasporta unità per un totale di 1200 punti vita: ogni unità ne consuma tanti quanti ne ha. Quando sono esauriti entrambi i portali si chiudono, e l'unità che ha consumato gli ultimi resta indietro. Solo il portale accanto all'incantatore fa passare le unità; quello lontano è l'uscita.
 
 ## Disponibile in <!-- #offered-by -->
 

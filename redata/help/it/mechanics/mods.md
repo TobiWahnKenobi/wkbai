@@ -1,84 +1,84 @@
 ---
-title: Mods
+title: Mod
 order: 230
 translation-of: dc624d97d3bb
 ---
 
-# Mods <!-- #mods -->
+# Mod <!-- #mods -->
 
-A mod adds to or replaces the game's files. wkbai reads the rules from the game set, so a mod can change nearly every rule on these pages. How to switch mods on and off is in [the Mods screen](help:ui/frontend/mods).
+Una mod aggiunge file al gioco o ne sostituisce alcuni. wkbai legge le regole dai dati di gioco, quindi una mod può cambiare quasi tutte le regole descritte in queste pagine. Come attivare e disattivare le mod è spiegato in [la schermata Mod](help:ui/frontend/mods).
 
-## What a mod can change <!-- #what-a-mod-can-change -->
+## Che cosa può cambiare una mod <!-- #what-a-mod-can-change -->
 
-| Kind | What it changes |
+| Tipo | Che cosa cambia |
 |---|---|
-| **The game set** (`Warrior Kings Game Set\*.cpp`, `.gsf`) | the rules: units, buildings, costs, hit points, damage, research, upkeep, alignment, victory, the AI's scripts |
-| **Maps and levels** | new maps, campaign levels, scenarios; also wkbai's own [map folders](../ui/editor/map-format.md) in the mod's `Maps` folder |
-| **Models, textures, sounds, music** | how things look and sound (wkbai also takes `.png`, `.dds` and `.ktx2` textures of any size in place of the originals) |
-| **Lua scripts** | the menus and the in-game interface; new menu entries and screens |
-| **Campaigns** (`Campaigns\<id>\campaign.json`, format 3) | new campaigns beside Kingmaker, or Kingmaker changed ([making campaigns and missions](campaigns-and-missions.md)) |
-| **Texts** (`Languages\Add\<name>.txt`, format 3) | new lines of the game's texts, or lines changed, by key (below) |
-| **Lua AIs** (`LuaAI\<name>.lua`) | new computer players, chosen per position in the lobby ([AI opponents](ai-opponents.md)) |
+| **I dati di gioco** (`Warrior Kings Game Set\*.cpp`, `.gsf`) | le regole: unità, edifici, costi, punti vita, danni, ricerche, consumo di cibo, allineamento, vittoria, gli script dell'IA |
+| **Mappe e livelli** | nuove mappe, livelli di campagna, scenari; anche le [cartelle di mappa](../ui/editor/map-format.md) proprie di wkbai, nella cartella `Maps` della mod |
+| **Modelli, texture, suoni, musica** | l'aspetto e il suono delle cose (wkbai accetta anche texture `.png`, `.dds` e `.ktx2` di qualsiasi dimensione al posto delle originali) |
+| **Script Lua** | i menu e l'interfaccia di gioco; nuove voci di menu e nuove schermate |
+| **Campagne** (`Campaigns\<id>\campaign.json`, formato 3) | nuove campagne accanto a Kingmaker, o Kingmaker modificata ([creare campagne e missioni](campaigns-and-missions.md)) |
+| **Testi** (`Languages\Add\<name>.txt`, formato 3) | nuove righe dei testi del gioco, o righe modificate, tramite chiave (sotto) |
+| **IA Lua** (`LuaAI\<name>.lua`) | nuovi giocatori IA, da scegliere per ogni posizione nella sala ([avversari IA](ai-opponents.md)) |
 
-- A mod ships only its own files. A file with the same path as a game file replaces it.
-- The help's tables of costs and hit points read the loaded game set, so they show a mod's own numbers.
-- **wkbai's own fixes to the game set** are kept in a folder of patches (`Warrior Kings Game Set\wkbai patches`) that loads after the game set. A mod can replace a patch with its own copy, or add patches of its own. The current patches fix the King of the Hill ending, make lightning only scratch buildings, add the winter crafts bonus, and let snow on a roof protect a building from fire (`Snow and Fire.cpp`, [rain and snow on burning buildings](seasons-weather.md#rain-and-snow-on-burning-buildings)).
-- WKB.exe knows a few dozen script keywords that no shipped script uses. wkbai supports all of them, so mods written for the original that use them work.
+- Una mod contiene solo i propri file. Un file con lo stesso percorso di un file del gioco lo sostituisce.
+- Le tabelle dei costi e dei punti vita di questa guida leggono i dati di gioco caricati, quindi mostrano i numeri della mod.
+- **Le correzioni di wkbai ai dati di gioco** stanno in una cartella di patch (`Warrior Kings Game Set\wkbai patches`) che viene caricata dopo i dati di gioco. Una mod può sostituire una patch con una sua copia o aggiungerne altre. Le patch attuali correggono il finale di Re della collina, fanno sì che i fulmini scalfiscano soltanto gli edifici, aggiungono il bonus invernale dell'artigianato e fanno in modo che la neve sul tetto protegga un edificio dal fuoco (`Snow and Fire.cpp`, [pioggia e neve sugli edifici in fiamme](seasons-weather.md#rain-and-snow-on-burning-buildings)).
+- WKB.exe conosce qualche decina di parole chiave per gli script che nessuno script originale usa. wkbai le supporta tutte, quindi le mod scritte per l'originale che le usano funzionano.
 
-## Replacing models and textures <!-- #replacing-models-and-textures -->
+## Sostituire modelli e texture <!-- #replacing-models-and-textures -->
 
-wkbai reads more kinds of model and texture than the original, so a mod can bring new art without the game's old tools.
+wkbai legge più tipi di modelli e texture dell'originale, quindi una mod può portare una grafica nuova senza i vecchi strumenti del gioco.
 
-- **glTF models:** a file `X.glb` or `X.gltf` beside a game model `X.mesh3`, at the same path, is drawn in its place. It may be in a mod, or in the `saved` folder of [your own folder](../files.md#your-own-folder). A glTF model has at most 65,535 vertices and no animation of its own, and keeps the original model's attachment points (flags, smoke, the place where new units appear).
-- **Exporting the game's models:** `"exportGltf": ["Warrior Kings Game Set\\Buildings\\Manor"]` in `wkconfig.json` writes each model of that folder and its subfolders (or a single `.mesh3` named there) as a `.glb` file into the `exported` folder of your own folder, at its own path. wkbai then closes. Take the setting out again afterwards. Edit an exported model and put it into `saved` at the same path to try it, for example `saved\Warrior Kings Game Set\Buildings\Manor\Fully Built\DEFAULT.glb`.
-- **Material maps:** beside a texture `T.tga`, the files `T_albedo`, `T_normal`, `T_orm` (ambient occlusion, roughness and metalness) and `T_emissive` (light of its own, such as lit windows), each `.png`, `.tga`, `.dds` or `.ktx2`, give the enhanced renderer more detail for every model that uses that texture. They show best with [Model highlights](../options/graphics/models.md#model-highlights) on. A `T_height` map adds relief ([parallax occlusion mapping](../options/graphics/models.md#parallax-occlusion-mapping-models)).
+- **Modelli glTF:** un file `X.glb` o `X.gltf` accanto a un modello del gioco `X.mesh3`, nello stesso percorso, viene disegnato al suo posto. Può stare in una mod o nella cartella `saved` della [tua cartella](../files.md#your-own-folder). Un modello glTF ha al massimo 65.535 vertici e nessuna animazione propria, e conserva i punti di aggancio del modello originale (bandiere, fumo, il posto in cui compaiono le nuove unità).
+- **Esportare i modelli del gioco:** `"exportGltf": ["Warrior Kings Game Set\\Buildings\\Manor"]` in `wkconfig.json` scrive ogni modello di quella cartella e delle sue sottocartelle (o un singolo `.mesh3` indicato lì) come file `.glb` nella cartella `exported` della tua cartella, nel suo stesso percorso. Poi wkbai si chiude. In seguito togli di nuovo l'impostazione. Modifica un modello esportato e mettilo in `saved`, nello stesso percorso, per provarlo, per esempio `saved\Warrior Kings Game Set\Buildings\Manor\Fully Built\DEFAULT.glb`.
+- **Mappe dei materiali:** accanto a una texture `T.tga`, i file `T_albedo`, `T_normal`, `T_orm` (occlusione ambientale, ruvidità e metallicità) e `T_emissive` (luce propria, come quella delle finestre accese), ognuno `.png`, `.tga`, `.dds` o `.ktx2`, danno al renderer migliorato più dettagli per ogni modello che usa quella texture. Si vedono meglio con [Riflessi di luce sui modelli](../options/graphics/models.md#model-highlights) attivato. Una mappa `T_height` aggiunge il rilievo ([Parallax occlusion mapping](../options/graphics/models.md#parallax-occlusion-mapping-models)).
 
-When a mod's rules name a mouse pointer picture the mod doesn't bring, wkbai uses the game's normal pointer and says so in its log.
+Quando le regole di una mod indicano un'immagine per il puntatore del mouse che la mod non contiene, wkbai usa il puntatore normale del gioco e lo segnala nel suo log.
 
-## Material maps for the ground <!-- #material-maps-for-the-ground -->
+## Mappe dei materiali per il terreno <!-- #material-maps-for-the-ground -->
 
-The ground's pictures (`Maps\Map_Textures\<name>`, each an atlas of 4 x 4 cells) can have material maps too, beside a mod's replacement picture in the same folder; any of them may be missing:
+Anche le immagini del terreno (`Maps\Map_Textures\<name>`, ognuna un atlante di 4 x 4 celle) possono avere mappe dei materiali, accanto all'immagine sostitutiva di una mod nella stessa cartella; ognuna può mancare:
 
-- **`<name>_normal`:** the surface's bumps as a normal map (+z out, the DirectX layout). Without it, the game's own bump map is used as before.
-- **`<name>_orm`:** occlusion, roughness and metalness, so the ground catches the sun and the sky as the models do. Without it, the ground is lit as before.
-- **`<name>_height`:** the relief for [parallax occlusion mapping](../options/graphics/terrain-grass.md#parallax-occlusion-mapping-terrain): white is the surface, black 12 cm below it.
+- **`<name>_normal`:** le asperità della superficie come mappa delle normali (+z verso l'esterno, nella disposizione DirectX). Se manca, si usa come prima la mappa dei rilievi del gioco.
+- **`<name>_orm`:** occlusione, ruvidità e metallicità, perché il terreno rifletta il sole e il cielo come i modelli. Se manca, il terreno è illuminato come prima.
+- **`<name>_height`:** il rilievo per il [Parallax occlusion mapping](../options/graphics/terrain-grass.md#parallax-occlusion-mapping-terrain): il bianco è la superficie, il nero 12 cm più in basso.
 
-The maps cover the whole atlas in the picture's own layout, cell for cell. Blur and make mipmaps within each cell, never across a cell's edge, since the cells are unrelated pictures. They are read as linear data, not sRGB, and the normal map should match the height map's slopes.
+Le mappe coprono l'intero atlante con la stessa disposizione dell'immagine, cella per cella. Sfoca e crea le mipmap all'interno di ogni cella, mai oltre il suo bordo, perché le celle sono immagini indipendenti. Vengono lette come dati lineari, non sRGB, e la mappa delle normali dovrebbe corrispondere alle pendenze della mappa delle altezze.
 
-The ground's [generated transitions](../ui/editor/map-format.md#generated-transitions) are blended from the pictures as loaded, a mod's included, and made again on the next load when a mod changes one of them. To make them all anew, delete `saved\Maps\Map_Textures\Generated` in your user folder.
+Le [transizioni generate](../ui/editor/map-format.md#generated-transitions) del terreno sono una miscela delle immagini così come vengono caricate, comprese quelle di una mod, e vengono rifatte al caricamento successivo quando una mod ne cambia una. Per rifarle tutte, elimina `saved\Maps\Map_Textures\Generated` nella tua cartella utente.
 
-## Levels that name what the game set lacks <!-- #levels-that-name-what-the-game-set-lacks -->
+## Livelli che nominano ciò che manca nei dati di gioco <!-- #levels-that-name-what-the-game-set-lacks -->
 
-A level made for another game set, or for a mod that isn't on, can give its objects orders or tasks that the game set you play with doesn't have. wkbai still loads it:
+Un livello fatto per altri dati di gioco, o per una mod non attiva, può dare ai suoi oggetti ordini o compiti che i dati di gioco con cui giochi non hanno. wkbai lo carica lo stesso:
 
-- **An order the game set doesn't have** is left out.
-- **A task it doesn't have** is replaced by the order's own task where there is one, else left out.
+- **Un ordine che i dati di gioco non hanno** viene tralasciato.
+- **Un compito che non hanno** viene sostituito da quello proprio dell'ordine, se c'è, altrimenti viene tralasciato.
 
-An order with no tasks at all, which a mod's game set could define, is refused when it is given.
+Un ordine del tutto privo di compiti, che i dati di gioco di una mod potrebbero definire, viene rifiutato quando lo si dà.
 
-Each one writes a line starting with `WARNING:` to the game's log (the console window, see [the log](../troubleshooting.md#the-log)), with the object and the name. If a map behaves oddly, look there first: it often means a mod the map needs is off ([the Mods screen](../ui/frontend/mods.md)).
+Ogni caso scrive nel log del gioco (la finestra della console, vedi [il log](../troubleshooting.md#the-log)) una riga che comincia con `WARNING:`, con l'oggetto e il nome. Se una mappa si comporta in modo strano, guarda prima lì: spesso vuol dire che una mod necessaria alla mappa è disattivata ([la schermata Mod](../ui/frontend/mods.md)).
 
-## Load order <!-- #load-order -->
+## Ordine di caricamento <!-- #load-order -->
 
-- **Original order** (the default): as in the original game, the newest copy of each file wins, whichever mod or archive holds it. Mods like WKB Plus rely on this.
-- **Your own order:** move a mod up or down on the Mods screen; then mods lower in the list override those above them.
-- A mod's `mod.json` can name the mods it needs. A missing one is shown in red; the mod still loads.
+- **Ordine originale** (predefinito): come nel gioco originale, di ogni file vince la copia più recente, qualunque sia la mod o l'archivio che la contiene. Mod come WKB Plus contano su questo.
+- **Un ordine scelto da te:** sposta una mod in su o in giù nella schermata Mod; da quel momento le mod più in basso nell'elenco prevalgono su quelle sopra.
+- Il file `mod.json` di una mod può indicare le mod di cui ha bisogno. Una che manca è mostrata in rosso; la mod viene caricata lo stesso.
 
-## Mod format 3 <!-- #mod-format-3 -->
+## Formato mod 3 <!-- #mod-format-3 -->
 
-A mod's `mod.json` says which format it is made for (`"wkbai": 3`). Format 3 adds two things:
+Il file `mod.json` di una mod dice per quale formato è fatta (`"wkbai": 3`). Il formato 3 aggiunge due cose:
 
-- **Campaigns:** `Campaigns\<id>\campaign.json` in the mod, with its missions ([making campaigns and missions](campaigns-and-missions.md)). The Mods screen names a mod's campaigns, and the campaign screen lists them.
-- **Texts by key:** a file `Languages\Add\<name>.txt`, written as the game's `Language.txt` (`KEY "text"`), is merged into the game's texts: new keys are added, and a key the game has is replaced. Name the file after your mod, since files of the same name replace each other as any game file does. A file that is valid UTF-8 throughout is read as UTF-8, any other as the game's own text is.
+- **Campagne:** `Campaigns\<id>\campaign.json` nella mod, con le sue missioni ([creare campagne e missioni](campaigns-and-missions.md)). La schermata Mod indica le campagne di una mod, e la schermata della campagna le elenca.
+- **Testi tramite chiave:** un file `Languages\Add\<name>.txt`, scritto come il `Language.txt` del gioco (`KEY "text"`), viene unito ai testi del gioco: le chiavi nuove si aggiungono, e una chiave che il gioco ha già viene sostituita. Dai al file il nome della tua mod, perché i file con lo stesso nome si sostituiscono a vicenda come tutti i file del gioco. Un file che è per intero UTF-8 valido viene letto come UTF-8, qualsiasi altro come il testo del gioco stesso.
 
-Mods of format 1 or 2, or with no format, load as before. A mod of a newer format than your wkbai reads is marked "made for a newer wkbai" and still loads.
+Le mod di formato 1 o 2, o senza formato, si caricano come prima. Una mod con un formato più recente di quello che il tuo wkbai sa leggere è segnata «fatta per un wkbai più recente» e viene caricata lo stesso.
 
-## Mods in multiplayer <!-- #mods-in-multiplayer -->
+## Le mod in multigiocatore <!-- #mods-in-multiplayer -->
 
-Every computer loads the game set and the map itself, and by default runs the whole game too ([lockstep](multiplayer.md)), so the rules must match:
+Ogni computer carica da sé i dati di gioco e la mappa e, per impostazione predefinita, calcola anche l'intera partita ([lockstep](multiplayer.md)), quindi le regole devono coincidere:
 
-- **Logic mods** (game set scripts, maps, levels and saves) must be the same as the host's.
-- **Looks-only mods** (models, textures, sounds, interface scripts) are free: each player may use their own.
-- **The host's choice** (lobby settings): the same logic as the host (default), the host sends its logic mods to guests for this game, no mods at all, or only the host's mods. A guest who doesn't fit is told why. When the host sends its mods, a guest whose computer can't write one of them (a full disk, say) is not let in with half of them: the lobby's refusal says "The host's mods can't be used" and which file. The mods left over from an earlier game are cleared first.
+- **Le mod di logica** (script dei dati di gioco, mappe, livelli e salvataggi) devono essere le stesse dell'ospitante.
+- **Le mod solo estetiche** (modelli, texture, suoni, script dell'interfaccia) sono libere: ogni giocatore può usare le sue.
+- **La scelta dell'ospitante** (impostazioni della sala): la stessa logica dell'ospitante (predefinita), l'ospitante invia agli invitati le sue mod di logica per questa partita, nessuna mod, o solo le mod dell'ospitante. A un invitato che non soddisfa la regola viene detto il motivo. Quando l'ospitante invia le sue mod, un invitato il cui computer non riesce a scriverne una (per esempio perché il disco è pieno) non viene ammesso con le mod a metà: il rifiuto della sala dice «Impossibile usare le mod dell'ospitante» e di quale file si tratta. Prima vengono eliminate le mod rimaste da una partita precedente.
 
-![The Mods screen with two mods enabled](shot:mech-mods-screen)
+![La schermata Mod con due mod attivate](shot:mech-mods-screen)

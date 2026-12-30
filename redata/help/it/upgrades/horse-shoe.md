@@ -21,7 +21,7 @@ translation-of: d04b0dd61520
 
 ## Ruolo <!-- #role -->
 
-A Blacksmith research that makes your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder: the first of three steps (Heavy Cavalry Horse Shoe, Stirrup, Warhorse), offered from the start.
+Una ricerca della fucina che fa colpire più forte la tua cavalleria pesante ([scudieri](../units/mounted-spearman.md), [cavalieri](../units/knight.md), [cavalieri di battaglia](../units/heavy-horseman.md), [guerrieri santi](../units/monastic-knight.md)): il primo di tre livelli (Ferri di cavallo, Staffe, Destrieri), disponibile dall'inizio.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Blacksmith research that makes your heavy cavalry ([mounted spearmen](../units
 
 ## Consigli <!-- #tips -->
 
-- Research it early if your army is built around horsemen.
+- Ricercala presto se il tuo esercito si basa sulla cavalleria.

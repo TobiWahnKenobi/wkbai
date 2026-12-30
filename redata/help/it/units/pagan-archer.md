@@ -31,24 +31,24 @@ blueprint: Pagan Archer
 
 ## Ruolo <!-- #role -->
 
-The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds out to 70 m and 60 hit points, for 100 food and 50 wood at the [Hall of Warriors](../buildings/hall-of-warriors.md). She is light infantry with almost no armour (3 at the front, 1 on the sides, none behind).
+La cacciatrice dell'alba è l'arciera dei pagani: una freccia da 20 ogni 4 secondi fino a 70 m e 60 punti vita, per 100 cibo e 50 legna alla [sala dei guerrieri](../buildings/hall-of-warriors.md). È fanteria leggera, quasi senza armatura (3 sul fronte, 1 sui fianchi, nulla alle spalle).
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second. Without a clear view she lobs the arrow over the obstacle, less accurately.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy infantry, heavy cavalry or a fighting siege beast within about 35 m, shooting as she goes (not in a formation, nor with your heavy infantry close in front). [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Scoccare una freccia](../commands/fire-arrow.md):** 10 frecce con una barra di carica piena, che si ricarica di circa 1 al secondo. Se non ha la visuale libera, tira ad arco sopra l'ostacolo, con minore precisione.
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** arretra davanti a fanteria pesante, cavalleria pesante o a una bestia d'assedio nemica in combattimento entro circa 35 m, e intanto continua a tirare (non in formazione, né con la tua fanteria pesante a poca distanza davanti a lei). [Tenere la posizione](../commands/hold-ground.md) disattiva questo comportamento.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Light troops**: 18 a shot to an [Archer](archer.md), 19 to a peasant.
-- **Cavalry from the side or behind**: a [Knight](knight.md) takes 15 from the side and 19 from behind (8 from the front).
-- **Spearmen**: 12 a shot through a [Spearman](spearman.md)'s front.
+- **Truppe leggere**: 18 a tiro contro un [arciere](archer.md), 19 contro un contadino.
+- **Cavalleria, di lato o alle spalle**: un [cavaliere](knight.md) subisce 15 di lato e 19 alle spalle (8 sul fronte).
+- **Lancieri**: 12 a tiro sul fronte di un [lanciere](spearman.md).
 
 ## Debole contro <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: heavy cavalry rates light infantry as one of its best targets; a [Knight](knight.md) does 26 a blow and kills her in three.
-- **Arrow-proof units**: siege engines, priests, the [Archangel](michael.md) and the giants take a quarter of an arrow's damage, which their armour usually swallows whole.
-- **Armoured fronts**: 2 a shot to a [Warrior of the Sun](pagan-pikeman.md), 1 to the [Undead Legion](undead-legion.md).
+- **Cavalleria pesante che la raggiunge**: il gioco considera la fanteria leggera uno dei bersagli migliori della cavalleria pesante; un [cavaliere](knight.md) infligge 26 a colpo e la uccide in tre.
+- **Unità resistenti alle frecce**: macchine d'assedio, sacerdoti, l'[Arcangelo](michael.md) e i giganti subiscono un quarto del danno di una freccia, e di solito l'armatura assorbe anche quello.
+- **Fronti corazzati**: 2 a tiro contro un [guerriero del sole](pagan-pikeman.md), 1 contro la [legione di non morti](undead-legion.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -97,6 +97,6 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 
 ## Consigli <!-- #tips -->
 
-- Keep her behind a line of spearwomen or pikemen and let Skirmish pull her back.
-- Shoot from high ground: each metre above the target adds 5% damage.
-- Building [The Wickerman](../buildings/wickerman.md) turns all your Huntresses of the Dawn into the stronger [Huntress of the Sun](pagan-archer-upgrade.md).
+- Tienila dietro una linea di guerriere dell'alba o di guerrieri del sole e lascia che Tormentare il nemico la faccia arretrare.
+- Tira dall'alto: ogni metro sopra il bersaglio aggiunge il 5% di danno.
+- Costruire [l'Uomo di vimini](../buildings/wickerman.md) trasforma tutte le tue cacciatrici dell'alba nelle più forti [cacciatrici del sole](pagan-archer-upgrade.md).

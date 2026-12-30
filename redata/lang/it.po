@@ -1564,7 +1564,7 @@ msgstr "Erba al vento"
 #, machine
 msgctxt "dev.ground-fresnel-sky-sheen-at-grazing-angles-0-off"
 msgid "Ground Fresnel (sky sheen at grazing angles; 0 off)"
-msgstr "Fresnel del suolo (riflesso del cielo a sguardo radente; 0 = no)"
+msgstr "Fresnel del terreno (riflesso del cielo a sguardo radente; 0 = no)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -5751,7 +5751,7 @@ msgstr "Vento e maree"
 #, machine
 msgctxt "fe.with-your-own-hdr-look-and-ground-sheen"
 msgid "With your own HDR look and ground sheen. Choose the quality again to set those too."
-msgstr "Con la tua resa HDR e la tua lucentezza del suolo. Scegli di nuovo la qualità per impostare anche queste."
+msgstr "Con il tuo aspetto HDR e il tuo Fresnel del terreno. Scegli di nuovo la qualità per impostare anche questi."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5763,7 +5763,7 @@ msgstr "Con la tua distanza visiva e la tua nebbia. Scegli di nuovo la qualità 
 #, machine
 msgctxt "fe.with-your-own-view-distance-and-fog-and-look"
 msgid "With your own view distance and fog, HDR look and ground sheen. Choose the quality again to set those too."
-msgstr "Con la tua distanza visiva, la tua nebbia, la tua resa HDR e la tua lucentezza del suolo. Scegli di nuovo la qualità per impostare anche queste."
+msgstr "Con la tua distanza visiva, la tua nebbia, il tuo aspetto HDR e il tuo Fresnel del terreno. Scegli di nuovo la qualità per impostare anche questi."
 
 #: redata/FrontEndUI.lua
 #, machine

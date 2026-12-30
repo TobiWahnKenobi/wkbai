@@ -8,15 +8,15 @@ translation-of: 77acce127564
 
 ## Ruolo <!-- #role -->
 
-[Abaddon](../units/abaddon.md) fights on his own: from the moment he appears he marches against your enemies by himself. This order chooses which enemy player he goes after.
+[Abaddon](../units/abaddon.md) combatte per conto suo: dal momento in cui appare, marcia da solo contro i tuoi nemici. Con quest'ordine scegli quale giocatore nemico prendere di mira.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** right-click any unit or building of the enemy player you want him to destroy (the attack cursor shows).
-- **Effect:** he turns his campaign against that player. He goes first for its houses of the faith, the nearest first: the [Cathedral](../buildings/cathedral-stone.md), [Church](../buildings/church-stone.md), [Holy Chapter](../buildings/holy-chapter.md), [Scriptorium](../buildings/scriptorium.md) and [Monastery](../buildings/monastery.md). Then he goes for all of that player's units and buildings, walls apart, the nearest first.
-- **On the way:** enemies that come within 100 m are dealt with first. He uses his special attack whenever his charge bar is full and enemies are in sight.
-- **Afterwards:** when that player has nothing left, he goes back to fighting all your enemies.
-- **Limits:** right-clicking the player he is already fighting changes nothing.
+- **Come darlo:** fai clic destro su un'unità o un edificio qualsiasi del giocatore nemico che vuoi fargli distruggere (compare il cursore dell'attacco).
+- **Effetto:** rivolge la sua campagna contro quel giocatore. Punta prima ai suoi luoghi di fede, cominciando dal più vicino: la [cattedrale](../buildings/cathedral-stone.md), la [chiesa](../buildings/church-stone.md), il [santo capitolo](../buildings/holy-chapter.md), lo [scriptorium](../buildings/scriptorium.md) e il [monastero](../buildings/monastery.md). Poi passa a tutte le unità e a tutti gli edifici di quel giocatore, mura escluse, sempre dal più vicino.
+- **Lungo la strada:** si occupa prima dei nemici che arrivano entro 100 m. Usa il suo attacco speciale ogni volta che la barra di carica è piena e ci sono nemici in vista.
+- **Dopo:** quando a quel giocatore non resta più niente, torna a combattere contro tutti i tuoi nemici.
+- **Limiti:** un clic destro sul giocatore che sta già combattendo non cambia niente.
 
 ## Disponibile in <!-- #offered-by -->
 

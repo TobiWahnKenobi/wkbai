@@ -27,19 +27,19 @@ blueprint: Henge
 
 ## Ruolo <!-- #role -->
 
-The henge is the Pagan place of power, built by a high priestess. It brings forth the gibbering horde, succubi, horde spewers, rock throwers, infernal engines and the behemoth.
+Il cerchio di pietre è il luogo di potere dei pagani, eretto da una somma sacerdotessa. Da qui sorgono l'orda farneticante, le succubi, i demoni ragno, le bestie fomoriane, i vermi della morte e il Behemoth.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Built by** a [High Priestess](../units/high-priestess.md) only.
-- **Brings forth** the Pagan creatures (see the list below).
+- **Costruito** solo da una [somma sacerdotessa](../units/high-priestess.md).
+- **Fa sorgere** le creature pagane (vedi l'elenco più sotto).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 300. Weak: hide it behind your town.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 300. Fragile: nascondilo dietro la tua città.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -67,4 +67,4 @@ The henge is the Pagan place of power, built by a high priestess. It brings fort
 
 ## Consigli <!-- #tips -->
 
-- Train a high priestess at the Sacred Grove first: only she can build it.
+- Addestra prima una somma sacerdotessa nel bosco sacro: solo lei può costruirlo.

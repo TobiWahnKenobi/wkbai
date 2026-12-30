@@ -27,18 +27,18 @@ blueprint: Stables
 
 ## Ruolo <!-- #role -->
 
-The stables train every horseman: mounted spearmen and javelineers from the start, then knights, heavy horsemen, mounted bowwomen and hand gunners depending on your path and research.
+La scuderia addestra tutte le truppe a cavallo: scudieri e giavellottisti fin dall'inizio, poi cavalieri, cavalieri di battaglia, cacciatrici a cavallo e dragoni, a seconda della via e delle ricerche.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Trains** every kind of horseman (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new riders start training at once.
+- **Addestra** ogni tipo di truppe a cavallo (vedi l'elenco più sotto).
+- **Punto di raccolta:** mettilo su un [fantoccio da addestramento](training-dummy.md) e le nuove truppe a cavallo cominciano subito ad allenarsi.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 200. Weak: keep it inside your walls.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 200. Fragile: tienila dentro le mura.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -61,10 +61,10 @@ The stables train every horseman: mounted spearmen and javelineers from the star
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Fast cavalry from here answers raids on outlying Villages.
-- It is fragile for its price: don't build it on the edge of town.
+- La cavalleria veloce che esce da qui risponde alle incursioni contro i villaggi più lontani.
+- È fragile per quello che costa: non costruirla ai margini della città.

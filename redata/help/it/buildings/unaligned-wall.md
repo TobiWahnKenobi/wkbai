@@ -23,19 +23,19 @@ blueprint: Unaligned Wall
 
 ## Ruolo <!-- #role -->
 
-The stone wall (unaligned wall) replaces the stockade after [Stockade to Fortified Wall](../upgrades/stockade-to-unaligned-wall.md): strength 500 per section, and existing stockades turn to stone. Sections can be raised into towers.
+Le mura di pietra (senza allineamento) sostituiscono la palizzata dopo il [potenziamento a mura fortificate](../upgrades/stockade-to-unaligned-wall.md): solidità 500 per tratto, e le palizzate esistenti diventano di pietra. I singoli tratti possono diventare torri.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Fortified Tower](../upgrades/upgrade-to-unaligned-tower.md) to raise it into a tower for five archers.
-- **Next:** [Fortified Wall to Battlements](../upgrades/unaligned-wall-to-technological-wall.md) rebuilds it stronger.
+- **Sbarrano la strada:** i nemici devono aprirsi una breccia o entrare da una porta.
+- **Torri:** seleziona un tratto e usa [Trasformare il muro in torre fortificata](../upgrades/upgrade-to-unaligned-tower.md) per farne una torre per cinque arcieri.
+- **Passo successivo:** il [potenziamento a mura merlate](../upgrades/unaligned-wall-to-technological-wall.md) le ricostruisce più robuste.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -59,9 +59,9 @@ The stone wall (unaligned wall) replaces the stockade after [Stockade to Fortifi
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Use [Upgrade to Fortified Tower](../upgrades/upgrade-to-unaligned-tower.md) on wall sections at corners and gates.
+- Usa [Trasformare il muro in torre fortificata](../upgrades/upgrade-to-unaligned-tower.md) sui tratti agli angoli e accanto alle porte.

@@ -12,13 +12,13 @@ translation-of: 33053f2f838d
 
 ## Ruolo <!-- #role -->
 
-Raises the ramp of a [Siege Tower](../units/siege-tower.md) docked at a wall, so the tower can move again.
+Solleva la rampa di una [torre d'assedio](../units/siege-tower.md) accostata a un muro, così la torre può muoversi di nuovo.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How:** press the button on the open tower. It is the open tower's only command: docked, it can't move.
-- **Effect:** the tower plays its closing animation, then is a normal siege tower again, with Move and [Siege Tower Dock With Wall](siege-tower-dock-with-wall.md).
-- **Limits:** troops can no longer climb over with [Scale Siege Tower](scale-siege-tower.md) once it is closed.
+- **Come darlo:** premi il pulsante sulla torre aperta. È l'unico ordine della torre aperta: accostata al muro, non può muoversi.
+- **Effetto:** la torre si chiude con la sua animazione, poi torna una normale torre d'assedio, con Muovere e [Accostare la torre d'assedio al muro](siege-tower-dock-with-wall.md).
+- **Limiti:** una volta chiusa, le truppe non possono più scavalcare il muro con [Salire dalla torre d'assedio](scale-siege-tower.md).
 
 ## Disponibile in <!-- #offered-by -->
 

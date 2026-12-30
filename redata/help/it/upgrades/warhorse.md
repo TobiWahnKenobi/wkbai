@@ -21,7 +21,7 @@ translation-of: 8303075dab36
 
 ## Ruolo <!-- #role -->
 
-The last step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Stirrups](stirrup.md)), offered once your Manor has grown into a Castle. It costs 800 food and 150 gold.
+L'ultimo livello delle armi della cavalleria pesante alla fucina (dopo [Cavalleria pesante: Staffe](stirrup.md)), disponibile quando il tuo maniero è diventato un castello. Costa 800 cibo e 150 oro.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The last step of the heavy cavalry's weapon line at the Blacksmith (after the [H
 
 ## Consigli <!-- #tips -->
 
-- Expensive, so worth it only for a large cavalry army.
+- Cara, quindi conviene solo per una grande cavalleria.

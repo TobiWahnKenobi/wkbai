@@ -1,60 +1,60 @@
 ---
-title: Training and research
+title: Addestramento e ricerca
 order: 65
 translation-of: c2d4a624e5a9
 ---
 
-# Training and research <!-- #training-and-research -->
+# Addestramento e ricerca <!-- #training-and-research -->
 
-## Training units <!-- #training-units -->
+## Addestrare unità <!-- #training-units -->
 
-Select a building and click a unit's button on the command panel ([command panel](../ui/hud/command-panel.md)).
+Seleziona un edificio e fai clic sul pulsante di un'unità nel pannello degli ordini ([pannello degli ordini](../ui/hud/command-panel.md)).
 
-- **The price is paid on the click.** Each click queues one more unit behind the others. Cancelling a queued unit (click its icon in the queue) gives the full price back.
-- **Button states:**
-  - lit: you can train it now;
-  - grey: you can't afford it yet, or you are at your population limit; it trains as soon as you can;
-  - ghost: you lack a building or research (the tooltip says which), or your [alignment](alignment.md) rules it out;
-  - with a warning: training it would take your army over your food support ([food and upkeep](population-and-food.md)). You may still train it.
-- **Training time.** A unit grows in its building until it reaches its full hit points, a fixed amount each moment, so a big unit takes longer than a small one. The building's progress bar shows it.
-- **The population limit** pauses the queue while you are at it ([population](population-and-food.md#the-population-limit)).
-- **Rally point.** Right-click the ground (or a tree, farm, mine or Training Dummy) with the building selected: new units walk there, and start that job if it is one.
+- **Il prezzo si paga al clic.** Ogni clic mette in coda un'altra unità dopo le precedenti. Annullando un'unità in coda (clic sulla sua icona nella coda) riottieni il prezzo intero.
+- **Stati del pulsante:**
+  - acceso: puoi addestrarla adesso;
+  - grigio: non puoi ancora permettertela, o hai raggiunto il limite di popolazione; verrà addestrata appena possibile;
+  - spettrale: ti manca un edificio o una ricerca (la descrizione comandi dice quale), o il tuo [allineamento](alignment.md) la esclude;
+  - con un avviso: addestrandola il tuo esercito supererebbe il sostentamento ([cibo e consumo](population-and-food.md)). Puoi farlo comunque.
+- **Tempo di addestramento.** Un'unità cresce nel suo edificio fino ai punti vita pieni, sempre della stessa quantità alla volta, quindi un'unità grande richiede più tempo di una piccola. Lo mostra la barra di avanzamento dell'edificio.
+- **Il limite di popolazione** ferma la coda finché lo hai raggiunto ([popolazione](population-and-food.md#the-population-limit)).
+- **Punto di raccolta.** Con l'edificio selezionato, fai clic destro sul terreno (o su un albero, una fattoria, una miniera o un fantoccio da addestramento): le nuove unità ci vanno e, se è un lavoro, lo cominciano.
 
-## Research <!-- #research -->
+## Ricerca <!-- #research -->
 
-Some buildings offer **research** (also called upgrades) instead of units. A research is bought once per player and then holds for all your units, including those trained later.
+Alcuni edifici offrono **ricerche** (dette anche potenziamenti) invece di unità. Una ricerca si compra una volta sola per giocatore e vale poi per tutte le tue unità, comprese quelle addestrate in seguito.
 
-- Click its button; the price is paid at once and the building's bar fills, one step a second, until it is done. A gong sounds when it completes.
-- If the building is destroyed before the research finishes, it can be started again elsewhere.
-- Research is shown on the button's tooltip with what it does. The [upgrades](../upgrades/index.md) pages list every one.
+- Fai clic sul suo pulsante; il prezzo si paga subito e la barra dell'edificio si riempie, un passo al secondo, fino alla fine. Un gong annuncia che è completa.
+- Se l'edificio viene distrutto prima che la ricerca finisca, puoi ricominciarla altrove.
+- La descrizione comandi del pulsante mostra la ricerca e il suo effetto. Le pagine dei [potenziamenti](../upgrades/index.md) le elencano tutte.
 
-## Armour and weapons <!-- #armour-and-weapons -->
+## Armature e armi <!-- #armour-and-weapons -->
 
-The [Blacksmith](../buildings/blacksmith.md) improves each class's armour and weapons in three tiers. Each tier multiplies the class's attack or armour:
+La [fucina](../buildings/blacksmith.md) migliora l'armatura e le armi di ogni classe in tre livelli. Ogni livello moltiplica l'attacco o l'armatura della classe:
 
-| Tier | Multiplier | Opened by |
+| Livello | Moltiplicatore | Lo sblocca |
 |---|---|---|
-| 1 | ×1.15 | the Blacksmith itself |
-| 2 | ×1.3 | a [Monastery](../buildings/monastery.md), [Sacred Grove](../buildings/temple.md) or [Sawmill](../buildings/sawmill.md) |
-| 3 | ×1.45 | the [University](../buildings/university.md) |
+| 1 | ×1,15 | la fucina stessa |
+| 2 | ×1,3 | un [monastero](../buildings/monastery.md), un [Bosco sacro](../buildings/temple.md) o una [segheria](../buildings/sawmill.md) |
+| 3 | ×1,45 | l'[università](../buildings/university.md) |
 
-The four classes are researched separately:
+Le quattro classi si ricercano separatamente:
 
-| Class | Armour | Weapons |
+| Classe | Armatura | Armi |
 |---|---|---|
-| Heavy infantry | [Scalemail](../upgrades/heavy-infantry-scalemail.md), [Chainmail](../upgrades/heavy-infantry-chainmail.md), [Plate Armour](../upgrades/heavy-infantry-plate-armour.md) | [Damascene Blade](../upgrades/heavy-infantry-damascene-blade.md), [Pattern Welded Blade](../upgrades/heavy-infantry-pattern-welded-blade.md), [Tempered Steel Blade](../upgrades/heavy-infantry-tempered-steel-blade.md) |
-| Light infantry | [Leather Armour](../upgrades/light-infantry-leather-armour.md), [Hardened Leather](../upgrades/light-infantry-hardened-leather-armour.md), [Ringmail](../upgrades/light-infantry-ringmail-armour.md) | [Iron-tipped](../upgrades/light-infantry-iron-tipped-weapon.md), [Steel-tipped](../upgrades/light-infantry-steel-tipped-weapon.md), [Armour Piercing](../upgrades/light-infantry-armour-piercing-weapon.md) |
-| Heavy cavalry | [Leather Barding](../upgrades/heavy-cavalry-leather-barding.md), [Mail Barding](../upgrades/heavy-cavalry-mail-barding.md), [Plate Barding](../upgrades/heavy-cavalry-plate-barding.md) | [Heavy Cavalry Horse Shoe](../upgrades/horse-shoe.md), [Heavy Cavalry Stirrups](../upgrades/stirrup.md), [Heavy Cavalry Warhorse](../upgrades/warhorse.md) |
-| Light cavalry | [Quilted Hauberk](../upgrades/light-cavalry-quilted-hauberk.md), [Mail Barding](../upgrades/light-cavalry-mail-barding.md), [Plate Barding](../upgrades/light-cavalry-plate-barding.md) | [Iron-tipped](../upgrades/light-cavalry-iron-tipped-weapon.md), [Steel-tipped](../upgrades/light-cavalry-steel-tipped-weapon.md), [Armour Piercing](../upgrades/light-cavalry-armour-piercing-weapon.md) |
+| Fanteria pesante | [Corazza a scaglie](../upgrades/heavy-infantry-scalemail.md), [Cotta di maglia](../upgrades/heavy-infantry-chainmail.md), [Armatura a piastre](../upgrades/heavy-infantry-plate-armour.md) | [Acciaio di Damasco](../upgrades/heavy-infantry-damascene-blade.md), [Acciaio a strati](../upgrades/heavy-infantry-pattern-welded-blade.md), [Acciaio temprato](../upgrades/heavy-infantry-tempered-steel-blade.md) |
+| Fanteria leggera | [Armatura di cuoio](../upgrades/light-infantry-leather-armour.md), [Armatura di cuoio indurito](../upgrades/light-infantry-hardened-leather-armour.md), [Armatura ad anelli](../upgrades/light-infantry-ringmail-armour.md) | [Armi con punta di ferro](../upgrades/light-infantry-iron-tipped-weapon.md), [Armi con punta d'acciaio](../upgrades/light-infantry-steel-tipped-weapon.md), [Armi perforanti](../upgrades/light-infantry-armour-piercing-weapon.md) |
+| Cavalleria pesante | [Barda di cuoio](../upgrades/heavy-cavalry-leather-barding.md), [Barda di maglia](../upgrades/heavy-cavalry-mail-barding.md), [Barda a piastre](../upgrades/heavy-cavalry-plate-barding.md) | [Ferri di cavallo](../upgrades/horse-shoe.md), [Staffe](../upgrades/stirrup.md), [Destrieri](../upgrades/warhorse.md) |
+| Cavalleria leggera | [Gambesone trapuntato](../upgrades/light-cavalry-quilted-hauberk.md), [Barda di maglia](../upgrades/light-cavalry-mail-barding.md), [Barda a piastre](../upgrades/light-cavalry-plate-barding.md) | [Armi con punta di ferro](../upgrades/light-cavalry-iron-tipped-weapon.md), [Armi con punta d'acciaio](../upgrades/light-cavalry-steel-tipped-weapon.md), [Armi perforanti](../upgrades/light-cavalry-armour-piercing-weapon.md) |
 
-The multipliers apply in the damage sum ([combat](combat.md#hand-to-hand-damage)): better weapons raise the attack before armour; better armour raises the armour that is taken off.
+I moltiplicatori entrano nel calcolo dei danni ([combattimento](combat.md#hand-to-hand-damage)): armi migliori aumentano l'attacco prima che si tolga l'armatura; un'armatura migliore aumenta ciò che viene tolto.
 
-## Economy research <!-- #economy-research -->
+## Ricerche economiche <!-- #economy-research -->
 
-| Research | Where | Effect |
+| Ricerca | Dove | Effetto |
 |---|---|---|
-| [Heavy Plough](../upgrades/heavy-plough.md), [Horse Harness](../upgrades/horse-harness.md), [Crop Rotation](../upgrades/crop-rotation.md) | [Guildhall](../buildings/guildhall-stone.md) | food support per farmer 6, 10, 15 ([food](population-and-food.md#the-food-support)) |
-| [Advanced Windmill](../upgrades/advanced-windmill.md), [Advanced Sawmill](../upgrades/advanced-sawmill.md) | [University](../buildings/university.md) | the mill's bonus ×2.5 instead of ×2 |
-| [Shared Vision](../upgrades/reconnaissance.md) | [Trading Post](../buildings/trading-post.md) | your allies see what your units see ([fog of war](fog-of-war.md#allies)) |
+| [Aratro pesante](../upgrades/heavy-plough.md), [Finimenti](../upgrades/horse-harness.md), [Rotazione delle colture](../upgrades/crop-rotation.md) | [Sede delle gilde](../buildings/guildhall-stone.md) | sostentamento per coltivatore 6, 10, 15 ([cibo](population-and-food.md#the-food-support)) |
+| [Mulino a vento avanzato](../upgrades/advanced-windmill.md), [Segheria avanzata](../upgrades/advanced-sawmill.md) | [Università](../buildings/university.md) | il bonus del mulino o della segheria è ×2,5 invece di ×2 |
+| [Visuale condivisa](../upgrades/reconnaissance.md) | [Stazione commerciale](../buildings/trading-post.md) | i tuoi alleati vedono ciò che vedono le tue unità ([nebbia di guerra](fog-of-war.md#allies)) |
 
-![A Blacksmith's command panel with the armour and weapon research](shot:mech-research-blacksmith)
+![Il pannello degli ordini di una fucina con le ricerche di armature e armi](shot:mech-research-blacksmith)

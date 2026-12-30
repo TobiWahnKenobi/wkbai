@@ -6,69 +6,69 @@ translation-of: f817e56c6665
 
 # Online <!-- #online -->
 
-Online matchmaking: a server where hosted games are listed for everyone, so that players outside your local network can find and join them in [Multiplayer > Find Games](../ui/frontend/multiplayer/index.md#find-games). wkbai uses a Nakama server (free software by Heroic Labs), which anyone can run; there is no official one built in. Games on your local network are found without any of this.
+La ricerca di partite online: un server in cui le partite ospitate sono elencate per tutti, così i giocatori fuori dalla tua rete locale possono trovarle e unirsi in [Multigiocatore > Cerca partite](../ui/frontend/multiplayer/index.md#find-games). wkbai usa un server Nakama (software libero di Heroic Labs), che chiunque può gestire; non ce n'è uno ufficiale già incluso. Le partite nella tua rete locale si trovano anche senza tutto questo.
 
-To run a server yourself, follow [Hosting a Nakama server](../multiplayer/nakama-server.md). To use someone else's, ask its owner for its address and key and enter them here.
+Per gestire un server tuo, segui [Ospitare un server Nakama](../multiplayer/nakama-server.md). Per usare quello di qualcun altro, chiedi al proprietario l'indirizzo e la chiave e inseriscili qui.
 
-Changes take effect when you press OK: wkbai signs in again with the new settings. While you host or join a game through the server, they take effect once that game is over.
+Le modifiche hanno effetto quando premi OK: wkbai accede di nuovo con le nuove impostazioni. Mentre ospiti una partita o vi partecipi tramite il server, hanno effetto quando quella partita è finita.
 
-![The Online page](shot:options-online)
+![La pagina Online](shot:options-online)
 
-## Nakama server <!-- #nakama-server -->
+## Server Nakama <!-- #nakama-server -->
 
-The server's address, with `https://` or `http://` and the port if it isn't the usual one. For example:
+L'indirizzo del server, con `https://` o `http://` e con la porta, se non è quella consueta. Per esempio:
 
-- `https://games.example.org`: a server with HTTPS on the usual port;
-- `http://203.0.113.5:7350`: a server on someone's home PC (7350 is Nakama's own port);
-- `http://127.0.0.1:7350`: a server on this PC.
+- `https://games.example.org`: un server con HTTPS sulla porta consueta;
+- `http://203.0.113.5:7350`: un server sul PC di casa di qualcuno (7350 è la porta propria di Nakama);
+- `http://127.0.0.1:7350`: un server su questo PC.
 
-Empty (the default): online matchmaking is off, and Find Games says so. **Nakama server key**, **Its name in the game list** and **Games through the Nakama server** are greyed out until there is a server.
+Vuoto (predefinito): la ricerca di partite online è disattivata, e Cerca partite lo segnala. **Chiave del server Nakama**, **Il suo nome nell'elenco delle partite** e **Partite attraverso il server Nakama** restano in grigio finché non c'è un server.
 
-wkbai signs in when it starts and when you change these settings. If the connection to the server is lost, it signs in again by itself (it tries every 15 seconds) and lists the game you host there again. Players who were connected through the server have to join again; those connected directly play on. If the sign-in fails, Find Games shows why under the server's heading; [Problems](../multiplayer/nakama-server.md#problems) explains the messages.
+wkbai accede all'avvio e quando cambi queste impostazioni. Se la connessione al server cade, accede di nuovo da solo (riprova ogni 15 secondi) e rimette nell'elenco la partita che ospiti. I giocatori collegati tramite il server devono unirsi di nuovo; quelli collegati direttamente continuano a giocare. Se l'accesso non riesce, Cerca partite ne mostra il motivo sotto il titolo del server; [Problemi](../multiplayer/nakama-server.md#problems) spiega i messaggi.
 
-## Nakama server key <!-- #nakama-server-key -->
+## Chiave del server Nakama <!-- #nakama-server-key -->
 
-The server's key (Nakama's `socket.server_key`), which its owner gives you. Type it exactly. Empty: `defaultkey`, the key a new Nakama server starts with; a server set up as the [guide](../multiplayer/nakama-server.md#the-keys) shows has its own. The key only says which server this is; it is no password, and every player of that server has the same one.
+La chiave del server (`socket.server_key` di Nakama), che ti dà il suo proprietario. Scrivila esattamente. Vuoto: `defaultkey`, la chiave iniziale di ogni nuovo server Nakama; un server configurato come mostra la [guida](../multiplayer/nakama-server.md#the-keys) ne ha una propria. La chiave dice solo di quale server si tratta; non è una password, e tutti i giocatori di quel server hanno la stessa.
 
-## Its name in the game list <!-- #its-name-in-the-game-list -->
+## Il suo nome nell'elenco delle partite <!-- #its-name-in-the-game-list -->
 
-The heading the server's games get in Find Games, and the server's name in the host's [Offer on](../ui/frontend/multiplayer/host.md#offer-on) row, up to 40 characters. Only you see it, so choose any name, for example your community's. Empty: "Nakama".
+Il titolo sotto cui compaiono le partite del server in Cerca partite, e il nome del server nella riga [Offri su](../ui/frontend/multiplayer/host.md#offer-on) di chi ospita, fino a 40 caratteri. Lo vedi solo tu, quindi scegli il nome che vuoi, per esempio quello della tua comunità. Vuoto: «Nakama».
 
-## Games through the Nakama server <!-- #games-through-the-nakama-server -->
+## Partite attraverso il server Nakama <!-- #games-through-the-nakama-server -->
 
-How a game's network traffic goes once you have found it:
+Come viaggia il traffico di rete di una partita dopo che l'hai trovata:
 
-- **If direct fails** (the default): the computers connect directly; if that doesn't work within about nine seconds (some routers block it), the game's traffic goes through the Nakama server instead.
-- **Always:** always through the server. Slower, but it works behind any router.
-- **Never:** only directly. When no direct connection comes up, joining fails.
+- **Se quella diretta fallisce** (predefinito): i computer si collegano direttamente; se non ci riescono entro circa nove secondi (alcuni router lo impediscono), il traffico della partita passa invece dal server Nakama.
+- **Sempre:** sempre attraverso il server. È più lento, ma funziona dietro qualsiasi router.
+- **Mai:** solo direttamente. Se non si stabilisce una connessione diretta, non puoi unirti.
 
-The host's setting doesn't matter for this: the joining player's setting decides. Relayed games put all their traffic on the server, so its owner may ask you to keep **If direct fails**.
+Qui l'impostazione dell'ospitante non conta: decide quella di chi si unisce. Le partite che passano dal server vi scaricano tutto il loro traffico, quindi il proprietario potrebbe chiederti di lasciare **Se quella diretta fallisce**.
 
-## STUN server (public address) <!-- #stun-server-public-address -->
+## Server STUN (indirizzo pubblico) <!-- #stun-server-public-address -->
 
-A server that tells your computer its public internet address, so the other player can reach it directly: `host:port`. Empty: `stun.l.google.com:19302`. Type `none` to use none. It is only asked when you host or join a game through the Nakama server.
+Un server che dice al tuo computer qual è il suo indirizzo pubblico su Internet, così l'altro giocatore può raggiungerlo direttamente: `host:port`. Vuoto: `stun.l.google.com:19302`. Scrivi `none` per non usarne nessuno. Viene interrogato solo quando ospiti una partita o ti unisci a una partita tramite il server Nakama.
 
-A server set up with the [guide](../multiplayer/nakama-server.md#6-start-it) can run its own STUN server: then enter its name with port 3478, for example `games.example.org:3478`. Without a public address, direct connections between two home networks rarely work, and the game goes through the relay.
+Un server configurato con la [guida](../multiplayer/nakama-server.md#6-start-it) può avere un proprio server STUN: in tal caso inserisci il suo nome con la porta 3478, per esempio `games.example.org:3478`. Senza un indirizzo pubblico le connessioni dirette tra due reti domestiche funzionano di rado, e la partita passa dal server Nakama.
 
-## Host games in lockstep <!-- #host-games-in-lockstep -->
+## Ospita le partite in lockstep <!-- #host-games-in-lockstep -->
 
-The label reads "Host games in lockstep (every computer runs the game)". On (the default): in the games you host, every computer runs the game from the orders you pass on, and you compare the games as they go ([the host](../mechanics/multiplayer.md#the-host)). It takes about a seventh of the traffic. Off: the game runs on your computer only and is sent to the guests, as earlier versions of wkbai did. It applies to the games you host; when you join, the host's setting decides.
+L'etichetta è «Ospita le partite in lockstep (ogni computer calcola la partita)». Attivato (predefinito): nelle partite che ospiti ogni computer calcola la partita in base agli ordini che tu trasmetti, e tu confronti via via le partite ([l'ospitante](../mechanics/multiplayer.md#the-host)). Richiede circa un settimo del traffico. Disattivato: la partita viene calcolata solo sul tuo computer e inviata agli invitati, come facevano le versioni precedenti di wkbai. Vale per le partite che ospiti; quando ti unisci a una partita decide l'impostazione dell'ospitante.
 
-## Record the multiplayer games I join (lockstep) <!-- #record-the-multiplayer-games-i-join-lockstep -->
+## Registra le partite multigiocatore a cui mi unisco (lockstep) <!-- #record-the-multiplayer-games-i-join-lockstep -->
 
-On: every lockstep game you join is recorded on your computer, in `saved\Recordings`, even when the host doesn't record. Off (the default): you record only when the host does ([recordings](../mechanics/saves-and-replays.md#recordings)). A game you join late is recorded from where you joined.
+Attivato: ogni partita in lockstep a cui ti unisci viene registrata sul tuo computer, in `saved\Recordings`, anche se l'ospitante non registra. Disattivato (predefinito): registri solo quando lo fa l'ospitante ([registrazioni](../mechanics/saves-and-replays.md#recordings)). Una partita a cui ti unisci in ritardo è registrata dal momento in cui sei entrato.
 
-## Spectator relay <!-- #spectator-relay -->
+## Server di ritrasmissione per spettatori <!-- #spectator-relay -->
 
-The address of the [spectator relay](../multiplayer/spectator-relay.md) your hosted games send their spectators to, when the lobby says **Spectators: through the relay**: `host` or `host:port` (the relay's own port is 1235). Empty (the default): none, and spectators can only watch as your guests.
+L'indirizzo del [server di ritrasmissione](../multiplayer/spectator-relay.md) a cui le partite che ospiti mandano i loro spettatori, quando nella sala è impostato **Spettatori: tramite il server di ritrasmissione**: `host` o `host:port` (la porta propria del server di ritrasmissione è 1235). Vuoto (predefinito): nessuno, e gli spettatori possono guardare solo come tuoi invitati.
 
-## Spectator relay key <!-- #spectator-relay-key -->
+## Chiave del server di ritrasmissione <!-- #spectator-relay-key -->
 
-The key the relay's operator gives you, shown as stars. Empty: none, for a relay that takes any host. A relay that has a key refuses hosts with a wrong one; your lobby then says so.
+La chiave che ti dà il gestore del server di ritrasmissione, mostrata come asterischi. Vuoto: nessuna, per un server che accetta qualsiasi ospitante. Un server che ha una chiave rifiuta gli ospitanti con una chiave errata; in tal caso la sala lo segnala.
 
 ## Consigli <!-- #tips -->
 
-- The settings are kept in the settings file under `matchmaking` (the relay's under `spectatorRelay` and `spectatorRelayKey`).
-- Running your own Nakama server: [Hosting a Nakama server](../multiplayer/nakama-server.md), step by step.
+- Le impostazioni sono salvate nel file delle impostazioni sotto `matchmaking` (quelle del server di ritrasmissione sotto `spectatorRelay` e `spectatorRelayKey`).
+- Per gestire un server Nakama tuo: [Ospitare un server Nakama](../multiplayer/nakama-server.md), passo per passo.
 
-> wkbai: the original's online play went through GameSpy, which no longer exists. This is wkbai's own.
+> wkbai: il gioco online dell'originale passava da GameSpy, che non esiste più. Questo è proprio di wkbai.

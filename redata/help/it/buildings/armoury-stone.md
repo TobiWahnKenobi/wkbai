@@ -27,20 +27,20 @@ blueprint: Armoury Stone
 
 ## Ruolo <!-- #role -->
 
-The armoury trains sappers and siege engines (mangonels, bombards, explosive carts and, on the Imperial path, war elephants). It needs a Barracks.
+L'armeria addestra zappatori e costruisce macchine d'assedio (mangani, bombarde, carretti esplosivi e, sulla via imperiale, elefanti da guerra). Richiede una caserma.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Trains** sappers and siege engines (see the list below).
-- **Research:** [Explosive Mine](../upgrades/explosive-mine.md), which lets sappers bury [explosive mines](explosive-mine.md).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
+- **Addestra** zappatori e costruisce macchine d'assedio (vedi l'elenco più sotto).
+- **Ricerca:** [Mina esplosiva](../upgrades/explosive-mine.md), che permette agli zappatori di interrare [mine esplosive](explosive-mine.md).
+- **Munizioni:** arcieri, moschettieri, macchine d'assedio e altre truppe che usano munizioni, tuoi e dei tuoi alleati, ne recuperano 10 ogni 5 secondi circa finché restano entro 25 m dall'edificio; entro 50 m dopo la ricerca [Logistica](../upgrades/logistics.md).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 800.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -70,6 +70,6 @@ The armoury trains sappers and siege engines (mangonels, bombards, explosive car
 
 ## Consigli <!-- #tips -->
 
-- Train sappers here to build battering rams, siege towers and trebuchets in the field.
-- Siege engines parked next to it refill their ammunition.
-- Research [Explosive Mine](../upgrades/explosive-mine.md) here.
+- Addestra qui gli zappatori: sul campo costruiscono arieti, torri d'assedio e trabucchi.
+- Le macchine d'assedio ferme qui accanto fanno di nuovo scorta di munizioni.
+- Ricerca qui la [mina esplosiva](../upgrades/explosive-mine.md).

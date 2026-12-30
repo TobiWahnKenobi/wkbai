@@ -32,7 +32,7 @@ blueprint: Fire Boat
 
 ## Ruolo <!-- #role -->
 
-The fire boat is a fast (speed 10) but flimsy ship, 70 hit points and armour 1, that showers ships and the shore with burning arrows: three every 2 seconds, 30 damage each. It costs 100 food and 200 wood at the [Dock](../buildings/dock-wood.md).
+Il brulotto è una nave veloce (velocità 10) ma fragile, con 70 punti vita e armatura 1, che copre navi e riva di frecce infuocate: tre ogni 2 secondi, da 30 danni ciascuna. Costa 100 cibo e 200 legna al [porto](../buildings/dock-wood.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -66,23 +66,23 @@ The fire boat is a fast (speed 10) but flimsy ship, 70 hit points and armour 1, 
 
 ## Abilità <!-- #abilities -->
 
-- **[Flaming Arrow Salvo](../commands/arrow-boat-attack.md):** every 2 s it shoots 3 burning arrows at enemies within 35 m: 30 damage and 5 structure damage each. They are not ordinary arrows, so arrow armour does not help against them. They do not set buildings on fire, but they can set off an [Explosive Cart](explosive-cart.md).
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Salva di frecce infuocate](../commands/arrow-boat-attack.md):** ogni 2 s tira 3 frecce infuocate ai nemici entro 35 m: 30 danni e 5 danni agli edifici ciascuna. Non sono frecce normali, quindi l'armatura contro le frecce non serve. Non incendiano gli edifici, ma possono far esplodere un [carretto esplosivo](explosive-cart.md).
+- **[Riparare (in porto)](../commands/docking.md):** entro 25 m dal tuo porto la nave recupera 10 punti vita al secondo, per 1 legna al secondo.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Ships at close range.** 22 an arrow to a [Corsair](arrow-boat.md), 20 to a [Cog](cog.md)'s side, 8 even to a [Galleass](bombard-boat.md), three arrows every 2 s.
-- **Troops on the shore**, including siege engines and clerics with arrow armour: 18 to a knight's front, 25 to a mangonel's.
+- **Navi a distanza ravvicinata.** 22 danni a freccia contro un [corsaro](arrow-boat.md), 20 contro la fiancata di una [cocca](cog.md), 8 perfino contro una [galeazza](bombard-boat.md), tre frecce ogni 2 s.
+- **Truppe sulla riva**, comprese macchine d'assedio e religiosi con armatura contro le frecce: 18 contro il fronte di un cavaliere, 25 contro quello di un mangano.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Corsairs.** One volley of three bolts (25 each) sinks it.
-- **Anything that shoots back**: 70 hit points last two Galleass balls or five arrows.
-- **Range**: at 35 m it has to get close.
+- **Corsari.** Una salva di tre dardi (25 ciascuno) lo affonda.
+- **Chiunque risponda al tiro**: 70 punti vita reggono due palle di galeazza o cinque frecce.
+- **Gittata**: con 35 m deve avvicinarsi molto.
 
 ## Consigli <!-- #tips -->
 
-- Send several at once: they burn fast and die fast.
-- Use their speed to close on Galleasses and Cogs, and keep away from Corsairs.
+- Mandane diversi insieme: bruciano in fretta e muoiono in fretta.
+- Sfrutta la loro velocità per arrivare addosso a galeazze e cocche, e stai alla larga dai corsari.

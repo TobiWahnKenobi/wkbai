@@ -32,7 +32,7 @@ blueprint: Battering Ram
 
 ## Ruolo <!-- #role -->
 
-The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the spot for 200 wood; it needs no crew. It has 150 hit points, armour 15 on every side and arrow armour, and does 40 damage to buildings with every blow, every 2 seconds, from up to 10 m away. It is slow (speed 3.5) and cannot climb slopes steeper than 30°.
+L'ariete sfonda porte e mura. Lo costruisce sul posto uno [zappatore](sapper.md) per 200 legna; non ha bisogno di equipaggio. Ha 150 punti vita, armatura 15 su ogni lato e un'armatura contro le frecce, e fa 40 danni agli edifici con ogni colpo, ogni 2 secondi, da una distanza massima di 10 m. È lento (velocità 3,5) e non supera pendenze oltre i 30°.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -69,24 +69,24 @@ The battering ram breaks gates and walls. A [Sapper](sapper.md) builds it on the
 
 ## Abilità <!-- #abilities -->
 
-- **Battering:** 40 structure damage a blow. Against soldiers it does only 15.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage, which against armour 15 is nothing.
-- It can be carried in a [Cog](cog.md); it takes the room of 5 soldiers.
+- **Sfondamento:** 40 danni agli edifici per colpo. Contro i soldati ne fa solo 15.
+- **Armatura contro le frecce:** frecce e giavellotti fanno solo un quarto dei loro danni, cioè nulla contro un'armatura di 15.
+- Può essere trasportato su una [cocca](cog.md); occupa il posto di 5 soldati.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Gates, walls and buildings.** That is all it is for.
-- **Archers and javelins**: they cannot hurt it at all.
+- **Porte, mura ed edifici.** Serve solo a questo.
+- **Frecce e giavellotti**: non possono fargli alcun danno.
 
 ## Debole contro <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Any soldier who reaches it.** A knight does 14 a blow, a [Man-at-Arms](pikeman.md) 20, an [Imperial Pikeman](man-at-arms.md) 23, and it has only 150 hit points. Every soldier is rated as good against it.
-- **Gunners** (5 a bullet) and siege engines.
+- **Qualsiasi soldato che lo raggiunga.** Un cavaliere gli fa 14 danni a colpo, un [armigero](pikeman.md) 20, un [picchiere imperiale](man-at-arms.md) 23, e lui ha solo 150 punti vita. Il gioco considera ogni soldato efficace contro di lui.
+- **Moschettieri** (5 a proiettile) e macchine d'assedio.
 
 ## Consigli <!-- #tips -->
 
-- Escort it: it cannot defend itself against soldiers.
-- Shoot the archers off the wall first; they cannot hurt the ram, but they will hurt its escort.
-- Against a ram, send any melee troops out of the gate: even militia wear it down.
+- Scortalo: da solo non può difendersi dai soldati.
+- Per prima cosa abbatti gli arcieri sulle mura: all'ariete non fanno nulla, ma alla sua scorta sì.
+- Contro un ariete, fai uscire dalla porta truppe da corpo a corpo di qualsiasi tipo: anche la milizia lo distrugge a poco a poco.

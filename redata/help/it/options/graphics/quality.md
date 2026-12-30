@@ -1,92 +1,92 @@
 ---
-title: Quality
+title: Qualità
 order: 5
 translation-of: 7bdd60d4c161
 ---
 
-# Quality <!-- #quality -->
+# Qualità <!-- #quality -->
 
-The first graphics page. One choice sets the graphics as a whole, from the original game's look to everything wkbai can draw; the benchmark finds the highest your computer keeps smooth.
+La prima pagina della grafica. Una sola scelta imposta tutta la grafica, dall'aspetto del gioco originale a tutto ciò che wkbai sa disegnare; il test delle prestazioni trova il livello più alto a cui il tuo computer resta fluido.
 
-![Graphics > Quality](shot:options-preset)
+![Grafica > Qualità](shot:options-preset)
 
-## Graphics quality <!-- #graphics-quality -->
+## Qualità grafica <!-- #graphics-quality -->
 
-Six levels. Each sets the settings of the other graphics pages (the view distance and fog, water, clouds, light, shadows, grass, the terrain, the effects and the anti-aliasing) to fit together:
+Sei livelli. Ognuno regola in modo coerente le impostazioni delle altre pagine della grafica (distanza visiva e nebbia, acqua, nuvole, luce, ombre, erba, terreno, effetti e anti-aliasing):
 
-| | Original | Low | Medium | High | Very high | Ultra |
+| | Originale | Basso | Medio | Alto | Molto alto | Ultra |
 |---|---|---|---|---|---|---|
-| [View distance](view-fog.md#view-distance) | 350 (the original's) | 500 | 700 | 1000 | 5000 | Whole map |
-| [Fog](view-fog.md) | The original's | From half way | From half way | From 60 % | From 70 % | None on the map |
-| [Weather haze](shadows-light.md#weather-haze-air-fog) | Off | On | On | On | On | On |
-| [Fog banks](shadows-light.md#fog-banks-kinds-of-fog) | Off | Off | Off | On | On | On |
-| [Water](water.md#water) | Original | Low | Medium | High | Very high | Ultra |
-| [Waterfalls](water.md) | Off | Low | Medium | High | High | Ultra |
-| [Clouds](sky-weather.md) | Original | Moving shadows | Volumetric | Volumetric | Volumetric | Volumetric |
-| Cloud quality / detail | - | - | Low / Medium | Medium / High | High / Very high | Ultra / Ultra |
-| Fire | Original | Low | Low | High | High | High |
-| Weather and season effects | Low | Low | Medium | High | High | Ultra |
-| Snow / ice quality | Low / Low | Low / Low | Medium / Medium | Medium / Medium | High / High | Ultra / High |
-| Wet surfaces in rain | Off | Off | Low | High | High | High |
-| Model lighting | Per corner (original) | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light | Per pixel, sky light |
-| Light from the sky / bounced light | Off / Off | Off / Off | On / Off | On / Low | On / High | On / Ultra |
-| Reflections on buildings and units | Low | Low | Low | High | High | Ultra (ray-traced) |
-| Ray-traced shadows and water reflections | Off | Off | Off | Off | Off | On |
-| Building shadow detail | Original | Original | Original | High | Very high | Very high |
-| Wall shadows, real character shadows | Off | Walls | Both | Both | Both | Both |
-| Contact shadows | Off | Off | Off | On | On | On |
-| Tree ground shadows | Off | On | On | On | On | On |
-| Grass (density, distance) | Off | Off | 1.5, 60 | 3, 80 | 4, 120 | 6, 200 |
-| Trees in the wind | Off | Sway | Sway and leaves | Sway and leaves | Sway and leaves | Sway and leaves |
-| Terrain tessellation | Off | Off | Low | Medium | Medium | High |
-| Parallax (terrain / models) | Off / Off | Off / Off | Off / Low | Off / High | Medium / High | High / High |
-| [Extend map](terrain-grass.md) | Off | Off | Off | Near | Far | Horizon, detail Ultra |
-| Far land textures, trees and tree shadows | - | - | - | - | On | On |
-| Ambient occlusion, bloom | Off | Off | On | On | On | On |
-| [Anti-aliasing](anti-aliasing.md#anti-aliasing) | Off | FXAA | TAA | AMD FSR 3.1 | AMD FSR 3.1 | AMD FSR 3.1 |
-| Anisotropic filtering | Off | 4x | 8x | 16x | 16x | 16x |
-| Rainbows, light from fires, light through leaves | Off | On | On | On | On | On |
-| Night light distance | 240 | 240 | 240 | 240 | 300 | 400 |
-| [HDR look](picture.md#hdr-look), ground Fresnel | Off | On | On | On | On | On |
+| [Distanza visiva](view-fog.md#view-distance) | 350 (quella dell'originale) | 500 | 700 | 1000 | 5000 | Mappa intera |
+| [Nebbia](view-fog.md) | Quella dell'originale | Da metà | Da metà | Dal 60% | Dal 70% | Nessuna sulla mappa |
+| [Foschia del tempo](shadows-light.md#weather-haze-air-fog) | Disattivato | Attivato | Attivato | Attivato | Attivato | Attivato |
+| [Banchi di nebbia](shadows-light.md#fog-banks-kinds-of-fog) | Disattivato | Disattivato | Disattivato | Attivato | Attivato | Attivato |
+| [Acqua](water.md#water) | Originale | Basso | Medio | Alto | Molto alto | Ultra |
+| [Cascate](water.md) | Disattivato | Basso | Medio | Alto | Alto | Ultra |
+| [Nuvole](sky-weather.md) | Originale | Ombre in movimento | Volumetriche | Volumetriche | Volumetriche | Volumetriche |
+| Qualità / dettaglio delle nuvole | - | - | Basso / Medio | Medio / Alto | Alto / Molto alto | Ultra / Ultra |
+| Fuoco | Originale | Basso | Basso | Alto | Alto | Alto |
+| Effetti del tempo e delle stagioni | Basso | Basso | Medio | Alto | Alto | Ultra |
+| Qualità della neve / del ghiaccio | Basso / Basso | Basso / Basso | Medio / Medio | Medio / Medio | Alto / Alto | Ultra / Alto |
+| Superfici bagnate dalla pioggia | Disattivato | Disattivato | Basso | Alto | Alto | Alto |
+| Illuminazione dei modelli | Per vertice (originale) | Per pixel, luce del cielo | Per pixel, luce del cielo | Per pixel, luce del cielo | Per pixel, luce del cielo | Per pixel, luce del cielo |
+| Luce dal cielo / luce indiretta | Disattivato / Disattivato | Disattivato / Disattivato | Attivato / Disattivato | Attivato / Basso | Attivato / Alto | Attivato / Ultra |
+| Riflessi su edifici e unità | Basso | Basso | Basso | Alto | Alto | Ultra (ray tracing) |
+| Ombre e riflessi sull'acqua in ray tracing | Disattivato | Disattivato | Disattivato | Disattivato | Disattivato | Attivato |
+| Dettaglio delle ombre degli edifici | Originale | Originale | Originale | Alto | Molto alto | Molto alto |
+| Ombre delle mura, ombre reali dei personaggi | Disattivato | Mura | Entrambe | Entrambe | Entrambe | Entrambe |
+| Ombre di contatto | Disattivato | Disattivato | Disattivato | Attivato | Attivato | Attivato |
+| Ombre degli alberi al suolo | Disattivato | Attivato | Attivato | Attivato | Attivato | Attivato |
+| Erba (densità, distanza) | Disattivato | Disattivato | 1,5, 60 | 3, 80 | 4, 120 | 6, 200 |
+| Alberi al vento | Disattivato | Ondeggiano | Ondeggiano, con foglie | Ondeggiano, con foglie | Ondeggiano, con foglie | Ondeggiano, con foglie |
+| Tassellazione del terreno | Disattivato | Disattivato | Basso | Medio | Medio | Alto |
+| Parallasse (terreno / modelli) | Disattivato / Disattivato | Disattivato / Disattivato | Disattivato / Basso | Disattivato / Alto | Medio / Alto | Alto / Alto |
+| [Estendi la mappa](terrain-grass.md) | Disattivato | Disattivato | Disattivato | Vicino | Lontano | Orizzonte, dettaglio Ultra |
+| Texture, alberi e ombre degli alberi nelle terre lontane | - | - | - | - | Attivato | Attivato |
+| Occlusione ambientale, bloom | Disattivato | Disattivato | Attivato | Attivato | Attivato | Attivato |
+| [Anti-aliasing](anti-aliasing.md#anti-aliasing) | Disattivato | FXAA | TAA | AMD FSR 3.1 | AMD FSR 3.1 | AMD FSR 3.1 |
+| Filtro anisotropico | Disattivato | 4x | 8x | 16x | 16x | 16x |
+| Arcobaleni, luce dei fuochi, luce attraverso le foglie | Disattivato | Attivato | Attivato | Attivato | Attivato | Attivato |
+| Distanza delle luci notturne | 240 | 240 | 240 | 240 | 300 | 400 |
+| [Aspetto HDR](picture.md#hdr-look), Fresnel del terreno | Disattivato | Attivato | Attivato | Attivato | Attivato | Attivato |
 
-The Fog row is where the distance fog begins, as a part of the distance where it ends. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, the weather haze takes its place, and the distance fog is only a short band before the end of the view.
+La riga Nebbia indica dove comincia la nebbia in lontananza, come quota della distanza a cui finisce. In una partita con [giorno e notte o stagioni](../../ui/frontend/skirmish/weather.md) attivi nella sala, il suo posto lo prende la foschia del tempo, e la nebbia in lontananza è solo una fascia stretta prima della fine della vista.
 
-**Original** is the original game's look: its view distance and fog, its water, fire and cloud shadows, no HDR look, models lit at their corners as in the original, no grass and no effects after the picture.
+**Originale** è l'aspetto del gioco originale: la sua distanza visiva e la sua nebbia, la sua acqua, il suo fuoco e le sue ombre delle nuvole, nessun Aspetto HDR, modelli illuminati ai vertici come nell'originale, niente erba e nessun effetto finale sull'immagine.
 
-**Ultra** shows what wkbai can do: nearly every setting at its highest, the whole map in view and the land to the horizon, without the distance fog. Only the [weather's haze](shadows-light.md#weather-haze-air-fog) is left: on a clear day you see to the horizon, rain, snow and mist close the view in. (To see through those too, turn on [Fog off](view-fog.md#fog-off).) The first time a map loads, its far land takes up to about 12 seconds more to build; after that it comes from the disk. Ultra needs a graphics card with [ray tracing](index.md#ray-tracing) for its ray-traced shadows and reflections; without one it keeps Very high's shadows and reflections and the rest of Ultra.
+**Ultra** mostra che cosa sa fare wkbai: quasi ogni impostazione al massimo, l'intera mappa in vista e le terre fino all'orizzonte, senza la nebbia in lontananza. Resta solo la [foschia del tempo](shadows-light.md#weather-haze-air-fog): in una giornata limpida vedi fino all'orizzonte, mentre pioggia, neve e nebbia accorciano la vista. (Per vedere anche attraverso queste, attiva [Senza nebbia](view-fog.md#fog-off).) La prima volta che si carica una mappa, creare le sue terre lontane richiede fino a circa 12 secondi in più; poi vengono lette dal disco. Per le ombre e i riflessi in ray tracing, Ultra richiede una scheda grafica con [ray tracing](index.md#ray-tracing); senza, mantiene le ombre e i riflessi di Molto alto e tutto il resto di Ultra.
 
-Change any of these settings on another page afterwards and the quality shows **Custom**: your own mix. Choosing a level again sets them all once more.
+Se poi cambi una di queste impostazioni in un'altra pagina, la qualità mostra **Personalizzato**: la tua combinazione. Scegliendo di nuovo un livello le reimposti tutte.
 
-The view distance, the fog, the weather haze, the HDR look and the ground Fresnel are set by a level too, but you can change them without losing it: the page then says, for example, that you play High **with your own view distance and fog**. The fog banks can be changed without losing the level as well; the page doesn't mention that.
+Un livello imposta anche la distanza visiva, la nebbia, la foschia del tempo, Aspetto HDR e Fresnel del terreno, ma puoi cambiarli senza perderlo: la pagina dice allora, per esempio, che giochi su Alto **con la tua distanza visiva e la tua nebbia**. Anche i banchi di nebbia si possono cambiare senza perdere il livello; la pagina non lo segnala.
 
-A level leaves alone what is a matter of taste or of your screen: the [picture](picture.md)'s sliders, the field of view, the upscaling, the motion blur and tilt-shift, V-sync and the display mode.
+Un livello non tocca ciò che dipende dai tuoi gusti o dal tuo schermo: i cursori dell'[immagine](picture.md), il campo visivo, l'upscaling, la sfocatura di movimento e il tilt-shift, il V-sync e la modalità schermo.
 
-**When it takes effect:** at once, except **building shadow detail** and **anisotropic filtering**, which take effect from the next map, and **Extend map**, whose land is built when you press OK (it takes a few seconds).
+**Quando ha effetto:** subito, tranne **Dettaglio delle ombre degli edifici** e **Filtro anisotropico**, che hanno effetto dalla prossima mappa, ed **Estendi la mappa**, le cui terre vengono create quando premi OK (ci vogliono alcuni secondi).
 
-**After an update** a level can mean other settings than before. Settings saved on a level are brought up to it when wkbai starts, and stay on that level; your own view distance, fog and HDR look are kept. Your own mix (Custom) is never changed. If an update brings Ultra up to a heavier one, this page tells you so once: when it runs too slowly, Very high is the lighter choice.
+**Dopo un aggiornamento** un livello può corrispondere a impostazioni diverse da prima. Le impostazioni salvate su un livello vengono aggiornate all'avvio di wkbai e restano su quel livello; la tua distanza visiva, la tua nebbia e il tuo Aspetto HDR si conservano. La tua combinazione (Personalizzato) non viene mai modificata. Se un aggiornamento rende Ultra più pesante, questa pagina te lo dice una volta: se è troppo lento, Molto alto è la scelta più leggera.
 
-## On the first start <!-- #on-the-first-start -->
+## Al primo avvio <!-- #on-the-first-start -->
 
-The first time wkbai starts, with a new settings file, it chooses a level for your graphics card and writes it into the settings file (`graphicsPresetChosen` records which and why). It never changes settings you have already made. The rules:
+La prima volta che wkbai si avvia, con un file delle impostazioni nuovo, sceglie un livello adatto alla tua scheda grafica e lo scrive nel file (`graphicsPresetChosen` annota quale e perché). Non cambia mai le impostazioni che hai già scelto tu. Le regole:
 
-- **Integrated graphics** (in the processor): Low; the strong ones (such as the Radeon 780M and 890M, Radeon 8060S, Arc 140V, Apple M Pro, Max and Ultra): Medium.
-- **A graphics card** by its own memory: under 3 GB Low, under 6 GB Medium, under 10 GB High, more Very high. A card without ray tracing (an older generation) gets at most High.
-- **Ultra** only for the GeForce RTX 5090 (the desktop card; its laptop version gets Very high). Every other card starts on Very high at most: Ultra is yours to choose.
-- A card wkbai can't tell: Medium.
+- **Grafica integrata** (nel processore): Basso; quella potente (come Radeon 780M e 890M, Radeon 8060S, Arc 140V, Apple M Pro, Max e Ultra): Medio.
+- **Una scheda grafica** in base alla sua memoria: sotto 3 GB Basso, sotto 6 GB Medio, sotto 10 GB Alto, oltre Molto alto. Una scheda senza ray tracing (di una generazione precedente) riceve al massimo Alto.
+- **Ultra** solo per la GeForce RTX 5090 (la scheda da desktop; la versione per portatili riceve Molto alto). Ogni altra scheda parte al massimo da Molto alto: Ultra puoi sceglierlo tu.
+- Una scheda che wkbai non riconosce: Medio.
 
-The rules are a first guess; the benchmark below measures your own computer.
+Le regole sono una prima stima; il test delle prestazioni qui sotto misura il tuo computer.
 
-## Benchmark <!-- #benchmark -->
+## Test delle prestazioni <!-- #benchmark -->
 
-Finds the highest level your computer keeps smooth. Start it from the main menu's Options (in a game, the button is greyed out): it leaves the Options screen, undoing changes you have not saved with OK, and plays a short scene, the original level *4 Peaks* paused, the camera turning once round.
+Trova il livello più alto a cui il tuo computer resta fluido. Avvialo dalle Opzioni del menu principale (durante una partita il pulsante non è disponibile): lascia la schermata Opzioni, annullando le modifiche che non hai salvato con OK, e mostra una breve scena, il livello originale *Quattro picchi* in pausa, con la visuale che compie un giro completo.
 
-It tries the levels in turn from Low up, a few seconds each, while a window shows which one and how far it is (**Cancel** stops it). Before Very high and Ultra the picture can stand still for several seconds while their far land is built. It stops at the first level that misses the target: **60 frames a second for 95 % of the frames**, at your window's resolution, with V-sync off while it runs. If even Low misses, it tries Original. Then it shows each level's frame time and suggests the highest that held:
+Prova i livelli uno dopo l'altro a partire da Basso, pochi secondi ciascuno, mentre una finestra mostra a quale è arrivato e a che punto è (**Annulla** lo interrompe). Prima di Molto alto e Ultra l'immagine può restare ferma per diversi secondi, mentre vengono create le terre lontane. Si ferma al primo livello che non raggiunge l'obiettivo: **60 fotogrammi al secondo per il 95% dei fotogrammi**, alla risoluzione della tua finestra e con il V-sync disattivato per la durata del test. Se non ce la fa nemmeno Basso, prova Originale. Poi mostra il tempo per fotogramma di ogni livello e suggerisce il più alto che ha retto:
 
-- **Accept** sets the graphics quality to that level and saves it.
-- **Cancel** keeps your settings exactly as they were. Nothing is saved while the benchmark runs, so closing wkbai or leaving the scene keeps them too.
+- **Accetta** imposta la qualità grafica su quel livello e la salva.
+- **Annulla** lascia le tue impostazioni esattamente com'erano. Durante il test non viene salvato nulla, quindi restano invariate anche se chiudi wkbai o lasci la scena.
 
-Afterwards the Options screen opens again at this page.
+Alla fine la schermata Opzioni si riapre su questa pagina.
 
-Building shadow detail and anisotropic filtering only change with the next map, so the benchmark measures them as you have them set. The upscaling is yours too: with upscaling on, every level is measured with it, and a higher one may hold.
+Dettaglio delle ombre degli edifici e Filtro anisotropico cambiano solo dalla mappa successiva, perciò il test li misura come li hai impostati tu. Anche l'upscaling resta il tuo: se è attivato, ogni livello viene misurato con l'upscaling e può reggere un livello più alto.
 
-A different target can be set in the [settings file](../config-file.md): `"benchmarkTargetFps": 30` (20 to 360) for 30 frames a second, or 144 for a fast display.
+Puoi impostare un obiettivo diverso nel [file delle impostazioni](../config-file.md): `"benchmarkTargetFps": 30` (da 20 a 360) per 30 fotogrammi al secondo, oppure 144 per uno schermo veloce.

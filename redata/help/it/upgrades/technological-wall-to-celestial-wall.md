@@ -16,7 +16,7 @@ translation-of: bf16a3ee390f
 
 ## Ruolo <!-- #role -->
 
-The last wall research at the Guildhall: your walls become the strongest kind, the [Imperial walls](../buildings/celestial-wall.md). It needs a Cathedral.
+L'ultima ricerca della sede delle gilde sulle mura: le tue mura diventano del tipo più solido, i [bastioni](../buildings/celestial-wall.md). Richiede una cattedrale.
 
 ## Si ricerca in <!-- #researched-at -->
 

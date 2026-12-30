@@ -20,7 +20,7 @@ translation-of: 85b4d17955c8
 
 ## Ruolo <!-- #role -->
 
-A Scriptorium research, offered after the Crusade, that gives the bishop the heavier acts of God: fimblewinter, firestorm and earthquake.
+Una ricerca dello scriptorium, disponibile dopo Crociata, che dà al vescovo gli Atti di Dio più potenti: Fimbulvetr, Ira del Cielo e terremoto.
 
 ## Si ricerca in <!-- #researched-at -->
 

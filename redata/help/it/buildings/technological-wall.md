@@ -23,20 +23,20 @@ blueprint: Technological Wall
 
 ## Ruolo <!-- #role -->
 
-The Renaissance wall comes after [Fortified Wall to Battlements](../upgrades/unaligned-wall-to-technological-wall.md): strength 800 per section; existing stone walls are rebuilt in this form.
+Le mura rinascimentali arrivano dopo il [potenziamento a mura merlate](../upgrades/unaligned-wall-to-technological-wall.md): solidità 800 per tratto; le mura di pietra già esistenti vengono ricostruite in questa forma.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Battlement Tower](../upgrades/upgrade-to-technological-tower.md) to raise it into a tower for five archers.
-- **Next:** [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md) rebuilds it as Ramparts.
+- **Sbarrano la strada:** i nemici devono aprirsi una breccia o entrare da una porta.
+- **Torri:** seleziona un tratto e usa [Trasformare il muro in torre delle mura merlate](../upgrades/upgrade-to-technological-tower.md) per farne una torre per cinque arcieri.
+- **Passo successivo:** il [potenziamento a bastioni](../upgrades/technological-wall-to-celestial-wall.md) le ricostruisce come bastioni.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 800.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** a prova di fuoco. Le frecce infuocate non incendiano l'edificio; possono ancora farlo una spia che appicca il fuoco, il fuoco greco e i fulmini.
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -60,9 +60,9 @@ The Renaissance wall comes after [Fortified Wall to Battlements](../upgrades/una
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Battlement Tower](../upgrades/upgrade-to-technological-tower.md).
+- Fai dei tratti di muro delle torri con [Trasformare il muro in torre delle mura merlate](../upgrades/upgrade-to-technological-tower.md).

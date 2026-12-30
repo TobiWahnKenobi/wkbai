@@ -30,24 +30,24 @@ blueprint: Supply Wagon
 
 ## Ruolo <!-- #role -->
 
-The supply wagon is a field hospital and ammunition cart. It heals wounded troops around it with your food, refills their charge bars and can collect sacks of goods. It costs 100 food and 150 wood, has 100 hit points, and is slow (speed 3.3); like other wagons it can't enter forest or rocky ground. Arrows do it little harm: it takes only a quarter of an arrow's damage.
+Il carro di rifornimenti è ospedale da campo e carro delle munizioni insieme. Cura con il tuo cibo le truppe ferite che ha intorno, ne ricarica le barre di carica e può raccogliere sacchi di merci. Costa 100 cibo e 150 legna, ha 100 punti vita ed è lento (velocità 3,3); come gli altri carri non può entrare nei boschi o nel terreno roccioso. Le frecce gli fanno poco: subisce solo un quarto del loro danno.
 
 ## Abilità <!-- #abilities -->
 
-- **[Distribute Food Rations (Supply)](../commands/supply.md):** the wagon goes to a wounded ally and then, every second, heals every wounded ally within 30 m by 5 hit points (about 8 after [Surgery](../upgrades/surgery.md)). Each heal costs you 1 food. It stops when no one nearby is hurt or your food runs out. Siege engines, elementals and other units that can't be healed are skipped.
-- **[Distribute Food Rations (Formation Supply)](../commands/formation-supply.md):** the same for every wounded member of one of your formations.
-- **Resupply:** your units within 25 m (50 m with [Logistics](../upgrades/logistics.md)) get 10 extra charge every 5 seconds, which refills archers', gunners' and siege engines' ammunition much faster. A unit given [Resupply Ammunition](../commands/resupply.md) walks to within 10 m of the wagon and is healed there.
-- **[Pick Up Resource Sack](../commands/supply-wagon-pick-up-sack.md):** it loads goods from sacks (up to 800) and takes them to a store.
-- **On guard**, it heals wounded allies within 15 m of the unit it guards.
+- **[Distribuire razioni (carro di rifornimenti)](../commands/supply.md):** il carro raggiunge un alleato ferito e poi, ogni secondo, cura di 5 punti vita ogni alleato ferito entro 30 m (circa 8 dopo la ricerca [Chirurgia](../upgrades/surgery.md)). Ogni cura ti costa 1 cibo. Si ferma quando nei dintorni non c'è più nessun ferito o quando finisci il cibo. Macchine d'assedio, elementali e altre unità che non si possono curare vengono saltati.
+- **[Distribuire razioni (formazione)](../commands/formation-supply.md):** lo stesso per ogni membro ferito di una tua formazione.
+- **Rifornimento:** le tue unità entro 25 m (50 m con la [logistica](../upgrades/logistics.md)) ricevono 10 punti di carica in più ogni 5 secondi, e così arcieri, moschettieri e macchine d'assedio recuperano molto più in fretta le munizioni. Un'unità con l'ordine [Rifornire di munizioni](../commands/resupply.md) si porta a 10 m dal carro e lì viene curata.
+- **[Raccogliere il sacco di risorse](../commands/supply-wagon-pick-up-sack.md):** carica le merci dei sacchi (fino a 800) e le porta in un deposito.
+- **Di scorta**, cura gli alleati feriti entro 15 m dall'unità che protegge.
 
 ## Forte contro <!-- #strong-against -->
 
-- Nothing in a fight (a 5-point blow).
+- Nulla in combattimento (un colpo da 5).
 
 ## Debole contro <!-- #weak-against -->
 
-- **Any soldier**, cavalry most of all. It is easy prey: heavy cavalry rates it among the best targets.
-- **Siege engines** rate it as their best target too.
+- **Qualsiasi soldato**, soprattutto la cavalleria. È una preda facile: il gioco lo considera uno dei bersagli migliori della cavalleria pesante.
+- **Macchine d'assedio**: è anche il loro bersaglio migliore.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -86,6 +86,6 @@ The supply wagon is a field hospital and ammunition cart. It heals wounded troop
 
 ## Consigli <!-- #tips -->
 
-- Park a supply wagon just behind a formation on a long campaign so the soldiers neither walk home to heal nor run out of arrows.
-- Watch your food: every hit point healed costs it.
-- Guard it with a few spearmen; losing it far from home leaves the army without healing.
+- In una lunga campagna tieni un carro di rifornimenti subito dietro la formazione: i soldati non dovranno tornare a casa a curarsi e non resteranno senza frecce.
+- Tieni d'occhio il cibo: ogni punto vita curato ne costa.
+- Fallo sorvegliare da qualche lanciere; perderlo lontano da casa lascia l'esercito senza cure.

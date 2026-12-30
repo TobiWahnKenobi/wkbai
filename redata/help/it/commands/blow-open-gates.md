@@ -8,14 +8,14 @@ translation-of: 1c86dab7e97b
 
 ## Ruolo <!-- #role -->
 
-A [Spy](../units/spy.md) blows up a closed enemy gatehouse, opening a way through the wall.
+Una [spia](../units/spy.md) fa saltare in aria una porta fortificata nemica chiusa e apre un varco nel muro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click a closed enemy gatehouse. The cursor shows the blast sign. An open gatehouse can't be picked.
-- **Range and time:** he goes within 5 m of it and works for 10 seconds; a bar counts down.
-- **Effect:** explosions go off around him and the gatehouse is destroyed outright, however strong it was.
-- **Cost:** nothing; the spy survives and can do it again.
+- **Come darlo:** seleziona la spia e fai clic destro su una porta fortificata nemica chiusa. Il cursore mostra il simbolo dell'esplosione. Una porta aperta non si può scegliere.
+- **Portata e tempo:** si avvicina fino a 5 m e lavora per 10 secondi; una barra segna il tempo che resta.
+- **Effetto:** attorno alla spia scoppiano delle esplosioni e la porta viene distrutta all'istante, per quanto fosse solida.
+- **Costo:** nessuno; la spia sopravvive e può rifarlo.
 
 ## Disponibile in <!-- #offered-by -->
 

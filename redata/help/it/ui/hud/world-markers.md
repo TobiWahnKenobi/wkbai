@@ -1,55 +1,55 @@
 ---
-title: On the battlefield
+title: Sul campo di battaglia
 order: 120
 translation-of: b762114314b0
 ---
 
-# On the battlefield <!-- #on-the-battlefield -->
+# Sul campo di battaglia <!-- #on-the-battlefield -->
 
-Besides the panels, the interface draws some marks into the world itself.
+Oltre ai pannelli, l'interfaccia disegna alcuni segni direttamente nel mondo di gioco.
 
-![Selected spearmen with their health rings, a waypoint flag and a tower's range circle](shot:hud-world-markers)
+![Lancieri selezionati con i loro anelli della vita, la bandiera di un punto di passaggio e il cerchio di portata di una torre](shot:hud-world-markers)
 
-## Selected and pointed at <!-- #selected-and-pointed-at -->
+## Selezionato e sotto il mouse <!-- #selected-and-pointed-at -->
 
-Selected units and buildings, and the one under the mouse, are drawn **brighter**, without shading. Pointing at one member of a formation lights the whole formation.
+Le unità e gli edifici selezionati, e quello sotto il mouse, sono disegnati **più chiari**, senza ombreggiatura. Se punti un membro di una formazione, si illumina tutta la formazione.
 
-### Health ring <!-- #health-ring -->
+### Anello della vita <!-- #health-ring -->
 
-Under each selected or pointed-at unit, a ring on the ground shows its health in eight steps, full to nearly gone.
+Sotto ogni unità selezionata o puntata, un anello sul terreno ne mostra la salute in otto gradi, da piena a quasi esaurita.
 
-### Charge bar <!-- #charge-bar -->
+### Barra di carica <!-- #charge-bar -->
 
-Beside the health ring, a second arc shows a unit's charge, where it has one: what a peasant or cart carries, an archer's arrows. It is shown while it is above nothing.
+Accanto all'anello della vita, un secondo arco mostra la carica di un'unità, se ne ha una: ciò che trasporta un contadino o un carretto, le frecce di un arciere. Si vede finché è sopra lo zero.
 
-## Building health bars <!-- #building-health-bars -->
+## Barre della vita degli edifici <!-- #building-health-bars -->
 
-Over a selected building, and over the one under the mouse, a small bar shows its structural integrity: green when whole, through yellow, to red. Switch them off with [Building health bars](help:option/buildingHealthBars).
+Sopra un edificio selezionato, e sopra quello sotto il mouse, una piccola barra ne mostra la solidità: verde quando è intatto, poi gialla, fino al rosso. Si disattivano con [Barre della vita degli edifici](help:option/buildingHealthBars).
 
-## Hero names <!-- #hero-names -->
+## Nomi degli eroi <!-- #hero-names -->
 
-Heroes carry their name over their heads, in their player's colour, fading out between 120 and 220 metres from the camera. Option: [Show hero names](help:option/showHeroNames).
+Gli eroi portano il nome sopra la testa, nel colore del loro giocatore; svanisce fra 120 e 220 metri dalla telecamera. Opzione: [Mostra i nomi degli eroi](help:option/showHeroNames).
 
-## The name under the mouse <!-- #the-name-under-the-mouse -->
+## Il nome sotto il mouse <!-- #the-name-under-the-mouse -->
 
-Point at a unit that has a name and a tooltip gives its name, its type and its kills: "Guillaume le Hardi · Knight · 9 kills". Not for units hidden in the fog of war. Option: [Show unit names on hover](help:option/showUnitNamesOnHover).
+Punta un'unità che ha un nome e una descrizione ne indica il nome, il tipo e i nemici uccisi: «Guillaume le Hardi · Cavaliere · 9 nemici uccisi». Non vale per le unità nascoste nella nebbia di guerra. Opzione: [Mostra i nomi delle unità sotto il cursore](help:option/showUnitNamesOnHover).
 
-## Range circles <!-- #range-circles -->
+## Cerchi di portata <!-- #range-circles -->
 
-Some selected things draw a ring of arrows, dots or links on the ground round them, a reach or an area that matters for them; the game set decides which and how far. Some also ring other objects they work with. A building being placed shows its own (see [Building placement](../../controls/building-placement.md)).
+Alcune cose selezionate disegnano attorno a sé, sul terreno, un anello di frecce, punti o anelli di catena: una portata o un'area che per loro conta; quali e quanto grandi lo decidono i dati di gioco. Alcune cerchiano anche altri oggetti con cui lavorano. Un edificio in fase di piazzamento mostra il suo (vedi [Piazzare gli edifici](../../controls/building-placement.md)).
 
-## Order flags <!-- #order-flags -->
+## Bandiere degli ordini <!-- #order-flags -->
 
-A move to the ground plants a **flag** at the destination (a **buoy** on water). The flag stays until the units get there or stop. Orders queued with **Shift** each get their flag, so you can see the whole route. See [Orders](../../controls/orders.md#flags).
+Un ordine di movimento sul terreno pianta una **bandiera** a destinazione (sull'acqua una **boa**). La bandiera resta finché le unità non arrivano o non si fermano. Gli ordini messi in coda con **Maiusc** hanno ciascuno la sua bandiera, così vedi l'intero percorso. Vedi [Ordini](../../controls/orders.md#flags).
 
-## Rally flags <!-- #rally-flags -->
+## Bandiere di raccolta <!-- #rally-flags -->
 
-A selected building that sends its new units somewhere shows its **rally flag** there, in your colour.
+Un edificio selezionato che manda le sue nuove unità da qualche parte mostra lì la sua **bandiera di raccolta**, nel tuo colore.
 
-## Facing line <!-- #facing-line -->
+## Linea di orientamento <!-- #facing-line -->
 
-While you hold the right button after a move order and drag, a short **white line** from the flag points the way the units will face. See [Orders](../../controls/orders.md#facing-with-a-right-drag).
+Se dopo un ordine di movimento tieni premuto il tasto destro e trascini, una breve **linea bianca** che parte dalla bandiera indica da che parte si rivolgeranno le unità. Vedi [Ordini](../../controls/orders.md#facing-with-a-right-drag).
 
-## Selection box <!-- #selection-box -->
+## Riquadro di selezione <!-- #selection-box -->
 
-Dragging with the left button draws a white **box**; what is inside it when you let go is selected. See [Selection](../../controls/selection.md#box-selection).
+Se trascini con il tasto sinistro, disegni un **riquadro** bianco; ciò che contiene quando lasci il tasto viene selezionato. Vedi [Selezione](../../controls/selection.md#box-selection).

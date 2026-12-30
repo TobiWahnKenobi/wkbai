@@ -12,17 +12,17 @@ translation-of: 674ef5640b89
 
 ## Ruolo <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a gob of slime that leaves a sticky patch, slowing every unit near it to a crawl. Press the button and click a target, or right-click the target.
+Uno dei tre attacchi a distanza del [Verme della morte](../units/infernal-engine.md): un grumo di melma che lascia una chiazza vischiosa e rallenta a passo di lumaca ogni unità vicina. Premi il pulsante e fai clic su un bersaglio, oppure fai clic destro sul bersaglio.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** every unit within 15 m of the unit hit is caught: its speed drops to 1 (a walking soldier normally makes about 5) and it loses 2 hit points a second, with no armour taken off. Units that come within 15 m later are caught too. A caught unit stays slowed even if it leaves the patch. Your own and allied units are caught as well.
-- **Duration:** about 31 s; then every caught unit gets its speed back.
-- **Cost:** 50 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm squirts once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Gittata:** 60 m (raggio visivo × 5 m), un po' di più da un'altura. Se il bersaglio è più lontano, il Verme della morte prima si avvicina.
+- **Effetto:** ogni unità entro 15 m da quella colpita resta invischiata: la sua velocità scende a 1 (un soldato al passo ne ha normalmente circa 5) e perde 2 punti vita al secondo, senza detrarre l'armatura. Restano invischiate anche le unità che arrivano entro 15 m più tardi. Un'unità invischiata resta rallentata anche se esce dalla chiazza. Capita anche alle unità tue e alleate.
+- **Durata:** circa 31 s; poi ogni unità invischiata riprende la sua velocità.
+- **Costo:** 50 di mana. La barra di mana del Verme della morte è di 60 e all'inizio è vuota. Si ricarica da sola, di 2 punti ogni 2 s circa, e di 10 ogni 5 s entro 25 m da un [carro di rifornimenti](../units/supply-wagon.md) o da una caserma, un'armeria, un forte, una torre di guardia, un mastio, un castello o un palazzo (50 m con la [logistica](../upgrades/logistics.md)). Il pulsante resta grigio finché non basta.
+- **Un colpo per ordine:** il Verme della morte spruzza una volta, poi aspetta l'ordine successivo.
+- Quest'ordine disattiva [Non tirare](hold-fire.md).
 
 ## Disponibile in <!-- #offered-by -->
 

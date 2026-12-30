@@ -31,7 +31,7 @@ blueprint: Bombard
 
 ## Ruolo <!-- #role -->
 
-The bombard is an early cannon: 45 damage (50 to buildings) every 10 seconds or so, from 20 m out to about 150 m. It needs [Bombard Upgrade](../upgrades/gunpowder.md) and is hidden once you take a pure path. It has only 100 hit points, armour 5 at the front and almost none behind, and starts on Hold Fire.
+La bombarda è un cannone primitivo: 45 danni (50 agli edifici) ogni 10 secondi circa, da 20 m fino a circa 150 m. Richiede la ricerca [Bombarda](../upgrades/gunpowder.md) e scompare quando imbocchi una via pura. Ha solo 100 punti vita, armatura 5 sul fronte e quasi nessuna sul retro, e all'inizio ha l'ordine Non tirare.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -70,26 +70,26 @@ The bombard is an early cannon: 45 damage (50 to buildings) every 10 seconds or 
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire (Bombard)](../commands/fire-bombard.md):** 45 damage and 50 structure damage, one shot every 8-12 s. It picks targets by itself out to about 140 m and fires from up to 150 m. It cannot hit anything closer than 20 m. Every unit within 8 m of the hit, yours included, takes a tenth of the damage.
-- **Ammunition:** 3 shots. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)). One shot takes about 43 s to come back on its own.
-- **[Hold Fire](../commands/hold-fire.md):** it starts with fire held; give it [Fire at Will](../commands/fire-at-will.md) or a target.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage. It cannot climb slopes steeper than 30°.
+- **[Fuoco (bombarda)](../commands/fire-bombard.md):** 45 danni e 50 danni agli edifici, un tiro ogni 8–12 s. Sceglie da sola i bersagli fino a circa 140 m e spara fino a 150 m. Non può colpire nulla a meno di 20 m. Ogni unità entro 8 m dal punto colpito, comprese le tue, subisce un decimo dei danni.
+- **Munizioni:** 3 tiri. Le munizioni si ricaricano da sole di circa 1 punto al secondo, e più in fretta entro 25 m da un [carro di rifornimenti](supply-wagon.md) (50 m dopo [Logistica](../upgrades/logistics.md)). Un tiro impiega circa 43 s a tornare da solo.
+- **[Non tirare](../commands/hold-fire.md):** all'inizio non spara da sola; dalle l'ordine [Tirare a volontà](../commands/fire-at-will.md) o un bersaglio.
+- **Armatura contro le frecce:** frecce e giavellotti fanno solo un quarto dei loro danni. Non supera pendenze oltre i 30°.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Towers, forts and buildings**: 50 structure a shot from outside their range.
-- **Heavy targets.** A ball does 33 to a knight, 30 to an [Imperial Pikeman](man-at-arms.md) and still 20 to a [Behemoth](behemoth.md) or [Abaddon](abaddon.md), where arrows do nothing.
-- **Archers**: their arrows do it nothing from the front.
+- **Torri, forti ed edifici**: 50 danni agli edifici per tiro, da fuori della loro gittata.
+- **Bersagli pesanti.** Una palla fa 33 danni a un cavaliere, 30 a un [picchiere imperiale](man-at-arms.md) e ancora 20 a un [Behemoth](behemoth.md) o ad [Abaddon](abaddon.md), dove le frecce non fanno nulla.
+- **Arcieri**: di fronte, le loro frecce non le fanno nulla.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Cavalry and anything that gets close.** Inside 20 m it cannot fire; a knight does 24 a blow and it has 100 hit points. Every kind of cavalry and infantry is rated well against it.
-- **Gunners**: 15 a bullet.
+- **Cavalleria e chiunque si avvicini.** Entro 20 m non può sparare; un cavaliere le fa 24 danni a colpo e lei ha 100 punti vita. Il gioco considera ogni tipo di cavalleria e di fanteria efficace contro di lei.
+- **Moschettieri**: 15 a proiettile.
 
 ## Consigli <!-- #tips -->
 
-- Shell towers and forts from a safe distance.
-- Bring a [Supply Wagon](supply-wagon.md): three shots go fast, and refilling alone is slow.
-- Guard it with pikes or spears against cavalry.
+- Bombarda torri e forti da distanza di sicurezza.
+- Porta con te un [carro di rifornimenti](supply-wagon.md): tre tiri finiscono in fretta, e la ricarica da sola è lenta.
+- Proteggila dalla cavalleria con picche o lance.

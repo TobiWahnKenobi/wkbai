@@ -8,14 +8,14 @@ translation-of: 749ad1bda5ce
 
 ## Ruolo <!-- #role -->
 
-The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/cathedral-stone.md) and empties its store of piety, which the [Bishop](../units/bishop.md) needs for his acts of God (such as [Inflict Lightning](inflict-lightning.md)).
+La [succube](../units/succubus.md) profana una [cattedrale](../buildings/cathedral-stone.md) nemica e ne svuota la riserva di devozione, che serve al [vescovo](../units/bishop.md) per i suoi Atti di Dio (come [Infliggere un fulmine](inflict-lightning.md)).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy Cathedral. Right-click it with a succubus selected; the cursor changes over an enemy Cathedral.
-- **Range:** she walks up to it (within 5 m).
-- **Effect:** when her spell ends, the Cathedral's piety bar drops to zero. A Cathedral only gathers piety after the [Crusade](../upgrades/crusade.md) research.
-- **Cost:** free: it uses no mana.
+- **Bersaglio:** una cattedrale nemica. Fai clic destro su di essa con una succube selezionata; sopra una cattedrale nemica il cursore cambia.
+- **Portata:** la raggiunge a piedi (fino a 5 m).
+- **Effetto:** alla fine dell'incantesimo la barra della devozione della cattedrale scende a zero. Una cattedrale accumula devozione solo dopo la ricerca [Crociata](../upgrades/crusade.md).
+- **Costo:** nessuno: non consuma mana.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/c
 
 ## Consigli <!-- #tips -->
 
-- Do it just before you attack: the bishop then has nothing to strike back with until the bar fills again.
+- Fallo poco prima di attaccare: il vescovo non avrà niente con cui rispondere finché la barra non si riempie di nuovo.

@@ -12,13 +12,13 @@ translation-of: 40bd3a5d1e9f
 
 ## Ruolo <!-- #role -->
 
-Sends out everyone but the archers and gunners, who stay inside and keep shooting. Use it to throw the hand-to-hand troops at enemies below the walls.
+Fa uscire tutti tranne arcieri e moschettieri, che restano dentro e continuano a tirare. Serve a lanciare le truppe da corpo a corpo contro i nemici sotto le mura.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Who leaves:** every unit that isn't light infantry: spearmen, pikemen, cavalry, javelineers, peasants.
-- **Order:** one every 0.3 s, set down in a ring 10 m around the building.
-- **Limits:** the button shows only while such units are inside. [Ungarrison](ungarrison.md) empties the building.
+- **Chi esce:** ogni unità che non sia fanteria leggera: lancieri, picchieri, cavalleria, giavellottisti, contadini.
+- **Ordine di uscita:** una ogni 0,3 s, disposte in un cerchio a 10 m dall'edificio.
+- **Limiti:** il pulsante compare solo se dentro ci sono unità di questo tipo. [Far uscire il presidio](ungarrison.md) svuota l'edificio.
 
 ## Disponibile in <!-- #offered-by -->
 

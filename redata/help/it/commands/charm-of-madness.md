@@ -12,14 +12,14 @@ translation-of: ded02d7f7623
 
 ## Ruolo <!-- #role -->
 
-Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm of Madness](../upgrades/charm-of-madness.md) research. It doesn't touch any unit: it fills one enemy's minimap with false alarms for 40 seconds, so they can't tell where the real attacks are.
+Si lancia dal tuo [Tempio della Luna](../buildings/black-mass.md) dopo aver ricercato [Incantesimo di follia](../upgrades/charm-of-madness.md). Non tocca nessuna unità: per 40 secondi riempie di falsi allarmi la minimappa di un nemico, che così non capisce dove sono gli attacchi veri.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy building or unit. Click the button, then the target. There is no range limit.
-- **Effect:** every 2 s the target's owner sees five blinking dots in your colour at random places up to 200 m around the target on their minimap, and now and then hears a false alarm (a fire or a scout's warning).
-- **Duration:** 40 s.
-- **Cost:** 300 mana, the temple's whole bar. The temple's bar holds 300 and refills by 2 every 1.9 s (almost 5 minutes from empty to full).
+- **Bersaglio:** un edificio o un'unità del nemico. Fai clic sul pulsante, poi sul bersaglio. Non c'è limite di portata.
+- **Effetto:** ogni 2 s il proprietario del bersaglio vede sulla sua minimappa cinque punti lampeggianti del tuo colore, in posizioni casuali fino a 200 m dal bersaglio, e ogni tanto sente un falso allarme (un incendio o l'avviso di un esploratore).
+- **Durata:** 40 s.
+- **Costo:** 300 di mana, l'intera barra del tempio. La barra del tempio è di 300 e si ricarica di 2 ogni 1,9 s (quasi 5 minuti da vuota a piena).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Cast from your [Temple of the Moon](../buildings/black-mass.md) after the [Charm
 
 ## Consigli <!-- #tips -->
 
-- Cast it on a building far from your real attack, just before the attack starts.
+- Lancialo su un edificio lontano dal tuo vero attacco, poco prima che l'attacco cominci.

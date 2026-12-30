@@ -8,16 +8,16 @@ translation-of: a83229237e53
 
 ## Ruolo <!-- #role -->
 
-Sends units on board one of your [Cogs](../units/cog.md): right-click the Cog. The cursor shows the boarding sign while it has room.
+Fa salire delle unità su una delle tue [cocche](../units/cog.md): fai clic destro sulla cocca. Finché c'è posto, il cursore mostra il simbolo dell'imbarco.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a Cog of yours with room. A Cog carries a load of 40; what each unit weighs is on [Ships](../mechanics/naval.md#carrying-troops).
-- **Pick-up:** the Cog sails to the shore within 6 m of the first unit sent to board. The units walk to where it lands and get on once it is waiting there. A unit more than 40 m from the one being fetched, and closer to the ship, is fetched first.
-- **Full:** a unit that no longer fits stays ashore.
-- **On board:** the passengers are out of sight; the Cog's bar shows its load.
-- **Formations** break up, and every member boards.
-- **Getting off:** [Disembark](unload-passengers.md).
+- **Bersaglio:** una tua cocca con posto libero. Una cocca porta un carico di 40; quanto pesa ogni unità lo trovi in [Navi](../mechanics/naval.md#carrying-troops).
+- **Imbarco:** la cocca si accosta alla riva entro 6 m dalla prima unità mandata a bordo. Le unità vanno a piedi nel punto d'approdo e salgono quando la cocca è lì ad aspettare. Un'unità a più di 40 m da quella che la nave sta andando a prendere, e più vicina alla nave, viene presa per prima.
+- **Al completo:** un'unità che non ci sta più resta a riva.
+- **A bordo:** i passeggeri non si vedono; la barra della cocca ne mostra il carico.
+- Le **formazioni** si sciolgono e tutti i loro membri salgono a bordo.
+- **Scendere:** [Sbarcare](unload-passengers.md).
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -8,16 +8,16 @@ translation-of: e3f70df3f407
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a rock outcrop and turns it into a [Stone Elemental](../units/stone-elemental-large.md). It needs an [Arcanum](../buildings/arcanum.md).
+L'[arcidruido](../units/arch-druid.md) risveglia un affioramento di pietra e lo trasforma in un [elementale di pietra](../units/stone-elemental-large.md). Serve un [Arcanum](../buildings/arcanum.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a rock outcrop. Right-click it; the cursor changes over it when you have built an Arcanum and he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the rock outcrop is gone and the elemental rises there. Its size depends on how much stone was left: a full rock outcrop (200) gives a full-size elemental, a nearly empty one a small one (at least a fifth of full size). Hit points, reach, melee damage and damage to buildings grow with the size; small elementals are a little faster. As it is hurt, it shrinks.
-- **Cost:** as much mana as there is stone left in the rock outcrop: 10 to 200. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a third slower (1.34 instead of 2 every 1.9 s). The full rate comes back when it dies.
-- **Limits:** if the arch druid dies, his stone elementals crumble into stone that peasants can gather.
+- **Bersaglio:** un affioramento di pietra. Fai clic destro su di esso; il cursore cambia quando hai costruito un Arcanum e l'arcidruido ha abbastanza mana.
+- **Portata:** lo raggiunge a piedi (fino a 5 m).
+- **Effetto:** l'affioramento di pietra scompare e al suo posto sorge l'elementale. La sua grandezza dipende da quanta pietra restava: un affioramento pieno (200) dà un elementale di grandezza massima, uno quasi vuoto ne dà uno piccolo (almeno un quinto della grandezza massima). Punti vita, portata, danni in corpo a corpo e danni agli edifici crescono con la grandezza; gli elementali piccoli sono un po' più veloci. Quando viene ferito, rimpicciolisce.
+- **Costo:** tanto mana quanta è la pietra rimasta nell'affioramento: da 10 a 200. La barra di mana dell'arcidruido è di 200. Si ricarica di 2 ogni 1,9 s (circa 3 minuti da vuota a piena), meno finché vivono i suoi elementali (vedi [Risvegliare l'elementale di legno](awaken-wood-elemental.md)). I carri di rifornimenti non la ricaricano.
+- **Mantenimento:** finché l'elementale vive, la barra dell'arcidruido si ricarica di un terzo più lentamente (1,34 invece di 2 ogni 1,9 s). Alla sua morte la velocità torna piena.
+- **Limiti:** se l'arcidruido muore, i suoi elementali di pietra si sgretolano in pietra che i contadini possono raccogliere.
 
 ## Disponibile in <!-- #offered-by -->
 

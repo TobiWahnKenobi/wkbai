@@ -12,15 +12,15 @@ translation-of: b6bae4cac8bf
 
 ## Ruolo <!-- #role -->
 
-Stops ranged units and shooting buildings from opening fire on their own, until you give the word with [Fire at Will](fire-at-will.md).
+Impedisce alle unità da tiro e agli edifici armati di aprire il fuoco di loro iniziativa, finché non dai il via con [Tirare a volontà](fire-at-will.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How:** press the button. It shows only while the unit or building is not holding fire; [Fire at Will](fire-at-will.md) takes its place.
-- **Units:** a unit holding fire doesn't shoot at enemies it sees, and stops an attack it is making the next time it would shoot. Any attack order you give it switches Hold Fire off again.
-- **Buildings:** a building holding fire stops choosing targets. One you right-click is still shot, as the right-click switches Hold Fire off.
-- **Siege engines start this way:** a new Mangonel, Trebuchet, Bombard, Rocket Launcher, [Fomorian Beast](../units/rock-thrower.md) or [DeathWyrm](../units/infernal-engine.md) holds fire until you press Fire at Will or order an attack.
-- **Limits:** only your own orders count: computer players' units ignore Hold Fire.
+- **Come darlo:** premi il pulsante. Compare solo quando l'unità o l'edificio può tirare liberamente; poi al suo posto appare [Tirare a volontà](fire-at-will.md).
+- **Unità:** un'unità con quest'ordine non tira ai nemici che vede e interrompe un attacco in corso al momento del tiro successivo. Qualsiasi ordine d'attacco che le dai disattiva Non tirare.
+- **Edifici:** un edificio con quest'ordine smette di scegliere bersagli. Se fai clic destro su un bersaglio gli tira comunque, perché il clic destro disattiva Non tirare.
+- **Le macchine d'assedio cominciano così:** un mangano, un trabucco, una bombarda, un lanciarazzi, una [bestia fomoriana](../units/rock-thrower.md) o un [Verme della morte](../units/infernal-engine.md) appena creati non tirano finché non premi Tirare a volontà o non ordini un attacco.
+- **Limiti:** contano solo i tuoi ordini: le unità dei giocatori IA ignorano Non tirare.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -36,6 +36,6 @@ Stops ranged units and shooting buildings from opening fire on their own, until 
 
 ## Consigli <!-- #tips -->
 
-- Hold fire to keep hidden or to let the enemy come into a trap.
-- Holding fire keeps ammunition for the target you choose: archers and gunners won't spend their shots on a passing scout.
-- Press [Fire at Will](fire-at-will.md) on new siege engines once they are in place, or they stand idle while enemies walk past.
+- Usalo per restare nascosto o per lasciare che il nemico cada in una trappola.
+- Così risparmi le munizioni per il bersaglio che scegli tu: arcieri e moschettieri non sprecano colpi su un esploratore di passaggio.
+- Premi [Tirare a volontà](fire-at-will.md) sulle nuove macchine d'assedio appena sono in posizione, altrimenti restano inattive mentre i nemici passano loro davanti.

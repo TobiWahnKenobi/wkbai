@@ -12,15 +12,15 @@ translation-of: b79ccfaf240a
 
 ## Ruolo <!-- #role -->
 
-Puts peasants or sappers to work on your unfinished walls. With the button, they look for the nearest wall piece or gatehouse still under construction and keep going from piece to piece until none are left nearby. (You lay out the wall itself with the wall's own build button, such as [Stockade](../buildings/stockade.md).)
+Mette contadini o zappatori al lavoro sulle tue mura incompiute. Con il pulsante cercano il pezzo di muro o la porta in costruzione più vicini e proseguono di pezzo in pezzo finché nei dintorni non ne resta nessuno. (Il tracciato del muro si disegna invece con il pulsante di costruzione del muro stesso, per esempio [Palizzata](../buildings/stockade.md).)
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** the nearest unfinished wall piece, corner or gatehouse within 50 m that has fewer than two builders. They check again after every piece, so they may move on to a nearer piece first.
-- **Speed:** each builder adds a fixed share every second. One builder finishes a piece of [Stockade](../buildings/stockade.md) or [Palings](../buildings/palings.md) in 5 s, of [Fortified Wall](../buildings/unaligned-wall.md) or [Battlements](../buildings/technological-wall.md) in 10 s, of [Ramparts](../buildings/celestial-wall.md) in 15 s, and any gatehouse in 20 s. Two builders take half as long.
-- **Limits:** at most two builders on one piece; the others pick the next piece.
-- **Cost:** nothing more; the wall is paid when you place it.
-- **When it ends:** when no unfinished piece is left within 50 m, the order ends and the workers stand idle.
+- **Bersaglio:** il pezzo di muro, l'angolo o la porta incompiuti più vicini entro 50 m con meno di due costruttori. Dopo ogni pezzo controllano di nuovo, quindi possono passare prima a un pezzo più vicino.
+- **Velocità:** ogni costruttore aggiunge una quota fissa al secondo. Un costruttore finisce un pezzo di [palizzata](../buildings/stockade.md) o di [staccionata](../buildings/palings.md) in 5 s, di [mura fortificate](../buildings/unaligned-wall.md) o di [mura merlate](../buildings/technological-wall.md) in 10 s, di [bastioni](../buildings/celestial-wall.md) in 15 s, e qualsiasi porta in 20 s. In due ci mettono la metà.
+- **Limiti:** al massimo due costruttori per pezzo; gli altri scelgono il pezzo successivo.
+- **Costo:** nient'altro; il muro si paga quando lo collochi.
+- **Fine:** quando entro 50 m non resta nessun pezzo incompiuto, l'ordine finisce e i lavoratori restano inattivi.
 
 ## Disponibile in <!-- #offered-by -->
 

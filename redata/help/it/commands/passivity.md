@@ -12,12 +12,12 @@ translation-of: 5ea1b6e24422
 
 ## Ruolo <!-- #role -->
 
-The selected soldiers stay put when they are shot at, instead of charging the shooters. This is how most soldiers start. The button shows while a unit is set to [Attack at Will](aggression.md); pressed, it swaps back.
+I soldati selezionati restano dove sono quando qualcuno tira loro addosso, invece di caricare i tiratori. La maggior parte dei soldati comincia così. Il pulsante si vede quando un'unità è impostata su [Attaccare a volontà](aggression.md); se lo premi, torna l'altro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Effect:** hit by arrows, bullets, thrown stones or spew attacks, they don't go after the shooter.
-- **Still fighting:** struck hand to hand they fight back, and when idle they still attack enemies near them.
+- **Effetto:** colpiti da frecce, pallottole, pietre o getti, non inseguono il tiratore.
+- **Combattono comunque:** se sono attaccati corpo a corpo si difendono, e quando sono inattivi attaccano lo stesso i nemici vicini.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -33,4 +33,4 @@ The selected soldiers stay put when they are shot at, instead of charging the sh
 
 ## Consigli <!-- #tips -->
 
-- Use it to keep a line in place, or to stop troops being lured away.
+- Usalo per tenere salda una linea o per evitare che le truppe si lascino attirare lontano.

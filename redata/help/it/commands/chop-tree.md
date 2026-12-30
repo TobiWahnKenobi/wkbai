@@ -12,17 +12,17 @@ translation-of: 1f10e4cf3e27
 
 ## Ruolo <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials. Right-click a tree; the cursor shows the wood-cutting cursor.
+Manda i [contadini](../units/peasant.md) a tagliare legna, che diventa materiali. Fai clic destro su un albero; il cursore mostra il simbolo del taglio della legna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a tree that still has wood and fewer than five woodcutters.
-- **Speed:** 1 wood per stroke, one stroke every 2 seconds. A peasant fills his load of 10 in about 20 seconds.
-- **Trees run out:** a tree that has no wood left is gone. The woodcutter then takes the nearest tree with room for him, within 25 m of where he was cutting.
-- **Going home:** with a full load he walks to the nearest [Manor](../buildings/manor.md) (or Keep, Castle, Palace), [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours, and comes back for more ([Deliver Resources](deliver-resources-to-deliverable-building.md)).
-- **Sawmill:** if a [Sawmill](../buildings/sawmill.md) of yours or an ally's stands within 40 m on the way, he stops there for 6 seconds and his load counts double (×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md)).
-- **Day of rest:** every seventh trip he visits a church or maypole nearby, if there is one ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** at most five woodcutters on one tree. A unit under [Possess](possess.md) can't take the order.
+- **Bersaglio:** un albero che ha ancora legna e meno di cinque taglialegna.
+- **Velocità:** 1 di legna a colpo, un colpo ogni 2 secondi. Un contadino completa il suo carico di 10 in circa 20 secondi.
+- **Gli alberi si esauriscono:** un albero senza più legna scompare. Il taglialegna passa allora all'albero più vicino in cui c'è posto per lui, entro 25 m da dove stava tagliando.
+- **Ritorno:** a carico completo va al tuo [maniero](../buildings/manor.md) (o mastio, castello, palazzo), [magazzino](../buildings/warehouse-stone.md) o [villaggio](../buildings/village-wood.md) più vicino, poi torna a prenderne altra ([Consegnare risorse](deliver-resources-to-deliverable-building.md)).
+- **Segheria:** se entro 40 m lungo il tragitto c'è una [segheria](../buildings/sawmill.md) tua o di un alleato, vi si ferma per 6 secondi e il suo carico vale il doppio (×2,5 dopo la [segheria avanzata](../upgrades/advanced-sawmill.md)).
+- **Giorno di riposo:** ogni sette viaggi visita una chiesa o un albero di maggio nelle vicinanze, se ce n'è uno ([chiesa e albero di maggio](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Limiti:** al massimo cinque taglialegna per albero. Un'unità [posseduta](possess.md) non può ricevere l'ordine.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials.
 
 ## Consigli <!-- #tips -->
 
-- Woods close to a Village or the Manor save walking time; a Sawmill at the edge of the wood doubles every load.
-- A building's rally point on a tree sends its new peasants straight to work there.
+- I boschi vicini a un villaggio o al maniero fanno risparmiare strada; una segheria ai margini del bosco raddoppia ogni carico.
+- Se metti il punto di raccolta di un edificio su un albero, i suoi nuovi contadini vanno subito a lavorare lì.

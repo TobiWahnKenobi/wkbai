@@ -12,14 +12,14 @@ translation-of: c27e960ac14f
 
 ## Ruolo <!-- #role -->
 
-Ends [Hold Fire](hold-fire.md): ranged units and shooting buildings fire at enemies they see by themselves again.
+Mette fine a [Non tirare](hold-fire.md): le unità da tiro e gli edifici che tirano ricominciano a tirare da soli ai nemici che vedono.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How:** press the button. It shows only while the unit or building is holding fire, and never for members of a Ghost Army.
-- **Effect:** the unit looks for a target straight away, as if it had just become idle.
-- **Who needs it most:** a new Mangonel, Trebuchet, Bombard, Rocket Launcher, [Fomorian Beast](../units/rock-thrower.md) or [DeathWyrm](../units/infernal-engine.md) starts out holding fire. Press this to let it pick its own targets.
-- Any attack order you give also switches Hold Fire off, so you don't need this button before a right-click attack.
+- **Come darlo:** premi il pulsante. Si vede solo mentre l'unità o l'edificio ha l'ordine di non tirare, e mai per i membri di un Esercito fantasma.
+- **Effetto:** l'unità cerca subito un bersaglio, come se fosse appena diventata inattiva.
+- **A chi serve di più:** un mangano, un trabucco, una bombarda, un lanciarazzi, una [bestia fomoriana](../units/rock-thrower.md) o un [Verme della morte](../units/infernal-engine.md) nuovi partono con Non tirare attivo. Premi questo pulsante perché scelgano da soli i bersagli.
+- Anche qualsiasi ordine d'attacco disattiva Non tirare, quindi prima di un attacco con il clic destro questo pulsante non serve.
 
 ## Disponibile in <!-- #offered-by -->
 

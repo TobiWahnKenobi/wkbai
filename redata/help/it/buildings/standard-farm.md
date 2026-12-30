@@ -27,22 +27,22 @@ blueprint: Standard Farm
 
 ## Ruolo <!-- #role -->
 
-The farm is where your food comes from. Peasants work its fields; every soldier eats food, so the number of farmers decides how big an army you can keep. Fertile land gives more, barren land less.
+Dalla fattoria viene il tuo cibo. I contadini ne lavorano i campi; ogni soldato consuma cibo, quindi il numero di agricoltori decide quanto grande può essere il tuo esercito. La terra fertile rende di più, quella arida di meno.
 
 ## Effetto <!-- #what-it-does -->
 
-- **One farmer.** Only one peasant works a farm at a time; a second goes to the nearest free farm.
-- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground a Barren Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
-- **Food support.** Each working farmer feeds 4 of your army's upkeep, more after the farming research ([food support](../mechanics/population-and-food.md#the-food-support)).
-- **Mills.** A [Windmill](windmill.md) within 40 m of the farmer's way home doubles his load. Selecting a farm shows your windmills' reach.
-- **Arrows pass over it**: it doesn't stop missiles.
+- **Un solo agricoltore.** In una fattoria lavora un solo contadino alla volta; un secondo va alla fattoria libera più vicina.
+- **Decide il terreno.** Su un terreno fertile diventa una fattoria fertile (1,5 cibo per ogni colpo di zappa), su un terreno arido una fattoria arida (0,5) ([le fattorie e il terreno](../mechanics/resources.md#farms-and-the-ground)).
+- **Sostentamento.** Ogni agricoltore al lavoro copre 4 punti del consumo di cibo del tuo esercito, di più dopo le ricerche agricole ([sostentamento](../mechanics/population-and-food.md#the-food-support)).
+- **Mulini.** Un [mulino a vento](windmill.md) entro 40 m dalla strada di casa dell'agricoltore ne raddoppia il carico. Selezionando una fattoria vedi il raggio d'azione dei tuoi mulini a vento.
+- **Le frecce ci passano sopra**: non ferma i proiettili.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 100. Fields are easy to burn and easy to replace.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 20% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 100. I campi sono facili da bruciare e facili da sostituire.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 20% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -65,10 +65,10 @@ The farm is where your food comes from. Peasants work its fields; every soldier 
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Watch your food upkeep: a new unit that would put food in the red is refused or warned about.
-- The Guildhall's farming research ([Heavy Plough](../upgrades/heavy-plough.md), [Horse Harness](../upgrades/horse-harness.md), [Crop Rotation](../upgrades/crop-rotation.md)) makes each farmer feed more.
+- Tieni d'occhio il consumo di cibo: se una nuova unità manderebbe il cibo in rosso, viene rifiutata o ricevi un avviso.
+- Con le ricerche agricole della sede delle gilde ([Aratro pesante](../upgrades/heavy-plough.md), [Finimenti](../upgrades/horse-harness.md), [Rotazione delle colture](../upgrades/crop-rotation.md)) ogni agricoltore sfama più unità.

@@ -31,7 +31,7 @@ blueprint: Behemoth
 
 ## Ruolo <!-- #role -->
 
-The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit points, armour 25 on every side, 150-point blows that reach 8 m, and 70 damage to buildings per blow. It is slow (speed 2.8) and strikes once every 4 seconds. It costs 1000 food and 50 gold.
+Il Behemoth è il mostro gigante del [cerchio di pietre](../buildings/henge.md): 700 punti vita, armatura 25 su ogni lato, colpi da 150 che arrivano a 8 m e 70 danni agli edifici per colpo. È lento (velocità 2,8) e colpisce una volta ogni 4 secondi. Costa 1000 cibo e 50 oro.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -69,26 +69,26 @@ The behemoth is the giant monster of the [Henge](../buildings/henge.md): 700 hit
 
 ## Abilità <!-- #abilities -->
 
-- **Sweeping blows.** Each blow also hits up to 4 other enemy units within 5 m of its victim, for the full damage.
-- **Terror.** Peasants, and idle Militia, Spearmen, Scouts, Barbarians, Mercenaries, Javelineers, Squires and Battle Riders that see it, run away.
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
+- **Colpi a falciata.** Ogni colpo raggiunge anche fino a 4 altre unità nemiche entro 5 m dalla vittima, con danni pieni.
+- **Terrore.** Alla sua vista fuggono i contadini e, se inattivi, miliziani, lancieri, esploratori, barbari, mercenari, giavellottisti, scudieri e cavalieri di battaglia.
+- **Armatura contro le frecce.** Frecce e giavellotti fanno solo un quarto dei loro danni.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Packed infantry and formations.** 150 a blow kills a light soldier in one blow and most heavy ones in two, and the sweep hits up to 4 more each time.
-- **Buildings and walls**: 70 structure damage a blow.
-- **Archers**: their arrows do nothing against armour 25 with its arrow armour.
+- **Fanteria ammassata e formazioni.** Con 150 a colpo uccide un soldato leggero in un colpo solo e quasi tutti quelli pesanti in due, e la falciata ne prende ogni volta fino a 4 in più.
+- **Edifici e mura**: 70 danni agli edifici per colpo.
+- **Arcieri**: le loro frecce non fanno nulla contro l'armatura 25 unita a quella contro le frecce.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Cavalry and anything fast.** One blow every 4 s at speed 2.8: riders get away, and the game rates every kind of cavalry well against it.
-- **Siege engines and holy fire.** A [Trebuchet](trebuchet.md) stone does 50, a [Bombard](bombard.md) ball 20, an [Inquisitor](inquisitor.md)'s holy flame 35 (double against demons) and his Exorcise Demons up to 200.
-- **Heavy infantry in numbers.** A [Man-at-Arms](pikeman.md) does 10 and an [Imperial Pikeman](man-at-arms.md) 13 a blow, and three can hit it at once.
+- **Cavalleria e chiunque sia veloce.** Un colpo ogni 4 s con velocità 2,8: chi è a cavallo gli sfugge, e il gioco considera ogni tipo di cavalleria efficace contro di lui.
+- **Macchine d'assedio e fuoco sacro.** La pietra di un [trabucco](trebuchet.md) gli fa 50 danni, la palla di una [bombarda](bombard.md) 20, la Fiamma sacra di un [inquisitore](inquisitor.md) 35 (doppi contro i demoni) ed Esorcizzare i demoni fino a 200.
+- **Fanteria pesante in gran numero.** Un [armigero](pikeman.md) gli fa 10 danni a colpo e un [picchiere imperiale](man-at-arms.md) 13, e possono colpirlo in tre alla volta.
 
 ## Consigli <!-- #tips -->
 
-- Walk it into walls, gatehouses and dense formations; that is where the sweep pays.
-- Escort it with fast troops to drive off the cavalry and inquisitors that hunt it.
-- Against a behemoth, do not crowd it: spread out and use engines and clerics.
+- Mandalo contro mura, porte fortificate e formazioni fitte: è lì che la falciata rende.
+- Scortalo con truppe veloci che tengano lontani la cavalleria e gli inquisitori che gli danno la caccia.
+- Contro un Behemoth non ammassarti: sparpaglia le truppe e usa macchine d'assedio e religiosi.

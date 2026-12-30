@@ -1,53 +1,53 @@
 ---
-title: Ambience
+title: Ambiente
 order: 41
 translation-of: 89eeadbbb847
 ---
 
-# Ambience <!-- #ambience -->
+# Ambiente <!-- #ambience -->
 
-The sounds of the world around the camera: the wind and the weather, the water, the land's birds and insects, fires and villages. Each can be switched off on its own, for a quieter game. The page sits under the Sound tab, next to General.
+I suoni del mondo intorno alla visuale: il vento e il tempo, l'acqua, gli uccelli e gli insetti, gli incendi e i villaggi. Puoi disattivarli uno per uno, se vuoi una partita più silenziosa. La pagina si trova nella scheda Audio, accanto a Generale.
 
-What you hear is what lies around the camera, a little more of what lies ahead, and where it lies: a coast on the left is heard on the left. Turning the camera turns the sounds round you rather than switching them on and off; with 3D Sound on, what is behind you is a little quieter and duller, so a coast fades as you turn away from it. Sounds behind a hill or a mountain are quieter and muffled, as they would be outdoors; this holds for every sound in the world, the units' and the buildings' too. Snow and fog muffle the world a little.
+Senti ciò che si trova intorno alla visuale, un po' di più ciò che hai davanti, e dal punto in cui si trova: una costa a sinistra si sente a sinistra. Se ruoti la visuale, i suoni ti girano attorno invece di accendersi e spegnersi; con Audio 3D attivato, ciò che hai alle spalle è un po' più basso e più cupo, quindi una costa si affievolisce quando le volti le spalle. I suoni dietro una collina o una montagna sono più bassi e ovattati, come all'aperto; vale per ogni suono del mondo, anche per quelli delle unità e degli edifici. Neve e nebbia attutiscono un po' tutto.
 
-## Ambience volume <!-- #ambience-volume -->
+## Volume dell'ambiente <!-- #ambience-volume -->
 
-How loud the ambience is, 0 to 100 %, default 25 %. It has its own volume, apart from the effects. At 0 % there is no ambience at all, and the switches below are greyed out. Applied when you press OK.
+Quanto sono forti i suoni dell'ambiente, da 0 a 100%, predefinito 25%. Ha un volume proprio, separato da quello degli effetti. A 0% non si sente nulla dell'ambiente e gli interruttori qui sotto sono in grigio. Si applica quando premi OK.
 
-## Volume of each sound <!-- #volume-of-each-sound -->
+## Volume di ogni suono <!-- #volume-of-each-sound -->
 
-Beside each switch below is a slider: that sound's own volume, 0 to 200 %, default 100 %, on top of the Ambience volume. Turn the waves up and the birds down, say, to your liking. Greyed out while its sound is switched off. It changes at once as you drag it.
+Accanto a ogni interruttore qui sotto c'è un cursore: il volume di quel singolo suono, da 0 a 200%, predefinito 100%, che si aggiunge al Volume dell'ambiente. Alza le onde e abbassa gli uccelli, per esempio, come preferisci. È in grigio finché il suo suono è disattivato. Cambia subito, mentre lo trascini.
 
-## Wind <!-- #wind -->
+## Vento <!-- #wind -->
 
-On by default. The wind as strong as it blows: a breeze in a calm, a rush in a strong wind, a loud howl in a gale, swelling with the gusts. It is quieter in the lee of woods and hills (less so in a gale), stronger on crests and higher up, eerie in a blizzard and muffled in snow and fog. The climate changes its character too: drier and harder in deserts and steppes, a winter's howl in subarctic and continental lands.
+Attivato per impostazione predefinita. Il vento, forte quanto soffia: un alito nella calma, un fruscio con il vento forte, un ululato potente nella burrasca, che cresce con le raffiche. È più basso al riparo di boschi e colline (meno nella burrasca), più forte sui crinali e in quota, sinistro in una bufera di neve, ovattato nella neve e nella nebbia. Anche il clima ne cambia il carattere: più secco e aspro nei deserti e nelle steppe, un ululato invernale nelle terre subartiche e continentali.
 
-## Thunder <!-- #thunder -->
+## Tuoni <!-- #thunder -->
 
-On by default. Each lightning strike is heard after the time its sound takes to arrive, about 3 seconds per kilometre, its clap arriving with it: a strike close by cracks almost as it flashes. Nearby it crashes, tearing, with a deep boom swelling under it, then rolls on; far off only a low, muffled rumble reaches you. In a thunderstorm, distant thunder rolls now and then even without a strike in sight. The thunder is the loudest sound of the ambience: turn the Ambience volume down if it is too much.
+Attivato per impostazione predefinita. Ogni fulmine si sente dopo il tempo che il suono impiega ad arrivare, circa 3 secondi al chilometro, e lo schianto arriva insieme: un fulmine vicino schiocca quasi nell'istante del lampo. Da vicino è uno schianto lacerante, con un boato profondo che cresce sotto, e poi rotola via; da lontano arriva solo un brontolio basso e ovattato. In un temporale ogni tanto brontolano tuoni lontani anche senza fulmini in vista. Il tuono è il suono più forte dell'ambiente: se è troppo, abbassa il Volume dell'ambiente.
 
-## Waterfalls <!-- #waterfalls -->
+## Cascate <!-- #waterfalls -->
 
-On by default. A big waterfall roars, deep and loud, heard from far off; a small one, or a cascade, splashes more lightly. The weather changes them: in a flood a fall roars louder and wider, in a drought it thins to a splash. Silent when they freeze. A fall behind a mountain is only heard faintly.
+Attivato per impostazione predefinita. Una grande cascata rimbomba, profonda e forte, e si sente da lontano; una piccola, o una serie di salti, scroscia più leggera. Il tempo le cambia: in una piena una cascata rimbomba più forte e più larga, in una siccità si riduce a uno scroscio sottile. Quando gelano tacciono. Una cascata dietro una montagna si sente solo debolmente.
 
-## Sea, lakes and rivers <!-- #sea-lakes-and-rivers -->
+## Mare, laghi e fiumi <!-- #sea-lakes-and-rivers -->
 
-On by default. The sea at its shore by the wind and the waves: gentle lapping in a calm, waves breaking in a fresh wind, heavy surf crashing on the beach in a gale, with a storm's roar under it, most when the wind blows onshore. Over open water a low swell. A lake only laps, louder in a wind; rivers murmur by how much water they carry, and their rapids rush. Frozen water is silent.
+Attivato per impostazione predefinita. Il mare a riva, secondo il vento e le onde: uno sciabordio leggero nella calma, onde che si frangono con il vento fresco, una risacca pesante che si abbatte sulla spiaggia nella burrasca, con sotto il ruggito della tempesta, soprattutto quando il vento soffia verso terra. In mare aperto un'onda lunga e sommessa. Un lago sciaborda appena, più forte con il vento; i fiumi mormorano secondo quanta acqua portano, e le loro rapide scrosciano. L'acqua ghiacciata tace.
 
-## Rain <!-- #rain -->
+## Pioggia <!-- #rain -->
 
-On by default. Rain falling around you: light rain dripping through the leaves, or a heavy downpour. In light rain some birds still call; in heavy rain they fall silent, and the insects (crickets, cicadas and the rest) are silent as soon as it rains.
+Attivato per impostazione predefinita. La pioggia che cade intorno a te: pioggia leggera che gocciola tra le foglie, oppure un forte acquazzone. Con la pioggia leggera qualche uccello canta ancora; con quella forte tacciono tutti, e gli insetti (grilli, cicale e gli altri) tacciono appena piove.
 
-## Birds and insects <!-- #birds-and-insects -->
+## Uccelli e insetti <!-- #birds-and-insects -->
 
-On by default. Birds in the woods by day, loudest in the spring's dawn chorus and few in winter, and a woodpecker drumming, most in spring; the fields' sounds from spring to autumn, with skylarks singing high above them in spring and early summer; grasshoppers and flies on warm summer days and cicadas in the heat; crickets on mild nights; ducks quacking on lakes, marshes and slow rivers by day; frogs croaking at marshes and still water from dusk on warm nights; an owl hooting in the woods at night; ravens over the mountains; gulls over the sea's shore by day; and now and then at night a wolf howling far off in the woods or the mountains, more often in winter (not in hot lands). Light rain thins the birds and heavy rain silences them; insects stop in any rain; snow quiets them all, and a fight nearby scares them off for half a minute.
+Attivato per impostazione predefinita. Di giorno gli uccelli nei boschi, più forti nel coro dell'alba in primavera e pochi in inverno, e un picchio che tamburella, soprattutto in primavera; i suoni dei campi dalla primavera all'autunno, con le allodole che cantano alte nel cielo in primavera e a inizio estate; cavallette e mosche nelle calde giornate estive e cicale nella canicola; grilli nelle notti miti; di giorno anatre che starnazzano su laghi, paludi e fiumi lenti; rane che gracidano nelle paludi e nelle acque ferme dal crepuscolo nelle notti calde; un gufo che bubola di notte nei boschi; corvi sopra le montagne; di giorno gabbiani lungo la costa del mare; e ogni tanto, di notte, un lupo che ulula lontano nei boschi o sui monti, più spesso in inverno (non nelle terre calde). La pioggia leggera dirada gli uccelli e quella forte li zittisce; gli insetti smettono con qualsiasi pioggia; la neve li smorza tutti, e un combattimento vicino li spaventa per mezzo minuto.
 
-## Wildfires <!-- #wildfires -->
+## Incendi boschivi <!-- #wildfires -->
 
-On by default. A wildfire crackles and pops, and where it burns over a wide front it roars. Its burning patches are heard together as one fire front, not as many small fires.
+Attivato per impostazione predefinita. Un incendio boschivo crepita e scoppietta, e dove brucia su un fronte ampio ruggisce. I suoi focolai si sentono insieme come un unico fronte di fuoco, non come tanti piccoli fuochi.
 
-## Buildings and villages <!-- #buildings-and-villages -->
+## Edifici e villaggi <!-- #buildings-and-villages -->
 
-On by default. The buildings' own sounds: the forge's hammering, the sawmill, the dock, church bells and chant, the temple, the henge, the village's bustle. Quieter at night. Where many buildings stand and none of them has a sound of its own, a village murmur fills in by day, busiest in summer; wood is chopped now and then, most in winter, and a church bell rings at dusk. Sheep bleat in the pastures round a village by day, spring to autumn.
+Attivato per impostazione predefinita. I suoni propri degli edifici: i colpi di martello della fucina, la segheria, il porto, le campane e i canti della chiesa, il tempio, il cerchio di pietre, il viavai del villaggio. Più bassi di notte. Dove ci sono molti edifici e nessuno ha un suono proprio, di giorno li sostituisce un brusio di paese, più vivace in estate; ogni tanto qualcuno spacca la legna, soprattutto in inverno, e al crepuscolo suona la campana di una chiesa. Di giorno, dalla primavera all'autunno, le pecore belano nei pascoli intorno a un villaggio.
 
-> wkbai: the ambience is wkbai's own. It uses the original game's sounds, and sounds of wkbai's own for the thunder's deep rumble, some of the crashing waves, the insects and the blown sand, and CC0 recordings of gulls, skylarks, frogs, an owl, a woodpecker, cicadas, ducks, waterfalls and rapids, the surf, the rain, the thunder, a wolf, sheep and a fire's crackling (their authors are credited in the game's files). The buildings' sounds are the original game's: its game set names them but never plays them.
+> wkbai: i suoni dell'ambiente sono propri di wkbai. Usa quelli del gioco originale, suoni propri di wkbai per il brontolio profondo del tuono, alcune delle onde che si infrangono, gli insetti e la sabbia sollevata dal vento, e registrazioni CC0 di gabbiani, allodole, rane, un gufo, un picchio, cicale, anatre, cascate e rapide, la risacca, la pioggia, il tuono, un lupo, pecore e il crepitio di un fuoco (gli autori sono citati nei file del gioco). I suoni degli edifici sono quelli del gioco originale: i suoi dati di gioco li nominano, ma non li riproducono mai.

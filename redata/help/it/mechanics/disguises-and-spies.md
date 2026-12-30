@@ -1,37 +1,37 @@
 ---
-title: Disguises and spies
+title: Travestimenti e spie
 order: 160
 translation-of: 8eb655a3f174
 ---
 
-# Disguises and spies <!-- #disguises-and-spies -->
+# Travestimenti e spie <!-- #disguises-and-spies -->
 
-Some units can pass for harmless peasants. To an enemy they look exactly like one of **the enemy's own** peasants, in its colour, on the map and on the minimap, and they have no selection panel for it.
+Alcune unità possono passare per innocui contadini. A un nemico sembrano in tutto e per tutto contadini **suoi**, del suo colore, sulla mappa e sulla minimappa, e per lui non hanno un pannello di selezione.
 
-## Who goes in disguise <!-- #who-goes-in-disguise -->
+## Chi si traveste <!-- #who-goes-in-disguise -->
 
-| Unit | Looks like |
+| Unità | Sembra |
 |---|---|
-| [Spy](../units/spy.md) | a male peasant |
-| [Succubus](../units/succubus.md) | a female peasant at market |
-| a peasant taken over by the *Possess* spell | a peasant at market |
+| [Spia](../units/spy.md) | un contadino |
+| [Succube](../units/succubus.md) | una contadina al mercato |
+| un contadino posseduto con l'incantesimo *Possedere* | un contadino al mercato |
 
-You always see your own and your allies' disguised units as they are.
+Le unità travestite tue e dei tuoi alleati le vedi sempre come sono davvero.
 
-## Seeing through a disguise <!-- #seeing-through-a-disguise -->
+## Smascherare un travestimento <!-- #seeing-through-a-disguise -->
 
-- **Holy men and spies see through them.** A [Priest](../units/priest.md), [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [High Priestess](../units/high-priestess.md), [Arch Druid](../units/arch-druid.md) or [Spy](../units/spy.md) unmasks an enemy spy it sees. Succubi and possessed peasants are unmasked in the same way by those who can see them for what they are.
-- **Towers and forts** unmask spies they see once their owner has the [Espionage](../upgrades/espionage.md) research (at the University), or has a spy of its own garrisoned inside.
-- **Caught in the act:** a spy who attacks a fortified building is unmasked to everyone near.
-- **Once unmasked**, the spy can be attacked like any unit, and nearby enemies notice it. When no detector sees it any more, it slips back into its disguise.
+- **Religiosi e spie non si lasciano ingannare.** Un [sacerdote](../units/priest.md), un [vescovo](../units/bishop.md), un [inquisitore](../units/inquisitor.md), una [somma sacerdotessa](../units/high-priestess.md), un [arcidruido](../units/arch-druid.md) o una [spia](../units/spy.md) smaschera una spia nemica che vede. Le succubi e i contadini posseduti vengono smascherati allo stesso modo da chi riesce a riconoscerli.
+- **Torri e forti** smascherano le spie che vedono quando il loro proprietario ha la ricerca [Spionaggio](../upgrades/espionage.md) (all'università) o ha una propria spia di presidio all'interno.
+- **Colta sul fatto:** una spia che attacca un edificio fortificato viene smascherata davanti a tutti quelli che sono vicini.
+- **Una volta smascherata**, la spia può essere attaccata come qualsiasi unità, e i nemici vicini si accorgono di lei. Quando nessuno che sappia riconoscerla la vede più, riprende il suo travestimento.
 
-## What spies do <!-- #what-spies-do -->
+## Che cosa fanno le spie <!-- #what-spies-do -->
 
-- **[Arson Attack](../commands/arson.md):** set an enemy building on fire.
-- **[Blow Open Gates](../commands/blow-open-gates.md):** open an enemy gatehouse.
-- **[Spy on Infantry](../commands/spy-on-infantry.md)** (and on cavalry): show you the enemy's troops for 10 seconds, even in the fog.
-- **Ride in a cart:** a spy can hide in a cart and climb out when it delivers in an enemy town.
+- **[Appiccare il fuoco](../commands/arson.md):** danno fuoco a un edificio nemico.
+- **[Far saltare le porte](../commands/blow-open-gates.md):** aprono una porta fortificata nemica.
+- **[Spiare la fanteria](../commands/spy-on-infantry.md)** (e la cavalleria): ti mostrano le truppe del nemico per 10 secondi, anche nella nebbia.
+- **Viaggiare in un carretto:** una spia può nascondersi in un carretto e uscirne quando questo fa la sua consegna in una città nemica.
 
-![An enemy spy, disguised as one of your own peasants, unmasked by a priest](shot:mech-disguise-spy)
+![Una spia nemica, travestita da uno dei tuoi contadini, smascherata da un sacerdote](shot:mech-disguise-spy)
 
-> **wkbai.** The hover tooltip of a disguised unit still names what it really is. This is a known gap.
+> **wkbai.** La descrizione comandi di un'unità travestita, quando ci passi sopra con il mouse, dice ancora che cos'è davvero. È una lacuna nota.

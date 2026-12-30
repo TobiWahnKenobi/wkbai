@@ -8,14 +8,14 @@ translation-of: 128e54c5e5aa
 
 ## Ruolo <!-- #role -->
 
-Starts a [Cart](../units/cart.md)'s round trip with the stores it carries: it takes them to your stock and then goes back to its Village for the next load. Right-click your Manor-type building or a [Warehouse](../buildings/warehouse-stone.md) with the cart; the cursor shows the delivery cursor.
+Avvia il giro di andata e ritorno di un [carretto](../units/cart.md) con le merci che trasporta: le porta nelle tue scorte e poi torna al suo villaggio per il carico successivo. Con il carretto selezionato, fai clic destro sulla tua residenza o su un [magazzino](../buildings/warehouse-stone.md); il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Where it unloads:** the nearest Manor-type building or Warehouse of yours that it can reach. A [Village](../buildings/village-wood.md) of yours that lies on the way, nearer to that store, takes the load instead. If the cart's own Village has a [supply line](set-up-overland-supply-route.md), the load goes there.
-- **What arrives:** wood, food and gold as they are, each stone as 2 materials. Food carried by cart isn't cut for upkeep a second time.
-- **Back at the Village:** the cart waits until the village holds at least 50 goods and no other cart is loading there (it checks every 5 seconds), then loads up to 500 of whatever the village holds, and sets off again.
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
+- **Dove scarica:** nella residenza o nel magazzino più vicino tra i tuoi che può raggiungere. Se lungo la strada c'è un tuo [villaggio](../buildings/village-wood.md), più vicino a quel deposito, il carico va lì. Se il villaggio del carretto ha una [linea di rifornimento](set-up-overland-supply-route.md), il carico va alla sua destinazione.
+- **Cosa arriva:** legna, cibo e oro così come sono, ogni pietra come 2 materiali. Sul cibo portato dai carretti il consumo dell'esercito non viene detratto una seconda volta.
+- **Di nuovo al villaggio:** il carretto aspetta che nel villaggio ci siano almeno 50 merci e che nessun altro carretto stia caricando (controlla ogni 5 secondi), poi carica fino a 500 di quello che il villaggio contiene e riparte.
+- **Una spia dentro:** una spia nascosta nel carretto ([Salire sul carretto](enter-cart.md)) scende quando il carretto scarica.
 
 ## Disponibile in <!-- #offered-by -->
 

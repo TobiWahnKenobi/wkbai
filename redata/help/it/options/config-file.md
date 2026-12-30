@@ -1,127 +1,127 @@
 ---
-title: Settings without a menu
+title: Impostazioni senza menu
 order: 90
 translation-of: 479fcce2e1a5
 ---
 
-# Settings without a menu <!-- #settings-without-a-menu -->
+# Impostazioni senza menu <!-- #settings-without-a-menu -->
 
-All settings are kept in one file, `wkconfig.json` in wkbai's folder ([files and folders](../files.md#wkbais-folder)), which wkbai reads at start and writes when you press OK in the Options. It is written whole or not at all, so a crash or a power cut while it is written keeps the settings as they were. A few settings have no place in the menus: they are for unusual setups, or are kept by the menus themselves. You can change them in the file with a text editor while wkbai is closed. A setting left out of the file has its default.
+Tutte le impostazioni sono in un solo file, `wkconfig.json`, nella cartella di wkbai ([file e cartelle](../files.md#wkbais-folder)): wkbai lo legge all'avvio e lo scrive quando premi OK nelle Opzioni. Viene scritto per intero o per niente, quindi un arresto anomalo o un'interruzione di corrente durante la scrittura lascia le impostazioni com'erano. Alcune impostazioni non hanno posto nei menu: servono a configurazioni insolite, o sono gestite dai menu stessi. Puoi modificarle nel file con un editor di testo mentre wkbai è chiuso. Un'impostazione assente dal file ha il suo valore predefinito.
 
-The file is JSON: names in quotes, then a colon and the value, separated by commas, for example `"introVideo": false,`.
+Il file è in formato JSON: nomi tra virgolette, poi due punti e il valore, separati da virgole, per esempio `"introVideo": false,`.
 
 ## gamePath <!-- #gamepath -->
 
-The folder of your *Warrior Kings: Battles* installation, which wkbai reads the game's files from. Default `"."`, the folder wkbai runs in. When that folder has no `data.bcp`, wkbai looks for a Steam installation of the game and sets `gamePath` to it ([installing wkbai](../install.md#the-first-start)). Write each backslash twice: `"D:\\Games\\Warrior Kings Battles"`.
+La cartella della tua installazione di *Warrior Kings: Battles*, da cui wkbai legge i file del gioco. Predefinito `"."`, la cartella in cui gira wkbai. Se in quella cartella non c'è `data.bcp`, wkbai cerca un'installazione Steam del gioco e vi imposta `gamePath` ([installare wkbai](../install.md#the-first-start)). Scrivi ogni barra rovesciata due volte: `"D:\\Games\\Warrior Kings Battles"`.
 
 ## gameVersion <!-- #gameversion -->
 
-Which game the files are from: `2` for *Warrior Kings: Battles*, `0` for the original *Warrior Kings*. wkbai sets it on the first start: a game folder with the *Battles* program or its `WKB_Plus.bcp` is *Battles*. If the ground is drawn with black or wrong textures, check that it is `2`.
+Il gioco da cui provengono i file: `2` per *Warrior Kings: Battles*, `0` per l'originale *Warrior Kings*. wkbai lo imposta al primo avvio: una cartella con il programma di *Battles* o il suo `WKB_Plus.bcp` è *Battles*. Se il terreno appare con texture nere o sbagliate, controlla che sia `2`.
 
 ## userPath <!-- #userpath -->
 
-Your own folder, where saves, replays, campaigns and crash reports go. Left out (the default), it is `%APPDATA%\wkbai`. See [files and folders](../files.md#your-own-folder).
+La tua cartella personale, dove finiscono salvataggi, registrazioni, campagne e rapporti sugli arresti anomali. Se manca (predefinito), è `%APPDATA%\wkbai`. Vedi [file e cartelle](../files.md#your-own-folder).
 
 ## enhancedGraphics <!-- #enhancedgraphics -->
 
-`true` (the default): wkbai's enhanced renderer, which every graphics option beyond the original's needs. `false`: the game drawn as the original draws it. Takes effect after a restart.
+`true` (predefinito): il renderer migliorato di wkbai, necessario a ogni opzione grafica che va oltre quelle dell'originale. `false`: il gioco disegnato come lo disegna l'originale. Ha effetto dopo il riavvio.
 
 ## adapterIndex <!-- #adapterindex -->
 
-Which graphics card to use when the computer has more than one, by its number (0, 1, ...). Default `-1`: the system's choice.
+La scheda grafica da usare quando il computer ne ha più di una, indicata con il suo numero (0, 1, ...). Predefinito `-1`: sceglie il sistema.
 
-## windowWidth and windowHeight <!-- #windowwidth-and-windowheight -->
+## windowWidth e windowHeight <!-- #windowwidth-and-windowheight -->
 
-The window's size in Windowed [display mode](system.md#display-mode), in pixels. Default 1280 x 720.
+Le dimensioni della finestra nella [modalità schermo](system.md#display-mode) Finestra, in pixel. Predefinito 1280 x 720.
 
 ## ssaoRadius <!-- #ssaoradius -->
 
-How far the [ambient occlusion](graphics/shadows-light.md#ambient-occlusion) reaches, in units: default 2.5. Its strength is in the Options ([Ambient occlusion strength](graphics/shadows-light.md#ambient-occlusion-strength)).
+Fin dove arriva l'[occlusione ambientale](graphics/shadows-light.md#ambient-occlusion), in unità: predefinito 2,5. La sua intensità è nelle Opzioni ([Intensità dell'occlusione ambientale](graphics/shadows-light.md#ambient-occlusion-strength)).
 
 ## fogOfWarBrightness <!-- #fogofwarbrightness -->
 
-How bright the explored land that none of your units sees right now is drawn under the [fog of war](help:mechanic/fog-of-war): 0 (black) to 1 (as bright as seen land). Default 0.55.
+Quanto è luminosa, sotto la [nebbia di guerra](help:mechanic/fog-of-war), la terra esplorata che in questo momento nessuna tua unità vede: da 0 (nera) a 1 (luminosa come la terra in vista). Predefinito 0,55.
 
 ## stainedGlass <!-- #stainedglass -->
 
-`true` (the default): the stained-glass window of the lower left panel is drawn as real glass that bends the light. `false`: as the original's flat picture.
+`true` (predefinito): la vetrata del pannello in basso a sinistra è disegnata come vetro vero che rifrange la luce. `false`: come l'immagine piatta dell'originale.
 
 ## skyLight <!-- #skylight -->
 
-`true` (the default): with [Model highlights](graphics/models.md#model-highlights), the light around models and their reflections take the sky's colours.
+`true` (predefinito): con [Riflessi di luce sui modelli](graphics/models.md#model-highlights) attivato, la luce intorno ai modelli e i loro riflessi prendono i colori del cielo.
 
 ## skyMultiScatterFix <!-- #skymultiscatterfix -->
 
-`true` (the default): with the [Physical sky model](graphics/sky-weather.md#sky-model), the sky is a light blue at noon and bluer at dawn and dusk. `false`: the sky of earlier versions, a deep navy at noon. The haze, the reflections and the light from the sky are the same either way.
+`true` (predefinito): con il [modello del cielo Fisico](graphics/sky-weather.md#sky-model), il cielo è azzurro chiaro a mezzogiorno e più blu all'alba e al tramonto. `false`: il cielo delle versioni precedenti, blu scuro a mezzogiorno. La foschia, i riflessi e la luce del cielo sono uguali in entrambi i casi.
 
 ## modelSpecular <!-- #modelspecular -->
 
-With Model highlights: how strong the highlights on models are. Default 1.
+Con Riflessi di luce sui modelli: quanto sono intensi i riflessi sui modelli. Predefinito 1.
 
 ## terrainOriginalLight <!-- #terrainoriginallight -->
 
-`true` (the default): slopes facing away from the sun stay at least a little lit, as in the original. Used without [Light from the sky](graphics/shadows-light.md#light-from-the-sky).
+`true` (predefinito): i pendii rivolti dalla parte opposta al sole restano sempre almeno un po' illuminati, come nell'originale. Vale quando [Luce dal cielo](graphics/shadows-light.md#light-from-the-sky) non è in uso.
 
 ## chimneySmoke <!-- #chimneysmoke -->
 
-`true` (the default): smoke rises from the chimneys of HD models that have them.
+`true` (predefinito): dai comignoli dei modelli HD che li hanno sale il fumo.
 
 ## drips <!-- #drips -->
 
-`true` (the default): drips falling from HD models that have them.
+`true` (predefinito): dai modelli HD che lo prevedono cadono gocce d'acqua.
 
 ## forest <!-- #forest -->
 
-`true` (the default): trees that stand still are kept and drawn by the graphics card, much faster on maps with large forests ([trees in the wind](graphics/terrain-grass.md#trees-in-the-wind)). `false`: every tree is drawn the old way, one by one.
+`true` (predefinito): gli alberi fermi sono conservati e disegnati dalla scheda grafica, molto più in fretta sulle mappe con grandi foreste ([alberi al vento](graphics/terrain-grass.md#trees-in-the-wind)). `false`: ogni albero è disegnato alla vecchia maniera, uno per uno.
 
 ## introVideo <!-- #introvideo -->
 
-`true` (the default): the original's intro video plays before the main menu, if it is in the game folder. `false`: straight to the menu.
+`true` (predefinito): prima del menu principale parte il filmato introduttivo dell'originale, se è nella cartella del gioco. `false`: si va dritti al menu.
 
 ## playerName <!-- #playername -->
 
-Your name in multiplayer; the [Multiplayer screen](../ui/frontend/multiplayer/index.md#name) sets it.
+Il tuo nome nelle partite multigiocatore; lo imposta la [schermata Multigiocatore](../ui/frontend/multiplayer/index.md#name).
 
 ## joinAddress <!-- #joinaddress -->
 
-The last address you joined; the Multiplayer screen's [Host address](../ui/frontend/multiplayer/index.md#host-address) sets it. Default `localhost`.
+L'ultimo indirizzo a cui ti sei unito; lo imposta [Indirizzo ospitante](../ui/frontend/multiplayer/index.md#host-address) nella schermata Multigiocatore. Predefinito `localhost`.
 
 ## hostPort <!-- #hostport -->
 
-The network port a hosted game uses, and the one the local game list asks: default 1234. Guests then join with `address:port`.
+La porta di rete usata da una partita ospitata, e quella interrogata dall'elenco delle partite locali: predefinito 1234. Gli invitati si uniscono poi con `address:port`.
 
 ## hostBind <!-- #hostbind -->
 
-Hosting: the network address to accept guests on, when the computer has several. Default: all of them.
+Per chi ospita: l'indirizzo di rete su cui accettare gli invitati, quando il computer ne ha più di uno. Predefinito: tutti.
 
 ## modsPath <!-- #modspath -->
 
-The folder the [mod manager](../ui/frontend/mods.md) looks for mod folders in. Default `mods`.
+La cartella in cui la [gestione delle mod](../ui/frontend/mods.md) cerca le cartelle delle mod. Predefinito `mods`.
 
 ## modAllowList <!-- #modallowlist -->
 
-For a host with **Mods: only the host's**: the mods guests may have besides the host's own, as a list of their folder names or ids, for example `["BetterTrees", "hd-music"]`.
+Per chi ospita con **Mod: solo quelle dell'ospitante**: le mod che gli invitati possono avere oltre a quelle dell'ospitante, come elenco dei nomi delle loro cartelle o dei loro id, per esempio `["BetterTrees", "hd-music"]`.
 
 ## gfxValidation <!-- #gfxvalidation -->
 
-`true`: the graphics interface checks every call and reports mistakes, much slower. For finding graphics bugs only. Default `false`.
+`true`: l'interfaccia grafica controlla ogni chiamata e segnala gli errori, molto più lentamente. Serve solo a trovare bug grafici. Predefinito `false`.
 
 ## madeSwimAnimations <!-- #madeswimanimations -->
 
-`true` (the default): units that have no swimming animation of their own get one that wkbai makes from their walk, and are drawn at the water's surface while they swim ([swimming](../mechanics/water-and-currents.md#swimming)). `false`: none is made; a swimmer plays its walk, slowed down.
+`true` (predefinito): le unità senza un'animazione di nuoto propria ne ricevono una che wkbai ricava dalla loro camminata, e mentre nuotano sono disegnate a pelo d'acqua ([nuotare](../mechanics/water-and-currents.md#swimming)). `false`: non ne viene creata nessuna; chi nuota mostra la camminata, rallentata.
 
 ## editorSaveFormat <!-- #editorsaveformat -->
 
-The format the [map editor](../ui/editor/saving.md#save-map) saves in. Left out (the default): wkbai's own map folder, `saved\Maps\<name>.wkbai`. `"original"`: the original game's files instead, a `.lvl` level and a `.bcm` map, as earlier versions of wkbai saved ([the original format](../ui/editor/saving.md#saving-in-the-original-format)).
+Il formato in cui salva l'[editor di mappe](../ui/editor/saving.md#save-map). Se manca (predefinito): la cartella di mappa propria di wkbai, `saved\Maps\<name>.wkbai`. `"original"`: i file del gioco originale, cioè un livello `.lvl` e una mappa `.bcm`, come salvavano le versioni precedenti di wkbai ([il formato originale](../ui/editor/saving.md#saving-in-the-original-format)).
 
 ## hiddenWindow <!-- #hiddenwindow -->
 
-`true`: the game opens its window hidden. It still draws, and screenshots of benchmark runs are taken, but nothing shows on the screen; for tools that make pictures of maps. Default `false`.
+`true`: il gioco apre la sua finestra nascosta. Disegna comunque, e le schermate dei test delle prestazioni vengono scattate, ma sullo schermo non appare nulla; serve agli strumenti che creano immagini delle mappe. Predefinito `false`.
 
 ## windowTitle <!-- #windowtitle -->
 
-A name added to the window title, shown as `wkbai - <name>`, to tell apart several games running at once. Left out: the name in the `WKBAI_TITLE` environment variable, if it is set; else the title is just `wkbai`.
+Un nome aggiunto al titolo della finestra, mostrato come `wkbai - <name>`, per distinguere più partite aperte insieme. Se manca: il nome nella variabile d'ambiente `WKBAI_TITLE`, se è impostata; altrimenti il titolo è solo `wkbai`.
 
-## Kept by the menus <!-- #kept-by-the-menus -->
+## Gestite dai menu <!-- #kept-by-the-menus -->
 
-These are in the file too, written by their menus: `graphicsPreset` and `graphicsPresetVersion` (the [graphics quality](graphics/quality.md) the settings were saved as, for later updates; changing them here does nothing now), `graphicsPresetNote` (after an update changed Ultra: a note the Quality page still has to show, once), `keyBindings` (the [Keyboard](controls/keyboard.md) page), `matchmaking` (the [Online](online.md) page; the server itself: [Hosting a Nakama server](../multiplayer/nakama-server.md)), `disabledMods` and `modLoadOrder` (the [Mods screen](../ui/frontend/mods.md)) and `agentControl` (the [Agent control](agent-control.md) page). Every other Options entry is saved under a name of its own; its help ids (`option/<name>`) include that name.
+Nel file ci sono anche queste, scritte dai rispettivi menu: `graphicsPreset` e `graphicsPresetVersion` (la [qualità grafica](graphics/quality.md) con cui sono state salvate le impostazioni, per gli aggiornamenti futuri; cambiarle qui ora non fa nulla), `graphicsPresetNote` (dopo un aggiornamento che ha cambiato Ultra: una nota che la pagina Qualità deve ancora mostrare, una volta sola), `keyBindings` (la pagina [Tastiera](controls/keyboard.md)), `matchmaking` (la pagina [Online](online.md); per il server stesso: [Ospitare un server Nakama](../multiplayer/nakama-server.md)), `disabledMods` e `modLoadOrder` (la [schermata Mod](../ui/frontend/mods.md)) e `agentControl` (la pagina [Controllo da agente](agent-control.md)). Ogni altra voce delle Opzioni è salvata con un nome proprio; il suo id nella guida (`option/<name>`) contiene quel nome.

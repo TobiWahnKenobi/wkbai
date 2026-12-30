@@ -8,16 +8,16 @@ translation-of: 629449744c5c
 
 ## Ruolo <!-- #role -->
 
-Despite its name, this heals: a hurt unit goes to a [Supply Wagon](../units/supply-wagon.md) and gets its hit points back. Right-click the wagon; the cursor shows the heal sign.
+Nonostante il nome, quest'ordine cura: un'unità ferita va da un [carro di rifornimenti](../units/supply-wagon.md) e recupera i punti vita. Fai clic destro sul carro; il cursore mostra il simbolo della cura.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a Supply Wagon of yours or of an ally.
-- **Range:** the unit walks to within 10 m of the wagon.
-- **Healing:** it gets 5 hit points back every second, about 8 after you research [Surgery](../upgrades/surgery.md). It stops when the unit is whole.
-- **Cost:** 1 food each second. With no food in your stocks, nothing happens.
-- **Formations:** a formation goes to within 6 m, and all its hurt members are healed together, ten times a second, each costing food.
-- **Ammunition:** this command doesn't refill arrows, bullets or javelins.
+- **Bersaglio:** un carro di rifornimenti tuo o di un alleato.
+- **Portata:** l'unità si avvicina fino a 10 m dal carro.
+- **Cura:** recupera 5 punti vita al secondo, circa 8 dopo la ricerca della [Chirurgia](../upgrades/surgery.md). Smette quando è guarita.
+- **Costo:** 1 di cibo al secondo. Senza cibo nelle scorte non succede nulla.
+- **Formazioni:** una formazione si avvicina fino a 6 m e tutti i suoi membri feriti sono curati insieme, dieci volte al secondo, e ciascuno costa cibo.
+- **Munizioni:** quest'ordine non rifornisce di frecce, pallottole o giavellotti.
 
 ## Disponibile in <!-- #offered-by -->
 

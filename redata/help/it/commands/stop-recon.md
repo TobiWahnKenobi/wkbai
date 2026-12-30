@@ -12,12 +12,12 @@ translation-of: aaaca02e1016
 
 ## Ruolo <!-- #role -->
 
-Ends a [Scout](../units/scout.md)'s [Recon](recon.md): he stops exploring and waits for your orders.
+Mette fine all'ordine [Perlustrare](recon.md) di un [esploratore](../units/scout.md): smette di esplorare e aspetta i tuoi ordini.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the exploring scout and click the button. It shows only while he is on recon.
-- **What happens:** he stops where he is, no longer runs from enemies by himself, and is under your direct command again. The button turns back into Recon.
+- **Come darlo:** seleziona l'esploratore in perlustrazione e fai clic sul pulsante. Compare solo mentre perlustra.
+- **Cosa succede:** si ferma dov'è, non fugge più da solo davanti ai nemici ed è di nuovo sotto il tuo comando diretto. Il pulsante torna a essere Perlustrare.
 
 ## Disponibile in <!-- #offered-by -->
 

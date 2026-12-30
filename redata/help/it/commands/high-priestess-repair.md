@@ -8,15 +8,15 @@ translation-of: 6307b151664a
 
 ## Ruolo <!-- #role -->
 
-How the [High Priestess](../units/high-priestess.md) and the [Arch Druid](../units/arch-druid.md) raise a [Henge](../buildings/henge.md): they finish its construction with magic instead of tools.
+Come la [somma sacerdotessa](../units/high-priestess.md) e l'[arcidruido](../units/arch-druid.md) erigono un [cerchio di pietre](../buildings/henge.md): ne completano la costruzione con la magia invece che con gli attrezzi.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an unfinished Henge of yours or an ally's. Right-click it; the cursor changes only over a Henge that is still being built.
-- **Range:** the caster stands next to it (6.5 m).
-- **Effect:** every second the Henge gains a fortieth of its full strength, so a fresh one is finished in about 40 s. More casters build it faster.
-- **Cost:** no mana and no resources.
-- **Limits:** only Henge foundations. A finished Henge that is damaged is [repaired](repair.md) by peasants.
+- **Bersaglio:** un cerchio di pietre incompiuto, tuo o di un alleato. Fai clic destro su di esso; il cursore cambia solo sopra un cerchio di pietre ancora in costruzione.
+- **Portata:** l'incantatore sta lì accanto (6,5 m).
+- **Effetto:** ogni secondo il cerchio di pietre guadagna un quarantesimo della sua piena solidità, quindi uno appena cominciato è finito in circa 40 s. Con più incantatori si fa prima.
+- **Costo:** niente mana e niente risorse.
+- **Limiti:** solo le fondamenta di un cerchio di pietre. Un cerchio di pietre finito ma danneggiato lo [riparano](repair.md) i contadini.
 
 ## Disponibile in <!-- #offered-by -->
 

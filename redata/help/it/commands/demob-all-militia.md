@@ -12,14 +12,14 @@ translation-of: 05aa6c533dea
 
 ## Ruolo <!-- #role -->
 
-Sends all your [Militia](../units/militia.md) back to work as [peasants](../units/peasant.md), from your Manor, Keep, Castle or Palace.
+Rimanda al lavoro tutta la tua [milizia](../units/militia.md), di nuovo come [contadini](../units/peasant.md), dal tuo maniero, mastio, castello o palazzo.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Button:** it appears only once your player is allowed militia, and in the shipped game set nothing grants that (the research that would is offered by no building). So in a normal game you won't see this button unless a map or mod unlocks it.
-- **Confirm:** a box asks first; *Yes* goes ahead.
-- **Who:** every militiaman you own walks to his nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md), and after about 2 seconds there becomes a peasant.
-- **Back to work:** they go to the nearest free farms, shops and trees, shared out by how many did each job before they were conscripted. Builders don't go back to their building site.
+- **Pulsante:** compare solo quando al tuo giocatore è permessa la milizia, e nei dati di gioco forniti niente la concede (la ricerca che lo farebbe non è offerta da nessun edificio). In una partita normale quindi non vedrai questo pulsante, a meno che una mappa o una mod non lo sblocchi.
+- **Conferma:** prima una finestra chiede conferma; con *Sì* si procede.
+- **Chi:** tutti i tuoi miliziani vanno al maniero, mastio, castello, palazzo o [villaggio](../buildings/village-wood.md) più vicino tra i tuoi e lì, dopo circa 2 secondi, diventano contadini.
+- **Ritorno al lavoro:** vanno alle fattorie, alle botteghe e agli alberi liberi più vicini, distribuiti secondo quanti facevano ciascun lavoro prima di essere arruolati. I costruttori non tornano al loro cantiere.
 
 ## Disponibile in <!-- #offered-by -->
 

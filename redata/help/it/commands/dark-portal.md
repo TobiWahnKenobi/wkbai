@@ -12,15 +12,15 @@ translation-of: 84620abf83d6
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) or the [High Priestess](../units/high-priestess.md) turns one of your possessed peasants into a doorway: a portal opens beside the caster and another where the peasant stood, and your units can step from one to the other. It needs an [Arcanum](../buildings/arcanum.md).
+L'[arcidruido](../units/arch-druid.md) o la [somma sacerdotessa](../units/high-priestess.md) trasforma in un passaggio uno dei tuoi contadini posseduti: un portale si apre accanto all'incantatore e un altro dove si trovava il contadino, e le tue unità possono passare dall'uno all'altro. Serve un [Arcanum](../buildings/arcanum.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** one of your possessed peasants (see [Possess](possess.md)). Click the button, then the peasant. There is no range limit: the peasant can be deep in enemy land.
-- **Effect:** the peasant is used up. One portal opens 10 m in front of the caster, the other where the peasant was. Units you send into the first ([Enter Dark Portal](enter-dark-portal.md)) come out at the second.
-- **Duration:** the portals stay open for about two minutes, or until they have carried their fill of units.
-- **Cost:** 60 mana. The high priestess's mana bar holds 60, the arch druid's 200; both refill by 2 every 1.9 s (about a minute and about 3 minutes from empty to full), the druid's less while his elementals live. Supply wagons don't refill them.
-- **Limits:** one pair of portals per caster at a time.
+- **Bersaglio:** uno dei tuoi contadini posseduti (vedi [Possedere](possess.md)). Fai clic sul pulsante, poi sul contadino. Non c'è limite di portata: il contadino può essere nel cuore del territorio nemico.
+- **Effetto:** il contadino viene consumato. Un portale si apre 10 m davanti all'incantatore, l'altro dove si trovava il contadino. Le unità che mandi nel primo ([Entrare nel Portale oscuro](enter-dark-portal.md)) escono dal secondo.
+- **Durata:** i portali restano aperti per circa due minuti, o finché non hanno trasportato tutte le unità che possono.
+- **Costo:** 60 di mana. La barra di mana della somma sacerdotessa è di 60, quella dell'arcidruido di 200; entrambe si ricaricano di 2 ogni 1,9 s (circa un minuto e circa 3 minuti da vuota a piena), quella dell'arcidruido meno finché vivono i suoi elementali. I carri di rifornimenti non le ricaricano.
+- **Limiti:** una sola coppia di portali alla volta per ogni incantatore.
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -1,16 +1,16 @@
 ---
-title: Commands
+title: Ordini
 order: 53
 translation-of: f1c31c287ddf
 ---
 
-# Commands <!-- #commands -->
+# Ordini <!-- #commands -->
 
-Every order and button that units and buildings offer. Some have a button of their own; others are given with the mouse, usually a right-click on the target (see [Orders](../controls/orders.md)). Training a unit, putting up a building and buying research are buttons too: their pages are the [unit](../units/index.md), [building](../buildings/index.md) and [upgrade](../upgrades/index.md) pages.
+Tutti gli ordini e i pulsanti di unità ed edifici. Alcuni hanno un pulsante proprio; altri si danno con il mouse, di solito con un clic destro sul bersaglio (vedi [Dare ordini](../controls/orders.md)). Anche addestrare un'unità, costruire un edificio e avviare una ricerca sono pulsanti: li trovi nelle pagine delle [unità](../units/index.md), degli [edifici](../buildings/index.md) e dei [potenziamenti](../upgrades/index.md).
 
-![An archer selected: its command buttons round the selection panel](shot:gamedata-commands)
+![Un arciere selezionato, con i pulsanti dei suoi ordini attorno al pannello di selezione](shot:gamedata-commands)
 
-Spells, prayers and acts of God draw on a charge that refills over time; their buttons stay grey until there is enough.
+Incantesimi, preghiere e Atti di Dio consumano una riserva che si ricarica col tempo; i loro pulsanti restano grigi finché non basta.
 
 <!-- gen:index -->
 ## Movimento e combattimento
@@ -52,7 +52,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | Ordine | Pulsante | Disponibile in |
 |---|---|---|
 | [Allenarsi](train.md) | sì | 30 unità |
-| [Annullare linea di rifornimento](clear-supply-route.md) | sì | [Porto](../buildings/dock-wood.md), [Villaggio](../buildings/village-wood.md) |
+| [Annullare la linea di rifornimento](clear-supply-route.md) | sì | [Porto](../buildings/dock-wood.md), [Villaggio](../buildings/village-wood.md) |
 | [Cambiare merci in oro](convert-goods-to-gold.md) | no | [Mercante](../units/merchant.md) |
 | [Coltivare](farm.md) | sì | [Contadino](../units/peasant.md) |
 | [Commerciare alla bottega](shop.md) | sì | [Contadino](../units/peasant.md), [Mercante](../units/merchant.md) |

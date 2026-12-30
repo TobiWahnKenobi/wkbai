@@ -12,21 +12,21 @@ translation-of: 4116c3a4049d
 
 ## Ruolo <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the sky strikes one target. It kills almost any unit outright, hurts everyone standing near it, and sets a building on fire.
+Un Atto di Dio invocato dal [vescovo](../units/bishop.md): un fulmine dal cielo colpisce un solo bersaglio. Uccide sul colpo quasi ogni unità, ferisce chi le sta vicino e incendia gli edifici.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the bolt falls.
-- **On a unit:** it loses 400 hit points.
-- **On a building:** it loses 350 of its structure and catches fire. The fire then burns and spreads like any other, until peasants put it out.
-- **Around it:** every unit within 12 m loses up to 480 hit points, the most at the centre and less with distance (40 less for every metre), whoever it belongs to: your own and your allies' too. A struck unit takes this as well. Smaller bolts flash over a few of them.
-- **Cost:** 700 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico (il cursore cambia sopra un bersaglio non appena la devozione basta). Con il clic destro non si lancia mai.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Portata:** il vescovo si avvicina fino a 100 m. Un secondo dopo il suo arrivo cade il fulmine.
+- **Su un'unità:** perde 400 punti vita.
+- **Su un edificio:** perde 350 di solidità e prende fuoco. Poi l'incendio arde e si propaga come ogni altro, finché i contadini non lo spengono.
+- **Tutt'intorno:** ogni unità entro 12 m perde fino a 480 punti vita, il massimo al centro e meno con la distanza (40 in meno per ogni metro), di chiunque sia: anche le tue e quelle dei tuoi alleati. Anche l'unità colpita subisce questi danni. Su alcune di loro guizzano fulmini più piccoli.
+- **Costo:** 700 di devozione, pagati dalle tue cattedrali e da quelle dei tuoi alleati (vedi [Devozione](pray-for-righteousness.md#piety)). La statua che sblocca quest'ordine permette anche a ogni cattedrale di contenerne 1200. Il pulsante resta grigio finché non raggiungono insieme questa somma.
+- **Uno sguardo al bersaglio:** la nebbia di guerra si apre sul bersaglio per circa 6 s, così vedi che cosa colpisci.
+- **Ti tradisce:** dopo l'invocazione, il proprietario del bersaglio vede il tuo vescovo per 10 s.
 
-**wkbai:** a struck building loses 6% of its full structure instead of 350 (a house about 23, a barracks 41) and is set on fire; the fire does the real harm. In the original game, 350 was more than a whole house. Units are struck as before. The same bolt falls in wkbai's [thunderstorms](../mechanics/seasons-weather.md#thunderstorms). A mod can change this with its own copy of wkbai's Lightning patch to the game set.
+**wkbai:** un edificio colpito perde il 6% della sua solidità massima invece di 350 (una casa circa 23, una caserma 41) e prende fuoco; il vero danno lo fa l'incendio. Nel gioco originale 350 era più di una casa intera. Le unità sono colpite come prima. Lo stesso fulmine cade nei [temporali](../mechanics/seasons-weather.md#thunderstorms) di wkbai. Una mod può cambiarlo con una propria copia della patch Lightning di wkbai per i dati di gioco.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -42,4 +42,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the s
 
 ## Consigli <!-- #tips -->
 
-- Use it on the enemy's strongest unit, a hero or a great demon: the bolt and the blast together take up to 880 hit points.
+- Usalo sull'unità più forte del nemico, un eroe o un grande demone: il fulmine e lo scoppio insieme tolgono fino a 880 punti vita.

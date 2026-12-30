@@ -31,24 +31,24 @@ blueprint: Pagan Mounted Bowoman
 
 ## Ruolo <!-- #role -->
 
-The Mounted Huntress is the Pagan horse archer: speed 12, 140 hit points and an 18-point arrow every 4 seconds out to 75 m, for 100 food and 30 wood at the [Stables](../buildings/stables.md). She needs a [Sacred Grove](../buildings/temple.md) and is not offered on the Imperial path. She is light cavalry with almost no armour (2 at the front, 1 on the sides, none behind).
+La cacciatrice a cavallo è l'arciera a cavallo dei pagani: velocità 12, 140 punti vita e una freccia da 18 ogni 4 secondi fino a 75 m, per 100 cibo e 30 legna alla [scuderia](../buildings/stables.md). Richiede un [bosco sacro](../buildings/temple.md) e non è disponibile sulla via imperiale. È cavalleria leggera, quasi senza armatura (2 sul fronte, 1 sui fianchi, nulla alle spalle).
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second. Without a clear view she lobs the arrow, less accurately.
-- **[Skirmish](../commands/skirmish-mode.md):** when enemy heavy infantry, heavy cavalry or a fighting siege beast comes within about 37 m, she rides away to the far side and keeps shooting (not in a formation). [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Scoccare una freccia](../commands/fire-arrow.md):** 10 frecce con una barra di carica piena, che si ricarica di circa 1 al secondo. Se non ha la visuale libera, tira ad arco, con minore precisione.
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** quando fanteria pesante, cavalleria pesante o una bestia d'assedio nemica in combattimento arriva a circa 37 m, si allontana dalla parte opposta e continua a tirare (non in formazione). [Tenere la posizione](../commands/hold-ground.md) disattiva questo comportamento.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Slow heavy infantry**, the game's ideal target for light cavalry: 10 a shot through a [Spearman](spearman.md)'s front, 17 in the back.
-- **Light foot**: 16 a shot to an [Archer](archer.md) or [Gunner](gunner.md).
-- **Peasants and raiders**, which can't catch her.
+- **Fanteria pesante, lenta**, per il gioco il bersaglio ideale della cavalleria leggera: 10 a tiro sul fronte di un [lanciere](spearman.md), 17 alle spalle.
+- **Fanteria leggera**: 16 a tiro contro un [arciere](archer.md) o un [moschettiere](gunner.md).
+- **Contadini e razziatori**, che non possono raggiungerla.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 27 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage, so she does nothing to a [Mangonel](mangonel.md)'s front.
-- **Heavily armoured fronts**: 1 a shot to a [Warrior of the Sun](pagan-pikeman.md) or [Undead Legion](undead-legion.md) from the front.
+- **Cavalleria pesante**: un [cavaliere](knight.md) infligge 27 a colpo.
+- **Unità resistenti alle frecce**: macchine d'assedio, sacerdoti e l'[Arcangelo](michael.md) subiscono solo un quarto del danno di una freccia, quindi sul fronte di un [mangano](mangonel.md) non fa nulla.
+- **Fronti molto corazzati**: 1 a tiro sul fronte di un [guerriero del sole](pagan-pikeman.md) o della [legione di non morti](undead-legion.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -95,6 +95,6 @@ The Mounted Huntress is the Pagan horse archer: speed 12, 140 hit points and an 
 
 ## Consigli <!-- #tips -->
 
-- Hit the enemy's flanks and rear where his armour is thinnest.
-- Keep her moving, with Skirmish on: she is weak in a melee.
-- Send cavalry, not her, against siege engines.
+- Colpisci il nemico sui fianchi e alle spalle, dove l'armatura è più sottile.
+- Tienila in movimento, con Tormentare il nemico attivo: nel corpo a corpo è debole.
+- Contro le macchine d'assedio manda la cavalleria, non lei.

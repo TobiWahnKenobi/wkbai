@@ -1,66 +1,66 @@
 ---
-title: System
+title: Sistema
 order: 50
 translation-of: 904367d98ecd
 ---
 
-# System <!-- #system -->
+# Sistema <!-- #system -->
 
-The language, the window, the graphics interface and the size of the interface.
+La lingua, la finestra, l'interfaccia grafica e le dimensioni dell'interfaccia di gioco.
 
-![The System page](shot:options-system)
+![La pagina Sistema](shot:options-system)
 
 ## Renderer <!-- #renderer -->
 
-The graphics interface wkbai draws with: **Direct3D 12** (the default) or **Vulkan**. Both look the same; try the other if one gives trouble with your graphics driver. Takes effect after a restart.
+L'interfaccia grafica con cui disegna wkbai: **Direct3D 12** (predefinito) o **Vulkan**. L'aspetto è lo stesso; se una dà problemi con il tuo driver grafico, prova l'altra. Ha effetto dopo il riavvio.
 
-## Language <!-- #language -->
+## Lingua <!-- #language -->
 
-The language of wkbai's menus, panels and messages, each written in its own name. A click takes the next one, and it shows at once. Only the languages your wkbai came with are here: releases have English only so far, and then a click changes nothing.
+La lingua dei menu, dei pannelli e dei messaggi di wkbai, ognuna scritta con il proprio nome. Un clic passa alla successiva, e si vede subito. Ci sono solo le lingue incluse nel tuo wkbai: per ora le versioni pubblicate hanno solo l'inglese, e in quel caso un clic non cambia nulla.
 
-- **The original game's texts** (names, tooltips, messages) are translated too when your copy of the game is in English. The texts of a copy in another language, and those of mods, stay as they are.
-- **The [timeline](../ui/hud/chronicle.md#timeline)**, its export, the announcements, the replay's event log, the AI Generals' names, and the units' [names, ages and kills](../mechanics/unit-history.md) follow the language too.
-- **"Not complete: parts are in English":** some texts have no translation yet and show in English.
-- **"Translated by a machine":** nobody has checked some of the translations yet. The file `redata\lang\TRANSLATING.md` in wkbai's folder explains how to help.
-- **In multiplayer** every player has their own language. What players type in the chat stays as they wrote it.
+- **Anche i testi del gioco originale** (nomi, descrizioni, messaggi) vengono tradotti, se la tua copia del gioco è in inglese. I testi di una copia in un'altra lingua, e quelli delle mod, restano come sono.
+- **La [cronologia](../ui/hud/chronicle.md#timeline)**, la sua esportazione, gli annunci, il registro degli eventi delle registrazioni, i nomi dei generali IA e i [nomi, età e nemici uccisi](../mechanics/unit-history.md) delle unità seguono anch'essi la lingua.
+- **«Incompleta: alcune parti sono in inglese»:** alcuni testi non sono ancora tradotti e appaiono in inglese.
+- **«Tradotto da una macchina»:** nessuno ha ancora controllato alcune delle traduzioni. Il file `redata\lang\TRANSLATING.md` nella cartella di wkbai spiega come dare una mano.
+- **In multigiocatore** ogni giocatore ha la propria lingua. Ciò che i giocatori scrivono in chat resta come l'hanno scritto.
 
-On a new installation wkbai [picks the language or asks](../install.md#the-language). After that it only changes when you change it, not with an update. Settings from an earlier wkbai, from before it had languages, stay in English until you choose another one.
+In una nuova installazione wkbai [sceglie la lingua o te la chiede](../install.md#the-language). Dopo cambia solo quando la cambi tu, non con un aggiornamento. Le impostazioni di un wkbai precedente, di quando non aveva ancora le lingue, restano in inglese finché non ne scegli un'altra.
 
-This help has its own choice, [Help language](../using-help.md#the-help-window).
+Questa guida ha una scelta propria, la [lingua della guida](../using-help.md#the-help-window).
 
-## Display mode <!-- #display-mode -->
+## Modalità schermo <!-- #display-mode -->
 
-- **Windowed** (the default): a window you can move and resize.
-- **Borderless fullscreen:** a window without a frame the size of the desktop; switching to other programs is quick.
-- **Fullscreen:** the display switched to the game, at the desktop's resolution.
+- **Finestra** (predefinito): una finestra che puoi spostare e ridimensionare.
+- **Schermo intero senza bordi:** una finestra senza cornice grande quanto il desktop; passare ad altri programmi è rapido.
+- **Schermo intero:** lo schermo passa al gioco, alla risoluzione del desktop.
 
-Takes effect at once.
+Ha effetto subito.
 
 ## V-sync <!-- #v-sync -->
 
-On (the default): each frame waits for the display, so the picture never tears and the game runs at most at the display's refresh rate. Off: frames go out as fast as they are made; useful to measure speed, but the picture may tear.
+Attivato (predefinito): ogni fotogramma aspetta lo schermo, così l'immagine non si spezza mai e il gioco non supera la frequenza di aggiornamento dello schermo. Disattivato: i fotogrammi escono appena sono pronti; utile per misurare la velocità, ma l'immagine può spezzarsi.
 
-## Frame rate limit <!-- #frame-rate-limit -->
+## Limite di fotogrammi al secondo <!-- #frame-rate-limit -->
 
-**Off** (the default): the game draws as many frames per second as V-sync and your computer allow. **30** to **240**: at most that many. A lower limit keeps the graphics card cooler and quieter and saves power, for example on a laptop. With V-sync on as well, the lower of the two counts. Takes effect at once.
+**Disattivato** (predefinito): il gioco disegna tanti fotogrammi al secondo quanti ne permettono il V-sync e il tuo computer. Da **30** a **240**: al massimo quel numero. Un limite più basso mantiene la scheda grafica più fresca e silenziosa e fa risparmiare energia, per esempio su un portatile. Se è attivo anche il V-sync, conta il più basso dei due. Ha effetto subito.
 
-`"fpsLimit"` in wkconfig.json takes any value from 10 to 1000, and 0 for off. The benchmark in the options runs without the limit.
+`"fpsLimit"` in wkconfig.json accetta qualsiasi valore da 10 a 1000, e 0 per disattivarlo. Il test delle prestazioni nelle opzioni gira senza il limite.
 
-## Show FPS <!-- #show-fps -->
+## Mostra gli fps <!-- #show-fps -->
 
-Off by default. On: the frames per second and the frame times show in the top left corner.
+Disattivato per impostazione predefinita. Attivato: i fotogrammi al secondo e i tempi dei fotogrammi appaiono nell'angolo in alto a sinistra.
 
-## Full display resolution (high DPI) <!-- #full-display-resolution-high-dpi -->
+## Piena risoluzione dello schermo (DPI alti) <!-- #full-display-resolution-high-dpi -->
 
-Off by default. On a display that Windows scales up (125 %, 150 % and so on):
+Disattivato per impostazione predefinita. Su uno schermo che Windows ingrandisce (125%, 150% e così via):
 
-- **Off:** Windows stretches wkbai's window, so the game draws at the lower resolution and looks softer.
-- **On:** the game draws at the display's real resolution, and the interface is scaled up instead (see Interface size).
+- **Disattivato:** Windows ingrandisce la finestra di wkbai, quindi il gioco disegna alla risoluzione più bassa e appare meno nitido.
+- **Attivato:** il gioco disegna alla vera risoluzione dello schermo, e viene invece ingrandita l'interfaccia (vedi Dimensioni dell'interfaccia).
 
-Takes effect after a restart.
+Ha effetto dopo il riavvio.
 
-## Interface size <!-- #interface-size -->
+## Dimensioni dell'interfaccia <!-- #interface-size -->
 
-How large the in-game interface (panels, buttons, text) is drawn: **Automatic** (the default), or **100 %** to **200 %**. Automatic is the display's own scale with Full display resolution on, else 100 %. The menus always scale with the window's height. Takes effect after a restart.
+Quanto è grande l'interfaccia di gioco (pannelli, pulsanti, testo): **Automatico** (predefinito), oppure da **100%** a **200%**. Automatico usa l'ingrandimento dello schermo quando Piena risoluzione dello schermo è attivata, altrimenti 100%. I menu si adattano sempre all'altezza della finestra. Ha effetto dopo il riavvio.
 
-> wkbai: all of these are wkbai's own.
+> wkbai: tutte queste impostazioni sono proprie di wkbai.

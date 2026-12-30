@@ -12,15 +12,15 @@ translation-of: dc19f2d882f5
 
 ## Ruolo <!-- #role -->
 
-Turns a [Peasant](../units/peasant.md) into a [Militia](../units/militia.md) fighter. Use it when raiders reach your town and your soldiers are elsewhere.
+Trasforma un [contadino](../units/peasant.md) in un combattente della [milizia](../units/militia.md). Usalo quando dei predoni arrivano in città e i tuoi soldati sono altrove.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select one or more peasants and click the button.
-- **Where:** each peasant drops his work and walks to your nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md). He becomes militia as soon as he gets there.
-- **Cost:** nothing.
-- **Limits:** a peasant under the [Possess](possess.md) spell has no button.
-- **Back to work:** [Convert to Peasant](convert-to-peasant.md) turns militia back into peasants.
+- **Come darlo:** seleziona uno o più contadini e fai clic sul pulsante.
+- **Dove:** ogni contadino lascia il lavoro e va al maniero, mastio, castello, palazzo o [villaggio](../buildings/village-wood.md) più vicino tra i tuoi. Appena arriva diventa un miliziano.
+- **Costo:** nessuno.
+- **Limiti:** un contadino [posseduto](possess.md) non ha il pulsante.
+- **Ritorno al lavoro:** [Rimandare nei campi](convert-to-peasant.md) fa tornare contadini i miliziani.
 
 ## Disponibile in <!-- #offered-by -->
 

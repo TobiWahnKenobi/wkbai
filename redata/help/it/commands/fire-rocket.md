@@ -8,16 +8,16 @@ translation-of: fd7db1b22faa
 
 ## Ruolo <!-- #role -->
 
-The [Rocket Launcher](../units/rocket-launcher.md)'s volley: one huge blast that hurts everything around the impact, friend or foe. Right-click a target. The launcher must be set up ([Unlimber](unlimber.md)); packed up it can't fire.
+La salva del [lanciarazzi](../units/rocket-launcher.md): un'unica enorme esplosione che ferisce tutto quello che c'è attorno al punto d'impatto, amico o nemico. Fai clic destro su un bersaglio. Il lanciarazzi dev'essere piazzato ([Piazzare](unlimber.md)); agganciato per il trasporto non può tirare.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation, 25 m to 200 m away (sight range × 12.5 m). The cursor shows "too close" or a crossed-out arrow outside that band, and the order is then not given at all.
-- **One volley per order:** the launcher fires once, then waits. Right-click again for the next one.
-- **Damage:** armour doesn't help. Every unit and building within 10 m of the impact loses 150 hit points and 250 structure; everything within 30 m loses 60 and 80 more (so 210 and 330 close in). The unit or building hit directly takes another 150 and 250. This is the same for a rocket that lands on the ground. Your own and your allies' units and buildings are hurt too.
-- **Aim:** there is no hit roll, and rockets scatter a lot: up to about 15 m either way at full range for a new crew, down to 4 m with [experience](../mechanics/experience.md). Shots at a building aren't scattered. The shot passes through your own and your allies' units on its way.
-- **Ammunition:** a volley uses the whole bar of 40. It refills by itself, 2 points about every 2 s (about 40 s for a full bar), and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new launcher starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico, a una distanza da 25 m a 200 m (raggio visivo × 12,5 m). Fuori da questa fascia il cursore mostra «troppo vicino» o una freccia sbarrata, e l'ordine non viene dato affatto.
+- **Una salva per ordine:** il lanciarazzi tira una volta, poi aspetta. Fai di nuovo clic destro per la salva successiva.
+- **Danni:** l'armatura non serve. Tutte le unità e gli edifici entro 10 m dall'impatto perdono 150 punti vita e 250 di solidità; tutto quello che si trova entro 30 m ne perde altri 60 e 80 (quindi 210 e 330 da vicino). L'unità o l'edificio colpito in pieno ne subisce altri 150 e 250. Lo stesso vale per un razzo che cade a terra. Vengono feriti anche le unità e gli edifici tuoi e dei tuoi alleati.
+- **Mira:** non si tira a sorte se il colpo va a segno. I razzi hanno una forte dispersione: fino a circa 15 m per lato alla gittata massima con serventi nuovi, e scende a 4 m con l'[esperienza](../mechanics/experience.md). I tiri contro un edificio non hanno dispersione. Lungo il tragitto il colpo attraversa le unità tue e dei tuoi alleati.
+- **Munizioni:** una salva usa l'intera barra di 40. Si ricarica da sola, di 2 punti ogni 2 s circa (circa 40 s per una barra piena), e di 10 ogni 5 s entro 25 m da un [carro di rifornimenti](../units/supply-wagon.md) o da una caserma, un'armeria, un forte, una torre di guardia, un mastio, un castello o un palazzo (50 m con la [logistica](../upgrades/logistics.md)).
+- **Non tirare:** un lanciarazzi nuovo parte con Non tirare attivo: tira solo quando glielo ordini, finché non premi [Tirare a volontà](fire-at-will.md). Quest'ordine disattiva [Non tirare](hold-fire.md).
 
 ## Disponibile in <!-- #offered-by -->
 

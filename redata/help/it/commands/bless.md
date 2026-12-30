@@ -12,20 +12,20 @@ translation-of: e58e475a5b8f
 
 ## Ruolo <!-- #role -->
 
-The [Priest](../units/priest.md) blesses a group of friendly units: for half a minute they hit twice as hard. A blessing also lifts a [Curse](curse.md).
+Il [sacerdote](../units/priest.md) benedice un gruppo di unità amiche: per mezzo minuto colpiscono con forza doppia. La benedizione scioglie anche una [maledizione](curse.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click a friendly unit (the cursor shows the blessing over a unit you can bless).
-- **Target:** one of your own or an allied unit. Buildings can't be blessed.
-- **Range:** the priest walks to within 50 m of the target, then raises his hands; the blessing lands at the height of the gesture.
-- **Area:** the target and up to seven more friendly units within 20 m of it (the ones nearest the priest).
-- **Effect:** each blessed unit does double damage: hand to hand, with missiles, and with missiles against buildings. A sparkle shows on each one.
-- **Duration:** 30 s, then the damage goes back to normal.
-- **Cost:** 60 mana, a priest's whole bar.
-- **Recharge:** a priest starts with no mana and gains 2 every 1.9 s (about 1 a second), so he can bless about once a minute. Supply wagons don't refill it. While the bar is short the button stays grey.
-- **Limits:** a unit that is already blessed isn't blessed again: blessings don't stack.
-- **Against a Curse:** a cursed unit loses the curse first and gets its full damage back, then it is blessed as well.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità amica (sopra un'unità che puoi benedire il cursore mostra la benedizione).
+- **Bersaglio:** un'unità tua o di un alleato. Gli edifici non si possono benedire.
+- **Portata:** il sacerdote si avvicina fino a 50 m dal bersaglio, poi alza le mani; la benedizione arriva al culmine del gesto.
+- **Area:** il bersaglio e fino a sette altre unità amiche entro 20 m da esso (le più vicine al sacerdote).
+- **Effetto:** ogni unità benedetta fa danni doppi: in corpo a corpo, con i proiettili e con i proiettili contro gli edifici. Su ognuna compare uno scintillio.
+- **Durata:** 30 s, poi i danni tornano normali.
+- **Costo:** 60 di mana, l'intera barra di un sacerdote.
+- **Ricarica:** un sacerdote comincia senza mana e ne guadagna 2 ogni 1,9 s (circa 1 al secondo), quindi può benedire circa una volta al minuto. I carri di rifornimenti non la ricaricano. Finché la barra non basta, il pulsante resta grigio.
+- **Limiti:** un'unità già benedetta non viene benedetta di nuovo: le benedizioni non si sommano.
+- **Contro una maledizione:** un'unità maledetta perde prima la maledizione e riacquista i suoi danni pieni, poi riceve anche la benedizione.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -41,5 +41,5 @@ The [Priest](../units/priest.md) blesses a group of friendly units: for half a m
 
 ## Consigli <!-- #tips -->
 
-- Bless just before your troops meet the enemy, so the 30 s are spent fighting.
-- Pick a target in the middle of a tight group, so that all eight blessings land.
+- Benedici poco prima che le tue truppe incontrino il nemico, così i 30 s passano combattendo.
+- Scegli un bersaglio al centro di un gruppo compatto, così vanno a segno tutte e otto le benedizioni.

@@ -1,57 +1,57 @@
 ---
-title: Joining a game
+title: Unirsi a una partita
 order: 20
 translation-of: ef531a1ae859
 ---
 
-# Joining a game <!-- #joining-a-game -->
+# Unirsi a una partita <!-- #joining-a-game -->
 
-The guest's lobby: what the host has set up, the chat, and your place in it. The host sets the map and the rules; you choose a position, your colour and your team, and say when you are ready.
+La sala dell'invitato: ciò che ha preparato l'ospitante, la chat e il tuo posto nella partita. L'ospitante decide la mappa e le regole; tu scegli una posizione, il tuo colore e la tua squadra, e dici quando sei pronto.
 
-![The guest's lobby](shot:frontend-mpguest)
+![La sala dell'invitato](shot:frontend-mpguest)
 
-## Connection <!-- #connection -->
+## Connessione <!-- #connection -->
 
-The line at the top: "Connecting to ..." while it connects, "Connected as" your name once in, or in red that there is no connection, or that the host turned you away and why (a wrong password, no free place, mods or version that don't fit, a locked game).
+La riga in alto: «Connessione a …» mentre si collega, «Connesso come» e il tuo nome una volta dentro, oppure, in rosso, che non c'è connessione o che l'ospitante ti ha respinto e perché (password errata, nessun posto libero, mod o versione non compatibili, partita bloccata).
 
-## The host's lobby <!-- #the-hosts-lobby -->
+## La sala dell'ospitante <!-- #the-hosts-lobby -->
 
-The map's name, then one row per start position: its number, player, colour, team, and "ready" for each guest who is. Your own row is in orange, the host and other guests in green, AI Generals in yellow, empty positions in grey.
+Il nome della mappa, poi una riga per ogni posizione di partenza: numero, giocatore, colore, squadra e «pronto» per ogni invitato che lo è. La tua riga è arancione, l'ospitante e gli altri invitati sono in verde, i generali IA in giallo, le posizioni vuote in grigio.
 
-A click on a free position (an AI General's or an empty one) asks the host for it. Taking another position makes you not ready again.
+Con un clic su una posizione libera (di un generale IA o vuota) la chiedi all'ospitante. Se cambi posizione, non risulti più pronto.
 
-Under the list: how long each player may pause in the host's game ("Each player may pause 5 min in every 30 min of game time", or "Pausing is off in this game"). The speed of a multiplayer game is fixed. See [Pause time](host.md#pause-time).
+Sotto l'elenco: per quanto tempo ogni giocatore può mettere in pausa la partita («Ogni giocatore può mettere in pausa per 5 min ogni 30 min di gioco», oppure «In questa partita la pausa è disattivata»). La velocità di una partita multigiocatore è fissa. Vedi [Tempo di pausa](host.md#pause-time).
 
-## The host's map <!-- #the-hosts-map -->
+## La mappa dell'ospitante <!-- #the-hosts-map -->
 
-When the host plays a map you don't have, or a map of the same name that differs from the host's, a question comes up: "To play on this host you need to download the map ...", with its size. **Download** fetches the host's copy; the line at the top right shows how far it has come. **Cancel** leaves the lobby.
+Se l'ospitante gioca su una mappa che non hai, o su una mappa con lo stesso nome di una tua ma diversa, compare una domanda: «Per giocare con questo ospitante devi scaricare la mappa …», con le dimensioni. **Scarica** prende la copia dell'ospitante; la riga in alto a destra mostra a che punto è. **Annulla** esce dalla sala.
 
-The downloaded copy is kept apart from your own maps (in your user folder's `netmaps` folder) and is used only for games on that host's map: your own map of that name stays as it is. It is kept for later games and for replays of them (the last 16 maps). Its list is written whole, so a crash or a power cut while it is written keeps the list as it was. Until you have the host's map you can't say you are ready or take a place in a running game, and the host can't start. When you join a game already running, the download comes first and the game as it stands only then.
+La copia scaricata resta separata dalle tue mappe (nella cartella `netmaps` della tua cartella utente) e serve solo per le partite sulla mappa di quell'ospitante: la tua mappa con lo stesso nome resta com'è. Viene conservata per le partite future e per le loro registrazioni (le ultime 16 mappe). Il suo elenco viene scritto per intero: se durante la scrittura il gioco si blocca o va via la corrente, l'elenco resta com'era. Finché non hai la mappa dell'ospitante non puoi dichiararti pronto né prendere un posto in una partita in corso, e l'ospitante non può iniziare. Quando ti unisci a una partita già in corso, prima arriva la mappa e solo dopo lo stato attuale della partita.
 
-If the host's map turns out damaged when the game loads, your computer refuses it with an "Error:" message and wkbai closes; it never plays a broken map.
+Se al caricamento la mappa dell'ospitante risulta danneggiata, il tuo computer la rifiuta con un messaggio «Errore:» e wkbai si chiude; non gioca mai su una mappa rovinata.
 
-## Your colour and team <!-- #your-colour-and-team -->
+## Il tuo colore e la tua squadra <!-- #your-colour-and-team -->
 
-In your own row, a click on the colour takes the next colour, a click on the team the next team (1 to 4, or none). They are requests: the host's lobby applies them, and you see them a moment later.
+Nella tua riga, un clic sul colore passa al colore successivo, un clic sulla squadra alla squadra successiva (da 1 a 4, o nessuna). Sono richieste: le applica la sala dell'ospitante, e le vedi un attimo dopo.
 
-## Joining a running game <!-- #joining-a-running-game -->
+## Unirsi a una partita in corso <!-- #joining-a-running-game -->
 
-When the game has already started, the list shows the places you can take instead: sides an AI General plays, and sides whose player has left. Click one to play it. **Watch the game** (when the host allows spectators) joins as a spectator; the number of free spectator places is shown beside it. When the host's spectators watch through a [spectator relay](../../../multiplayer/spectator-relay.md), **Watch through the relay** takes you there instead: the game is shown some minutes late. If you gave the spectators' password, not the players', you can only watch. "No place is free." means you can only watch, or not join at all. Your computer is sent the game as it stands and catches up in a few seconds.
+Se la partita è già cominciata, l'elenco mostra invece i posti che puoi prendere: le parti giocate da un generale IA e quelle il cui giocatore è uscito. Fai clic su una per giocarla. **Guarda la partita** (se l'ospitante ammette spettatori) ti fa entrare come spettatore; accanto è indicato quanti posti da spettatore sono liberi. Se gli spettatori dell'ospitante guardano attraverso un [server di ritrasmissione](../../../multiplayer/spectator-relay.md), al suo posto trovi **Guarda tramite il server di ritrasmissione**, che ti porta lì: la partita si vede con qualche minuto di ritardo. Se hai inserito la password degli spettatori e non quella dei giocatori, puoi solo guardare. «Nessun posto libero.» significa che puoi solo guardare, o non puoi entrare affatto. Il tuo computer riceve lo stato attuale della partita e si mette in pari in pochi secondi.
 
 ## Chat <!-- #chat -->
 
-The right half of the screen: the lobby's messages. Type in the line at the bottom and press Enter to send.
+La metà destra della schermata: i messaggi della sala. Scrivi nella riga in basso e premi Invio per mandare il messaggio.
 
-## Army Enlistment <!-- #army-enlistment -->
+## Arruolamento <!-- #army-enlistment -->
 
-In a Valhalla game: opens your [Army Enlistment](../skirmish/army.md) panel in place of the chat; press it again to go back to the chat. Your army is sent to the host as you change it.
+In una partita Valhalla: al posto della chat apre il tuo riquadro [Arruolamento](../skirmish/army.md); premilo di nuovo per tornare alla chat. L'ospitante riceve il tuo esercito man mano che lo cambi.
 
-## Ready <!-- #ready -->
+## Pronto <!-- #ready -->
 
-Tells the host you are ready; it then reads **Not ready**, to take it back. The host can start only when every guest is ready.
+Dice all'ospitante che sei pronto; poi il pulsante diventa **Non pronto**, per ripensarci. L'ospitante può iniziare solo quando tutti gli invitati sono pronti.
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Leaves the game's lobby. Esc does the same.
+Esce dalla sala della partita. Esc fa lo stesso.
 
-> wkbai: the guest's lobby is wkbai's own; the original's ran through GameSpy.
+> wkbai: la sala dell'invitato è propria di wkbai; quella dell'originale passava per GameSpy.

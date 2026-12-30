@@ -12,15 +12,15 @@ translation-of: fea20d1ba679
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can use it once you have built [The Wickerman](../buildings/wickerman.md).
+L'[arcidruido](../units/arch-druid.md) trasforma in alberi le unità nemiche. Puoi usarlo dopo aver costruito [l'Uomo di vimini](../buildings/wickerman.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy unit that has hit points. Priests, monks, bishops, the Pagan casters, carts and wagons, siege engines, ships, big demons, the Imperial War Elephant and the stone and gold elementals can't be turned; the cursor doesn't change over them.
-- **Range:** 35 m.
-- **Effect:** the target and up to three more of its side's units within 7 m of it (picked at random, and not checked against that list) vanish and a young pine grows in each place. The new trees belong to nobody and hold 200 wood each, so anyone can chop them.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** the button appears once a Wickerman of yours is finished, and stays even if the Wickerman is later lost.
+- **Bersaglio:** un'unità nemica che abbia punti vita. Non si possono trasformare sacerdoti, monaci, vescovi, incantatori pagani, carretti e carri, macchine d'assedio, navi, grandi demoni, l'elefante da guerra imperiale e gli elementali di pietra e d'oro; sopra di loro il cursore non cambia.
+- **Portata:** 35 m.
+- **Effetto:** il bersaglio e fino ad altre tre unità della sua parte entro 7 m da esso (scelte a caso e senza tenere conto di quell'elenco) svaniscono, e al posto di ognuna cresce un giovane pino. I nuovi alberi non sono di nessuno e contengono 200 di legna ciascuno, quindi chiunque può abbatterli.
+- **Costo:** 100 di mana. La barra di mana dell'arcidruido è di 200. Si ricarica di 2 ogni 1,9 s (circa 3 minuti da vuota a piena), meno finché vivono i suoi elementali (vedi [Risvegliare l'elementale di legno](awaken-wood-elemental.md)). I carri di rifornimenti non la ricaricano.
+- **Limiti:** il pulsante compare quando un tuo Uomo di vimini è finito, e resta anche se poi lo perdi.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can u
 
 ## Consigli <!-- #tips -->
 
-- Aim at a tight group: each cast can take up to four units at once.
+- Mira a un gruppo compatto: ogni lancio può eliminare fino a quattro unità in una volta.

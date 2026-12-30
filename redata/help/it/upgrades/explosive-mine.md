@@ -21,7 +21,7 @@ translation-of: 37e46016ed8b
 
 ## Ruolo <!-- #role -->
 
-An Armoury research that lets sappers bury [explosive mines](../buildings/explosive-mine.md).
+Una ricerca dell'armeria che permette agli zappatori di interrare [mine esplosive](../buildings/explosive-mine.md).
 
 ## Si ricerca in <!-- #researched-at -->
 

@@ -1,58 +1,58 @@
 ---
-title: Files and folders
+title: File e cartelle
 order: 3
 translation-of: 436a4a06c693
 ---
 
-# Files and folders <!-- #files-and-folders -->
+# File e cartelle <!-- #files-and-folders -->
 
-wkbai uses three folders. It reads the game's folder, keeps its settings beside itself, and writes everything else into a folder of your own.
+wkbai usa tre cartelle. Legge la cartella del gioco, tiene le impostazioni accanto a sé e scrive tutto il resto in una cartella personale tua.
 
-## The game's folder <!-- #the-games-folder -->
+## La cartella del gioco <!-- #the-games-folder -->
 
-The folder of your *Warrior Kings: Battles*, with its `data.bcp`. wkbai only reads from it and never writes there. Its setting is `gamePath` ([installing wkbai](install.md#when-wkbai-cant-find-the-game)).
+È la cartella del tuo *Warrior Kings: Battles*, con il suo `data.bcp`. wkbai si limita a leggerla e non ci scrive mai. L'impostazione corrispondente è `gamePath` ([installare wkbai](install.md#when-wkbai-cant-find-the-game)).
 
-Archives (`.bcp`) beside `data.bcp` and the game's `data` folder are read as mods, as the original game does ([the Mods screen](ui/frontend/mods.md)). Saved games in the game's own `saved` folder can be loaded too.
+Gli archivi (`.bcp`) accanto a `data.bcp` e la cartella `data` del gioco vengono letti come mod, come fa il gioco originale ([la schermata Mod](ui/frontend/mods.md)). Si possono caricare anche i salvataggi nella cartella `saved` del gioco.
 
-## wkbai's folder <!-- #wkbais-folder -->
+## La cartella di wkbai <!-- #wkbais-folder -->
 
-The folder wkbai is installed in, normally `%LOCALAPPDATA%\Programs\wkbai`, or the folder you unpacked it into (strictly, the folder wkbai is started from):
+È la cartella in cui è installato wkbai, di solito `%LOCALAPPDATA%\Programs\wkbai`, o quella in cui l'hai estratto (per l'esattezza, la cartella da cui wkbai viene avviato):
 
-- **`wkconfig.json`:** all your settings, the keys too ([settings without a menu](options/config-file.md)).
-- **`mods`:** your mod folders, each with its `mod.json`. The setting `modsPath` can point to another folder.
-- **`redata`:** wkbai's own menus, interface scripts, Lua AIs and this help. Leave it as it is: an update replaces it.
+- **`wkconfig.json`:** tutte le tue impostazioni, tasti compresi ([impostazioni senza menu](options/config-file.md)).
+- **`mods`:** le cartelle delle tue mod, ciascuna con il suo `mod.json`. L'impostazione `modsPath` può indicare un'altra cartella.
+- **`redata`:** i menu, gli script dell'interfaccia e le IA in Lua di wkbai, e questa guida. Lasciala com'è: un aggiornamento la sostituisce.
 
-## Your own folder <!-- #your-own-folder -->
+## La tua cartella personale <!-- #your-own-folder -->
 
-`%APPDATA%\wkbai`: type that into the address bar of a Windows Explorer window to open it. Everything wkbai writes goes here:
+`%APPDATA%\wkbai`: scrivilo nella barra degli indirizzi di una finestra di Esplora file per aprirla. Tutto ciò che wkbai scrive va qui:
 
-| Folder or file | What it holds |
+| Cartella o file | Che cosa contiene |
 |---|---|
-| `saved\Save_Games` | your saved games ([Save Game As](ui/frontend/save.md)) |
-| `saved\Recordings` | recorded games, one folder each ([saves and replays](mechanics/saves-and-replays.md)) |
-| `saved\Campaigns` | your campaigns ([Campaign](ui/frontend/campaign.md)), and campaigns of your own in folders of their own (`saved\Campaigns\<id>\campaign.json`, [making campaigns and missions](mechanics/campaigns-and-missions.md)) |
-| `saved\Armies` | the Valhalla armies you saved ([Army Enlistment](ui/frontend/skirmish/army.md)) |
-| `saved\Warrior Kings Game Set\AI Generals` | the AI Generals you made ([AI General Editor](ui/frontend/general-editor.md)) |
-| `saved\Unlocked Levels.txt` | the levels a campaign has unlocked |
-| `saved`, other folders | maps you made in the Map Editor, and files that replace game files (see below) |
-| `crashes` | crash reports ([troubleshooting](troubleshooting.md#when-wkbai-crashes)) |
-| `shadercache` | the shaders prepared for your graphics card; safe to delete, wkbai makes them again |
-| `farlandcache` | the land beyond the map's edge, kept on disk ([Extend map](options/graphics/terrain-grass.md#keep-the-far-land-on-disk)); safe to delete |
-| `mapcache` | each map's water, coasts and flood land, worked out once and kept, so the map loads faster next time; at most 512 MB, maps unplayed for 90 days dropped; safe to delete, wkbai makes it again (`"mapDataCache": false` in `wkconfig.json` turns it off) |
-| `help\shots` | the screenshots this help shows, once they are taken |
-| `HostMods` | mods a multiplayer host sent you, for that game only; wkbai removes them after the game |
-| `chronicles` | timelines you exported as Markdown or web pages ([Export](ui/hud/chronicle.md#export)) |
-| `exported` | models exported for modding ([mods](mechanics/mods.md#replacing-models-and-textures)) |
-| `plugins` | matchmaking and upscaler plugins of your own, if you have any (AMD's files for [FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4) go into `plugins\fsr4` in wkbai's folder instead) |
-| `agent` | pictures taken by a program playing through [agent control](options/agent-control.md) |
-| `matchmaking.json` | this computer's id for online matchmaking |
+| `saved\Save_Games` | i tuoi salvataggi ([Salva con nome](ui/frontend/save.md)) |
+| `saved\Recordings` | le partite registrate, una cartella ciascuna ([salvataggi e registrazioni](mechanics/saves-and-replays.md)) |
+| `saved\Campaigns` | le tue campagne ([Campagna](ui/frontend/campaign.md)), e le campagne create da te in cartelle proprie (`saved\Campaigns\<id>\campaign.json`, [creare campagne e missioni](mechanics/campaigns-and-missions.md)) |
+| `saved\Armies` | gli eserciti del Valhalla che hai salvato ([Arruolamento](ui/frontend/skirmish/army.md)) |
+| `saved\Warrior Kings Game Set\AI Generals` | i generali IA che hai creato ([Editor dei generali IA](ui/frontend/general-editor.md)) |
+| `saved\Unlocked Levels.txt` | i livelli sbloccati da una campagna |
+| `saved`, altre cartelle | le mappe che hai fatto nell'Editor di mappe e i file che sostituiscono quelli del gioco (vedi sotto) |
+| `crashes` | rapporti sugli arresti anomali ([risoluzione dei problemi](troubleshooting.md#when-wkbai-crashes)) |
+| `shadercache` | gli shader preparati per la tua scheda grafica; puoi eliminarla, wkbai li ricrea |
+| `farlandcache` | le terre oltre il bordo della mappa, conservate sul disco ([Estendi la mappa](options/graphics/terrain-grass.md#keep-the-far-land-on-disk)); puoi eliminarla |
+| `mapcache` | l'acqua, le coste e le zone allagabili di ogni mappa, calcolate una volta e conservate, così la mappa si carica più in fretta la volta dopo; al massimo 512 MB, le mappe non giocate da 90 giorni vengono tolte; puoi eliminarla, wkbai la ricrea (`"mapDataCache": false` in `wkconfig.json` la disattiva) |
+| `help\shots` | le immagini mostrate da questa guida, una volta catturate |
+| `HostMods` | le mod inviate da chi ospita una partita multigiocatore, solo per quella partita; alla fine wkbai le toglie |
+| `chronicles` | le cronologie che hai esportato come Markdown o pagine web ([Esportare](ui/hud/chronicle.md#export)) |
+| `exported` | i modelli esportati per creare mod ([mod](mechanics/mods.md#replacing-models-and-textures)) |
+| `plugins` | i tuoi plugin per trovare partite e per l'upscaling, se ne hai (i file di AMD per [FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4) vanno invece in `plugins\fsr4` nella cartella di wkbai) |
+| `agent` | le immagini catturate da un programma che gioca con il [controllo da agente](options/agent-control.md) |
+| `matchmaking.json` | l'identificativo di questo computer per trovare partite online |
 
-**A file in `saved` replaces the game's file of the same path,** when neither the game nor a mod has it. Mods use this too.
+**Un file in `saved` sostituisce il file del gioco con lo stesso percorso,** se non lo hanno né il gioco né una mod. Se ne servono anche le mod.
 
-**Another place:** the setting `userPath` in `wkconfig.json` moves your own folder somewhere else, for example `"userPath": "D:\\wkbai-files",`. wkbai then uses that folder and no longer looks in `%APPDATA%\wkbai`.
+**Un altro posto:** l'impostazione `userPath` in `wkconfig.json` sposta altrove la tua cartella personale, per esempio `"userPath": "D:\\wkbai-files",`. wkbai usa allora quella cartella e non guarda più in `%APPDATA%\wkbai`.
 
-**From wkbre2:** wkbai used to be called wkbre2. On its first start, wkbai copies an old `%APPDATA%\wkbre2` folder to `%APPDATA%\wkbai`. The old folder stays as it was.
+**Da wkbre2:** un tempo wkbai si chiamava wkbre2. Al primo avvio wkbai copia una vecchia cartella `%APPDATA%\wkbre2` in `%APPDATA%\wkbai`. La vecchia cartella resta com'era.
 
-## Backing up <!-- #backing-up -->
+## Copia di sicurezza <!-- #backing-up -->
 
-To keep your games safe, copy the `saved` folder of your own folder, and `wkconfig.json` from wkbai's folder. Nothing else needs a backup: the other folders are made again by themselves.
+Per mettere al sicuro le tue partite, copia la cartella `saved` della tua cartella personale e `wkconfig.json` dalla cartella di wkbai. Non serve copiare altro: le altre cartelle si ricreano da sole.

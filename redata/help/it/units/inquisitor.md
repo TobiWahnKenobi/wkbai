@@ -32,7 +32,7 @@ blueprint: Inquisitor
 
 ## Ruolo <!-- #role -->
 
-The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/cathedral-stone.md). He burns heretics, exorcises and banishes demons, and throws holy fire at enemies from 70 m. He has 100 hit points, armour 5 at the front and arrow armour.
+L'inquisitore è il cacciatore di streghe imperiale della [cattedrale](../buildings/cathedral-stone.md). Brucia gli eretici, esorcizza e scaccia i demoni e scaglia fuoco sacro sui nemici da 70 m. Ha 100 punti vita, armatura 5 sul fronte e un'armatura contro le frecce.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -76,30 +76,30 @@ The inquisitor is the Imperial witch hunter from the [Cathedral](../buildings/ca
 
 ## Abilità <!-- #abilities -->
 
-His powers use his own charge bar of 90, which fills by itself at about 1 point a second. Supply Wagons do not fill it.
+I suoi poteri usano la sua barra di carica da 90, che si riempie da sola di circa 1 punto al secondo. I carri di rifornimenti non la riempiono.
 
-- **[Holy Flame](../commands/holy-fire.md):** 15 charge a shot, so 6 shots from full. About one shot every 5 s, range 70 m, a clear line of sight needed. 30 damage and 25 structure damage; units within 8 m of the hit take a tenth. **Against demons it does double damage.**
-- **[Exorcise Demons](../commands/exorcism.md):** 15 charge, 70 m, on a demon only. 200 damage, shared among the demons of that player within 10 m of the target: a lone demon takes all 200.
-- **[Banish Demon](../commands/banish.md):** 50 m, needs at least 20 charge. It costs 1 charge for every 17 hit points the demon has left; if you have enough, the demon is sent back to its owner's palace.
-- **[Burn a Heretic](../commands/burn-heretic.md):** walks up to a peasant preaching heresy and burns him.
-- **[Pray](../commands/pray-at-church.md)** at a Church (piety 4: worshippers bring back more) and **[Pray for Righteousness](../commands/pray-for-righteousness.md)** at a Cathedral, which fills the pool for the [Bishop](bishop.md)'s acts of God, about 0.9 a second per inquisitor.
+- **[Fiamma sacra](../commands/holy-fire.md):** 15 punti di carica a tiro, quindi 6 tiri con la barra piena. Circa un tiro ogni 5 s, gittata 70 m, serve una linea di tiro libera. 30 danni e 25 danni agli edifici; le unità entro 8 m dal punto colpito ne subiscono un decimo. **Contro i demoni fa danni doppi.**
+- **[Esorcizzare i demoni](../commands/exorcism.md):** 15 punti di carica, 70 m, solo su un demone. 200 danni, divisi tra i demoni di quel giocatore entro 10 m dal bersaglio: un demone solo li subisce tutti e 200.
+- **[Scacciare il demone](../commands/banish.md):** 50 m, richiede almeno 20 punti di carica. Costa 1 punto di carica ogni 17 punti vita che restano al demone; se ne hai abbastanza, il demone viene rispedito al palazzo del suo proprietario.
+- **[Bruciare un eretico](../commands/burn-heretic.md):** raggiunge un contadino che predica l'eresia e lo brucia.
+- **[Pregare](../commands/pray-at-church.md)** in una chiesa (devozione 4: i fedeli riportano di più) e **[Pregare per la rettitudine](../commands/pray-for-righteousness.md)** in una cattedrale, che riempie la riserva per gli Atti di Dio del [vescovo](bishop.md), circa 0,9 al secondo per inquisitore.
 
-Demons are the Gibbering Horde, Succubus, High Priestess, Arch Druid, Spider Demon, DeathWyrm, Fomorian Beast, the elementals, the Behemoth and Abaddon.
+Sono demoni l'orda farneticante, la succube, la somma sacerdotessa, l'arcidruido, il demone ragno, il verme della morte, la bestia fomoriana, gli elementali, il Behemoth e Abaddon.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Pagan magic users and monsters.** Holy flame does 58 to an [Arch Druid](arch-druid.md) or a Spider Demon, 55 to a [Succubus](succubus.md) or a [High Priestess](high-priestess.md), 35 even to a Behemoth or Abaddon. An exorcism does up to 200.
-- **Archers**: his arrow armour means an arrow does him nothing from the front. The game rates him well against archers and siege engines.
+- **Maghi e mostri pagani.** La Fiamma sacra fa 58 danni a un [arcidruido](arch-druid.md) o a un demone ragno, 55 a una [succube](succubus.md) o a una [somma sacerdotessa](high-priestess.md), 35 perfino a un Behemoth o ad Abaddon. Un esorcismo ne fa fino a 200.
+- **Arcieri**: grazie all'armatura contro le frecce, una freccia non gli fa nulla di fronte. Il gioco lo considera efficace contro arcieri e macchine d'assedio.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Ordinary soldiers.** Against a knight his holy flame does only 18, and he has 100 hit points: a knight does him 24 a blow, a bullet 15.
-- **Running dry**: 6 shots, then about 15 s for each new one.
+- **Soldati comuni.** Contro un cavaliere la sua Fiamma sacra fa solo 18 danni, e lui ha 100 punti vita: un cavaliere gli fa 24 danni a colpo, un proiettile 15.
+- **Restare a secco**: 6 tiri, poi circa 15 s per ogni tiro nuovo.
 
 ## Consigli <!-- #tips -->
 
-- Send inquisitors after enemy succubi, druids, priestesses and monsters; that is where they pay.
-- Save an exorcism for the biggest demon, or for a tight group of them.
-- Keep heavy infantry in front of him; he cannot hold a line.
+- Manda gli inquisitori contro succubi, arcidruidi, sacerdotesse e mostri nemici: è lì che rendono.
+- Conserva un esorcismo per il demone più grande, o per un gruppo ben stretto.
+- Tienigli davanti della fanteria pesante: non è in grado di reggere una linea.

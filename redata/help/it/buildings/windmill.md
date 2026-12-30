@@ -27,19 +27,19 @@ blueprint: Windmill
 
 ## Ruolo <!-- #role -->
 
-The windmill improves your food production and is one of the buildings that turn your Manor into the Renaissance Keep.
+Il mulino a vento migliora la produzione di cibo ed è uno degli edifici che trasformano il tuo maniero nel mastio rinascimentale.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Doubles the harvest.** A farmer who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
-- **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
+- **Raddoppia il raccolto.** Un agricoltore che gli passa accanto entro 40 m mentre va a consegnare raddoppia il suo carico; ×2,5 dopo [Mulino a vento avanzato](../upgrades/advanced-windmill.md). Selezionandolo vedi il raggio di 40 m. Il lavoratore passa prima dal mulino, e questo richiede tempo: nel complesso la raccolta aumenta quindi di circa un quarto (con il mulino a 30 m dal deposito).
+- **Mastio rinascimentale:** il primo mulino a vento o la prima segheria che termini trasforma il tuo maniero nel mastio rinascimentale.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 400.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -62,10 +62,10 @@ The windmill improves your food production and is one of the buildings that turn
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Research [Advanced Windmill](../upgrades/advanced-windmill.md) at the University for more.
-- With a Sawmill or a Windmill, the Observatory can be built.
+- Per ottenere di più, ricerca [Mulino a vento avanzato](../upgrades/advanced-windmill.md) all'università.
+- Con una segheria o un mulino a vento si può costruire l'osservatorio.

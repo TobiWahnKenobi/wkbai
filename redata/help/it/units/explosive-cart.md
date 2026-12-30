@@ -30,7 +30,7 @@ blueprint: Explosive Cart
 
 ## Ruolo <!-- #role -->
 
-The explosive cart is a moving bomb: drive it next to a target and [Detonate](../commands/trigger-explosives.md) it. It costs 200 food and 50 gold at the [Armoury](../buildings/armoury-stone.md) and needs an [Observatory](../buildings/observatory.md). It has 200 hit points and arrow armour, but no attack.
+Il carretto esplosivo è una bomba mobile: portalo accanto a un bersaglio e [fallo esplodere](../commands/trigger-explosives.md). Costa 200 cibo e 50 oro all'[armeria](../buildings/armoury-stone.md) e richiede un [osservatorio](../buildings/observatory.md). Ha 200 punti vita e un'armatura contro le frecce, ma nessun attacco.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -63,26 +63,26 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 
 ## Abilità <!-- #abilities -->
 
-- **[Detonate](../commands/trigger-explosives.md):** lights a 30-second fuse; the charge bar counts it down. While the fuse burns the cart speeds up from 5 to 8. Then it explodes and is gone.
-- **The blast** hits every unit and building within 30 m, yours included, through any armour: up to 480 hit points and 300 structure right next to it, falling to nothing at 30 m. The ring shown when you select it is only 20 m.
-- **Flaming arrows** from archers or Fire Boats set it off at once, two times in three, lit or not.
-- **On a ship:** if it explodes aboard a [Cog](cog.md), the cog is destroyed too.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
+- **[Far esplodere](../commands/trigger-explosives.md):** accende una miccia da 30 secondi; la barra di carica fa il conto alla rovescia. Mentre la miccia brucia, il carretto accelera da 5 a 8. Poi esplode e sparisce.
+- **L'esplosione** colpisce ogni unità ed edificio entro 30 m, compresi i tuoi, attraverso qualsiasi armatura: fino a 480 punti vita e 300 di solidità proprio accanto, sempre meno fino a zero a 30 m. Il cerchio mostrato quando lo selezioni è di soli 20 m.
+- **Le frecce infuocate** di arcieri o brulotti lo fanno esplodere subito, due volte su tre, con la miccia accesa o no.
+- **Su una nave:** se esplode a bordo di una [cocca](cog.md), distrugge anche la cocca.
+- **Armatura contro le frecce:** frecce e giavellotti fanno solo un quarto dei loro danni.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Gatehouses, walls and buildings**: 300 structure at the centre.
-- **Packed formations**: 480 at the centre kills anything except the biggest monsters.
+- **Porte fortificate, mura ed edifici**: 300 di solidità al centro.
+- **Formazioni fitte**: 480 al centro uccide tutto tranne i mostri più grandi.
 
 ## Debole contro <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Being caught on the way.** A knight does 24 a blow, and it cannot fight back.
-- **Flaming arrows**, which can blow it up among your own troops.
+- **Farsi sorprendere per strada.** Un cavaliere gli fa 24 danni a colpo, e lui non può difendersi.
+- **Frecce infuocate**, che possono farlo saltare in aria in mezzo alle tue truppe.
 
 ## Consigli <!-- #tips -->
 
-- Light the fuse about 30 s before it reaches the target, and keep your own troops more than 30 m away.
-- Use it on gatehouses and packed formations.
-- Keep it away from enemy archers with flaming arrows.
+- Accendi la miccia circa 30 s prima che raggiunga il bersaglio e tieni le tue truppe a più di 30 m.
+- Usalo contro porte fortificate e formazioni fitte.
+- Tienilo lontano dagli arcieri nemici con frecce infuocate.

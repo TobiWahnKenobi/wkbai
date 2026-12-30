@@ -8,15 +8,15 @@ translation-of: af224aa61494
 
 ## Ruolo <!-- #role -->
 
-The [Sapper](../units/sapper.md)'s way of mending damaged walls and gatehouses. Right-click a damaged wall piece or gatehouse; the cursor shows the repair cursor.
+Il modo in cui lo [zappatore](../units/sapper.md) ripara mura e porte danneggiate. Fai clic destro su un tratto di muro o una porta danneggiati; il cursore mostra il simbolo della riparazione.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a finished, damaged wall piece, corner or gatehouse that isn't burning.
-- **Speed:** each sapper adds 3 strength a second. A [Stockade](../buildings/stockade.md) piece (100 strength) takes a lone sapper about 33 seconds from nothing.
-- **Cost:** like [Repair](repair.md): a full repair costs half of the piece's repair price, paid step by step from your stock (a Stockade piece: 15 materials).
-- **Short of wood:** the sapper then waits, checks every 5 seconds, and goes back to work once you have more than 50 materials.
-- **Afterwards:** he goes on to the nearest damaged wall piece or gatehouse within 100 m that has fewer than two workers, and stops when none is left.
+- **Bersaglio:** un tratto di muro, un angolo o una porta, finito e danneggiato, che non sia in fiamme.
+- **Velocità:** ogni zappatore aggiunge 3 di solidità al secondo. Per un tratto di [palizzata](../buildings/stockade.md) (solidità 100) uno zappatore solo impiega circa 33 secondi partendo da zero.
+- **Costo:** come per [Riparare](repair.md): una riparazione completa costa metà del prezzo di riparazione del tratto, pagata un po' alla volta dalle tue scorte (un tratto di palizzata: 15 materiali).
+- **Poca legna:** lo zappatore aspetta, controlla ogni 5 secondi e riprende il lavoro quando hai più di 50 materiali.
+- **Dopo:** passa al tratto di muro o alla porta danneggiati più vicini entro 100 m con meno di due lavoratori, e si ferma quando non ce ne sono più.
 
 ## Disponibile in <!-- #offered-by -->
 

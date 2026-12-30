@@ -1,80 +1,80 @@
 ---
-title: Selecting
+title: Selezionare
 order: 30
 translation-of: f289b9a1ba96
 ---
 
-# Selecting <!-- #selecting -->
+# Selezionare <!-- #selecting -->
 
-What you select gets your orders. Its [selection panel](../ui/hud/selection-panel.md) and [command buttons](../ui/hud/command-panel.md) show at the lower left.
+Ciò che selezioni riceve i tuoi ordini. Il suo [pannello di selezione](../ui/hud/selection-panel.md) e i [pulsanti degli ordini](../ui/hud/command-panel.md) compaiono in basso a sinistra.
 
-## Clicking <!-- #clicking -->
+## Con un clic <!-- #clicking -->
 
-- **Click** a unit or building of yours: it alone is selected.
-- **Shift + click:** add it to the selection. (Shift-clicking something already selected keeps it.)
-- **Click the ground:** nothing is selected any more.
-- Pointing at something you can't select (an enemy, a tree) still shows it in the selection panel, as long as nothing is selected.
+- **Clic** su una tua unità o un tuo edificio: resta selezionato solo quello.
+- **Maiusc + clic:** lo aggiunge alla selezione. (Se era già selezionato, rimane tale.)
+- **Clic sul terreno:** non c'è più nulla di selezionato.
+- Se punti qualcosa che non puoi selezionare (un nemico, un albero), compare comunque nel pannello di selezione, purché non ci sia nulla di selezionato.
 
-## All of a kind <!-- #all-of-a-kind -->
+## Tutti quelli di un tipo <!-- #all-of-a-kind -->
 
-Pick out every unit of one kind **within 25 m** of the one you click:
+Scegli tutte le unità di un tipo **entro 25 m** da quella su cui fai clic:
 
-- **Double-click** a unit: all of its kind nearby.
-- **Some soldiers** (where the game set says so) work the other way round: a **single** click takes all of their kind nearby, a double click only that one.
-- **Single click selects all units** ([option](help:option/singleClickSelectsAll), on at first): switch it off and a single click is always one unit, a double click always all of its kind.
+- **Doppio clic** su un'unità: tutte quelle del suo tipo nei dintorni.
+- **Alcuni soldati** (quando lo stabiliscono i dati di gioco) funzionano al contrario: un clic **singolo** prende tutti quelli del loro tipo nei dintorni, un doppio clic solo quello.
+- **Un solo clic seleziona tutte le unità** ([opzione](help:option/singleClickSelectsAll), all'inizio attivata): se la disattivi, un clic singolo vale sempre per una sola unità e un doppio clic per tutte quelle del suo tipo.
 
-> wkbai: the original speaks of "local units"; wkbai counts that as 25 m round the clicked unit, on screen or not.
+> wkbai: l'originale parla di «unità locali»; per wkbai sono quelle entro 25 m dall'unità su cui hai fatto clic, che siano sullo schermo o no.
 
-## Box selection <!-- #box-selection -->
+## Con un riquadro <!-- #box-selection -->
 
-![A selection box drawn round a group of archers](shot:controls-box-select)
+![Un riquadro di selezione disegnato intorno a un gruppo di arcieri](shot:controls-box-select)
 
-Press the left button on the ground and drag: a white box follows the mouse. When you let go, everything of yours whose centre is inside the box is **added**. Without Shift the press has already emptied the selection, so you get just the box's contents; with Shift you add the box to what you had.
+Premi il pulsante sinistro sul terreno e trascina: un riquadro bianco segue il mouse. Quando rilasci, tutto ciò che è tuo e ha il centro dentro il riquadro viene **aggiunto**. Senza Maiusc la pressione ha già svuotato la selezione, quindi ottieni solo il contenuto del riquadro; con Maiusc lo aggiungi a ciò che avevi.
 
-## What can be selected together <!-- #what-can-be-selected-together -->
+## Che cosa si può selezionare insieme <!-- #what-can-be-selected-together -->
 
-The game tidies the selection every moment:
+Il gioco riordina la selezione di continuo:
 
-- only **your own** units and buildings stay; enemies and neutral things can't be selected;
-- with any unit selected, **buildings drop out**: a box over a town and its peasants selects the peasants;
-- a soldier in a **formation** stands for its formation: the formation is selected instead;
-- there is **no limit** on how many.
+- restano solo le **tue** unità e i **tuoi** edifici; nemici e cose neutrali non si possono selezionare;
+- se è selezionata almeno un'unità, **gli edifici vengono esclusi**: un riquadro intorno a una città e ai suoi contadini seleziona i contadini;
+- un soldato in **formazione** rappresenta la sua formazione: viene selezionata quella;
+- **non c'è limite** al numero.
 
-## Control groups <!-- #control-groups -->
+## Gruppi <!-- #control-groups -->
 
-| Keys | Does |
+| Tasti | Effetto |
 |---|---|
-| **Ctrl + 1 ... 9, 0** (or Ctrl + Keypad 1 ... 9) | Stores the selection as that group, replacing what it held |
-| **1 ... 9, 0** (or Keypad 1 ... 9) | Selects that group again |
-| The same number **twice** within 0.4 seconds | Also moves the camera to the group's middle |
+| **Ctrl + 1 ... 9, 0** (o Ctrl + Tast. num. 1 ... 9) | Memorizza la selezione come quel gruppo, sostituendo ciò che conteneva |
+| **1 ... 9, 0** (o Tast. num. 1 ... 9) | Seleziona di nuovo quel gruppo |
+| Lo stesso numero **due volte** entro 0,4 secondi | Porta anche la visuale al centro del gruppo |
 
-Units lost since are left out. Keypad 0 isn't a group: it turns the camera.
+Le unità perse nel frattempo vengono escluse. Tast. num. 0 non è un gruppo: ruota la visuale.
 
-## Selection keys <!-- #selection-keys -->
+## Tasti di selezione <!-- #selection-keys -->
 
-One key per kind of thing, each pressed again for the next one, nearest the camera first. The camera goes there and a white ring pings it on the minimap. Pressing another key in between starts over.
+Un tasto per ogni tipo di cosa; premilo di nuovo per passare alla successiva, a partire da quella più vicina alla visuale. La visuale ci va e un anello bianco la segnala sulla minimappa. Se nel frattempo premi un altro tasto, si ricomincia da capo.
 
-| Key | Selects |
+| Tasto | Seleziona |
 |---|---|
-| **V** | A village |
-| **I** | An idle peasant |
-| **X** | A priest, bishop, inquisitor, druid, succubus, high priestess or sapper |
-| **B** | A barracks (or hall of warriors) |
-| **L** | A stables |
-| **K** | An economic building |
-| **M** | Your Manor, Keep, Castle or Palace |
-| **Z** | A burning building |
-| **N** | A scout or spy |
-| **C** | A supply wagon |
-| **T** | A trading post |
-| **Y** | A tower or fort |
-| **U** | A dock |
-| **J** | A place of interest (only shown, not selected) |
+| **V** | Un villaggio |
+| **I** | Un contadino inattivo |
+| **X** | Un sacerdote, un vescovo, un inquisitore, un druido, una succube, una somma sacerdotessa o uno zappatore |
+| **B** | Una caserma (o una sala dei guerrieri) |
+| **L** | Una scuderia |
+| **K** | Un edificio economico |
+| **M** | Il tuo maniero, mastio, castello o palazzo |
+| **Z** | Un edificio in fiamme |
+| **N** | Un esploratore o una spia |
+| **C** | Un carro di rifornimenti |
+| **T** | Una stazione commerciale |
+| **Y** | Una torre o un forte |
+| **U** | Un porto |
+| **J** | Un luogo d'interesse (solo mostrato, non selezionato) |
 
-The lists come from the game set (its "Hot Key" finders), so a mod may change what each key picks.
+Gli elenchi vengono dai dati di gioco (i loro comandi di ricerca «Hot Key»), quindi una mod può cambiare ciò che sceglie ogni tasto.
 
-## By activity <!-- #by-activity -->
+## Per attività <!-- #by-activity -->
 
-The [peasant activity](../ui/hud/peasant-activity.md) tubes select every peasant doing one job: click the farm icon and all your farmers are selected.
+I tubi dell'[attività dei contadini](../ui/hud/peasant-activity.md) selezionano tutti i contadini che svolgono un certo lavoro: fai clic sull'icona della fattoria e selezioni tutti quelli che lavorano i campi.
 
-> wkbai: the original's units answer with a voice when selected; wkbai doesn't play that yet.
+> wkbai: nell'originale le unità rispondono a voce quando le selezioni; wkbai non lo fa ancora.

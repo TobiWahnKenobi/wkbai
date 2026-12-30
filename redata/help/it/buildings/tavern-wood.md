@@ -27,19 +27,19 @@ blueprint: Tavern Wood
 
 ## Ruolo <!-- #role -->
 
-The tavern hires mercenaries (gold only, no food upkeep) and spies. It needs a Shop.
+Nella taverna ingaggi mercenari (costano solo oro e non consumano cibo) e spie. Richiede una bottega.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Hires** mercenaries and spies (see the list below). Mercenaries eat no food.
-- **Diplomacy:** while you own a Tavern, the Global Diplomacy window is open to you: everyone's relations with everyone ([diplomacy](../mechanics/diplomacy.md#the-windows)).
+- **Ingaggia** mercenari e spie (vedi l'elenco più sotto). I mercenari non consumano cibo.
+- **Diplomazia:** finché possiedi una taverna puoi aprire la finestra Diplomazia globale, con i rapporti di tutti con tutti ([diplomazia](../mechanics/diplomacy.md#the-windows)).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 200.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 200.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -67,4 +67,4 @@ The tavern hires mercenaries (gold only, no food upkeep) and spies. It needs a S
 
 ## Consigli <!-- #tips -->
 
-- Hire mercenaries when your farms cannot feed more soldiers.
+- Ingaggia mercenari quando le tue fattorie non possono sfamare altri soldati.

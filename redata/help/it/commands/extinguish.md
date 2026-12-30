@@ -12,16 +12,16 @@ translation-of: 18debb2faf1c
 
 ## Ruolo <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to put out a burning building. Right-click a building on fire; the cursor shows the extinguish cursor.
+Manda i [contadini](../units/peasant.md) a spegnere un edificio in fiamme. Fai clic destro su un edificio che brucia; il cursore mostra il simbolo dello spegnimento.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a burning building of yours or an ally's.
-- **The fire:** it starts small and burns away 3 strength about every 3 seconds. Each time it may grow by 1.5, up to 27; the better the building's fire proofing, the less often it grows ([fire](../mechanics/buildings-and-construction.md#fire)).
-- **Effect:** each throw of water by a peasant takes 1 off the fire's strength. When it reaches nothing, the fire is out.
-- **Several peasants:** their throws add up, so a big fire needs many.
-- **Afterwards:** every peasant who fought that fire goes on to the nearest burning building of yours or an ally's within 70 m that has fewer than two peasants at it. With no fire left, they start [repairing](repair.md) the nearest damaged building of yours within 50 m.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Bersaglio:** un edificio in fiamme tuo o di un alleato.
+- **L'incendio:** comincia piccolo e consuma 3 di solidità ogni 3 secondi circa. Ogni volta può crescere di 1,5, fino a 27; più l'edificio è protetto dal fuoco, più di rado cresce ([incendi](../mechanics/buildings-and-construction.md#fire)).
+- **Effetto:** ogni secchiata d'acqua di un contadino toglie 1 alla forza dell'incendio. Quando arriva a zero, l'incendio è spento.
+- **Più contadini:** le loro secchiate si sommano, quindi un grande incendio ne richiede molti.
+- **Dopo:** ogni contadino che ha combattuto quell'incendio passa all'edificio in fiamme più vicino, tuo o di un alleato, entro 70 m, in cui lavorano meno di due contadini. Se non ci sono altri incendi, comincia a [riparare](repair.md) il tuo edificio danneggiato più vicino entro 50 m.
+- **Limiti:** un'unità [posseduta](possess.md) non può ricevere l'ordine.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ Sends [peasants](../units/peasant.md) to put out a burning building. Right-click
 
 ## Consigli <!-- #tips -->
 
-- Act early: a young fire needs only a few throws, a full one 27.
+- Intervieni presto: per un incendio appena nato bastano poche secchiate, per uno al massimo ne servono 27.

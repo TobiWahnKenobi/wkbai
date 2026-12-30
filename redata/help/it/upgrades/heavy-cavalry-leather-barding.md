@@ -21,7 +21,7 @@ translation-of: 1fe5c28ce735
 
 ## Ruolo <!-- #role -->
 
-A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) better armour. This is the first of three steps; it is offered from the start.
+Una ricerca della fucina che dà armature migliori alla tua cavalleria pesante ([scudieri](../units/mounted-spearman.md), [cavalieri](../units/knight.md), [cavalieri di battaglia](../units/heavy-horseman.md), [guerrieri santi](../units/monastic-knight.md)). È il primo di tre livelli ed è disponibile dall'inizio.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units
 
 ## Consigli <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Ogni livello costa più del precedente: ricerca la serie su cui si basa il tuo esercito.
+- La ricerca vale sia per le unità già in campo sia per quelle nuove.

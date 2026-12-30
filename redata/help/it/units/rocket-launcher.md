@@ -30,26 +30,26 @@ blueprint: Rocket Launcher
 
 ## Ruolo <!-- #role -->
 
-The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) builds it for 500 wood and 500 gold in 80 seconds, after [Rocketry](../upgrades/rocketry.md). It has 400 hit points and armour 5, and comes out limbered: it must be unlimbered to fire, and can't move while unlimbered.
+Il lanciarazzi spara razzi che ignorano l'armatura. Lo costruisce uno [zappatore](sapper.md) per 500 legna e 500 oro in 80 secondi, dopo la ricerca [Razzi da guerra](../upgrades/rocketry.md). Ha 400 punti vita e armatura 5, e appena costruito è agganciato: per tirare va piazzato, e finché è piazzato non può muoversi.
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire Rocket](../commands/fire-rocket.md):** from 25 m out to 200 m. A rocket takes 150 hit points and 250 structure from everything within 10 m of where it hits, and 60 hit points and 80 structure from everything within 30 m. The unit or building it strikes takes another 150 and 250. Armour, research and arrow-proofing don't count, and it hits your own and allied units as well.
-- **Ammunition:** one rocket per full charge bar; the bar refills in about 38 seconds, faster near a [Supply Wagon](supply-wagon.md).
-- **[Limber](../commands/limber.md)** (5 seconds) packs it up to move at speed 3; **[Unlimber](../commands/unlimber.md)** sets it up again. It can't fire while limbered.
-- Set up, arrows do it only a quarter of their damage.
+- **[Lanciare un razzo](../commands/fire-rocket.md):** da 25 m fino a 200 m di distanza. Un razzo toglie 150 punti vita e 250 di solidità a tutto ciò che si trova entro 10 m dal punto d'impatto, e 60 punti vita e 80 di solidità a tutto ciò che si trova entro 30 m. L'unità o l'edificio colpito in pieno perde altri 150 e 250. Armatura, ricerche e resistenza alle frecce non contano, e colpisce anche le unità tue e alleate.
+- **Munizioni:** un razzo per ogni barra di carica piena; la barra si ricarica in circa 38 secondi, più in fretta vicino a un [carro di rifornimenti](supply-wagon.md).
+- **[Agganciare](../commands/limber.md)** (5 secondi) lo prepara a muoversi a velocità 3; **[Piazzare](../commands/unlimber.md)** lo rimette in posizione. Finché è agganciato non può tirare.
+- Quando è piazzato, le frecce gli fanno solo un quarto del loro danno.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Packed formations**: one rocket can wreck a whole block of men.
-- **Heavily armoured targets**: the [Archangel](michael.md), giants, elephants and the [Undead Legion](undead-legion.md) take the full damage.
-- **Buildings**: 580 structure to the building it strikes.
+- **Formazioni compatte**: un solo razzo può devastare un intero blocco di uomini.
+- **Bersagli molto corazzati**: l'[Arcangelo](michael.md), i giganti, gli elefanti e la [legione di non morti](undead-legion.md) subiscono il danno pieno.
+- **Edifici**: toglie 580 di solidità all'edificio colpito in pieno.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow, and it can't shoot inside 25 m or run while set up.
-- **Slow fire**: one rocket every 38 seconds.
-- **Your own troops** near the target.
+- **Cavalleria**: un [cavaliere](knight.md) infligge 24 a colpo, e il lanciarazzi non può tirare a meno di 25 m né fuggire quando è piazzato.
+- **Tiro lento**: un razzo ogni 38 secondi.
+- **Le tue stesse truppe** vicino al bersaglio.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) buil
 
 ## Consigli <!-- #tips -->
 
-- [Limber](../commands/limber.md) it to move and [Unlimber](../commands/unlimber.md) it to shoot; plan where it will stand.
-- Fire into enemy formations before your troops close in, never into a melee.
-- Guard it closely: it can't escape once set up.
+- Usa [Agganciare](../commands/limber.md) per spostarlo e [Piazzare](../commands/unlimber.md) per tirare; decidi prima dove metterlo.
+- Tira sulle formazioni nemiche prima che le tue truppe arrivino al contatto, mai in una mischia.
+- Sorveglialo da vicino: una volta piazzato non può fuggire.

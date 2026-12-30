@@ -23,18 +23,18 @@ blueprint: Celestial Wall
 
 ## Ruolo <!-- #role -->
 
-The Imperial (celestial) wall is the strongest wall, after [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md): strength 1100 per section.
+Le mura imperiali sono le più robuste e arrivano dopo il [potenziamento a bastioni](../upgrades/technological-wall-to-celestial-wall.md): solidità 1100 per tratto.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md) to raise it into a tower for five archers.
+- **Sbarrano la strada:** i nemici devono aprirsi una breccia o entrare da una porta.
+- **Torri:** seleziona un tratto e usa [Trasformare il muro in torre dei bastioni](../upgrades/upgrade-to-celestial-tower.md) per farne una torre per cinque arcieri.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 1100.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 1100.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -58,9 +58,9 @@ The Imperial (celestial) wall is the strongest wall, after [Battlements to Rampa
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md).
+- Fai dei tratti di muro delle torri con [Trasformare il muro in torre dei bastioni](../upgrades/upgrade-to-celestial-tower.md).

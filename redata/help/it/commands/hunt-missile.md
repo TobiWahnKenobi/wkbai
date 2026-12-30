@@ -8,13 +8,13 @@ translation-of: 64bea14de2e2
 
 ## Ruolo <!-- #role -->
 
-Lets the [Imperial Archer](../units/celestial-archer.md) shoot sheep. It is not a special arrow: right-clicking a sheep (attack cursor) gives the archer its ordinary [Fire Arrow](fire-arrow.md) order at it.
+Permette all'[arciere imperiale](../units/celestial-archer.md) di tirare alle pecore. Non è una freccia speciale: con un clic destro su una pecora (cursore d'attacco) l'arciere riceve il normale ordine [Scoccare una freccia](fire-arrow.md) contro di lei.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** sheep only. Enemy units and buildings take the normal [Fire Arrow](fire-arrow.md) order.
-- **Range, rate, damage, ammunition:** as for [Fire Arrow](fire-arrow.md): 125 m, one arrow about every 6 s, 20 damage, 15 ammunition per arrow.
-- **What is left:** a sheep that dies leaves a carcass holding 100 food. Wounded [Archers](../units/archer.md) can eat it to heal (see [Eat Carrion](eat-carrion.md)).
+- **Bersaglio:** solo pecore. Per unità ed edifici del nemico vale il normale ordine [Scoccare una freccia](fire-arrow.md).
+- **Gittata, cadenza, danni, munizioni:** come per [Scoccare una freccia](fire-arrow.md): 125 m, una freccia ogni 6 s circa, 20 danni, 15 di munizioni per freccia.
+- **Cosa resta:** una pecora uccisa lascia una carcassa con 100 di cibo. Gli [arcieri](../units/archer.md) feriti possono mangiarla per guarire (vedi [Mangiare carogne](eat-carrion.md)).
 
 ## Disponibile in <!-- #offered-by -->
 

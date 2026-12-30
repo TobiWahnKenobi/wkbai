@@ -8,13 +8,13 @@ translation-of: a00e0c8566e3
 
 ## Ruolo <!-- #role -->
 
-Pushes a [Siege Tower](../units/siege-tower.md) up against a wall and lowers its ramp, so your foot soldiers can climb over with [Scale Siege Tower](scale-siege-tower.md). Right-click a wall section with the tower selected (the cursor shows a tower against a wall).
+Spinge una [torre d'assedio](../units/siege-tower.md) contro un muro e ne abbassa la rampa, così i tuoi soldati a piedi possono scavalcarlo con [Salire dalla torre d'assedio](scale-siege-tower.md). Fai clic destro su un tratto di muro con la torre selezionata (il cursore mostra una torre contro un muro).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a section of [Stockade](../buildings/stockade.md), [Fortified Wall](../buildings/unaligned-wall.md), [Battlements](../buildings/technological-wall.md) or [Ramparts](../buildings/celestial-wall.md). Gatehouses and towers don't count.
-- **One tower per section:** the cursor only offers sections with no tower against them. If the section is taken, or another tower is already heading there, the tower goes to the nearest free section within 25 m of the one you clicked.
-- **Effect:** the tower drives right up to the wall, lowers its ramp and turns to face the wall. It is then an open tower, which can't move until you press [Close Siege Tower](close-siege-tower.md).
+- **Bersaglio:** un tratto di [palizzata](../buildings/stockade.md), [mura fortificate](../buildings/unaligned-wall.md), [mura merlate](../buildings/technological-wall.md) o [bastioni](../buildings/celestial-wall.md). Porte e torri non contano.
+- **Una torre per tratto:** il cursore offre solo tratti senza torri accostate. Se il tratto è occupato, o un'altra torre ci sta già andando, la torre va al tratto libero più vicino entro 25 m da quello su cui hai fatto clic.
+- **Effetto:** la torre avanza fin contro il muro, abbassa la rampa e si volta verso il muro. Ora è una torre aperta, che non può muoversi finché non premi [Chiudere la torre d'assedio](close-siege-tower.md).
 
 ## Disponibile in <!-- #offered-by -->
 

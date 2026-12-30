@@ -27,20 +27,20 @@ blueprint: Temple
 
 ## Ruolo <!-- #role -->
 
-The temple trains high priestesses and holds the Pagan festivals ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)) and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md). It turns your Manor into the Pagan Keep and unlocks heavy horsemen, mounted bowwomen and Vandavar Barbarian raiders.
+Il bosco sacro addestra somme sacerdotesse e ospita le feste pagane ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)) e le [Benedizioni della Dea](../upgrades/sacrifice-for-fertility.md). Trasforma il tuo maniero nel mastio pagano e sblocca cavalieri di battaglia, cacciatrici a cavallo e barbari vandavar.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Trains** high priestesses; holds the festivals and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) (300 seconds).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Keep:** finishing it turns your Manor into the Pagan Keep.
+- **Addestra** somme sacerdotesse; ospita le feste e le [Benedizioni della Dea](../upgrades/sacrifice-for-fertility.md) (300 secondi).
+- **Sacrifici:** mentre è in corso uno dei suoi sacrifici, seleziona dei contadini e fai clic destro sull'edificio ([Sacrificio all'Uomo di vimini](../commands/wickerman-sacrifice.md)). Ogni contadino bruciato accorcia l'attesa di 10 secondi.
+- **Mastio pagano:** una volta terminato, trasforma il tuo maniero nel mastio pagano.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 2,5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The temple trains high priestesses and holds the Pagan festivals ([Beltane](../u
 
 ## Consigli <!-- #tips -->
 
-- The festivals make your farms yield more.
+- Grazie alle feste le tue fattorie rendono di più.

@@ -30,7 +30,7 @@ blueprint: Cog
 
 ## Ruolo <!-- #role -->
 
-The cog is the transport ship: it carries troops, carts and engines across water, and can run goods between docks. It has 700 hit points and armour 25 at the bow, 10 at the sides and 5 at the stern, and no weapon. It costs 25 food, 150 wood and 10 gold at the [Dock](../buildings/dock-wood.md).
+La cocca è la nave da trasporto: porta truppe, carretti e macchine d'assedio attraverso l'acqua e può trasferire merci tra i porti. Ha 700 punti vita e armatura 25 a prua, 10 sulle fiancate e 5 a poppa, e nessuna arma. Costa 25 cibo, 150 legna e 10 oro al [porto](../buildings/dock-wood.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -64,26 +64,26 @@ The cog is the transport ship: it carries troops, carts and engines across water
 
 ## Abilità <!-- #abilities -->
 
-- **Passengers.** It holds 40: a soldier or a rider counts 1, a cart 3, a battering ram, a bombard or an explosive cart 5. Other ships, the Archangel and Abaddon cannot board.
-  - **[Board Vessel](../commands/board-vessel.md)** (on the unit) or **[Embark Next unit Selected](../commands/pick-up-passenger.md)** (on the cog): units board from within 6 m; the cog waits for boarders up to 40 m away.
-  - **[Disembark](../commands/unload-passengers.md):** each passenger is set on the nearest land. The cog must lie next to land troops can walk on.
-  - **Sinking.** If the cog sinks at sea, everyone aboard drowns; near the shore they are put ashore.
-- **[Deliver Resources (Cog Set Up Drop Off Dock)](../commands/cog-set-up-drop-off-dock.md):** a sea supply route. The cog waits at your dock until it holds 50 goods or more, loads up to 500, sails them to the dock's overseas depot (or your nearest dock with a road to the palace), and repeats.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **Passeggeri.** Ha 40 posti: un soldato, a piedi o a cavallo, ne occupa 1, un carretto 3, un ariete, una bombarda o un carretto esplosivo 5. Le altre navi, l'Arcangelo e Abaddon non possono salire a bordo.
+  - **[Salire a bordo](../commands/board-vessel.md)** (sull'unità) o **[Imbarcare la prossima unità selezionata](../commands/pick-up-passenger.md)** (sulla cocca): le unità salgono da una distanza massima di 6 m; la cocca aspetta chi deve imbarcarsi fino a 40 m di distanza.
+  - **[Sbarcare](../commands/unload-passengers.md):** ogni passeggero viene sbarcato sulla terra più vicina. La cocca deve trovarsi accanto a un terreno su cui le truppe possano camminare.
+  - **Affondamento.** Se la cocca affonda in mare aperto, tutti a bordo annegano; vicino alla costa vengono messi a riva.
+- **[Consegnare risorse (cocca, porto di destinazione)](../commands/cog-set-up-drop-off-dock.md):** una linea di rifornimento via mare. La cocca aspetta al tuo porto finché non ci sono 50 merci o più, ne carica fino a 500, le porta al deposito d'oltremare di quel porto (o al tuo porto più vicino collegato da una strada al palazzo) e ricomincia.
+- **[Riparare (in porto)](../commands/docking.md):** entro 25 m dal tuo porto la nave recupera 10 punti vita al secondo, per 1 legna al secondo.
 
 ## Forte contro <!-- #strong-against -->
 
-- Nothing: it has no attack.
+- Niente: non ha attacchi.
 
 ## Debole contro <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Warships.** A [Galleass](bombard-boat.md) ball does 25 to its bow and 40 to its side; a [Fire Boat](fire-boat.md) does 20 an arrow to its side, three arrows every 2 s.
-- **Explosive carts on board**: if one explodes, the cog is destroyed.
+- **Navi da guerra.** La palla di una [galeazza](bombard-boat.md) le fa 25 danni a prua e 40 sulla fiancata; un [brulotto](fire-boat.md) 20 a freccia sulla fiancata, tre frecce ogni 2 s.
+- **Carretti esplosivi a bordo**: se uno esplode, la cocca è distrutta.
 
 ## Consigli <!-- #tips -->
 
-- Clear the water with warships before you send a loaded cog.
-- Turn its bow to the enemy: armour 25 at the front against 10 at the sides.
-- Land troops where the shore is flat and open, or they cannot get off.
+- Libera le acque con navi da guerra prima di mandare una cocca carica.
+- Rivolgi la prua al nemico: armatura 25 sul fronte contro 10 sulle fiancate.
+- Sbarca le truppe dove la riva è piatta e aperta, altrimenti non possono scendere.

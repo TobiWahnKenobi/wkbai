@@ -12,14 +12,14 @@ translation-of: 9bc7172afc60
 
 ## Ruolo <!-- #role -->
 
-Ends the alarm of [Sanctuary (Ring Bell)](ring-bell.md): the sheltering [peasants](../units/peasant.md) come out and go back to work.
+Mette fine all'allarme di [Rifugio (suonare la campana)](ring-bell.md): i [contadini](../units/peasant.md) al riparo escono e tornano al lavoro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Button:** it shows only after the bell has rung, on the same buildings.
-- **Who:** every peasant inside any of your buildings comes out, and those still on their way turn back.
-- **Back to work:** each goes back to the job he had when the bell rang: his farm, the trees, the stone or gold, his shop, or the building he was putting up or repairing. A peasant who had no job just leaves the building.
-- **Sound:** the alarm plays again.
+- **Pulsante:** compare solo dopo che la campana ha suonato, sugli stessi edifici.
+- **Chi:** escono tutti i contadini che si trovano in un tuo edificio, e quelli ancora per strada tornano indietro.
+- **Ritorno al lavoro:** ognuno torna al lavoro che aveva quando la campana ha suonato: la fattoria, gli alberi, la pietra o l'oro, la bottega oppure l'edificio che stava costruendo o riparando. Un contadino che non aveva lavoro esce e basta.
+- **Suono:** l'allarme si sente di nuovo.
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -29,20 +29,20 @@ blueprint: Undead Legion
 
 ## Ruolo <!-- #role -->
 
-The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../buildings/hall-of-warriors.md): 200 hit points, a 37-point blow every 2.5 seconds and armour 23 from the front, 12 on the sides and 3 from behind. They cost 120 food, eat no food afterwards, and need the [Invoke Hecate](../upgrades/undead-legion.md) research (800 food and 200 gold, 400 seconds). They are heavy infantry, the toughest from the front in the game after the giants.
+La legione di non morti è un'unità pagana di morti risorti, che viene dalla [sala dei guerrieri](../buildings/hall-of-warriors.md): 200 punti vita, un colpo da 37 ogni 2,5 secondi e un'armatura di 23 sul fronte, 12 sui fianchi e 3 alle spalle. Costa 120 cibo, poi non ne consuma più, e richiede la ricerca [Invocare Ecate](../upgrades/undead-legion.md) (800 cibo e 200 oro, 400 secondi). È fanteria pesante: sul fronte, la più resistente del gioco dopo i giganti.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Anything that comes from the front.** A [Knight](knight.md) does 6 a blow, a [Spearman](spearman.md) 7, arrows and bullets the minimum 1. The legion hits a knight for 25.
-- **Enemy succubi**: undead can't be charmed.
+- **Tutto ciò che arriva dal fronte.** Un [cavaliere](knight.md) infligge 6 a colpo, un [lanciere](spearman.md) 7, frecce e proiettili il minimo, 1. La legione colpisce un cavaliere per 25.
+- **Succubi nemiche**: i non morti non possono essere ammaliati.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Flanks and rear** (armour 12 and 3): a knight from behind does 26 a blow. At speed 2.5 the legion can't turn away from horsemen.
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 52, rockets ignore armour.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) hits it for 77.
-- Its reach is short (3 m against the 6 m of spears and pikes).
-- Like siege engines, it can't enter forest or rocky ground.
+- **Fianchi e spalle** (armatura 12 e 3): un cavaliere alle spalle infligge 26 a colpo. Con velocità 2,5 la legione non riesce a voltarsi in tempo contro la cavalleria.
+- **Macchine d'assedio pesanti**: la pietra di un [trabucco](trebuchet.md) infligge 52, i razzi ignorano l'armatura.
+- **Giganti**: un [elementale di pietra](stone-elemental-large.md) la colpisce per 77.
+- Ha una portata breve (3 m contro i 6 m di lance e picche).
+- Come le macchine d'assedio, non può entrare nei boschi o nel terreno roccioso.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -83,6 +83,6 @@ The Undead Legion is a Pagan unit of risen dead from the [Hall of Warriors](../b
 
 ## Consigli <!-- #tips -->
 
-- Very slow (2.5) but very tough from the front: use it to hold a gap or guard a gate.
-- Put it in a [Line](../commands/formation.md) and keep cavalry on its flanks.
-- It eats nothing, so a large legion costs you no farms.
+- È lentissima (2,5) ma durissima sul fronte: usala per tenere un varco o sorvegliare una porta.
+- Schierala in [linea](../commands/formation.md) e copri i fianchi con la cavalleria.
+- Non mangia nulla: anche una grande legione non ti costa fattorie.

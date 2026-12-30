@@ -8,13 +8,13 @@ translation-of: aad1782f0cbb
 
 ## Ruolo <!-- #role -->
 
-The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click a cart; the cursor shows the enter cursor.
+La [spia](../units/spy.md) si nasconde in un carretto e viaggia senza farsi vedere. Fai clic destro su un carretto; il cursore mostra il simbolo dell'ingresso.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** any cart, yours or an enemy's, that doesn't already hide someone. One spy per cart.
-- **Inside:** the spy disappears into the cart. Every 4 seconds the land around the cart is uncovered for you, wherever the cart goes. Only you see a ghostly shimmer on the cart.
-- **Getting out:** the spy climbs out where the cart unloads its goods at a store.
+- **Bersaglio:** qualsiasi carretto, tuo o di un nemico, in cui non si nasconda già qualcuno. Una spia per carretto.
+- **All'interno:** la spia sparisce nel carretto. Ogni 4 secondi ti viene rivelato il terreno attorno al carretto, ovunque vada. Solo tu vedi sul carretto un luccichio spettrale.
+- **Uscita:** la spia scende dove il carretto scarica le sue merci in un deposito.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -31,4 +31,4 @@ The [Spy](../units/spy.md) hides inside a cart to ride along unseen. Right-click
 
 ## Consigli <!-- #tips -->
 
-- An enemy's cart drives from its Village to the enemy's Manor: a spy inside sees the whole way, and gets out in the middle of the enemy's town.
+- Il carretto di un nemico va dal suo villaggio al suo maniero: una spia a bordo vede tutta la strada e scende nel cuore della città nemica.

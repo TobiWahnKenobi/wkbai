@@ -21,7 +21,7 @@ translation-of: 94bf904e9ac1
 
 ## Ruolo <!-- #role -->
 
-The last of the Guildhall's farming research: each farmer feeds more again. It needs a University and costs 1000 wood and 200 gold.
+L'ultima ricerca agricola della sede delle gilde: ogni coltivatore sfama ancora più persone. Richiede un'università e costa 1000 legna e 200 oro.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The last of the Guildhall's farming research: each farmer feeds more again. It n
 
 ## Consigli <!-- #tips -->
 
-- Late-game research for the largest armies.
+- Una ricerca da fine partita, per gli eserciti più grandi.

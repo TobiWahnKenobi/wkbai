@@ -1,97 +1,97 @@
 ---
-title: The map's climate
+title: Il clima della mappa
 order: 141
 translation-of: 6cb4e5915a35
 ---
 
-# The map's climate <!-- #the-maps-climate -->
+# Il clima della mappa <!-- #the-maps-climate -->
 
-With the [seasons](seasons-weather.md) on, a map can have a climate: how long each season lasts, how warm it is, which weather it brings and how the rivers rise. A map's climate comes from where it lies (its [latitude](../ui/editor/latitude.md)) and what is on it. The lobby's [Climate](../ui/frontend/skirmish/weather.md#climate) can choose another, or **Classic**: the game's own four even seasons (about 12, 24, 11 and −3 °C) and their weather, as described on [seasons and weather](seasons-weather.md).
+Con le [stagioni](seasons-weather.md) attivate, una mappa può avere un clima: quanto dura ogni stagione, quanto fa caldo, che tempo porta e come si alzano i fiumi. Il clima di una mappa dipende da dove si trova (la sua [latitudine](../ui/editor/latitude.md)) e da ciò che contiene. L'impostazione [Clima](../ui/frontend/skirmish/weather.md#climate) della sala può sceglierne un altro, oppure **Classico**: le quattro stagioni uguali del gioco (circa 12, 24, 11 e −3 °C) con il loro tempo, come descritto in [stagioni e tempo](seasons-weather.md).
 
-## The climates <!-- #the-climates -->
+## I climi <!-- #the-climates -->
 
-| Climate | The year (spring / summer / autumn / winter) | Mean °C | Weather |
+| Clima | L'anno (primavera / estate / autunno / inverno) | Media °C | Tempo |
 |---|---|---|---|
-| **Temperate oceanic** (Britain) | even | 9 / 16 / 10 / 4 | rain and fog all year, few storms, little snow |
-| **Continental** | 20 / 30 / 20 / 30 % | 9 / 20 / 8 / −8 | cold, dry, snowy winters; summer thunderstorms; high water at the spring thaw |
-| **Mediterranean** | 25 / 35 / 20 / 20 % | 15 / 26 / 18 / 10 | dry, hot summers of heatwaves and drought; wet, mild winters, hardly any snow |
-| **Steppe** | 20 / 35 / 20 / 25 % | 10 / 24 / 9 / −6 | dry; hot summers, cold snowy winters; low rivers |
-| **Hot desert** | 25 / 40 / 20 / 15 % | 24 / 34 / 26 / 16 | clear, heatwaves and drought; rare, violent storms; up to 48 °C |
-| **River oasis** | as the desert | as the desert | as the desert, and the river's [annual flood](#the-annual-flood) |
-| **Monsoon** | a dry season (60 %) and a wet season (40 %) | 27 / 28 | the dry season clear and hot; the wet season heavy rain and storms day after day |
-| **Tropical rainforest** | a drier season (35 %) and a wet season (65 %) | 27 / 26 | rain, thunderstorms and fog all year |
-| **Subarctic** | 15 / 15 / 15 / 55 % | 0 / 13 / 0 / −18 | a long winter of snow and blizzards; a short, mild summer |
-| **Maritime subarctic** (Iceland, the Faroes, Norway's coast) | 20 / 20 / 25 / 35 % | 2 / 10.5 / 5 / 0.5 | cool summers; winters about 0 °C, with rain, sleet and snow by turns; cloudy, wet and windy all year, with more gales than anywhere; the weather changes every minute or two |
+| **Temperato oceanico** (Gran Bretagna) | uguale | 9 / 16 / 10 / 4 | pioggia e nebbia tutto l'anno, pochi temporali, poca neve |
+| **Continentale** | 20 / 30 / 20 / 30% | 9 / 20 / 8 / −8 | inverni freddi, asciutti e nevosi; temporali estivi; piene al disgelo di primavera |
+| **Mediterraneo** | 25 / 35 / 20 / 20% | 15 / 26 / 18 / 10 | estati calde e asciutte, con ondate di caldo e siccità; inverni miti e piovosi, quasi senza neve |
+| **Steppa** | 20 / 35 / 20 / 25% | 10 / 24 / 9 / −6 | asciutto; estati calde, inverni freddi e nevosi; fiumi bassi |
+| **Deserto caldo** | 25 / 40 / 20 / 15% | 24 / 34 / 26 / 16 | sereno, con ondate di caldo e siccità; temporali rari e violenti; fino a 48 °C |
+| **Oasi fluviale** | come il deserto | come il deserto | come il deserto, più la [piena annuale](#the-annual-flood) del fiume |
+| **Monsonico** | una stagione secca (60%) e una stagione delle piogge (40%) | 27 / 28 | la stagione secca serena e calda; quella delle piogge con pioggia battente e temporali un giorno dopo l'altro |
+| **Foresta pluviale tropicale** | una stagione meno piovosa (35%) e una stagione delle piogge (65%) | 27 / 26 | pioggia, temporali e nebbia tutto l'anno |
+| **Subartico** | 15 / 15 / 15 / 55% | 0 / 13 / 0 / −18 | un lungo inverno di neve e bufere; un'estate breve e mite |
+| **Subartico marittimo** (Islanda, Fær Øer, coste della Norvegia) | 20 / 20 / 25 / 35% | 2 / 10,5 / 5 / 0,5 | estati fresche; inverni intorno a 0 °C, con pioggia, acquaneve e neve che si alternano; nuvoloso, piovoso e ventoso tutto l'anno, con più burrasche che altrove; il tempo cambia ogni minuto o due |
 
-**Mountains:** on a map of high relief, any climate but the monsoon and the rainforest is a mountain climate too: the winter is longer, it is 2 °C colder, it snows and fogs more, and the snowmelt raises the rivers more in spring.
+**Montagne:** su una mappa molto montuosa ogni clima, tranne il monsonico e la foresta pluviale, è anche un clima di montagna: l'inverno è più lungo, ci sono 2 °C in meno, neve e nebbia sono più frequenti, e in primavera il disgelo fa salire di più i fiumi.
 
-The higher the map stands above the sea, the colder it is (0.65 °C per 100 m); the more sea it has, the milder its seasons, the more fog, the windier and the more changeable its weather; forests bring a little more rain and fog; sand and desert less rain. The maritime subarctic has the sea in its numbers already: the sea makes it no milder and no more changeable.
+Più una mappa è alta sul mare, più è fredda (0,65 °C ogni 100 m); più mare contiene, più le sue stagioni sono miti e più è nebbiosa, ventosa e mutevole; le foreste portano un po' più di pioggia e nebbia, la sabbia e il deserto meno pioggia. Il subartico marittimo tiene già conto del mare nei suoi valori: il mare non lo rende né più mite né più mutevole.
 
-**The sea upwind** counts too: the air a map gets has crossed the land or sea on the side the prevailing [wind](seasons-weather.md#wind) comes from. A map counts as much sea as the larger of its whole share of open sea and 60 % of the sea on that side (the nearer that edge, the more a tile counts). Sea along the windward edge counts for much more than the same sea on the lee side.
+**Conta anche il mare sopravento:** l'aria che arriva su una mappa ha attraversato la terra o il mare dal lato da cui soffia il [vento](seasons-weather.md#wind) dominante. Una mappa conta come mare il valore più grande tra la sua quota complessiva di mare aperto e il 60% del mare da quel lato (più una casella è vicina a quel bordo, più conta). Il mare lungo il bordo sopravento conta molto più dello stesso mare sul lato sottovento.
 
-**A warm current** off the coast (like the Gulf Stream), which a map can name in its `map.json` ([the map format](../ui/editor/map-format.md)): the map counts as a coast (at least 25 % sea) when its climate is worked out, its seasons are milder as with more sea, and north or south of 40° its spring, autumn and winter are warmer, at 60° and beyond by 1, 1.5 and 3 °C.
+**Una corrente calda** al largo della costa (come la Corrente del Golfo), che una mappa può indicare nel suo `map.json` ([il formato delle mappe](../ui/editor/map-format.md)): la mappa conta come costa (almeno il 25% di mare) quando si calcola il suo clima, le sue stagioni sono più miti come se ci fosse più mare, e a nord o a sud dei 40° la primavera, l'autunno e l'inverno sono più caldi: a 60° e oltre di 1, 1,5 e 3 °C.
 
-## Showers, sleet and gales <!-- #showers-sleet-and-gales -->
+## Rovesci, acquaneve e burrasche <!-- #showers-sleet-and-gales -->
 
-Every climate but Classic has three weathers of its own:
+Tutti i climi tranne Classico hanno tre tipi di tempo propri:
 
-- **Showers:** showers with sunny intervals. Part of each climate's rain comes as showers (30 to 50 %), most often after rain, as the weather clears.
-- **Sleet:** rain and snow together, near 0 °C.
-- **Gale:** a dry storm of wind, most often in the maritime subarctic and oceanic autumns and winters, rarely in summer.
+- **Rovesci:** scrosci alternati a schiarite. Una parte della pioggia di ogni clima arriva come rovesci (dal 30 al 50%), quasi sempre dopo la pioggia, quando il tempo si rasserena.
+- **Acquaneve:** pioggia e neve insieme, intorno a 0 °C.
+- **Burrasca:** una tempesta di vento asciutta, frequente soprattutto negli autunni e negli inverni del subartico marittimo e del clima oceanico, rara in estate.
 
-What each does in play is on [seasons and weather](seasons-weather.md#weather).
+Gli effetti di ognuno sul gioco sono descritti in [stagioni e tempo](seasons-weather.md#weather).
 
-## How fast the weather changes <!-- #how-fast-the-weather-changes -->
+## Quanto in fretta cambia il tempo <!-- #how-fast-the-weather-changes -->
 
-With a climate, a spell of weather lasts as long as a classic one (10 to 35 % of a season, between 45 seconds and 10 minutes) times the climate's pace for the season, but at least 20 seconds and at most 30 minutes. A map with much sea changes up to a quarter faster. The lobby's [Weather changes](../ui/frontend/skirmish/weather.md#weather-changes) scales it again.
+Con un clima, ogni fase del tempo dura quanto una classica (dal 10 al 35% di una stagione, tra 45 secondi e 10 minuti) moltiplicata per il ritmo del clima in quella stagione, ma almeno 20 secondi e al massimo 30 minuti. Su una mappa con molto mare il tempo cambia fino a un quarto più in fretta. L'impostazione [Cambi del tempo](../ui/frontend/skirmish/weather.md#weather-changes) della sala modifica ancora questo valore.
 
-| Climate | Pace (spring / summer / autumn / winter) | Wind (spring / summer / autumn / winter) | Fronts |
+| Clima | Ritmo (primavera / estate / autunno / inverno) | Vento (primavera / estate / autunno / inverno) | Fronti |
 |---|---|---|---|
-| **Temperate oceanic** | 0.5 / 0.6 / 0.5 / 0.45 | 1.2 / 1 / 1.25 / 1.4 | strong |
-| **Continental** | 0.9 / 1 / 1 / 2.2 | 1 / 0.85 / 0.95 / 1 | middling |
-| **Mediterranean** | 0.9 / 1.8 / 0.8 / 0.7 | 1 / 0.9 / 0.95 / 1.1 | middling |
-| **Steppe** | 1 / 1.6 / 1.2 / 2 | 1.2 / 1 / 1.1 / 1.2 | weak |
-| **Hot desert** | 2.2 / 2.8 / 2.2 / 2 | 1 / 1 / 0.9 / 0.9 | weak |
-| **River oasis** | as the desert | 0.8 | weak |
-| **Monsoon** | dry 1.6, wet 1.2 | dry 0.8, wet 1.2 | weak |
-| **Tropical rainforest** | drier 0.7, wet 0.6 | 0.6 | weak |
-| **Subarctic** | 0.8 / 0.8 / 0.8 / 1.6 | 1 / 0.9 / 1.1 / 1.1 | middling |
-| **Maritime subarctic** | 0.3 / 0.35 / 0.3 / 0.25 | 1.5 / 1.25 / 1.6 / 1.8 | strongest |
+| **Temperato oceanico** | 0,5 / 0,6 / 0,5 / 0,45 | 1,2 / 1 / 1,25 / 1,4 | forti |
+| **Continentale** | 0,9 / 1 / 1 / 2,2 | 1 / 0,85 / 0,95 / 1 | medi |
+| **Mediterraneo** | 0,9 / 1,8 / 0,8 / 0,7 | 1 / 0,9 / 0,95 / 1,1 | medi |
+| **Steppa** | 1 / 1,6 / 1,2 / 2 | 1,2 / 1 / 1,1 / 1,2 | deboli |
+| **Deserto caldo** | 2,2 / 2,8 / 2,2 / 2 | 1 / 1 / 0,9 / 0,9 | deboli |
+| **Oasi fluviale** | come il deserto | 0,8 | deboli |
+| **Monsonico** | secca 1,6, piogge 1,2 | secca 0,8, piogge 1,2 | deboli |
+| **Foresta pluviale tropicale** | meno piovosa 0,7, piogge 0,6 | 0,6 | deboli |
+| **Subartico** | 0,8 / 0,8 / 0,8 / 1,6 | 1 / 0,9 / 1,1 / 1,1 | medi |
+| **Subartico marittimo** | 0,3 / 0,35 / 0,3 / 0,25 | 1,5 / 1,25 / 1,6 / 1,8 | i più forti |
 
-- **Pace** below 1: shorter spells, so the weather changes more often; above 1: longer, settled spells (a desert's sun, a continental winter's frost).
-- **Wind:** the wind's strength by the weather is multiplied by it ([wind](seasons-weather.md#wind)); the sea adds up to a quarter.
-- **Fronts:** how strongly the weather runs in fronts (below).
+- **Ritmo** sotto 1: fasi più brevi, quindi il tempo cambia più spesso; sopra 1: fasi lunghe e stabili (il sole di un deserto, il gelo di un inverno continentale).
+- **Vento:** la forza che il vento ha con ogni tipo di tempo viene moltiplicata per questo valore ([vento](seasons-weather.md#wind)); il mare aggiunge fino a un quarto.
+- **Fronti:** quanto il tempo tende a procedere per fronti (sotto).
 
-## Weather in fronts <!-- #weather-in-fronts -->
+## Il tempo che procede per fronti <!-- #weather-in-fronts -->
 
-With a climate the next weather follows from the one now. Weathers that are near each other follow each other most often: cloud comes before and after almost anything, rain, heavy rain and showers follow each other, a heatwave gives way to a thunderstorm or a drought; fog seldom turns into a gale. Over a season each weather still comes as often as the climate's mix has it.
+Con un clima, il tempo che verrà dipende da quello che c'è. I tipi di tempo simili si susseguono più spesso: le nuvole vengono prima e dopo quasi tutto; pioggia, pioggia battente e rovesci si seguono a vicenda; un'ondata di caldo lascia il posto a un temporale o alla siccità; la nebbia diventa di rado una burrasca. Nell'arco di una stagione ogni tipo di tempo compare comunque con la frequenza prevista dal clima.
 
-On top of that the weather runs in **fronts**: clear, clouding over, rain, showers, clear again, more often than the other way round. A heatwave breaks in a thunderstorm, then it clears. How strongly the weather keeps to this is the climate's (the table above): strongest in the maritime subarctic and by the ocean, weak in deserts and the tropics. When a front passes, the [wind](seasons-weather.md#wind) turns and gusts.
+In più il tempo procede per **fronti**: sereno, cielo che si copre, pioggia, rovesci, di nuovo sereno, più spesso che nell'ordine inverso. Un'ondata di caldo finisce in un temporale, poi torna il sereno. Quanto il tempo segua questo schema dipende dal clima (la tabella qui sopra): al massimo nel subartico marittimo e vicino all'oceano, poco nei deserti e ai tropici. Al passaggio di un fronte il [vento](seasons-weather.md#wind) gira e soffia a raffiche.
 
-## The dry and the wet season <!-- #the-dry-and-the-wet-season -->
+## La stagione secca e la stagione delle piogge <!-- #the-dry-and-the-wet-season -->
 
-The monsoon and the rainforest have no spring and no winter: their year is a **dry season** and a **wet season**, and the [weather line](../ui/hud/top-bar.md#weather-line) names them so.
+Il monsonico e la foresta pluviale non hanno né primavera né inverno: il loro anno è fatto di una **stagione secca** e di una **stagione delle piogge**, e la [riga del tempo](../ui/hud/top-bar.md#weather-line) le chiama così.
 
-## How the map sets its climate <!-- #how-the-map-sets-its-climate -->
+## Come la mappa stabilisce il suo clima <!-- #how-the-map-sets-its-climate -->
 
-A map's `map.json` can name its climate ([the map format](../ui/editor/map-format.md)), or let the game work it out (**From the latitude and the map**):
+Il file `map.json` di una mappa può indicarne il clima ([il formato delle mappe](../ui/editor/map-format.md)) o lasciare che lo calcoli il gioco (**In base a latitudine e mappa**):
 
-- **The latitude** gives the base: rainforest near the equator, then monsoon, desert, Mediterranean (or steppe inland), oceanic (or continental inland), and beyond 58° north or south: oceanic on a coast without snow up to 64°, maritime subarctic on a coast further north or with some snow, and subarctic inland or under much snow.
-- **The tiles** decide between them: much sand or desert makes a desert, much snow a continental climate, a dry land far from the sea a steppe, and a dry land with a river coming in from beyond the map's edge a river oasis. In the far north a coast is a map with at least 20 % sea, counting the sea upwind (above); a warm current always makes it one.
+- **La latitudine** dà la base: foresta pluviale vicino all'equatore, poi monsonico, deserto, mediterraneo (o steppa nell'entroterra), oceanico (o continentale nell'entroterra), e oltre i 58° nord o sud: oceanico su una costa senza neve fino a 64°, subartico marittimo su una costa più a nord o con un po' di neve, e subartico nell'entroterra o dove c'è molta neve.
+- **Le caselle** decidono tra questi: molta sabbia o molto deserto danno un deserto, molta neve un clima continentale, una terra arida lontana dal mare una steppa, e una terra arida con un fiume che entra da oltre il bordo della mappa un'oasi fluviale. Nell'estremo nord è costa una mappa con almeno il 20% di mare, contando il mare sopravento (qui sopra); con una corrente calda lo è sempre.
 
-The [map editor's Climate section](../ui/editor/climate.md) shows what the map says and why.
+La [sezione Clima dell'editor di mappe](../ui/editor/climate.md) mostra che cosa dice la mappa e perché.
 
-## The annual flood <!-- #the-annual-flood -->
+## La piena annuale <!-- #the-annual-flood -->
 
-In a river oasis the river rises every year from upstream, by up to 2.5 m over late summer and autumn, whatever the weather on the map, and falls again. It covers the low land along the river as a rain flood does ([floods](seasons-weather.md#floods)). The farmland it covered yields **25 % more** for a year after. The AI Generals build off the flood land.
+In un'oasi fluviale il fiume si alza ogni anno da monte, fino a 2,5 m tra la fine dell'estate e l'autunno, qualunque sia il tempo sulla mappa, e poi cala di nuovo. Copre le terre basse lungo il fiume come fa una piena dovuta alla pioggia ([piene](seasons-weather.md#floods)). I campi che ha coperto rendono il **25% in più** per l'anno successivo. I generali IA costruiscono fuori dalle terre soggette alla piena.
 
-## Snowmelt and forests <!-- #snowmelt-and-forests -->
+## Disgelo e foreste <!-- #snowmelt-and-forests -->
 
-- **Snowmelt:** after a snowy winter the rivers rise in spring, the more snow the higher (most in continental, subarctic and mountain climates).
-- **Forests hold the rain:** on a well-wooded map the floods rise lower and more slowly, up to half as high.
+- **Disgelo:** dopo un inverno nevoso i fiumi si alzano in primavera, tanto più quanta più neve c'è (soprattutto nei climi continentale, subartico e di montagna).
+- **Le foreste trattengono la pioggia:** su una mappa molto boscosa le piene salgono meno e più lentamente, fino alla metà dell'altezza.
 
-## The original maps <!-- #the-original-maps -->
+## Le mappe originali <!-- #the-original-maps -->
 
-The original maps have latitudes of wkbai's own: the campaign's provinces from 37° N (Samnos) to 52° N (Angland) by where they lie on the campaign map, the multiplayer maps from 35° N (Battle Of Abbasid) to 62° N (Snow Peak) by their names and look. With the lobby's Climate at **The map's**, they play the climate worked out from that latitude and their tiles (most are temperate oceanic or Mediterranean). wkbai's own map folders without a climate in their `map.json` (from the map editor or the map tools) are worked out from their latitude and tiles in the same way. Other maps without a climate, and games saved before the climates came, keep the classic seasons.
+Le mappe originali hanno latitudini assegnate da wkbai: le province della campagna da 37° N (Samnos) a 52° N (Angland), secondo la loro posizione sulla mappa della campagna; le mappe multigiocatore da 35° N (La battaglia di Abbasid) a 62° N (Picco innevato), secondo il nome e l'aspetto. Con il Clima della sala su **Quello della mappa** hanno il clima calcolato da quella latitudine e dalle loro caselle (per lo più temperato oceanico o mediterraneo). Allo stesso modo si calcola, da latitudine e caselle, il clima delle cartelle di mappa di wkbai che non ne indicano uno nel loro `map.json` (create con l'editor di mappe o con gli strumenti per le mappe). Le altre mappe senza clima, e le partite salvate prima dell'arrivo dei climi, mantengono le stagioni classiche.
 
-> wkbai: the original game has no seasons and no climate. Choose **Classic** in the lobby for the seasons as they were before the climates came.
+> wkbai: il gioco originale non ha né stagioni né clima. Scegli **Classico** nella sala per avere le stagioni com'erano prima dell'arrivo dei climi.

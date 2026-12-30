@@ -8,15 +8,15 @@ translation-of: 3e9d26770a8b
 
 ## Ruolo <!-- #role -->
 
-[The Archangel, Sword of God](../units/michael.md) fights on his own: from the moment he appears he marches against your enemies by himself. This order chooses which enemy player he goes after.
+[L'Arcangelo, spada di Dio](../units/michael.md) combatte da solo: dal momento in cui appare marcia contro i tuoi nemici di sua iniziativa. Con quest'ordine scegli quale giocatore nemico deve colpire.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** right-click any unit or building of the enemy player you want him to destroy (the attack cursor shows).
-- **Effect:** he turns his campaign against that player. He goes first for its pagan places of worship and magic, the nearest first: the [Arcanum](../buildings/arcanum.md), [The Wickerman](../buildings/wickerman.md), the [Temple of the Moon](../buildings/black-mass.md), the [Sacred Grove](../buildings/temple.md), the [Henge](../buildings/henge.md) and the [Maypole](../buildings/maypole.md). Then he goes for all of that player's units and buildings, walls apart, the nearest first.
-- **On the way:** enemies that come within 100 m are dealt with first. He uses his special attack whenever his charge bar is full and enemies are in sight.
-- **Afterwards:** when that player has nothing left, he goes back to fighting all your enemies.
-- **Limits:** right-clicking the player he is already fighting changes nothing.
+- **Come darlo:** fai clic destro su una qualsiasi unità o un edificio del giocatore nemico che deve distruggere (appare il cursore d'attacco).
+- **Effetto:** rivolge la sua campagna contro quel giocatore. Punta prima ai suoi luoghi pagani di culto e di magia, a partire dal più vicino: l'[Arcanum](../buildings/arcanum.md), [l'Uomo di vimini](../buildings/wickerman.md), il [Tempio della Luna](../buildings/black-mass.md), il [bosco sacro](../buildings/temple.md), il [cerchio di pietre](../buildings/henge.md) e l'[albero di maggio](../buildings/maypole.md). Poi passa a tutte le unità e gli edifici di quel giocatore, tranne le mura, a partire dai più vicini.
+- **Lungo la strada:** affronta prima i nemici che arrivano entro 100 m. Usa il suo attacco speciale ogni volta che la barra di carica è piena e ci sono nemici in vista.
+- **Dopo:** quando a quel giocatore non resta più nulla, torna a combattere tutti i tuoi nemici.
+- **Limiti:** un clic destro sul giocatore che sta già combattendo non cambia nulla.
 
 ## Disponibile in <!-- #offered-by -->
 

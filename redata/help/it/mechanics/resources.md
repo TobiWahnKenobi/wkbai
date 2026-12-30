@@ -1,63 +1,63 @@
 ---
-title: Resources
+title: Risorse
 order: 10
 translation-of: e5366e7c7d6c
 ---
 
-# Resources <!-- #resources -->
+# Risorse <!-- #resources -->
 
-The top bar shows three stocks: **food**, **materials** and **gold**. Everything you train, build or research is paid from them. Peasants gather the raw goods from the land and carry them home; only what reaches a storage building counts.
+La barra superiore mostra tre scorte: **cibo**, **materiali** e **oro**. Tutto ciò che addestri, costruisci o ricerchi si paga con queste. I contadini raccolgono le materie prime nei campi e nei boschi e le portano a casa; conta solo ciò che arriva a un edificio di deposito.
 
-![How resources reach your stock](../../img/mechanics/resource-flow.svg)
+![Come le risorse arrivano nelle tue scorte](../../img/mechanics/resource-flow.svg)
 
-## The four goods <!-- #the-four-goods -->
+## I quattro beni <!-- #the-four-goods -->
 
-| Good | Where it comes from | Notes |
+| Bene | Da dove viene | Note |
 |---|---|---|
-| **Food** | [Farms](../buildings/standard-farm.md), one farmer each | How much a farm yields depends on the ground under it (below). The game set has no fishing or hunting for your stock. |
-| **Materials** (wood) | Trees: 95 to 300 wood each | A peasant cuts 1 wood a stroke. A felled tree is gone. |
-| **Stone** | Stone outcrops: 10 to 200 stone each | Stone isn't a stock of its own: each stone delivered adds **2 materials**. |
-| **Gold** | Gold outcrops (10 to 200 gold), [shops](../buildings/shop-stone.md), [merchants](../units/merchant.md), tribute | An outcrop shrinks as it is mined and vanishes when empty. |
+| **Cibo** | [Fattorie](../buildings/standard-farm.md), con un coltivatore ciascuna | La resa di una fattoria dipende dal terreno su cui si trova (vedi sotto). Nei dati di gioco né la pesca né la caccia riempiono le scorte. |
+| **Materiali** (legna) | Alberi: da 95 a 300 di legna ciascuno | Un contadino taglia 1 di legna a colpo. Un albero abbattuto è perso. |
+| **Pietra** | Affioramenti di pietra: da 10 a 200 di pietra ciascuno | La pietra non ha una scorta propria: ogni pietra consegnata aggiunge **2 materiali**. |
+| **Oro** | Giacimenti d'oro (da 10 a 200 oro), [botteghe](../buildings/shop-stone.md), [mercanti](../units/merchant.md), tributi | Un giacimento si riduce via via che lo si sfrutta e sparisce quando è vuoto. |
 
-**Starting stock.** The lobby sets it: by default 500 food, 500 materials and 200 gold. *Randomise Resources* (Off, Low, Medium, High; Medium by default) takes away the map's own stone and gold outcrops at the start and scatters new ones: some near each player's Manor and more over the whole map, the more the higher the setting. Off keeps the map's own outcrops. Trees are never changed. (Placing outcrops in your own maps: [the map editor's Objects mode](../ui/editor/objects.md#tips).) In the campaign you start with what your profile carries over ([campaign](campaign.md)).
+**Scorta iniziale.** La stabilisce la sala: per impostazione predefinita 500 cibo, 500 materiali e 200 oro. *Risorse casuali* (Disattivato, Basso, Medio, Alto; Medio per impostazione predefinita) toglie all'inizio gli affioramenti di pietra e i giacimenti d'oro propri della mappa e ne sparge di nuovi: alcuni vicino al maniero di ogni giocatore e altri su tutta la mappa, tanti di più quanto più alta è l'impostazione. Disattivato mantiene quelli della mappa. Gli alberi non cambiano mai. (Per metterli nelle tue mappe: [la modalità Oggetti dell'editor di mappe](../ui/editor/objects.md#tips).) Nella campagna cominci con ciò che il tuo profilo ti porta dietro ([campagna](campaign.md)).
 
-## Farms and the ground <!-- #farms-and-the-ground -->
+## Fattorie e terreno <!-- #farms-and-the-ground -->
 
-A farm takes its fertility from the ground it stands on, once, when it is placed:
+Una fattoria prende la sua fertilità dal terreno su cui sorge, una volta sola, quando la piazzi:
 
-| Ground | Farm | Food per turn of the hoe |
+| Terreno | Fattoria | Cibo per colpo di zappa |
 |---|---|---|
-| fertile | Fertile Farm | 1.5 |
-| ordinary | Standard Farm | 1 |
-| barren | Barren Farm | 0.5 |
+| fertile | Fattoria fertile | 1,5 |
+| comune | Fattoria normale | 1 |
+| arido | Fattoria arida | 0,5 |
 
-Only one peasant works a farm at a time. A farmer also raises your **food support** while he works, which matters more than the food itself: see [food, population and upkeep](population-and-food.md).
+In una fattoria lavora un solo contadino alla volta. Mentre lavora, un coltivatore aumenta anche il tuo **sostentamento**, che conta più del cibo stesso: vedi [cibo, popolazione e consumo](population-and-food.md).
 
-## Carrying and delivering <!-- #carrying-and-delivering -->
+## Trasporto e consegna <!-- #carrying-and-delivering -->
 
-- **Load.** A peasant carries at most **10** of one good, then walks to the nearest place it can deliver to. A peasant who has prayed at a church carries **12** or more, at least until his next day of rest ([peasants and their work](peasants-and-work.md#church-and-maypole)).
-- **Where to.**
-  - The **Manor** (later Keep, Castle or Palace) and a **[Stone Warehouse](../buildings/warehouse-stone.md)** put the goods straight into your stock.
-  - A **[Village](../buildings/village-wood.md)** keeps them in its own store. A [Cart](../units/cart.md) (up to 500) then takes them to the Manor. A new village asks the nearest Manor for a cart when it is finished.
-- **Mills on the way.** A farmer who passes a [Windmill](../buildings/windmill.md) within 40 m on his way to deliver doubles his load; a woodcutter does the same at a [Sawmill](../buildings/sawmill.md). The *Advanced Windmill* and *Advanced Sawmill* research raise this to ×2.5.
-- **Food loses its upkeep.** Food is reduced on delivery by the share your army eats. See [the upkeep penalty](population-and-food.md#the-upkeep-penalty).
+- **Carico.** Un contadino porta al massimo **10** di un solo bene, poi va al punto di consegna più vicino. Un contadino che ha pregato in chiesa ne porta **12** o più, almeno fino al suo prossimo giorno di riposo ([i contadini e il loro lavoro](peasants-and-work.md#church-and-maypole)).
+- **Dove.**
+  - Il **maniero** (poi mastio, castello o palazzo) e un **[magazzino](../buildings/warehouse-stone.md)** mettono i beni direttamente nelle tue scorte.
+  - Un **[villaggio](../buildings/village-wood.md)** li tiene nel proprio deposito. Poi un [carretto](../units/cart.md) (fino a 500) li porta al maniero. Un nuovo villaggio, appena finito, chiede un carretto al maniero più vicino.
+- **Mulini lungo la strada.** Un coltivatore che passa entro 40 m da un [mulino a vento](../buildings/windmill.md) mentre va a consegnare raddoppia il suo carico; un taglialegna fa lo stesso con una [segheria](../buildings/sawmill.md). Le ricerche *Mulino a vento avanzato* e *Segheria avanzata* portano il bonus a ×2,5.
+- **Dal cibo si toglie il consumo.** Alla consegna il cibo è ridotto della quota che il tuo esercito mangia. Vedi [la penalità per il consumo](population-and-food.md#the-upkeep-penalty).
 
-## Gold <!-- #gold -->
+## Oro <!-- #gold -->
 
-- **Mining** gives 1 gold a stroke from a gold outcrop.
-- **Shops.** A peasant keeping a shop turns materials into gold: each cycle takes 1 materials from your stock and makes 0.28 gold. With a [Bank](../buildings/bank.md) within 60 m on his way, the gold is worth 1.5 times as much. A shop stops when your materials run out.
-- **Trade.** [Merchants](../units/merchant.md) carry goods between a [Trading Post](../buildings/trading-post.md) and your town. The further the post is from where they deliver, the more gold each trip brings.
-- **Tribute** from another player arrives at once ([diplomacy](diplomacy.md#tributes)).
+- **L'estrazione** dà 1 oro a colpo da un giacimento d'oro.
+- **Botteghe.** Un contadino che tiene una bottega trasforma i materiali in oro: ogni ciclo prende 1 materiale dalle tue scorte e produce 0,28 oro. Con una [banca](../buildings/bank.md) entro 60 m dalla sua strada, l'oro vale 1,5 volte tanto. Una bottega si ferma quando finiscono i materiali.
+- **Commercio.** I [mercanti](../units/merchant.md) portano merci tra una [stazione commerciale](../buildings/trading-post.md) e la tua città. Più la stazione è lontana dal punto di consegna, più oro frutta ogni viaggio.
+- **Un tributo** da un altro giocatore arriva subito ([diplomazia](diplomacy.md#tributes)).
 
-## Sacks and losses <!-- #sacks-and-losses -->
+## Sacchi e perdite <!-- #sacks-and-losses -->
 
-- **Sacks.** A village or a cart destroyed with goods inside leaves them on the ground as sacks. Any peasant (or a supply wagon) can pick a sack up and deliver it, yours or the enemy's.
-- **Headquarters destroyed.** Your stock is shared between your Manor-type buildings. When an enemy destroys one, you lose your stock divided by (the number of those buildings + 1), and the enemy gains it.
+- **Sacchi.** Un villaggio o un carretto distrutto con dei beni dentro li lascia a terra in sacchi. Qualsiasi contadino (o un carro di rifornimenti) può raccogliere un sacco e consegnarlo, tuo o nemico che sia.
+- **Residenza distrutta.** Le tue scorte sono ripartite tra le tue residenze. Quando un nemico ne distrugge una, perdi le scorte divise per (il numero di queste residenze + 1), e il nemico le guadagna.
 
-## Where to see it <!-- #where-to-see-it -->
+## Dove si vede <!-- #where-to-see-it -->
 
-The top bar shows the three stocks and the food bar; the peasant activity panel over the minimap shows how many peasants do each job. See [the top bar](../ui/hud/top-bar.md) and [peasant activity](../ui/hud/peasant-activity.md).
+La barra superiore mostra le tre scorte e la barra del cibo; il pannello delle attività sopra la minimappa mostra quanti contadini svolgono ogni lavoro. Vedi [la barra superiore](../ui/hud/top-bar.md) e [attività dei contadini](../ui/hud/peasant-activity.md).
 
-![The top bar with food, materials and gold, and a peasant carrying wood](shot:mech-resources-topbar)
+![La barra superiore con cibo, materiali e oro, e un contadino che porta legna](shot:mech-resources-topbar)
 
-> **wkbai.** With wkbai's seasons on, fields give nothing in winter, and farmers wintering indoors add a small bonus to wood and gold ([seasons and weather](seasons-weather.md), [peasants at night and in winter](peasant-lodging.md)).
+> **wkbai.** Con le stagioni di wkbai attive, d'inverno i campi non danno nulla, e i coltivatori che svernano al chiuso aggiungono un piccolo bonus a legna e oro ([stagioni e tempo](seasons-weather.md), [i contadini di notte e d'inverno](peasant-lodging.md)).

@@ -32,7 +32,7 @@ blueprint: Gunner
 
 ## Ruolo <!-- #role -->
 
-The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It costs 100 food and 15 gold at the [Barracks](../buildings/barracks-stone.md) and needs [Bombard Upgrade](../upgrades/gunpowder.md), [Gunpowder](../upgrades/celestial-gunpowder.md) or a [University](../buildings/university.md). It is hidden once you take a pure path (Statue of the Archangel or Wickerman). It has 50 hit points and armour 2 at the front.
+Il moschettiere spara con il moschetto: 20 danni ogni 4 secondi circa, fino a 70 m. Costa 100 cibo e 15 oro alla [caserma](../buildings/barracks-stone.md) e richiede la ricerca [Bombarda](../upgrades/gunpowder.md), [Polvere da sparo](../upgrades/celestial-gunpowder.md) o un'[università](../buildings/university.md). Scompare quando imbocchi una via pura (statua dell'Arcangelo o Uomo di vimini). Ha 50 punti vita e armatura 2 sul fronte.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -81,29 +81,29 @@ The gunner fires a musket for 20 damage about every 4 seconds, out to 70 m. It c
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire (Bullet)](../commands/fire-bullet.md):** 20 damage, one shot every 3.4-5 s, range 70 m. It needs a clear line of sight: it does not fire over walls or hills.
-- **Bullets go through arrow armour.** Siege engines, clerics and monsters that shrug off arrows take full damage from bullets.
-- **Ammunition:** 16 shots. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Take Cart](../commands/take-cart.md).**
-- The [Bayonet](../upgrades/upgrade-to-bayonet.md) research turns every gunner into a [Gunner (with Bayonet)](gunner-bayonet.md).
+- **[Fuoco (proiettile)](../commands/fire-bullet.md):** 20 danni, un tiro ogni 3,4–5 s, gittata 70 m. Ha bisogno di una linea di tiro libera: non spara sopra muri o colline.
+- **I proiettili ignorano l'armatura contro le frecce.** Macchine d'assedio, religiosi e mostri che non temono le frecce subiscono dai proiettili i danni pieni.
+- **Munizioni:** 16 tiri. Le munizioni si ricaricano da sole di circa 1 punto al secondo, e più in fretta entro 25 m da un [carro di rifornimenti](supply-wagon.md) (50 m dopo [Logistica](../upgrades/logistics.md)).
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** arretra fino a 40 m dai nemici che si avvicinano.
+- **[Prendere il carretto](../commands/take-cart.md).**
+- La ricerca [Baionetta](../upgrades/upgrade-to-bayonet.md) trasforma ogni moschettiere in un [moschettiere con baionetta](gunner-bayonet.md).
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Siege engines and clerics.** 15 a bullet to a mangonel, a bombard or a bishop, where an arrow does nothing.
-- **Light troops**: 18 to an archer, 19 to a peasant or a javelin rider.
-- **Armour, better than arrows do**: 8 to a knight's or a [Man-at-Arms](pikeman.md)'s front, against 3 for an arrow.
+- **Macchine d'assedio e religiosi.** 15 danni a proiettile contro un mangano, una bombarda o un vescovo, dove una freccia non fa nulla.
+- **Truppe leggere**: 18 contro un arciere, 19 contro un contadino o un giavellottista.
+- **Armature, meglio delle frecce**: 8 contro il fronte di un cavaliere o di un [armigero](pikeman.md), invece dei 3 di una freccia.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Archers**: the game rates archers better against gunners than the other way round, and archers can shoot over cover while the gunner needs a clear view.
-- **Heavy cavalry.** A knight does 27 a blow: two blows. Heavy cavalry is rated well against all missile troops.
-- **The heaviest armour**: 2 to a [Warrior of the Sun](pagan-pikeman.md), 1 to a [Behemoth](behemoth.md) or [Abaddon](abaddon.md).
+- **Arcieri**: il gioco considera gli arcieri più efficaci contro i moschettieri che viceversa, e gli arcieri possono tirare sopra i ripari mentre il moschettiere ha bisogno di visuale libera.
+- **Cavalleria pesante.** Un cavaliere gli fa 27 danni a colpo: bastano due colpi. Il gioco considera la cavalleria pesante efficace contro tutte le truppe da tiro.
+- **Le armature più pesanti**: 2 contro un [guerriero del sole](pagan-pikeman.md), 1 contro un [Behemoth](behemoth.md) o [Abaddon](abaddon.md).
 
 ## Consigli <!-- #tips -->
 
-- Gunners are fragile (50 hit points): keep them behind a line.
-- Use them against what arrows cannot hurt: engines, clerics and arrow-armoured monsters.
-- Give them open ground; behind a hedge or a crest they will not fire.
+- I moschettieri sono fragili (50 punti vita): tienili dietro una linea.
+- Usali contro ciò che le frecce non scalfiscono: macchine d'assedio, religiosi e mostri con armatura contro le frecce.
+- Dagli terreno aperto: dietro una siepe o un crinale non sparano.

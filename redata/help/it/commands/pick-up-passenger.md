@@ -8,12 +8,12 @@ translation-of: c74deb9029f8
 
 ## Ruolo <!-- #role -->
 
-Tells a [Cog](../units/cog.md) to fetch a unit: select the Cog and right-click the unit. The cursor shows the boarding sign over a unit it can take.
+Ordina a una [cocca](../units/cog.md) di andare a prendere un'unità: seleziona la cocca e fai clic destro sull'unità. Il cursore mostra il simbolo dell'imbarco sopra un'unità che può prendere.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a unit of yours or of an ally that fits into what is left of the Cog's load of 40. Ships, [Abaddon](../units/abaddon.md) and [The Archangel, Sword of God](../units/michael.md) can't board.
-- **Effect:** the unit is told to board, and the Cog lands near it, as with [Board Vessel](board-vessel.md).
+- **Bersaglio:** un'unità tua o di un alleato che entri nella parte ancora libera del carico della cocca, che è di 40. Le navi, [Abaddon](../units/abaddon.md) e [l'Arcangelo, spada di Dio](../units/michael.md) non possono salire a bordo.
+- **Effetto:** l'unità riceve l'ordine di imbarcarsi e la cocca approda vicino a lei, come con [Salire a bordo](board-vessel.md).
 
 ## Disponibile in <!-- #offered-by -->
 

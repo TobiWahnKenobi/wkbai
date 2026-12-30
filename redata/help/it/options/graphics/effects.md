@@ -1,33 +1,33 @@
 ---
-title: Effects
+title: Effetti
 order: 90
 translation-of: 9d6db022071f
 ---
 
-# Effects <!-- #effects -->
+# Effetti <!-- #effects -->
 
-Finishing touches on the picture after it is drawn.
+Gli ultimi ritocchi all'immagine già disegnata.
 
-![Graphics > Effects](shot:options-effects)
+![Grafica > Effetti](shot:options-effects)
 
 ## Bloom <!-- #bloom -->
 
-On (the default): the brightest parts of the picture (the sun on water, fires, lit windows at night) glow softly into their surroundings. **Cost:** small.
+Attivato (predefinito): le parti più luminose dell'immagine (il sole sull'acqua, i fuochi, le finestre illuminate di notte) diffondono un alone tenue intorno a sé. **Costo:** basso.
 
-## Bloom threshold <!-- #bloom-threshold -->
+## Soglia del bloom <!-- #bloom-threshold -->
 
-With Bloom on: how bright a part of the picture must be to glow, 0.3 to 1, default 0.72. Lower values make more of the picture glow.
+Con Bloom attivato: quanto dev'essere luminosa una parte dell'immagine per brillare, da 0,3 a 1, predefinito 0,72. Con valori più bassi brilla una parte maggiore dell'immagine.
 
-## Bloom intensity <!-- #bloom-intensity -->
+## Intensità del bloom <!-- #bloom-intensity -->
 
-With Bloom on: how strongly it glows, 0 (none) to 1.5, default 0.35.
+Con Bloom attivato: quanto è forte l'alone, da 0 (nessuno) a 1,5, predefinito 0,35.
 
-## Camera motion blur <!-- #camera-motion-blur -->
+## Sfocatura di movimento <!-- #camera-motion-blur -->
 
-How much the picture blurs while the camera moves, as a film camera's would: 0 (off, the default) to 1 (the whole of each frame's movement). It follows the camera's movement only, not the units' own. **Cost:** small.
+Quanto si sfoca l'immagine mentre la visuale si muove, come con una cinepresa: da 0 (disattivata, predefinito) a 1 (l'intero movimento di ogni fotogramma). Segue solo il movimento della visuale, non quello delle unità. **Costo:** basso.
 
 ## Tilt-shift <!-- #tilt-shift -->
 
-Makes the battlefield look like a model on a table: a sharp band across the middle of the picture, blurring more and more above and below it. 0 (off, the default) to 1 (the strongest blur). **Cost:** small.
+Fa sembrare il campo di battaglia un plastico sul tavolo: una fascia nitida al centro dell'immagine, sempre più sfocata verso l'alto e verso il basso. Da 0 (disattivato, predefinito) a 1 (la sfocatura più forte). **Costo:** basso.
 
-> wkbai: none of these is in the original.
+> wkbai: nessuno di questi effetti è presente nell'originale.

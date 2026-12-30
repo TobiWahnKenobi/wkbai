@@ -1,15 +1,15 @@
 ---
-title: Controls
+title: Comandi
 order: 20
 translation-of: 72b3da11fd07
 ---
 
-# Controls <!-- #controls -->
+# Comandi <!-- #controls -->
 
-The Controls tab has three pages:
+La scheda Comandi ha tre pagine:
 
-- **[Keyboard](keyboard.md):** every key of the game, two keys per action, all changeable.
-- **[Mouse](mouse.md):** turning the camera with the middle button, the wheel, scrolling at the window's edge, how clicks select.
-- **[Camera](camera.md):** scroll speeds, how low and high the camera goes, the fixed camera, the minimap's camera jump.
+- **[Tastiera](keyboard.md):** tutti i tasti del gioco, due per ogni azione, tutti modificabili.
+- **[Mouse](mouse.md):** la rotazione della visuale con il tasto centrale, la rotella, lo scorrimento ai bordi della finestra, come selezionano i clic.
+- **[Visuale](camera.md):** le velocità di spostamento, quanto in basso e in alto arriva la visuale, la visuale fissa, il salto della visuale dalla minimappa.
 
-How to use the mouse and the keys in the game is explained under [Controls](help:controls).
+Come usare il mouse e i tasti durante la partita è spiegato in [Comandi](help:controls).

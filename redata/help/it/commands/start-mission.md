@@ -12,16 +12,16 @@ translation-of: 4822f0d58c4b
 
 ## Ruolo <!-- #role -->
 
-Sends a [Spy](../units/spy.md) to win enemy [peasants](../units/peasant.md) over to your side. They walk to your Monastery and take up arms for you.
+Manda una [spia](../units/spy.md) a portare dalla tua parte i [contadini](../units/peasant.md) nemici. Vanno al tuo monastero e prendono le armi per te.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Button:** it appears once you have built a [Monastery](../buildings/monastery.md). While the mission runs, the button is [Stop Mission](stop-mission.md).
-- **Who:** at once, and then every 20 seconds, the nearest enemy peasant within 25 m of the spy. Move the spy close to enemy workers first: he stays where he is.
-- **What happens to the peasant:** he goes to the spy and prays with him, and his owner can no longer select him. Then he walks to the nearest of your Monasteries or [Holy Chapters](../buildings/holy-chapter.md) and prays again within 10 m of it. If you are below your population limit, he joins you as an [Archer](../units/archer.md), a [Squire](../units/mounted-spearman.md) or a [Spearman](../units/spearman.md), at random. If you are at the limit, he stays his owner's and goes free.
-- **Cost:** nothing.
-- **Exposure:** after each try, computer players' defences can notice the spy for 8 seconds, disguise or not.
-- **Limits:** any other order you give the spy ends the mission.
+- **Pulsante:** compare quando hai costruito un [monastero](../buildings/monastery.md). Finché la missione è in corso, il pulsante è [Smettere di convertire contadini nemici](stop-mission.md).
+- **Chi:** subito, e poi ogni 20 secondi, il contadino nemico più vicino entro 25 m dalla spia. Prima porta la spia vicino ai lavoratori nemici: resta dov'è.
+- **Cosa succede al contadino:** va dalla spia e prega con lei, e il suo proprietario non può più selezionarlo. Poi va al più vicino dei tuoi monasteri o [santi capitoli](../buildings/holy-chapter.md) e prega di nuovo entro 10 m da esso. Se sei sotto il limite di popolazione, si unisce a te come [arciere](../units/archer.md), [scudiero](../units/mounted-spearman.md) o [lanciere](../units/spearman.md), a caso. Se hai raggiunto il limite, resta del suo proprietario e torna libero.
+- **Costo:** nessuno.
+- **Rischio:** dopo ogni tentativo le difese dei giocatori IA possono notare la spia per 8 secondi, travestita o no.
+- **Limiti:** qualsiasi altro ordine dato alla spia mette fine alla missione.
 
 ## Disponibile in <!-- #offered-by -->
 

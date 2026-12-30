@@ -8,14 +8,14 @@ translation-of: a5edad57a50d
 
 ## Ruolo <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) collects the goods from sacks lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Un [carro di rifornimenti](../units/supply-wagon.md) raccoglie le merci dai sacchi lasciati a terra. Fai clic destro su un sacco; il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a sack with something in it, while the wagon has room.
-- **Load:** the wagon holds up to 800, far more than a peasant.
-- **Speed:** every fifth of a second it takes 1 of each good the sack holds.
-- **Then:** when a sack is empty it vanishes, and the wagon moves on to the nearest sack within 30 m, until none are left or it is full. It doesn't take the goods home by itself: send it to a store with [Deliver Resources](deliver-resources-to-deliverable-building.md).
+- **Bersaglio:** un sacco non vuoto, purché il carro abbia ancora posto.
+- **Carico:** il carro porta fino a 800, molto più di un contadino.
+- **Velocità:** ogni quinto di secondo prende 1 di ogni merce contenuta nel sacco.
+- **Poi:** un sacco vuoto sparisce, e il carro passa al sacco più vicino entro 30 m, finché non ce ne sono più o è pieno. Non porta le merci a casa da solo: mandalo a un deposito con [Consegnare risorse](deliver-resources-to-deliverable-building.md).
 
 ## Disponibile in <!-- #offered-by -->
 

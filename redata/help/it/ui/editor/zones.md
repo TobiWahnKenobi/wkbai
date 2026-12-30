@@ -1,35 +1,35 @@
 ---
-title: Zones
+title: Zone
 order: 60
 translation-of: aa51302a317a
 ---
 
-# Zones <!-- #zones -->
+# Zone <!-- #zones -->
 
-A zone is a named area of tiles. A mission's scripts use zones: they notice when a unit enters or leaves one, and find the things inside it. A skirmish map doesn't need any.
+Una zona è un'area di caselle con un nome. Gli script di una missione usano le zone: si accorgono quando un'unità vi entra o ne esce, e trovano ciò che contengono. Una mappa per schermaglie non ne ha bisogno.
 
-## Type and New zone <!-- #type-and-new-zone -->
+## Tipo e Nuova zona <!-- #type-and-new-zone -->
 
-Choose a zone type from **Type** (the game set's types), then click **New zone**. It is named "Zone 1", "Zone 2"... and selected, ready to paint.
+Scegli un tipo di zona in **Tipo** (i tipi vengono dai dati di gioco), poi fai clic su **Nuova zona**. Si chiama «Zone 1», «Zone 2»... ed è già selezionata, pronta da dipingere.
 
-## The zone list <!-- #the-zone-list -->
+## L'elenco delle zone <!-- #the-zone-list -->
 
-The map's zones, each with its name, type and number of tiles. Click one to select it. Its tiles are drawn over the ground in light blue.
+Le zone della mappa, ognuna con nome, tipo e numero di caselle. Fai clic su una per selezionarla. Le sue caselle sono disegnate in azzurro sul terreno.
 
-## Name <!-- #name -->
+## Nome <!-- #name -->
 
-The selected zone's name. Scripts find a zone by its name, so it must be the name the script uses.
+Il nome della zona selezionata. Gli script trovano una zona dal suo nome, quindi dev'essere quello usato dallo script.
 
-## Add tiles and Remove tiles <!-- #add-tiles-and-remove-tiles -->
+## Aggiungi caselle e Togli caselle <!-- #add-tiles-and-remove-tiles -->
 
-Choose one, then hold the left mouse button on the ground: the tiles under the brush join the zone, or leave it. A tile belongs to one zone at most, so adding it to this zone takes it out of any other.
+Scegline uno, poi tieni premuto il pulsante sinistro del mouse sul terreno: le caselle sotto il pennello si uniscono alla zona, o la lasciano. Una casella appartiene al massimo a una zona, quindi aggiungerla a questa la toglie a un'altra.
 
-## Radius (m) <!-- #radius-m -->
+## Raggio (m) <!-- #radius-m -->
 
-The brush's size: 2.5 to 100 metres.
+La dimensione del pennello: da 2,5 a 100 metri.
 
-## Delete zone <!-- #delete-zone -->
+## Elimina zona <!-- #delete-zone -->
 
-Removes the selected zone and frees its tiles.
+Rimuove la zona selezionata e libera le sue caselle.
 
-Zones are saved with the map. Zone changes are not part of undo.
+Le zone vengono salvate con la mappa. Le modifiche alle zone non si possono annullare.

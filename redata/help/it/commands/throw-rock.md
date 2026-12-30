@@ -12,18 +12,18 @@ translation-of: c1683aa55b26
 
 ## Ruolo <!-- #role -->
 
-The [Fomorian Beast](../units/rock-thrower.md) hurls a boulder that works like a trebuchet stone: it smashes buildings and hurts units near where it lands. Press the button and click a target, or right-click it.
+La [bestia fomoriana](../units/rock-thrower.md) scaglia un masso che funziona come la pietra di un trabucco: distrugge gli edifici e ferisce le unità vicino al punto in cui cade. Premi il pulsante e fai clic su un bersaglio, oppure fai clic destro su di esso.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 15 m and the order is refused.
-- **Range:** 15 m to about 95 m (sight range × 7.9 m), a little more from high ground. A target further away: the beast walks into range first.
-- **Rate:** one rock about every 3 s, varied at random by up to 20 %.
-- **Damage:** 35 to the unit hit, minus its armour; at least 1. Buildings lose 50 structure per hit. Throwing from above adds 5 % per metre of height, up to double.
-- **Area:** a rock that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). Shots at a building aren't scattered. The shot passes through your own and your allies' units on its way.
-- **Ammunition:** 30 per rock from a bar of 100 (3 rocks). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Hold fire:** a new Fomorian Beast starts out holding fire: it only throws when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off. Once it is attacking a target you gave it, Hold Fire doesn't stop it.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico. Sotto i 15 m il cursore mostra «troppo vicino» e l'ordine viene rifiutato.
+- **Gittata:** da 15 m a circa 95 m (raggio visivo × 7,9 m), un po' di più da un'altura. Se il bersaglio è più lontano, la bestia prima si avvicina.
+- **Cadenza:** un masso ogni 3 s circa, con una variazione casuale fino al 20%.
+- **Danni:** 35 all'unità colpita, meno la sua armatura; almeno 1. Gli edifici perdono 50 di solidità a colpo. Dall'alto i danni aumentano del 5% per ogni metro di dislivello, fino al doppio.
+- **Area:** un masso che colpisce un'unità a terra, o il suolo, ferisce ogni unità entro 8 m per un decimo dei danni, meno la sua armatura: anche le unità tue e dei tuoi alleati. Se colpisce un edificio, ferisce allo stesso modo le unità che lo costruiscono o lo riparano.
+- **Mira:** non si tira a sorte se il colpo va a segno. La dispersione cresce con la distanza, fino a circa 8 m per lato alla gittata massima, e scende a 2 m con l'[esperienza](../mechanics/experience.md). I tiri contro un edificio non hanno dispersione. Lungo il tragitto il colpo attraversa le unità tue e dei tuoi alleati.
+- **Munizioni:** 30 per masso, da una barra di 100 (3 massi). Si ricarica da sola, di 2 punti ogni 2 s circa, e di 10 ogni 5 s entro 25 m da un [carro di rifornimenti](../units/supply-wagon.md) o da una caserma, un'armeria, un forte, una torre di guardia, un mastio, un castello o un palazzo (50 m con la [logistica](../upgrades/logistics.md)).
+- **Non tirare:** una bestia fomoriana nuova parte con Non tirare attivo: lancia solo quando glielo ordini, finché non premi [Tirare a volontà](fire-at-will.md). Quest'ordine disattiva [Non tirare](hold-fire.md). Quando attacca già un bersaglio che le hai dato, Non tirare non la ferma.
 
 ## Disponibile in <!-- #offered-by -->
 

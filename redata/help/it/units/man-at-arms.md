@@ -30,20 +30,20 @@ blueprint: Man at Arms
 
 ## Ruolo <!-- #role -->
 
-The Imperial Pikeman is the elite Imperial foot soldier: 180 hit points, a 38-point blow every 2.5 seconds and armour 15 from the front, 7 on the sides and 2 from behind, for 60 food and 30 wood. It appears with the pure Imperial path: building a [Statue of the Archangel](../buildings/michael-statue.md) unlocks it and turns existing [Men-at-Arms](pikeman.md) into Imperial Pikemen. It is the heaviest Imperial heavy infantry.
+Il picchiere imperiale è il fante scelto dell'Impero: 180 punti vita, un colpo da 38 ogni 2,5 secondi e un'armatura di 15 sul fronte, 7 sui fianchi e 2 alle spalle, per 60 cibo e 30 legna. Appare con la via imperiale pura: costruire una [statua dell'Arcangelo](../buildings/michael-statue.md) lo sblocca e trasforma in picchieri imperiali gli [armigeri](pikeman.md) che hai già. È la fanteria pesante più corazzata dell'Impero.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Cavalry from the front.** A [Knight](knight.md) does 14 a blow to it and takes 26. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Arrows and bullets from the front.** An [Archer](archer.md) does the minimum 1 a shot, a [Gunner](gunner.md) or [Huntress of the Dawn](pagan-archer.md) 5.
-- **Other foot soldiers**: it hits a [Spearman](spearman.md) for 30 and a [Warrioress of the Dawn](pagan-spearwoman.md) for 25.
+- **Cavalleria, dal fronte.** Un [cavaliere](knight.md) gli infligge 14 a colpo e ne subisce 26. La cavalleria pesante che colpisce il fronte di una fanteria pesante schierata s'impenna e si allontana dopo un solo colpo, a meno che non attacchi a cuneo.
+- **Frecce e proiettili, dal fronte.** Un [arciere](archer.md) fa il minimo, 1 a tiro; un [moschettiere](gunner.md) o una [cacciatrice dell'alba](pagan-archer.md) 5.
+- **Altri fanti**: infligge 30 a un [lanciere](spearman.md) e 25 a una [guerriera dell'alba](pagan-spearwoman.md).
 
 ## Debole contro <!-- #weak-against -->
 
-- **Flanks and rear** (armour 7 and 2): mounted archers that ride round it, and knights from behind (27 a blow).
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 60, a rocket ignores armour altogether.
-- **Monsters**: a [Stone Elemental](stone-elemental-large.md) hits it for 85.
-- Its speed of 3 means it can never catch anything that runs.
+- **Fianchi e spalle** (armatura 7 e 2): gli arcieri a cavallo che gli girano attorno e i cavalieri che lo prendono alle spalle (27 a colpo).
+- **Macchine d'assedio pesanti**: la pietra di un [trabucco](trebuchet.md) infligge 60, un razzo ignora del tutto l'armatura.
+- **Mostri**: un [elementale di pietra](stone-elemental-large.md) lo colpisce per 85.
+- Con una velocità di 3 non raggiunge mai chi scappa.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -90,6 +90,6 @@ The Imperial Pikeman is the elite Imperial foot soldier: 180 hit points, a 38-po
 
 ## Consigli <!-- #tips -->
 
-- A [Line](../commands/formation.md) of Imperial Pikemen holds almost anything that comes from the front; guard its flanks with cavalry.
-- At speed 3 it is the slowest Imperial foot soldier: bring it to the battle, don't send it after raiders.
-- To break it, go round it: its back is armoured 2.
+- Una [linea](../commands/formation.md) di picchieri imperiali regge quasi tutto ciò che arriva dal fronte; proteggine i fianchi con la cavalleria.
+- Con velocità 3 è il fante imperiale più lento: portalo in battaglia, non mandarlo a inseguire i razziatori.
+- Per batterlo, aggiralo: alle spalle ha solo 2 di armatura.

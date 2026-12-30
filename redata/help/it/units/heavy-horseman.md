@@ -30,7 +30,7 @@ blueprint: Heavy Horseman
 
 ## Ruolo <!-- #role -->
 
-The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the front, 5 at the sides and 0 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 40 wood, needs a [Sacred Grove](../buildings/temple.md) or [The Wickerman](../buildings/wickerman.md) and is not offered on the Imperial path.
+Il cavaliere di battaglia è la cavalleria pesante pagana: 150 punti vita, armatura 10 sul fronte, 5 sui fianchi e 0 sul retro, e un colpo da 29 con velocità 8,5. Costa 100 cibo e 40 legna, richiede un [bosco sacro](../buildings/temple.md) o l'[Uomo di vimini](../buildings/wickerman.md) e non è disponibile sulla via imperiale.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -76,27 +76,27 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 
 ## Abilità <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[The Wickerman](../buildings/wickerman.md):** when it is finished, all your Battle Riders become [War Riders](heavy-horseman-upgrade.md), and new ones arrive as War Riders.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **Cuneo.** In formazione a [cuneo](../mechanics/formations.md) il primo colpo di ogni cavaliere fa il triplo dei danni.
+- **Sganciamento.** Un cavaliere che colpisce di fronte la fanteria pesante in formazione, quando non è a cuneo, dopo il colpo si sgancia e si allontana di 25–35 m.
+- **[L'Uomo di vimini](../buildings/wickerman.md):** quando è terminato, tutti i tuoi cavalieri di battaglia diventano [cavalieri di guerra](heavy-horseman-upgrade.md), e quelli nuovi arrivano già come cavalieri di guerra.
+- Quando è inattivo fugge da [Abaddon](abaddon.md) e dal [Behemoth](behemoth.md).
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner, 26 to a [Huntress of the Dawn](pagan-archer.md): two blows each.
-- **Siege engines**: 24 a blow to a mangonel or a bombard, and engines are rated poorly against it.
-- **Flanks and rears**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Truppe da tiro.** 27 danni a colpo contro un arciere o un moschettiere, 26 contro una [cacciatrice dell'alba](pagan-archer.md): due colpi ciascuno.
+- **Macchine d'assedio**: 24 a colpo contro un mangano o una bombarda, e il gioco considera le macchine poco efficaci contro di lui.
+- **Fianchi e spalle**: 23 contro il fianco di un [armigero](pikeman.md), 28 contro il retro.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 25, an [Imperial Pikeman](man-at-arms.md) 28, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Missiles from behind**: rear armour 0, so an arrow in the back does the full 15.
-- **Light cavalry**: rated well against it, and too fast to catch.
+- **Picche e lance di fronte.** Un [armigero](pikeman.md) gli fa 25 danni, un [picchiere imperiale](man-at-arms.md) 28, e di fronte si sgancia dopo un colpo, a meno che non sia a cuneo.
+- **Tiri alle spalle**: con armatura 0 sul retro, una freccia nella schiena fa tutti i suoi 15 danni.
+- **Cavalleria leggera**: il gioco la considera efficace contro di lui, ed è troppo veloce da raggiungere.
 
 ## Consigli <!-- #tips -->
 
-- Charge the enemy's missile troops and flanks, in a Wedge for the first blow.
-- Never leave it standing in a melee; pull it out and charge again.
-- Build The Wickerman to upgrade all your riders at once.
+- Carica le truppe da tiro e i fianchi del nemico, a cuneo per il primo colpo.
+- Non lasciarlo mai fermo in una mischia: tiralo fuori e carica di nuovo.
+- Costruisci l'Uomo di vimini per potenziare tutti i tuoi cavalieri in una volta.

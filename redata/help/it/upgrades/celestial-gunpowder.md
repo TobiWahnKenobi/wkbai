@@ -21,7 +21,7 @@ translation-of: b387327124dd
 
 ## Ruolo <!-- #role -->
 
-The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [mounted hand gunners](../units/mounted-hand-gunner.md).
+La via imperiale alla polvere da sparo, ricercata allo scriptorium: sblocca [moschettieri](../units/gunner.md) e [dragoni](../units/mounted-hand-gunner.md).
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunner
 
 ## Consigli <!-- #tips -->
 
-- Mounted hand gunners come only from this research.
+- I dragoni si ottengono solo con questa ricerca.

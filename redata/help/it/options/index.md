@@ -1,59 +1,59 @@
 ---
-title: Options
+title: Opzioni
 order: 30
 translation-of: 67ac7608e9a7
 ---
 
-# Options <!-- #options -->
+# Opzioni <!-- #options -->
 
-wkbai's settings: graphics, controls and keys, the interface, sound, the display, online play and agent control. Every setting has its own entry in these pages, with what it does, its range and its default, and for graphics what it costs.
+Le impostazioni di wkbai: grafica, comandi e tasti, interfaccia, audio, schermo, gioco online e controllo da agente. Ogni impostazione ha una voce propria in queste pagine: che cosa fa, l'intervallo, il valore predefinito e, per la grafica, quanto pesa.
 
-![The Options screen, Graphics > View and fog](shot:options-view)
+![La schermata Opzioni, Grafica > Vista e nebbia](shot:options-view)
 
-> wkbai: wkbai's other windows (Statistics, Timeline, the map editor's panels, the environment panel and the developer windows) are drawn in Warrior Kings' colours: dark brown windows, bronze title bars, tabs and buttons, gold check marks and sliders, and parchment text.
+> wkbai: le altre finestre di wkbai (Statistiche, Cronologia, i pannelli dell'editor di mappe, il pannello dell'ambiente e le finestre per sviluppatori) sono disegnate nei colori di Warrior Kings: finestre marrone scuro, barre del titolo, schede e pulsanti color bronzo, segni di spunta e cursori dorati, testo color pergamena.
 
-## Opening the options <!-- #opening-the-options -->
+## Aprire le opzioni <!-- #opening-the-options -->
 
-- **From the main menu:** Options.
-- **In a game:** Esc, then Options, or **F10** at any time (the key [`openOptions`](help:key/openOptions) can be changed). The game stays open behind, and most changes show at once.
+- **Dal menu principale:** Opzioni.
+- **Durante una partita:** Esc, poi Opzioni, oppure **F10** in qualsiasi momento (il tasto [`openOptions`](help:key/openOptions) si può cambiare). La partita resta aperta dietro, e quasi tutte le modifiche si vedono subito.
 
-## The tabs <!-- #the-tabs -->
+## Le schede <!-- #the-tabs -->
 
-The top row of tabs holds the groups; Graphics, Controls and Sound have a second row with their pages.
+La fila di schede in alto contiene i gruppi; Grafica, Comandi e Audio hanno una seconda fila con le loro pagine.
 
-| Tab | Pages |
+| Scheda | Pagine |
 |---|---|
-| **Graphics** | [Quality](graphics/quality.md), [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
-| **Controls** | [Keyboard](controls/keyboard.md), [Mouse](controls/mouse.md), [Camera](controls/camera.md) |
-| **Interface** | [Interface](interface.md) |
-| **Sound** | [General](sound.md), [Ambience](ambience.md) |
-| **System** | [System](system.md) |
+| **Grafica** | [Qualità](graphics/quality.md), [Vista e nebbia](graphics/view-fog.md), [Cielo e tempo](graphics/sky-weather.md), [Ombre e luce](graphics/shadows-light.md), [Acqua](graphics/water.md), [Terreno ed erba](graphics/terrain-grass.md), [Modelli](graphics/models.md), [Immagine](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effetti](graphics/effects.md) |
+| **Comandi** | [Tastiera](controls/keyboard.md), [Mouse](controls/mouse.md), [Visuale](controls/camera.md) |
+| **Interfaccia** | [Interfaccia](interface.md) |
+| **Audio** | [Generale](sound.md), [Ambiente](ambience.md) |
+| **Sistema** | [Sistema](system.md) |
 | **Online** | [Online](online.md) |
-| **Agent control** | [Agent control](agent-control.md) |
+| **Controllo da agente** | [Controllo da agente](agent-control.md) |
 
-Each group remembers the page you had open in it. Some settings have no place in the menus at all; they are listed in [settings without a menu](config-file.md).
+Ogni gruppo ricorda la pagina che avevi aperto. Alcune impostazioni non compaiono affatto nei menu; sono elencate in [Impostazioni senza menu](config-file.md).
 
-## The kinds of setting <!-- #the-kinds-of-setting -->
+## I tipi di impostazione <!-- #the-kinds-of-setting -->
 
-- **On / Off:** a button that switches the setting.
-- **Choice:** a button showing the current choice; each click takes the next one, and after the last comes the first again.
-- **Slider:** drag the knob; the value is shown after it.
-- **Text:** a field to type in; a grey hint shows while it is empty, and the default applies then.
-- **Greyed out:** a setting that has no effect with the others as they are (its entry says what it needs).
-- **(after a restart):** the setting is saved with OK, but takes effect the next time wkbai starts.
-- **More than fits:** a scrollbar along the page's right edge: drag it, click the track to jump there, or use the mouse wheel.
+- **Attivato / Disattivato:** un pulsante che accende e spegne l'impostazione.
+- **Scelta:** un pulsante che mostra la scelta attuale; ogni clic passa alla successiva, e dopo l'ultima ricomincia dalla prima.
+- **Cursore:** trascina la manopola; il valore è scritto accanto.
+- **Testo:** un campo in cui scrivere; quando è vuoto mostra un suggerimento in grigio e vale il valore predefinito.
+- **In grigio:** un'impostazione che non ha effetto con le altre come sono ora (la sua voce dice che cosa richiede).
+- **(dopo il riavvio):** l'impostazione viene salvata con OK, ma ha effetto al prossimo avvio di wkbai.
+- **Pagine lunghe:** una barra di scorrimento lungo il bordo destro della pagina: trascinala, fai clic sulla guida per saltare in quel punto o usa la rotella del mouse.
 
-## OK and Cancel <!-- #ok-and-cancel -->
+## OK e Annulla <!-- #ok-and-cancel -->
 
-- **OK** saves every change to the settings file `wkconfig.json` and applies those that need it, such as the sound volumes, the Extend map and the online settings.
-- **Cancel** (or Esc) puts every setting back as it was when you opened the Options, keys included.
+- **OK** salva ogni modifica nel file delle impostazioni `wkconfig.json` e applica quelle che lo richiedono, come i volumi dell'audio, Estendi la mappa e le impostazioni online.
+- **Annulla** (o Esc) riporta ogni impostazione a com'era quando hai aperto le Opzioni, tasti compresi.
 
-## Default <!-- #default -->
+## Predefinito <!-- #default -->
 
-On every Graphics page except Quality, the **Default** button at the bottom left puts that page's settings back to wkbai's defaults. Those are not the settings of your [graphics quality](graphics/quality.md): to get these back, choose the quality again. The other pages are left as they are. OK keeps the change; Cancel undoes it with the rest.
+In ogni pagina della Grafica tranne Qualità, il pulsante **Predefinito** in basso a sinistra riporta le impostazioni di quella pagina ai valori predefiniti di wkbai. Non sono quelli della tua [qualità grafica](graphics/quality.md): per riavere questi ultimi, scegli di nuovo la qualità. Le altre pagine restano come sono. OK conferma la modifica; Annulla la toglie insieme al resto.
 
-## Where to start with graphics <!-- #where-to-start-with-graphics -->
+## Da dove cominciare con la grafica <!-- #where-to-start-with-graphics -->
 
-See [Graphics](graphics/index.md) for what each page does, which settings cost the most, and what to turn down on a slower computer.
+Vedi [Grafica](graphics/index.md) per sapere che cosa fa ogni pagina, quali impostazioni pesano di più e che cosa ridurre su un computer più lento.
 
-> wkbai: the original's Options have a handful of settings on a few pages. wkbai's are its own, many times more, drawn with the original's sliders and buttons. The original's own switches that still matter (Camera Snapping, Single click selects all units, 3D Sound) are here too.
+> wkbai: le Opzioni dell'originale hanno poche impostazioni su poche pagine. Quelle di wkbai sono sue, molte volte più numerose, disegnate con i cursori e i pulsanti dell'originale. Ci sono anche gli interruttori dell'originale che contano ancora (Aggancio della visuale, Un solo clic seleziona tutte le unità, Audio 3D).

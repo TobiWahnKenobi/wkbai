@@ -30,7 +30,7 @@ blueprint: Bishop
 
 ## Ruolo <!-- #role -->
 
-The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathedral-stone.md). He calls down acts of God: visions, blindness, plague, winter, lightning, the wrath of heaven, earthquake and the falling star Wormwood. He has 100 hit points, armour 5 at the front, a 20-point blow and arrow armour.
+Il vescovo è l'alto prelato imperiale della [cattedrale](../buildings/cathedral-stone.md). Invoca gli Atti di Dio: visioni, cecità, peste, inverno, fulmini, l'Ira del Cielo, il terremoto e l'Assenzio, la stella cadente. Ha 100 punti vita, armatura 5 sul fronte, un colpo da 20 e un'armatura contro le frecce.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -77,36 +77,36 @@ The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathe
 
 ## Abilità <!-- #abilities -->
 
-**Where the power comes from.** The acts of God do not use the bishop's own charge but the charge of your Cathedrals (your allies' Cathedrals count too); a cast drains them all. Each Cathedral holds 100 at first, 400 after [Crusade](../upgrades/crusade.md), 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you finish a [Statue of the Archangel](../buildings/michael-statue.md). After Crusade each Cathedral fills by itself at about 0.7 a second. **[Pray for Righteousness](../commands/pray-for-righteousness.md)** at a Cathedral adds about 0.5 a second per bishop, before Crusade too. Acts of God reach 100 m (Blindness 200 m).
+**Da dove viene il potere.** Gli Atti di Dio non consumano la carica del vescovo, ma quella delle tue cattedrali (contano anche quelle degli alleati); ogni invocazione le svuota tutte. Ogni cattedrale contiene all'inizio 100 punti, 400 dopo [Crociata](../upgrades/crusade.md), 1000 dopo [Caccia alle streghe](../upgrades/malleus-maleficarum.md) e 1200 quando termini una [statua dell'Arcangelo](../buildings/michael-statue.md). Dopo Crociata ogni cattedrale si riempie da sola di circa 0,7 al secondo. **[Pregare per la rettitudine](../commands/pray-for-righteousness.md)** in una cattedrale aggiunge circa 0,5 al secondo per vescovo, anche prima di Crociata. Gli Atti di Dio arrivano a 100 m (la cecità a 200 m).
 
-- **[Visions](../commands/inflict-vision.md):** 100. Shows you all the military units of the target's owner.
-- **[Inflict Blindness](../commands/inflict-blindness.md):** 400, after Crusade. Units and buildings within 5 m of the target see nothing for 45 s.
-- **[Inflict Plague](../commands/inflict-plague.md):** 300, after Crusade. The target and up to 13 units within 20 m lose 5-15 hit points every 3 s for 30 s. It can strike your own units too.
-- **[Inflict Fimbulwinter](../commands/inflict-fimblewinter.md):** 300, after Witch Hunt. Every unit within 30 m, of any side, is frozen in place for 60 s.
-- **[Inflict Lightning](../commands/inflict-lightning.md):** 700, needs the Statue. The struck unit loses 400 hit points; units within 12 m lose up to 480, more the closer they are. A struck building catches fire.
-- **[Inflict Wrath of Heaven](../commands/inflict-firestorm.md):** 1000, after Witch Hunt. For 16 s every unit within 30 m loses 8 hit points every 2 s (64 in all), and buildings within 20 m may catch fire.
-- **[Inflict Earthquake](../commands/inflict-earthquake.md):** 900, after Witch Hunt. Every unit and building within 50 m loses 30-120 hit points and 200-420 structure.
-- **[Inflict Wormwood](../commands/inflict-wormwood.md):** 1000, needs the Statue. A falling star lands near the target: buildings within 20 m are smashed, units within 10 m lose about 250 hit points, and every unit within 30 m loses a random part of its hit points, up to all of them.
-- **[Pray](../commands/pray-at-church.md):** at a Church; peasants who go there to worship bring back more (piety 3).
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **[Visioni](../commands/inflict-vision.md):** 100. Ti mostra tutte le unità militari del proprietario del bersaglio.
+- **[Infliggere cecità](../commands/inflict-blindness.md):** 400, dopo Crociata. Le unità e gli edifici entro 5 m dal bersaglio non vedono nulla per 45 s.
+- **[Infliggere la peste](../commands/inflict-plague.md):** 300, dopo Crociata. Il bersaglio e fino a 13 unità entro 20 m perdono 5–15 punti vita ogni 3 s per 30 s. Può colpire anche le tue unità.
+- **[Infliggere il Fimbulvetr](../commands/inflict-fimblewinter.md):** 300, dopo Caccia alle streghe. Ogni unità entro 30 m, di qualsiasi parte, resta congelata sul posto per 60 s.
+- **[Infliggere un fulmine](../commands/inflict-lightning.md):** 700, richiede la statua. L'unità colpita perde 400 punti vita; quelle entro 12 m ne perdono fino a 480, tanti più quanto più sono vicine. Un edificio colpito prende fuoco.
+- **[Infliggere l'Ira del Cielo](../commands/inflict-firestorm.md):** 1000, dopo Caccia alle streghe. Per 16 s ogni unità entro 30 m perde 8 punti vita ogni 2 s (64 in tutto), e gli edifici entro 20 m possono prendere fuoco.
+- **[Infliggere un terremoto](../commands/inflict-earthquake.md):** 900, dopo Caccia alle streghe. Ogni unità ed edificio entro 50 m perde 30–120 punti vita e 200–420 punti di solidità.
+- **[Infliggere l'Assenzio](../commands/inflict-wormwood.md):** 1000, richiede la statua. Una stella cade vicino al bersaglio: gli edifici entro 20 m vengono distrutti, le unità entro 10 m perdono circa 250 punti vita, e ogni unità entro 30 m perde una parte casuale dei suoi punti vita, anche tutti.
+- **[Pregare](../commands/pray-at-church.md):** in una chiesa; i contadini che ci vanno per il culto riportano di più (devozione 3).
+- **Incantesimi a vuoto:** le maledizioni, gli avviluppamenti e le possessioni dei nemici falliscono se il bersaglio è un'unità entro 50 m da lui.
 
-> **wkbai.** Lightning only scratches a building (6% of its strength) but still sets it on fire; in the original game it took a flat 350.
+> **wkbai.** Il fulmine scalfisce appena un edificio (6% della sua solidità), ma lo incendia comunque; nel gioco originale toglieva 350 punti fissi.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Massed armies and towns.** Earthquake, Wormwood, Plague and the Wrath of Heaven hit everything in a wide circle, through armour.
-- **Archers**: his arrow armour and front armour 5 mean an arrow does him nothing from the front. The game rates him well against archers and siege engines.
+- **Eserciti ammassati e città.** Terremoto, Assenzio, peste e Ira del Cielo colpiscono tutto in un ampio cerchio, attraverso qualsiasi armatura.
+- **Arcieri**: con l'armatura contro le frecce e l'armatura frontale 5, una freccia non gli fa nulla di fronte. Il gioco lo considera efficace contro arcieri e macchine d'assedio.
 
 ## Debole contro <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Cavalry and gunners.** A knight does 24 a blow, a bullet 15; he has 100 hit points.
-- **Time.** The big acts need research, a Statue and a lot of prayer.
-- **Crowded fights**: Plague, Fimbulwinter, Lightning, Earthquake and Wormwood hurt your own units in the area too.
+- **Cavalleria e moschettieri.** Un cavaliere gli fa 24 danni a colpo, un proiettile 15; ha 100 punti vita.
+- **Tempo.** Gli atti più potenti richiedono ricerche, una statua e molte preghiere.
+- **Combattimenti affollati**: peste, Fimbulvetr, fulmine, terremoto e Assenzio colpiscono anche le tue unità che si trovano nell'area.
 
 ## Consigli <!-- #tips -->
 
-- Keep a bishop or two praying at a Cathedral all game; that is what fills the pool.
-- Strike before the armies meet, while only the enemy is in the area.
-- Keep bishops well behind the line: 100 hit points do not last.
+- Tieni per tutta la partita un vescovo o due a pregare in una cattedrale: è così che si riempie la riserva.
+- Colpisci prima che gli eserciti si scontrino, finché nell'area c'è solo il nemico.
+- Tieni i vescovi ben dietro la linea: 100 punti vita non durano a lungo.

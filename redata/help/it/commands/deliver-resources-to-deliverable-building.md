@@ -8,15 +8,15 @@ translation-of: 29e414bb03bd
 
 ## Ruolo <!-- #role -->
 
-Carries what a unit holds to a building that takes goods. Gatherers do it by themselves when their load is full; you can also right-click one of your stores while the unit carries something (the cursor shows the delivery cursor).
+Porta quello che un'unità trasporta a un edificio che riceve merci. Chi raccoglie risorse lo fa da solo quando il carico è completo; puoi anche fare clic destro su uno dei tuoi depositi mentre l'unità trasporta qualcosa (il cursore mostra il simbolo della consegna).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Where to:** your [Manor](../buildings/manor.md) (or Keep, Castle, Palace), a [Warehouse](../buildings/warehouse-stone.md) or a [Village](../buildings/village-wood.md). The unit always heads for the nearest of these, whichever you clicked.
-- **Into the stock:** at a Manor-type building or a Warehouse the goods go straight into your stock. At a Village they stay in the village's own store until a [Cart](../units/cart.md) takes them on ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **What arrives:** wood and gold as they are; each stone as 2 materials; food less the share your army eats ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)). When your army eats more than your farmers support, a sign appears over the delivering peasant.
-- **Unloading:** the unit puts everything down at once. A gatherer then goes back to his work; given on its own, the order ends there.
-- **Day of rest:** each delivery counts towards a peasant's seventh trip ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Dove:** nel tuo [maniero](../buildings/manor.md) (o mastio, castello, palazzo), in un [magazzino](../buildings/warehouse-stone.md) o in un [villaggio](../buildings/village-wood.md). L'unità si dirige sempre al più vicino, qualunque sia quello su cui hai fatto clic.
+- **Nelle scorte:** in una residenza o in un magazzino le merci entrano subito nelle tue scorte. In un villaggio restano nel deposito del villaggio finché un [carretto](../units/cart.md) non le porta via ([Portare le risorse del villaggio nelle scorte](transport-resources-from-village-to-global-stocks.md)).
+- **Cosa arriva:** legna e oro così come sono; ogni pietra come 2 materiali; il cibo meno la quota mangiata dal tuo esercito ([la penalità per il consumo di cibo](../mechanics/population-and-food.md#the-upkeep-penalty)). Quando il tuo esercito mangia più di quanto i tuoi coltivatori sostengono, sopra il contadino che consegna compare un simbolo.
+- **Scarico:** l'unità posa tutto in una volta. Poi chi raccoglie risorse torna al suo lavoro; se l'ordine è stato dato da solo, finisce lì.
+- **Giorno di riposo:** ogni consegna conta per il settimo viaggio di un contadino ([chiesa e albero di maggio](../mechanics/peasants-and-work.md#church-and-maypole)).
 
 ## Disponibile in <!-- #offered-by -->
 

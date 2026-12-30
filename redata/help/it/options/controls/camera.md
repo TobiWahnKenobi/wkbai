@@ -1,41 +1,41 @@
 ---
-title: Camera
+title: Visuale
 order: 30
 translation-of: 3ff6eaa206bf
 ---
 
-# Camera <!-- #camera -->
+# Visuale <!-- #camera -->
 
-How the camera moves over the battlefield. How to steer it is explained in [the camera](help:controls/camera).
+Come si muove la visuale sul campo di battaglia. Come guidarla è spiegato in [la visuale](help:controls/camera).
 
-![Controls > Camera](shot:options-camera)
+![Comandi > Visuale](shot:options-camera)
 
-## Movement speed <!-- #movement-speed -->
+## Velocità di spostamento <!-- #movement-speed -->
 
-How fast the view moves over the map with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
+Quanto in fretta la vista si sposta sulla mappa con i tasti freccia o W, A, S, D (e ai bordi della finestra, se è attivato): da 0,1 a 5 volte la velocità normale, predefinito 1.
 
-## Scroll speed (mouse wheel) <!-- #scroll-speed-mouse-wheel -->
+## Velocità dello zoom (rotella del mouse) <!-- #scroll-speed-mouse-wheel -->
 
-How far one notch of the mouse wheel moves the camera up or down (with the fixed camera: how far it zooms): 0.25 to 4 times the usual 2 metres, default 1.
+Di quanto uno scatto della rotella del mouse alza o abbassa la visuale (con la visuale fissa: di quanto cambia lo zoom): da 0,25 a 4 volte i 2 metri normali, predefinito 1.
 
-## Held faster (Shift) <!-- #held-faster-shift -->
+## Più veloce tenendo premuto Maiusc <!-- #held-faster-shift -->
 
-How many times faster the camera moves, and how many times farther a wheel notch takes it, while you hold Shift: 1 to 10, default 3. Each speed above is multiplied by it.
+Quante volte più in fretta si muove la visuale, e quante volte più lontano la porta uno scatto della rotella, mentre tieni premuto Maiusc: da 1 a 10, predefinito 3. Moltiplica entrambe le velocità qui sopra.
 
-## Lowest height above ground <!-- #lowest-height-above-ground -->
+## Altezza minima dal suolo <!-- #lowest-height-above-ground -->
 
-How close to the ground the camera may come, 0.5 to 50 units, default 3.
+Quanto la visuale può avvicinarsi al suolo, da 0,5 a 50 unità, predefinito 3.
 
-## Highest camera height <!-- #highest-camera-height -->
+## Altezza massima della visuale <!-- #highest-camera-height -->
 
-How high the camera may rise, 100 to 3,000 units, default 1,000. High values let you look over the whole map; the View distance on the [View and fog](../graphics/view-fog.md) page decides how much of it is drawn.
+Quanto può salire la visuale, da 100 a 3.000 unità, predefinito 1.000. Con valori alti puoi vedere tutta la mappa dall'alto; quanta ne viene disegnata lo decide la Distanza visiva nella pagina [Vista e nebbia](../graphics/view-fog.md).
 
-## Fixed camera (no free look) <!-- #fixed-camera-no-free-look -->
+## Visuale fissa (senza sguardo libero) <!-- #fixed-camera-no-free-look -->
 
-Off by default. On: the original's fixed camera. It keeps its height above the ground, zooming tilts it to a set angle, and the middle mouse button only turns it round. Off: the free camera, which can look in any direction.
+Disattivato per impostazione predefinita. Attivato: la visuale fissa dell'originale. Mantiene la sua altezza dal suolo, lo zoom la inclina a un angolo stabilito e il tasto centrale del mouse la fa soltanto girare. Disattivato: la visuale libera, che può guardare in ogni direzione.
 
-## Camera Snapping (minimap) <!-- #camera-snapping-minimap -->
+## Aggancio della visuale (minimappa) <!-- #camera-snapping-minimap -->
 
-Off by default, as in the original. Off: a click on the minimap glides the camera there in about a third of a second. On: the camera jumps there at once. Dragging on the minimap follows the mouse either way.
+Disattivato per impostazione predefinita, come nell'originale. Disattivato: un clic sulla minimappa fa scivolare lì la visuale in circa un terzo di secondo. Attivato: la visuale ci salta subito. Trascinando sulla minimappa, la visuale segue il mouse in entrambi i casi.
 
-> wkbai: Camera Snapping is the original's setting, and Fixed camera is the original's camera (its free look is the setting the other way round). The other values are wkbai's own.
+> wkbai: Aggancio della visuale è un'impostazione dell'originale, e Visuale fissa è la visuale dell'originale (il suo sguardo libero è la stessa impostazione al contrario). Gli altri valori sono propri di wkbai.

@@ -1,48 +1,48 @@
 ---
-title: Mods
+title: Mod
 order: 80
 translation-of: 20256ab7471d
 ---
 
-# Mods <!-- #mods -->
+# Mod <!-- #mods -->
 
-The mod manager lists every mod wkbai found and lets you switch each one on or off and choose their order.
+La gestione delle mod elenca tutte le mod trovate da wkbai e ti permette di attivarle o disattivarle una per una e di stabilirne l'ordine.
 
-![The Mods screen with a few mods listed](shot:frontend-mods)
+![La schermata Mod con alcune mod in elenco](shot:frontend-mods)
 
-## Where mods come from <!-- #where-mods-come-from -->
+## Da dove vengono le mod <!-- #where-mods-come-from -->
 
-- **Archives:** `.bcp` files next to the game's `data.bcp` in the game folder.
-- **Folders:** the game folder's `data\` folder, and each mod folder inside the `mods` folder (the setting `modsPath` in `wkconfig.json` can point to another folder, see [settings without a menu](../../options/config-file.md#modspath)).
-- The game's own `data.bcp` is always loaded first, under every mod. The screen's second line says so.
+- **Archivi:** i file `.bcp` accanto al `data.bcp` del gioco, nella cartella del gioco.
+- **Cartelle:** la cartella `data\` nella cartella del gioco e ogni cartella di mod dentro la cartella `mods` (l'impostazione `modsPath` in `wkconfig.json` può indicare un'altra cartella, vedi [impostazioni senza menu](../../options/config-file.md#modspath)).
+- Il `data.bcp` del gioco viene sempre caricato per primo, sotto tutte le mod. Lo ricorda la seconda riga della schermata.
 
-## The list of mods <!-- #the-list-of-mods -->
+## L'elenco delle mod <!-- #the-list-of-mods -->
 
-One row per mod, with its name and version, and under it its description (or what kind of mod it is) and the campaigns it brings. A mod that is on but has a problem shows the problem in red under its name instead. With more mods than fit, the mouse wheel scrolls the list.
+Una riga per ogni mod, con il nome e la versione, e sotto la descrizione (o il tipo di mod) e le campagne che porta con sé. Se una mod attiva ha un problema, al posto della descrizione il problema compare in rosso sotto il nome. Se le mod non ci stanno tutte, scorri l'elenco con la rotella del mouse.
 
-## On and off <!-- #on-and-off -->
+## Attivare e disattivare <!-- #on-and-off -->
 
-The first button of each row switches that mod **On** or **Off**. A mod that is off is greyed and not loaded.
+Il primo pulsante di ogni riga imposta la mod su **Attivato** o **Disattivato**. Una mod disattivata è in grigio e non viene caricata.
 
-## Up and down <!-- #up-and-down -->
+## Su e giù <!-- #up-and-down -->
 
-**Up** and **Down** move a mod in the list. As soon as you move one, the list becomes your own load order: a mod further down overrides the ones above it wherever they change the same file. The line at the top of the screen tells you which order is in use.
+**Su** e **Giù** spostano una mod nell'elenco. Appena ne sposti una, l'elenco diventa il tuo ordine di caricamento: una mod più in basso prevale su quelle sopra ogni volta che cambiano lo stesso file. La riga in cima alla schermata dice quale ordine è in uso.
 
-## Apply <!-- #apply -->
+## Applica <!-- #apply -->
 
-Loads the mods as the list now shows them. It is lit once you have changed something. Changes are not used until you press it.
+Carica le mod così come le mostra ora l'elenco. Si accende quando hai cambiato qualcosa. Le modifiche non valgono finché non lo premi.
 
-## Original order <!-- #original-order -->
+## Ordine originale <!-- #original-order -->
 
-Goes back to the original game's rule: each file comes from whichever archive or folder has the newest copy of it, whatever the list's order. It is lit only while your own order is in use; press Apply afterwards.
+Torna alla regola del gioco originale: ogni file viene dall'archivio o dalla cartella che ne ha la copia più recente, qualunque sia l'ordine dell'elenco. È acceso solo mentre è in uso il tuo ordine; dopo, premi «Applica».
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Returns to the [main menu](main.md) without applying changes you haven't applied. Esc does the same.
+Torna al [menu principale](main.md) senza applicare le modifiche in sospeso. Esc fa lo stesso.
 
 ## Consigli <!-- #tips -->
 
-- If two mods fight over the same file, put the one you want to win further down.
-- In multiplayer, a mod that changes the game's rules must match the host's; mods that only change looks or sounds are free. The host chooses how strict that is, see [the host's settings](multiplayer/host.md#mods).
+- Se due mod si contendono lo stesso file, metti più in basso quella che vuoi far prevalere.
+- Nel multigiocatore, una mod che cambia le regole del gioco deve coincidere con quella dell'ospitante; le mod che cambiano solo l'aspetto o i suoni sono libere. Quanto essere severi lo decide l'ospitante, vedi [le impostazioni dell'ospitante](multiplayer/host.md#mods).
 
-> wkbai: the original game has no mod manager; it simply reads every archive and the `data` folder, the newest file winning. wkbai keeps that as the Original order.
+> wkbai: il gioco originale non ha una gestione delle mod; legge semplicemente tutti gli archivi e la cartella `data`, e prevale il file più recente. In wkbai questo comportamento rimane come «Ordine originale».

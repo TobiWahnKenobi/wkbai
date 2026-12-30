@@ -1,33 +1,33 @@
 ---
-title: Interface
+title: Interfaccia
 order: 30
 translation-of: 1359fa07c4a5
 ---
 
-# Interface <!-- #interface -->
+# Interfaccia <!-- #interface -->
 
-What the in-game screen shows over the battlefield. All five are on by default.
+Che cosa mostra la schermata di gioco sopra il campo di battaglia. Tutte e cinque le voci sono attivate per impostazione predefinita.
 
-![The Interface page](shot:options-interface)
+![La pagina Interfaccia](shot:options-interface)
 
-## Show hero names <!-- #show-hero-names -->
+## Mostra i nomi degli eroi <!-- #show-hero-names -->
 
-Heroes (units that have made a name for themselves in battle) carry their name over their heads, in their player's colour, fading with distance and hidden in the fog of war. Off: no names over units.
+Gli eroi (unità che si sono fatte un nome in battaglia) portano il loro nome sopra la testa, nel colore del loro giocatore; il nome sbiadisce con la distanza ed è nascosto nella nebbia di guerra. Disattivato: nessun nome sopra le unità.
 
-## Show unit names on hover <!-- #show-unit-names-on-hover -->
+## Mostra i nomi delle unità sotto il cursore <!-- #show-unit-names-on-hover -->
 
-The unit under the mouse gets a one-line tooltip with its name, its type and its kills. Off: no tooltip.
+L'unità sotto il mouse mostra una riga con il suo nome, il suo tipo e i nemici che ha ucciso. Disattivato: nessuna descrizione.
 
-## Timeline (F7) told as a chronicle <!-- #timeline-f7-told-as-a-chronicle -->
+## Cronologia (F7) narrata come una cronaca <!-- #timeline-f7-told-as-a-chronicle -->
 
-The timeline window (F7) opens on its chronicle: the game's battles, the settlements founded and razed and the fall of heroes, told as a historian's journal, oldest first. Off: it opens on the statistics, newest first. The window's own Chronicle and Statistics buttons switch between the two and set this too.
+La finestra della cronologia (F7) si apre sulla cronaca: le battaglie della partita, gli insediamenti fondati e rasi al suolo e la caduta degli eroi, narrati come nel diario di uno storico, dal più vecchio al più recente. Disattivato: si apre sulle statistiche, dalle più recenti. I pulsanti Cronaca e Statistiche della finestra passano dall'una all'altra e cambiano anche questa impostazione.
 
-## Building health bars <!-- #building-health-bars -->
+## Barre della vita degli edifici <!-- #building-health-bars -->
 
-A bar over each building you have selected or that is under the mouse shows its state: full and green when unharmed, through yellow to red as it is damaged. Off: no bars.
+Una barra sopra ogni edificio selezionato o sotto il mouse ne mostra lo stato: piena e verde quando è intatto, poi gialla e infine rossa man mano che subisce danni. Disattivato: nessuna barra.
 
-## Wind gauge (direction and strength) <!-- #wind-gauge-direction-and-strength -->
+## Anemometro (direzione e forza) <!-- #wind-gauge-direction-and-strength -->
 
-While the game's [wind](../ui/frontend/skirmish/wind.md) blows, a small dial at the top right, below your resources, shows where it comes from and how strong it is ([the wind gauge](../ui/hud/top-bar.md#wind-gauge)). Off: no dial. Games without the wind never show it.
+Quando nella partita soffia il [vento](../ui/frontend/skirmish/wind.md), un piccolo quadrante in alto a destra, sotto le tue risorse, mostra da dove viene e quanto è forte ([l'anemometro](../ui/hud/top-bar.md#wind-gauge)). Disattivato: nessun quadrante. Nelle partite senza vento non compare mai.
 
-> wkbai: building health bars come from Warrior Kings' manual; hero names, the tooltips, the chronicle and the wind gauge are wkbai's own [unit history](help:mechanic/unit-history).
+> wkbai: le barre della vita degli edifici vengono dal manuale di Warrior Kings; i nomi degli eroi, le descrizioni, la cronaca e l'anemometro sono propri di wkbai e della sua [storia delle unità](help:mechanic/unit-history).

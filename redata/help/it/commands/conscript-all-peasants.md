@@ -12,14 +12,14 @@ translation-of: 1dedbdef60ff
 
 ## Ruolo <!-- #role -->
 
-Arms every peasant you have as [Militia](../units/militia.md) at once, from your Manor, Keep, Castle or Palace.
+Arma in una volta sola tutti i tuoi contadini come [miliziani](../units/militia.md), dal tuo maniero, mastio, castello o palazzo.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Button:** it appears only once your player is allowed militia, and in the shipped game set nothing grants that (the research that would is offered by no building). So in a normal game you won't see this button unless a map or mod unlocks it. Arm selected peasants with [Conscript Peasant into Militia](convert-to-militia.md) instead.
-- **Confirm:** a box asks first; *Yes* goes ahead.
-- **Who:** every [Peasant](../units/peasant.md) you own, wherever he is. Each drops his work, walks to his nearest Manor, Keep, Castle or Palace or [Village](../buildings/village-wood.md), and after about 2 seconds there becomes militia.
-- **Their jobs:** the game counts how many were farming, woodcutting, keeping shop or building. When the militia go back to work, they are shared out over farms, shops and trees by those counts.
+- **Pulsante:** compare solo quando al tuo giocatore è permessa la milizia, e nei dati di gioco forniti niente la concede (la ricerca che lo farebbe non è offerta da nessun edificio). In una partita normale quindi non vedrai questo pulsante, a meno che una mappa o una mod non lo sblocchi. Per armare i contadini selezionati usa invece [Arruolare contadini nella milizia](convert-to-militia.md).
+- **Conferma:** prima una finestra chiede conferma; con *Sì* si procede.
+- **Chi:** tutti i tuoi [contadini](../units/peasant.md), ovunque siano. Ognuno lascia il lavoro, va al maniero, mastio, castello, palazzo o [villaggio](../buildings/village-wood.md) più vicino tra i tuoi e lì, dopo circa 2 secondi, diventa un miliziano.
+- **I loro lavori:** il gioco conta quanti coltivavano, tagliavano legna, gestivano una bottega o costruivano. Quando i miliziani tornano al lavoro, vengono distribuiti tra fattorie, botteghe e alberi secondo quei numeri.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Arms every peasant you have as [Militia](../units/militia.md) at once, from your
 
 ## Consigli <!-- #tips -->
 
-- A last resort: while the town is under arms, nobody gathers resources.
-- [Convert all Militia into Peasants](demob-all-militia.md) sends them all back.
+- Un'ultima risorsa: finché la città è in armi, nessuno raccoglie risorse.
+- [Rimandare tutta la milizia nei campi](demob-all-militia.md) li rimanda tutti al lavoro.

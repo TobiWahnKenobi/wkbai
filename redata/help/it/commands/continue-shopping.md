@@ -12,7 +12,7 @@ translation-of: 0d535457c693
 
 ## Ruolo <!-- #role -->
 
-Starts trade again at a [paused](pause-shopping.md) [Shop](../buildings/shop-stone.md). Its keeper goes back to turning materials into gold ([Trade at Shop](shop.md)). The button shows only while the shop is paused.
+Fa riprendere il commercio in una [bottega](../buildings/shop-stone.md) [ferma](pause-shopping.md). Il bottegaio torna a trasformare materiali in oro ([Commerciare alla bottega](shop.md)). Il pulsante si vede solo mentre la bottega è ferma.
 
 ## Disponibile in <!-- #offered-by -->
 

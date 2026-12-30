@@ -27,20 +27,20 @@ blueprint: Cathedral Stone
 
 ## Ruolo <!-- #role -->
 
-The cathedral trains bishops and inquisitors and researches [Shield of God](../upgrades/masonry.md), [Surgery](../upgrades/surgery.md), the [Crusade](../upgrades/crusade.md) and the [Crossbow](../upgrades/crossbow.md). It turns your Keep into the Imperial Castle.
+La cattedrale addestra vescovi e inquisitori e offre le ricerche [Scudo di Dio](../upgrades/masonry.md), [Chirurgia](../upgrades/surgery.md), [Crociata](../upgrades/crusade.md) e [Balestra](../upgrades/crossbow.md). Trasforma il tuo mastio nel castello imperiale.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Piety.** After the [Crusade](../upgrades/crusade.md) every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute). Each holds up to 100 before the Crusade, 400 after it, 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you build the [Statue of the Archangel](michael-statue.md).
-- **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Earthquake](../commands/inflict-earthquake.md) 900 (after Witch Hunt), [Inflict Lightning](../commands/inflict-lightning.md) 700 (with the Statue). The [Bishop's page](../units/bishop.md) has them all.
-- **Imperial Castle:** finishing it turns your Keep into the Imperial Castle.
+- **Devozione.** Dopo la [Crociata](../upgrades/crusade.md) ogni cattedrale accumula devozione: 1,4 ogni 1,9 secondi (circa 44 al minuto). Ciascuna ne contiene fino a 100 prima della Crociata, 400 dopo, 1000 dopo la [Caccia alle streghe](../upgrades/malleus-maleficarum.md) e 1200 quando costruisci la [statua dell'Arcangelo](michael-statue.md).
+- **Atti di Dio.** I [vescovi](../units/bishop.md) spendono la devozione di tutte le tue cattedrali messe insieme: [Visioni](../commands/inflict-vision.md) 100, [Infliggere la peste](../commands/inflict-plague.md) 300, [Infliggere cecità](../commands/inflict-blindness.md) 400, [Infliggere un terremoto](../commands/inflict-earthquake.md) 900 (dopo la Caccia alle streghe), [Infliggere un fulmine](../commands/inflict-lightning.md) 700 (con la statua). Li trovi tutti nella [pagina del vescovo](../units/bishop.md).
+- **Castello imperiale:** una volta terminata, trasforma il tuo mastio nel castello imperiale.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 1000.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** a prova di fuoco. Le frecce infuocate non incendiano l'edificio; possono ancora farlo una spia che appicca il fuoco, il fuoco greco e i fulmini.
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -71,6 +71,6 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 
 ## Consigli <!-- #tips -->
 
-- The Crusade opens the Statue of the Archangel and the first acts of God.
-- One Cathedral holds 400 piety: build more to save up for the great acts.
-- The [Crossbow](../upgrades/crossbow.md) makes everyone in your forts and towers shoot.
+- La Crociata apre la strada alla statua dell'Arcangelo e ai primi atti di Dio.
+- Una cattedrale contiene 400 punti di devozione: costruiscine altre per mettere da parte quanto serve ai grandi atti.
+- Con la [Balestra](../upgrades/crossbow.md) tirano tutti gli occupanti dei tuoi forti e delle tue torri.

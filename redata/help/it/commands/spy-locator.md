@@ -12,13 +12,13 @@ translation-of: 2acd83de26b9
 
 ## Ruolo <!-- #role -->
 
-Shows you where all your [Spies](../units/spy.md) are, so you can find them on the map.
+Ti mostra dove sono tutte le tue [spie](../units/spy.md), così le trovi sulla mappa.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select your [Tavern](../buildings/tavern-wood.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Spies on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Come darlo:** seleziona la tua [taverna](../buildings/tavern-wood.md) e fai clic sul pulsante.
+- **Cosa succede:** per 2 secondi, sulla minimappa, un cerchio bianco si stringe su ciascuna delle tue spie. Le mostra tutte, ovunque siano.
+- Non le seleziona e non sposta la visuale.
 
 ## Disponibile in <!-- #offered-by -->
 

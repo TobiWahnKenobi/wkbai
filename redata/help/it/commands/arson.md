@@ -8,16 +8,16 @@ translation-of: f8ca37e3e33a
 
 ## Ruolo <!-- #role -->
 
-Sets an enemy building on fire. [Spies](../units/spy.md), [Mercenaries](../units/mercenary.md), [Barbarians](../units/barbarian.md) and [Vandavar Barbarians](../units/vandavar.md) can do it.
+Dà fuoco a un edificio nemico. Possono farlo le [spie](../units/spy.md), i [mercenari](../units/mercenary.md), i [barbari](../units/barbarian.md) e i [barbari vandavar](../units/vandavar.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click an enemy building that is still standing. The cursor shows the arson sign.
-- **Formations:** a formation breaks up, and every member goes to burn the target.
-- **Time:** the unit goes right up to the building and works on it for 15 seconds; a bar counts down.
-- **Effect:** a building not yet on fire catches fire and loses 5 strength at once. Its owner gets an orange circle on his minimap and a warning sound. A building already burning burns harder, up to the fire's maximum. The fire then keeps damaging it (see [Fire](../mechanics/buildings-and-construction.md#fire)).
-- **Spies:** for 8 seconds after a spy sets a fire, computer players' defences can notice him, disguise or not.
-- **Counter:** peasants on [Extinguish Fire](extinguish.md) put fires out.
+- **Come darlo:** seleziona le unità e fai clic destro su un edificio nemico ancora in piedi. Il cursore mostra il simbolo dell'incendio.
+- **Formazioni:** una formazione si scioglie e tutti i suoi membri vanno a incendiare il bersaglio.
+- **Tempo:** l'unità arriva a ridosso dell'edificio e ci lavora per 15 secondi; una barra segna il tempo che resta.
+- **Effetto:** un edificio che non brucia ancora prende fuoco e perde subito 5 di solidità. Il proprietario vede un cerchio arancione sulla minimappa e sente un suono d'allarme. Un edificio già in fiamme brucia più forte, fino al massimo dell'incendio. Poi il fuoco continua a danneggiarlo (vedi [Incendi](../mechanics/buildings-and-construction.md#fire)).
+- **Spie:** per 8 secondi dopo che una spia ha appiccato un incendio, le difese dei giocatori IA possono notarla, travestita o no.
+- **Contromisura:** i contadini con l'ordine [Spegnere l'incendio](extinguish.md) domano le fiamme.
 
 ## Disponibile in <!-- #offered-by -->
 

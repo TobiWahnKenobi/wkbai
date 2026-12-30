@@ -32,22 +32,22 @@ blueprint: Mangonel Boat
 
 ## Ruolo <!-- #role -->
 
-The Carrack is a warship with a catapult: 600 hit points, armour 19 all round and 35-point stones (25 to buildings) about every 8 seconds, from 15 m out to 150 m. It is built at the [Dock](../buildings/dock-wood.md) for 600 wood and 70 gold. It carries no passengers.
+La caracca è una nave da guerra con una catapulta: 600 punti vita, armatura 19 su ogni lato e pietre da 35 (25 contro gli edifici) ogni 8 secondi circa, da 15 m fino a 150 m di distanza. Si costruisce al [porto](../buildings/dock-wood.md) per 600 legna e 70 oro. Non trasporta passeggeri.
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** it never runs out of stones. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **[Repair (Docking)](../commands/docking.md):** at your own or an ally's Dock, a damaged Carrack is mended by 10 hit points a second, for 1 wood each, until it is whole.
+- **[Fuoco (mangano)](../commands/fire-mangonel.md):** non resta mai senza pietre. Ogni pietra ferisce anche tutte le unità entro 8 m dal punto d'impatto, comprese le tue e quelle dei tuoi alleati, per un decimo del suo danno meno l'armatura di ciascuna.
+- **[Riparare (in porto)](../commands/docking.md):** in un porto tuo o di un alleato, una caracca danneggiata recupera 10 punti vita al secondo, per 1 legna ciascuno, finché non è come nuova.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Buildings and troops along the shore**, from 150 m, beyond most towers.
-- **Archers ashore**: arrows do little through armour 19.
+- **Edifici e truppe lungo la costa**, da 150 m, oltre la gittata della maggior parte delle torri.
+- **Arcieri a terra**: le frecce fanno poco contro un'armatura di 19.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Enemy fire from close by**: it can't hit anything nearer than 15 m.
-- It is a poor fighter alongside: its own melee blow is 20.
+- **Tiri nemici da vicino**: non può colpire nulla a meno di 15 m.
+- Fianco a fianco combatte male: il suo colpo in corpo a corpo vale solo 20.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -81,6 +81,6 @@ The Carrack is a warship with a catapult: 600 hit points, armour 19 all round an
 
 ## Consigli <!-- #tips -->
 
-- Use it to batter buildings along the shore from out of their reach.
-- Sail it back to a Dock to repair between attacks.
-- Mind the splash when your own troops fight on the beach.
+- Usala per demolire gli edifici sulla costa restando fuori dalla loro portata.
+- Tra un attacco e l'altro riportala in porto a riparare.
+- Attenzione al danno ad area quando le tue truppe combattono sulla spiaggia.

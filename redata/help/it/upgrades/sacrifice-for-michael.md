@@ -20,7 +20,7 @@ translation-of: e85a42c1ecb2
 
 ## Ruolo <!-- #role -->
 
-Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it, the [Archangel](../units/michael.md) comes to fight for you. It takes 600 seconds.
+Si compie presso la [statua dell'Arcangelo](../buildings/michael-statue.md): al termine, l'[Arcangelo](../units/michael.md) viene a combattere per te. Dura 600 secondi.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -48,4 +48,4 @@ Made at the [Statue of the Archangel](../buildings/michael-statue.md): after it,
 
 ## Consigli <!-- #tips -->
 
-- Defend the statue while the sacrifice runs.
+- Difendi la statua finché il sacrificio è in corso.

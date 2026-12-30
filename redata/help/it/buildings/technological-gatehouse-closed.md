@@ -23,18 +23,18 @@ blueprint: Technological Gatehouse Closed
 
 ## Ruolo <!-- #role -->
 
-The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for your own units and blocks the way when closed.
+La porta delle mura merlate è il varco nelle mura merlate: solidità 700. Si apre per le tue unità e, quando è chiusa, sbarra la strada.
 
 ## Effetto <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-technological-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-technological-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Una porta nel muro.** Se è aperta ([Aprire](../commands/open-technological-gatehouse.md)) le tue truppe ci passano; se è chiusa ([Chiudere](../commands/close-technological-gatehouse.md)) sbarra la strada come il muro.
+- **Non tira** e non può ospitare un presidio. Per coprirla, trasforma in torri i tratti di muro accanto.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 700.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 700.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -64,5 +64,5 @@ The Gatehouse Battlements is the gate in Battlements: strength 700. It opens for
 
 ## Consigli <!-- #tips -->
 
-- Keep it closed when the enemy is near.
-- Raise the sections on either side into Battlement Towers.
+- Tienila chiusa quando il nemico è vicino.
+- Trasforma in torri delle mura merlate i tratti ai due lati.

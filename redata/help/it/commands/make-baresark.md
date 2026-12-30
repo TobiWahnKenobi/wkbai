@@ -12,18 +12,18 @@ translation-of: cd34f27f9260
 
 ## Ruolo <!-- #role -->
 
-The [Succubus](../units/succubus.md) drives a few soldiers into a berserker rage for 50 seconds: they hit harder and faster but guard themselves worse, and they leave their side to attack whatever is near.
+La [succube](../units/succubus.md) scatena in alcuni soldati una furia berserker per 50 secondi: colpiscono più forte e più in fretta ma si difendono peggio, e lasciano la loro parte per attaccare chiunque sia vicino.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character). Click the button, then the target.
-- **Range:** 50 m.
-- **Area:** up to four units that can rage, of **any side, yours included**, within 20 m of the succubus, the ones nearest the target first. Most soldiers, militia, scouts, mercenaries, the Gibbering Horde and the Undead Legion can rage; peasants, clerics and siege engines can't.
-- **Effect:** each raging unit gains a quarter more hit points, a quarter more melee damage, attacks a quarter faster and moves a little faster, but loses a quarter of its armour. It joins the map's barbarians, can't be selected and attacks the units around it.
-- **Duration:** 50 s; then the unit goes back to its own side. The extra hit points stay. A unit can rage again only after it has calmed down.
-- **Cost:** you need 60 mana; it costs 60 mana for each unit that rages. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the spell fizzles and the 60 mana are lost.
+- **Bersaglio:** un'unità nemica (un personaggio). Fai clic sul pulsante, poi sul bersaglio.
+- **Portata:** 50 m.
+- **Area:** fino a quattro unità che possono infuriarsi, di **qualsiasi parte, comprese le tue**, entro 20 m dalla succube, a partire dalle più vicine al bersaglio. Possono infuriarsi la maggior parte dei soldati, i miliziani, gli esploratori, i mercenari, l'Orda farneticante e la Legione di non morti; contadini, religiosi e macchine d'assedio no.
+- **Effetto:** ogni unità infuriata guadagna un quarto di punti vita e un quarto di danni nel corpo a corpo, attacca più in fretta di un quarto e si muove un po' più veloce, ma perde un quarto dell'armatura. Passa ai barbari della mappa, non si può selezionare e attacca le unità intorno.
+- **Durata:** 50 s; poi l'unità torna dalla sua parte. I punti vita in più restano. Un'unità può infuriarsi di nuovo solo dopo essersi calmata.
+- **Costo:** servono 60 di mana; ne costa 60 per ogni unità che si infuria. La barra di mana della succube è di 60 e si ricarica di 2 ogni 1,9 s (circa un minuto da vuota a piena). I carri di rifornimenti non la ricaricano.
+- **Limiti:** l'incantesimo rivela il suo vero aspetto per 8 s.
+- **Contromisura:** se entro 50 m dal bersaglio c'è un [monaco](../units/monk.md), un [inquisitore](../units/inquisitor.md), un [arcidruido](../units/arch-druid.md) o una [somma sacerdotessa](../units/high-priestess.md) del nemico, l'incantesimo svanisce e i 60 di mana vanno persi.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ The [Succubus](../units/succubus.md) drives a few soldiers into a berserker rage
 
 ## Consigli <!-- #tips -->
 
-- Keep your own soldiers more than 20 m away from the succubus when she casts, or they go berserk too.
+- Tieni i tuoi soldati a più di 20 m dalla succube quando lancia l'incantesimo, altrimenti si infuriano anche loro.

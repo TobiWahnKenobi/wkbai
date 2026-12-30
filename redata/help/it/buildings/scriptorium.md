@@ -27,19 +27,19 @@ blueprint: Scriptorium
 
 ## Ruolo <!-- #role -->
 
-The scriptorium researches [Greek Fire](../upgrades/greek-fire.md), [Gunpowder](../upgrades/celestial-gunpowder.md), [Witch Hunt](../upgrades/malleus-maleficarum.md) and the bayonet. It needs a Cathedral and an Observatory, and it turns your Castle into a Palace.
+Nello scriptorium ricerchi [Fuoco greco](../upgrades/greek-fire.md), [Polvere da sparo](../upgrades/celestial-gunpowder.md), [Caccia alle streghe](../upgrades/malleus-maleficarum.md) e la baionetta. Richiede una cattedrale e un osservatorio, e trasforma il tuo castello in un palazzo.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Research:** Greek Fire, Gunpowder, Witch Hunt and the bayonet (see the list below).
-- **Palace:** finishing it turns your Castle into a Palace: Imperial if your Castle is Imperial, else Renaissance ([the five paths](../mechanics/alignment.md#the-five-paths)).
+- **Ricerche:** Fuoco greco, Polvere da sparo, Caccia alle streghe e Baionetta (vedi l'elenco più sotto).
+- **Palazzo:** una volta terminato, trasforma il tuo castello in un palazzo: imperiale se il castello è imperiale, altrimenti rinascimentale ([le cinque vie](../mechanics/alignment.md#the-five-paths)).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 2,5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -64,9 +64,9 @@ The scriptorium researches [Greek Fire](../upgrades/greek-fire.md), [Gunpowder](
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- [Greek Fire](../upgrades/greek-fire.md) makes your trebuchets set buildings alight.
+- Con il [fuoco greco](../upgrades/greek-fire.md) i tuoi trabucchi incendiano gli edifici.

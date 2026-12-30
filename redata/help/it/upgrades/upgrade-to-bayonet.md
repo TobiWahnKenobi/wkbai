@@ -21,7 +21,7 @@ translation-of: 72b07f47b80e
 
 ## Ruolo <!-- #role -->
 
-A research at the University or Scriptorium that gives your gunners a plug bayonet, so they can fight hand to hand as well as shoot. Existing gunners get it too.
+Una ricerca dell'università o dello scriptorium che dà ai tuoi moschettieri una baionetta a tappo, così possono combattere anche corpo a corpo oltre che sparare. La ricevono anche i moschettieri già esistenti.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -50,4 +50,4 @@ A research at the University or Scriptorium that gives your gunners a plug bayon
 
 ## Consigli <!-- #tips -->
 
-- See the [Gunner (with Bayonet)](../units/gunner-bayonet.md) page for switching between the two.
+- Per passare da un modo all'altro, vedi la pagina [Moschettiere con baionetta](../units/gunner-bayonet.md).

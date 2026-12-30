@@ -21,7 +21,7 @@ translation-of: 3bfdc1a766cd
 
 ## Ruolo <!-- #role -->
 
-A Guildhall research that gives your archers burning arrows.
+Una ricerca della sede delle gilde che dà ai tuoi arcieri frecce infuocate.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that gives your archers burning arrows.
 
 ## Consigli <!-- #tips -->
 
-- Burning arrows are good against wooden buildings and engines.
+- Le frecce infuocate sono efficaci contro edifici e macchine d'assedio di legno.

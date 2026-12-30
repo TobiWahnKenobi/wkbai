@@ -1,56 +1,56 @@
 ---
-title: In-game menu
+title: Menu di gioco
 order: 120
 translation-of: cc437b3f359b
 ---
 
-# In-game menu <!-- #in-game-menu -->
+# Menu di gioco <!-- #in-game-menu -->
 
-Press **Esc** during a game (the key is [`openMenu`](help:key/openMenu), and can be changed). A gold-framed column of buttons opens over the darkened battlefield. Press Esc again, or Return To Game, to close it.
+Durante una partita premi **Esc** (il tasto è [`openMenu`](help:key/openMenu) e si può cambiare). Sul campo di battaglia oscurato si apre una colonna di pulsanti dalla cornice dorata. Per chiuderla premi di nuovo Esc o «Torna alla partita».
 
-![The in-game menu over a running game](shot:frontend-ingame)
+![Il menu di gioco sopra una partita in corso](shot:frontend-ingame)
 
-## Game paused <!-- #game-paused -->
+## Partita in pausa <!-- #game-paused -->
 
-In single player the game stops while the menu is open, and the menu says so at the top. In multiplayer the game goes on for everyone.
+Se giochi da solo, la partita si ferma finché il menu è aperto, e il menu lo segnala in alto. Nel multigiocatore la partita continua per tutti.
 
-## Return To Game <!-- #return-to-game -->
+## Torna alla partita <!-- #return-to-game -->
 
-Closes the menu and goes back to the game.
+Chiude il menu e riprende la partita.
 
-## Save Game <!-- #save-game -->
+## Salva partita <!-- #save-game -->
 
-Saves the game. The first time it asks for a name ([Save Game As](save.md)); after that it saves over the same name at once. Grey when you can't save: as a guest in another player's game.
+Salva la partita. La prima volta ti chiede un nome ([Salva con nome](save.md)); poi salva subito con lo stesso nome. È grigio quando non puoi salvare, cioè da invitato nella partita di un altro.
 
-## Save Game As <!-- #save-game-as -->
+## Salva con nome <!-- #save-game-as -->
 
-Saves under a new name, see [Save Game As](save.md).
+Salva con un nuovo nome, vedi [Salva con nome](save.md).
 
-## Load Game <!-- #load-game -->
+## Carica partita <!-- #load-game -->
 
-Opens [Load Game](load.md) to load a saved game or a replay instead.
+Apre [Carica partita](load.md), per passare a un salvataggio o a una registrazione.
 
-## Restart Level <!-- #restart-level -->
+## Ricomincia livello <!-- #restart-level -->
 
-Asks first, then starts the same map again from its beginning, with the same setup.
+Chiede conferma, poi fa ripartire la stessa mappa dall'inizio, con le stesse impostazioni.
 
-## Options <!-- #options -->
+## Opzioni <!-- #options -->
 
-Opens the [Options](../../options/index.md). Most settings take effect as soon as you press OK, while the game stays open behind.
+Apre le [opzioni](../../options/index.md). La maggior parte delle impostazioni ha effetto appena premi «OK», mentre dietro la partita resta aperta.
 
-## Exit To Main Menu <!-- #exit-to-main-menu -->
+## Esci al menu principale <!-- #exit-to-main-menu -->
 
-Asks first, then ends the game and returns to the [main menu](main.md). In a campaign province, leaving like this doesn't conquer it.
+Chiede conferma, poi termina la partita e torna al [menu principale](main.md). Se esci così da una provincia della campagna, non la conquisti.
 
-## Exit To Windows <!-- #exit-to-windows -->
+## Esci a Windows <!-- #exit-to-windows -->
 
-Asks first, then closes wkbai.
+Chiede conferma, poi chiude wkbai.
 
-Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) during a game opens this menu with the same question, as Esc would (a single-player game pauses): **Yes** quits, **No** (or Esc) closes the menu and the game goes on.
+Se durante una partita chiudi la finestra di wkbai (con il pulsante di chiusura, con Alt+F4 o con «Chiudi» dalla barra delle applicazioni), si apre questo menu, come con Esc, con la stessa domanda (se giochi da solo, la partita va in pausa): **Sì** esce, **No** (o Esc) chiude il menu e la partita continua.
 
 ## Consigli <!-- #tips -->
 
-- Esc closes whatever is open first: a question, then a screen opened from this menu, then the menu itself.
-- The briefing and objective windows of a level stay under the menu while it is open and can't be clicked until it closes; see [the in-game screen](help:ui/hud).
+- Esc chiude per prima la cosa aperta per ultima: una domanda, poi una schermata aperta da questo menu, poi il menu stesso.
+- Finché il menu è aperto, le finestre con le istruzioni e gli obiettivi di un livello restano sotto di esso e non si possono cliccare; vedi [la schermata di gioco](help:ui/hud).
 
-> wkbai: the menu has the original's entries and look. Restart Level, Exit To Main Menu and Exit To Windows ask before acting, as the original does.
+> wkbai: il menu ha le voci e l'aspetto dell'originale. «Ricomincia livello», «Esci al menu principale» ed «Esci a Windows» chiedono conferma prima di agire, come nell'originale.

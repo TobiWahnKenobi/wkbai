@@ -1,62 +1,62 @@
 ---
-title: The in-game screen
+title: La schermata di gioco
 order: 10
 translation-of: b824286c97cd
 ---
 
-# The in-game screen <!-- #the-in-game-screen -->
+# La schermata di gioco <!-- #the-in-game-screen -->
 
-![The whole screen in a skirmish, a peasant selected](shot:hud-overview)
+![L'intero schermo durante una schermaglia, con un contadino selezionato](shot:hud-overview)
 
-The battlefield fills the window. The interface sits around its edges, so the middle stays free for the view.
+Il campo di battaglia riempie la finestra. L'interfaccia sta lungo i bordi, così il centro resta libero.
 
-## The parts <!-- #the-parts -->
+## Le parti <!-- #the-parts -->
 
-| Where | What | Page |
+| Dove | Che cosa | Pagina |
 |---|---|---|
-| Along the top | **The top bar.** At the left: Settings, Mission Objectives, Global Diplomacy, Diplomacy and Tributes. At the right: your colour, population, food, wood and gold. | [Top bar](top-bar.md) |
-| Under the top bar, left | **The speed line:** the game speed, or "Paused". | [Top bar](top-bar.md#game-speed-line) |
-| Under the top bar, right | **The weather line:** time of day, season, weather and temperature, when they are switched on. | [Top bar](top-bar.md#weather-line) |
-| Top right, below the resources | **The wind gauge:** where the wind comes from and how strong it is, when the game has wind. | [Top bar](top-bar.md#wind-gauge) |
-| Under the top bar, middle | **Notices:** diplomacy news and tributes, in the colour of the player concerned. | [Chat and notices](chat.md#notices) |
-| Upper left | **The build menu** (a builder selected), or **the train and research buttons** (a building selected). | [Command buttons](command-panel.md) |
-| Lower left | **The selection panel:** the selected unit or building turning in its window, its hit points, its name and its stats, with the command buttons around the rim. | [Selection panel](selection-panel.md) |
-| Lower left, in the selection panel | **The formation pad** (a formation selected). | [Command buttons](command-panel.md#formation-buttons) |
-| Lower right | **The minimap** with its four buttons, and above it the **peasant activity** tubes. | [Minimap](minimap.md), [Peasant activity](peasant-activity.md) |
-| Left, a tenth of the way down | **Chat lines** (multiplayer). | [Chat and notices](chat.md) |
-| On the battlefield | Health rings, building health bars, hero names, range circles, order flags. | [On the battlefield](world-markers.md) |
-| Anywhere | **Windows:** game texts and briefings, mission objectives, the diplomacy windows, statistics and the timeline. | [Text windows](text-windows.md), [Diplomacy windows](diplomacy-window.md), [Statistics and timeline](chronicle.md) |
+| Lungo il lato superiore | **La barra superiore.** A sinistra: Impostazioni, Obiettivi della missione, Diplomazia globale, Diplomazia e Tributi. A destra: il tuo colore, la popolazione, il cibo, la legna e l'oro. | [Barra superiore](top-bar.md) |
+| Sotto la barra superiore, a sinistra | **La riga della velocità:** la velocità di gioco, o «In pausa». | [Barra superiore](top-bar.md#game-speed-line) |
+| Sotto la barra superiore, a destra | **La riga del tempo:** ora del giorno, stagione, tempo e temperatura, quando sono attivati. | [Barra superiore](top-bar.md#weather-line) |
+| In alto a destra, sotto le risorse | **L'anemometro:** da dove viene il vento e quanto è forte, se nella partita c'è il vento. | [Barra superiore](top-bar.md#wind-gauge) |
+| Sotto la barra superiore, al centro | **Gli avvisi:** notizie diplomatiche e tributi, nel colore del giocatore interessato. | [Chat e avvisi](chat.md#notices) |
+| In alto a sinistra | **Il menu di costruzione** (se è selezionato un costruttore) o **i pulsanti di addestramento e ricerca** (se è selezionato un edificio). | [Pulsanti degli ordini](command-panel.md) |
+| In basso a sinistra | **Il pannello di selezione:** l'unità o l'edificio selezionato che ruota nella sua finestra, i punti vita, il nome e i valori, con i pulsanti degli ordini lungo il bordo. | [Pannello di selezione](selection-panel.md) |
+| In basso a sinistra, nel pannello di selezione | **Il disco delle formazioni** (se è selezionata una formazione). | [Pulsanti degli ordini](command-panel.md#formation-buttons) |
+| In basso a destra | **La minimappa** con i suoi quattro pulsanti, e sopra i tubi delle **attività dei contadini**. | [Minimappa](minimap.md), [Attività dei contadini](peasant-activity.md) |
+| A sinistra, a un decimo dell'altezza dall'alto | **Le righe della chat** (multigiocatore). | [Chat e avvisi](chat.md) |
+| Sul campo di battaglia | Anelli della vita, barre della vita degli edifici, nomi degli eroi, cerchi di portata, bandiere degli ordini. | [Sul campo di battaglia](world-markers.md) |
+| Ovunque | **Finestre:** testi e istruzioni del gioco, obiettivi della missione, finestre della diplomazia, statistiche e cronologia. | [Finestre di testo](text-windows.md), [Finestre della diplomazia](diplomacy-window.md), [Statistiche e cronologia](chronicle.md) |
 
-The mouse pointer itself changes with what a right-click would do: see [Cursors](cursors.md).
+Anche il puntatore del mouse cambia, a seconda di che cosa farebbe un clic destro: vedi [Cursori](cursors.md).
 
-## Tooltips <!-- #tooltips -->
+## Descrizioni comandi <!-- #tooltips -->
 
-Hold the mouse over any button for a moment and a tooltip names it. Command buttons say why they can't be used right now ("not enough gold", for example), in the game set's own words.
+Tieni fermo il mouse per un attimo su un pulsante qualsiasi e compare una descrizione con il suo nome. I pulsanti degli ordini dicono perché in quel momento non si possono usare (per esempio «oro insufficiente»), con le parole dei dati di gioco.
 
-## Hiding the interface <!-- #hiding-the-interface -->
+## Nascondere l'interfaccia <!-- #hiding-the-interface -->
 
-**F3** (key action [Show or hide the interface](../../controls/keys.md#windows-and-tools)) hides the top bar, both bottom panels, the minimap, the command buttons, the health bars and the hero names. Press it again to bring them back. Windows that are open, such as the statistics, stay. Use it for screenshots or to watch a battle.
+**F3** (azione [Mostra o nascondi l'interfaccia](../../controls/keys.md#windows-and-tools)) nasconde la barra superiore, i due pannelli in basso, la minimappa, i pulsanti degli ordini, le barre della vita e i nomi degli eroi. Premilo di nuovo per farli ricomparire. Le finestre aperte, come le statistiche, restano. È utile per catturare immagini o per guardare una battaglia.
 
-## When the interface is locked <!-- #when-the-interface-is-locked -->
+## Quando l'interfaccia è bloccata <!-- #when-the-interface-is-locked -->
 
-During some campaign and tutorial scenes (an intro, an ending), the level script switches the interface off:
+Durante alcune scene della campagna e dei tutorial (un'introduzione, un finale) lo script del livello disattiva l'interfaccia:
 
-- the top bar and the panels are gone;
-- the game takes no clicks and no keys, so you can't select, give orders or move the camera;
-- **Esc** still opens the game menu, and the scene's own window still takes its clicks, so its OK button gives the interface back.
+- la barra superiore e i pannelli scompaiono;
+- il gioco non reagisce a clic e tasti, quindi non puoi selezionare, dare ordini o spostare la visuale;
+- **Esc** apre comunque il menu di gioco, e la finestra della scena accetta ancora i clic, quindi il suo pulsante «OK» ti restituisce l'interfaccia.
 
-A replay is never locked.
+Una registrazione non è mai bloccata.
 
-## Frames per second <!-- #frames-per-second -->
+## Fotogrammi al secondo <!-- #frames-per-second -->
 
-With **Show FPS** on ([option](help:option/showFps)), a small dark box under the speed line shows the frame rate and the frame time ("60 FPS 16.40 ms (p99 18.20)"). The second number is the average time per frame; p99 is the slowest frames' time.
+Con **Mostra gli fps** attivato ([opzione](help:option/showFps)), un piccolo riquadro scuro sotto la riga della velocità mostra i fotogrammi al secondo e il tempo per fotogramma («60 FPS 16.40 ms (p99 18.20)»). Il secondo numero è il tempo medio per fotogramma; p99 è il tempo dei fotogrammi più lenti.
 
-## Agent control <!-- #agent-control -->
+## Controllo da agente <!-- #agent-control -->
 
-When a player has agent control switched on, every player sees a gold banner at the top centre: "[AGENT] Agent control on for:" and the names. See [Developer and cheat tools](../../controls/developer-tools.md#agent-control).
+Quando un giocatore ha attivato il controllo da agente, tutti vedono in alto al centro una striscia dorata: «[AGENT] Controllo da parte di agenti attivo per:» e i nomi. Vedi [Strumenti per sviluppatori e trucchi](../../controls/developer-tools.md#agent-control).
 
-## Screen size <!-- #screen-size -->
+## Dimensioni dello schermo <!-- #screen-size -->
 
-The interface is laid out for a window 1024 pixels wide or more. In a narrower window the top bar shrinks to fit. **Interface size** in the options scales the whole interface for high-resolution screens.
+L'interfaccia è pensata per una finestra larga almeno 1024 pixel. In una finestra più stretta la barra superiore si rimpicciolisce per starci. **Dimensioni dell'interfaccia**, nelle opzioni, ridimensiona tutta l'interfaccia per gli schermi ad alta risoluzione.
 
-> wkbai: the original's layout is kept, with additions of wkbai's own: the speed and weather lines, the unit names and kill counts, the turning portrait, building health bars and the peasant activity counts in colour.
+> wkbai: la disposizione è quella dell'originale, con aggiunte proprie di wkbai: le righe della velocità e del tempo, i nomi delle unità e i nemici uccisi, il ritratto che ruota, le barre della vita degli edifici e i conteggi colorati delle attività dei contadini.

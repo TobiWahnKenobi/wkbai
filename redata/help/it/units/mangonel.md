@@ -32,26 +32,26 @@ blueprint: Mangonel
 
 ## Ruolo <!-- #role -->
 
-The mangonel is the first siege catapult you can train, with no research: 200 hit points and a 30-point stone (40 to buildings) about every 7 seconds, from 15 m out to 90 m. It costs 200 food and 200 wood at the [Armoury](../buildings/armoury-stone.md). It can't enter forest or rocky ground.
+Il mangano è la prima catapulta d'assedio che puoi addestrare, senza alcuna ricerca: 200 punti vita e una pietra da 30 (40 contro gli edifici) ogni 7 secondi circa, da 15 m fino a 90 m di distanza. Costa 200 cibo e 200 legna all'[armeria](../buildings/armoury-stone.md). Non può entrare nei boschi o nel terreno roccioso.
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** a target out of range makes it walk closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first three it throws about one stone every 19 seconds.
-- **Arrows** do it only a quarter of their damage; it even swings a 30-point blow at anyone who closes in.
+- **[Fuoco (mangano)](../commands/fire-mangonel.md):** se il bersaglio è fuori gittata, si avvicina da solo. Ogni pietra ferisce anche tutte le unità entro 8 m dal punto d'impatto, comprese le tue e quelle dei tuoi alleati, per un decimo del suo danno meno l'armatura di ciascuna.
+- **Munizioni:** una barra di carica piena vale tre pietre; la barra si ricarica di circa 1 al secondo, e molto più in fretta vicino a un [carro di rifornimenti](supply-wagon.md). Dopo le prime tre, quindi, lancia circa una pietra ogni 19 secondi.
+- **Le frecce** gli fanno solo un quarto del loro danno; e a chi si avvicina assesta persino un colpo da 30.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Other siege engines**, which the game rates as a siege weapon's best targets: rams, trebuchets, rocket launchers, siege towers.
-- **Towers and walls**: 40 structure a stone from beyond most towers' reach.
-- **Packed infantry**: 22 a stone through a [Spearman](spearman.md)'s front, plus the splash on his neighbours.
-- **Archers**, whose arrows hardly hurt it.
+- **Altre macchine d'assedio**, che il gioco considera i bersagli migliori per un'arma d'assedio: arieti, trabucchi, lanciarazzi, torri d'assedio.
+- **Torri e mura**: ogni pietra toglie 40 di solidità, da oltre la gittata della maggior parte delle torri.
+- **Fanteria ammassata**: 22 a pietra sul fronte di un [lanciere](spearman.md), più il danno ad area su chi gli sta accanto.
+- **Arcieri**, le cui frecce lo scalfiscono appena.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow (armour 5 at the front, almost none behind), and it can't shoot anything closer than 15 m.
-- **Gunners and Dragoons**: bullets do 15 a shot.
-- **Its own side**: the splash hits your troops fighting near the target.
+- **Cavalleria**: un [cavaliere](knight.md) infligge 24 a colpo (armatura 5 sul fronte, quasi nulla alle spalle), e il mangano non può tirare a meno di 15 m.
+- **Moschettieri e dragoni**: i loro proiettili fanno 15 a tiro.
+- **I tuoi stessi uomini**: il danno ad area colpisce le truppe che combattono vicino al bersaglio.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -90,6 +90,6 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 
 ## Consigli <!-- #tips -->
 
-- Keep it behind your troops: it cannot hit anything closer than 15 m.
-- Fire the first three stones at what matters most; then it slows down until a Supply Wagon refills it.
-- Guard it with spearmen against horsemen.
+- Tienilo dietro le truppe: non può colpire nulla a meno di 15 m.
+- Usa le prime tre pietre su ciò che conta di più; poi rallenta finché un carro di rifornimenti non lo ricarica.
+- Fallo proteggere dai lancieri contro la cavalleria.

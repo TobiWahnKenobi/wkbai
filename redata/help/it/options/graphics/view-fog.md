@@ -1,79 +1,79 @@
 ---
-title: View and fog
+title: Vista e nebbia
 order: 10
 translation-of: be9c88d402b3
 ---
 
-# View and fog <!-- #view-and-fog -->
+# Vista e nebbia <!-- #view-and-fog -->
 
-How far you can see, the haze in the distance, and how wide the camera's view is. Distances are in the game's units (a tile of the map is 5 units).
+Fin dove puoi vedere, la foschia in lontananza e quanto è ampia la visuale. Le distanze sono nelle unità del gioco (una casella della mappa è 5 unità).
 
-The [graphics quality](quality.md) sets the view distance and the fog; you can change them here afterwards without losing the level.
+La [qualità grafica](quality.md) imposta la distanza visiva e la nebbia; poi puoi cambiarle qui senza perdere il livello.
 
-![Graphics > View and fog](shot:options-view)
+![Grafica > Vista e nebbia](shot:options-view)
 
-## View distance: whole map <!-- #view-distance-whole-map -->
+## Distanza visiva: mappa intera <!-- #view-distance-whole-map -->
 
-On: everything on the map is drawn, however far away. Off (the default): the View distance below applies.
+Attivato: viene disegnato tutto ciò che c'è sulla mappa, per quanto lontano. Disattivato (predefinito): vale la Distanza visiva qui sotto.
 
-- **Cost:** with the camera high above a large map, a lot more is drawn. On today's computers usually little.
+- **Costo:** con la visuale molto in alto su una mappa grande, c'è molto di più da disegnare. Sui computer di oggi di solito incide poco.
 
-## View distance <!-- #view-distance -->
+## Distanza visiva <!-- #view-distance -->
 
-How far from the camera the landscape and everything on it is drawn: 100 to 50,000, default 350 (the original's). The distance fog grows with it, so the far edge fades out instead of ending sharply. Greyed out while View distance: whole map is on.
+Fino a che distanza dalla telecamera vengono disegnati il paesaggio e tutto ciò che contiene: da 100 a 50.000, predefinito 350 (quella dell'originale). La nebbia in lontananza cresce di pari passo, così il limite sfuma invece di finire di netto. Non è disponibile quando è attivato Distanza visiva: mappa intera.
 
-- **Cost:** more to draw the further it reaches; noticeable only with the camera high up.
+- **Costo:** più lontano arriva, più c'è da disegnare; si nota solo con la visuale molto in alto.
 
-## Fog off <!-- #fog-off -->
+## Senza nebbia <!-- #fog-off -->
 
-On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default and with every quality; Ultra has no distance fog on the map without it, only the weather's haze.
+Attivato: nessuna nebbia in lontananza; il paesaggio resta limpido fino alla distanza visiva, e nemmeno pioggia, neve e nebbia accorciano la vista ([Foschia del tempo](shadows-light.md#weather-haze-air-fog)). Disattivato in modo predefinito e con ogni qualità; Ultra non ha nebbia in lontananza sulla mappa nemmeno senza questa opzione, solo la foschia del tempo.
 
-## Own fog distances <!-- #own-fog-distances -->
+## Distanze della nebbia a scelta <!-- #own-fog-distances -->
 
-On: the fog uses the two distances below instead of following the view distance. Off by default. Greyed out while Fog off is on.
+Attivato: la nebbia usa le due distanze qui sotto invece di seguire la distanza visiva. Predefinito: disattivato. Non è disponibile quando è attivato Senza nebbia.
 
-## Fog near <!-- #fog-near -->
+## Nebbia: inizio <!-- #fog-near -->
 
-With Own fog distances: where the fog begins, 1 to 50,000. Default 166.
+Con Distanze della nebbia a scelta: dove comincia la nebbia, da 1 a 50.000. Predefinito 166.
 
-## Fog far (opaque) <!-- #fog-far-opaque -->
+## Nebbia: fine (opaca) <!-- #fog-far-opaque -->
 
-With Own fog distances: where the fog has hidden everything, 1 to 50,000. Default 332. Keep it within the view distance, or the landscape ends before the fog does.
+Con Distanze della nebbia a scelta: dove la nebbia ha nascosto tutto, da 1 a 50.000. Predefinito 332. Tienila entro la distanza visiva, altrimenti il paesaggio finisce prima della nebbia.
 
-## Fog start (of fog end) <!-- #fog-start-of-fog-end -->
+## Inizio della nebbia (quota della fine) <!-- #fog-start-of-fog-end -->
 
-Without Own fog distances: where the fog begins, as a part of the distance where it ends: 0 to 0.99, default 0.5 (half way). Smaller values give a long, soft haze; larger ones a short band near the end. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, [Weather haze](shadows-light.md#weather-haze-air-fog) takes this fog's place: the distance fog is then only a short band before the end of the view, and this setting has no effect and is greyed out.
+Senza Distanze della nebbia a scelta: dove comincia la nebbia, come quota della distanza a cui finisce: da 0 a 0,99, predefinito 0,5 (a metà). Valori più piccoli danno una foschia lunga e morbida, valori più grandi una fascia stretta verso la fine. In una partita con [giorno e notte o stagioni](../../ui/frontend/skirmish/weather.md) attivi nella sala, il posto di questa nebbia lo prende la [Foschia del tempo](shadows-light.md#weather-haze-air-fog): la nebbia in lontananza è allora solo una fascia stretta prima della fine della vista, e questa impostazione non ha effetto e non è disponibile.
 
-## Own fog colour <!-- #own-fog-colour -->
+## Colore della nebbia a scelta <!-- #own-fog-colour -->
 
-On: the fog has the colour set below instead of the map's own. Off by default.
+Attivato: la nebbia ha il colore impostato qui sotto invece di quello della mappa. Predefinito: disattivato.
 
-## Fog colour: red <!-- #fog-colour-red -->
+## Colore della nebbia: rosso <!-- #fog-colour-red -->
 
-With Own fog colour: the fog colour's red part, 0 to 1. Default 0.62.
+Con Colore della nebbia a scelta: la componente rossa del colore, da 0 a 1. Predefinito 0,62.
 
-## Fog colour: green <!-- #fog-colour-green -->
+## Colore della nebbia: verde <!-- #fog-colour-green -->
 
-With Own fog colour: the green part, 0 to 1. Default 0.77.
+Con Colore della nebbia a scelta: la componente verde, da 0 a 1. Predefinito 0,77.
 
-## Fog colour: blue <!-- #fog-colour-blue -->
+## Colore della nebbia: blu <!-- #fog-colour-blue -->
 
-With Own fog colour: the blue part, 0 to 1. Default 0.90. A swatch after this slider shows the colour the three make.
+Con Colore della nebbia a scelta: la componente blu, da 0 a 1. Predefinito 0,90. Un campione dopo questo cursore mostra il colore che risulta dai tre.
 
-## Map-edge fog <!-- #map-edge-fog -->
+## Nebbia ai bordi <!-- #map-edge-fog -->
 
-On (the default): the land outside the playable area fades into fog before the map's mesh ends, so you never see its edge drop away. With [Extend map](terrain-grass.md#extend-map) on, the drawn land reaches further out beyond the map.
+Attivato (predefinito): il territorio fuori dall'area di gioco sfuma nella nebbia prima che finisca la mappa, così non ne vedi mai il bordo cadere nel vuoto. Con [Estendi la mappa](terrain-grass.md#extend-map) attivato, il territorio disegnato arriva più in là, oltre la mappa.
 
-## Edge fog starts <!-- #edge-fog-starts -->
+## Nebbia ai bordi: inizio <!-- #edge-fog-starts -->
 
-With Map-edge fog: where the fog begins, measured across the band between the playable area's edge (0) and the end of the map's mesh (1). -1 to 0.95, default -0.25: a little inside the playable area.
+Con Nebbia ai bordi: dove comincia la nebbia, misurato nella fascia tra il bordo dell'area di gioco (0) e la fine del terreno della mappa (1). Da -1 a 0,95, predefinito -0,25: un po' all'interno dell'area di gioco.
 
-## Edge fog opaque at <!-- #edge-fog-opaque-at -->
+## Nebbia ai bordi: opaca a <!-- #edge-fog-opaque-at -->
 
-With Map-edge fog: where it hides everything, on the same scale, 0 to 0.95. Default 0.5, half way out.
+Con Nebbia ai bordi: dove nasconde tutto, sulla stessa scala, da 0 a 0,95. Predefinito 0,5, a metà della fascia.
 
-## Field of view <!-- #field-of-view -->
+## Campo visivo <!-- #field-of-view -->
 
-How wide the camera sees, from top to bottom, in degrees: 20 to 100, default 52. Narrow values look like a telephoto lens, wide ones show more around you.
+Quanto è ampia la visuale, dall'alto in basso, in gradi: da 20 a 100, predefinito 52. I valori stretti fanno pensare a un teleobiettivo, quelli ampi mostrano più cose intorno a te.
 
-> wkbai: the original has a fixed view distance and fog. All of these are wkbai's own; the defaults and the quality Original give the original's.
+> wkbai: nell'originale la distanza visiva e la nebbia sono fisse. Tutte queste impostazioni sono aggiunte di wkbai; i valori predefiniti e la qualità Originale danno quelli dell'originale.

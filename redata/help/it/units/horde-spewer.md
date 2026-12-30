@@ -30,7 +30,7 @@ blueprint: Horde Spewer
 
 ## Ruolo <!-- #role -->
 
-The Spider Demon is a fast Pagan monster from the [Henge](../buildings/henge.md): speed 10, 500 hit points, and an acid spray that burns everything in front of it. It has almost no armour (2 at the front, 0 elsewhere) and no hand-to-hand attack.
+Il demone ragno è un veloce mostro pagano del [cerchio di pietre](../buildings/henge.md): velocità 10, 500 punti vita e un getto d'acido che brucia tutto ciò che ha davanti. Non ha quasi armatura (2 sul fronte, 0 altrove) e nessun attacco corpo a corpo.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -68,26 +68,26 @@ The Spider Demon is a fast Pagan monster from the [Henge](../buildings/henge.md)
 
 ## Abilità <!-- #abilities -->
 
-- **[Acid Spray](../commands/spew-acid.md):** every enemy unit and building in a cone 45° wide and 35 m long in front of it takes 30 hit points and 50 structure damage. Armour does not count. It sprays from about 30 m.
-- **Acid supply:** a charge bar of 150 that starts full. Each spray costs 25, so 6 sprays from full. It refills by itself at about 1 point a second, and a [Supply Wagon](supply-wagon.md) speeds that up.
-- **[Hold Fire](../commands/hold-fire.md) / [Fire at Will](../commands/fire-at-will.md)** switch automatic spraying off and on.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it. It cannot be turned into a tree by Greengrow.
+- **[Getto d'acido](../commands/spew-acid.md):** ogni unità ed edificio nemico in un cono davanti a lui, largo 45° e lungo 35 m, subisce 30 danni ai punti vita e 50 danni agli edifici. L'armatura non conta. Spruzza da circa 30 m.
+- **Scorta d'acido:** una barra di carica da 150 che parte piena. Ogni getto costa 25, quindi con la barra piena ne ha 6. Si ricarica da sola di circa 1 punto al secondo, e un [carro di rifornimenti](supply-wagon.md) la accelera.
+- **[Non tirare](../commands/hold-fire.md) / [Tirare a volontà](../commands/fire-at-will.md)** disattivano e riattivano i getti automatici.
+- **Natura demoniaca:** il fuoco sacro gli fa danni doppi ed [Esorcizzare i demoni](../commands/exorcism.md) ha effetto. Germoglio verde non può trasformarlo in un albero.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Packed troops.** 30 to every man in the cone, through any armour: two sprays kill a block of archers or gunners (50 hit points).
-- **Heavy infantry, siege engines and buildings.** Its flat damage ignores their armour, and 50 structure a spray hurts houses and walls. The game rates it well against heavy infantry, cavalry and siege engines.
+- **Truppe ammassate.** 30 danni a ogni uomo nel cono, attraverso qualsiasi armatura: due getti uccidono un blocco di arcieri o moschettieri (50 punti vita).
+- **Fanteria pesante, macchine d'assedio ed edifici.** I suoi danni fissi ignorano la loro armatura, e 50 danni agli edifici per getto si fanno sentire su case e mura. Il gioco lo considera efficace contro fanteria pesante, cavalleria e macchine d'assedio.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Elementals**: the game rates them well against it, and they shrug off the rest of your army.
-- **Anything that reaches it.** With armour 2, an arrow does it 13 and a knight 27. Once its acid is spent, it cannot fight back.
-- **[Inquisitors](inquisitor.md)**: 58 a holy flame and up to 200 for an exorcism.
+- **Elementali**: il gioco li considera efficaci contro di lui, e il resto del tuo esercito non li scalfisce.
+- **Chiunque lo raggiunga.** Con armatura 2, una freccia gli fa 13 danni e un cavaliere 27. Finito l'acido, non può più difendersi.
+- **[Inquisitori](inquisitor.md)**: 58 per ogni Fiamma sacra e fino a 200 per un esorcismo.
 
 ## Consigli <!-- #tips -->
 
-- Use its speed: run in, spray a dense formation or a block of archers, and run out.
-- Watch the charge bar; with less than 25 it is helpless.
-- Against it, spread your troops and send cavalry while it is out of acid.
+- Sfrutta la sua velocità: piomba sul nemico, spruzza una formazione fitta o un blocco di arcieri e scappa.
+- Tieni d'occhio la barra di carica: sotto i 25 è indifeso.
+- Contro di lui, sparpaglia le truppe e manda la cavalleria quando è senza acido.

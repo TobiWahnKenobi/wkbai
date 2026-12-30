@@ -31,7 +31,7 @@ blueprint: Arrow Boat
 
 ## Ruolo <!-- #role -->
 
-The Corsair is a warship full of archers: 300 hit points, armour 8 on every side and volleys of three bolts, each for 26. It costs 100 food and 400 wood at the [Dock](../buildings/dock-wood.md). It never runs out of bolts.
+Il corsaro è una nave da guerra piena di arcieri: 300 punti vita, armatura 8 su ogni lato e salve di tre dardi, ciascuno da 26 danni. Costa 100 cibo e 400 legna al [porto](../buildings/dock-wood.md). I dardi non gli finiscono mai.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -65,26 +65,26 @@ The Corsair is a warship full of archers: 300 hit points, armour 8 on every side
 
 ## Abilità <!-- #abilities -->
 
-- **[Flaming Arrow Salvo](../commands/arrow-boat-attack.md):** left to itself, it shoots 3 bolts every 4 s at up to the 3 nearest enemy units within 70 m. Given a target, it puts all 3 bolts into it every 5 s.
-- Its bolts count as arrows: anything with arrow armour takes only a quarter.
-- **[Repair (Docking)](../commands/docking.md):** within 25 m of your dock it is repaired by 10 hit points a second, for 1 wood a second.
+- **[Salva di frecce infuocate](../commands/arrow-boat-attack.md):** lasciato a sé stesso, tira 3 dardi ogni 4 s contro le unità nemiche più vicine entro 70 m, al massimo 3. Se gli assegni un bersaglio, gli tira addosso tutti e 3 i dardi ogni 5 s.
+- I suoi dardi contano come frecce: chi ha un'armatura contro le frecce subisce solo un quarto dei danni.
+- **[Riparare (in porto)](../commands/docking.md):** entro 25 m dal tuo porto la nave recupera 10 punti vita al secondo, per 1 legna al secondo.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Fire Boats.** Three bolts do 25 each to a Fire Boat's 70 hit points: one volley sinks it.
-- **Troops on the shore.** 24 a bolt to an archer, 14 to a knight, three bolts at a time.
-- **Cogs from the side** (16 a bolt) and anything without armour.
+- **Brulotti.** Tre dardi fanno 25 danni ciascuno ai 70 punti vita di un brulotto: una salva lo affonda.
+- **Truppe sulla riva.** 24 danni a dardo contro un arciere, 14 contro un cavaliere, tre dardi alla volta.
+- **Cocche di fianco** (16 a dardo) e tutto ciò che non ha armatura.
 
 ## Debole contro <!-- #weak-against -->
 
-- **[Galleasses](bombard-boat.md)**: armour 22 lets only 4 of each bolt through, while each Galleass ball does 42.
-- **Siege engines and clerics on the shore**, with their arrow armour.
-- **Massed Fire Boats** if it cannot sink them first: each one does 22 an arrow, three arrows every 2 s.
+- **[Galeazze](bombard-boat.md)**: l'armatura 22 lascia passare solo 4 danni per dardo, mentre ogni palla di una galeazza ne fa 42.
+- **Macchine d'assedio e religiosi sulla riva**, con la loro armatura contro le frecce.
+- **Brulotti in massa**, se non riesce ad affondarli prima: ciascuno fa 22 danni a freccia, tre frecce ogni 2 s.
 
 ## Consigli <!-- #tips -->
 
-- Clear enemy ships and shore troops before your cogs land.
-- Hunt Fire Boats with it; leave Galleasses to your own Galleasses.
-- Send it home to the dock to repair between fights.
+- Elimina le navi nemiche e le truppe sulla riva prima che le tue cocche sbarchino.
+- Usalo per dare la caccia ai brulotti; lascia le galeazze alle tue galeazze.
+- Tra un combattimento e l'altro rimandalo in porto a farsi riparare.

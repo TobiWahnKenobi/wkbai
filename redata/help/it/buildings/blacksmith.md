@@ -27,19 +27,19 @@ blueprint: Blacksmith
 
 ## Ruolo <!-- #role -->
 
-The blacksmith researches better weapons and armour for every kind of soldier: heavy and light infantry, heavy and light cavalry. Each line has three steps; the second needs your Manor's second level (Keep), the third its third level (Castle).
+Nella fucina ricerchi armi e armature migliori per ogni tipo di soldato: fanteria pesante e leggera, cavalleria pesante e leggera. Ogni serie ha tre gradi; il secondo richiede il secondo livello del tuo maniero (il mastio), il terzo il terzo livello (il castello).
 
 ## Effetto <!-- #what-it-does -->
 
-- **Research:** three steps of weapons and armour for each of heavy and light infantry and heavy and light cavalry (see the list below). The later steps wait for your Keep and Castle.
-- **Towers too:** the light infantry weapons also sharpen the arrows of your Manor, forts, watch towers and wall towers.
+- **Ricerche:** tre gradi di armi e armature per la fanteria pesante e leggera e per la cavalleria pesante e leggera (vedi l'elenco più sotto). I gradi superiori devono aspettare il mastio e il castello.
+- **Anche per le torri:** le armi della fanteria leggera rendono più micidiali anche le frecce del tuo maniero, dei forti, delle torri di guardia e delle torri delle mura.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 10% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 10% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -62,10 +62,10 @@ The blacksmith researches better weapons and armour for every kind of soldier: h
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Upgrade the kind of troops you actually use most.
-- It needs a Guildhall.
+- Potenzia il tipo di truppe che usi davvero di più.
+- Richiede una sede delle gilde.

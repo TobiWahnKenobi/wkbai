@@ -21,7 +21,7 @@ translation-of: 112225d22324
 
 ## Ruolo <!-- #role -->
 
-A Guildhall research that lets each farmer feed more people, so the same farms support a bigger army.
+Una ricerca della sede delle gilde che permette a ogni coltivatore di sfamare più persone: le stesse fattorie mantengono così un esercito più grande.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that lets each farmer feed more people, so the same farms s
 
 ## Consigli <!-- #tips -->
 
-- One of the first researches worth buying: food limits everything.
+- Una delle prime ricerche da comprare: il cibo limita tutto.

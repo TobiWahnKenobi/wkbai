@@ -12,18 +12,18 @@ translation-of: cbd8273e3b58
 
 ## Ruolo <!-- #role -->
 
-Sends units into one of your buildings: inside they are safe, and archers and gunners shoot from it. There is no button: right-click the building; the cursor shows the entry sign while it has room.
+Manda delle unità in uno dei tuoi edifici: all'interno sono al sicuro, e gli arcieri e i moschettieri tirano da lì. Non c'è un pulsante: fai clic destro sull'edificio; finché c'è posto, il cursore mostra il simbolo dell'ingresso.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a building of your own with room: [Fort](../buildings/fort-wood.md) 10, [Holy Fortress](../buildings/fort-stone.md) 20, [Church](../buildings/church-stone.md) 20, and 5 in a tower ([Watch Tower](../buildings/watch-tower.md), [Battlement Tower](../buildings/technological-tower-stone.md), [Fortified Tower](../buildings/unaligned-tower-stone.md), [Ramparts Tower](../buildings/celestial-tower.md)). The building shows how many are inside.
-- **Manor, keeps, castles and palaces:** the right-click takes only your king there, in a King Piece game; going into one makes it his new seat ([King Piece](../mechanics/victory-conditions.md#king-piece)).
-- **Shooting:** when a fort, tower, Manor, keep, castle or palace shoots, every archer inside adds an arrow and every gunner a bullet. Javelineers and hand-to-hand troops add nothing, until you research the [Crossbow](../upgrades/crossbow.md): then everyone inside shoots an arrow.
-- **Full:** a unit that arrives when the building is full waits outside.
-- **Danger:** when the building falls below a tenth of its strength under attack, everyone inside runs out, 10 to 20 m away. If you delete the building yourself, the units inside are lost with it.
-- **Changing sides:** when a Fort, Holy Fortress or Watch Tower changes owner, the units inside change sides with it.
-- **Formations** break up, and every member goes in.
-- **Getting out:** [Ungarrison](ungarrison.md), or [Ungarrison Hand to Hand Defenders](ungarrison-hand-to-hand-units.md).
+- **Bersaglio:** un tuo edificio con posto libero: [forte](../buildings/fort-wood.md) 10, [fortezza santa](../buildings/fort-stone.md) 20, [chiesa](../buildings/church-stone.md) 20, e 5 in una torre ([torre di guardia](../buildings/watch-tower.md), [torre delle mura merlate](../buildings/technological-tower-stone.md), [torre fortificata](../buildings/unaligned-tower-stone.md), [torre dei bastioni](../buildings/celestial-tower.md)). L'edificio mostra quante unità ci sono all'interno.
+- **Maniero, masti, castelli e palazzi:** qui il clic destro fa entrare solo il tuo re, in una partita con il Pezzo del re; entrando in un edificio ne fa la sua nuova sede ([Pezzo del re](../mechanics/victory-conditions.md#king-piece)).
+- **Tiro:** quando un forte, una torre, un maniero, un mastio, un castello o un palazzo tira, ogni arciere all'interno aggiunge una freccia e ogni moschettiere una pallottola. Giavellottisti e truppe da corpo a corpo non aggiungono niente finché non ricerchi la [Balestra](../upgrades/crossbow.md): da quel momento tutti quelli all'interno scoccano una freccia.
+- **Al completo:** un'unità che arriva quando l'edificio è pieno aspetta fuori.
+- **Pericolo:** quando sotto attacco l'edificio scende sotto un decimo della sua solidità, tutti quelli all'interno corrono fuori, a una distanza da 10 a 20 m. Se elimini tu stesso l'edificio, le unità all'interno vanno perse con lui.
+- **Cambio di parte:** quando un forte, una fortezza santa o una torre di guardia cambia proprietario, le unità all'interno cambiano parte insieme all'edificio.
+- Le **formazioni** si sciolgono e tutti i loro membri entrano.
+- **Uscita:** [Far uscire il presidio](ungarrison.md) o [Far uscire i difensori corpo a corpo](ungarrison-hand-to-hand-units.md).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ Sends units into one of your buildings: inside they are safe, and archers and gu
 
 ## Consigli <!-- #tips -->
 
-- A garrisoned building shoots harder, but only archers and gunners add shots: put them in towers, and keep spearmen and cavalry outside.
+- Un edificio presidiato tira con più forza, ma solo arcieri e moschettieri aggiungono colpi: mettili nelle torri e tieni fuori lancieri e cavalleria.

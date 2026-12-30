@@ -12,19 +12,19 @@ translation-of: 71071591ba7d
 
 ## Ruolo <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a freezing fog settles on a place for a minute, and everyone inside it is frozen nearly still. It does no damage, but a frozen village does no work and a frozen army stands waiting for your blows.
+Un Atto di Dio invocato dal [vescovo](../units/bishop.md): una nebbia gelida si posa su un luogo per un minuto e paralizza quasi del tutto chi ci si trova dentro. Non fa danni, ma un villaggio congelato non lavora e un esercito congelato sta fermo ad aspettare i tuoi colpi.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. The fog settles where the target stands.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the fog falls.
-- **Area:** every unit within 30 m of that spot, whoever it belongs to: your own and your allies' too.
-- **Effect:** each unit in the fog drops what it is doing and stands still for 10 s, and its speed falls to 1 (a priest walks at 4). Every 5 s the fog catches anyone who has walked in, and anyone still inside is stopped again. A unit that gets out of the fog moves at its normal speed again.
-- **Duration:** 60 s, then everyone left inside thaws.
-- **Cost:** 300 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico (il cursore cambia sopra un bersaglio non appena la devozione basta). Con il clic destro non si lancia mai.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico. La nebbia si posa dove si trova il bersaglio.
+- **Portata:** il vescovo si avvicina fino a 100 m. Un secondo dopo il suo arrivo cala la nebbia.
+- **Area:** ogni unità entro 30 m da quel punto, di chiunque sia: anche le tue e quelle dei tuoi alleati.
+- **Effetto:** ogni unità nella nebbia lascia ciò che sta facendo e resta immobile per 10 s, e la sua velocità scende a 1 (un sacerdote cammina a 4). Ogni 5 s la nebbia blocca chi vi è entrato e ferma di nuovo chi è ancora dentro. Un'unità che esce dalla nebbia riprende la velocità normale.
+- **Durata:** 60 s, poi chi è rimasto dentro si scongela.
+- **Costo:** 300 di devozione, pagati dalle tue cattedrali e da quelle dei tuoi alleati (vedi [Devozione](pray-for-righteousness.md#piety)). Il pulsante resta grigio finché non raggiungono insieme questa somma.
+- **Uno sguardo al bersaglio:** la nebbia di guerra si apre sul bersaglio per circa 6 s, così vedi che cosa colpisci.
+- **Ti tradisce:** dopo l'invocazione, il proprietario del bersaglio vede il tuo vescovo per 10 s.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): a freezing fog se
 
 ## Consigli <!-- #tips -->
 
-- Freeze an enemy army as it marches in, then strike it with arrows and artillery from outside the fog. Keep your own troops out of the fog, or they freeze too.
-- On a busy village it stops the peasants' work for a whole minute.
+- Congela un esercito nemico in marcia, poi colpiscilo da fuori con frecce e artiglieria. Tieni le tue truppe lontane dalla nebbia, altrimenti si congelano anche loro.
+- In un villaggio operoso ferma il lavoro dei contadini per un minuto intero.

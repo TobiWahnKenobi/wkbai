@@ -12,13 +12,13 @@ translation-of: a1b1787a18b4
 
 ## Ruolo <!-- #role -->
 
-Sends the selected units or formation to a place. With units selected, a right-click on open ground does it.
+Manda in un luogo le unità o la formazione selezionate. Con delle unità selezionate basta un clic destro sul terreno libero.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a place on the ground.
-- **Leaving a group:** a unit that was fighting in an attack or guard group leaves it and just walks. A formation moves as a whole and leaves any group it was in.
-- **Facing:** at the end the units turn the way you dragged, if you held the right button and dragged ([Facing with a right-drag](../controls/orders.md#facing-with-a-right-drag)).
+- **Bersaglio:** un punto del terreno.
+- **Lasciare un gruppo:** un'unità che combatteva in un gruppo d'attacco o di guardia lo lascia e si limita a camminare. Una formazione si muove tutta insieme e lascia il gruppo in cui era.
+- **Orientamento:** all'arrivo le unità si voltano nella direzione in cui hai trascinato, se hai tenuto premuto il pulsante destro e trascinato ([Orientamento con trascinamento destro](../controls/orders.md#facing-with-a-right-drag)).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -34,4 +34,4 @@ Sends the selected units or formation to a place. With units selected, a right-c
 
 ## Consigli <!-- #tips -->
 
-- Hold the button and drag to set the direction the group faces when it arrives (see [orders](../controls/orders.md)).
+- Tieni premuto il pulsante e trascina per stabilire da che parte guarda il gruppo all'arrivo (vedi [Dare ordini](../controls/orders.md)).

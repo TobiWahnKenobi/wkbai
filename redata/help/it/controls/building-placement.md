@@ -1,76 +1,76 @@
 ---
-title: Placing buildings
+title: Piazzare gli edifici
 order: 60
 translation-of: dbfdfb4d87b3
 ---
 
-# Placing buildings <!-- #placing-buildings -->
+# Piazzare gli edifici <!-- #placing-buildings -->
 
-![A barracks being placed: the green footprint, its range ring](shot:controls-placement-valid)
+![Una caserma da piazzare: la pianta verde e il suo cerchio di portata](shot:controls-placement-valid)
 
-## Starting <!-- #starting -->
+## Per cominciare <!-- #starting -->
 
-Select one or more peasants (or other builders) and click a building in the [build menu](../ui/hud/command-panel.md#build-menu) at the upper left.
+Seleziona uno o più contadini (o altri costruttori) e fai clic su un edificio nel [menu di costruzione](../ui/hud/command-panel.md#build-menu) in alto a sinistra.
 
-## The preview <!-- #the-preview -->
+## L'anteprima <!-- #the-preview -->
 
-The building follows the mouse over the ground, snapped to the map's 5 m tiles, shown **as it will look finished**:
+L'edificio segue il mouse sul terreno, agganciato alle caselle di 5 m della mappa, e appare **come sarà una volta finito**:
 
-- **green:** it can stand there;
-- **red:** it can't;
-- **squares on the ground:** one per tile it covers, green or red each, so you can see which tiles are in the way;
-- **range rings:** some buildings show the reach of what they do.
+- **verde:** può stare lì;
+- **rosso:** non può;
+- **quadrati a terra:** uno per ogni casella che occupa, verde o rosso, così vedi quali caselle danno problemi;
+- **cerchi di portata:** alcuni edifici mostrano fin dove arriva la loro azione.
 
-## Turning it <!-- #turning-it -->
+## Ruotarlo <!-- #turning-it -->
 
-- **[** turns it a quarter turn one way, **]** the other.
-- These are the two keys right of P, wherever your keyboard has them (Ü and + on a German keyboard).
-- A new pick starts unturned. Key actions: [Turn the building being placed](keys.md#selection-and-orders).
+- **[** lo ruota di un quarto di giro da una parte, **]** dall'altra.
+- Sono i due tasti a destra della P, qualunque simbolo vi sia stampato sulla tua tastiera (Ü e + su una tastiera tedesca).
+- Ogni nuova scelta parte senza rotazione. Azioni dei tasti: [Ruota l'edificio da piazzare](keys.md#selection-and-orders).
 
-## Placing it <!-- #placing-it -->
+## Piazzarlo <!-- #placing-it -->
 
-- **Right-click:** the foundation is placed and the selected builders go and build it.
-- **Shift + right-click:** the builders add it to their queue, and you keep placing: right-click again for another of the same.
-- **Ctrl + right-click:** they build it first, and you keep placing too.
-- **Left-click:** stop placing without building.
+- **Clic destro:** le fondamenta vengono piazzate e i costruttori selezionati vanno a costruirlo.
+- **Maiusc + clic destro:** i costruttori lo aggiungono alla loro coda e tu continui a piazzare: con un altro clic destro ne metti uno uguale.
+- **Ctrl + clic destro:** lo costruiscono per primo, e anche così continui a piazzare.
+- **Clic sinistro:** smetti di piazzare senza costruire.
 
-## Why it can't go there <!-- #why-it-cant-go-there -->
+## Perché lì non si può <!-- #why-it-cant-go-there -->
 
-![A red preview with the "Cannot build here" box](shot:controls-placement-refused)
+![Un'anteprima rossa con il riquadro «Impossibile costruire qui»](shot:controls-placement-refused)
 
-Where it is refused, a dark red box under the cursor says why, in the game's own words:
+Dove la posizione viene rifiutata, un riquadro rosso scuro sotto il cursore dice perché, con le parole del gioco:
 
-- the ground is taken (another building, a tree, a unit in the way);
-- the ground is the wrong kind (water, for example), or too steep;
-- it overlaps a neighbouring building;
-- it must be **joined to a city**: civic buildings go inside or right against the walls of a city round your Manor, Keep, Castle or Palace;
-- it must be **away from every city** (a new village centre);
-- a new wall would cross a gatehouse, or a rural building would end up inside the walls.
+- il terreno è occupato (un altro edificio, un albero, un'unità di mezzo);
+- il terreno è del tipo sbagliato (acqua, per esempio) o troppo ripido;
+- si sovrappone a un edificio vicino;
+- dev'essere **collegato a una città**: gli edifici cittadini vanno dentro o proprio a ridosso delle mura di una città intorno al tuo maniero, mastio, castello o palazzo;
+- dev'essere **lontano da ogni città** (il centro di un nuovo villaggio);
+- un nuovo muro attraverserebbe una porta fortificata, oppure un edificio rurale finirebbe dentro le mura.
 
-## Farms and fertile soil <!-- #farms-and-fertile-soil -->
+## Fattorie e terreno fertile <!-- #farms-and-fertile-soil -->
 
-While you place a farm, a tooltip rates the soil under it: arid, ordinary or fertile, with its fertility as a percentage (from 50 to 150 %). See [Farming](help:mechanic/farming).
+Mentre piazzi una fattoria, una descrizione comandi valuta il terreno sotto di essa: arido, normale o fertile, con la fertilità in percentuale (dal 50 al 150%). Vedi [Agricoltura](help:mechanic/farming).
 
-## Laying a wall <!-- #laying-a-wall -->
+## Tracciare un muro <!-- #laying-a-wall -->
 
-A wall (Stockade, Fortified Wall, Battlements, Ramparts) is laid by dragging:
+Un muro (palizzata, mura fortificate, mura merlate, bastioni) si traccia trascinando:
 
-- **Hold the right button** where the wall starts and drag to where it should end, then let go.
-- **Straight:** if you drag along a row or column of tiles, you get one straight run.
-- **With a corner:** drag off that line and the wall turns once, at a right angle. The first stretch runs along the longer way of your drag, a corner piece stands where it turns, and the second stretch runs to the tile under the cursor.
-- **The preview** shows every piece of it, the corner too, each green or red. A red piece isn't placed; the others are.
-- **The builders** take the pieces in order, from the start through the corner to the end. Shift and Ctrl work as for any building.
+- **Tieni premuto il pulsante destro** dove il muro comincia, trascina fino a dove deve finire e rilascia.
+- **Dritto:** se trascini lungo una riga o una colonna di caselle, ottieni un unico tratto dritto.
+- **Con un angolo:** se trascini fuori da quella linea, il muro svolta una volta, ad angolo retto. Il primo tratto segue il lato più lungo del trascinamento, dove svolta c'è un pezzo d'angolo e il secondo tratto arriva alla casella sotto il cursore.
+- **L'anteprima** ne mostra ogni pezzo, angolo compreso, verde o rosso. Un pezzo rosso non viene piazzato; gli altri sì.
+- **I costruttori** realizzano i pezzi in ordine, dall'inizio alla fine passando per l'angolo. Maiusc e Ctrl funzionano come per qualsiasi edificio.
 
-## Walls round a city <!-- #walls-round-a-city -->
+## Le mura intorno a una città <!-- #walls-round-a-city -->
 
-When a civic building grows a city, the preview shows the banner poles of the new stretch of palisade round it, on green tiles. Old walls that would end up inside the city disappear from the preview: they will be taken down.
+Quando un edificio cittadino ingrandisce una città, l'anteprima mostra i pali con gli stendardi del nuovo tratto di palizzata che la circonderà, su caselle verdi. Le vecchie mura che finirebbero dentro la città spariscono dall'anteprima: verranno abbattute.
 
-## A gatehouse in a wall <!-- #a-gatehouse-in-a-wall -->
+## Una porta fortificata in un muro <!-- #a-gatehouse-in-a-wall -->
 
-A gatehouse is built into a wall, as in the original:
+Una porta fortificata si costruisce dentro un muro, come nell'originale:
 
-- **Point at your wall.** Move the gatehouse over a straight stretch of your own wall. The preview jumps onto the wall piece under the cursor, even when the cursor's ground point is a tile or two behind it, and turns the gatehouse along the wall.
-- **Place it.** The wall pieces under it disappear from the preview; once it is placed they are gone, and the wall's ends meet the gatehouse.
-- **Where it can't go:** over a wall's corner, onto another gatehouse, across a run of wall foundations, or onto someone else's wall.
+- **Punta il tuo muro.** Sposta la porta fortificata su un tratto dritto di un tuo muro. L'anteprima salta sul pezzo di muro sotto il cursore, anche quando il punto del terreno indicato dal cursore è una o due caselle più indietro, e orienta la porta lungo il muro.
+- **Piazzala.** I pezzi di muro sotto di essa spariscono dall'anteprima; una volta piazzata non ci sono più, e le estremità del muro si congiungono alla porta.
+- **Dove non può andare:** sull'angolo di un muro, su un'altra porta fortificata, di traverso a una fila di fondamenta di muro o sul muro di qualcun altro.
 
-> wkbai: the preview, the footprint squares, the refusal box and the quarter turns follow the original. A wall drag turning once at a right-angled corner is wkbai's own. The city rules are the original's, read from its code.
+> wkbai: l'anteprima, i quadrati della pianta, il riquadro del rifiuto e i quarti di giro seguono l'originale. Il muro che, trascinando, svolta una volta ad angolo retto è un'aggiunta di wkbai. Le regole sulle città sono quelle dell'originale, lette dal suo codice.

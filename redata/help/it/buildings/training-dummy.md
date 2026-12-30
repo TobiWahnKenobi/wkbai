@@ -27,23 +27,23 @@ blueprint: Training Dummy
 
 ## Ruolo <!-- #role -->
 
-The training dummy lets soldiers practise without a fight: units sent to [Train](../commands/train.md) at it swing at it and slowly gain [experience](../mechanics/experience.md). It needs a Barracks and costs only 50 wood.
+Con il fantoccio da addestramento i soldati si esercitano senza combattere: le unità mandate lì ad [allenarsi](../commands/train.md) lo colpiscono e acquistano lentamente [esperienza](../mechanics/experience.md). Richiede una caserma e costa solo 50 legna.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Four at a time.** A dummy has four places, two in front and two behind. A fifth unit sent there walks on to the nearest dummy with a free place within 350 m, yours or an ally's; with none free, it waits near the one you clicked.
-- **How much.** Every swing adds 0.0025 experience. Training stops at **half** the unit's maximum: 0.375 for the plain early troops (150 swings), 0.5 for most others (200 swings). The unit then stops by itself with a "training complete" call.
-- **Who.** Most soldiers, foot and horse: archers, spearmen, pikemen, knights, horsemen, gunners, scouts, mercenaries, the Pagan troops. Peasants, militia, holy men and siege engines can't train.
-- **The Train button** appears on your soldiers once you own a dummy. A formation sent to train breaks up and its members train one by one.
-- **Straight from training.** Put a building's rally point on a dummy: new recruits start training as soon as they come out.
-- **What it is worth.** Experience adds its share to every hand-to-hand blow (at 0.5, half as much again) and makes shots land closer ([experience](../mechanics/experience.md#what-it-does)).
+- **Quattro alla volta.** Un fantoccio ha quattro posti, due davanti e due dietro. Una quinta unità mandata lì prosegue fino al fantoccio più vicino con un posto libero entro 350 m, tuo o di un alleato; se non ce n'è, aspetta vicino a quello su cui hai fatto clic.
+- **Quanto.** Ogni colpo aggiunge 0,0025 di esperienza. L'allenamento si ferma alla **metà** del massimo dell'unità: 0,375 per le semplici truppe iniziali (150 colpi), 0,5 per quasi tutte le altre (200 colpi). A quel punto l'unità smette da sola e annuncia di aver completato l'addestramento.
+- **Chi.** Quasi tutti i soldati, a piedi e a cavallo: arcieri, lancieri, armigeri, cavalieri, truppe a cavallo, moschettieri, esploratori, mercenari, le truppe pagane. Contadini, miliziani, religiosi e macchine d'assedio non possono allenarsi.
+- **Il pulsante Allenarsi** compare per i tuoi soldati quando possiedi un fantoccio. Una formazione mandata ad allenarsi si scioglie e i suoi membri si allenano uno per uno.
+- **Subito ad allenarsi.** Metti il punto di raccolta di un edificio su un fantoccio: le nuove reclute cominciano ad allenarsi appena escono.
+- **Quanto vale.** L'esperienza aggiunge la sua quota a ogni colpo corpo a corpo (a 0,5 la metà in più) e rende i tiri più precisi ([esperienza](../mechanics/experience.md#what-it-does)).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 50.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 50.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -66,12 +66,12 @@ The training dummy lets soldiers practise without a fight: units sent to [Train]
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Build two or three next to the Barracks and set the Barracks' rally point on one of them.
-- Train cavalry too: knights and horsemen gain as much as foot soldiers.
-- The dummy only takes a unit half way; the rest of its experience must come from battle.
-- An ally's dummy works for your troops as well.
+- Costruiscine due o tre accanto alla caserma e metti su uno di essi il punto di raccolta della caserma.
+- Allena anche la cavalleria: i cavalieri e le altre truppe a cavallo ci guadagnano quanto i soldati a piedi.
+- Il fantoccio porta un'unità solo a metà strada; il resto dell'esperienza deve venire dalla battaglia.
+- Anche il fantoccio di un alleato va bene per le tue truppe.

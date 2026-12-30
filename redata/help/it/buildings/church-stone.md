@@ -27,21 +27,21 @@ blueprint: Church Stone
 
 ## Ruolo <!-- #role -->
 
-The church is the first Imperial building: it trains priests and lets peasants and soldiers shelter inside. Building it sets you on the Imperial path: Pagan buildings and units are no longer offered.
+La chiesa è il primo edificio imperiale: addestra sacerdoti e offre riparo a contadini e soldati. Costruendola imbocchi la via imperiale: edifici e unità pagani non sono più disponibili.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Prayer.** On every seventh delivery a peasant rests; on the way back he visits a church of yours or an ally's within 50 m, prays, and from then on carries 12 instead of 10 ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)). Selecting it shows the 50 m.
-- **Piety.** Post one [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) at it with [Pray](../commands/pray-at-church.md): peasants who pray there then carry 13, 14 or 15.
-- **Shelter:** 20 places for your units. They don't shoot from it. Peasants run here when you ring the bell, if it is the nearest building with room.
-- **Trains** priests.
+- **Preghiera.** Ogni sette consegne un contadino si riposa; sulla via del ritorno visita una chiesa tua o di un alleato entro 50 m, prega e da quel momento trasporta 12 invece di 10 ([chiesa e albero di maggio](../mechanics/peasants-and-work.md#church-and-maypole)). Selezionandola vedi il raggio di 50 m.
+- **Devozione.** Metti un [sacerdote](../units/priest.md), un [vescovo](../units/bishop.md) o un [inquisitore](../units/inquisitor.md) a [pregare](../commands/pray-at-church.md) nella chiesa: i contadini che vi pregano trasportano poi 13, 14 o 15.
+- **Rifugio:** 20 posti per le tue unità, che da qui non tirano. Quando suoni la campana i contadini corrono qui, se è l'edificio più vicino con posti liberi.
+- **Addestra** sacerdoti.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 7,5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The church is the first Imperial building: it trains priests and lets peasants a
 
 ## Consigli <!-- #tips -->
 
-- Think before you build it: it closes the Pagan path for the rest of the game.
-- Build it close to where your peasants work, so they pass it on their day of rest.
-- A bishop praying there is worth two more goods per trip for every peasant who visits.
-- Unlocks the Monastery.
+- Pensaci bene prima di costruirla: ti preclude la via pagana per il resto della partita.
+- Costruiscila vicino a dove lavorano i contadini, così ci passano davanti nel giorno di riposo.
+- Un vescovo che vi prega vale due merci in più a viaggio per ogni contadino che la visita.
+- Sblocca il monastero.

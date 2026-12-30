@@ -1,61 +1,61 @@
 ---
-title: Keyboard
+title: Tastiera
 order: 10
 translation-of: c5b413e9196b
 ---
 
-# Keyboard <!-- #keyboard -->
+# Tastiera <!-- #keyboard -->
 
-Every key action of the game, grouped under headings, each with two keys. Any of them can be changed, including combinations with Ctrl, Shift and Alt. What each action does is described in [the list of keys](help:controls/keys).
+Tutte le azioni del gioco che hanno un tasto, raggruppate sotto dei titoli, ognuna con due tasti. Puoi cambiarli tutti, anche con combinazioni di Ctrl, Maiusc e Alt. Che cosa fa ogni azione è descritto nell'[elenco dei tasti](help:controls/keys).
 
-![Controls > Keyboard](shot:options-keyboard)
+![Comandi > Tastiera](shot:options-keyboard)
 
-## The groups <!-- #the-groups -->
+## I gruppi <!-- #the-groups -->
 
-- **Camera:** scrolling, turning the camera, jumping to the selection.
-- **Selection and orders:** selecting buildings and units of a kind, orders such as halt, patrol, follow and guard, turning a building while placing it.
-- **Control groups:** storing and selecting groups 0 to 9.
-- **Game:** the in-game menu, Options, chat, pause, game speed, the mission objectives, agent control's take-over key.
-- **Windows and tools:** hiding the interface, statistics, the timeline, frame timings, the map editor.
-- **Map editor (F8):** undo, redo, moving and turning objects in the editor.
-- **Replays:** pause, the log, faster and slower while watching a replay.
-- **Cheat keys (cheat mode only):** shown in grey; they work only in a skirmish with [Cheat mode](../../ui/frontend/skirmish/weather.md#cheat-mode) on.
+- **Visuale:** scorrere, ruotare la visuale, andare alla selezione.
+- **Selezione e ordini:** selezionare edifici e unità di un certo tipo, ordini come alt, pattugliare, seguire e proteggere, ruotare un edificio mentre lo piazzi.
+- **Gruppi:** memorizzare e selezionare i gruppi da 0 a 9.
+- **Partita:** il menu di gioco, le Opzioni, la chat, la pausa, la velocità di gioco, gli obiettivi della missione, il tasto per riprendere i comandi dal controllo da agente.
+- **Finestre e strumenti:** nascondere l'interfaccia, le statistiche, la cronologia, i tempi dei fotogrammi, l'editor di mappe.
+- **Editor di mappe (F8):** annullare, ripetere, spostare e ruotare oggetti nell'editor.
+- **Registrazioni:** la pausa, il registro, più veloce e più lento mentre guardi una registrazione.
+- **Tasti dei trucchi (solo in modalità trucchi):** mostrati in grigio; funzionano solo in una schermaglia con la [Modalità trucchi](../../ui/frontend/skirmish/weather.md#cheat-mode) attivata.
 
-The mouse wheel scrolls the list; "Scroll for more keys" shows when there are more than fit.
+La rotella del mouse fa scorrere l'elenco; «Scorri per altri tasti» appare quando non ci stanno tutti.
 
-## Key and Second key <!-- #key-and-second-key -->
+## Tasto e Secondo tasto <!-- #key-and-second-key -->
 
-The two buttons in each row: the action's first and second key, or "(none)". Either one triggers the action.
+I due pulsanti di ogni riga: il primo e il secondo tasto dell'azione, oppure «(nessuno)». Basta uno dei due per eseguire l'azione.
 
-## Changing a key <!-- #changing-a-key -->
+## Cambiare un tasto <!-- #changing-a-key -->
 
-Click a key button: it reads "Press a key...". Press the key, or hold Ctrl, Shift or Alt and press the key for a combination. **Esc** stops waiting and leaves the key as it was.
+Fai clic sul pulsante di un tasto: appare «Premi un tasto…». Premi il tasto, oppure tieni premuto Ctrl, Maiusc o Alt e premi il tasto per una combinazione. **Esc** interrompe l'attesa e lascia il tasto com'era.
 
-## Clear <!-- #clear -->
+## Cancella <!-- #clear -->
 
-Shown while a key is being waited for: leaves that slot with no key at all.
+Appare mentre si aspetta un tasto: lascia quella casella senza alcun tasto.
 
-## Default <!-- #default -->
+## Predefinito <!-- #default -->
 
-Puts the action's own two keys back. Grey when they are the defaults already.
+Ripristina i due tasti originari dell'azione. È in grigio quando sono già quelli predefiniti.
 
-## When a key is already used <!-- #when-a-key-is-already-used -->
+## Quando un tasto è già usato <!-- #when-a-key-is-already-used -->
 
-A key that another action uses at the same time and place has a red frame. When you give an action such a key, you are asked what to do:
+Un tasto che un'altra azione usa nello stesso momento e nello stesso contesto ha una cornice rossa. Quando assegni a un'azione un tasto del genere, ti viene chiesto che cosa fare:
 
-- **Swap:** the other action gets this action's old key.
-- **Clear the other:** the other action loses the key.
-- **Cancel:** nothing changes.
+- **Scambia:** l'altra azione riceve il vecchio tasto di questa.
+- **Cancella l'altro:** l'altra azione perde il tasto.
+- **Annulla:** non cambia nulla.
 
-Keys only clash where both actions work: the map editor's keys and the replay keys can share keys with the game's, since they work at other times.
+I tasti sono in conflitto solo dove funzionano entrambe le azioni: i tasti dell'editor di mappe e quelli delle registrazioni possono coincidere con quelli del gioco, perché funzionano in momenti diversi.
 
-## Reset all to defaults <!-- #reset-all-to-defaults -->
+## Ripristina tutti <!-- #reset-all-to-defaults -->
 
-Puts every key of every action back to its default, after asking.
+Riporta tutti i tasti di tutte le azioni ai valori predefiniti, dopo averti chiesto conferma.
 
 ## Consigli <!-- #tips -->
 
-- Changes are kept when you press OK, and undone by Cancel, like every other setting.
-- The keys are saved in the settings file under `keyBindings`.
+- Le modifiche restano quando premi OK e si perdono con Annulla, come ogni altra impostazione.
+- I tasti sono salvati nel file delle impostazioni sotto `keyBindings`.
 
-> wkbai: the original's keys can't be changed. wkbai's defaults follow the original's where it has a key for the action (O for the mission objectives, for example), and every key can be changed.
+> wkbai: nell'originale i tasti non si possono cambiare. I tasti predefiniti di wkbai seguono quelli dell'originale dove esiste un tasto per l'azione (O per gli obiettivi della missione, per esempio), e puoi cambiarli tutti.

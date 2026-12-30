@@ -30,7 +30,7 @@ blueprint: Celestial Knight
 
 ## Ruolo <!-- #role -->
 
-The Imperial Knight is the knight of the pure Imperial path. When you finish a [Statue of the Archangel](../buildings/michael-statue.md), every [Knight](knight.md) you have, garrisoned and on board ships too, becomes an Imperial Knight, and knights trained later arrive as Imperial Knights. Compared with the knight it has 160 hit points instead of 180, but armour 16 at the front instead of 12, a 34-point blow instead of 29, and it costs 10 gold instead of 15.
+Il cavaliere imperiale è il cavaliere della pura via imperiale. Quando termini una [statua dell'Arcangelo](../buildings/michael-statue.md), ogni tuo [cavaliere](knight.md), anche se di presidio o a bordo di una nave, diventa un cavaliere imperiale, e quelli addestrati in seguito arrivano già come cavalieri imperiali. Rispetto al cavaliere ha 160 punti vita invece di 180, ma armatura 16 sul fronte invece di 12, un colpo da 34 invece di 29, e costa 10 oro invece di 15.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -76,25 +76,25 @@ The Imperial Knight is the knight of the pure Imperial path. When you finish a [
 
 ## Abilità <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- No special abilities beyond that.
+- **Cuneo.** In formazione a [cuneo](../mechanics/formations.md) il primo colpo di ogni cavaliere fa il triplo dei danni.
+- **Sganciamento.** Un cavaliere che colpisce di fronte la fanteria pesante in formazione, quando non è a cuneo, dopo il colpo si sgancia e si allontana di 25–35 m.
+- Oltre a questo, nessuna abilità speciale.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Missile troops.** 32 a blow to an archer or a gunner: two blows each. Arrows do it only 1 from the front, bullets 4.
-- **Siege engines**: 29 a blow to a mangonel, and every engine is rated poorly against heavy cavalry.
-- **Flanks and rears of infantry.** 28 into a [Man-at-Arms](pikeman.md)'s flank, 33 into his rear.
+- **Truppe da tiro.** 32 danni a colpo contro un arciere o un moschettiere: due colpi ciascuno. Di fronte le frecce gli fanno solo 1 danno, i proiettili 4.
+- **Macchine d'assedio**: 29 a colpo contro un mangano, e il gioco considera ogni macchina poco efficace contro la cavalleria pesante.
+- **Fianchi e spalle della fanteria.** 28 contro il fianco di un [armigero](pikeman.md), 33 contro il retro.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 19, a [Warrior of the Sun](pagan-pikeman.md) 24, and from the front it breaks off after one blow unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it, and it cannot catch them.
-- **Being stuck in a melee**: its rear armour is 3.
+- **Picche e lance di fronte.** Un [armigero](pikeman.md) gli fa 19 danni, un [guerriero del sole](pagan-pikeman.md) 24, e di fronte si sgancia dopo un colpo, a meno che non attacchi a cuneo. Il gioco considera picche, lance e milizia efficaci contro la cavalleria pesante.
+- **Cavalleria leggera**: il gioco considera giavellottisti e arcieri a cavallo efficaci contro di lui, e lui non riesce a raggiungerli.
+- **Restare bloccato in una mischia**: la sua armatura sul retro è 3.
 
 ## Consigli <!-- #tips -->
 
-- Use it like a knight: charge flanks and missile troops, and use the Wedge for the first blow.
-- Pull it out of a long melee and charge again.
+- Usalo come un cavaliere: carica i fianchi e le truppe da tiro, e sfrutta il cuneo per il primo colpo.
+- Se la mischia si prolunga, tiralo fuori e carica di nuovo.

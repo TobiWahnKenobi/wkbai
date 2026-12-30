@@ -12,13 +12,13 @@ translation-of: 38ba35d3b8f1
 
 ## Ruolo <!-- #role -->
 
-Shows you where all your [High Priestesses](../units/high-priestess.md) are, so you can find them on the map.
+Ti mostra dove sono tutte le tue [somme sacerdotesse](../units/high-priestess.md), così le trovi sulla mappa.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select your [Sacred Grove](../buildings/temple.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your High Priestesses on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Come darlo:** seleziona il tuo [Bosco sacro](../buildings/temple.md) e fai clic sul pulsante.
+- **Cosa succede:** per 2 secondi, sulla minimappa, un cerchio bianco si stringe su ciascuna delle tue somme sacerdotesse. Le mostra tutte, ovunque siano.
+- Non le seleziona e non sposta la visuale.
 
 ## Disponibile in <!-- #offered-by -->
 

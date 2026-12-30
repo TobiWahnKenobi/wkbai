@@ -8,13 +8,13 @@ translation-of: 108d6235df03
 
 ## Ruolo <!-- #role -->
 
-Adds the selected soldiers to an existing formation: right-click one of its members. The cursor shows the join sign where joining is allowed.
+Aggiunge i soldati selezionati a una formazione esistente: fai clic destro su uno dei suoi membri. Dove è possibile unirsi, il cursore mostra il simbolo dell'unione.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a member of a formation of yours or an ally's, of the same class as the joiner: heavy infantry, light infantry, heavy cavalry or light cavalry. A unit already in that formation can't join it again.
-- **Formations:** a formation told to join another breaks up, and all its members join.
-- **Re-forming:** the formation forms up again with its new members, unless it is fighting at that moment.
+- **Bersaglio:** un membro di una formazione tua o di un alleato, della stessa classe di chi si unisce: fanteria pesante, fanteria leggera, cavalleria pesante o cavalleria leggera. Un'unità che fa già parte di quella formazione non può unirsi di nuovo.
+- **Formazioni:** una formazione che riceve l'ordine di unirsi a un'altra si scioglie e tutti i suoi membri si uniscono.
+- **Nuovo schieramento:** la formazione si schiera di nuovo con i nuovi membri, a meno che in quel momento non stia combattendo.
 
 ## Disponibile in <!-- #offered-by -->
 

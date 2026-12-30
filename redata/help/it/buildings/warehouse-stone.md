@@ -27,19 +27,19 @@ blueprint: Warehouse Stone
 
 ## Ruolo <!-- #role -->
 
-The warehouse stores goods and trains merchants and supply wagons. It needs a Guildhall.
+Il magazzino conserva le merci e fornisce mercanti e carri di rifornimenti. Richiede una sede delle gilde.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Store:** peasants and carts deliver here, straight into your stock, as at the Manor. A warehouse near distant work saves long walks.
-- **Trains** merchants and supply wagons.
-- **Losses:** if an enemy destroys it, they take a share of your stock, as with a Manor ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
+- **Deposito:** contadini e carretti consegnano qui, direttamente nelle tue scorte, come al maniero. Un magazzino vicino a un luogo di lavoro lontano fa risparmiare lunghi tragitti.
+- **Fornisce** mercanti e carri di rifornimenti.
+- **Perdite:** se un nemico lo distrugge, si prende una parte delle tue scorte, come con un maniero ([sacchi e perdite](../mechanics/resources.md#sacks-and-losses)).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 800.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -63,11 +63,11 @@ The warehouse stores goods and trains merchants and supply wagons. It needs a Gu
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Supply wagons from here keep an army in the field fed and supplied.
-- Research [Logistics](../upgrades/logistics.md) here.
-- Merchants coming back from a Trading Post can deliver here.
+- I carri di rifornimenti che escono da qui assicurano cibo e munizioni a un esercito in campagna.
+- Ricerca qui [Logistica](../upgrades/logistics.md).
+- I mercanti di ritorno da una stazione commerciale possono consegnare qui.

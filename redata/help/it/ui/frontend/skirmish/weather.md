@@ -1,121 +1,121 @@
 ---
-title: Seasons & Weather tab
+title: Scheda Stagioni e tempo
 order: 30
 translation-of: b89b8514ccc1
 ---
 
-# Seasons & Weather tab <!-- #seasons--weather-tab -->
+# Scheda Stagioni e tempo <!-- #seasons--weather-tab -->
 
-wkbai's own: a day that passes, seasons that change, and weather that matters. All of it is off at first, so a game plays as in the original until you switch it on. The left half sets the day and the seasons, the right half the weather of each season.
+Propria di wkbai: un giorno che passa, stagioni che cambiano e un tempo che conta. All'inizio è tutto disattivato, quindi una partita si gioca come nell'originale finché non lo attivi. La metà sinistra regola il giorno e le stagioni, la destra il tempo di ogni stagione.
 
-![The Seasons & Weather tab with both switched on](shot:frontend-skirmish-weather)
+![La scheda Stagioni e tempo con entrambi attivati](shot:frontend-skirmish-weather)
 
-## Day and night <!-- #day-and-night -->
+## Giorno e notte <!-- #day-and-night -->
 
-On: the sun crosses the sky and its shadows follow it; at night it is dark. At night, sight ranges and the fog of war close in, except near lit buildings and fires. The settings below appear when it is on.
+Attivato: il sole attraversa il cielo e le ombre lo seguono; di notte è buio. Di notte il raggio visivo si accorcia e la nebbia di guerra si avvicina, tranne vicino a edifici illuminati e fuochi. Le impostazioni qui sotto compaiono quando è attivato.
 
-## Day (min) <!-- #day-min -->
+## Giorno (min) <!-- #day-min -->
 
-How long a whole day and night lasts, in minutes of play: 2 to 240, at first 20.
+Quanto durano un giorno e una notte interi, in minuti di gioco: da 2 a 240, all'inizio 20.
 
-## Start hour <!-- #start-hour -->
+## Ora di inizio <!-- #start-hour -->
 
-The hour the game starts at, 0 to 23; at first 8 in the morning. The clock waits until the map has loaded on every player's screen, so a long load doesn't cost the morning.
+L'ora in cui comincia la partita, da 0 a 23; all'inizio le 8 del mattino. L'orologio aspetta che la mappa sia caricata sullo schermo di tutti i giocatori, quindi un caricamento lungo non ti ruba la mattinata.
 
-## Moon <!-- #moon -->
+## Luna <!-- #moon -->
 
-The moon's phase, which sets how bright the nights are, how far units see in them ([night sight](../../../mechanics/day-night.md#night-sight)) and how much the moonlight casts shadows. **Natural** (at first) starts with the moon as it was in the year 1000 on the first day of the starting season and lets it wax and wane day by day; the other eight choices (New moon to Waning crescent) keep one phase all game. A click takes the next.
+La fase della luna, che stabilisce quanto sono chiare le notti, quanto lontano vedono le unità al buio ([vista notturna](../../../mechanics/day-night.md#night-sight)) e quanto sono nette le ombre al chiaro di luna. **Naturale** (all'inizio) comincia con la luna com'era nell'anno 1000 il primo giorno della stagione iniziale e la fa crescere e calare giorno per giorno; le altre otto scelte (da Luna nuova a Falce calante) mantengono una sola fase per tutta la partita. Un clic passa alla scelta successiva.
 
-## Seasons and weather <!-- #seasons-and-weather -->
+## Stagioni e tempo <!-- #seasons-and-weather -->
 
-On: the year turns through spring, summer, autumn and winter, with their temperatures and weather: rain, storms, fog, snow, heatwaves and droughts. The weather has effects on the game:
+Attivato: l'anno passa per primavera, estate, autunno e inverno, con le loro temperature e il loro tempo: pioggia, tempeste, nebbia, neve, ondate di caldo e siccità. Il tempo ha effetti sulla partita:
 
-- Units in the open suffer in the cold (marching through snow is worse) and can die of thirst in great heat. They are safe in their own or their allies' villages and manors.
-- Fog, rain and snow shorten everyone's sight, by day and by night.
-- Wet and snowy ground slows units down.
-- Lightning strikes units and sets buildings on fire. Rain puts burning buildings out, and snow on a roof slows a fire.
-- Rivers rise in spring and freeze below zero in winter; floods damage buildings and drown units in deep water.
+- Le unità all'aperto soffrono il freddo (marciare sotto la neve è peggio) e nella grande calura possono morire di sete. Sono al sicuro nei villaggi e nelle residenze loro o dei loro alleati.
+- Nebbia, pioggia e neve accorciano la vista di tutti, di giorno e di notte.
+- Il terreno bagnato e quello innevato rallentano le unità.
+- I fulmini colpiscono le unità e incendiano gli edifici. La pioggia spegne gli edifici in fiamme, e la neve sul tetto rallenta l'incendio.
+- I fiumi si ingrossano in primavera e gelano sotto zero in inverno; le piene danneggiano gli edifici e fanno annegare le unità nell'acqua profonda.
 
-See [seasons and weather](help:mechanic/seasons-weather) for the rules. The wind has a tab of its own ([Wind](wind.md)).
+Vedi [stagioni e tempo](help:mechanic/seasons-weather) per le regole. Il vento ha una scheda tutta sua ([Vento](wind.md)).
 
-## Season (min) <!-- #season-min -->
+## Stagione (min) <!-- #season-min -->
 
-How long each season lasts, in minutes: up to 600, at first 30. With day and night on, a season lasts at least one day.
+Quanto dura ogni stagione, in minuti: fino a 600, all'inizio 30. Se «Giorno e notte» è attivato, una stagione dura almeno un giorno.
 
-## First season <!-- #first-season -->
+## Prima stagione <!-- #first-season -->
 
-The season the game starts in: **Spring** (at first), **Summer**, **Autumn** or **Winter**.
+La stagione in cui comincia la partita: **Primavera** (all'inizio), **Estate**, **Autunno** o **Inverno**.
 
-## Temperature <!-- #temperature -->
+## Temperatura <!-- #temperature -->
 
-The scale temperatures are shown in during the game: **Celsius** (at first), **Fahrenheit** or **Kelvin**.
+La scala in cui sono indicate le temperature durante la partita: **Celsius** (all'inizio), **Fahrenheit** o **Kelvin**.
 
-## Weather changes <!-- #weather-changes -->
+## Cambi del tempo <!-- #weather-changes -->
 
-How often the weather changes:
+Quanto spesso cambia il tempo:
 
-- **Frequent:** a new weather every 1 to 4 minutes.
-- **Normal:** every 3 to 10 minutes.
-- **Seldom:** every 8 to 20 minutes.
-- **Random** (at first): each weather lasts 10 to 35 % of a season, between 45 seconds and 10 minutes.
-- **Custom:** you set the shortest and the longest time between changes, **Min. (min)** and **Max. (min)**, 1 to 120 minutes each (at first 3 and 10). The shortest can't be longer than the longest. Custom also lets you choose which weathers may come at all (below).
+- **Frequente:** un tempo nuovo ogni 1-4 minuti.
+- **Normale:** ogni 3-10 minuti.
+- **Raro:** ogni 8-20 minuti.
+- **Casuale** (all'inizio): ogni fase dura dal 10 al 35% di una stagione, fra 45 secondi e 10 minuti.
+- **Personalizzato:** stabilisci tu il tempo minimo e massimo fra un cambio e l'altro, **Min (min)** e **Max (min)**, da 1 a 120 minuti ciascuno (all'inizio 3 e 10). Il minimo non può superare il massimo. Con «Personalizzato» scegli anche quali tipi di tempo sono possibili (vedi sotto).
 
-With a [climate](#climate) other than Classic, the climate sets the pace ([how fast the weather changes](../../../mechanics/climate.md#how-fast-the-weather-changes)) and this setting scales it: **Frequent** makes each spell 0.4 times as long, **Seldom** twice as long, **Normal** and **Random** keep the climate's own. **Custom** keeps its own minutes.
+Con un [clima](#climate) diverso da «Classico», è il clima a dettare il ritmo ([quanto in fretta cambia il tempo](../../../mechanics/climate.md#how-fast-the-weather-changes)) e questa impostazione lo modifica: **Frequente** riduce la durata di ogni fase a 0,4 volte, **Raro** la raddoppia, **Normale** e **Casuale** mantengono il ritmo del clima. **Personalizzato** mantiene i suoi minuti.
 
-## Weather that may come <!-- #weather-that-may-come -->
+## Tempo possibile <!-- #weather-that-may-come -->
 
-With Custom only: a switch for each of the ten weathers (Clear, Cloudy, Rain, Heavy rain, Thunderstorm, Fog, Snow, Blizzard, Heatwave, Drought). The climates' own weathers come under these: Showers under Rain, Sleet under Snow, a Gale under Thunderstorm. The seasons still decide when each can come: snow only in winter, heatwaves only in summer, and so on. A season none of the chosen weathers can come in stays clear, and the tab says which.
+Solo con «Personalizzato»: un interruttore per ognuno dei dieci tipi di tempo (Sereno, Nuvoloso, Pioggia, Pioggia battente, Temporale, Nebbia, Neve, Bufera di neve, Ondata di caldo, Siccità). I tipi propri dei climi rientrano in questi: Rovesci in Pioggia, Acquaneve in Neve, Burrasca in Temporale. Il quando lo decidono sempre le stagioni: la neve solo in inverno, le ondate di caldo solo in estate, e così via. Una stagione in cui non è possibile nessuno dei tipi scelti resta serena, e la scheda indica quale.
 
-## Clouds <!-- #clouds -->
+## Nuvole <!-- #clouds -->
 
-With the seasons off: the sky's clouds, which stay as chosen all game. **By the cloud cover** (at first) shows fair-weather clouds over as much of the sky as **Cover** says; the other choices show one weather's sky (Clear, Cloudy, Rain and so on). This is the look of the sky only; rain and snow and their effects come only with the seasons.
+Con le stagioni disattivate: le nuvole nel cielo, che restano come le hai scelte per tutta la partita. **In base alla nuvolosità** (all'inizio) mostra nuvole di bel tempo sulla parte di cielo indicata da **Nuvolosità**; le altre scelte mostrano il cielo di un certo tempo (Sereno, Nuvoloso, Pioggia e così via). Riguarda solo l'aspetto del cielo; pioggia e neve, con i loro effetti, arrivano solo con le stagioni.
 
-## Cover <!-- #cover -->
+## Nuvolosità <!-- #cover -->
 
-With Clouds set to By the cloud cover: how much of the sky is covered, 0 to 100 %, at first 45 %.
+Con «Nuvole» su «In base alla nuvolosità»: quanta parte del cielo è coperta, da 0 a 100%, all'inizio 45%.
 
-## Climate <!-- #climate -->
+## Clima <!-- #climate -->
 
-With the seasons on. The climate the seasons follow: their lengths, temperatures and weather ([the map's climate](../../../mechanics/climate.md)). A click takes the next choice.
+Con le stagioni attivate. Il clima che le stagioni seguono: durata, temperature e tempo ([il clima della mappa](../../../mechanics/climate.md)). Un clic passa alla scelta successiva.
 
-- **The map's** (at first): the climate the map names, or for an original map, or a map folder of wkbai's own without a climate, the one worked out from its latitude and tiles; any other map without a climate plays Classic.
-- **From the latitude and the map:** worked out from the latitude and the map's tiles, on any map.
-- **Classic (the game's own):** four even seasons and the weather described on this page.
-- **Temperate oceanic**, **Continental**, **Mediterranean**, **Steppe**, **Hot desert**, **River oasis (annual flood)**, **Monsoon (dry and wet)**, **Tropical rainforest**, **Subarctic**, **Maritime subarctic:** that climate, on any map.
+- **Quello della mappa** (all'inizio): il clima indicato dalla mappa; per una mappa originale, o per una cartella di mappa di wkbai senza clima, quello ricavato dalla latitudine e dalle caselle; qualsiasi altra mappa senza clima usa «Classico».
+- **In base a latitudine e mappa:** ricavato dalla latitudine e dalle caselle della mappa, su qualsiasi mappa.
+- **Classico (quello del gioco):** quattro stagioni uguali e il tempo descritto in questa pagina.
+- **Temperato oceanico**, **Continentale**, **Mediterraneo**, **Steppa**, **Deserto caldo**, **Oasi fluviale (piena annuale)**, **Monsonico (secco e piovoso)**, **Foresta pluviale tropicale**, **Subartico**, **Subartico marittimo:** quel clima, su qualsiasi mappa.
 
-## Latitude <!-- #latitude -->
+## Latitudine <!-- #latitude -->
 
-With the seasons on. How far north or south the map lies, which sets the sun's path, the length of the days and, with a worked-out climate, the climate. **The map's** (at first): the map's own latitude ([Sun and latitude](../../editor/latitude.md)). **−** and **+** set one from 75 S to 75 N, by 1 degree, or by 10 with Shift held; below 75 S it goes back to the map's.
+Con le stagioni attivate. Quanto a nord o a sud si trova la mappa: ne dipendono il percorso del sole, la durata dei giorni e, se il clima viene ricavato, anche il clima. **Quella della mappa** (all'inizio): la latitudine propria della mappa ([Sole e latitudine](../../editor/latitude.md)). **−** e **+** ne impostano una da 75 S a 75 N, a passi di 1 grado, o di 10 tenendo premuto Maiusc; sotto 75 S si torna a quella della mappa.
 
-## Each season's weather <!-- #each-seasons-weather -->
+## Il tempo di ogni stagione <!-- #each-seasons-weather -->
 
-With the seasons on, a button for each season: how harsh its weather is.
+Con le stagioni attivate, un pulsante per ogni stagione: quanto è inclemente il suo tempo.
 
-- **Gentle:** milder seasons, rare storms.
-- **Normal.**
-- **Harsh:** colder winters, hotter summers, more storms, floods and droughts.
-- **Random** (at first): chosen anew every year.
+- **Mite:** stagioni più dolci, tempeste rare.
+- **Normale.**
+- **Inclemente:** inverni più freddi, estati più calde, più tempeste, piene e siccità.
+- **Casuale** (all'inizio): sorteggiato di nuovo ogni anno.
 
-Under each season the tab lists what it brings: winter snow, blizzards and frost; spring rain, storms and rising rivers; summer heatwaves, droughts and thunderstorms; autumn rain, heavy rain and fog. With a climate, the seasons bring that climate's weather instead.
+Sotto ogni stagione la scheda elenca che cosa porta: l'inverno neve, bufere e gelo; la primavera pioggia, tempeste e fiumi in piena; l'estate ondate di caldo, siccità e temporali; l'autunno pioggia, pioggia battente e nebbia. Con un clima, le stagioni portano invece il tempo di quel clima.
 
-## Peasants sleep at night <!-- #peasants-sleep-at-night -->
+## I contadini dormono di notte <!-- #peasants-sleep-at-night -->
 
-With day and night on; on at first. Peasants go home to their houses, villages, manors and castles at night and come out again in the morning. An enemy near a building wakes those asleep in it, but nobody works before dawn ([peasants at night](../../../mechanics/peasant-lodging.md#woken-by-the-enemy)).
+Con «Giorno e notte» attivato; attivato all'inizio. Di notte i contadini tornano nelle loro case, nei villaggi, nei manieri e nei castelli, e la mattina escono di nuovo. Un nemico vicino a un edificio sveglia chi ci dorme, ma nessuno lavora prima dell'alba ([i contadini di notte](../../../mechanics/peasant-lodging.md#woken-by-the-enemy)).
 
-## Farmers winter indoors <!-- #farmers-winter-indoors -->
+## I contadini svernano al chiuso <!-- #farmers-winter-indoors -->
 
-With the seasons on; on at first. Farmers spend the winter indoors, when nothing grows.
+Con le stagioni attivate; attivato all'inizio. Chi lavora i campi passa l'inverno al chiuso, quando non cresce nulla.
 
-## River currents <!-- #river-currents -->
+## Correnti dei fiumi <!-- #river-currents -->
 
-With the seasons on; on at first. Moving water carries the units in it downstream and, where it is deep or fast, hurts them. They swim to the shore. Rain and floods make the water faster. See [water, currents and swimming](help:mechanic/river-currents).
+Con le stagioni attivate; attivato all'inizio. L'acqua in movimento trascina a valle le unità che ci sono dentro e, dove è profonda o veloce, le ferisce. Loro nuotano verso la riva. Pioggia e piene rendono l'acqua più veloce. Vedi [acqua, correnti e nuoto](help:mechanic/river-currents).
 
-## Kinds of fog <!-- #kinds-of-fog -->
+## Tipi di nebbia <!-- #kinds-of-fog -->
 
-Beside the Seasons and weather switch, with the seasons on; off at first. Off: there is one kind of fog, the fog weather, always equally dense and the same all over the map. On: the fog weather runs from thin mist to dense fog, and three fogs come that lie only in some places: morning fog in the valleys, sea fog on the coasts and cloud on the hilltops. They shorten sight where they lie. Morning fog needs day and night on too. The three come even when Fog is switched off under [Weather that may come](#weather-that-may-come), which is about the fog weather only. In multiplayer the host's choice holds for everyone. See [the kinds of fog](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
+Accanto all'interruttore «Stagioni e tempo», con le stagioni attivate; disattivato all'inizio. Disattivato: c'è un solo tipo di nebbia, quella del tempo, sempre ugualmente fitta e uguale su tutta la mappa. Attivato: la nebbia del tempo va dalla foschia leggera alla nebbia fitta, e si aggiungono tre nebbie che coprono solo certi luoghi: la nebbia mattutina nelle valli, la nebbia marina sulle coste e le nuvole in cima alle colline. Dove si trovano, accorciano la vista. La nebbia mattutina richiede che sia attivato anche «Giorno e notte». Le tre arrivano anche se «Nebbia» è disattivata in [Tempo possibile](#weather-that-may-come), che riguarda solo la nebbia del tempo. Nel multigiocatore la scelta dell'ospitante vale per tutti. Vedi [i tipi di nebbia](../../../mechanics/seasons-weather.md#the-kinds-of-fog).
 
-## Cheat mode <!-- #cheat-mode -->
+## Modalità trucchi <!-- #cheat-mode -->
 
-Skirmish only, never in multiplayer; off at first. On: **F9** in the game opens a panel to set the time of day, the season and the weather at will. Also turns on the other [cheat keys](help:key/serverWindow).
+Solo nella schermaglia, mai nel multigiocatore; disattivata all'inizio. Attivata: in partita **F9** apre un pannello per impostare a piacere l'ora del giorno, la stagione e il tempo. Attiva anche gli altri [tasti dei trucchi](help:key/serverWindow).
 
-> wkbai: none of this is in the original game, where the light and the weather never change. With everything here off, wkbai plays like the original.
+> wkbai: niente di tutto questo esiste nel gioco originale, dove la luce e il tempo non cambiano mai. Se qui è tutto disattivato, wkbai si gioca come l'originale.

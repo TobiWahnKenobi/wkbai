@@ -31,23 +31,23 @@ blueprint: Pagan Archer Upgrade
 
 ## Ruolo <!-- #role -->
 
-The Huntress of the Sun is the Pagan archer after the Wickerman's battle gathering: 70 hit points, a 24-point arrow every 4 seconds out to 70 m, a little more armour at the front (4) and speed 5.5, for the same 100 food and 50 wood. When [The Wickerman](../buildings/wickerman.md) is finished, every [Huntress of the Dawn](pagan-archer.md) you own turns into one, even those in buildings or on ships, and the old button disappears.
+La cacciatrice del sole è l'arciera dei pagani dopo l'adunata di guerra dell'Uomo di vimini: 70 punti vita, una freccia da 24 ogni 4 secondi fino a 70 m, un po' più di armatura sul fronte (4) e velocità 5,5, sempre per 100 cibo e 50 legna. Quando [l'Uomo di vimini](../buildings/wickerman.md) è terminato, ogni tua [cacciatrice dell'alba](pagan-archer.md) si trasforma in una cacciatrice del sole, anche quelle negli edifici o sulle navi, e il vecchio pulsante scompare.
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second; lobbed over obstacles when she can't see the target.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy troops within about 35 m, shooting as she goes. [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Scoccare una freccia](../commands/fire-arrow.md):** 10 frecce con una barra di carica piena, che si ricarica di circa 1 al secondo; se non vede il bersaglio, tira ad arco sopra gli ostacoli.
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** arretra davanti alle truppe pesanti nemiche entro circa 35 m, e intanto continua a tirare. [Tenere la posizione](../commands/hold-ground.md) disattiva questo comportamento.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Cavalry**: 12 a shot through a [Knight](knight.md)'s front, 23 from behind.
-- **Spearmen and light foot**: 16 a shot to a [Spearman](spearman.md)'s front, 22 to an [Archer](archer.md).
+- **Cavalleria**: 12 a tiro sul fronte di un [cavaliere](knight.md), 23 alle spalle.
+- **Lancieri e fanteria leggera**: 16 a tiro sul fronte di un [lanciere](spearman.md), 22 contro un [arciere](archer.md).
 
 ## Debole contro <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: a [Knight](knight.md) does 25 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage; a [Mangonel](mangonel.md)'s front takes 1.
-- **Armoured fronts**: 6 a shot to a [Warrior of the Sun](pagan-pikeman.md).
+- **Cavalleria pesante che la raggiunge**: un [cavaliere](knight.md) infligge 25 a colpo.
+- **Unità resistenti alle frecce**: macchine d'assedio, sacerdoti e l'[Arcangelo](michael.md) subiscono solo un quarto del danno di una freccia; un [mangano](mangonel.md), sul fronte, subisce 1.
+- **Fronti corazzati**: 6 a tiro contro un [guerriero del sole](pagan-pikeman.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -97,6 +97,6 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 
 ## Consigli <!-- #tips -->
 
-- Use her like any archer, behind a wall of spearwomen or pikemen.
-- Mass them: a dozen arrows a volley wear down even knights.
-- Leave enemy siege engines to cavalry or giants.
+- Usala come qualsiasi arciere, dietro un muro di guerriere dell'alba o di guerrieri del sole.
+- Radunane molte: una dozzina di frecce a salva logora anche i cavalieri.
+- Lascia le macchine d'assedio nemiche alla cavalleria o ai giganti.

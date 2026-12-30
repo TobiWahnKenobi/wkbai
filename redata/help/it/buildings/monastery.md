@@ -28,21 +28,21 @@ blueprint: Monastery
 
 ## Ruolo <!-- #role -->
 
-The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pikemen and knights) and can be raised into a Holy Chapter. It turns your Manor into the Imperial Keep.
+Il monastero addestra monaci, offre la ricerca [Cavalleria errante](../upgrades/chivalry.md) (armigeri e cavalieri) e può essere elevato a santo capitolo. Trasforma il tuo maniero nel mastio imperiale.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Its own monk.** A Monastery comes with a monk who heals your and your allies' wounded within 50 m of it. When enemies come within 50 m, he goes inside and the bell rings; he comes out again when they have gone. Selecting it shows the 50 m.
-- **Trains** monks; researches [Chivalry](../upgrades/chivalry.md).
-- **Imperial Keep:** finishing it turns your Manor into the Imperial Keep.
-- **Holy Chapter:** [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md) raises it into a [Holy Chapter](holy-chapter.md).
+- **Un monaco tutto suo.** Ogni monastero ha un monaco che cura i feriti tuoi e dei tuoi alleati entro 50 m. Quando dei nemici arrivano entro 50 m, il monaco si chiude dentro e suona la campana; esce di nuovo quando se ne sono andati. Selezionandolo vedi il raggio di 50 m.
+- **Addestra** monaci; ricerca [Cavalleria errante](../upgrades/chivalry.md).
+- **Mastio imperiale:** una volta terminato, trasforma il tuo maniero nel mastio imperiale.
+- **Santo capitolo:** [Potenziamento: Santo capitolo](../upgrades/upgrade-holy-chapter.md) lo eleva a [santo capitolo](holy-chapter.md).
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 500.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 2,5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -69,11 +69,11 @@ The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pike
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Research Chivalry early if you want pikemen and knights.
-- Build it where your army falls back to: wounded troops near it are healed.
-- Unlocks the Cathedral.
+- Se vuoi armigeri e cavalieri, ricerca presto Cavalleria errante.
+- Costruiscilo dove si ritira il tuo esercito: le truppe ferite nelle vicinanze vengono curate.
+- Sblocca la cattedrale.

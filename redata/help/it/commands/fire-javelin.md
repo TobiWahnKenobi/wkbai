@@ -8,17 +8,17 @@ translation-of: 850b57017b43
 
 ## Ruolo <!-- #role -->
 
-The [Javelineer](../units/javelineer.md)'s throw. Right-click an enemy with javelineers selected. They also throw at enemies they see by themselves, unless you told them to [Hold Fire](hold-fire.md).
+Il lancio del [giavellottista](../units/javelineer.md). Fai clic destro su un nemico con dei giavellottisti selezionati. Lanciano anche da soli contro i nemici che vedono, a meno che tu non abbia ordinato loro di [Non tirare](hold-fire.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 45 m (the javelineer's sight range × 5 m), a little more from high ground. If the target is further away, the javelineer walks into range first. On [Hold Ground](hold-ground.md) or in a formation it gives up instead.
-- **Rate:** one javelin about every 4 s, varied at random by up to 20 %.
-- **Damage:** 13, minus the target's armour on the side it strikes; at least 1 always gets through. +5 % for each metre the javelineer stands above the target, up to double. Arrow-proof targets (most siege engines and carts, boats, priests, elementals, Abaddon, Michael) take only a quarter. A building loses 0.1 per javelin.
-- **Aim:** there is no hit roll: the javelin hits what its flight meets, but passes through your own and your allies' units. The scatter grows with distance, up to about 2 m either way at full range, less with [experience](../mechanics/experience.md). Without a clear line to the target the javelin is lobbed high, which scatters three times as much.
-- **Ammunition:** 15 per javelin from a bar of 150 (10 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Gittata:** 45 m (raggio visivo del giavellottista × 5 m), un po' di più da un'altura. Se il bersaglio è più lontano, il giavellottista prima si porta a tiro. Con [Tenere la posizione](hold-ground.md) o in una formazione, invece, rinuncia.
+- **Cadenza:** un giavellotto ogni 4 s circa, con una variazione casuale fino al 20%.
+- **Danni:** 13, meno l'armatura del bersaglio sul lato colpito; almeno 1 passa sempre. +5% per ogni metro di altezza del giavellottista sopra il bersaglio, fino al doppio. I bersagli resistenti alle frecce (la maggior parte delle macchine d'assedio e dei carri, le navi, i sacerdoti, gli elementali, Abaddon, l'Arcangelo) ne subiscono solo un quarto. Un edificio perde 0,1 a giavellotto.
+- **Mira:** non si tira a sorte se il colpo va a segno. Il giavellotto colpisce quello che incontra in volo, ma attraversa le tue unità e quelle dei tuoi alleati. La dispersione cresce con la distanza, fino a circa 2 m per lato alla gittata massima, meno con l'[esperienza](../mechanics/experience.md). Se la linea verso il bersaglio non è libera, il giavellotto viene lanciato con una parabola alta, che ha una dispersione tripla.
+- **Munizioni:** 15 a giavellotto da una barra di 150 (10 lanci). Si ricarica da sola, di 2 punti ogni 2 s circa, e di 10 ogni 5 s entro 25 m da un [carro di rifornimenti](../units/supply-wagon.md) o da una caserma, un'armeria, un forte, una torre di guardia, un mastio, un castello o un palazzo (50 m con la [logistica](../upgrades/logistics.md)).
+- Quest'ordine disattiva [Non tirare](hold-fire.md).
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -12,20 +12,20 @@ translation-of: e8e3a9874f89
 
 ## Ruolo <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the burning star Wormwood falls from the sky beside the target. It smashes the buildings where it lands and can kill anyone near it.
+Un Atto di Dio invocato dal [vescovo](../units/bishop.md): Assenzio, la stella ardente, precipita dal cielo accanto al bersaglio. Distrugge gli edifici dove cade e può uccidere chiunque si trovi vicino.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m and calls the star at once.
-- **Where it lands:** up to 10 m from the target, in a random direction.
-- **Buildings:** every building within 20 m of the impact loses 400 of its structure at the centre, down to 240 at the edge.
-- **Units:** every unit within 10 m of the impact loses 280 hit points at the centre, down to 224 at 10 m. Then every unit within 30 m, those included, loses a random amount between 30 hit points and its whole health. Many die.
-- **Whose units:** all of them: your own and your allies' too.
-- **Cost:** 1000 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico (il cursore cambia sopra un bersaglio non appena la devozione basta). Con il clic destro non si lancia mai.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Portata:** il vescovo si avvicina fino a 100 m e invoca subito la stella.
+- **Dove cade:** fino a 10 m dal bersaglio, in una direzione casuale.
+- **Edifici:** ogni edificio entro 20 m dall'impatto perde 400 di solidità al centro, fino a scendere a 240 al bordo.
+- **Unità:** ogni unità entro 10 m dall'impatto perde 280 punti vita al centro, fino a scendere a 224 a 10 m. Poi ogni unità entro 30 m, comprese quelle, perde una quantità casuale tra 30 punti vita e tutta la sua salute. Molte muoiono.
+- **Le unità di chi:** tutte, anche le tue e quelle dei tuoi alleati.
+- **Costo:** 1000 di devozione, pagati dalle tue cattedrali e da quelle dei tuoi alleati (vedi [Devozione](pray-for-righteousness.md#piety)). La statua che sblocca quest'ordine permette anche a ogni cattedrale di contenerne 1200. Il pulsante resta grigio finché non raggiungono insieme questa somma.
+- **Uno sguardo al bersaglio:** la nebbia di guerra si apre sul bersaglio per circa 6 s, così vedi che cosa colpisci.
+- **Ti tradisce:** dopo l'invocazione, il proprietario del bersaglio vede il tuo vescovo per 10 s.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -41,4 +41,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): the burning star 
 
 ## Consigli <!-- #tips -->
 
-- The star may land 10 m off, so its 30 m reach is wider than it looks: keep your own army well back.
+- La stella può cadere a 10 m di distanza, quindi i suoi 30 m arrivano più lontano di quanto sembri: tieni il tuo esercito ben indietro.

@@ -31,7 +31,7 @@ blueprint: Celestial Archer
 
 ## Ruolo <!-- #role -->
 
-The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5 at the front, 20-point arrows and the longest reach of any archer, 125 m. It shoots slowly, about once every 6 seconds. It costs 100 food and 20 gold and needs a [Statue of the Archangel](../buildings/michael-statue.md).
+L'arciere imperiale è il tiratore scelto della via imperiale: 70 punti vita, armatura 5 sul fronte, frecce da 20 danni e la gittata più lunga di tutti gli arcieri, 125 m. Tira lentamente, circa una volta ogni 6 secondi. Costa 100 cibo e 20 oro e richiede una [statua dell'Arcangelo](../buildings/michael-statue.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -80,27 +80,27 @@ The Imperial Archer is the Imperial path's elite bowman: 70 hit points, armour 5
 
 ## Abilità <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 20 damage, about one arrow every 6 s, range 125 m. It lobs over walls and hills when it cannot see its target.
-- **Ammunition:** 10 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 40 m from approaching enemies.
-- **[Hunt Missile](../commands/hunt-missile.md):** shoots sheep.
+- **[Scoccare una freccia](../commands/fire-arrow.md):** 20 danni, circa una freccia ogni 6 s, gittata 125 m. Se non vede il bersaglio, tira a parabola sopra muri e colline.
+- **Munizioni:** 10 frecce. Le munizioni si ricaricano da sole di circa 1 punto al secondo, e più in fretta entro 25 m da un [carro di rifornimenti](supply-wagon.md) (50 m dopo [Logistica](../upgrades/logistics.md)).
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** arretra fino a 40 m dai nemici che si avvicinano.
+- **[Cacciare (armi da tiro)](../commands/hunt-missile.md):** abbatte pecore.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Anything slow, from far away.** At 125 m it outranges every other archer and gunner.
-- **Unarmoured troops**: 18 a shot to a gunner or an archer, 19 to a peasant.
-- **Cavalry from the side or behind**: 15 into a knight's flank, 19 into its rear, against 8 at the front.
+- **Chiunque sia lento, da molto lontano.** Con 125 m supera la gittata di ogni altro arciere e moschettiere.
+- **Truppe senza armatura**: 18 a tiro contro un moschettiere o un arciere, 19 contro un contadino.
+- **Cavalleria di fianco o alle spalle**: 15 contro il fianco di un cavaliere, 19 contro il retro, invece degli 8 contro il fronte.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Anything with arrow armour** (siege engines, clerics, elementals, the Behemoth, Abaddon): a quarter of 20 against their armour does nothing.
-- **Heavy cavalry that reaches it.** A knight does 24 a blow; heavy cavalry is rated well against all archers.
-- **Heavily armoured fronts**: an [Imperial Pikeman](man-at-arms.md) takes 5, a [Warrior of the Sun](pagan-pikeman.md) 2.
+- **Chiunque abbia un'armatura contro le frecce** (macchine d'assedio, religiosi, elementali, il Behemoth, Abaddon): un quarto di 20 contro la loro armatura non fa nulla.
+- **Cavalleria pesante che lo raggiunge.** Un cavaliere gli fa 24 danni a colpo; il gioco considera la cavalleria pesante efficace contro tutti gli arcieri.
+- **Fronti ben corazzati**: un [picchiere imperiale](man-at-arms.md) subisce 5 danni, un [guerriero del sole](pagan-pikeman.md) 2.
 
 ## Consigli <!-- #tips -->
 
-- Its long sight lets it pick targets before the enemy sees it: shoot, then step back.
-- It shoots slowly, so it pays off against targets that cannot reach it.
-- Keep pikes in front of it against cavalry.
+- Il suo ampio raggio visivo gli permette di scegliere i bersagli prima che il nemico lo veda: tira, poi arretra.
+- Tira lentamente, quindi rende contro bersagli che non possono raggiungerlo.
+- Contro la cavalleria, tienigli davanti dei picchieri.

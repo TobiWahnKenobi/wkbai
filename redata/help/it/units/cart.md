@@ -29,7 +29,7 @@ blueprint: Cart
 
 ## Ruolo <!-- #role -->
 
-The cart moves goods: up to 500 food, wood and gold in all, from a Village or a Dock to your stocks, or to a building that takes deliveries. It has 400 hit points and armour 5 at the front, but its 15-point blow is no real defence.
+Il carretto trasporta merci: fino a 500 tra cibo, legna e oro, da un villaggio o da un porto alle tue scorte, oppure a un edificio che accetta consegne. Ha 400 punti vita e armatura 5 sul fronte, ma il suo colpo da 15 non è una vera difesa.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -67,21 +67,21 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 
 ## Abilità <!-- #abilities -->
 
-- **[Transport Resources from Village to Global Stocks](../commands/transport-resources-from-village-to-global-stocks.md):** right-click a Village or a Dock. The cart waits until it holds at least 50 goods, loads up, drives them to the Village's supply route or the nearest Palace, Warehouse or Village, and comes back. It keeps doing this until you give it another order.
-- **[Deliver Resources (to Deliverable Building)](../commands/deliver-resources-to-deliverable-building.md)** and **[Deliver Resources (Cart to Deliverable Building and Return to Village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** take the load to a building that accepts deliveries.
-- **Losing the driver.** When the cart is down to a quarter of its hit points (100), its driver is killed. The cart stops, keeps its load and has only 40 hit points. Any soldier with [Take Cart](../commands/take-cart.md) (archers, gunners, javelineers, barbarians, knights and others) can climb on: the cart becomes his player's, back at full hit points, with the load.
-- It can be carried in a [Cog](cog.md); it takes the room of 3 soldiers.
+- **[Portare le risorse del villaggio nelle scorte](../commands/transport-resources-from-village-to-global-stocks.md):** fai clic destro su un villaggio o un porto. Il carretto aspetta che ci siano almeno 50 merci, le carica, le porta alla destinazione della linea di rifornimento del villaggio oppure al palazzo, magazzino o villaggio più vicino, e torna indietro. Continua così finché non gli dai un altro ordine.
+- **[Consegnare risorse (a un edificio)](../commands/deliver-resources-to-deliverable-building.md)** e **[Consegnare risorse (carretto, ritorno al villaggio)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** porta il carico a un edificio che accetta consegne.
+- **Perdere il conducente.** Quando al carretto resta un quarto dei punti vita (100), il conducente viene ucciso. Il carretto si ferma, conserva il carico e ha solo 40 punti vita. Qualsiasi soldato con l'ordine [Prendere il carretto](../commands/take-cart.md) (arcieri, moschettieri, giavellottisti, barbari, cavalieri e altri) può salirci: il carretto passa al suo giocatore, di nuovo con tutti i punti vita e con il carico.
+- Può essere trasportato su una [cocca](cog.md); occupa il posto di 3 soldati.
 
 ## Forte contro <!-- #strong-against -->
 
-- Nothing: it is a transport.
+- Niente: è un mezzo di trasporto.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Raiders.** Cavalry, barbarians and javelin riders kill the driver quickly; an arrow does it 10.
+- **Predoni.** Cavalleria, barbari e giavellottisti uccidono in fretta il conducente; una freccia gli fa 10 danni.
 
 ## Consigli <!-- #tips -->
 
-- Villages far from the Manor need carts to get their goods home: guard the road between them.
-- If an enemy cart loses its driver, send an archer or a rider to take it, load and all.
-- Do not leave carts alone near the front.
+- I villaggi lontani dal maniero hanno bisogno di carretti per portare a casa le merci: sorveglia la strada che li collega.
+- Se un carretto nemico perde il conducente, manda un arciere o un cavaliere a prenderlo, carico compreso.
+- Non lasciare carretti da soli vicino al fronte.

@@ -8,14 +8,14 @@ translation-of: 93f9f0b396d6
 
 ## Ruolo <!-- #role -->
 
-Lets a wounded [Archer](../units/archer.md) heal by eating the carcass a dead sheep leaves behind.
+Permette a un [arciere](../units/archer.md) ferito di curarsi mangiando la carcassa che una pecora lascia quando muore.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a sheep carcass. The eating cursor shows only while the archer has lost hit points.
-- **Range:** the archer walks up to within 6 m.
-- **Effect:** each round of its eating animation the archer gains 5 hit points and the carcass loses 5 of its 100 food. It stops when the archer is back to full health.
-- **Limits:** a carcass is gone once all its food is eaten, so one carcass heals at most 100 hit points in all.
+- **Bersaglio:** la carcassa di una pecora. Il cursore del cibo compare solo quando l'arciere ha perso punti vita.
+- **Portata:** l'arciere si avvicina fino a 6 m.
+- **Effetto:** a ogni ciclo della sua animazione l'arciere recupera 5 punti vita e la carcassa perde 5 dei suoi 100 di cibo. Smette quando l'arciere è di nuovo in piena salute.
+- **Limiti:** la carcassa scompare quando tutto il suo cibo è stato mangiato, quindi una carcassa cura al massimo 100 punti vita in tutto.
 
 ## Disponibile in <!-- #offered-by -->
 

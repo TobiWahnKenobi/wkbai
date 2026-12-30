@@ -12,17 +12,17 @@ translation-of: fd1988d8a7d1
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md)'s trap: roots grow out of the ground around an enemy unit and pin everyone there in place for 30 seconds, hurting them a little as they struggle.
+La trappola dell'[arcidruido](../units/arch-druid.md): attorno a un'unità nemica spuntano dal terreno delle radici che per 30 secondi bloccano sul posto tutti quelli che sono lì, ferendoli un po' mentre si dibattono.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character, not a building). Click the button, then the target; the cursor changes only over an enemy unit when there is enough mana.
-- **Range:** 70 m. The druid walks closer if needed.
-- **Area:** every enemy unit within 20 m of where the target stood. Every 3 s the spell catches anyone else who walks into that circle, **your own units too**.
-- **Effect:** the units caught can't move at all (their speed drops to nothing) and lose 4 hit points at once and 4 more every 3 s. The units caught at the start also drop what they were doing and stand idle for 10 s.
-- **Duration:** 30 s; then everyone caught gets their speed back.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the spell fizzles: nothing happens and the mana is still spent.
+- **Bersaglio:** un'unità nemica (un personaggio, non un edificio). Fai clic sul pulsante, poi sul bersaglio; il cursore cambia solo sopra un'unità nemica e quando c'è abbastanza mana.
+- **Portata:** 70 m. Se serve, l'arcidruido si avvicina.
+- **Area:** tutte le unità nemiche entro 20 m dal punto in cui si trovava il bersaglio. Ogni 3 s l'incantesimo afferra chiunque altro entri in quel cerchio, **anche le tue unità**.
+- **Effetto:** le unità intrappolate non possono muoversi affatto (la loro velocità scende a zero) e perdono subito 4 punti vita e altri 4 ogni 3 s. Quelle intrappolate all'inizio interrompono anche quello che stavano facendo e restano inattive per 10 s.
+- **Durata:** 30 s; poi tutte le unità intrappolate riacquistano la loro velocità.
+- **Costo:** 100 di mana. La barra di mana dell'arcidruido è di 200. Si ricarica di 2 ogni 1,9 s (circa 3 minuti da vuota a piena), meno finché vivono i suoi elementali (vedi [Risvegliare l'elementale di legno](awaken-wood-elemental.md)). I carri di rifornimenti non la ricaricano.
+- **Contromisura:** se entro 50 m dal bersaglio c'è un [monaco](../units/monk.md), un [inquisitore](../units/inquisitor.md), un [arcidruido](../units/arch-druid.md) o una [somma sacerdotessa](../units/high-priestess.md) del nemico, l'incantesimo svanisce: non succede niente e il mana si consuma lo stesso.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ The [Arch Druid](../units/arch-druid.md)'s trap: roots grow out of the ground ar
 
 ## Consigli <!-- #tips -->
 
-- Cast it on the front of an enemy column, then shoot the pinned units with archers.
-- Don't send your own soldiers into the roots: they get stuck as well.
+- Lancialo sulla testa di una colonna nemica, poi fai bersagliare dagli arcieri le unità bloccate.
+- Non mandare i tuoi soldati tra le radici: restano bloccati anche loro.

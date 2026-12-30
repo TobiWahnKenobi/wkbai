@@ -1,21 +1,21 @@
 ---
-title: Units
+title: Unità
 order: 50
 translation-of: f654fdd3a917
 ---
 
-# Units <!-- #units -->
+# Unità <!-- #units -->
 
-Every unit you can train, build or call up in a normal game, grouped by what it does. Each page has the unit's numbers (in the game they are read live from the game set, so a mod's changes show), where it comes from, what it needs and the orders it takes.
+Tutte le unità che puoi addestrare, costruire o evocare in una partita normale, raggruppate per funzione. Ogni pagina riporta i valori dell'unità (nel gioco sono letti direttamente dai dati di gioco, quindi si vedono anche le modifiche di una mod), da dove viene, che cosa richiede e quali ordini accetta.
 
-![A mixed army: spearmen in front, archers behind, horsemen on the flank](shot:gamedata-army)
+![Un esercito misto: lancieri davanti, arcieri dietro, cavalieri sul fianco](shot:gamedata-army)
 
-**Reading the numbers:**
-- **Armour** is given as a general value plus front, side and rear values: a unit hit from behind takes far more damage than one hit from the front, so flanking pays.
-- **Food upkeep** is what the unit eats; your farms decide how much upkeep you can carry.
-- **Speed** and **sight** are in the game's own units: compare them between pages.
+**Come leggere i valori:**
+- **Armatura** è indicata con un valore generale più quelli di fronte, fianchi e retro: un'unità colpita alle spalle subisce molti più danni di una colpita di fronte, quindi aggirare il nemico conviene.
+- **Consumo di cibo** è quanto mangia l'unità; le tue fattorie decidono quanto consumo puoi sostenere.
+- **Velocità** e **raggio visivo** sono nelle unità di misura proprie del gioco: confrontali tra una pagina e l'altra.
 
-**Alignment.** Your first religious building decides your side for the rest of the game. A [Church](../buildings/church-stone.md) takes you down the Imperial path, a [Maypole](../buildings/maypole.md) down the Pagan path; staying with neither keeps the Renaissance (technology) path open. Each unit page says which sides can have it.
+**Allineamento.** Il tuo primo edificio religioso decide da che parte stai per il resto della partita. Una [chiesa](../buildings/church-stone.md) ti porta sulla via imperiale, un [albero di maggio](../buildings/maypole.md) su quella pagana; se non scegli nessuno dei due, resta aperta la via rinascimentale (della tecnologia). La pagina di ogni unità dice quali parti possono averla.
 
 <!-- gen:index -->
 ## Civili e lavoratori

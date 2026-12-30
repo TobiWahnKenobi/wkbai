@@ -21,7 +21,7 @@ translation-of: a81ee7e31d6d
 
 ## Ruolo <!-- #role -->
 
-A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [knights](../units/knight.md) at the Stables and [pikemen](../units/pikeman.md) at the Barracks.
+Una ricerca del monastero (o del santo capitolo) sul codice cavalleresco: sblocca i [cavalieri](../units/knight.md) alla scuderia e gli [armigeri](../units/pikeman.md) alla caserma.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [kn
 
 ## Consigli <!-- #tips -->
 
-- The key early research for an Imperial army.
+- La ricerca iniziale più importante per un esercito imperiale.

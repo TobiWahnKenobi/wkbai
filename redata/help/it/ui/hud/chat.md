@@ -1,38 +1,38 @@
 ---
-title: Chat and notices
+title: Chat e avvisi
 order: 60
 translation-of: b284559e6567
 ---
 
-# Chat and notices <!-- #chat-and-notices -->
+# Chat e avvisi <!-- #chat-and-notices -->
 
-![Chat lines at the left, the typing line open](shot:hud-chat)
+![Le righe della chat a sinistra, con la riga di scrittura aperta](shot:hud-chat)
 
 ## Chat <!-- #chat -->
 
-In a multiplayer game the last messages show at the left of the screen, under the game speed, in pale gold on a dim band: up to eight lines, each with the sender's name in front ("Anna: ready?"). The host puts that name there itself, so nobody can write in another player's name: a line typed as "Anna: I give up" by Ben reads "Ben: Anna: I give up". A line fades away 15 seconds after it came. In single player there is no chat.
+In una partita multigiocatore gli ultimi messaggi compaiono a sinistra dello schermo, sotto la velocità di gioco, in oro chiaro su una fascia scura: al massimo otto righe, ognuna preceduta dal nome di chi scrive («Anna: pronti?»). Il nome lo mette l'ospitante stesso, quindi nessuno può scrivere a nome di un altro giocatore: una riga scritta da Ben come «Anna: mi arrendo» diventa «Ben: Anna: mi arrendo». Una riga svanisce 15 secondi dopo il suo arrivo. Se giochi da solo non c'è chat.
 
-### Typing a message <!-- #typing-a-message -->
+### Scrivere un messaggio <!-- #typing-a-message -->
 
-1. Press **Tab** or **Enter** (key action [Chat](../../controls/keys.md#game)). A "Say:" line opens under the messages, and every recent message shows again while it is open.
-2. Type the message.
-3. **Tab** switches who it goes to: "Say:" is every player, "To allies:" (in blue) only the players allied with you. The choice stays for your next message.
-4. **Enter** sends it; **Esc** closes the line without sending.
+1. Premi **Tab** o **Invio** (azione [Chat](../../controls/keys.md#game)). Sotto i messaggi si apre una riga «Di':», e finché è aperta tutti i messaggi recenti tornano visibili.
+2. Scrivi il messaggio.
+3. **Tab** cambia i destinatari: «Di':» sono tutti i giocatori, «Agli alleati:» (in blu) solo i giocatori tuoi alleati. La scelta resta per il messaggio successivo.
+4. **Invio** manda il messaggio; **Esc** chiude la riga senza mandarlo.
 
-While the line is open the game takes no keys: W and the other letters go into the text.
+Finché la riga è aperta il gioco non reagisce ai tasti: W e le altre lettere finiscono nel testo.
 
-A message holds up to about 200 letters (fewer with accents and other scripts). Five can go at once, then one a second: the host drops any more and tells you "(Too many lines at once: wait a moment.)".
+Un messaggio contiene fino a circa 200 lettere (meno con gli accenti e con altri alfabeti). Puoi mandarne cinque di seguito, poi uno al secondo: l'ospitante scarta gli altri e ti avvisa: «(Troppe righe tutte insieme: aspetta un momento.)».
 
-A message to the allies shows in pale blue, with "(to allies)" after the sender's name, and only on the screens of the sender and the players allied with the sender at that moment. Spectators don't see it, nor do beaten players who stay to watch (while others still play, a watcher's own chat reaches only other watchers).
+Un messaggio agli alleati appare in azzurro, con «(agli alleati)» dopo il nome di chi scrive, e solo sugli schermi di chi lo manda e dei suoi alleati di quel momento. Non lo vedono gli spettatori né i giocatori sconfitti che restano a guardare (mentre gli altri giocano ancora, i messaggi di chi guarda arrivano solo agli altri che guardano).
 
-### Spectators' chat <!-- #spectators-chat -->
+### La chat degli spettatori <!-- #spectators-chat -->
 
-Spectators read the messages to every player (not those to allies), but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings. Spectators who watch through a [spectator relay](../../multiplayer/spectator-relay.md) write to the relay's other spectators only.
+Gli spettatori leggono i messaggi rivolti a tutti i giocatori (non quelli agli alleati), ma ciò che scrivono arriva solo agli altri spettatori. La loro riga dice «Agli spettatori:» (Tab non la cambia), e i loro messaggi appaiono in grigio chiaro con «(spettatori)» dopo il nome. L'ospitante li passa dal computer di uno spettatore a quelli degli altri: non arrivano mai al computer di un giocatore e non finiscono nelle registrazioni. Chi guarda attraverso un [server di ritrasmissione](../../multiplayer/spectator-relay.md) scrive solo agli altri spettatori di quel server.
 
-## Notices <!-- #notices -->
+## Avvisi <!-- #notices -->
 
-Diplomacy news shows in the middle of the screen, under the top bar, in the colour of the player it is about: an offer received or withdrawn, a change of status, a tribute received. Each notice stays 8 seconds and fades over two more.
+Le notizie diplomatiche compaiono al centro dello schermo, sotto la barra superiore, nel colore del giocatore che riguardano: un'offerta ricevuta o ritirata, un cambio di stato, un tributo ricevuto. Ogni avviso resta 8 secondi e svanisce in altri due.
 
-## Messages from AI Generals <!-- #messages-from-ai-generals -->
+## Messaggi dei generali IA <!-- #messages-from-ai-generals -->
 
-The computer's Generals write to you: threats, demands, offers. Their messages come in a framed window with the General's portrait and name in its colour. One shows at a time; press **OK** for the next. See [Text windows](text-windows.md#ai-generals-messages).
+I generali del computer ti scrivono: minacce, pretese, offerte. I loro messaggi arrivano in una finestra incorniciata, con il ritratto e il nome del generale nel suo colore. Se ne vede uno alla volta; premi **OK** per il successivo. Vedi [Finestre di testo](text-windows.md#ai-generals-messages).

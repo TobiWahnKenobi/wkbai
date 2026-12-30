@@ -30,19 +30,19 @@ blueprint: Pagan Spearwoman
 
 ## Ruolo <!-- #role -->
 
-The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of Warriors](../buildings/hall-of-warriors.md): 130 hit points, a 37-point blow every 2.5 seconds and armour 13 from the front, 4 on the sides and none from behind, for 70 food and 10 gold. She is heavy infantry: she holds a line and stops horsemen.
+La guerriera dell'alba è la fanteria di linea dei pagani, addestrata alla [sala dei guerrieri](../buildings/hall-of-warriors.md): 130 punti vita, un colpo da 37 ogni 2,5 secondi e un'armatura di 13 sul fronte, 4 sui fianchi e nulla alle spalle, per 70 cibo e 10 oro. È fanteria pesante: tiene la linea e ferma la cavalleria.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** She hits a [Knight](knight.md) for 25 a blow and takes 16. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot**: 29 a blow to a [Spearman](spearman.md), who does 17 back.
-- **Arrows from the front**: an [Archer](archer.md) does 2 a shot, a [Gunner](gunner.md) 7.
+- **Cavalleria pesante, dal fronte.** Colpisce un [cavaliere](knight.md) per 25 a colpo e ne subisce 16. La cavalleria pesante che colpisce il fronte di una fanteria pesante schierata s'impenna e si allontana dopo un solo colpo, a meno che non attacchi a cuneo.
+- **Fanteria più leggera**: 29 a colpo contro un [lanciere](spearman.md), che ne restituisce 17.
+- **Frecce, dal fronte**: un [arciere](archer.md) fa 2 a tiro, un [moschettiere](gunner.md) 7.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Her flanks and back.** Armour 4 and 0: a knight does 25 from the side and 29 from behind.
-- **Mounted archers and gunners**, the game's natural enemy of heavy infantry: they are four times as fast.
-- **Heavier foot**: a [Warrior of the Sun](pagan-pikeman.md) or [Imperial Pikeman](man-at-arms.md) outlasts her.
+- **I fianchi e le spalle.** Armatura 4 e 0: un cavaliere infligge 25 di lato e 29 alle spalle.
+- **Arcieri e moschettieri a cavallo**, per il gioco i nemici naturali della fanteria pesante: sono quattro volte più veloci.
+- **Fanteria più pesante**: un [guerriero del sole](pagan-pikeman.md) o un [picchiere imperiale](man-at-arms.md) resiste più a lungo di lei.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -89,6 +89,6 @@ The Warrioress of the Dawn is the Pagan line infantry, trained at the [Hall of W
 
 ## Consigli <!-- #tips -->
 
-- She hits hard for her price; keep her facing the enemy, as her rear armour is nil.
-- Form a [Line](../commands/formation.md) to raise attack and armour by a fifth, an Orb against archers (30% less from missiles).
-- Pagan side only: building a Church hides her button.
+- Per quello che costa colpisce forte; tienila rivolta al nemico, perché alle spalle non ha armatura.
+- Schierale in [linea](../commands/formation.md) per aumentare attacco e armatura di un quinto, in cerchio contro gli arcieri (30% di danni in meno dalle armi da tiro).
+- Solo per i pagani: costruire una chiesa nasconde il suo pulsante.

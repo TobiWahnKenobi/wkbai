@@ -8,15 +8,15 @@ translation-of: 2728c6d578e7
 
 ## Ruolo <!-- #role -->
 
-Sends foot soldiers up a [Siege Tower](../units/siege-tower.md) docked at a wall and down on the far side. Right-click your open tower with the soldiers selected (the cursor shows them entering).
+Fa salire i soldati a piedi su una [torre d'assedio](../units/siege-tower.md) accostata a un muro e li fa scendere dall'altra parte. Fai clic destro sulla tua torre aperta con i soldati selezionati (il cursore li mostra mentre entrano).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** one of your own open siege towers, docked with [Siege Tower Dock With Wall](siege-tower-dock-with-wall.md). An ally's tower can't be used.
-- **Effect:** each soldier walks to the tower and climbs. It then lands on the ground about 10 m in front of the tower, beyond the wall, at the nearest free spot. There are no wall walks: the troops don't stay on top of the wall.
-- **Can't be interrupted:** once a soldier is climbing, a new order waits until it is over.
-- **Who:** foot soldiers such as Archers, Huntresses, Gunners, Spearmen, Men-at-Arms, Imperial Pikemen, Barbarians, Scouts and Sappers (the full list is below).
-- **Afterwards:** the soldier carries on with any orders you queued after the climb.
+- **Bersaglio:** una tua torre d'assedio aperta, accostata con [Accostare la torre d'assedio al muro](siege-tower-dock-with-wall.md). La torre di un alleato non si può usare.
+- **Effetto:** ogni soldato raggiunge la torre e sale. Poi scende a terra circa 10 m davanti alla torre, oltre il muro, nel punto libero più vicino. Non ci sono camminamenti: le truppe non restano in cima al muro.
+- **Non si può interrompere:** quando un soldato sta già salendo, un nuovo ordine aspetta che abbia finito.
+- **Chi:** soldati a piedi come arcieri, cacciatrici, moschettieri, lancieri, armigeri, picchieri imperiali, barbari, esploratori e zappatori (l'elenco completo è qui sotto).
+- **Dopo:** il soldato prosegue con gli ordini che hai messo in coda dopo la salita.
 
 ## Disponibile in <!-- #offered-by -->
 

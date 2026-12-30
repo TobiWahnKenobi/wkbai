@@ -12,16 +12,16 @@ translation-of: 350ae47e192f
 
 ## Ruolo <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. Select the wagon and right-click a wounded unit of yours or an ally's; the cursor shows the heal cursor.
+Un [carro di rifornimenti](../units/supply-wagon.md) distribuisce cibo per curare i tuoi feriti. Seleziona il carro e fai clic destro su un'unità ferita, tua o di un alleato; il cursore mostra il simbolo della cura.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a wounded unit of yours or an ally's. Machines, elementals and units that can't be healed don't count.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked, then heals all around it.
-- **Area:** every wounded unit of yours or your allies within 30 m of the wagon.
-- **Effect:** each second, every one of them gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full.
-- **Cost:** 1 food from your stock for every unit healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody within 30 m is wounded any more.
+- **Bersaglio:** un'unità ferita, tua o di un alleato. Macchine, elementali e unità che non si possono curare non contano.
+- **Portata:** il carro si avvicina fino a 5 m dall'unità su cui hai fatto clic, poi cura tutt'intorno.
+- **Area:** ogni unità ferita, tua o dei tuoi alleati, entro 30 m dal carro.
+- **Effetto:** ogni secondo ciascuna recupera 5 punti vita (circa 8 dopo la [Chirurgia](../upgrades/surgery.md)), mai oltre il massimo.
+- **Costo:** 1 di cibo dalle tue scorte per ogni unità curata, ogni secondo. Quando il cibo finisce, il carro smette di curare.
+- **Fine:** quando entro 30 m non c'è più nessun ferito.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ A [Supply Wagon](../units/supply-wagon.md) hands out food to heal your wounded. 
 
 ## Consigli <!-- #tips -->
 
-- Many wounded units around the wagon cost food fast: one food each per second.
+- Molte unità ferite attorno al carro consumano cibo in fretta: ognuna un'unità di cibo al secondo.

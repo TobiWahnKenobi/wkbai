@@ -1,42 +1,42 @@
 ---
-title: Tutorials
+title: Tutorial
 order: 60
 translation-of: f4464bd81b9e
 ---
 
-# Tutorials <!-- #tutorials -->
+# Tutorial <!-- #tutorials -->
 
-Five guided games that teach Warrior Kings step by step. Each button starts its level at once; text windows in the game explain what to do next.
+Cinque partite guidate che insegnano Warrior Kings passo per passo. Ogni pulsante avvia subito il suo livello; durante la partita, finestre di testo spiegano che cosa fare.
 
-![The Tutorials screen](shot:frontend-tutorial)
+![La schermata Tutorial](shot:frontend-tutorial)
 
-## Interactive Tutorial <!-- #interactive-tutorial -->
+## Tutorial interattivo <!-- #interactive-tutorial -->
 
-The place to begin: the controls, from the camera to selecting units and giving orders.
+Il posto da cui cominciare: i comandi, dalla visuale alla selezione delle unità e agli ordini.
 
-## Basic Economy <!-- #basic-economy -->
+## Economia di base <!-- #basic-economy -->
 
-The first steps of running a town: peasants gathering food, wood and gold.
+I primi passi per mandare avanti una città: i contadini che raccolgono cibo, legna e oro.
 
-## Advanced Economy <!-- #advanced-economy -->
+## Economia avanzata <!-- #advanced-economy -->
 
-More of the town's buildings, and how to make it grow.
+Altri edifici della città e come farla crescere.
 
-## Basic Military <!-- #basic-military -->
+## Arte militare di base <!-- #basic-military -->
 
-Training soldiers and leading them into a fight.
+Addestrare soldati e guidarli in battaglia.
 
-## Advanced Military <!-- #advanced-military -->
+## Arte militare avanzata <!-- #advanced-military -->
 
-More of warfare: larger armies and how to use them.
+Altro sulla guerra: eserciti più grandi e come usarli.
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Returns to the [main menu](main.md).
+Torna al [menu principale](main.md).
 
 ## Consigli <!-- #tips -->
 
-- In a tutorial, the in-game menu's Restart Level starts the lesson from the beginning.
-- A lesson's last page can take you straight to the next lesson, or back to the main menu.
+- In un tutorial, «Ricomincia livello» nel menu di gioco fa ripartire la lezione dall'inizio.
+- L'ultima pagina di una lezione può portarti direttamente alla lezione successiva o di nuovo al menu principale.
 
-> wkbai: the lessons are the original game's own levels and scripts, run as the original runs them.
+> wkbai: le lezioni sono i livelli e gli script del gioco originale, eseguiti come fa l'originale.

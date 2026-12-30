@@ -21,7 +21,7 @@ translation-of: 717267324e37
 
 ## Ruolo <!-- #role -->
 
-A Sacred Grove festival that makes your farms yield more and strengthens the Pagan faith.
+Una festa del bosco sacro che aumenta la resa delle tue fattorie e rafforza la fede pagana.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Sacred Grove festival that makes your farms yield more and strengthens the Pag
 
 ## Consigli <!-- #tips -->
 
-- Opens the [Festival of Samhain](festival-of-samhain.md).
+- Apre la strada alla [Festa di Samhain](festival-of-samhain.md).

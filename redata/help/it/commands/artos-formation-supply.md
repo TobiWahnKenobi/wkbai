@@ -8,16 +8,16 @@ translation-of: cc2a806b7146
 
 ## Ruolo <!-- #role -->
 
-The game names this order after Baron Artos, but it is the [Holy Warrior](../units/monastic-knight.md) who gives it. He hands out food to one of your [formations](../controls/formations.md): every wounded soldier in it gets back a few hit points for each ration, paid from your food store.
+Il gioco dà a quest'ordine il nome del barone Artos, ma a eseguirlo è il [guerriero santo](../units/monastic-knight.md). Distribuisce cibo a una delle tue [formazioni](../controls/formations.md): ogni soldato ferito recupera qualche punto vita per ogni razione, pagata con le tue scorte di cibo.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** right-click a unit of one of your formations in which someone is wounded (the healing cursor shows only then).
-- **Target:** your own formations only, not an ally's.
-- **Range:** he comes to within 5 m of the unit you clicked and keeps handing out rations from there.
-- **Effect:** each ration gives a wounded member of the formation back 5 hit points, about 8 after [Surgery](../upgrades/surgery.md), never more than it has lost. Machines in the formation are left out.
-- **Cost:** 1 food for every ration handed out. It uses no mana.
-- **Ends:** when nobody in the formation is wounded any more, or when your food runs out.
+- **Come darlo:** fai clic destro su un'unità di una tua formazione in cui c'è qualche ferito (solo allora compare il cursore della cura).
+- **Bersaglio:** solo le tue formazioni, non quelle di un alleato.
+- **Portata:** arriva fino a 5 m dall'unità su cui hai fatto clic e da lì continua a distribuire razioni.
+- **Effetto:** ogni razione restituisce 5 punti vita a un membro ferito della formazione, circa 8 dopo la [Chirurgia](../upgrades/surgery.md), mai più di quanti ne ha persi. Le macchine nella formazione sono escluse.
+- **Costo:** 1 di cibo per ogni razione distribuita. Non consuma mana.
+- **Fine:** quando nella formazione non ci sono più feriti, o quando finisce il cibo.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -34,4 +34,4 @@ The game names this order after Baron Artos, but it is the [Holy Warrior](../uni
 
 ## Consigli <!-- #tips -->
 
-- It heals the whole formation, not one soldier at a time like [Heal](monastic-knight-heal.md), and it saves his mana for healing and [Exorcise Demons](exorcism.md). Keep an eye on your food while he works.
+- Cura l'intera formazione, non un soldato alla volta come [Curare](monastic-knight-heal.md), e fa risparmiare al guerriero santo il mana per curare ed [Esorcizzare i demoni](exorcism.md). Tieni d'occhio il cibo mentre è all'opera.

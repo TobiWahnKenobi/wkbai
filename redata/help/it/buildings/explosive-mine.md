@@ -24,13 +24,13 @@ blueprint: Explosive Mine
 
 ## Ruolo <!-- #role -->
 
-An explosive mine is a hidden charge that a sapper buries after the [Explosive Mine](../upgrades/explosive-mine.md) research. It goes off under the enemy.
+La mina esplosiva è una carica nascosta che uno zappatore interra dopo la ricerca [Mina esplosiva](../upgrades/explosive-mine.md). Esplode sotto i piedi del nemico.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Planting.** After the [Explosive Mine](../upgrades/explosive-mine.md) research at the Armoury, a [Sapper](../units/sapper.md) buries a mine where you place it. Each sapper has one mine at a time.
-- **Setting it off.** The sapper's [Explosive Mine](../commands/detonate-mine.md) button lights a fuse that runs to the mine. When it gets there, everything within 30 m is hit: buildings lose up to 300 strength and units up to 480 hit points at the centre, less further out, nothing at 30 m.
-- **Defusing.** An enemy sapper can [Defuse](../commands/defuse-mine.md) it.
+- **Posa.** Dopo la ricerca [Mina esplosiva](../upgrades/explosive-mine.md) all'armeria, uno [zappatore](../units/sapper.md) interra una mina nel punto che scegli. Ogni zappatore può averne una sola alla volta.
+- **Innesco.** Il pulsante [Mina esplosiva](../commands/detonate-mine.md) dello zappatore accende una miccia che corre fino alla mina. Quando arriva, colpisce tutto entro 30 m: al centro gli edifici perdono fino a 300 di solidità e le unità fino a 480 punti vita, più lontano meno, a 30 m nulla.
+- **Disinnesco.** Uno zappatore nemico può [disinnescarla](../commands/defuse-mine.md).
 
 ## Costruito da <!-- #built-by -->
 
@@ -53,11 +53,11 @@ An explosive mine is a hidden charge that a sapper buries after the [Explosive M
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Bury mines on the paths the enemy uses to reach your town.
-- Under a wall or a gatehouse, a mine opens a breach no ordinary soldier could make.
-- Keep your own men 30 m away when you set it off.
+- Interra le mine sui percorsi che il nemico usa per raggiungere la tua città.
+- Sotto un muro o una porta fortificata, una mina apre una breccia che nessun soldato comune saprebbe aprire.
+- Quando la fai esplodere, tieni i tuoi uomini a 30 m di distanza.

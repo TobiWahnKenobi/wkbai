@@ -1,54 +1,54 @@
 ---
-title: About wkbai
+title: Informazioni su wkbai
 order: 950
 translation-of: ae0a4af35fb5
 ---
 
-# About wkbai <!-- #about-wkbai -->
+# Informazioni su wkbai <!-- #about-wkbai -->
 
-wkbai is a new engine for the real-time strategy game *Warrior Kings: Battles* (2003). It is an independent fan project, made with AI assistance and by studying how the original game works.
+wkbai è un nuovo motore per il gioco di strategia in tempo reale *Warrior Kings: Battles* (2003). È un progetto indipendente di appassionati, realizzato con l'aiuto dell'IA e studiando come funziona il gioco originale.
 
-## Not affiliated <!-- #not-affiliated -->
+## Nessuna affiliazione <!-- #not-affiliated -->
 
-wkbai is in no way affiliated with, endorsed by or connected to Black Cactus Games, the makers, publishers or owners of the rights to *Warrior Kings* and *Warrior Kings: Battles*. Nor is it connected to wkbre2 or its author AdrienTD. *Warrior Kings* is a trademark of its owners.
+wkbai non è in alcun modo affiliato, approvato o collegato a Black Cactus Games, agli autori, agli editori o ai titolari dei diritti di *Warrior Kings* e *Warrior Kings: Battles*. Non è nemmeno collegato a wkbre2 o al suo autore AdrienTD. *Warrior Kings* è un marchio dei suoi titolari.
 
-wkbai contains no part of the game: no program code, maps, models, textures, sounds or texts. You need your own copy of *Warrior Kings: Battles*, which wkbai reads ([installing wkbai](install.md)). The help's screenshots are taken on your own computer from your copy, and never shipped.
+wkbai non contiene nessuna parte del gioco: né codice, né mappe, modelli, texture, suoni o testi. Ti serve la tua copia di *Warrior Kings: Battles*, che wkbai legge ([installare wkbai](install.md)). Le immagini della guida vengono catturate sul tuo computer dalla tua copia, e non vengono mai distribuite.
 
-## The licence <!-- #the-licence -->
+## La licenza <!-- #the-licence -->
 
-wkbai is free software under the **GNU General Public License, version 3** (GPL-3). The full text is the file `LICENSE` beside `wkbai.exe`. In short:
+wkbai è software libero sotto la **GNU General Public License, versione 3** (GPL-3). Il testo completo è nel file `LICENSE` accanto a `wkbai.exe`. In breve:
 
-- You may use wkbai for any purpose, and give copies to anyone.
-- You may change it. If you pass on a changed version, it must be under the same licence, with its source code.
-- wkbai comes with no warranty.
+- Puoi usare wkbai per qualsiasi scopo e darne copie a chiunque.
+- Puoi modificarlo. Se distribuisci una versione modificata, dev'essere sotto la stessa licenza e accompagnata dal suo codice sorgente.
+- wkbai è fornito senza alcuna garanzia.
 
-## The source code <!-- #the-source-code -->
+## Il codice sorgente <!-- #the-source-code -->
 
-The file `SOURCE.txt` beside `wkbai.exe` names the exact version of the source code your copy was built from, and where to get it at no charge.
+Il file `SOURCE.txt` accanto a `wkbai.exe` indica la versione esatta del codice sorgente da cui è stata compilata la tua copia, e dove ottenerlo gratuitamente.
 
-wkbai is a modified version of **wkbre2**, AdrienTD's open-source engine for *Warrior Kings* and *Warrior Kings: Battles*, also under the GPL-3. All credit for wkbre2 goes to AdrienTD and its contributors.
+wkbai è una versione modificata di **wkbre2**, il motore open source di AdrienTD per *Warrior Kings* e *Warrior Kings: Battles*, anch'esso sotto GPL-3. Tutto il merito di wkbre2 va ad AdrienTD e a chi vi ha contribuito.
 
-## Other people's work <!-- #other-peoples-work -->
+## Il lavoro di altri <!-- #other-peoples-work -->
 
-wkbai is built with other free software, each under its own licence, all of them compatible with the GPL-3. `THIRD-PARTY-NOTICES.md` lists them with their versions, and the `licenses` folder holds their full licence texts. Among them:
+wkbai è costruito con altro software libero, ciascuno sotto la propria licenza, tutte compatibili con la GPL-3. `THIRD-PARTY-NOTICES.md` li elenca con le loro versioni, e la cartella `licenses` contiene i testi completi delle licenze. Tra questi:
 
-| Component | What it does in wkbai | Licence |
+| Componente | Che cosa fa in wkbai | Licenza |
 |---|---|---|
-| Diligent Engine | draws the game with Direct3D 12 and Vulkan | Apache-2.0 |
-| SDL | the window, keyboard and mouse | Zlib |
-| OpenAL Soft | 3D sound | LGPL-2.0 or later |
-| mpg123 | plays the music | LGPL-2.1 |
-| Lua | the menus' and interface's scripts, Lua AIs | MIT |
-| Dear ImGui | draws the menus' and windows' shapes and text, and the developer tools | MIT |
-| AMD FidelityFX | FSR upscaling and anti-aliasing | MIT |
-| AMD FSR API headers | let wkbai's FSR 4 plugin talk to AMD's files | MIT |
-| ENet | network play | MIT |
-| MD4C, lunasvg | this help's pages and diagrams | MIT |
+| Diligent Engine | disegna il gioco con Direct3D 12 e Vulkan | Apache-2.0 |
+| SDL | finestra, tastiera e mouse | Zlib |
+| OpenAL Soft | suono 3D | LGPL-2.0 o successiva |
+| mpg123 | riproduce la musica | LGPL-2.1 |
+| Lua | gli script dei menu e dell'interfaccia, le IA in Lua | MIT |
+| Dear ImGui | disegna forme e testi di menu e finestre, e gli strumenti per sviluppatori | MIT |
+| AMD FidelityFX | upscaling e anti-aliasing FSR | MIT |
+| AMD FSR API headers | permettono al plugin FSR 4 di wkbai di comunicare con i file di AMD | MIT |
+| ENet | gioco in rete | MIT |
+| MD4C, lunasvg | le pagine e i diagrammi di questa guida | MIT |
 
-The two LGPL libraries are separate DLL files, so they can be replaced by other builds of the same version.
+Le due librerie LGPL sono file DLL separati, quindi si possono sostituire con altre compilazioni della stessa versione.
 
-**Not part of wkbai:** AMD's signed FSR 4 files, which you can add yourself ([AMD FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4)); wkbai's plugin that uses them is wkbai's own code under the MIT licence. The Nakama game server, which you can run for online games, is a separate program by Heroic Labs under the Apache-2.0 licence ([running a Nakama server](multiplayer/nakama-server.md)).
+**Non fanno parte di wkbai:** i file firmati di AMD per FSR 4, che puoi aggiungere tu ([AMD FSR 4](options/graphics/anti-aliasing.md#amd-fsr-4)); il plugin che li usa è codice proprio di wkbai sotto licenza MIT. Il server di gioco Nakama, che puoi ospitare per le partite online, è un programma separato di Heroic Labs sotto licenza Apache-2.0 ([ospitare un server Nakama](multiplayer/nakama-server.md)).
 
-## Credits <!-- #credits -->
+## Riconoscimenti <!-- #credits -->
 
-The [Credits](ui/frontend/credits.md) screen in the main menu shows the people who made *Warrior Kings: Battles*, then wkbai's.
+La schermata [Riconoscimenti](ui/frontend/credits.md) del menu principale mostra chi ha realizzato *Warrior Kings: Battles*, e poi chi ha realizzato wkbai.

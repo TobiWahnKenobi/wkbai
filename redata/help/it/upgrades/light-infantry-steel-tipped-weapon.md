@@ -21,7 +21,7 @@ translation-of: e5712bac9b2c
 
 ## Ruolo <!-- #role -->
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better weapons. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Una ricerca della fucina che dà armi migliori alla tua fanteria leggera, cioè arcieri e moschettieri ([arcieri](../units/archer.md), [arcieri imperiali](../units/celestial-archer.md), [cacciatrici dell'alba](../units/pagan-archer.md), [moschettieri](../units/gunner.md)). È il secondo di tre livelli: è disponibile quando il tuo maniero è diventato un mastio e richiede il primo livello.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your light foot soldiers, the archers and gunne
 
 ## Consigli <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Ogni livello costa più del precedente: ricerca la serie su cui si basa il tuo esercito.
+- La ricerca vale sia per le unità già in campo sia per quelle nuove.

@@ -1,47 +1,47 @@
 ---
-title: Movement and terrain
+title: Movimento e terreno
 order: 100
 translation-of: 6f06e8c52702
 ---
 
-# Movement and terrain <!-- #movement-and-terrain -->
+# Movimento e terreno <!-- #movement-and-terrain -->
 
-## Speed and ground <!-- #speed-and-ground -->
+## Velocità e terreno <!-- #speed-and-ground -->
 
-Each unit type has a base speed (a peasant walks at 4, most cavalry much faster). The ground under it changes that:
+Ogni tipo di unità ha una velocità di base (un contadino cammina a 4, quasi tutta la cavalleria va molto più veloce). Il terreno su cui si muove la modifica:
 
-| Ground | Foot | Horse |
+| Terreno | A piedi | A cavallo |
 |---|---|---|
-| Cobbles (roads, town streets) | ×1.65 | ×1.65 |
-| Grass of all kinds | ×1 | ×1 |
-| Hills, rocky grass, grass and forest | ×0.85 | ×0.8 |
-| Sand | ×0.8 | ×0.8 |
-| Snow, earth, forest, ford | ×0.75 | ×0.7 to ×0.75 |
-| Shore | ×0.7 | ×0.75 |
-| Grass and water | ×0.6 | ×0.5 |
-| Rock, mountains | ×0.5 | ×0.5 |
-| Swamp | ×0.5 | ×0.45 |
+| Acciottolato (strade, vie cittadine) | ×1,65 | ×1,65 |
+| Erba di ogni tipo | ×1 | ×1 |
+| Colline, erba con rocce, erba e bosco | ×0,85 | ×0,8 |
+| Sabbia | ×0,8 | ×0,8 |
+| Neve, terra, bosco, guado | ×0,75 | da ×0,7 a ×0,75 |
+| Riva | ×0,7 | ×0,75 |
+| Erba e acqua | ×0,6 | ×0,5 |
+| Roccia, montagne | ×0,5 | ×0,5 |
+| Palude | ×0,5 | ×0,45 |
 
-- **Slopes don't slow anyone.** Height is still worth having: see [combat](combat.md#hand-to-hand-damage) and [sight](fog-of-war.md#how-far-a-unit-sees).
-- **A walk is made of legs.** The speed is set when a leg starts, so a unit keeps a road's pace a few metres into the grass.
-- **Charging cavalry** speeds up near its target ([combat](combat.md#hand-to-hand-damage)).
-- **Formations** have their own pace ([formations](formations.md#bonuses)).
+- **Le pendenze non rallentano nessuno.** Stare in alto conviene comunque: vedi [combattimento](combat.md#hand-to-hand-damage) e [raggio visivo](fog-of-war.md#how-far-a-unit-sees).
+- **Un percorso è fatto di tratti.** La velocità si decide all'inizio di ogni tratto, quindi un'unità mantiene il passo della strada ancora per qualche metro sull'erba.
+- **La cavalleria alla carica** accelera vicino al bersaglio ([combattimento](combat.md#hand-to-hand-damage)).
+- **Le formazioni** hanno un passo tutto loro ([formazioni](formations.md#bonuses)).
 
-## Where units can go <!-- #where-units-can-go -->
+## Dove possono andare le unità <!-- #where-units-can-go -->
 
-- **Ground by type.** Every unit type has a list of the terrains it may cross. Land units keep off deep water, coastlines and river beds; siege engines and wagons also keep off forest and rock. Boats only sail.
-- **Steepness.** Most units climb slopes up to 45°. Heavy machines (the battering ram, bombard, DeathWyrm) only 30°. On wkbai's own maps a cliff tile whose flat half lies level can be walked on there ([cliffs across the diagonal](../ui/editor/map-format.md#cliffs-across-the-diagonal)).
-- **Water.** Land units ford shallow water. Archangel, Abaddon and the large elementals wade through any depth. With wkbai's [river currents](water-and-currents.md) on, moving water pushes and hurts the units in it, and they swim to the shore.
-- **Buildings and walls** block the way; an open gatehouse lets units through. Units don't block each other: they walk through, and spread out where they stop.
+- **Tipo di terreno.** Ogni tipo di unità ha un elenco dei terreni che può attraversare. Le unità di terra evitano l'acqua profonda, le coste e i letti dei fiumi; macchine d'assedio e carri evitano anche boschi e rocce. Le barche possono solo navigare.
+- **Pendenza.** Quasi tutte le unità salgono pendenze fino a 45°. Le macchine pesanti (l'ariete, la bombarda, il Verme della morte) solo fino a 30°. Sulle mappe proprie di wkbai, se metà di una casella di scogliera è in piano, su quella metà si può camminare ([scogliere in diagonale](../ui/editor/map-format.md#cliffs-across-the-diagonal)).
+- **Acqua.** Le unità di terra guadano l'acqua bassa. L'Arcangelo, Abaddon e gli elementali grandi attraversano acqua di qualsiasi profondità. Se le [correnti dei fiumi](water-and-currents.md) di wkbai sono attive, l'acqua in movimento spinge e ferisce le unità che vi si trovano, e queste nuotano verso la riva.
+- **Edifici e mura** sbarrano la strada; una porta fortificata aperta lascia passare le unità. Le unità non si ostacolano a vicenda: si attraversano e si distribuiscono quando si fermano.
 
-## Paths <!-- #paths -->
+## Percorsi <!-- #paths -->
 
-- Right-click a destination: the unit works out a path around obstacles. If the place can't be reached, it goes as close as it can.
-- Groups spread out round the destination instead of piling onto one spot.
-- **Waypoints:** Shift+right-click adds a waypoint, Ctrl+right-click puts one first ([controls](../controls/index.md)).
+- Fai clic destro su una destinazione: l'unità trova un percorso che aggira gli ostacoli. Se il punto non è raggiungibile, si avvicina il più possibile.
+- I gruppi si distribuiscono intorno alla destinazione invece di ammassarsi in un punto.
+- **Tappe:** Maiusc+clic destro aggiunge una tappa, Ctrl+clic destro ne mette una per prima ([comandi](../controls/index.md)).
 
-![A column marching along a cobbled road past a forest](shot:mech-movement-road)
+![Una colonna in marcia su una strada acciottolata accanto a un bosco](shot:mech-movement-road)
 
-> **wkbai.** In this version of wkbai the per-type terrain lists and slope limits aren't applied yet: every land unit follows the same land rules and climbs up to 45°, siege engines and wagons can enter forest and rock, and water deeper than 1.5 m stops everyone but boats (Archangel, Abaddon and the elementals included). This is being brought in line with the original.
+> **wkbai.** In questa versione di wkbai gli elenchi dei terreni e i limiti di pendenza dei singoli tipi non valgono ancora: tutte le unità di terra seguono le stesse regole e salgono fino a 45°, macchine d'assedio e carri possono entrare in boschi e rocce, e l'acqua più profonda di 1,5 m ferma tutti tranne le barche (compresi l'Arcangelo, Abaddon e gli elementali). Il lavoro per tornare alle regole dell'originale è in corso.
 
-> **wkbai.** Path searches run on several threads and are much faster than the original's, so large games stay smooth. With wkbai's seasons on, wet and snowy ground slows everyone further, and frozen rivers can be walked on ([seasons and weather](seasons-weather.md#effects-on-play)). With the river currents on, paths keep away from water that would carry or hurt a unit ([river currents and swimming](water-and-currents.md#paths-and-the-ai)).
+> **wkbai.** La ricerca dei percorsi usa più thread ed è molto più veloce di quella dell'originale, così anche le partite grandi restano fluide. Con le stagioni di wkbai attive, il terreno bagnato e innevato rallenta tutti ancora di più, e sui fiumi ghiacciati si può camminare ([stagioni e tempo](seasons-weather.md#effects-on-play)). Con le correnti dei fiumi attive, i percorsi stanno alla larga dall'acqua che trascinerebbe o ferirebbe un'unità ([correnti dei fiumi e nuoto](water-and-currents.md#paths-and-the-ai)).

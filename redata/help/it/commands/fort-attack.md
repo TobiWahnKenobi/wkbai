@@ -8,19 +8,19 @@ translation-of: 141cde0221dd
 
 ## Ruolo <!-- #role -->
 
-How towers, forts, the Manor and keeps, castles and palaces shoot. They fire on their own at enemy units in range. Right-click an enemy with the building selected (attack cursor) to make every shot go at that one target.
+Come tirano le torri, i forti, il maniero, i masti, i castelli e i palazzi. Tirano da soli alle unità nemiche entro la gittata. Con l'edificio selezionato, fai clic destro su un nemico (cursore dell'attacco) per concentrare tutti i colpi su quel bersaglio.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Who shoots:** the archers inside. Each [garrisoned](garrison.md) light infantry unit fires one arrow, each garrisoned gunner one bullet. The Manor, keeps, castles and palaces also have 4 archers of their own, so they shoot even when empty; towers and forts shoot only with a garrison. With [Crossbow](../upgrades/crossbow.md) researched, every garrisoned unit fires an arrow.
-- **Rate:** one round from everyone inside every 5 s. Each shot leaves from one of the 3 arrow slits nearest the target, after a random delay of up to 2 s.
-- **Range:** the building's sight range × 5 m: Manor, keeps, castles and palaces 50 m, Watch Tower 75 m, Fort 90 m, stone towers 95 m, Holy Fortress 115 m. Height adds a little.
-- **Targets by itself:** the nearest enemy units in range that it can see, one target for every two shooters, each shot going at the one fewest shots are already aimed at. It doesn't pick buildings.
-- **Your target:** any enemy unit or building in range. All shots go at it as long as it stays an enemy within range; then the building goes back to choosing.
-- **Damage:** arrows Watch Tower 18, Holy Fortress 20, the others 15; bullets Watch Tower 28, Fort 25, Holy Fortress 30. The target's armour on the side hit is taken off, and arrow-proof targets take a quarter of an arrow. Shots from a building never harm buildings.
-- **Aim:** there is no hit roll. The scatter grows with distance: up to 4.5 m either way at full range for arrows, 5 m for bullets. Without a clear line from the slit the arrow is lobbed.
-- **Ammunition:** none: buildings never run out.
-- **Hold fire:** while a building [holds fire](hold-fire.md) it doesn't choose targets; a target you right-click is still shot (the right-click switches Hold Fire off).
+- **Chi tira:** gli arcieri all'interno. Ogni unità di fanteria leggera [nel presidio](garrison.md) scocca una freccia, ogni moschettiere nel presidio spara una pallottola. Il maniero, i masti, i castelli e i palazzi hanno anche 4 arcieri propri, quindi tirano anche da vuoti; torri e forti tirano solo con un presidio. Con la ricerca [Balestra](../upgrades/crossbow.md) ogni unità del presidio scocca una freccia.
+- **Cadenza:** una salva di tutti quelli all'interno ogni 5 s. Ogni colpo parte da una delle 3 feritoie più vicine al bersaglio, con un ritardo casuale fino a 2 s.
+- **Gittata:** il raggio visivo dell'edificio × 5 m: maniero, masti, castelli e palazzi 50 m, torre di guardia 75 m, forte 90 m, torri di pietra 95 m, fortezza santa 115 m. L'altezza aggiunge qualcosa.
+- **Bersagli scelti da solo:** le unità nemiche più vicine entro la gittata che l'edificio può vedere, un bersaglio ogni due tiratori; ogni colpo va a quello su cui sono già puntati meno colpi. Non sceglie edifici.
+- **Il tuo bersaglio:** qualsiasi unità o edificio nemico entro la gittata. Tutti i colpi vanno lì finché resta un nemico a tiro; poi l'edificio torna a scegliere da solo.
+- **Danni:** frecce: torre di guardia 18, fortezza santa 20, gli altri 15; pallottole: torre di guardia 28, forte 25, fortezza santa 30. Si sottrae l'armatura del bersaglio sul lato colpito, e i bersagli resistenti alle frecce subiscono un quarto di una freccia. I colpi di un edificio non danneggiano mai altri edifici.
+- **Mira:** non si tira a sorte se il colpo va a segno. La dispersione cresce con la distanza: alla gittata massima fino a 4,5 m per lato per le frecce, 5 m per le pallottole. Se dalla feritoia la linea non è libera, la freccia viene scagliata a parabola.
+- **Munizioni:** nessuna: gli edifici non le esauriscono mai.
+- **Non tirare:** un edificio con l'ordine [Non tirare](hold-fire.md) non sceglie bersagli; se però fai clic destro su un bersaglio, gli tira lo stesso (il clic destro disattiva Non tirare).
 
 ## Disponibile in <!-- #offered-by -->
 

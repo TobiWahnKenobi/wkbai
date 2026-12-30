@@ -12,20 +12,20 @@ translation-of: de00c4b31f3e
 
 ## Ruolo <!-- #role -->
 
-Build is the work of raising a building from its foundation. In wkbai you don't press a button called Build: the builder's build menu shows one button per building it can put up. Pick one, place it ([placing buildings](../controls/building-placement.md)), and the selected builders walk over and start work.
+Costruire è il lavoro che innalza un edificio dalle sue fondamenta. In wkbai non premi un pulsante chiamato Costruire: il menu di costruzione dell'unità mostra un pulsante per ogni edificio che sa costruire. Scegline uno, collocalo ([collocare gli edifici](../controls/building-placement.md)), e i costruttori selezionati ci vanno e si mettono al lavoro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Who builds what:** [Peasants](../units/peasant.md) raise your town's buildings. The [Sapper](../units/sapper.md) is the only one who may build siege engine sites and [Explosive Mines](../buildings/explosive-mine.md); the [High Priestess](../units/high-priestess.md) is the only one who may raise the [Henge](../buildings/henge.md).
-- **Reach:** a builder works from up to 6.5 m from the site.
-- **Progress:** every stroke of the builder's work animation adds the same share of the building's strength. The share is set by the building's construction time, so big buildings need many more strokes than small ones (a [Cathedral](../buildings/cathedral-stone.md) needs ten times the work of a [Dock](../buildings/dock-wood.md)).
-- **Several builders:** their strokes simply add up. Two builders finish twice as fast, three three times; there is no cap.
-- **Cost:** the price is paid when you place the foundation. Building it costs nothing more.
-- **Damaged during building:** if the site was hit while it was going up, it is still short of full strength when the work is done. It then counts as a damaged building and the builders switch to [Repair](repair.md), which costs resources.
-- **When it is finished:** the frame turns into the finished building and every builder stops. Each then goes on to the nearest unfinished foundation within 50 m; wall builders go on to the next wall piece ([Build Wall](build-wall.md)).
-- **Limits:** a unit under [Possess](possess.md) can't build.
+- **Chi costruisce cosa:** i [contadini](../units/peasant.md) costruiscono gli edifici della tua città. Lo [zappatore](../units/sapper.md) è l'unico che può costruire i cantieri delle macchine d'assedio e le [mine esplosive](../buildings/explosive-mine.md); la [somma sacerdotessa](../units/high-priestess.md) è l'unica che può erigere il [cerchio di pietre](../buildings/henge.md).
+- **Portata:** un costruttore lavora fino a 6,5 m dal cantiere.
+- **Avanzamento:** ogni colpo nell'animazione di lavoro del costruttore aggiunge la stessa quota della solidità dell'edificio. La quota dipende dal tempo di costruzione, quindi gli edifici grandi richiedono molti più colpi di quelli piccoli (una [cattedrale](../buildings/cathedral-stone.md) richiede dieci volte il lavoro di un [porto](../buildings/dock-wood.md)).
+- **Più costruttori:** i loro colpi semplicemente si sommano. In due finiscono due volte più in fretta, in tre tre volte; non c'è un massimo.
+- **Costo:** il prezzo si paga quando collochi le fondamenta. Costruire non costa altro.
+- **Danni durante la costruzione:** se il cantiere è stato colpito mentre cresceva, alla fine dei lavori gli manca ancora parte della solidità. A quel punto conta come edificio danneggiato e i costruttori passano a [Riparare](repair.md), che consuma risorse.
+- **A lavori finiti:** l'impalcatura diventa l'edificio finito e tutti i costruttori si fermano. Poi ognuno passa alle fondamenta incompiute più vicine entro 50 m; chi costruisce mura passa al pezzo di muro successivo ([Costruire un muro](build-wall.md)).
+- **Limiti:** un'unità [posseduta](possess.md) non può costruire.
 
-> **wkbai.** The game set has a plain "Build" button too; wkbai's command panel leaves it out and shows only the "Build <building>" buttons.
+> **wkbai.** I dati di gioco hanno anche un semplice pulsante «Costruire»; il pannello degli ordini di wkbai lo tralascia e mostra solo i pulsanti «Costruire <edificio>».
 
 ## Disponibile in <!-- #offered-by -->
 

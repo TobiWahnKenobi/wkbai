@@ -12,14 +12,14 @@ translation-of: 61ab58ee6006
 
 ## Ruolo <!-- #role -->
 
-Missile troops keep their distance: they fall back from heavy enemies that come close, then shoot again. All of them start this way; the button shows only after [Hold Ground](hold-ground.md) was pressed, and swaps back to it.
+Le truppe da tiro tengono le distanze: arretrano davanti ai nemici pesanti che si avvicinano, poi riprendono a tirare. Tutte cominciano così; il pulsante compare solo dopo aver premuto [Tenere la posizione](hold-ground.md), e poi torna l'altro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Who they fall back from:** enemy heavy infantry, heavy cavalry, and the [Battering Ram](../units/battering-ram.md), [Behemoth](../units/behemoth.md) and [Imperial War Elephant](../units/war-elephant.md).
-- **Distance:** they react to such enemies within half their sight range: about 35 m for Archers, Gunners and Huntresses, 37 m for the Dragoon and the Mounted Huntress, 62 m for the Imperial Archer, 22 m for the Javelineer.
-- **Where to:** a spot away from the enemy that they can reach; if they can't reach one, they stay.
-- **Not when:** they are in a formation, allied heavy infantry stands within 25 m in front of them, or your [Palings](../buildings/palings.md) are within 25 m in front of them. Then they stand and shoot.
+- **Da chi arretrano:** dalla fanteria pesante e dalla cavalleria pesante del nemico, e da [ariete](../units/battering-ram.md), [Behemoth](../units/behemoth.md) ed [elefante da guerra imperiale](../units/war-elephant.md).
+- **Distanza:** reagiscono a questi nemici entro metà del loro raggio visivo: circa 35 m per arcieri, moschettieri e cacciatrici, 37 m per il dragone e la cacciatrice a cavallo, 62 m per l'arciere imperiale, 22 m per il giavellottista.
+- **Dove:** in un punto raggiungibile lontano dal nemico; se non possono raggiungerne nessuno, restano dove sono.
+- **Quando no:** quando sono in formazione, quando c'è fanteria pesante alleata entro 25 m davanti a loro, o quando la tua [staccionata](../buildings/palings.md) è entro 25 m davanti a loro. Allora restano fermi e tirano.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Missile troops keep their distance: they fall back from heavy enemies that come 
 
 ## Consigli <!-- #tips -->
 
-- Good for archers and horse archers against slow foot soldiers.
-- Put heavy infantry or palings in front of your archers when you want them to stand and shoot instead.
+- Utile per arcieri e arcieri a cavallo contro i lenti soldati a piedi.
+- Metti fanteria pesante o una staccionata davanti ai tuoi arcieri quando vuoi invece che restino fermi a tirare.

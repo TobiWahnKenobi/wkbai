@@ -1,87 +1,87 @@
 ---
-title: AI General Editor
+title: Editor dei generali IA
 order: 100
 parent: ui/frontend/editors
 translation-of: f876286db083
 ---
 
-# AI General Editor <!-- #ai-general-editor -->
+# Editor dei generali IA <!-- #ai-general-editor -->
 
-Make AI Generals of your own. A general you save here joins the game's own generals in the skirmish lobby's list (under its tier) and can be dealt to you as an opponent in the campaign. The Kingmaker AI reads its fourteen personality values to decide how it builds, fights and deals with the other players.
+Crea generali IA tutti tuoi. Un generale salvato qui si aggiunge a quelli del gioco nell'elenco della sala della schermaglia (sotto il suo livello) e può capitarti come avversario nella campagna. L'IA Kingmaker legge i suoi quattordici tratti del carattere per decidere come costruire, combattere e trattare con gli altri giocatori.
 
-![The AI General Editor](shot:frontend-generaleditor)
+![L'editor dei generali IA](shot:frontend-generaleditor)
 
-## Portrait <!-- #portrait -->
+## Ritratto <!-- #portrait -->
 
-The picture shown for the general in the lobby and in its messages during a game. **<** and **>** step through the portraits; the counter between them shows which one of how many.
+L'immagine del generale nella sala e nei messaggi che manda durante la partita. **<** e **>** scorrono i ritratti; il contatore in mezzo indica a quale sei e quanti sono.
 
-## Name <!-- #name -->
+## Nome <!-- #name -->
 
-The general's name, up to 32 characters: click the box and type it (it is empty for a new general). It is also the file name, so the characters a file name can't hold are ignored. Save AI General needs a name. It is shown as you typed it in every [language](help:option/language); only the names of the game's own generals are translated.
+Il nome del generale, fino a 32 caratteri: fai clic sulla casella e scrivilo (per un nuovo generale è vuota). È anche il nome del file, quindi i caratteri che un nome di file non può contenere vengono ignorati. «Salva generale IA» richiede un nome. In qualunque [lingua](help:option/language) il nome appare come l'hai scritto; si traducono solo i nomi dei generali del gioco.
 
-## Tier <!-- #tier -->
+## Livello <!-- #tier -->
 
-The button under the portrait's arrows, **Tier: ...**: the general's tier, **Conscript**, **Veteran** or **Elite**. A click takes the next. The skirmish lobby lists the general under this tier, and the campaign deals generals by tier.
+Il pulsante sotto le frecce del ritratto, **Livello: …**: il livello del generale, **Recluta**, **Veterano** o **Élite**. Un clic passa al successivo. La sala della schermaglia elenca il generale sotto questo livello, e la campagna assegna i generali in base al livello.
 
-## Path <!-- #path -->
+## Via <!-- #path -->
 
-The button under the tier, **Path: ...**: the general's side of the game's three paths, **Pagan**, **Renaissance** or **Imperial**. A click takes the next.
+Il pulsante sotto il livello, **Via: …**: quale delle tre vie del gioco segue il generale, **Pagano**, **Rinascimentale** o **Imperiale**. Un clic passa alla successiva.
 
-## Randomise All <!-- #randomise-all -->
+## Tutto a caso <!-- #randomise-all -->
 
-Gives every slider a random value and picks a random portrait. The name, tier, path and background stay.
+Dà a ogni cursore un valore casuale e sceglie un ritratto a caso. Nome, livello, via e storia non cambiano.
 
-## Military Behaviour <!-- #military-behaviour -->
+## Condotta militare <!-- #military-behaviour -->
 
-Seven sliders from 0 to 100, each showing its value. A two-ended slider leans towards one end or the other; 50 is the middle.
+Sette cursori da 0 a 100, ognuno con il suo valore. Un cursore con due estremi pende verso l'uno o verso l'altro; 50 è il centro.
 
-- **Economic - Military:** building up the town, or building up the army.
-- **Raiding - Siege:** small, quick raids, or full attacks on towns.
-- **Pagan - Renaissance - Imperial:** which of the three research paths it favours.
-- **Infantry - Cavalry:** soldiers on foot or on horseback.
-- **Heavy - Light:** heavily armoured troops, or light and fast ones.
-- **Leadership:** how well it leads its armies.
-- **Fervour:** how eagerly it throws itself into the fight.
+- **Economia - Esercito:** far crescere la città o far crescere l'esercito.
+- **Razzie - Assedio:** incursioni piccole e rapide o attacchi in piena regola alle città.
+- **Pagano - Rinascimentale - Imperiale:** quale delle tre vie della ricerca preferisce.
+- **Fanteria - Cavalleria:** soldati a piedi o a cavallo.
+- **Pesante - Leggera:** truppe con armature pesanti o truppe leggere e veloci.
+- **Comando:** quanto è bravo a guidare i suoi eserciti.
+- **Fervore:** con quanta foga si getta nella mischia.
 
-## Diplomatic Behaviour <!-- #diplomatic-behaviour -->
+## Condotta diplomatica <!-- #diplomatic-behaviour -->
 
-Seven more sliders, for how the general treats the other players when diplomacy is allowed.
+Altri sette cursori, per come il generale tratta gli altri giocatori quando la diplomazia è consentita.
 
-- **Toady - Neutral - Arrogant:** humble and accommodating, even-handed, or haughty.
-- **Diplomatic Frequency:** how often it makes offers and changes its relations.
-- **Greediness:** how much it wants in return, for instance in tribute.
-- **Treachery:** how readily it breaks an alliance.
-- **Pride:** how much a slight counts with it.
-- **Friendliness:** how warmly it is inclined towards others.
-- **Chattiness:** how often it sends messages.
+- **Leccapiedi - Neutrale - Arrogante:** umile e accomodante, equilibrato oppure altezzoso.
+- **Frequenza diplomatica:** quanto spesso fa offerte e cambia le sue relazioni.
+- **Avidità:** quanto vuole in cambio, per esempio in tributi.
+- **Slealtà:** con quanta facilità rompe un'alleanza.
+- **Orgoglio:** quanto gli pesa un'offesa.
+- **Cordialità:** quanto è ben disposto verso gli altri.
+- **Loquacità:** quanto spesso manda messaggi.
 
-## Your generals <!-- #your-generals -->
+## I tuoi generali <!-- #your-generals -->
 
-The button left of Delete steps through the generals you made, loading each one's values to change them. It shows the name of the general being edited, or **Your generals (n)** with how many you made while you edit a new one. It reads **Your generals: none yet** and is grey until you have saved one.
+Il pulsante a sinistra di «Elimina» scorre i generali che hai creato e ne carica i valori, così puoi cambiarli. Mostra il nome del generale che stai modificando oppure, mentre ne crei uno nuovo, **I tuoi generali (n)** con quanti ne hai creati. Finché non ne hai salvato nessuno dice **I tuoi generali: ancora nessuno** ed è grigio.
 
-## Delete <!-- #delete -->
+## Elimina <!-- #delete -->
 
-Deletes the general being edited, after asking. Only your own generals can be deleted.
+Elimina il generale che stai modificando, dopo averti chiesto conferma. Si possono eliminare solo i generali creati da te.
 
-## New AI General <!-- #new-ai-general -->
+## Nuovo generale IA <!-- #new-ai-general -->
 
-Starts a new general: every slider back to 50, the first portrait, Veteran, Renaissance, and no name or background.
+Comincia un nuovo generale: tutti i cursori di nuovo a 50, il primo ritratto, Veterano, Rinascimentale, senza nome né storia.
 
-## Background <!-- #background -->
+## Storia <!-- #background -->
 
-The long box above Save AI General: the general's story, up to 200 characters, optional. The skirmish lobby shows it beside the portrait when the general is chosen or under the mouse.
+La casella lunga sopra «Salva generale IA»: la storia del generale, fino a 200 caratteri, facoltativa. La sala della schermaglia la mostra accanto al ritratto quando il generale è scelto o si trova sotto il mouse.
 
-## Save AI General <!-- #save-ai-general -->
+## Salva generale IA <!-- #save-ai-general -->
 
-Saves the general (a message confirms it). Saving under the name of a general you made before replaces it. The file goes into your user folder (`%APPDATA%\wkbai\saved\Warrior Kings Game Set\AI Generals`), never into the game folder.
+Salva il generale (un messaggio lo conferma). Se usi il nome di un generale che hai già creato, lo sostituisci. Il file finisce nella tua cartella utente (`%APPDATA%\wkbai\saved\Warrior Kings Game Set\AI Generals`), mai nella cartella del gioco.
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Returns to the [Editors](editors/index.md) screen. Changes you haven't saved are lost.
+Torna alla schermata [Editor](editors/index.md). Le modifiche non salvate vanno perse.
 
 ## Consigli <!-- #tips -->
 
-- In multiplayer, the host's own generals are sent to every guest, so everyone plays with the same list.
-- To try a general, start a skirmish, select an AI position on the [Players tab](skirmish/players.md) and pick it from its tier.
+- Nel multigiocatore i generali creati dall'ospitante vengono inviati a tutti gli invitati, così tutti giocano con lo stesso elenco.
+- Per provare un generale, prepara una schermaglia, seleziona una posizione IA nella [scheda Giocatori](skirmish/players.md) e scegli il generale sotto il suo livello.
 
-> wkbai: the original's dialog also has a "random" box per slider and a personality list for the chat messages; wkbai has neither yet.
+> wkbai: la finestra dell'originale ha anche una casella «casuale» per ogni cursore e un elenco di personalità per i messaggi in chat; wkbai per ora non ha né l'una né l'altro.

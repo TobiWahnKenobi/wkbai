@@ -30,20 +30,20 @@ blueprint: Mounted Spearman
 
 ## Ruolo <!-- #role -->
 
-The Squire is the first horseman you can train, with no research: 150 hit points, a 25-point blow every 2.5 seconds, armour 8 from the front (4 on the sides, 1 behind) and speed 8.5, for 90 food and 20 wood at the [Stables](../buildings/stables.md). It is heavy cavalry: it speeds up by half over the last 10 m of a charge.
+Lo scudiero è il primo cavaliere che puoi addestrare, senza alcuna ricerca: 150 punti vita, un colpo da 25 ogni 2,5 secondi, armatura 8 sul fronte (4 sui fianchi, 1 alle spalle) e velocità 8,5, per 90 cibo e 20 legna alla [scuderia](../buildings/stables.md). È cavalleria pesante: negli ultimi 10 m di una carica accelera della metà.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Archers and gunners**: 23 a blow, so an [Archer](archer.md) (50 hit points) lasts three blows. Heavy cavalry rates light infantry as one of its best targets.
-- **Siege engines**: 20 a blow to a [Mangonel](mangonel.md) or [Trebuchet](trebuchet.md), and they can't run from it.
-- **Peasants, merchants and raiders.**
+- **Arcieri e moschettieri**: 23 a colpo, quindi un [arciere](archer.md) (50 punti vita) resiste tre colpi. Il gioco considera la fanteria leggera uno dei bersagli migliori della cavalleria pesante.
+- **Macchine d'assedio**: 20 a colpo contro un [mangano](mangonel.md) o un [trabucco](trebuchet.md), che non possono sfuggirgli.
+- **Contadini, mercanti e razziatori.**
 
 ## Debole contro <!-- #weak-against -->
 
-- **Spears and pikes from the front**: a [Spearman](spearman.md) does 22 a blow, a [Man-at-Arms](pikeman.md) 27, and a formed line makes it break off after one blow unless it is in a Wedge.
-- **Better cavalry**: a [Knight](knight.md) does 21 a blow and takes 13.
-- **Missiles**: an [Archer](archer.md) does 7 a shot through the front, a [Dragoon](mounted-hand-gunner.md) 12.
-- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle squires flee.
+- **Lance e picche, dal fronte**: un [lanciere](spearman.md) infligge 22 a colpo, un [armigero](pikeman.md) 27, e davanti a una linea schierata si ritira dopo un solo colpo, a meno che non sia a cuneo.
+- **Cavalleria migliore**: un [cavaliere](knight.md) infligge 21 a colpo e ne subisce 13.
+- **Armi da tiro**: un [arciere](archer.md) infligge 7 a tiro sul fronte, un [dragone](mounted-hand-gunner.md) 12.
+- L'[Arcangelo](michael.md), [Abaddon](abaddon.md) e il [Behemoth](behemoth.md) mettono in fuga gli scudieri inattivi.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The Squire is the first horseman you can train, with no research: 150 hit points
 
 ## Consigli <!-- #tips -->
 
-- Fast enough to run down archers and catch raiders.
-- Charge in a [Wedge](../commands/formation.md): its first blow does three times the damage, and a Wedge doesn't bounce off pikes.
-- Do not charge it into pikes or spears from the front; go round to the flank.
+- È abbastanza veloce da travolgere gli arcieri e raggiungere i razziatori.
+- Carica a [cuneo](../commands/formation.md): il primo colpo fa il triplo del danno, e un cuneo non rimbalza sulle picche.
+- Non lanciarlo di fronte contro picche o lance; aggirale e colpiscile sul fianco.

@@ -12,14 +12,14 @@ translation-of: 332011917c90
 
 ## Ruolo <!-- #role -->
 
-Sends builders back to work on an unfinished building site. Select them and right-click the site; the cursor turns into the repair cursor when the order fits.
+Rimanda i costruttori al lavoro su un cantiere incompiuto. Selezionali e fai clic destro sul cantiere; quando l'ordine è possibile, il cursore diventa quello della riparazione.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an unfinished foundation that isn't burning. Wall pieces and gatehouses use [Finish Wall](finish-wall.md) instead.
-- **Who may work on what:** a [Peasant](../units/peasant.md) on any site except siege engines and [Explosive Mines](../buildings/explosive-mine.md) (sapper work) and the [Henge](../buildings/henge.md) (High Priestess work). A [Sapper](../units/sapper.md) only on the sapper sites.
-- **The work:** the same as [Build](build.md): every stroke adds a fixed share of the building's strength, several builders add up, and nothing more is paid.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Bersaglio:** fondamenta incompiute che non stiano bruciando. Per i pezzi di muro e le porte si usa invece [Terminare il muro](finish-wall.md).
+- **Chi può lavorare a cosa:** un [contadino](../units/peasant.md) a qualsiasi cantiere, tranne le macchine d'assedio e le [mine esplosive](../buildings/explosive-mine.md) (lavoro da zappatore) e il [cerchio di pietre](../buildings/henge.md) (lavoro da somma sacerdotessa). Uno [zappatore](../units/sapper.md) solo ai cantieri da zappatore.
+- **Il lavoro:** come in [Costruire](build.md): ogni colpo aggiunge una quota fissa della solidità dell'edificio, più costruttori si sommano e non si paga altro.
+- **Limiti:** un'unità [posseduta](possess.md) non può ricevere l'ordine.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Sends builders back to work on an unfinished building site. Select them and righ
 
 ## Consigli <!-- #tips -->
 
-- Set a building's rally point on an unfinished site: the new peasants go straight to building it.
+- Metti il punto di raccolta di un edificio su un cantiere incompiuto: i nuovi contadini vanno subito a lavorarci.

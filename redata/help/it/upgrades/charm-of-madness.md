@@ -21,7 +21,7 @@ translation-of: 02bbb8a1f08f
 
 ## Ruolo <!-- #role -->
 
-A Temple of the Moon research that allows the [Charm of Madness](../commands/charm-of-madness.md), cast from the Temple of the Moon itself.
+Una ricerca del tempio della Luna che permette l'[Incantesimo di follia](../commands/charm-of-madness.md), lanciato dal tempio della Luna stesso.
 
 ## Si ricerca in <!-- #researched-at -->
 

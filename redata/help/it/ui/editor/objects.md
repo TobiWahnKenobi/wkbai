@@ -1,93 +1,93 @@
 ---
-title: Objects
+title: Oggetti
 order: 40
 translation-of: 731d3806e827
 ---
 
-# Objects <!-- #objects -->
+# Oggetti <!-- #objects -->
 
-The **Objects** mode puts things on the map: buildings, units, trees, stone and gold outcrops, props and markers. It has two tools, **Place** and **Select, move, turn**.
+La modalità **Oggetti** mette cose sulla mappa: edifici, unità, alberi, affioramenti di pietra e d'oro, arredi e segnalini. Ha due strumenti, **Posiziona** e **Seleziona, sposta, ruota**.
 
-![The Objects mode, placing a Manor](shot:editor-objects)
+![La modalità Oggetti mentre si posiziona un maniero](shot:editor-objects)
 
-## Place <!-- #place -->
+## Posiziona <!-- #place -->
 
-Choose what to place and who owns it, then click the ground. Each click places one.
+Scegli che cosa posizionare e a chi appartiene, poi fai clic sul terreno. Ogni clic ne posiziona uno.
 
-### Class <!-- #class -->
+### Classe <!-- #class -->
 
-The kind of object:
+Il genere di oggetto:
 
-- **Buildings:** Manors, houses, barracks, walls, towers... They are placed finished, not as building sites.
-- **Characters:** peasants, soldiers, ships, animals.
-- **Containers (trees, ...):** things that hold goods: trees, stone and gold outcrops.
-- **Props:** scenery.
-- **Markers:** marks on the map that the game's AI and scripts use.
+- **Edifici:** manieri, case, caserme, mura, torri... Vengono posizionati già finiti, non come cantieri.
+- **Personaggi:** contadini, soldati, navi, animali.
+- **Giacimenti (alberi…):** cose che contengono beni: alberi, affioramenti di pietra e d'oro.
+- **Arredi:** elementi del paesaggio.
+- **Segnalini:** segni sulla mappa usati dall'IA e dagli script del gioco.
 
-### Player <!-- #player -->
+### Giocatore <!-- #player -->
 
-The owner of the new object. Every player of the map is listed, the Neutral Player too.
+Il proprietario del nuovo oggetto. Sono elencati tutti i giocatori della mappa, anche il Neutral Player (giocatore neutrale).
 
-- **Start units and buildings** belong to the player who starts with them.
-- **Animals** belong to the Neutral Player on the game's own maps.
-- **Trees and outcrops:** to see who owns them on the map you started from, select one with Dev mode on ([below](#select-move-turn)) and look at its **Owner**.
+- **Le unità e gli edifici iniziali** appartengono al giocatore che comincia con essi.
+- **Gli animali** nelle mappe del gioco appartengono al Neutral Player.
+- **Alberi e affioramenti:** per vedere a chi appartengono nella mappa da cui sei partito, selezionane uno con Modalità sviluppo attivata ([sotto](#select-move-turn)) e guarda il suo **Proprietario**.
 
-### Facing <!-- #facing -->
+### Orientamento <!-- #facing -->
 
-The way the new object faces, from -180° to 180°. Use **R** and **Shift+R** after placing to turn it further ([Turning](#turning)).
+La direzione in cui è rivolto il nuovo oggetto, da -180° a 180°. Dopo averlo posizionato puoi ruotarlo ancora con **R** e **Maiusc+R** ([Rotazione](#turning)).
 
-### Filter <!-- #filter -->
+### Filtro <!-- #filter -->
 
-Type part of a name to shorten the list: "manor", "peasant", "tree", "gold", "stone". Upper and lower case don't matter.
+Scrivi una parte di un nome per accorciare l'elenco: «manor», «peasant», «tree», «gold», «stone». Maiuscole e minuscole non contano.
 
-### The type list <!-- #the-type-list -->
+### L'elenco dei tipi <!-- #the-type-list -->
 
-Every object type of the chosen class in the game set, by its name in the game's data. Click one; it stays chosen until you choose another.
+Tutti i tipi di oggetto della classe scelta presenti nei dati di gioco, con il nome che vi hanno. Fai clic su uno: resta scelto finché non ne scegli un altro.
 
-## Select, move, turn <!-- #select-move-turn -->
+## Seleziona, sposta, ruota <!-- #select-move-turn -->
 
-Select objects as in the game: click one, or drag a box. "3 selected" tells you how many. Then use the buttons or keys below.
+Seleziona gli oggetti come nel gioco: fai clic su uno o trascina un riquadro. «Selezionati: 3» ti dice quanti sono. Poi usa i pulsanti o i tasti qui sotto.
 
-**What you can select:** as in the game, only your own units and buildings: those of the player you are in the editor. To select anyone's objects, trees and outcrops included, open the debugger (**F2**) and tick **Dev mode** in its *Client Interface Debug* window ([developer tools](../../controls/developer-tools.md#debugger-f2)).
+**Che cosa puoi selezionare:** come nel gioco, solo le tue unità e i tuoi edifici, cioè quelli del giocatore che sei nell'editor. Per selezionare gli oggetti di chiunque, compresi alberi e affioramenti, apri il debugger (**F2**) e spunta **Modalità sviluppo** nella sua finestra *Debug dell'interfaccia client* ([strumenti per sviluppatori](../../controls/developer-tools.md#debugger-f2)).
 
-### Move (G) <!-- #move-g -->
+### Sposta (G) <!-- #move-g -->
 
-The selection follows the mouse, each object keeping its place in the group. A left click puts it down there; a right click puts it back where it was.
+La selezione segue il mouse e ogni oggetto mantiene il suo posto nel gruppo. Un clic sinistro la posa lì; un clic destro la rimette dov'era.
 
-### Turning <!-- #turning -->
+### Rotazione <!-- #turning -->
 
-- **Turn +15 (R)** and **Turn -15 (Shift+R)** turn each selected object by 15° about its own centre.
-- **Turn +90** and **Turn -90** turn it by a quarter.
+- **Ruota di +15 (R)** e **Ruota di -15 (Maiusc+R)** ruotano di 15° ogni oggetto selezionato intorno al proprio centro.
+- **Ruota di +90** e **Ruota di -90** lo ruotano di un quarto di giro.
 
-A building's footprint turns with it.
+Con un edificio ruota anche la sua pianta.
 
-### Remove (Delete) <!-- #remove-delete -->
+### Rimuovi (Canc) <!-- #remove-delete -->
 
-Removes the selected objects from the map. **Delete** does the same in any mode. Undo puts them back with their type, owner, place and facing; their items and orders are not kept.
+Rimuove dalla mappa gli oggetti selezionati. **Canc** fa lo stesso in ogni modalità. Annulla li riporta con tipo, proprietario, posizione e orientamento; le loro proprietà e i loro ordini non si conservano.
 
-## Properties <!-- #properties -->
+## Caratteristiche <!-- #properties -->
 
-With exactly one object selected, its properties show below the buttons: its number and type, then:
+Quando è selezionato un solo oggetto, sotto i pulsanti compaiono le sue caratteristiche: il numero e il tipo, poi:
 
-### Name <!-- #name -->
+### Nome <!-- #name -->
 
-The object's own name. Most objects have none.
+Il nome proprio dell'oggetto. La maggior parte degli oggetti non ne ha.
 
-### Owner <!-- #owner -->
+### Proprietario <!-- #owner -->
 
-The player it belongs to. Choose another to give it away: a building handed to another player is theirs from the start.
+Il giocatore a cui appartiene. Scegline un altro per cederlo: un edificio passato a un altro giocatore è suo fin dall'inizio.
 
-### Items <!-- #items -->
+### Proprietà <!-- #items -->
 
-The object's values, such as the wood in a tree or the gold in an outcrop. Each has a box with its value; **x** removes it.
+I valori dell'oggetto, come la legna in un albero o l'oro in un affioramento. Ognuno ha una casella con il suo valore; **x** lo rimuove.
 
-- **Item filter** shortens the **New item** list.
-- **New item** and **Add** give the object an item from the game set's list, set to 1. Change the value afterwards.
+- **Filtro proprietà** accorcia l'elenco **Nuova proprietà**.
+- **Nuova proprietà** e **Aggiungi** danno all'oggetto una proprietà dell'elenco dei dati di gioco, impostata a 1. Cambia poi il valore.
 
-Every change applies at once. A field's change becomes one undo step when you leave the field.
+Ogni modifica vale subito. La modifica di un campo diventa un unico passo da annullare quando lasci il campo.
 
 ## Consigli <!-- #tips -->
 
-- **A start position** is a player's Manor and a few peasants. See [start positions](make-a-map.md#7-set-up-the-start-positions).
-- **Resources:** put trees near every start for wood, and stone and gold outcrops within reach. Note that the lobby's [Randomise Resource](../frontend/skirmish/settings.md#randomise-resource) setting (Medium by default) takes the map's own stone and gold outcrops away and scatters new ones. Only Off keeps yours. Trees are never changed. See [resources](../../mechanics/resources.md).
-- **Fair maps:** give every start the same resources at the same distances.
+- **Una posizione di partenza** è il maniero di un giocatore con qualche contadino. Vedi [le posizioni di partenza](make-a-map.md#7-set-up-the-start-positions).
+- **Risorse:** metti alberi vicino a ogni partenza per la legna, e affioramenti di pietra e d'oro a portata di mano. Attenzione: l'impostazione [Risorse casuali](../frontend/skirmish/settings.md#randomise-resource) della sala (Medio in modo predefinito) toglie gli affioramenti di pietra e d'oro della mappa e ne sparge di nuovi. Solo Disattivato conserva i tuoi. Gli alberi non cambiano mai. Vedi [risorse](../../mechanics/resources.md).
+- **Mappe eque:** dai a ogni partenza le stesse risorse alle stesse distanze.

@@ -8,14 +8,14 @@ translation-of: 6883fd96a23d
 
 ## Ruolo <!-- #role -->
 
-Dismisses soldiers and most other trained units: they walk home and become [peasants](../units/peasant.md). Use it to turn an army you no longer need back into workers.
+Congeda i soldati e la maggior parte delle altre unità addestrate: tornano a casa e diventano [contadini](../units/peasant.md). Serve a ritrasformare in lavoratori un esercito che non ti occorre più.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click one of your own Manor, Keep, Castle or Palace buildings or a [Village](../buildings/village-wood.md). The cursor shows the dismiss sign over them.
-- **Confirm:** a box asks whether to dismiss the troops. *Yes* sends them; *No* cancels. Only one box is open at a time: units you send while it is open wait for the same answer.
-- **Where:** each unit walks to the building you clicked and becomes a peasant once within 6 m of it.
-- **Limits:** not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode) or in the tutorial.
+- **Come darlo:** seleziona le unità e fai clic destro su un tuo maniero, mastio, castello o palazzo, oppure su un [villaggio](../buildings/village-wood.md). Il cursore mostra sopra di essi il simbolo del congedo.
+- **Conferma:** una finestra chiede se congedare le truppe. *Sì* le manda via; *No* annulla. C'è una sola finestra alla volta: le unità che mandi mentre è aperta aspettano la stessa risposta.
+- **Dove:** ogni unità va all'edificio su cui hai fatto clic e diventa un contadino appena arriva entro 6 m.
+- **Limiti:** non disponibile nella [modalità Valhalla](../mechanics/victory-conditions.md#valhalla-mode) né nel tutorial.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ Dismisses soldiers and most other trained units: they walk home and become [peas
 
 ## Consigli <!-- #tips -->
 
-- Each unit becomes one peasant. Nothing you paid for it comes back.
+- Ogni unità diventa un solo contadino. Non recuperi nulla di ciò che l'hai pagata.

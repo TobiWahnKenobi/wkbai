@@ -32,7 +32,7 @@ blueprint: Infernal Engine
 
 ## Ruolo <!-- #role -->
 
-The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 500 hit points and three ranged attacks, a stone that hits for 70 (60 to buildings), a poison cloud and a patch of slime. It costs 400 food and 50 gold. It is slow (speed 3.5), has armour 5 at the front and almost none behind, and does not fire on its own until you tell it to.
+Il verme della morte è la macchina da guerra pagana del [cerchio di pietre](../buildings/henge.md): 500 punti vita e tre attacchi a distanza, cioè una pietra da 70 danni (60 agli edifici), una nube velenosa e una chiazza di melma. Costa 400 cibo e 50 oro. È lento (velocità 3,5), ha armatura 5 sul fronte e quasi nessuna sul retro, e non tira da solo finché non glielo ordini.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -73,29 +73,29 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 
 ## Abilità <!-- #abilities -->
 
-All three attacks reach 60 m and draw on a charge bar of 60 that starts empty and refills by itself at about 1 point a second.
+Tutti e tre gli attacchi arrivano a 60 m e consumano una barra di carica da 60 che parte vuota e si riempie da sola di circa 1 punto al secondo.
 
-- **[Spit Gallstone](../commands/spit-projectile.md):** 2 charge a shot. 70 damage and 60 structure damage, minus armour. Every unit within 8 m of the hit, yours included, takes a tenth of that.
-- **[Squirt Poison Bile](../commands/poison-bile.md):** 30 charge. Every unit within 15 m of where it lands, of any side, loses 10 hit points every 3 s, 8 times (up to 80 in about 24 s).
-- **[Squirt Slime](../commands/squirt-ichor.md):** 50 charge. A 15 m patch where everyone loses 2 hit points a second and slows to a crawl (speed 1) for about 31 s.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Sputare un calcolo](../commands/spit-projectile.md):** 2 punti di carica a tiro. 70 danni e 60 danni agli edifici, meno l'armatura. Ogni unità entro 8 m dal punto colpito, comprese le tue, ne subisce un decimo.
+- **[Spruzzare bile velenosa](../commands/poison-bile.md):** 30 punti di carica. Ogni unità entro 15 m dal punto in cui cade, di qualsiasi parte, perde 10 punti vita ogni 3 s, per 8 volte (fino a 80 in circa 24 s).
+- **[Spruzzare melma](../commands/squirt-ichor.md):** 50 punti di carica. Una chiazza di 15 m in cui tutti perdono 2 punti vita al secondo e avanzano a passo di lumaca (velocità 1) per circa 31 s.
+- **Natura demoniaca:** il fuoco sacro fa danni doppi ed [Esorcizzare i demoni](../commands/exorcism.md) ha effetto.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Everything at range.** 70 a stone: 58 against a knight, 55 against an [Imperial Pikeman](man-at-arms.md).
-- **Blobs of troops.** Poison bile and slime hit whole formations, through armour, and the slime holds them in place for your other weapons.
-- **Buildings**: 60 structure damage a stone.
+- **Qualsiasi cosa a distanza.** 70 a pietra: 58 contro un cavaliere, 55 contro un [picchiere imperiale](man-at-arms.md).
+- **Truppe ammucchiate.** Bile velenosa e melma colpiscono intere formazioni, attraverso l'armatura, e la melma le trattiene sul posto per le altre tue armi.
+- **Edifici**: 60 danni agli edifici a pietra.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Cavalry and fast troops.** Every kind of cavalry is rated very well against it; a knight does 24 a blow from the front and 28 from behind.
-- **Archers and gunners**: it has no arrow armour, so an arrow does 10 and a bullet 15.
-- **Your own troops near the target**: bile and slime hurt your units as much as the enemy's.
+- **Cavalleria e truppe veloci.** Il gioco considera ogni tipo di cavalleria molto efficace contro di lui; un cavaliere gli fa 24 danni a colpo di fronte e 28 alle spalle.
+- **Arcieri e moschettieri**: non ha un'armatura contro le frecce, quindi una freccia gli fa 10 danni e un proiettile 15.
+- **Le tue truppe vicino al bersaglio**: bile e melma danneggiano le tue unità quanto quelle nemiche.
 
 ## Consigli <!-- #tips -->
 
-- Keep it behind your line and order it to fire; it waits for orders.
-- Slime a formation, then shoot it with stones while it crawls.
-- Keep your own troops out of the bile and slime.
+- Tienilo dietro la tua linea e ordinagli di tirare: aspetta gli ordini.
+- Copri di melma una formazione, poi bersagliala di pietre mentre arranca.
+- Tieni le tue truppe fuori dalla bile e dalla melma.

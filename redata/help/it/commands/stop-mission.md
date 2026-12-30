@@ -12,12 +12,12 @@ translation-of: e220ac18e071
 
 ## Ruolo <!-- #role -->
 
-Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winning over enemy peasants.
+Mette fine alla [Santa missione](start-mission.md) di una [spia](../units/spy.md): smette di convertire i contadini nemici.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the spy and click the button. It shows only while his mission runs.
-- Peasants already won over carry on to your Monastery.
+- **Come darlo:** seleziona la spia e fai clic sul pulsante. Compare solo mentre la sua missione è in corso.
+- I contadini già convertiti proseguono verso il tuo monastero.
 
 ## Disponibile in <!-- #offered-by -->
 

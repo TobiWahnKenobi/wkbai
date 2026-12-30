@@ -1,79 +1,79 @@
 ---
-title: Players tab
+title: Scheda Giocatori
 order: 10
 translation-of: 9d20ad93f9a0
 ---
 
-# Players tab <!-- #players-tab -->
+# Scheda Giocatori <!-- #players-tab -->
 
-Who plays at each of the map's start positions: you, an AI General, or nobody. Each position also has a colour and a team.
+Chi gioca in ogni posizione di partenza della mappa: tu, un generale IA o nessuno. Ogni posizione ha anche un colore e una squadra.
 
-![The Players tab with three AI Generals](shot:frontend-skirmish-players)
+![La scheda Giocatori con tre generali IA](shot:frontend-skirmish-players)
 
-## Start positions <!-- #start-positions -->
+## Posizioni di partenza <!-- #start-positions -->
 
-The list at the top left has one row per start position of the map, numbered as on the map:
+L'elenco in alto a sinistra ha una riga per ogni posizione di partenza, numerata come sulla mappa:
 
-- **Your position** shows your name (or "Human Player") in orange.
-- **An AI General's position** shows the general's name, or "Random AI General" when the game picks one at the start. A chosen [Lua AI or the ministries](#ai) follow in brackets.
-- **An empty position** shows a grey "&lt;AI General Slot&gt;": nobody plays there, and that start's buildings and units are removed when the game starts.
-- **In Valhalla mode** each human's row also shows the points of the army they enlisted.
+- **La tua posizione** mostra in arancione il tuo nome (o «Giocatore umano»).
+- **La posizione di un generale IA** mostra il nome del generale, oppure «Generale IA casuale» se lo sceglie il gioco all'inizio. Se hai scelto una [IA Lua o i ministeri](#ai), seguono fra parentesi.
+- **Una posizione vuota** mostra in grigio «&lt;Posto per generale IA&gt;»: lì non gioca nessuno, e gli edifici e le unità di quella partenza vengono tolti all'inizio della partita.
+- **In modalità Valhalla** la riga di ogni giocatore umano mostra anche i punti dell'esercito che ha arruolato.
 
-Click a row to select that position; the buttons below and the general list act on it. A new map puts you at the first position and Random AI Generals at all the others.
+Fai clic su una riga per selezionare quella posizione; i pulsanti sotto e l'elenco dei generali agiscono su di essa. Con una mappa nuova tu vai nella prima posizione e in tutte le altre ci sono generali IA casuali.
 
-## Colour <!-- #colour -->
+## Colore <!-- #colour -->
 
-The swatch in each row is that player's colour. A click on it takes the next of the eight colours. Every player needs a colour of their own, or Start stays grey.
+Il riquadro colorato di ogni riga è il colore di quel giocatore. Un clic passa al successivo degli otto colori. Ogni giocatore deve avere un colore tutto suo, altrimenti «Inizia» resta grigio.
 
-## Team <!-- #team -->
+## Squadra <!-- #team -->
 
-The number in each row is the player's team: a click steps through 1, 2, 3, 4 and "-" (no team). Players of one team are allies and enemies of everyone else. With no teams chosen at all, the map's own alliances apply. A player without a team fights alone.
+Il numero in ogni riga è la squadra del giocatore: con i clic scorri 1, 2, 3, 4 e «-» (nessuna squadra). I giocatori di una squadra sono alleati fra loro e nemici di tutti gli altri. Se nessuno ha una squadra, valgono le alleanze previste dalla mappa. Un giocatore senza squadra combatte da solo.
 
-## Human Player <!-- #human-player -->
+## Giocatore umano <!-- #human-player -->
 
-Makes the selected position yours. You can only hold one position: the one you held before becomes empty.
+Rende tua la posizione selezionata. Puoi occuparne una sola: quella che avevi prima resta vuota.
 
-## Kick AI General <!-- #kick-ai-general -->
+## Espelli generale IA <!-- #kick-ai-general -->
 
-Empties the selected AI General's position.
+Svuota la posizione del generale IA selezionato.
 
-## Add AI General <!-- #add-ai-general -->
+## Aggiungi generale IA <!-- #add-ai-general -->
 
-Puts a Random AI General at the selected position, if it is empty or yours.
+Mette un generale IA casuale nella posizione selezionata, se è vuota o tua.
 
-## Tiers <!-- #tiers -->
+## Livelli <!-- #tiers -->
 
-The three bars above the list of generals choose which tier of AI General it shows: **Conscript** (the easiest), **Veteran** or **Elite** (the hardest).
+Le tre barre sopra l'elenco dei generali stabiliscono quale livello di generali IA mostra: **Recluta** (il più facile), **Veterano** o **Élite** (il più difficile).
 
-## AI Generals <!-- #ai-generals -->
+## Generali IA <!-- #ai-generals -->
 
-The generals of the chosen tier, by name, with **Random AI General** first. A click puts that general at the selected position (it becomes an AI position if it wasn't one). The row of the general already chosen there is highlighted. Your own generals from the [AI General Editor](../general-editor.md) are listed under their tier too.
+I generali del livello scelto, per nome, con **Generale IA casuale** al primo posto. Un clic mette quel generale nella posizione selezionata (che diventa una posizione IA, se non lo era). La riga del generale già scelto per quella posizione è evidenziata. Anche i generali che hai creato nell'[editor dei generali IA](../general-editor.md) compaiono sotto il loro livello.
 
-## AI <!-- #ai -->
+## IA <!-- #ai -->
 
-When an AI position is selected, the **AI** button under the general list shows which AI plays it. A click takes the next one:
+Quando è selezionata una posizione IA, il pulsante **IA** sotto l'elenco dei generali mostra quale IA la gioca. Un clic passa alla successiva:
 
-- **Kingmaker (default):** the general plays with the game's own AI scripts alone.
-- **Ministries:** the [ministry AI](../../../mechanics/ai-opponents.md#the-ministry-ai): the general runs as a government of departments on top of the scripts.
-- **Lua *name*** (wkbai comes with **Advanced**; mods can add more): the Kingmaker scripts still build the economy and decide which soldiers to train, but the script decides where and when the army attacks, defends and retreats.
-- **Lua *name* + Ministries:** the Lua AI with the ministries under it, which it reads and steers.
+- **Kingmaker (predefinito):** il generale gioca solo con gli script IA del gioco.
+- **Ministeri:** l'[IA dei ministeri](../../../mechanics/ai-opponents.md#the-ministry-ai): al di sopra degli script, il generale agisce come un governo diviso in dicasteri.
+- **Lua *nome*** (wkbai include **Advanced**; le mod possono aggiungerne altre): gli script Kingmaker continuano a sviluppare l'economia e a decidere quali soldati addestrare, ma è lo script a decidere dove e quando l'esercito attacca, si difende e si ritira.
+- **Lua *nome* + Ministeri:** l'IA Lua con sotto di sé i ministeri, che consulta e dirige.
 
-Each AI position has its own choice, so one General can play with the ministries and another without. The player list shows it after the name: "[Ministries]", "[Advanced]" or "[Advanced+Min]". A Lua AI needs [Aggressive AI](settings.md#aggressive-ai) on.
+Ogni posizione IA ha la sua scelta, quindi un generale può giocare con i ministeri e un altro senza. L'elenco dei giocatori la mostra dopo il nome: «[Ministeri]», «[Advanced]» o «[Advanced+Min]». Una IA Lua richiede che [IA aggressiva](settings.md#aggressive-ai) sia attivato.
 
-## Portrait and story <!-- #portrait-and-story -->
+## Ritratto e storia <!-- #portrait-and-story -->
 
-The large panel shows the portrait, name and story of the general under the mouse in the list, or of the general at the selected position. With your own position selected, it shows your portrait (see Select Portrait).
+Il riquadro grande mostra il ritratto, il nome e la storia del generale sotto il mouse nell'elenco, o di quello nella posizione selezionata. Se è selezionata la tua posizione, mostra il tuo ritratto (vedi «Scegli ritratto»).
 
-## The map <!-- #the-map -->
+## La mappa <!-- #the-map -->
 
-The chosen map at the bottom right of the panel, with a flag at each start position in its player's colour and its number above it. Empty positions have a faded flag.
+La mappa scelta, in basso a destra nel riquadro, con una bandiera in ogni posizione di partenza nel colore del suo giocatore, e sopra il numero. Le posizioni vuote hanno una bandiera sbiadita.
 
-## Rename <!-- #rename -->
+## Rinomina <!-- #rename -->
 
-Gives the selected position (yours or an AI General's) a name for this game. A box opens: type the name, then **OK** or Enter; **Cancel** or Esc keeps the old one. An empty name brings back the position's own name.
+Dà un nome, per questa partita, alla posizione selezionata (la tua o quella di un generale IA). Si apre una casella: scrivi il nome, poi **OK** o Invio; **Annulla** o Esc mantiene quello di prima. Un nome vuoto ripristina il nome proprio della posizione.
 
-## Select Portrait <!-- #select-portrait -->
+## Scegli ritratto <!-- #select-portrait -->
 
-With your own position selected: steps through the portraits for you. It is shown in this lobby only, not in the game.
+Se è selezionata la tua posizione, scorre i ritratti disponibili per te. Il ritratto si vede solo in questa sala, non in partita.
 
-> wkbai: the original's lobby has the same positions, colours, teams, tiers, Rename and Select Portrait. The map with its start flags and the Lua AI are wkbai's own.
+> wkbai: la sala dell'originale ha le stesse posizioni, colori, squadre e livelli, e anche «Rinomina» e «Scegli ritratto». La mappa con le bandiere di partenza e le IA Lua sono proprie di wkbai.

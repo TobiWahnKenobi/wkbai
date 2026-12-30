@@ -1,53 +1,53 @@
 ---
-title: Textures
+title: Texture
 order: 20
 translation-of: 432ee4d9daa5
 ---
 
-# Textures <!-- #textures -->
+# Texture <!-- #textures -->
 
-The **Textures** mode paints the ground's pictures. The map is a grid of square tiles, 5 m a side, and each tile shows one texture: grass, earth, rock, sand, snow, a river bed, or a transition between two of them.
+La modalità **Texture** dipinge le immagini del terreno. La mappa è una griglia di caselle quadrate di 5 m per lato, e ogni casella mostra una texture: erba, terra, roccia, sabbia, neve, il letto di un fiume o una transizione tra due di queste.
 
-Choose a group and a texture, then hold the left mouse button on the ground and move the mouse. Every tile whose centre is inside the brush gets the texture.
+Scegli un gruppo e una texture, poi tieni premuto il pulsante sinistro del mouse sul terreno e muovi il mouse. Ogni casella il cui centro è sotto il pennello riceve la texture.
 
-## Group <!-- #group -->
+## Gruppo <!-- #group -->
 
-The map's textures come in groups, listed by name.
+Le texture della mappa sono divise in gruppi, elencati per nome.
 
-- **Materials:** one kind of ground, such as `GRASS1`, `SAND1`, `SNOW3` or `MOUNTAIN1`.
-- **Transitions:** two materials meeting, such as `CLIFF1-SAND1` or `GRASS1-SNOW4`. Paint them along the border between two materials, so that one blends into the other instead of meeting in a hard square edge.
+- **Materiali:** un solo tipo di terreno, come `GRASS1`, `SAND1`, `SNOW3` o `MOUNTAIN1`.
+- **Transizioni:** due materiali che si incontrano, come `CLIFF1-SAND1` o `GRASS1-SNOW4`. Dipingile lungo il confine tra due materiali, così uno sfuma nell'altro invece di incontrarsi con un netto bordo squadrato.
 
-The groups are those of the texture set the map uses, so they can differ from map to map.
+I gruppi sono quelli della serie di texture usata dalla mappa, quindi possono variare da una mappa all'altra.
 
-## The texture list <!-- #the-texture-list -->
+## L'elenco delle texture <!-- #the-texture-list -->
 
-The textures of the chosen group, each as its number, then its picture file and, in brackets, its place in that picture. Click one to paint with it. A material's textures are variants of the same ground; mixing them hides the repeats.
+Le texture del gruppo scelto, ognuna con il suo numero, poi il file dell'immagine e, tra parentesi, la sua posizione in quell'immagine. Fai clic su una per dipingere con essa. Le texture di un materiale sono varianti dello stesso terreno: mescolandole si nascondono le ripetizioni.
 
-## Radius (m) <!-- #radius-m -->
+## Raggio (m) <!-- #radius-m -->
 
-The brush's size: 2.5 to 60 metres. At 2.5 m it paints a single tile.
+La dimensione del pennello: da 2,5 a 60 metri. Con 2,5 m dipinge una sola casella.
 
-## Random turn <!-- #random-turn -->
+## Rotazione casuale <!-- #random-turn -->
 
-Gives each tile its own quarter turn. A field of one texture then looks less like a pattern. Painting over the same tiles again keeps their turns.
+Dà a ogni casella un proprio quarto di giro. Un campo di un'unica texture sembra allora meno un motivo ripetuto. Se dipingi di nuovo sulle stesse caselle, la loro rotazione non cambia.
 
-## Turn <!-- #turn -->
+## Rotazione <!-- #turn -->
 
-With **Random turn** off: the quarter turns every painted tile gets, 0 to 3 ("1 x 90" is a quarter turn). Turn transition tiles until their edges match their neighbours.
+Con **Rotazione casuale** disattivata: i quarti di giro che riceve ogni casella dipinta, da 0 a 3 («1 x 90» è un quarto di giro). Ruota le caselle di transizione finché i loro bordi non combaciano con quelli vicini.
 
-## Flip x and Flip z <!-- #flip-x-and-flip-z -->
+## Capovolgi x e Capovolgi z <!-- #flip-x-and-flip-z -->
 
-Mirror the painted tiles left to right (**Flip x**) or top to bottom (**Flip z**). With turns, they give every way a transition tile can lie.
+Specchiano le caselle dipinte da sinistra a destra (**Capovolgi x**) o dall'alto in basso (**Capovolgi z**). Insieme alle rotazioni danno tutte le posizioni possibili di una casella di transizione.
 
-## The ground decides who can walk there <!-- #the-ground-decides-who-can-walk-there -->
+## Il terreno decide chi può camminarci <!-- #the-ground-decides-who-can-walk-there -->
 
-Each texture group belongs to a terrain type, and the terrain type decides who may stand on it. Land units can't stand on **Coastline**, **Desert Mountain**, **Desert Rock**, **Grass 'n' Water**, **Mountains**, **River Bed** or **Water** ground. So painting is also level design:
+Ogni gruppo di texture appartiene a un tipo di terreno, e il tipo di terreno decide chi può starci sopra. Le unità di terra non possono stare su terreno **Coastline** (linea di costa), **Desert Mountain** (montagna desertica), **Desert Rock** (roccia desertica), **Grass 'n' Water** (erba e acqua), **Mountains** (montagne), **River Bed** (letto di fiume) o **Water** (acqua). Dipingere significa quindi anche progettare il livello:
 
-- a band of mountain ground is a wall no army can cross;
-- a gap left in it is a pass, which an army must go through.
+- una fascia di terreno di montagna è un muro che nessun esercito può attraversare;
+- un varco lasciato in essa è un passo, da cui un esercito è costretto a transitare.
 
-After painting, run [Check](saving.md#check): it tells you if a player can't be reached by land.
+Dopo aver dipinto, usa [Controlla](saving.md#check): ti dice se un giocatore non è raggiungibile via terra.
 
-The ground also matters to farms: a farm is fertile, standard or barren depending on the ground it is built on ([resources](../../mechanics/resources.md#farms-and-the-ground)).
+Il terreno conta anche per le fattorie: una fattoria è fertile, normale o arida a seconda del terreno su cui è costruita ([risorse](../../mechanics/resources.md#farms-and-the-ground)).
 
-> wkbai: the editor paints what you choose. It doesn't check that neighbouring tiles fit together, so look at the borders from close up.
+> wkbai: l'editor dipinge ciò che scegli. Non controlla che le caselle vicine combacino, quindi guarda i confini da vicino.

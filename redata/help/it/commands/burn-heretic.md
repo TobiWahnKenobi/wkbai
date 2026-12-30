@@ -8,14 +8,14 @@ translation-of: 760f9cb2928d
 
 ## Ruolo <!-- #role -->
 
-Your holy man puts an end to a heretic: a peasant possessed by a [Succubus](../units/succubus.md) (see [Possess](possess.md)) who is preaching [heresy](become-heretic.md) to your peasants. The heretic burns, and the peasants who were listening go back to work.
+Il tuo religioso mette fine a un eretico: un contadino posseduto da una [succube](../units/succubus.md) (vedi [Possedere](possess.md)) che predica l'[eresia](become-heretic.md) ai tuoi contadini. L'eretico brucia, e i contadini che lo ascoltavano tornano al lavoro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** right-click the heretic with a [Priest](../units/priest.md) or [Inquisitor](../units/inquisitor.md) selected. The burn cursor shows only over a peasant who is preaching.
-- **Target:** any unit that is preaching heresy at that moment.
-- **Effect:** the holy man walks up to the heretic and sets a fire at its feet. At once, every peasant listening to the sermon is set free: it can be selected again and goes back to normal. Two seconds after he reaches the heretic, it is gone.
-- **Cost:** none.
+- **Come darlo:** fai clic destro sull'eretico con un [sacerdote](../units/priest.md) o un [inquisitore](../units/inquisitor.md) selezionato. Il cursore del rogo compare solo sopra un contadino che sta predicando.
+- **Bersaglio:** qualsiasi unità che in quel momento predica l'eresia.
+- **Effetto:** il religioso raggiunge l'eretico e gli accende un fuoco ai piedi. Tutti i contadini che ascoltano il sermone tornano liberi all'istante: puoi di nuovo selezionarli e tornano alla normalità. Due secondi dopo l'arrivo del religioso, l'eretico non c'è più.
+- **Costo:** nessuno.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ Your holy man puts an end to a heretic: a peasant possessed by a [Succubus](../u
 
 ## Consigli <!-- #tips -->
 
-- Every 5 s a heretic draws in more of your peasants within 50 m, so burn it quickly: each one listening is a worker lost.
+- Ogni 5 s un eretico attira altri tuoi contadini entro 50 m, quindi brucialo in fretta: ognuno che ascolta è un lavoratore perso.

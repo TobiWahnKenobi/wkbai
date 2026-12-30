@@ -8,7 +8,7 @@ translation-of: 76caa1f432ce
 
 ## Ruolo <!-- #role -->
 
-Raises one section of [Renaissance wall](../buildings/technological-wall.md) into a [Renaissance tower](../buildings/technological-tower-stone.md).
+Trasforma un tratto di [mura merlate](../buildings/technological-wall.md) in una [torre delle mura merlate](../buildings/technological-tower-stone.md).
 
 ## Si ricerca in <!-- #researched-at -->
 

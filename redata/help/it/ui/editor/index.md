@@ -1,105 +1,105 @@
 ---
-title: The map editor
+title: L'editor di mappe
 order: 30
 translation-of: fb45b8d2c5ac
 ---
 
-# The map editor <!-- #the-map-editor -->
+# L'editor di mappe <!-- #the-map-editor -->
 
-wkbai's map editor changes a map while it is open in the game: its hills and valleys, its ground, its water, its objects and its players. You save the result as a new map of your own, which you can then play in Skirmish.
+L'editor di mappe di wkbai modifica una mappa mentre è aperta nel gioco: le colline e le valli, il terreno, l'acqua, gli oggetti e i giocatori. Salvi il risultato come una nuova mappa tutta tua, che poi puoi giocare in Schermaglia.
 
-![The map editor's window beside the map, in the Terrain mode](shot:editor-terrain)
+![La finestra dell'editor di mappe accanto alla mappa, in modalità Terreno](shot:editor-terrain)
 
-- **New here?** [Make a skirmish map](make-a-map.md) walks you through it from start to finish.
-- **Each mode:** [Terrain](terrain.md), [Textures](textures.md), [Water](water.md), [Objects](objects.md), [Players](players.md), [Zones](zones.md), [Scripts](scripts.md) and [Regions](regions.md).
-- **Keeping it:** [saving, testing and sharing](saving.md), and [wkbai's map format](map-format.md) for map makers.
+- **È la prima volta?** [Creare una mappa per schermaglie](make-a-map.md) ti guida dall'inizio alla fine.
+- **Le modalità:** [Terreno](terrain.md), [Texture](textures.md), [Acqua](water.md), [Oggetti](objects.md), [Giocatori](players.md), [Zone](zones.md), [Script](scripts.md) e [Regioni](regions.md).
+- **Per conservarla:** [salvare, provare e condividere](saving.md), e [il formato di mappa di wkbai](map-format.md) per chi crea mappe.
 
-## Opening and closing it <!-- #opening-and-closing-it -->
+## Aprirlo e chiuderlo <!-- #opening-and-closing-it -->
 
-1. In the main menu, click **Editors**, then **Map Editor**.
-2. Choose a map from the [list of maps](../frontend/map-editor.md) and click **Edit** (or double-click the map).
+1. Nel menu principale fai clic su **Editor**, poi su **Editor di mappe**.
+2. Scegli una mappa dall'[elenco delle mappe](../frontend/map-editor.md) e fai clic su **Modifica** (o doppio clic sulla mappa).
 
-The map opens paused, with the editor's window on the left. Your edits change the game as it stands; nothing is written to disk until you [save](saving.md#save-map).
+La mappa si apre in pausa, con la finestra dell'editor a sinistra. Le modifiche cambiano la partita così com'è; sul disco non viene scritto nulla finché non [salvi](saving.md#save-map).
 
-- **F8** ([`mapEditor`](help:key/mapEditor)) hides the editor's window and shows it again. The cross on the window's title bar hides it too.
-- F8 works only on a map opened this way, in single player. In a normal game, a skirmish, multiplayer or a replay it does nothing.
-- To leave, use the in-game menu (Esc), as in any game. Anything you did not save is lost.
+- **F8** ([`mapEditor`](help:key/mapEditor)) nasconde la finestra dell'editor e la mostra di nuovo. La nasconde anche la croce sulla barra del titolo.
+- F8 funziona solo su una mappa aperta in questo modo, in giocatore singolo. In una partita normale, in una schermaglia, in multigiocatore o in una registrazione non fa nulla.
+- Per uscire usa il menu di gioco (Esc), come in ogni partita. Ciò che non hai salvato va perso.
 
-While the editor is on:
+Mentre l'editor è attivo:
 
-- **No fog of war:** you see the whole map.
-- **No Extend map:** the land beyond the map's edge isn't drawn, so you see where the map really ends.
-- **The developer tools work:** the [server window (Ctrl+F1), the debugger (F2) and the environment panel (F9)](../../controls/developer-tools.md), as with cheat mode on.
+- **Niente nebbia di guerra:** vedi l'intera mappa.
+- **Niente Estendi la mappa:** le terre oltre il bordo non vengono disegnate, così vedi dove la mappa finisce davvero.
+- **Gli strumenti per sviluppatori funzionano:** la [finestra del server (Ctrl+F1), il debugger (F2) e il pannello dell'ambiente (F9)](../../controls/developer-tools.md), come con la modalità trucchi attivata.
 
-## The map editor window <!-- #the-map-editor-window -->
+## La finestra dell'editor di mappe <!-- #the-map-editor-window -->
 
-The window is called **Map editor (F8)**. You can move it and change its size. From top to bottom:
+La finestra si chiama **Editor di mappe (F8)**. Puoi spostarla e cambiarne le dimensioni. Dall'alto in basso:
 
-1. **The modes:** a row of buttons that choose what you work on (below).
-2. **The mode's panel:** its tools and settings. Each mode has a page of its own.
-3. **The common part:** [the sun and latitude](latitude.md), [the climate](climate.md), [the tides](tides.md), the map's name, undo and redo, saving and the map-wide buttons. See [Map name](#map-name), [Undo and redo](#undo-and-redo) and [saving](saving.md).
-4. **Messages:** what the last action did, and the results of **Check** (below).
+1. **Le modalità:** una fila di pulsanti con cui scegli su che cosa lavorare (vedi sotto).
+2. **Il pannello della modalità:** i suoi strumenti e le sue impostazioni. Ogni modalità ha una pagina propria.
+3. **La parte comune:** [sole e latitudine](latitude.md), [il clima](climate.md), [le maree](tides.md), il nome della mappa, annulla e ripeti, il salvataggio e i pulsanti che riguardano l'intera mappa. Vedi [Nome della mappa](#map-name), [Annulla e ripeti](#undo-and-redo) e [il salvataggio](saving.md).
+4. **I messaggi:** che cosa ha fatto l'ultima azione e i risultati di **Controlla** (vedi sotto).
 
-## The modes <!-- #the-modes -->
+## Le modalità <!-- #the-modes -->
 
-| Mode | What you work on | Page |
+| Modalità | Su che cosa lavori | Pagina |
 |---|---|---|
-| **Terrain** | The heights: raise, lower, smooth and flatten the ground | [Terrain](terrain.md) |
-| **Textures** | The ground's pictures, tile by tile (grass, rock, sand, snow...) | [Textures](textures.md) |
-| **Water** | Lakes and seas, and how the water looks and flows | [Water](water.md) |
-| **Objects** | Buildings, units, trees, outcrops, props and markers: place, move, turn, remove, edit | [Objects](objects.md) |
-| **Players** | Each player's starting resources and diplomacy | [Players](players.md) |
-| **Zones** | Areas of tiles that a mission's scripts can test | [Zones](zones.md) |
-| **Scripts** | The level's game set file and its aliases | [Scripts](scripts.md) |
-| **Regions** | The named areas the timeline (F7) uses | [Regions](regions.md) |
+| **Terreno** | Le altezze: alzare, abbassare, levigare e spianare il terreno | [Terreno](terrain.md) |
+| **Texture** | Le immagini del terreno, casella per casella (erba, roccia, sabbia, neve...) | [Texture](textures.md) |
+| **Acqua** | Laghi e mari, e l'aspetto e il movimento dell'acqua | [Acqua](water.md) |
+| **Oggetti** | Edifici, unità, alberi, affioramenti, arredi e segnalini: posizionare, spostare, ruotare, rimuovere, modificare | [Oggetti](objects.md) |
+| **Giocatori** | Le risorse iniziali e la diplomazia di ogni giocatore | [Giocatori](players.md) |
+| **Zone** | Aree di caselle che gli script di una missione possono controllare | [Zone](zones.md) |
+| **Script** | Il file dei dati di gioco del livello e i suoi alias | [Script](scripts.md) |
+| **Regioni** | Le aree con nome usate dalla cronologia (F7) | [Regioni](regions.md) |
 
-## Mouse and keys <!-- #mouse-and-keys -->
+## Mouse e tasti <!-- #mouse-and-keys -->
 
-The camera moves as in the game: see [the camera](../../controls/camera.md).
+La visuale si muove come nel gioco: vedi [la visuale](../../controls/camera.md).
 
-| What | How | Where |
+| Che cosa | Come | Dove |
 |---|---|---|
-| Use a brush (paint heights, textures, water surface, zones, regions) | Hold the left mouse button on the ground and move | Terrain, Textures, Water (Surface), Zones, Regions |
-| Place a lake, an object, a waterway point, a waterfall's end | Left click on the ground | Water, Objects |
-| Take away the last waterway point; remove the nearest waterfall | Right click | Water |
-| Select | Click, or drag a box, as in the game | Objects (Select, move, turn), Scripts |
-| Move the selection | **G**, then left click to put it down, right click to put it back | Objects |
-| Turn the selection by 15° | **R**; **Shift+R** turns it back | Objects |
-| Remove the selection | **Delete** | Any mode |
-| Undo | **Ctrl+Z** | Any mode |
-| Redo | **Ctrl+Y** or **Ctrl+Shift+Z** | Any mode |
-| Show or hide the editor | **F8** | Any mode |
+| Usare un pennello (dipingere altezze, texture, superficie dell'acqua, zone, regioni) | Tieni premuto il pulsante sinistro del mouse sul terreno e muovi il mouse | Terreno, Texture, Acqua (Superficie), Zone, Regioni |
+| Posizionare un lago, un oggetto, un punto di un corso d'acqua, l'estremità di una cascata | Clic sinistro sul terreno | Acqua, Oggetti |
+| Togliere l'ultimo punto di un corso d'acqua; rimuovere la cascata più vicina | Clic destro | Acqua |
+| Selezionare | Fai clic o trascina un riquadro, come nel gioco | Oggetti (Seleziona, sposta, ruota), Script |
+| Spostare la selezione | **G**, poi clic sinistro per posarla, clic destro per rimetterla dov'era | Oggetti |
+| Ruotare la selezione di 15° | **R**; **Maiusc+R** la ruota al contrario | Oggetti |
+| Rimuovere la selezione | **Canc** | Ogni modalità |
+| Annullare | **Ctrl+Z** | Ogni modalità |
+| Ripetere | **Ctrl+Y** o **Ctrl+Maiusc+Z** | Ogni modalità |
+| Mostrare o nascondere l'editor | **F8** | Ogni modalità |
 
-While the mouse is over the editor's window, clicks and brushes don't reach the map. Keys don't act while you type in a text field. You can change these keys: see [the key list](../../controls/keys.md#map-editor-f8) and [changing the keys](../../controls/keys.md#changing-the-keys).
+Quando il mouse è sopra la finestra dell'editor, clic e pennelli non raggiungono la mappa. Mentre scrivi in un campo di testo i tasti non agiscono. Questi tasti si possono cambiare: vedi [l'elenco dei tasti](../../controls/keys.md#map-editor-f8) e [cambiare i tasti](../../controls/keys.md#changing-the-keys).
 
-## Map name <!-- #map-name -->
+## Nome della mappa <!-- #map-name -->
 
-**Map name** is the name your map is saved under ("My map" at first). It is also the name it has in the [Map Editor](../frontend/map-editor.md) list and in Skirmish.
+**Nome della mappa** è il nome con cui viene salvata la tua mappa (all'inizio «My map»). È anche il nome che ha nell'elenco dell'[editor di mappe](../frontend/map-editor.md) e in Schermaglia.
 
-- A name can't contain `\ / : * ? " < > |`.
-- A name of the form **"4 Player Green Vale"** gives your map four start positions in the lobby. See [Name it for Skirmish](saving.md#name-it-for-skirmish).
+- Un nome non può contenere `\ / : * ? " < > |`.
+- Un nome nella forma **«4 Player Green Vale»** dà alla tua mappa quattro posizioni di partenza nella sala. Vedi [Il nome giusto per Schermaglia](saving.md#name-it-for-skirmish).
 
-## Undo and redo <!-- #undo-and-redo -->
+## Annulla e ripeti <!-- #undo-and-redo -->
 
-**Undo (Ctrl+Z)** takes back your last change, **Redo (Ctrl+Y)** does it again. Beside them, "3 / 1 steps" counts the steps you can undo and redo.
+**Annulla (Ctrl+Z)** disfa l'ultima modifica, **Ripeti (Ctrl+Y)** la rifà. Lì accanto, «3 / 1 passi» conta i passi che puoi annullare e ripetere.
 
-- **Kept:** the last 30 steps each way. A new change after an undo clears the redo steps.
-- **What a step is:** one brush stroke (from pressing the button to letting go), one lake added or removed, objects placed, removed, moved or turned, a change to an object's name, owner or items, a change to an alias, a water design change, a region change.
-- **Not undone:** the Players mode's resources and diplomacy, and zone changes. [New blank map](saving.md#new-blank-map) and [New map of another size](saving.md#new-map-of-another-size) clear all undo steps.
-- **An object removed and put back by undo** returns with its type, owner, place and facing, but without its items and orders.
+- **Si conservano:** gli ultimi 30 passi in ciascuna direzione. Una nuova modifica dopo un annullamento cancella i passi da ripetere.
+- **Che cos'è un passo:** una pennellata (da quando premi il pulsante a quando lo rilasci), un lago aggiunto o tolto, oggetti posizionati, rimossi, spostati o ruotati, una modifica al nome, al proprietario o alle proprietà di un oggetto, una modifica a un alias, al progetto dell'acqua o alle regioni.
+- **Non si annullano:** le risorse e la diplomazia della modalità Giocatori, né le modifiche alle zone. [Nuova mappa vuota](saving.md#new-blank-map) e [Nuova mappa di altre dimensioni](saving.md#new-map-of-another-size) cancellano tutti i passi.
+- **Un oggetto rimosso e recuperato con Annulla** torna con tipo, proprietario, posizione e orientamento, ma senza le sue proprietà e i suoi ordini.
 
-## Messages <!-- #messages -->
+## Messaggi <!-- #messages -->
 
-Under the buttons the editor says what the last action did: "Lake added", "Placed Manor", "Saved My map.lvl (in Skirmish)", or what went wrong ("Not a valid name", "Select objects first"). The results of **Check** are listed above it in orange. See [Check](saving.md#check).
+Sotto i pulsanti l'editor dice che cosa ha fatto l'ultima azione: «Lago aggiunto», «Posizionato: Manor», «Salvato: My map.lvl (in Schermaglia)», oppure che cosa è andato storto («Nome non valido», «Prima seleziona degli oggetti»). I risultati di **Controlla** sono elencati sopra, in arancione. Vedi [Controlla](saving.md#check).
 
-## Limits <!-- #limits -->
+## Limiti <!-- #limits -->
 
-- **Single player only,** on a map opened from the Map Editor list.
-- **Players:** you can't add or remove players. A map keeps the players of the map you started from. Choose a map with the number of players you want.
-- **Start cameras:** you can't move a player's start camera (where its view begins). See [start positions](make-a-map.md#7-set-up-the-start-positions).
-- **Size:** 16 to 1024 tiles a side, each tile 5 m ([New map of another size](saving.md#new-map-of-another-size)).
-- **Lakes:** up to 1024; the original game sees the first 63.
-- **Heights:** 256 whole steps; finer heights only in wkbai ([Fine heights](terrain.md#fine-heights)).
-- **Not in the editor:** a unit's orders, and a mission's triggers. Triggers are written in the level's game set file ([Scripts](scripts.md)).
+- **Solo in giocatore singolo,** su una mappa aperta dall'elenco dell'editor di mappe.
+- **Giocatori:** non puoi aggiungere né togliere giocatori. Una mappa conserva quelli della mappa da cui sei partito. Scegli una mappa con il numero di giocatori che vuoi.
+- **Telecamere iniziali:** non puoi spostare la telecamera iniziale di un giocatore (il punto da cui comincia la sua visuale). Vedi [le posizioni di partenza](make-a-map.md#7-set-up-the-start-positions).
+- **Dimensioni:** da 16 a 1024 caselle per lato, ognuna di 5 m ([Nuova mappa di altre dimensioni](saving.md#new-map-of-another-size)).
+- **Laghi:** fino a 1024; il gioco originale vede i primi 63.
+- **Altezze:** 256 gradini interi; altezze più fini solo in wkbai ([Altezze fini](terrain.md#fine-heights)).
+- **Fuori dall'editor:** gli ordini di un'unità e i trigger di una missione. I trigger si scrivono nel file dei dati di gioco del livello ([Script](scripts.md)).
 
-> wkbai: the original game has no map editor in the game. Maps from wkbai's editor are written in the original's file formats, and [Export for the original](saving.md#export-for-the-original) packs them so the original can load them.
+> wkbai: il gioco originale non ha un editor di mappe al suo interno. Le mappe dell'editor di wkbai sono scritte nei formati di file dell'originale, ed [Esporta per l'originale](saving.md#export-for-the-original) le impacchetta in modo che l'originale possa caricarle.

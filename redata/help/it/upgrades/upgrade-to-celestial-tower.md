@@ -8,7 +8,7 @@ translation-of: a09ffab45296
 
 ## Ruolo <!-- #role -->
 
-Raises one section of [Imperial wall](../buildings/celestial-wall.md) into an [Imperial tower](../buildings/celestial-tower.md).
+Trasforma un tratto di [bastioni](../buildings/celestial-wall.md) in una [torre dei bastioni](../buildings/celestial-tower.md).
 
 ## Si ricerca in <!-- #researched-at -->
 

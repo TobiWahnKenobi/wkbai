@@ -27,22 +27,22 @@ blueprint: Village Wood
 
 ## Ruolo <!-- #role -->
 
-The Village is a small settlement of peasants away from the Manor. It trains peasants and carts, takes in goods gathered nearby and sends them home by cart. Most other buildings need a Village first.
+Il villaggio è un piccolo insediamento di contadini lontano dal maniero. Addestra contadini e carretti, accoglie le merci raccolte nei dintorni e le manda a casa con un carretto. Quasi tutti gli altri edifici richiedono prima un villaggio.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Store:** peasants working nearby deliver here instead of walking home. The goods stay in the Village's own store.
-- **Cart:** when it is finished, the nearest Manor sends it a [Cart](../units/cart.md) for free. The cart carries up to 500 at a time to your stock ([carrying and delivering](../mechanics/resources.md#carrying-and-delivering)).
-- **Trains** peasants and carts.
-- **Losses:** destroyed while holding goods, it leaves them on the ground as sacks that anyone's peasants can pick up.
-- **Supply line:** [Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
+- **Deposito:** i contadini che lavorano nei dintorni consegnano qui invece di tornare fino a casa. Le merci restano nel deposito del villaggio.
+- **Carretto:** quando è terminato, il maniero più vicino gli manda gratis un [carretto](../units/cart.md). Il carretto porta fino a 500 alla volta nelle tue scorte ([trasporto e consegna](../mechanics/resources.md#carrying-and-delivering)).
+- **Addestra** contadini e carretti.
+- **Perdite:** se viene distrutto mentre contiene merci, le lascia a terra in sacchi che i contadini di chiunque possono raccogliere.
+- **Linea di rifornimento:** [Stabilire una linea di rifornimento via terra](../commands/set-up-overland-supply-route.md) assegna un percorso al carretto.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 400.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -68,12 +68,12 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 
 <!-- gen:commands -->
 - [Stabilire una linea di rifornimento via terra](../commands/set-up-overland-supply-route.md)
-- [Annullare linea di rifornimento](../commands/clear-supply-route.md)
+- [Annullare la linea di rifornimento](../commands/clear-supply-route.md)
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Build Villages next to good farmland, woods or mines to save walking.
-- Carts carry the Village's goods to your stocks: protect the road.
-- Don't let a Village fill up far from home: what it holds is lost to the enemy if it falls.
-- Unlocks the Farm, Barracks, Stables, Church, Maypole, Guildhall, Shop and Dock.
+- Costruisci i villaggi accanto a buoni terreni agricoli, boschi o miniere per risparmiare strada.
+- I carretti portano le merci del villaggio nelle tue scorte: proteggi la strada.
+- Non lasciare che un villaggio si riempia lontano da casa: se cade, quello che contiene va al nemico.
+- Sblocca la fattoria, la caserma, la scuderia, la chiesa, l'albero di maggio, la sede delle gilde, la bottega e il porto.

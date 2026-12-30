@@ -31,7 +31,7 @@ blueprint: Javelineer
 
 ## Ruolo <!-- #role -->
 
-The javelineer is a fast mounted skirmisher, speed 13, the fastest regular unit. It throws 13-point javelins every 4 seconds out to 45 m. It has 90 hit points and almost no armour (1 at the front). It costs 90 food and 20 wood at the [Stables](../buildings/stables.md).
+Il giavellottista è un veloce soldato a cavallo per azioni di disturbo: velocità 13, la più alta tra le unità regolari. Lancia giavellotti da 13 danni ogni 4 secondi fino a 45 m. Ha 90 punti vita e quasi nessuna armatura (1 sul fronte). Costa 90 cibo e 20 legna alla [scuderia](../buildings/stables.md).
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -78,29 +78,29 @@ The javelineer is a fast mounted skirmisher, speed 13, the fastest regular unit.
 
 ## Abilità <!-- #abilities -->
 
-- **[Throw Javelin](../commands/fire-javelin.md):** 13 damage, one every 4 s, range 45 m. It lobs over cover when it cannot see the target.
-- **Ammunition:** 10 javelins. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)).
-- **[Skirmish](../commands/skirmish-mode.md):** keeps 27 m from approaching enemies.
-- **[Take Cart](../commands/take-cart.md).**
-- Javelins count as arrows: arrow armour stops three quarters of their damage.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **[Lanciare giavellotti](../commands/fire-javelin.md):** 13 danni, uno ogni 4 s, gittata 45 m. Se non vede il bersaglio, lancia a parabola sopra i ripari.
+- **Munizioni:** 10 giavellotti. Le munizioni si ricaricano da sole di circa 1 punto al secondo, e più in fretta entro 25 m da un [carro di rifornimenti](supply-wagon.md) (50 m dopo [Logistica](../upgrades/logistics.md)).
+- **[Tormentare il nemico](../commands/skirmish-mode.md):** si tiene a 27 m dai nemici che si avvicinano.
+- **[Prendere il carretto](../commands/take-cart.md).**
+- I giavellotti contano come frecce: l'armatura contro le frecce ferma tre quarti dei loro danni.
+- Quando è inattivo fugge da [Abaddon](abaddon.md) e dal [Behemoth](behemoth.md).
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Slow troops it can outrun.** The game rates it well against heavy infantry, heavy cavalry and siege engines: they cannot catch it, and it shoots their backs. A javelin does 12 to a [Man-at-Arms](pikeman.md)'s rear and to a knight's rear.
-- **Peasants, archers and gunners**: 11-12 a javelin, and they cannot escape it.
+- **Truppe lente a cui può sfuggire.** Il gioco lo considera efficace contro fanteria pesante, cavalleria pesante e macchine d'assedio: non riescono a raggiungerlo, e lui le colpisce alle spalle. Un giavellotto fa 12 danni sul retro di un [armigero](pikeman.md) o di un cavaliere.
+- **Contadini, arcieri e moschettieri**: 11–12 a giavellotto, e non possono sfuggirgli.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Armour from the front**: 1 to a knight's or a pikeman's front.
-- **Archers and gunners shooting back**: an arrow does it 14, a bullet 19.
-- **Anything that catches it**: a knight does 28 a blow. Elementals are rated well against it.
-- **Arrow-armoured targets** (engines, clerics, monsters): almost nothing.
+- **Armature di fronte**: 1 contro il fronte di un cavaliere o di un picchiere.
+- **Arcieri e moschettieri che rispondono al tiro**: una freccia gli fa 14 danni, un proiettile 19.
+- **Chiunque lo raggiunga**: un cavaliere gli fa 28 danni a colpo. Il gioco considera gli elementali efficaci contro di lui.
+- **Bersagli con armatura contro le frecce** (macchine d'assedio, religiosi, mostri): quasi nulla.
 
 ## Consigli <!-- #tips -->
 
-- Use its speed to harass archers, peasants and engines, then ride off before the spears arrive.
-- Circle round to shoot at flanks and rears.
-- Never charge it into a formed line.
+- Sfrutta la sua velocità per tormentare arcieri, contadini e macchine d'assedio, poi allontanati prima che arrivino le lance.
+- Gira intorno al nemico per colpirne fianchi e spalle.
+- Non lanciarlo mai alla carica contro una linea in formazione.

@@ -8,14 +8,14 @@ translation-of: aefe7a273295
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) burn a preaching heretic (see [Spread Heresy](become-heretic.md)) and set its listeners free. It is the Pagan version of [Burn a Heretic](burn-heretic.md).
+L'[arcidruido](../units/arch-druid.md) e la [somma sacerdotessa](../units/high-priestess.md) bruciano un eretico che predica (vedi [Diffondere l'eresia](become-heretic.md)) e liberano chi lo ascolta. È la versione pagana di [Bruciare un eretico](burn-heretic.md).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a heretic that is preaching. Right-click it; the cursor changes over any preaching heretic, your own included.
-- **Range:** the caster walks up to the heretic (within 2 m).
-- **Effect:** fire bursts on the heretic, its listeners are released, and 2 s later the heretic is gone.
-- **Cost:** free: it uses no mana.
+- **Bersaglio:** un eretico che sta predicando. Fai clic destro su di esso; il cursore cambia sopra qualsiasi eretico che predica, compresi i tuoi.
+- **Portata:** l'incantatore raggiunge l'eretico a piedi (fino a 2 m).
+- **Effetto:** l'eretico viene avvolto dalle fiamme, chi lo ascoltava torna libero e 2 s dopo l'eretico non c'è più.
+- **Costo:** nessuno: non consuma mana.
 
 ## Disponibile in <!-- #offered-by -->
 

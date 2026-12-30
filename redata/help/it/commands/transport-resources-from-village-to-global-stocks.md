@@ -8,15 +8,15 @@ translation-of: 6d1b5568772a
 
 ## Ruolo <!-- #role -->
 
-The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your stock, over and over. Right-click a [Village](../buildings/village-wood.md) or a [Dock](../buildings/dock-wood.md) with the cart; the cursor shows the delivery cursor. A new Village asks for a cart by itself when it is finished.
+Il compito principale del [carretto](../units/cart.md): porta di continuo le merci di un villaggio alle tue scorte. Fai clic destro su un [villaggio](../buildings/village-wood.md) o un [porto](../buildings/dock-wood.md) con il carretto; il cursore mostra il simbolo della consegna. Un villaggio nuovo, appena finito, chiede da solo un carretto.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Loading:** the cart waits at the Village until it holds at least 50 goods and no other cart is loading there (checking every 5 seconds), then takes up to 500, a share of each good the village holds.
-- **Unloading:** at the nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md) of yours it can reach, or at a Village of yours on the way that lies nearer to it. Wood, food and gold arrive as they are, each stone as 2 materials.
-- **Supply lines:** if the Village has a [supply line](set-up-overland-supply-route.md), the cart takes its goods there instead. If no Manor-type building can be reached over land (a village on an island), the Village's goods go to your nearest Dock, for a [Cog](../units/cog.md) to ship ([Set Up Overseas Supply Line](set-up-oversea-supply-route.md)).
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
-- **It keeps going** until you give the cart another order or the Village is gone.
+- **Carico:** il carretto aspetta al villaggio finché non ci sono almeno 50 merci e nessun altro carretto sta caricando (controlla ogni 5 secondi), poi ne prende fino a 500, una parte di ogni merce che il villaggio contiene.
+- **Scarico:** alla tua residenza o al tuo [magazzino](../buildings/warehouse-stone.md) più vicino che può raggiungere, oppure a un tuo villaggio lungo la strada che gli sia più vicino. Legna, cibo e oro arrivano così come sono, ogni pietra come 2 materiali.
+- **Linee di rifornimento:** se il villaggio ha una [linea di rifornimento](set-up-overland-supply-route.md), il carretto porta le merci lì. Se via terra non si può raggiungere nessuna residenza (un villaggio su un'isola), le merci del villaggio vanno al tuo porto più vicino, dove una [cocca](../units/cog.md) le imbarca ([Stabilire una linea di rifornimento via mare](set-up-oversea-supply-route.md)).
+- **Una spia a bordo:** una spia nascosta nel carretto ([Salire sul carretto](enter-cart.md)) scende quando il carretto scarica.
+- **Continua** finché non dai al carretto un altro ordine o il villaggio non esiste più.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -33,4 +33,4 @@ The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your st
 
 ## Consigli <!-- #tips -->
 
-- Carts are slow and easy prey. Keep the road between a far Village and your Manor guarded, or put a [Warehouse](../buildings/warehouse-stone.md) closer.
+- I carretti sono lenti e facili prede. Sorveglia la strada tra un villaggio lontano e il tuo maniero, oppure costruisci un [magazzino](../buildings/warehouse-stone.md) più vicino.

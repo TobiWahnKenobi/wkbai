@@ -1,25 +1,25 @@
 ---
-title: Players
+title: Giocatori
 order: 50
 translation-of: 8e1c98782322
 ---
 
-# Players <!-- #players -->
+# Giocatori <!-- #players -->
 
-The **Players** mode sets what each player of the map starts with and how the players stand towards each other. It lists every player but the Neutral Player, each under its number and kind ("1027 Human Player"). Click a player's name to open or close its settings.
+La modalità **Giocatori** imposta con che cosa comincia ogni giocatore della mappa e quali sono i rapporti tra i giocatori. Elenca tutti i giocatori tranne il Neutral Player (giocatore neutrale), ognuno con il suo numero e il suo tipo («1027 Human Player»). Fai clic sul nome di un giocatore per aprire o chiudere le sue impostazioni.
 
-The editor can't add or remove players: a map keeps the players of the map you started from. A player of the kind **Human Player** is a start position in the skirmish lobby.
+L'editor non può aggiungere né togliere giocatori: una mappa conserva quelli della mappa da cui sei partito. Un giocatore del tipo **Human Player** (giocatore umano) è una posizione di partenza nella sala della schermaglia.
 
-## Starting resources <!-- #starting-resources -->
+## Risorse iniziali <!-- #starting-resources -->
 
-**Food**, **Wood**, **Gold** and **Stone**: what the player has at the start. The buttons step by 50; type a number for any other amount.
+**Cibo**, **Legna**, **Oro** e **Pietra**: ciò che il giocatore ha all'inizio. I pulsanti vanno a passi di 50; per qualsiasi altra quantità scrivi un numero.
 
-When your map is played as a skirmish, the lobby's [Start Food, Wood and Gold](../frontend/skirmish/settings.md#start-food-wood-and-gold) replace these.
+Quando la tua mappa viene giocata come schermaglia, al loro posto valgono [Cibo, Legna e Oro iniziali](../frontend/skirmish/settings.md#start-food-wood-and-gold) della sala.
 
-## Diplomacy <!-- #diplomacy -->
+## Diplomazia <!-- #diplomacy -->
 
-For each other player, a list: **Allied**, **Neutral** or **Enemy**. A change applies both ways: if A is allied towards B, B is allied towards A.
+Per ogni altro giocatore, un elenco: **Alleato**, **Neutrale** o **Nemico**. Una modifica vale nei due sensi: se A è alleato verso B, B è alleato verso A.
 
-In a skirmish, the [teams](../frontend/skirmish/players.md#team) chosen in the lobby decide who is allied. With no teams chosen at all, the map's own diplomacy, set here, applies.
+In una schermaglia sono le [squadre](../frontend/skirmish/players.md#team) scelte nella sala a decidere chi è alleato. Se non è stata scelta nessuna squadra, vale la diplomazia della mappa, impostata qui.
 
-These settings are saved with the map. They are not part of undo.
+Queste impostazioni vengono salvate con la mappa. Non si possono annullare.

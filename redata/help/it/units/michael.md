@@ -26,30 +26,30 @@ blueprint: Michael
 
 ## Ruolo <!-- #role -->
 
-The Archangel is the champion of the pure Imperial path. Build the [Statue of the Archangel](../buildings/michael-statue.md) (1000 food and 300 gold) and make the [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) there: it takes 600 seconds, less if priests [pray](../commands/pray-for-righteousness.md) at it. Then the statue gives way and the Archangel appears, and your enemies are warned. You can have only one at a time; if he dies you can make the sacrifice again.
+L'Arcangelo è il campione della via imperiale pura. Costruisci la [statua dell'Arcangelo](../buildings/michael-statue.md) (1000 cibo e 300 oro) e avvia lì la ricerca [Evocare l'Arcangelo](../upgrades/sacrifice-for-michael.md): richiede 600 secondi, meno se dei sacerdoti vi [pregano](../commands/pray-for-righteousness.md). Poi la statua lascia il posto all'Arcangelo, e i tuoi nemici vengono avvertiti. Puoi averne uno solo alla volta; se muore, puoi evocarlo di nuovo.
 
-He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point blows that do 150 damage to buildings. He eats nothing and can't be healed.
+Ha 1000 punti vita, armatura 25 sul fronte e 13 altrove, e colpi da 75 che fanno 150 danni agli edifici. Non mangia nulla e non può essere curato.
 
 ## Abilità <!-- #abilities -->
 
-- **He fights on his own.** You can select him, but he can't be moved. He goes after enemy temples and Pagan buildings first, then every enemy unit and building. His only command, [Michael Attack Player Of Target](../commands/michael-attack-player-of-target.md), tells him which enemy player to go after: point at anything of that player's.
-- **Lightning:** whenever his charge bar (150, refilling by about 1 a second) is full and an enemy is in sight, he strikes at the biggest enemy he can see. Five strikes fall in a line 12 to 60 m in front of him, each hitting everything within 10 m for 75 hit points and 100 structure. The strikes don't pick sides, so keep your own troops out of the line.
-- **Lifts curses** from allies in his sight every 21 seconds.
-- **Terror:** peasants he sees, and idle light troops (spearmen, squires, scouts, mercenaries, militia, merchants and the like), flee from him.
-- He takes only a quarter of an arrow's damage.
+- **Combatte da solo.** Puoi selezionarlo, ma non spostarlo. Attacca prima i templi nemici e gli edifici pagani, poi ogni unità ed edificio nemico. Il suo unico ordine, [L'Arcangelo: attaccare il giocatore del bersaglio](../commands/michael-attack-player-of-target.md), gli dice quale nemico prendere di mira: indicagli una cosa qualsiasi di quel giocatore.
+- **Fulmini:** ogni volta che la sua barra di carica (150, si ricarica di circa 1 al secondo) è piena e un nemico è in vista, colpisce il nemico più grosso che vede. Cinque fulmini cadono in fila da 12 a 60 m davanti a lui; ciascuno toglie 75 punti vita e 100 di solidità a tutto ciò che si trova entro 10 m. I fulmini non fanno distinzioni: tieni le tue truppe fuori da quella linea.
+- **Toglie le maledizioni** agli alleati che vede, ogni 21 secondi.
+- **Terrore:** i contadini che vede e le truppe leggere inattive (lancieri, scudieri, esploratori, mercenari, milizia, mercanti e simili) fuggono davanti a lui.
+- Dalle frecce subisce solo un quarto del danno.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Everything that fights hand to hand.** He hits a [Knight](knight.md) for 63 and a [Spearman](spearman.md) for 67 (two blows); a knight does 4 a blow to his front.
-- **Archers**: arrows do nothing through his armour.
-- **Buildings**: 150 structure a blow, plus the lightning.
+- **Tutto ciò che combatte corpo a corpo.** Colpisce un [cavaliere](knight.md) per 63 e un [lanciere](spearman.md) per 67 (due colpi); un cavaliere gli fa 4 a colpo sul fronte.
+- **Arcieri**: le frecce non passano la sua armatura.
+- **Edifici**: toglie 150 di solidità a colpo, più i fulmini.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Rockets**, which ignore armour (a direct hit takes 360).
-- **Heavy siege**: a [Trebuchet](trebuchet.md) stone does 50.
-- **Giants**: a [Stone Elemental](stone-elemental-large.md) or [Abaddon](abaddon.md) does 75 a blow.
-- **Many attackers on his flanks**: armour 13 there, so knights do 16 a blow.
+- **Razzi**, che ignorano l'armatura (un colpo diretto toglie 360).
+- **Macchine d'assedio pesanti**: la pietra di un [trabucco](trebuchet.md) infligge 50.
+- **Giganti**: un [elementale di pietra](stone-elemental-large.md) o [Abaddon](abaddon.md) infliggono 75 a colpo.
+- **Molti attaccanti sui fianchi**: lì l'armatura è 13, e i cavalieri fanno 16 a colpo.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -77,6 +77,6 @@ He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point bl
 
 ## Consigli <!-- #tips -->
 
-- One Archangel can break an enemy town on his own; send troops with him to deal with the small fry, out of the lightning's path.
-- Point him at the most dangerous enemy with [Michael Attack Player Of Target](../commands/michael-attack-player-of-target.md).
-- Fighting him: bring rocket launchers, trebuchets or giants, and attack his sides.
+- Un Arcangelo può distruggere da solo una città nemica; mandagli dietro delle truppe che pensino ai pesci piccoli, lontano dalla traiettoria dei fulmini.
+- Lancialo contro il nemico più pericoloso con [L'Arcangelo: attaccare il giocatore del bersaglio](../commands/michael-attack-player-of-target.md).
+- Per combatterlo, porta lanciarazzi, trabucchi o giganti e attaccalo sui fianchi.

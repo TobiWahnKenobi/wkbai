@@ -1,57 +1,57 @@
 ---
-title: Load Game
+title: Carica partita
 order: 30
 translation-of: d4066010c7a5
 ---
 
-# Load Game <!-- #load-game -->
+# Carica partita <!-- #load-game -->
 
-Opens a saved game, or plays back a recorded one. You reach it from the [main menu](main.md) and from the [in-game menu](ingame-menu.md).
+Apre un salvataggio o riproduce una partita registrata. Ci arrivi dal [menu principale](main.md) e dal [menu di gioco](ingame-menu.md).
 
-![Load Game with the saved games listed](shot:frontend-load)
+![Carica partita con l'elenco dei salvataggi](shot:frontend-load)
 
-## The tabs <!-- #the-tabs -->
+## Le schede <!-- #the-tabs -->
 
-- **Skirmish:** every saved game: the ones you saved, and the scenario saves that come with the game (such as "Marjoria's Keep").
-- **Campaign** and **Multiplayer:** greyed out for now. Saved games aren't sorted by mode yet, so all of them are under Skirmish.
-- **Replays:** the recorded games, see below.
+- **Schermaglia:** tutti i salvataggi: i tuoi e gli scenari salvati inclusi nel gioco (come «Mastio di Marjoria»).
+- **Campagna** e **Multigiocatore:** per ora grigie. I salvataggi non sono ancora divisi per modalità, quindi stanno tutti sotto «Schermaglia».
+- **Registrazioni:** le partite registrate, vedi sotto.
 
-## The list <!-- #the-list -->
+## L'elenco <!-- #the-list -->
 
-One row per saved game, by name. Click one to select it; a double click loads it at once. The mouse wheel scrolls; with more games than fit, so does the scrollbar on the right.
+Una riga per ogni salvataggio, con il suo nome. Fai clic su una riga per selezionarla; un doppio clic carica subito la partita. La rotella del mouse fa scorrere l'elenco; se i salvataggi non ci stanno tutti, puoi usare anche la barra di scorrimento a destra.
 
-## Replays <!-- #replays -->
+## Registrazioni <!-- #replays -->
 
-The games recorded with **Record game** on the skirmish lobby's [Settings tab](skirmish/settings.md#record-game), newest first, with four columns:
+Le partite registrate con **Registra partita** nella [scheda Impostazioni](skirmish/settings.md#record-game) della sala della schermaglia, dalla più recente, in quattro colonne:
 
-- **Name:** the recording's name (at first the map, the date and the time).
-- **Map:** the map it was played on.
-- **Recorded:** when.
-- **Length:** how long the game ran.
+- **Nome:** il nome della registrazione (all'inizio la mappa, la data e l'ora).
+- **Mappa:** la mappa su cui si è giocato.
+- **Data:** quando è stata registrata.
+- **Durata:** quanto è durata la partita.
 
-A replay plays the whole game again in the game itself, as it happened, with no fog of war. While it plays you can pause it, change its speed and jump forward; see [watching a replay](help:ui/hud/replay).
+Una registrazione rigioca l'intera partita nel gioco stesso, così com'è andata, senza nebbia di guerra. Durante la riproduzione puoi metterla in pausa, cambiarne la velocità e saltare in avanti; vedi [guardare una registrazione](help:ui/hud/replay).
 
-![The Replays tab](shot:frontend-load-replays)
+![La scheda Registrazioni](shot:frontend-load-replays)
 
-## Load <!-- #load -->
+## Carica <!-- #load -->
 
-Loads the selected saved game, or starts the selected replay. A double click on a row does the same.
+Carica il salvataggio selezionato o avvia la registrazione selezionata. Un doppio clic su una riga fa lo stesso.
 
-## Rename <!-- #rename -->
+## Rinomina <!-- #rename -->
 
-On the Replays tab only: gives the selected recording a new name. A box opens with the name to change; **OK** (or Enter) keeps the new name, **Cancel** (or Esc) leaves it as it was. Only the shown name changes, not the recording's folder.
+Solo nella scheda Registrazioni: dà un nuovo nome alla registrazione selezionata. Si apre una casella con il nome da cambiare; **OK** (o Invio) conferma il nuovo nome, **Annulla** (o Esc) lascia quello di prima. Cambia solo il nome mostrato, non la cartella della registrazione.
 
-## Delete <!-- #delete -->
+## Elimina <!-- #delete -->
 
-Deletes the selected saved game after asking you. Only saves you made yourself can be deleted; the game's own saves and levels can't, and the button stays grey for them. The save's side files go with it.
+Elimina il salvataggio selezionato, dopo averti chiesto conferma. Si possono eliminare solo i salvataggi fatti da te; per i salvataggi e i livelli del gioco non è possibile, e il pulsante resta grigio. Insieme al salvataggio spariscono anche i file che lo accompagnano.
 
-## Back <!-- #back -->
+## Indietro <!-- #back -->
 
-Returns to the screen you came from. Esc does the same.
+Torna alla schermata da cui sei arrivato. Esc fa lo stesso.
 
 ## Consigli <!-- #tips -->
 
-- Your saves are in your user folder, `%APPDATA%\wkbai\saved\Save_Games`, never in the game folder.
-- A saved multiplayer game is continued from [Multiplayer > Load Game](multiplayer/index.md#load-game), not from here, so that the other players can take their places again.
+- I tuoi salvataggi si trovano nella tua cartella utente, `%APPDATA%\wkbai\saved\Save_Games`, mai nella cartella del gioco.
+- Una partita multigiocatore salvata si riprende da [Multigiocatore > Carica partita](multiplayer/index.md#load-game), non da qui, così anche gli altri giocatori possono tornare al loro posto.
 
-> wkbai: replays are wkbai's own. Saves are written in the original game's own text format.
+> wkbai: le registrazioni sono proprie di wkbai. I salvataggi usano il formato di testo del gioco originale.

@@ -20,17 +20,17 @@ translation-of: 7fc8b2089f16
 
 ## Ruolo <!-- #role -->
 
-Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to keep a [Shop](../buildings/shop-stone.md), turning your materials into gold. Right-click one of your shops that has no keeper; the cursor shows the shop cursor.
+Mette un [contadino](../units/peasant.md) o un [mercante](../units/merchant.md) a gestire una [bottega](../buildings/shop-stone.md), che trasforma i tuoi materiali in oro. Fai clic destro su una tua bottega senza bottegaio; il cursore mostra il simbolo della bottega.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a Shop of yours without a keeper. One keeper per shop: if it is taken, he goes to your nearest shop that has none, and gives up if there isn't one.
-- **Trade:** every 2.75 seconds the keeper takes 1 materials from your stock and makes 0.28 gold (a Merchant 0.42 gold).
-- **Load:** a peasant is full at 10 gold, about 36 rounds (100 seconds); a Merchant carries 20. He then takes the gold to your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way, and comes back.
-- **Bank:** if a [Bank](../buildings/bank.md) of yours or an ally's stands within 60 m (or nearer than the nearest Village), he stops there first and his gold counts 1.5 times.
-- **No materials:** when your materials run out, the keeper waits at the shop and checks every 5 seconds.
-- **Paused:** while the shop is [paused](pause-shopping.md), the keeper waits and uses nothing.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Bersaglio:** una tua bottega senza bottegaio. Un bottegaio per bottega: se il posto è occupato, va alla tua bottega libera più vicina, e se non ce n'è rinuncia.
+- **Commercio:** ogni 2,75 secondi il bottegaio prende 1 di materiali dalle tue scorte e ne ricava 0,28 d'oro (un mercante 0,42).
+- **Carico:** un contadino è a pieno carico con 10 d'oro, circa 36 scambi (100 secondi); un mercante ne porta 20. Poi porta l'oro alla tua residenza o al tuo [magazzino](../buildings/warehouse-stone.md) più vicino, oppure a un tuo [villaggio](../buildings/village-wood.md) lungo la strada, e torna.
+- **Banca:** se una [banca](../buildings/bank.md) tua o di un alleato si trova entro 60 m (o è più vicina del villaggio più vicino), si ferma prima lì e il suo oro vale 1,5 volte.
+- **Niente materiali:** quando i tuoi materiali finiscono, il bottegaio aspetta alla bottega e controlla ogni 5 secondi.
+- **Pausa:** finché il commercio è [sospeso](pause-shopping.md), il bottegaio aspetta e non consuma nulla.
+- **Limiti:** un'unità [posseduta](possess.md) non può ricevere l'ordine.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -46,5 +46,5 @@ Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to kee
 
 ## Consigli <!-- #tips -->
 
-- When a Shop is finished, one of its builders becomes its keeper by himself.
-- A Merchant earns half as much again as a peasant for the same materials; a Bank next to the shop multiplies that again.
+- Quando una bottega è finita, uno dei suoi costruttori ne diventa da solo il bottegaio.
+- Con gli stessi materiali un mercante guadagna una volta e mezza quanto un contadino; una banca accanto alla bottega moltiplica ancora il ricavo.

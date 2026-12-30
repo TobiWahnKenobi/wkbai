@@ -8,14 +8,14 @@ translation-of: b3cc2400533e
 
 ## Ruolo <!-- #role -->
 
-The second half of a [Merchant](../units/merchant.md)'s trade: he brings the trade goods he bought at a [Trading Post](../buildings/trading-post.md) home and turns them into gold. He does it by himself after trading; you can also right-click one of your stores while he carries goods (the cursor shows the shop cursor).
+La seconda metà del commercio di un [mercante](../units/merchant.md): porta a casa le merci comprate in una [stazione commerciale](../buildings/trading-post.md) e le trasforma in oro. Dopo lo scambio lo fa da solo; puoi anche fare clic destro su uno dei tuoi depositi mentre trasporta merci (il cursore mostra il simbolo della bottega).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Where to:** your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way.
-- **Load:** at the Trading Post the merchant takes 1 trade good every 2 seconds, up to 10.
-- **Gold:** the further the store from the Trading Post, the more he gets: the goods times the distance in metres / 400, plus the distance / 50. A full load carried 400 m gives 18 gold, 800 m 36 gold. A Trading Post of an enemy adds 50 gold to each trip.
-- **At a Village** the gold goes into the village's store, for a [Cart](../units/cart.md) to take on.
+- **Dove:** nella tua residenza o nel tuo [magazzino](../buildings/warehouse-stone.md) più vicino, oppure in un tuo [villaggio](../buildings/village-wood.md) lungo la strada.
+- **Carico:** alla stazione commerciale il mercante prende 1 merce ogni 2 secondi, fino a 10.
+- **Oro:** più il deposito è lontano dalla stazione commerciale, più ne ricava: le merci per la distanza in metri / 400, più la distanza / 50. Un carico completo portato per 400 m dà 18 d'oro, per 800 m 36. Una stazione commerciale di un nemico aggiunge 50 d'oro a ogni viaggio.
+- **In un villaggio** l'oro finisce nel deposito del villaggio, da dove lo porta via un [carretto](../units/cart.md).
 
 ## Disponibile in <!-- #offered-by -->
 

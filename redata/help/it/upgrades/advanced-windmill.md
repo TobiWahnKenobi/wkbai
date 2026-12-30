@@ -21,7 +21,7 @@ translation-of: 34701c5b3e18
 
 ## Ruolo <!-- #role -->
 
-A University research that improves the [Windmill](../buildings/windmill.md).
+Una ricerca dell'università che migliora il [mulino a vento](../buildings/windmill.md).
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Windmill](../buildings/windmill.md).
 
 ## Consigli <!-- #tips -->
 
-- Worth it when food is what holds you back.
+- Conviene quando a frenarti è il cibo.

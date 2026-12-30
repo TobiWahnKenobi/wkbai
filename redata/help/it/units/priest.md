@@ -30,29 +30,29 @@ blueprint: Priest
 
 ## Ruolo <!-- #role -->
 
-The priest is the Imperial holy man from the [Church](../buildings/church-stone.md), for 150 food and 150 wood. He doubles the damage of your troops, burns demons, unmasks spies and succubi, and makes your peasants work harder. He has only 80 hit points and a 15-point blow, but arrows hardly hurt him: he takes a quarter of an arrow's damage.
+Il sacerdote è l'uomo di fede dell'Impero, addestrato alla [chiesa](../buildings/church-stone.md) per 150 cibo e 150 legna. Raddoppia il danno delle tue truppe, brucia i demoni, smaschera spie e succubi e fa rendere di più i tuoi contadini. Ha solo 80 punti vita e un colpo da 15, ma le frecce gli fanno poco: subisce un quarto del loro danno.
 
 ## Abilità <!-- #abilities -->
 
-- **Charge:** his spells use a charge bar of 60, which refills by about 1 a second.
-- **[Bless](../commands/bless.md)** (60 charge, range 50 m): the target and up to 7 of its nearest allies within 20 m deal **double damage**, hand to hand and with missiles, for 30 seconds. A blessing also lifts a curse. A priest set to [guard](../commands/guard.md) a unit blesses it by himself when he has the charge.
-- **[Exorcise Demons](../commands/exorcism.md)** (15 charge, range 70 m): 100 damage to a demonic unit, shared out with that player's demonic units within 10 m of it. Demonic units are the [Succubus](succubus.md), [High Priestess](high-priestess.md), [Arch Druid](arch-druid.md), the elementals, the [Fomorian Beast](rock-thrower.md), [DeathWyrm](infernal-engine.md), [Spider Demon](horde-spewer.md), [Gibbering Horde](gibbering-horde.md), [Behemoth](behemoth.md) and [Abaddon](abaddon.md).
-- **[Burn a Heretic](../commands/burn-heretic.md):** burns a preaching heretic (a peasant possessed by a succubus) and frees the peasants who were listening to it. No charge needed.
-- **Unmasking:** enemy spies, succubi and possessed peasants that come within his sight (25 m) lose their disguise.
-- **Holy protection:** enemy spells (Charm, Possess, Berserker Rage) fail on your units within 50 m of him.
-- **[Pray](../commands/pray-at-church.md):** point him at a Church nobody else is using. While he prays there, your peasants stop to pray at that Church after every seventh delivery and come back able to carry 1 more unit of goods.
-- **[Pray for Righteousness](../commands/pray-for-righteousness.md):** at your Cathedral or a building making the Sacrifice for the Archangel, he speeds it up (0.3 every 1.1 seconds).
+- **Carica:** i suoi incantesimi usano una barra di carica di 60, che si ricarica di circa 1 al secondo.
+- **[Benedire](../commands/bless.md)** (60 punti di carica, raggio 50 m): il bersaglio e fino a 7 suoi alleati più vicini, entro 20 m, infliggono **danni doppi**, in corpo a corpo e a distanza, per 30 secondi. Una benedizione toglie anche una maledizione. Un sacerdote che [protegge](../commands/guard.md) un'unità la benedice da solo quando ha la carica.
+- **[Esorcizzare i demoni](../commands/exorcism.md)** (15 punti di carica, raggio 70 m): 100 danni a un'unità demoniaca, ripartiti con le unità demoniache dello stesso giocatore entro 10 m da essa. Sono demoniache la [succube](succubus.md), la [somma sacerdotessa](high-priestess.md), l'[arcidruido](arch-druid.md), gli elementali, la [bestia fomoriana](rock-thrower.md), il [verme della morte](infernal-engine.md), il [demone ragno](horde-spewer.md), l'[orda farneticante](gibbering-horde.md), il [Behemoth](behemoth.md) e [Abaddon](abaddon.md).
+- **[Bruciare un eretico](../commands/burn-heretic.md):** brucia un eretico che predica (un contadino posseduto da una succube) e libera i contadini che lo ascoltavano. Non serve carica.
+- **Smascherare:** le spie, le succubi e i contadini posseduti del nemico che entrano nel suo raggio visivo (25 m) perdono il travestimento.
+- **Protezione sacra:** gli incantesimi nemici (Ammaliare, Possedere, Furia berserker) falliscono sulle tue unità entro 50 m da lui.
+- **[Pregare](../commands/pray-at-church.md):** indicagli una chiesa che nessun altro sta usando. Finché vi prega, i tuoi contadini si fermano a pregare in quella chiesa ogni sette consegne e ne escono capaci di portare 1 unità di merci in più.
+- **[Pregare per la rettitudine](../commands/pray-for-righteousness.md):** nella tua cattedrale, o presso l'edificio in cui si sta evocando l'Arcangelo, accelera i tempi (0,3 ogni 1,1 secondi).
 
 ## Forte contro <!-- #strong-against -->
 
-- **Demons and Pagan casters**: one exorcism takes 100 hit points off a lone [Succubus](succubus.md) (who has 100).
-- **Spies and possessed peasants**, which he unmasks.
-- **Archers**: their arrows barely scratch him.
+- **Demoni e incantatori pagani**: un esorcismo toglie 100 punti vita a una [succube](succubus.md) isolata (che ne ha 100).
+- **Spie e contadini posseduti**, che smaschera.
+- **Arcieri**: le loro frecce lo graffiano appena.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Any soldier that reaches him**, especially cavalry and gunners (bullets do their full damage less his armour 5).
-- A demon standing in a group shares the exorcism with the others, so each takes less.
+- **Qualsiasi soldato che lo raggiunga**, soprattutto cavalleria e moschettieri (i proiettili fanno il danno pieno, meno la sua armatura di 5).
+- Un demone in mezzo a un gruppo divide l'esorcismo con gli altri, quindi ognuno subisce meno.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -95,7 +95,7 @@ The priest is the Imperial holy man from the [Church](../buildings/church-stone.
 
 ## Consigli <!-- #tips -->
 
-- [Bless](../commands/bless.md) your front line just before it meets the enemy; 30 seconds of double damage wins most fights.
-- Keep a priest with every army facing Pagans: he unmasks succubi and makes their spells fail.
-- Exorcise lone demons; against a crowd the damage is spread thin.
-- Put an idle priest to [Pray](../commands/pray-at-church.md) at home.
+- [Benedici](../commands/bless.md) la prima linea poco prima dell'urto con il nemico; 30 secondi di danni doppi decidono quasi ogni battaglia.
+- Contro i pagani tieni un sacerdote con ogni esercito: smaschera le succubi e fa fallire i loro incantesimi.
+- Esorcizza i demoni isolati; contro un gruppo il danno si disperde.
+- Un sacerdote inattivo mettilo a [pregare](../commands/pray-at-church.md) in città.

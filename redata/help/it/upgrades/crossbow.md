@@ -21,7 +21,7 @@ translation-of: 8b12c2ff733a
 
 ## Ruolo <!-- #role -->
 
-A Cathedral research that arms your forts with crossbows.
+Una ricerca della cattedrale che arma di balestre i tuoi forti.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Cathedral research that arms your forts with crossbows.
 
 ## Consigli <!-- #tips -->
 
-- Worth it if you rely on forts to hold the border.
+- Conviene se affidi ai forti la difesa del confine.

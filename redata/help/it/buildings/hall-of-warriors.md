@@ -27,19 +27,19 @@ blueprint: Hall of Warriors
 
 ## Ruolo <!-- #role -->
 
-The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and later the undead legion. It needs a Temple of the Moon and is not offered on the Imperial path.
+La sala dei guerrieri addestra la fanteria pagana: guerriere dell'alba, cacciatrici e guerrieri del sole, e più avanti la legione di non morti. Richiede un tempio della Luna e non è disponibile sulla via imperiale.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Trains** the Pagan foot soldiers (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new warriors start training at once.
+- **Addestra** i soldati a piedi pagani (vedi l'elenco più sotto).
+- **Punto di raccolta:** mettilo su un [fantoccio da addestramento](training-dummy.md) e i nuovi guerrieri cominciano subito ad allenarsi.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 600.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 5% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -64,9 +64,9 @@ The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- It needs the Temple of the Moon: protect that too, it also makes your Castle.
+- Richiede il tempio della Luna: proteggi anche quello, perché ti dà pure il castello.

@@ -1,104 +1,104 @@
 ---
-title: Command buttons
+title: Pulsanti degli ordini
 order: 40
 translation-of: 08a21e682363
 ---
 
-# Command buttons <!-- #command-buttons -->
+# Pulsanti degli ordini <!-- #command-buttons -->
 
-What you can tell the selection to do appears as square buttons. Where they appear depends on what is selected:
+Gli ordini che puoi dare alla selezione appaiono come pulsanti quadrati. Dove compaiono dipende da che cosa è selezionato:
 
-| Selected | Buttons |
+| Selezione | Pulsanti |
 |---|---|
-| Units or a formation | Their orders round the [selection panel's rim](#knuckle-buttons). |
-| A unit that can build (a peasant) | Also the [build menu](#build-menu) at the upper left. |
-| A building | Its [train and research columns](#train-and-research) at the upper left, and its other orders round the rim. |
-| A formation | Also the round [formation pad](#formation-buttons) in the panel's window. |
+| Unità o una formazione | I loro ordini, lungo il [bordo del pannello di selezione](#knuckle-buttons). |
+| Un'unità che sa costruire (un contadino) | In più il [menu di costruzione](#build-menu) in alto a sinistra. |
+| Un edificio | Le sue [colonne di addestramento e ricerca](#train-and-research) in alto a sinistra, e gli altri ordini lungo il bordo. |
+| Una formazione | In più il [disco delle formazioni](#formation-buttons), rotondo, nella finestra del pannello. |
 
-The buttons always belong to the **first** selected object. With several units selected, a button's order goes to every selected unit that has it.
+I pulsanti si riferiscono sempre al **primo** oggetto selezionato. Se sono selezionate più unità, l'ordine di un pulsante va a tutte quelle che lo conoscono.
 
-In a replay there are no command buttons: a replay takes no orders.
+In una registrazione non ci sono pulsanti degli ordini: una registrazione non accetta ordini.
 
-## How a button looks <!-- #how-a-button-looks -->
+## L'aspetto di un pulsante <!-- #how-a-button-looks -->
 
-- **Normal:** the order can be given.
-- **Lit:** the mouse is over it; **pressed in** while you hold the button down.
-- **Greyed:** it can't be given now (too little gold, the wrong time, a building missing). The tooltip says why.
-- **Waiting:** the order is possible but not yet (a spell recharging, for example), shown by the button's own "wait" picture.
+- **Normale:** l'ordine si può dare.
+- **Illuminato:** il mouse ci sta sopra; **premuto** finché tieni giù il tasto del mouse.
+- **Grigio:** ora non si può dare (troppo poco oro, il momento sbagliato, un edificio che manca). La descrizione comandi dice perché.
+- **In attesa:** l'ordine è possibile, ma non ancora (per esempio un incantesimo che si ricarica); lo indica l'immagine di attesa propria del pulsante.
 
-The tooltip is the game set's hint for the command: the first reason it can't be given, else a warning, else what it does.
+La descrizione comandi è il suggerimento dei dati di gioco per quell'ordine: il primo motivo per cui non si può dare, altrimenti un avvertimento, altrimenti che cosa fa.
 
-## Clicking a button <!-- #clicking-a-button -->
+## Fare clic su un pulsante <!-- #clicking-a-button -->
 
-| Click | Ordinary orders | Train (in a building) | Research |
+| Clic | Ordini comuni | Addestramento (in un edificio) | Ricerca |
 |---|---|---|---|
-| **Left** | Give it now, dropping what the units were doing | Train one more | Start it (or queue it) |
-| **Shift + left** | Add it after their present orders | Train **ten** more | – |
-| **Ctrl + left** | Do it first, then go back to the present orders | – | – |
-| **Right** | Take it off: cancel that order | Take one off the queue | Cancel it |
-| **Shift + right** | – | Take **ten** off | – |
+| **Sinistro** | Lo dà subito, e le unità lasciano ciò che stavano facendo | Addestra un'unità in più | La avvia (o la mette in coda) |
+| **Maiusc + sinistro** | Lo aggiunge dopo gli ordini attuali | Addestra **dieci** unità in più | – |
+| **Ctrl + sinistro** | Lo esegue per primo, poi si torna agli ordini attuali | – | – |
+| **Destro** | Lo toglie: annulla quell'ordine | Toglie un'unità dalla coda | La annulla |
+| **Maiusc + destro** | – | Ne toglie **dieci** | – |
 
-Some buttons don't give an order straight away:
+Alcuni pulsanti non danno subito un ordine:
 
-- **Build buttons** start [placing the building](../../controls/building-placement.md).
-- **Formation** puts the selected soldiers into a new [formation](../../controls/formations.md). It needs at least 8.
+- **I pulsanti di costruzione** fanno cominciare il [piazzamento dell'edificio](../../controls/building-placement.md).
+- **Schierarsi** riunisce i soldati selezionati in una nuova [formazione](../../controls/formations.md). Ne servono almeno 8.
 
-Spells and acts of God are only given through their buttons: the right-click never picks them, so a priest's right-click on an enemy won't waste a spell.
+Gli incantesimi e gli atti di Dio si danno solo con i loro pulsanti: il clic destro non li sceglie mai, quindi il clic destro di un sacerdote su un nemico non spreca un incantesimo.
 
-## Knuckle buttons <!-- #knuckle-buttons -->
+## I pulsanti delle nocche <!-- #knuckle-buttons -->
 
-The orders of the selection sit on the six "knuckles" round the rim of the lower left panel: the first at the left, then over the top and down the right side. A seventh and further ones continue in a row to the right of the sixth.
+Gli ordini della selezione stanno sulle sei «nocche» lungo il bordo del pannello in basso a sinistra: la prima a sinistra, poi oltre la cima e giù per il lato destro. Dal settimo in poi proseguono in fila a destra del sesto.
 
-![Command buttons round the selection panel, a spearman selected](shot:hud-knuckle-buttons)
+![I pulsanti degli ordini attorno al pannello di selezione, con un lanciere selezionato](shot:hud-knuckle-buttons)
 
-## Build menu <!-- #build-menu -->
+## Menu di costruzione <!-- #build-menu -->
 
-![The build menu, the Economic tab](shot:hud-build-menu)
+![Il menu di costruzione, scheda Edifici economici](shot:hud-build-menu)
 
-A unit that can build gets a framed menu at the upper left, under the top bar, with three tabs at its top:
+Un'unità che sa costruire ha in alto a sinistra, sotto la barra superiore, un menu incorniciato con tre schede in cima:
 
-- **Military:** barracks, stables, towers and the like;
-- **Alignment:** the buildings of your faith (civic buildings);
-- **Economic:** houses, farms, storage and trade (the tab open at first).
+- **Edifici militari:** caserma, scuderia, torri e simili;
+- **Edifici di allineamento:** gli edifici della tua fede (edifici civili);
+- **Edifici economici:** case, fattorie, depositi e commercio (la scheda aperta all'inizio).
 
-The buildings of the open tab are in two columns. Click one to start [placing it](../../controls/building-placement.md). The tab stays as you left it for the next builder.
+Gli edifici della scheda aperta sono disposti in due colonne. Fai clic su uno per cominciare a [piazzarlo](../../controls/building-placement.md). Per il costruttore successivo la scheda resta come l'hai lasciata.
 
-## Train and research <!-- #train-and-research -->
+## Addestramento e ricerca <!-- #train-and-research -->
 
-![A barracks training spearmen, with its queue and progress bar](shot:hud-train-queue)
+![Una caserma che addestra lancieri, con la coda e la barra di avanzamento](shot:hud-train-queue)
 
-A selected building shows two columns at the upper left:
+Un edificio selezionato mostra due colonne in alto a sinistra:
 
-- **left: the units it trains** (the "Spawn" orders);
-- **right: what it researches.**
+- **a sinistra: le unità che addestra** (gli ordini «Spawn»);
+- **a destra: ciò che ricerca.**
 
-On a button with something queued:
+Su un pulsante con qualcosa in coda:
 
-- **the number** at its lower left is how many are waiting, the one being made included;
-- **a red bar** across its top shows how far along the one in work is.
+- **il numero** in basso a sinistra dice quante unità sono in attesa, compresa quella in lavorazione;
+- **una barra rossa** lungo il lato superiore mostra a che punto è quella in corso.
 
-Training always joins the end of the queue. See [Training and research](help:mechanic/training) for costs and times.
+Gli addestramenti si aggiungono sempre in fondo alla coda. Per costi e tempi vedi [Addestramento e ricerca](help:mechanic/training).
 
-### New units' order <!-- #new-units-order -->
+### L'ordine per le nuove unità <!-- #new-units-order -->
 
-When a building has an order for the units it makes (a rally point, or "go and chop wood there"), the order's picture shows in the bottom left corner of the screen. You give it by right-clicking the ground or a target with the building selected: see [Orders](../../controls/orders.md#a-buildings-new-units).
+Quando un edificio ha un ordine per le unità che produce (un punto di raccolta, o «vai a tagliare legna là»), l'immagine dell'ordine appare nell'angolo in basso a sinistra dello schermo. Per darlo, con l'edificio selezionato, fai clic destro sul terreno o su un bersaglio: vedi [Ordini](../../controls/orders.md#a-buildings-new-units).
 
-## Formation buttons <!-- #formation-buttons -->
+## Pulsanti delle formazioni <!-- #formation-buttons -->
 
-![The formation pad in the selection panel, a Line selected](shot:hud-formation-buttons)
+![Il disco delle formazioni nel pannello di selezione, con una Linea selezionata](shot:hud-formation-buttons)
 
-With a formation selected, the window of the [selection panel](selection-panel.md) holds the formation pad, as in the original game: a round pad split into four quarters, each showing its shape in dots.
+Quando è selezionata una formazione, la finestra del [pannello di selezione](selection-panel.md) contiene il disco delle formazioni, come nel gioco originale: un cerchio diviso in quattro quarti, ognuno con la sua forma disegnata a punti.
 
-| Quarter | Shape |
+| Quarto | Forma |
 |---|---|
-| Top left | **Column**: dots in a vertical line |
-| Top right | **Line**: dots in a horizontal row |
-| Bottom left | **Wedge**: a triangle of dots |
-| Bottom right | **Orb**: a diamond of dots |
+| In alto a sinistra | **Colonna**: punti in una fila verticale |
+| In alto a destra | **Linea**: punti in una fila orizzontale |
+| In basso a sinistra | **Cuneo**: un triangolo di punti |
+| In basso a destra | **Cerchio**: un rombo di punti |
 
-- The quarter of the shape in use is pressed in (lighter).
-- Pointing at a quarter lights it and names its shape.
-- A quarter whose shape can't be taken now is grey; pointing at it says why (a ghost army can't change its shape).
-- Click a quarter to change the formation's shape; see [Formations](../../controls/formations.md#the-four-shapes).
+- Il quarto della forma in uso è premuto (più chiaro).
+- Se punti un quarto, si illumina e indica il nome della sua forma.
+- Un quarto la cui forma ora non è possibile è grigio; se lo punti, ti dice perché (un esercito fantasma non può cambiare forma).
+- Fai clic su un quarto per cambiare la forma della formazione; vedi [Formazioni](../../controls/formations.md#the-four-shapes).
 
-The formation's orders (Disband, Charge and the others) stay on the [knuckles](#knuckle-buttons) round the rim.
+Gli ordini della formazione (Sciogliere, la carica e gli altri) restano sulle [nocche](#knuckle-buttons) lungo il bordo.

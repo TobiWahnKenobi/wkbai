@@ -8,13 +8,13 @@ translation-of: 7b0aa1eb77de
 
 ## Ruolo <!-- #role -->
 
-A [Vandavar Barbarian](../units/vandavar.md) plunders the goods in a sack lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Un [barbaro vandavar](../units/vandavar.md) saccheggia le merci di un sacco lasciato a terra. Fai clic destro su un sacco; il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Straight into the stock:** the goods don't have to be carried home. Every fifth of a second, 1 of each good in the sack goes straight to your stock, however far away your town is.
-- **No load limit:** the raider empties the whole sack.
-- **Then:** an empty sack vanishes, and he moves on to the nearest sack within 30 m, until none are left.
+- **Dritto nelle scorte:** non c'è bisogno di portare le merci a casa. Ogni quinto di secondo, 1 di ogni merce del sacco va direttamente nelle tue scorte, per quanto lontana sia la tua città.
+- **Nessun limite di carico:** il predone svuota l'intero sacco.
+- **Poi:** un sacco vuoto sparisce, e lui passa al sacco più vicino entro 30 m, finché non ce ne sono più.
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -12,19 +12,19 @@ translation-of: e710d8faf846
 
 ## Ruolo <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): fire pours from the sky on the target for 16 s, burning the people caught under it and setting the buildings around it alight.
+Un Atto di Dio invocato dal [vescovo](../units/bishop.md): per 16 s una pioggia di fuoco cade dal cielo sul bersaglio, brucia chi ci si trova sotto e incendia gli edifici intorno.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. The storm stays where the target stood.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the storm breaks.
-- **Units:** every 2 s, every unit within 30 m loses 8 hit points, whoever it belongs to: your own and your allies' too. A unit that stays the whole time loses 64.
-- **Buildings:** every 2 s, each building within 20 m may catch fire. The chance depends on how fireproof it is: 1 in 5 each time for a house or a farm, 1 in 20 for a manor, almost none for a castle or a palace, and none at all for a Cathedral. A building already burning burns harder. A fire it starts burns on after the storm, until it burns out or peasants put it out.
-- **Duration:** 16 s.
-- **Cost:** 1000 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico (il cursore cambia sopra un bersaglio non appena la devozione basta). Con il clic destro non si lancia mai.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico. La tempesta resta dove si trovava il bersaglio.
+- **Portata:** il vescovo si avvicina fino a 100 m. Un secondo dopo il suo arrivo si scatena la tempesta.
+- **Unità:** ogni 2 s, ogni unità entro 30 m perde 8 punti vita, di chiunque sia: anche le tue e quelle dei tuoi alleati. Un'unità che resta lì per tutto il tempo ne perde 64.
+- **Edifici:** ogni 2 s, ogni edificio entro 20 m può prendere fuoco. La probabilità dipende da quanto resiste al fuoco: ogni volta 1 su 5 per una casa o una fattoria, 1 su 20 per un maniero, quasi nulla per un castello o un palazzo, nulla per una cattedrale. Un edificio già in fiamme brucia più forte. L'incendio continua anche dopo la tempesta, finché non si estingue o i contadini non lo spengono.
+- **Durata:** 16 s.
+- **Costo:** 1000 di devozione, pagati dalle tue cattedrali e da quelle dei tuoi alleati (vedi [Devozione](pray-for-righteousness.md#piety)). Una sola cattedrale può contenerne tanta solo dopo la [Caccia alle streghe](../upgrades/malleus-maleficarum.md). Il pulsante resta grigio finché non raggiungono insieme questa somma.
+- **Uno sguardo al bersaglio:** la nebbia di guerra si apre sul bersaglio per circa 6 s, così vedi che cosa colpisci.
+- **Ti tradisce:** dopo l'invocazione, il proprietario del bersaglio vede il tuo vescovo per 10 s.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): fire pours from t
 
 ## Consigli <!-- #tips -->
 
-- Its real harm is the fires it leaves behind: use it on a close-packed wooden town, and keep your own peasants and soldiers out of the 30 m.
+- Il vero danno sono gli incendi che lascia: usala su una città di legno dalle case fitte e tieni i tuoi contadini e soldati fuori dai 30 m.

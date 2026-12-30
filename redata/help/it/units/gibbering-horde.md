@@ -30,7 +30,7 @@ blueprint: Gibbering Horde
 
 ## Ruolo <!-- #role -->
 
-The gibbering horde is a cheap Pagan creature from the [Henge](../buildings/henge.md): 30 food, 40 hit points, armour 4 at the front and 0 at the rear, but a 30-point blow every 2.5 seconds. A [High Priestess](high-priestess.md) can also turn an enemy unit into a pack of them. Hordes multiply by eating the land.
+L'orda farneticante è una creatura pagana a basso costo del [cerchio di pietre](../buildings/henge.md): 30 cibo, 40 punti vita, armatura 4 sul fronte e 0 sul retro, ma un colpo da 30 ogni 2,5 secondi. Anche una [somma sacerdotessa](high-priestess.md) può trasformare un'unità nemica in un branco di queste creature. Le orde si moltiplicano divorando la terra.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -70,25 +70,25 @@ The gibbering horde is a cheap Pagan creature from the [Henge](../buildings/heng
 
 ## Abilità <!-- #abilities -->
 
-- **[Devour](../commands/devour.md):** the horde eats a tree, a farm, a rock or a gold deposit, a little every 3 s. Gold is worth the most, then farms and rock, then trees. At 40 points (the charge bar shows them), and if you are below your population limit, a new horde splits off and goes to eat the nearest food within 100 m. Eating does not heal it.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Divorare](../commands/devour.md):** l'orda mangia un albero, una fattoria, una roccia o un giacimento d'oro, un poco ogni 3 s. L'oro vale più di tutto, poi vengono fattorie e rocce, infine gli alberi. A 40 punti (li mostra la barra di carica), e se sei sotto il limite di popolazione, si stacca una nuova orda che va a mangiare il cibo più vicino entro 100 m. Mangiare non la cura.
+- **Natura demoniaca:** il fuoco sacro fa danni doppi ed [Esorcizzare i demoni](../commands/exorcism.md) ha effetto.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Cheap damage.** 30 a blow: 28 against an archer, 18 against a knight's front, 29 against its rear.
-- **Siege engines and isolated cavalry**: the game rates it well against both.
-- **The enemy economy**: hordes left alone eat farms, forests and mines and keep multiplying.
+- **Danni a basso costo.** 30 a colpo: 28 contro un arciere, 18 contro il fronte di un cavaliere, 29 contro il retro.
+- **Macchine d'assedio e cavalleria isolata**: il gioco la considera efficace contro entrambe.
+- **L'economia nemica**: le orde lasciate a sé stesse divorano fattorie, foreste e miniere e continuano a moltiplicarsi.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Everything that hits it.** 40 hit points: a knight kills it in two blows (25 each), an arrow does 11.
-- **Light cavalry**: javelin riders and mounted archers shoot it down; the game rates them well against it.
-- **[Inquisitors](inquisitor.md)**: holy flame does 56 to it.
+- **Chiunque la colpisca.** 40 punti vita: un cavaliere la uccide in due colpi (25 ciascuno), una freccia le fa 11 danni.
+- **Cavalleria leggera**: giavellottisti e arcieri a cavallo la abbattono a distanza; il gioco li considera efficaci contro di lei.
+- **[Inquisitori](inquisitor.md)**: la Fiamma sacra le fa 56 danni.
 
 ## Consigli <!-- #tips -->
 
-- Throw hordes at the enemy in numbers to soak up his attacks while your real army moves in.
-- Set a few to devour gold or farms near your base to breed more for free.
-- Against hordes, hunt the ones eating your land early, before they split.
+- Lancia le orde contro il nemico in gran numero perché assorbano i suoi attacchi mentre avanza il tuo vero esercito.
+- Mettine qualcuna a divorare oro o fattorie vicino alla tua base per generarne altre gratis.
+- Contro le orde, dai subito la caccia a quelle che divorano la tua terra, prima che si dividano.

@@ -12,17 +12,17 @@ translation-of: 951bb2c3f4ee
 
 ## Ruolo <!-- #role -->
 
-A holy man's strike against the creatures of darkness: it hurts an enemy demon and the demons standing beside it. Ordinary soldiers are not touched.
+Il colpo di un religioso contro le creature delle tenebre: ferisce un demone nemico e i demoni che gli stanno accanto. I soldati comuni non ne risentono.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the exorcism cursor shows only over one).
-- **Target:** an enemy demonic unit: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the [Gibbering Horde](../units/gibbering-horde.md), the [Spider Demon](../units/horde-spewer.md), the [Fomorian Beast](../units/rock-thrower.md), the [DeathWyrm](../units/infernal-engine.md), the [Behemoth](../units/behemoth.md) and the [Stone](../units/stone-elemental-large.md), [Gold](../units/gold-elemental-large.md) and [Wood](../units/wood-elemental.md) Elementals.
-- **Range:** the holy man walks to within 70 m, then prays for about 3 s; the blow lands when the prayer ends.
-- **Damage:** a [Priest](../units/priest.md) deals 100, an [Inquisitor](../units/inquisitor.md) 200, a [Holy Warrior](../units/monastic-knight.md) 20. Armour doesn't help.
-- **Area:** the damage is shared between the target and every demon of the same owner within 10 m of it. The target takes two shares, each other demon one. A lone demon takes the whole blow.
-- **Cost:** 15 mana, paid as soon as the order starts, even if the prayer is then broken off.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second). A priest holds 60, an inquisitor 90, a holy warrior 30. The button stays grey below 15.
+- **Come darlo:** premi il pulsante, poi fai clic su un demone nemico (solo sopra un demone compare il cursore dell'esorcismo).
+- **Bersaglio:** un'unità demoniaca nemica: [Abaddon](../units/abaddon.md), la [succube](../units/succubus.md), la [somma sacerdotessa](../units/high-priestess.md), l'[arcidruido](../units/arch-druid.md), l'[Orda farneticante](../units/gibbering-horde.md), il [demone ragno](../units/horde-spewer.md), la [bestia fomoriana](../units/rock-thrower.md), il [Verme della morte](../units/infernal-engine.md), il [Behemoth](../units/behemoth.md) e gli elementali [di pietra](../units/stone-elemental-large.md), [d'oro](../units/gold-elemental-large.md) e [di legno](../units/wood-elemental.md).
+- **Portata:** il religioso si avvicina fino a 70 m, poi prega per circa 3 s; il colpo arriva alla fine della preghiera.
+- **Danni:** un [sacerdote](../units/priest.md) ne infligge 100, un [inquisitore](../units/inquisitor.md) 200, un [guerriero santo](../units/monastic-knight.md) 20. L'armatura non serve.
+- **Area:** i danni si dividono tra il bersaglio e tutti i demoni dello stesso proprietario entro 10 m da esso. Il bersaglio riceve due parti, ogni altro demone una. Un demone solo subisce l'intero colpo.
+- **Costo:** 15 di mana, pagati appena l'ordine comincia, anche se poi la preghiera viene interrotta.
+- **Ricarica:** il mana si ricarica di 2 ogni 1,9 s (circa 1 al secondo). Un sacerdote ne ha 60, un inquisitore 90, un guerriero santo 30. Sotto 15 il pulsante resta grigio.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ A holy man's strike against the creatures of darkness: it hurts an enemy demon a
 
 ## Consigli <!-- #tips -->
 
-- The blow is split, so it hits hardest on a demon standing alone. Against a pack, aim at the one you most want dead: it takes a double share.
-- An inquisitor with a full bar can exorcise six times in a row.
+- Il colpo si divide, quindi fa più male a un demone isolato. Contro un branco, mira a quello che più vuoi morto: riceve una parte doppia.
+- Un inquisitore con la barra piena può esorcizzare sei volte di fila.

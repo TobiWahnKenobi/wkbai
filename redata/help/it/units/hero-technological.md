@@ -26,7 +26,7 @@ blueprint: Hero Technological
 
 ## Ruolo <!-- #role -->
 
-King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the front, 14 at the sides and 4 at the rear, a 55-point blow every second and a sight of 17. Unlike the other forms of Artos he can also repair buildings and engines. He is not trained; the missions bring him in.
+Re Artos è l'eroe rinascimentale della campagna: 400 punti vita, armatura 24 sul fronte, 14 sui fianchi e 4 sul retro, un colpo da 55 ogni secondo e un raggio visivo di 17. A differenza delle altre versioni di Artos può anche riparare edifici e macchine d'assedio. Non si addestra: arriva con le missioni.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -69,22 +69,22 @@ King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the 
 
 ## Abilità <!-- #abilities -->
 
-- **[Repair](../commands/repair.md):** repairs your buildings as fast as a peasant does, at the same cost.
-- **[Repair (Character)](../commands/repair-character.md):** repairs siege engines, ships and carts from within 5 m: 3 hit points per swing of his hammer, for 1 material each.
-- **Heals himself and others.** When he is idle, hurt and no enemy is within 30 m, he uses 10 points of his charge bar (60 at most) each second to heal 15 hit points (25 after [Surgery](../upgrades/surgery.md)), then heals other hurt units within 30 m.
+- **[Riparare](../commands/repair.md):** ripara i tuoi edifici alla stessa velocità di un contadino e allo stesso costo.
+- **[Riparare (unità)](../commands/repair-character.md):** ripara macchine d'assedio, navi e carretti da una distanza massima di 5 m: 3 punti vita per ogni martellata, per 1 materiale ciascuna.
+- **Cura sé stesso e gli altri.** Quando è inattivo e ferito e non ci sono nemici entro 30 m, usa ogni secondo 10 punti della sua barra di carica (al massimo 60) per recuperare 15 punti vita (25 dopo [Chirurgia](../upgrades/surgery.md)), poi cura le altre unità ferite entro 30 m.
 
 ## Forte contro <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+I danni indicati qui sotto valgono per colpo o per tiro, senza i bonus di ricerca, esperienza, altezza e formazione: l'attacco meno l'armatura del lato colpito (vedi [Combattimento](../mechanics/combat.md)).
 
-- **Cavalry and missile troops.** 55 a second: 43 against a knight's front, 53 against an archer. Knights do him 5 from the front, arrows 1.
+- **Cavalleria e truppe da tiro.** 55 al secondo: 43 contro il fronte di un cavaliere, 53 contro un arciere. Di fronte i cavalieri gli fanno 5 danni, le frecce 1.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Heavy infantry**: a [Man-at-Arms](pikeman.md) does 11 a blow, and three at a time add up. The game rates heavy infantry as good against him.
-- **Blows from behind**: his rear armour is 4.
+- **Fanteria pesante**: un [armigero](pikeman.md) gli fa 11 danni a colpo, e tre alla volta si fanno sentire. Il gioco considera la fanteria pesante efficace contro di lui.
+- **Colpi alle spalle**: la sua armatura sul retro è 4.
 
 ## Consigli <!-- #tips -->
 
-- Use his repair on damaged engines and walls between fights.
-- He is the only Artos who does not make enemy spells fizzle: keep a cleric near him against Pagan magic.
+- Tra un combattimento e l'altro fagli riparare macchine e mura danneggiate.
+- È l'unico Artos che non fa andare a vuoto gli incantesimi nemici: contro la magia pagana tienigli vicino un religioso.

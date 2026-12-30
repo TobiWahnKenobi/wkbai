@@ -8,16 +8,16 @@ translation-of: 57748c290cc0
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a tree and turns it into a [Wood Elemental](../units/wood-elemental.md) that fights for you.
+L'[arcidruido](../units/arch-druid.md) risveglia un albero e lo trasforma in un [elementale di legno](../units/wood-elemental.md) che combatte per te.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a standing tree (pine or broadleaf). Right-click it; the cursor changes over a tree when he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the tree shrinks away over about 15 s, and the elemental rises in its place.
-- **Cost:** 75 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see Upkeep below). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a quarter slower (1.5 instead of 2 every 1.9 s). The full rate comes back when it dies. A stone elemental slows the refill by 0.66 and a gold one by 1, so with enough elementals his bar stops filling.
-- **Limits:** if the arch druid dies, his wood elementals turn back into trees.
+- **Bersaglio:** un albero in piedi (pino o latifoglia). Fai clic destro su di esso; sopra un albero il cursore cambia quando l'arcidruido ha abbastanza mana.
+- **Portata:** lo raggiunge a piedi (fino a 5 m).
+- **Effetto:** in circa 15 s l'albero rimpicciolisce fino a sparire e al suo posto sorge l'elementale.
+- **Costo:** 75 di mana. La barra di mana dell'arcidruido è di 200. Si ricarica di 2 ogni 1,9 s (circa 3 minuti da vuota a piena), meno finché vivono i suoi elementali (vedi Mantenimento qui sotto). I carri di rifornimenti non la ricaricano.
+- **Mantenimento:** finché l'elementale vive, la barra dell'arcidruido si ricarica di un quarto più lentamente (1,5 invece di 2 ogni 1,9 s). Alla sua morte la velocità torna piena. Un elementale di pietra rallenta la ricarica di 0,66 e uno d'oro di 1, quindi con abbastanza elementali la barra smette di riempirsi.
+- **Limiti:** se l'arcidruido muore, i suoi elementali di legno tornano alberi.
 
 ## Disponibile in <!-- #offered-by -->
 

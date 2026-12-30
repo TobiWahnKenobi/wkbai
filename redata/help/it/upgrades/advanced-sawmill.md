@@ -21,7 +21,7 @@ translation-of: 9f6fa620924c
 
 ## Ruolo <!-- #role -->
 
-A University research that improves the [Sawmill](../buildings/sawmill.md).
+Una ricerca dell'università che migliora la [segheria](../buildings/sawmill.md).
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Sawmill](../buildings/sawmill.md).
 
 ## Consigli <!-- #tips -->
 
-- Worth it when you need a lot of wood for walls, forts and engines.
+- Conviene quando ti serve molta legna per mura, forti e macchine d'assedio.

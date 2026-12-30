@@ -8,12 +8,12 @@ translation-of: f91cbd11f7ed
 
 ## Ruolo <!-- #role -->
 
-Stops the selected units and cancels what they were doing. Press **H**; there is no button for it.
+Ferma le unità selezionate e annulla quello che stavano facendo. Premi **H**; non ha un pulsante.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Units:** they drop their orders, leave any attack or guard group they were part of, and stand where they are.
-- **Formations:** the formation stops and forms up again in its present shape where it stands.
+- **Unità:** abbandonano i loro ordini, lasciano l'eventuale gruppo d'attacco o di guardia di cui facevano parte e restano dove sono.
+- **Formazioni:** la formazione si ferma e si rischiera sul posto nella sua forma attuale.
 
 ## Disponibile in <!-- #offered-by -->
 

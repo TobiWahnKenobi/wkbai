@@ -12,14 +12,14 @@ translation-of: 7a46009a8d69
 
 ## Ruolo <!-- #role -->
 
-Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md) so units can pass through the wall.
+Apre la tua [porta della palizzata](../buildings/stockade-gatehouse-closed.md) chiusa, così le unità possono attraversare il muro.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the closed gatehouse and click the button.
-- **What happens:** the gate plays its opening animation and sound; when that ends, the gatehouse is open and the way through is clear. Its button is now [Close](close-stockade-gatehouse.md).
-- **Limits:** clicking again while it opens does nothing.
-- A newly built gatehouse starts open.
+- **Come darlo:** seleziona la porta chiusa e fai clic sul pulsante.
+- **Cosa succede:** parte l'animazione di apertura, con il suo suono; alla fine la porta è aperta e il passaggio è libero. Il suo pulsante diventa [Chiudere](close-stockade-gatehouse.md).
+- **Limiti:** un altro clic mentre si apre non ha effetto.
+- Una porta appena costruita è aperta.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md
 
 ## Consigli <!-- #tips -->
 
-- An open gate lets the enemy in too: close it when he is near.
+- Una porta aperta lascia entrare anche il nemico: chiudila quando è vicino.

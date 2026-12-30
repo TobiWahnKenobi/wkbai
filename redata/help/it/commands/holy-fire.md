@@ -12,19 +12,19 @@ translation-of: 01f923c65b8c
 
 ## Ruolo <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy fire at an enemy, one after another, while his mana lasts.
+L'attacco a distanza dell'[inquisitore](../units/inquisitor.md): scaglia contro un nemico globi di fuoco sacro, uno dopo l'altro, finché gli basta il mana.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the inquisitor's sight, 70 m. He needs a clear line of sight; if something blocks it, he shows that he can't see the target and doesn't throw.
-- **Rate:** one fireball about every 5 s (4 to 6 s).
-- **Damage:** each fireball carries the inquisitor's missile damage, 30 against units and 25 against buildings, before armour. A fireball that hits a unit also singes the units within 8 m of it, friend or foe, for a tenth of that.
-- **Accuracy:** fireballs miss less at short range and as the inquisitor gains experience.
-- **Cost:** 15 mana a fireball. He keeps throwing until the target is gone or his mana runs short.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar of 90 is six fireballs. The button stays grey below 15.
-- **Hold Fire:** giving this order lifts [Hold Fire](hold-fire.md).
+- **Come darlo:** premi il pulsante, poi fai clic su un'unità o un edificio del nemico.
+- **Bersaglio:** qualsiasi unità, edificio o formazione del nemico.
+- **Gittata:** il raggio visivo dell'inquisitore, 70 m. Gli serve una linea di tiro libera; se qualcosa la ostruisce, segnala che non vede il bersaglio e non lancia.
+- **Cadenza:** un globo di fuoco ogni 5 s circa (da 4 a 6 s).
+- **Danni:** ogni globo infligge i danni da tiro dell'inquisitore, 30 alle unità e 25 agli edifici, prima dell'armatura. Un globo che colpisce un'unità scotta anche le unità entro 8 m, amiche o nemiche, per un decimo di quei danni.
+- **Precisione:** i globi sbagliano meno da vicino e quando l'inquisitore acquista esperienza.
+- **Costo:** 15 di mana per globo. Continua a lanciare finché il bersaglio non è eliminato o il mana non basta più.
+- **Ricarica:** il mana si ricarica di 2 ogni 1,9 s (circa 1 al secondo); una barra piena da 90 vale sei globi. Sotto 15 il pulsante resta grigio.
+- **Non tirare:** quest'ordine disattiva [Non tirare](hold-fire.md).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy
 
 ## Consigli <!-- #tips -->
 
-- Six fireballs and then a long wait: save the mana for [Exorcise Demons](exorcism.md) or [Banish Demon](banish.md) when demons are about.
+- Sei globi di fuoco e poi una lunga attesa: se ci sono demoni in giro, risparmia il mana per [Esorcizzare i demoni](exorcism.md) o [Scacciare il demone](banish.md).

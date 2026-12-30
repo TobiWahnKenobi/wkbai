@@ -21,7 +21,7 @@ translation-of: faad7a133d7b
 
 ## Ruolo <!-- #role -->
 
-An Observatory research that lets sappers build the [trebuchet](../units/trebuchet.md).
+Una ricerca dell'osservatorio che permette agli zappatori di costruire il [trabucco](../units/trebuchet.md).
 
 ## Si ricerca in <!-- #researched-at -->
 

@@ -8,15 +8,15 @@ translation-of: 43351839e656
 
 ## Ruolo <!-- #role -->
 
-Sends the selected soldiers to fight an enemy unit, building or formation. You give it with a right-click on the enemy. Hand-to-hand troops, cavalry, siege engines and most special units use it; archers, gunners and javelineers right-click with their own shooting commands instead ([Fire Arrow](fire-arrow.md), [Fire Bullet](fire-bullet.md), [Fire Javelin](fire-javelin.md)).
+Manda i soldati selezionati a combattere contro un'unità, un edificio o una formazione del nemico. Si dà con un clic destro sul nemico. Lo usano le truppe da corpo a corpo, la cavalleria, le macchine d'assedio e la maggior parte delle unità speciali; con il clic destro arcieri, moschettieri e giavellottisti usano invece i propri ordini di tiro ([Scoccare una freccia](fire-arrow.md), [Fuoco](fire-bullet.md), [Lanciare giavellotti](fire-javelin.md)).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** an enemy unit, building or formation that can still be hurt. Neutral and allied ones can't be attacked this way.
-- **Cursor:** over an enemy soldier, the attack cursor is **green** when your unit has the better of the match (the target suits it as a victim far better than it suits the target), **red** when the target has the better of it, and plain when they are about even. Over buildings it is always plain.
-- **One group:** the units you send together fight as one group. Besides your target, the group takes on the enemy soldiers within 10 m of it. Units you send later against the same target join that group.
-- **After the kill:** when the first target is dead, the group goes on with the enemy soldiers within 20 m of where the fighting was, and stops when none are left. It looks again every second.
-- **Formations:** a formation leaves any group it was in and attacks as a body (see [Fighting](../controls/formations.md#fighting)).
+- **Bersaglio:** un'unità, un edificio o una formazione del nemico che possa ancora subire danni. In questo modo non puoi attaccare i neutrali e gli alleati.
+- **Cursore:** sopra un soldato nemico, il cursore dell'attacco è **verde** quando la tua unità è in vantaggio nello scontro (è molto più efficace lei contro il bersaglio che il bersaglio contro di lei), **rosso** quando è in vantaggio il bersaglio, e normale quando più o meno si equivalgono. Sopra gli edifici è sempre normale.
+- **Un solo gruppo:** le unità che mandi insieme combattono come un solo gruppo. Oltre al tuo bersaglio, il gruppo affronta i soldati nemici entro 10 m da esso. Le unità che mandi più tardi contro lo stesso bersaglio si uniscono al gruppo.
+- **Dopo l'uccisione:** quando il primo bersaglio è morto, il gruppo passa ai soldati nemici entro 20 m dal luogo dello scontro e si ferma quando non ne resta nessuno. Controlla di nuovo ogni secondo.
+- **Formazioni:** una formazione lascia l'eventuale gruppo di cui faceva parte e attacca tutta insieme (vedi [Combattere](../controls/formations.md#fighting)).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -33,5 +33,5 @@ Sends the selected soldiers to fight an enemy unit, building or formation. You g
 
 ## Consigli <!-- #tips -->
 
-- Pick targets: missile troops die fast to cavalry, so send horsemen at them first.
-- Watch the cursor's colour before you click: a red cursor means the enemy is the better match for that unit, so send something else.
+- Scegli i bersagli: contro la cavalleria le truppe da tiro muoiono in fretta, quindi manda per prima cosa i cavalieri contro di loro.
+- Guarda il colore del cursore prima di fare clic: se è rosso, il nemico è in vantaggio su quell'unità, quindi manda qualcun altro.

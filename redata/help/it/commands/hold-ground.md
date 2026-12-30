@@ -12,13 +12,13 @@ translation-of: 5a8f98d07782
 
 ## Ruolo <!-- #role -->
 
-Missile troops stay where they stand: they don't walk towards their targets and don't step back from enemies that come close. The button shows while a unit [skirmishes](skirmish-mode.md), as all of them do at first; pressed, it swaps to the Skirmish button.
+Le truppe da tiro restano dove sono: non avanzano verso i bersagli e non arretrano davanti ai nemici che si avvicinano. Il pulsante si vede quando un'unità sta [tormentando il nemico](skirmish-mode.md), come fanno tutte all'inizio; se lo premi, al suo posto appare Tormentare il nemico.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Targets:** they pick only targets already in range. A target that moves out of range is dropped, not followed.
-- **No falling back:** they stop skirmishing until you press [Skirmish](skirmish-mode.md).
-- **Who:** archers, gunners, javelineers and mounted archers and gunners.
+- **Bersagli:** scelgono solo bersagli già a gittata. Se un bersaglio esce dalla gittata lo abbandonano, senza inseguirlo.
+- **Nessuna ritirata:** smettono di arretrare finché non premi [Tormentare il nemico](skirmish-mode.md).
+- **Chi:** arcieri, moschettieri, giavellottisti, arcieri a cavallo e dragoni.
 
 ## Disponibile in <!-- #offered-by -->
 

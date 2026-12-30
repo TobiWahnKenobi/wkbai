@@ -1,43 +1,43 @@
 ---
-title: Sound
+title: Audio
 order: 40
 translation-of: 7dae781d84f7
 ---
 
-# Sound <!-- #sound -->
+# Audio <!-- #sound -->
 
-Music, the sound effects, and how the world's sounds are placed around you.
+La musica, gli effetti sonori e come i suoni del mondo sono disposti intorno a te.
 
-![The Sound page](shot:options-sound)
+![La pagina Audio](shot:options-sound)
 
-## Music <!-- #music -->
+## Musica <!-- #music -->
 
-The **Music** switch at the top of the page: **On** (the default) plays music in the menus and in the game; **Off** plays none, and stops the music playing when you press OK. Turned on again, the last music starts over.
+L'interruttore **Musica** in cima alla pagina: **Attivato** (predefinito) suona la musica nei menu e in partita; **Disattivato** non ne suona e, quando premi OK, ferma quella in corso. Se la riattivi, l'ultimo brano ricomincia da capo.
 
-## Music volume <!-- #music-volume -->
+## Volume della musica <!-- #music-volume -->
 
-How loud the music is, 0 to 100 %, default 100 %. Applied when you press OK.
+Quanto è forte la musica, da 0 a 100%, predefinito 100%. Si applica quando premi OK.
 
-## Effects volume <!-- #effects-volume -->
+## Volume degli effetti <!-- #effects-volume -->
 
-How loud the units, buildings, battle and interface are (the wind, thunder and waterfalls have their own volume: see [Ambience](ambience.md)), 0 to 100 %, default 100 %. Applied when you press OK.
+Quanto sono forti unità, edifici, battaglie e interfaccia (vento, tuoni e cascate hanno un volume proprio: vedi [Ambiente](ambience.md)), da 0 a 100%, predefinito 100%. Si applica quando premi OK.
 
-## Output <!-- #output -->
+## Uscita <!-- #output -->
 
-Where the sound plays: **System default** (the default) or one of the outputs your computer has (speakers, headphones, a headset, a screen with speakers). Applied when you press OK, without a restart and without the music or the sounds stopping.
+Dove si sente l'audio: **Predefinita del sistema** (predefinito) o una delle uscite del tuo computer (altoparlanti, cuffie, cuffie con microfono, uno schermo con altoparlanti). Si applica quando premi OK, senza riavvio e senza interrompere la musica o i suoni.
 
-On **System default** the game follows your system: plug in headphones, or pick another output in Windows, macOS or Linux, and the sound moves there within a moment. With an output chosen, the game keeps to it; when it is unplugged, the sound moves to the system's default, and back to the chosen one once it is plugged in again (it shows as *not connected* in the list meanwhile).
+Con **Predefinita del sistema** il gioco segue il tuo sistema: collega le cuffie o scegli un'altra uscita in Windows, macOS o Linux, e l'audio vi si sposta in un attimo. Se scegli un'uscita, il gioco resta su quella; quando viene scollegata, l'audio passa a quella predefinita del sistema e torna a quella scelta appena la ricolleghi (nel frattempo l'elenco la indica come *non collegata*).
 
-## 3D Sound <!-- #3d-sound -->
+## Audio 3D <!-- #3d-sound -->
 
-On by default, as in the original. On: the world's sounds come from where they happen, left or right of the camera. Off: they all play from the middle, without direction, though still quieter the further away they are.
+Attivato per impostazione predefinita, come nell'originale. Attivato: i suoni del mondo vengono da dove accadono, a sinistra o a destra della visuale. Disattivato: vengono tutti dal centro, senza direzione, ma restano più bassi quanto più sono lontani.
 
-## Headphone 3D sound (HRTF) <!-- #headphone-3d-sound-hrtf -->
+## Audio 3D in cuffia (HRTF) <!-- #headphone-3d-sound-hrtf -->
 
-Off by default. On: sounds are shaped the way your ears hear them, so that with headphones they seem to come from in front, behind, above or below. Through speakers it sounds dull; leave it off then.
+Disattivato per impostazione predefinita. Attivato: i suoni sono modellati come li sentono le tue orecchie, così in cuffia sembrano venire da davanti, da dietro, dall'alto o dal basso. Dagli altoparlanti suona cupo; in quel caso lascialo disattivato.
 
-## Reverb <!-- #reverb -->
+## Riverbero <!-- #reverb -->
 
-Off by default. On: the world's sounds echo softly as over an open plain, and distant sounds lose their high notes. The music and the interface's sounds are not changed.
+Disattivato per impostazione predefinita. Attivato: i suoni del mondo hanno un'eco leggera, come in una pianura aperta, e quelli lontani perdono le note alte. La musica e i suoni dell'interfaccia non cambiano.
 
-> wkbai: Music, the volumes and 3D Sound are the original's settings. Output, Headphone 3D sound and Reverb are wkbai's own, from its sound library (OpenAL Soft).
+> wkbai: Musica, i volumi e Audio 3D sono impostazioni dell'originale. Uscita, Audio 3D in cuffia e Riverbero sono proprie di wkbai e vengono dalla sua libreria audio (OpenAL Soft).

@@ -21,7 +21,7 @@ translation-of: 26952e1e54b4
 
 ## Ruolo <!-- #role -->
 
-A Guildhall research that again raises how many people each farmer feeds. It needs a Windmill or a Sawmill.
+Una ricerca della sede delle gilde che aumenta ancora il numero di persone sfamate da ogni coltivatore. Richiede un mulino a vento o una segheria.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that again raises how many people each farmer feeds. It nee
 
 ## Consigli <!-- #tips -->
 
-- Research it after the [Heavy Plough](heavy-plough.md) when your army outgrows your farms.
+- Ricercala dopo l'[Aratro pesante](heavy-plough.md), quando il tuo esercito diventa troppo grande per le tue fattorie.

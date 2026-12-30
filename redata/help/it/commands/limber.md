@@ -12,13 +12,13 @@ translation-of: f4281feebe68
 
 ## Ruolo <!-- #role -->
 
-Packs up the [Rocket Launcher](../units/rocket-launcher.md) for travel. Set up, the launcher can fire but not move; packed, it can move but not fire.
+Prepara il [lanciarazzi](../units/rocket-launcher.md) per il trasporto. Piazzato può tirare ma non muoversi; agganciato può muoversi ma non tirare.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How:** press the button. The crew packs up over 5 s, then the launcher becomes its travelling form, with a Move order and the [Unlimber](unlimber.md) button instead of its firing orders.
-- **Can't be interrupted:** a Move you give while it is packing waits until packing is done, then runs.
-- **Limits:** the button is hidden while the launcher is already packing.
+- **Come darlo:** premi il pulsante. I serventi lo smontano in 5 s, poi il lanciarazzi passa alla forma da viaggio, con l'ordine Muovere e il pulsante [Piazzare](unlimber.md) al posto degli ordini di tiro.
+- **Non si può interrompere:** se ordini di muovere durante lo smontaggio, l'ordine aspetta che sia finito e poi viene eseguito.
+- **Limiti:** il pulsante è nascosto mentre il lanciarazzi viene già smontato.
 
 ## Disponibile in <!-- #offered-by -->
 

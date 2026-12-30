@@ -20,7 +20,7 @@ translation-of: 443943abe166
 
 ## Ruolo <!-- #role -->
 
-Turns a [wooden fort](../buildings/fort-wood.md) into a [stone fort](../buildings/fort-stone.md). Researched at the fort itself; it needs [Shield of God](masonry.md).
+Trasforma un [forte di legno](../buildings/fort-wood.md) in una [fortezza santa](../buildings/fort-stone.md). Si ricerca nel forte stesso; richiede [Scudo di Dio](masonry.md).
 
 ## Si ricerca in <!-- #researched-at -->
 

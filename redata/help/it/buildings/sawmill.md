@@ -27,20 +27,20 @@ blueprint: Sawmill
 
 ## Ruolo <!-- #role -->
 
-The sawmill improves your wood production and, like the windmill, turns your Manor into the Renaissance Keep.
+La segheria migliora la produzione di legna e, come il mulino a vento, trasforma il tuo maniero nel mastio rinascimentale.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Doubles the wood.** A woodcutter who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
-- **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
-- The peasant who builds it goes straight on to chop the nearest tree.
+- **Raddoppia la legna.** Un boscaiolo che le passa accanto entro 40 m mentre va a consegnare raddoppia il suo carico; ×2,5 dopo [Segheria avanzata](../upgrades/advanced-sawmill.md). Selezionandola vedi il raggio di 40 m. Il lavoratore passa prima dalla segheria, e questo richiede tempo: nel complesso la raccolta aumenta quindi di circa un quarto (con la segheria a 30 m dal deposito).
+- **Mastio rinascimentale:** il primo mulino a vento o la prima segheria che termini trasforma il tuo maniero nel mastio rinascimentale.
+- Il contadino che la costruisce va subito ad abbattere l'albero più vicino.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidità:** 400.
+- **Cosa fa danni:** i soldati scalfiscono appena l'edificio (0,1 a colpo). Il grosso dei danni lo fanno macchine d'assedio, zappatori e fuoco ([assedio](../mechanics/siege.md#structural-damage)).
+- **Fuoco:** ogni freccia infuocata che va a segno ha il 15% di probabilità di incendiare l'edificio. Se nessuno interviene, l'incendio cresce fino a distruggerlo e può propagarsi agli edifici entro 25 m. Manda i contadini a [spegnere l'incendio](../commands/extinguish.md).
+- **Riparazione:** i contadini [riparano](../commands/repair.md) l'edificio e il costo si paga man mano ([solidità e riparazione](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Costruito da <!-- #built-by -->
 
@@ -63,10 +63,10 @@ The sawmill improves your wood production and, like the windmill, turns your Man
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Research [Advanced Sawmill](../upgrades/advanced-sawmill.md) at the University for more.
-- Build it between the wood and the place the cutters deliver to.
+- Per ottenere di più, ricerca [Segheria avanzata](../upgrades/advanced-sawmill.md) all'università.
+- Costruiscila tra il bosco e il punto in cui i boscaioli consegnano.

@@ -8,15 +8,15 @@ translation-of: d8cd636d4c38
 
 ## Ruolo <!-- #role -->
 
-Lets [Vandavar Barbarian](../units/vandavar.md) raiders steal resources from enemy towns, then burn what they have emptied.
+Permette ai predoni [barbari vandavar](../units/vandavar.md) di rubare risorse dalle città nemiche e poi di bruciare ciò che hanno svuotato.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **How to give it:** select the raiders and right-click the target. The cursor shows the plunder sign.
-- **Targets:** an enemy [Village](../buildings/village-wood.md) that holds resources; an enemy [Warehouse](../buildings/warehouse-stone.md), Manor, Keep, Castle or Palace; or a [Cart](../units/cart.md) whose driver has been killed.
-- **Range:** within 5 m.
-- **Haul:** every 5 seconds, one unit of gold, or wood when there is no gold, or food when there is neither. From a Village or a cart it comes out of what that one holds; from a Warehouse or a Manor-type building, out of its owner's stocks. It goes straight into your stocks.
-- **When it's empty:** the raider sets the building on fire ([Arson Attack](arson.md)). An empty cart is just left.
+- **Come darlo:** seleziona i predoni e fai clic destro sul bersaglio. Il cursore mostra il simbolo del saccheggio.
+- **Bersagli:** un [villaggio](../buildings/village-wood.md) nemico che contiene risorse; un [magazzino](../buildings/warehouse-stone.md), maniero, mastio, castello o palazzo nemico; oppure un [carretto](../units/cart.md) il cui conducente è stato ucciso.
+- **Portata:** entro 5 m.
+- **Bottino:** ogni 5 secondi un'unità di oro, oppure di legna se non c'è oro, oppure di cibo se non c'è né l'uno né l'altra. Da un villaggio o da un carretto viene tolta da ciò che contiene; da un magazzino o da una residenza, dalle scorte del proprietario. Finisce direttamente nelle tue scorte.
+- **Quando è vuoto:** il predone dà fuoco all'edificio ([Appiccare il fuoco](arson.md)). Un carretto vuoto viene semplicemente abbandonato.
 
 ## Disponibile in <!-- #offered-by -->
 

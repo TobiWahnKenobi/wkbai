@@ -29,27 +29,27 @@ blueprint: Peasant
 
 ## Ruolo <!-- #role -->
 
-The peasant is the worker of your town. Peasants gather food, wood, stone and gold, carry it to a store (10 at a time), put up every building and repair what is damaged. At 50 food each they are cheap, and they cost no food upkeep, but with 80 hit points, armour 1 at the front and none elsewhere and a 5-point blow they die quickly to any soldier.
+Il contadino è il lavoratore della tua città. I contadini raccolgono cibo, legna, pietra e oro, li portano in un deposito (10 alla volta), costruiscono ogni edificio e riparano ciò che è danneggiato. A 50 cibo l'uno costano poco e non consumano cibo, ma con 80 punti vita, armatura 1 sul fronte e nulla altrove e un colpo da 5 muoiono in fretta contro qualsiasi soldato.
 
-![Peasants chopping wood and farming](shot:gamedata-peasants-at-work)
+![Contadini che tagliano legna e coltivano i campi](shot:gamedata-peasants-at-work)
 
 ## Abilità <!-- #abilities -->
 
-- **[Conscript Peasant into Militia](../commands/convert-to-militia.md):** the peasant walks to your nearest Manor or Village and becomes [Militia](militia.md), at no cost.
-- **[Extinguish Fire](../commands/extinguish.md):** peasants put out your burning buildings, two at most on each; a peasant picks the nearest fire within 70 m and then goes on to repair the building.
-- **[Repair (Character)](../commands/repair-character.md):** mends your siege engines, carts and boats, 3 hit points at a time for 1 wood.
-- **[Wickerman Sacrifice](../commands/wickerman-sacrifice.md):** for a Pagan rite that needs victims, the peasant dances to its death; each one adds 10 to the rite.
-- **Panic:** a peasant that is hurt, and not under an attack order, runs 15 m away from its attacker.
-- **Danger from magic:** an enemy [Succubus](succubus.md) can possess a peasant and turn it into a heretic, whose preaching makes nearby peasants stop work. A [Priest](priest.md) ends it with [Burn a Heretic](../commands/burn-heretic.md).
+- **[Arruolare contadini nella milizia](../commands/convert-to-militia.md):** il contadino raggiunge il tuo maniero o villaggio più vicino ed entra nella [milizia](militia.md), senza alcun costo.
+- **[Spegnere l'incendio](../commands/extinguish.md):** i contadini spengono i tuoi edifici in fiamme, al massimo due per ciascuno; ogni contadino sceglie l'incendio più vicino entro 70 m e poi passa a riparare l'edificio.
+- **[Riparare (unità)](../commands/repair-character.md):** ripara le tue macchine d'assedio, i carri e le barche, 3 punti vita alla volta per 1 legna.
+- **[Sacrificio all'Uomo di vimini](../commands/wickerman-sacrifice.md):** per un rito pagano che richiede vittime, il contadino danza fino alla morte; ognuno aggiunge 10 al rito.
+- **Panico:** un contadino ferito che non ha l'ordine di attaccare scappa a 15 m da chi lo colpisce.
+- **Pericolo dalla magia:** una [succube](succubus.md) nemica può possedere un contadino e farne un eretico, che con le sue prediche fa smettere di lavorare i contadini vicini. Un [sacerdote](priest.md) vi pone fine con [Bruciare un eretico](../commands/burn-heretic.md).
 
 ## Forte contro <!-- #strong-against -->
 
-- Nothing. A peasant fights only to defend itself.
+- Nulla. Un contadino combatte solo per difendersi.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Everything.** Light cavalry and raiders are the worst: a [Vandavar Barbarian](vandavar.md) kills one in four blows, and kills of loaded workers hand their goods to the raider.
-- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make peasants flee on sight.
+- **Tutto.** Cavalleria leggera e razziatori sono i peggiori: un [barbaro vandavar](vandavar.md) ne uccide uno in quattro colpi, e quando un razziatore uccide un lavoratore carico, le merci passano a lui.
+- Alla vista dell'[Arcangelo](michael.md), di [Abaddon](abaddon.md) o del [Behemoth](behemoth.md) i contadini fuggono.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -104,7 +104,7 @@ The peasant is the worker of your town. Peasants gather food, wood, stone and go
 
 ## Consigli <!-- #tips -->
 
-- Keep the Manor and Villages training peasants early on: more workers means more of everything later.
-- When raiders come, [ring the Manor's bell](../commands/ring-bell.md) so the peasants take shelter, or arm them with [Conscript Peasant into Militia](../commands/convert-to-militia.md); bare peasants lose every fight.
-- A peasant builds every town building; the [Sapper](sapper.md) builds the siege engines and traps instead.
-- Against Pagans, keep a priest near the fields to unmask possessed peasants.
+- All'inizio fai addestrare contadini senza sosta al maniero e ai villaggi: più lavoratori subito, più risorse di ogni tipo in seguito.
+- Quando arrivano i razziatori, [suona la campana del maniero](../commands/ring-bell.md) per mettere al riparo i contadini, oppure armali con [Arruolare contadini nella milizia](../commands/convert-to-militia.md); disarmati perdono ogni scontro.
+- Il contadino costruisce tutti gli edifici della città; macchine d'assedio e trappole sono invece compito dello [zappatore](sapper.md).
+- Contro i pagani tieni un sacerdote vicino ai campi per smascherare i contadini posseduti.

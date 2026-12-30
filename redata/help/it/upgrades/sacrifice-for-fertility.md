@@ -20,7 +20,7 @@ translation-of: 366641729dd9
 
 ## Ruolo <!-- #role -->
 
-A Sacred Grove sacrifice that again improves your farms. It costs 600 food and 600 wood.
+Un sacrificio del bosco sacro che migliora ancora le tue fattorie. Costa 600 cibo e 600 legna.
 
 ## Si ricerca in <!-- #researched-at -->
 

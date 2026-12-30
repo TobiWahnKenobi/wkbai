@@ -12,17 +12,17 @@ translation-of: 01e0bf5c06d0
 
 ## Ruolo <!-- #role -->
 
-Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../units/sapper.md) has laid.
+Fa esplodere la [mina esplosiva](../buildings/explosive-mine.md) che il tuo [zappatore](../units/sapper.md) ha posato.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Button:** it shows once the sapper's mine is laid. Each sapper has one mine at a time.
-- **What happens:** the sapper lights a fuse. After 1 second a burning fuse appears 2 m in front of him and runs along the ground to the mine. When it stops within 10 m of the mine, the mine explodes.
-- **Damage:** every unit and building within 30 m, yours and your allies' too. The closer, the harder: next to the mine about 480 damage to units and 300 to buildings, falling to nothing at 30 m.
-- **Sight:** the blast lights up 40 m around it for 5 seconds.
-- **Failure:** if the fuse can't get within 10 m of the mine, it goes out and the button comes back.
-- **Afterwards:** the sapper can lay a new mine.
-- **Counter:** an enemy sapper can [Defuse Mine](defuse-mine.md) first. If the mine is removed while the fuse runs, the fuse goes out too.
+- **Pulsante:** compare quando la mina dello zappatore è posata. Ogni zappatore ha una sola mina alla volta.
+- **Cosa succede:** lo zappatore accende una miccia. Dopo 1 secondo la miccia accesa compare 2 m davanti a lui e corre sul terreno verso la mina. Quando si ferma entro 10 m dalla mina, la mina esplode.
+- **Danni:** tutte le unità e gli edifici entro 30 m, anche tuoi e dei tuoi alleati. Più sono vicini, peggio è: accanto alla mina circa 480 danni alle unità e 300 agli edifici, fino a niente a 30 m.
+- **Visuale:** per 5 secondi l'esplosione illumina 40 m tutto intorno.
+- **Fallimento:** se la miccia non riesce ad arrivare entro 10 m dalla mina, si spegne e il pulsante ricompare.
+- **Dopo:** lo zappatore può posare un'altra mina.
+- **Contromisura:** uno zappatore nemico può [disinnescare](defuse-mine.md) la mina prima. Se la mina viene rimossa mentre la miccia corre, si spegne anche la miccia.
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../u
 
 ## Consigli <!-- #tips -->
 
-- Keep the sapper and your own troops more than 30 m from the mine when you set it off.
+- Quando fai esplodere la mina, tieni lo zappatore e le tue truppe a più di 30 m di distanza.

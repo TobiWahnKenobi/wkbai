@@ -27,16 +27,16 @@ blueprint: Palings
 
 ## Ruolo <!-- #role -->
 
-Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to block the way and break up charges.
+La staccionata è fatta di pali appuntiti che uno zappatore pianta nel terreno, 20 legna l'uno, per sbarrare la strada e spezzare le cariche.
 
 ## Effetto <!-- #what-it-does -->
 
-- **A barrier.** Each paling blocks its piece of ground. A sapper lays them in a line like a wall; each takes about 5 seconds to put up.
-- **Can't be attacked.** Enemy units can't hit palings; they have to go around them.
+- **Una barriera.** Ogni palo sbarra il suo pezzo di terreno. Lo zappatore li pianta in fila come un muro; per ognuno servono circa 5 secondi.
+- **Non si può attaccare.** Le unità nemiche non possono colpire i pali: devono girarci intorno.
 
 ## Difesa <!-- #defence -->
 
-- **Strength:** 20.
+- **Solidità:** 20.
 
 ## Costruito da <!-- #built-by -->
 
@@ -59,10 +59,10 @@ Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to 
 ## Ordini <!-- #commands -->
 
 <!-- gen:commands -->
-- Nessuna propria.
+- Nessuno proprio.
 <!-- /gen:commands -->
 
 ## Consigli <!-- #tips -->
 
-- Plant them in front of your archers where cavalry will come.
-- Leave a gap for your own troops: palings block them too.
+- Piantala davanti ai tuoi arcieri, dove arriverà la cavalleria.
+- Lascia un varco per le tue truppe: i pali fermano anche loro.

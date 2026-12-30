@@ -21,7 +21,7 @@ translation-of: 0a82df650587
 
 ## Ruolo <!-- #role -->
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better weapons. This is the first of three steps; it is offered from the start.
+Una ricerca della fucina che dà armi migliori alla tua fanteria pesante ([lancieri](../units/spearman.md), [armigeri](../units/pikeman.md), [picchieri imperiali](../units/man-at-arms.md), guerriere dell'alba e guerrieri del sole pagani, barbari, mercenari e milizia). È il primo di tre livelli ed è disponibile dall'inizio.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/s
 
 ## Consigli <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Ogni livello costa più del precedente: ricerca la serie su cui si basa il tuo esercito.
+- La ricerca vale sia per le unità già in campo sia per quelle nuove.

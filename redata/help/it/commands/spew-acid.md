@@ -8,16 +8,16 @@ translation-of: df08dfcacf80
 
 ## Ruolo <!-- #role -->
 
-The [Spider Demon](../units/horde-spewer.md)'s attack: a cone of acid that burns every enemy unit and building in front of it. Right-click an enemy (slime cursor).
+L'attacco del [demone ragno](../units/horde-spewer.md): un cono d'acido che ustiona tutte le unità e gli edifici nemici davanti a lui. Fai clic destro su un nemico (cursore della melma).
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Range:** the Spider Demon closes to 30 m of its target (sight range × 5 m).
-- **Area:** each spray hits every enemy unit and building within 35 m inside a 45° arc in front of the Spider Demon, not only the target. Your own and allied units are safe.
-- **Damage:** 30 hit points and 50 structure to each, with no armour taken off.
-- **Rate:** one spray about every 4 s, varied at random by up to 20 %.
-- **Ammunition:** 25 per spray from a bar of 150 (6 sprays). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Gittata:** il demone ragno si avvicina fino a 30 m dal bersaglio (raggio visivo × 5 m).
+- **Area:** ogni getto colpisce tutte le unità e gli edifici nemici entro 35 m, in un arco di 45° davanti al demone ragno, non solo il bersaglio. Le unità tue e alleate sono al sicuro.
+- **Danni:** 30 punti vita e 50 di solidità a ciascuno, senza detrarre l'armatura.
+- **Cadenza:** un getto ogni 4 s circa, con una variazione casuale fino al 20%.
+- **Munizioni:** 25 per getto, da una barra di 150 (6 getti). Si ricarica da sola, di 2 punti ogni 2 s circa, e di 10 ogni 5 s entro 25 m da un [carro di rifornimenti](../units/supply-wagon.md) o da una caserma, un'armeria, un forte, una torre di guardia, un mastio, un castello o un palazzo (50 m con la [logistica](../upgrades/logistics.md)).
+- Quest'ordine disattiva [Non tirare](hold-fire.md).
 
 ## Disponibile in <!-- #offered-by -->
 

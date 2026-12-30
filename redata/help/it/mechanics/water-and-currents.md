@@ -1,61 +1,61 @@
 ---
-title: River currents and swimming
+title: Correnti dei fiumi e nuoto
 order: 105
 translation-of: 2836684c9c3f
 ---
 
-# River currents and swimming <!-- #river-currents-and-swimming -->
+# Correnti dei fiumi e nuoto <!-- #river-currents-and-swimming -->
 
-> **wkbai.** River currents are wkbai's own; in the original, water only stops units or lets them wade. They come with the seasons: the lobby's **River currents** switch on the [Seasons & Weather tab](../ui/frontend/skirmish/weather.md#river-currents) (on at first) appears once Seasons and weather is on. The host decides, and the game works them out the same for every player, whatever their graphics settings.
+> **wkbai.** Le correnti dei fiumi sono proprie di wkbai; nell'originale l'acqua ferma le unità o si lascia guadare, e basta. Arrivano con le stagioni: l'opzione **Correnti dei fiumi** nella [scheda Stagioni e tempo](../ui/frontend/skirmish/weather.md#river-currents) della sala (attiva dall'inizio) compare quando Stagioni e tempo è attivo. Decide l'ospitante, e il gioco le calcola allo stesso modo per ogni giocatore, qualunque siano le sue impostazioni grafiche.
 
-Moving water pushes the units standing in it. Where it is deep or fast it hurts them, and they swim to the shore. The water's flow is the one you see: rivers run along their course, faster in rain and floods. Frozen water has no current.
+L'acqua in movimento spinge le unità che vi si trovano. Dove è profonda o veloce le ferisce, e queste nuotano verso la riva. La corrente è quella che vedi: i fiumi scorrono lungo il loro corso, più veloci con la pioggia e le piene. L'acqua ghiacciata non ha corrente.
 
-## How deep the water is <!-- #how-deep-the-water-is -->
+## Quanto è profonda l'acqua <!-- #how-deep-the-water-is -->
 
-- **Shallow:** up to 0.75 m. Units walk on through it; only fast water pushes them.
-- **Normal:** 0.75 to 1.5 m, as deep as land units can go.
-- **Flood:** all the water, and the flooded land, while the rivers have risen 0.3 m or more ([floods](seasons-weather.md#floods)).
+- **Bassa:** fino a 0,75 m. Le unità continuano a camminare; le spinge solo l'acqua veloce.
+- **Normale:** da 0,75 a 1,5 m, la profondità massima per le unità di terra.
+- **Piena:** tutta l'acqua, e la terra allagata, quando i fiumi sono saliti di 0,3 m o più ([piene](seasons-weather.md#floods)).
 
-## How fast the water flows <!-- #how-fast-the-water-flows -->
+## Quanto è veloce la corrente <!-- #how-fast-the-water-flows -->
 
-- **Slow:** most fordable water in fair weather.
-- **Normal:** the same water in rain and heavy rain, which speed it up, the more as it rises.
-- **Fast:** the fastest stretches of a river in rain and in floods.
+- **Lenta:** quasi tutta l'acqua guadabile con il bel tempo.
+- **Normale:** la stessa acqua con pioggia e pioggia battente, che la accelerano, tanto più quanto più sale.
+- **Veloce:** i tratti più rapidi di un fiume con la pioggia e nelle piene.
 
-A map's maker can also set a river's speed (see [waterway speeds](../ui/editor/water.md#waterway-speeds)); the weather then speeds it up the same way.
+Anche l'autore di una mappa può stabilire la velocità di un fiume (vedi [velocità dei corsi d'acqua](../ui/editor/water.md#waterway-speeds)); il tempo la accelera poi allo stesso modo.
 
 ## Effetto <!-- #what-it-does -->
 
-Once a second, each unit in moving water is pushed along the flow and may lose some of its hit points:
+Una volta al secondo, ogni unità nell'acqua in movimento viene spinta lungo la corrente e può perdere una parte dei suoi punti vita:
 
-| Water | Slow | Normal | Fast |
+| Acqua | Lenta | Normale | Veloce |
 |---|---|---|---|
-| Shallow | nothing | nothing | pushed 0.4 m a second |
-| Normal | pushed 0.5 m/s | pushed 1 m/s, 0.5 % a second | pushed 1.8 m/s, 1.5 % a second |
-| Flood | pushed 0.6 m/s, 3 % a second | pushed 1.2 m/s, 3 % a second | pushed 2 m/s, 3 % a second |
+| Bassa | nulla | nulla | spinta di 0,4 m al secondo |
+| Normale | spinta di 0,5 m/s | spinta di 1 m/s, 0,5% al secondo | spinta di 1,8 m/s, 1,5% al secondo |
+| Piena | spinta di 0,6 m/s, 3% al secondo | spinta di 1,2 m/s, 3% al secondo | spinta di 2 m/s, 3% al secondo |
 
-- 0.5 % a second kills a unit in about 3 minutes, 1.5 % in about a minute, 3 % in about 30 seconds. The undead lose twice as much.
-- Flooded land deep enough to drown units still drowns them as before ([floods](seasons-weather.md#floods)); the current adds nothing on top.
+- Lo 0,5% al secondo uccide un'unità in circa 3 minuti, l'1,5% in circa un minuto, il 3% in circa 30 secondi. I non morti perdono il doppio.
+- La terra allagata abbastanza in profondità da far annegare le unità le fa annegare come prima ([piene](seasons-weather.md#floods)); la corrente non vi aggiunge nulla.
 
-## Swimming <!-- #swimming -->
+## Nuotare <!-- #swimming -->
 
-- **Units swim out.** A unit carried by the water swims at half its speed, together with the current: on towards where it was going, or to the nearest shore if it had no order. Once on dry land it carries on.
-- **In shallow water** units aren't carried off their feet; they walk on.
-- **Formations, boats and buildings** aren't carried. Members of a formation are still hurt.
-- **Swimmers are drawn at the water's surface** with a swimming stroke: the body tipped forward with the head up, the legs kicking and the arms pulling. Robed units tip less; mounted units swim level, the horse's legs paddling; the Gibbering Horde sinks to its heads. wkbai makes these strokes from each unit's own walk (the Scout has its own in the game's files, and a mod's or an HD model's own swim is used where there is one).
+- **Le unità si mettono in salvo a nuoto.** Un'unità trascinata dall'acqua nuota a metà della sua velocità, insieme alla corrente: verso il punto in cui stava andando o, se non aveva ordini, verso la riva più vicina. Una volta all'asciutto, prosegue.
+- **Nell'acqua bassa** le unità non perdono l'appoggio: continuano a camminare.
+- **Formazioni, barche ed edifici** non vengono trascinati. I membri di una formazione restano comunque feriti.
+- **Chi nuota appare in superficie** e si muove a bracciate: il corpo inclinato in avanti con la testa alta, le gambe che scalciano e le braccia che tirano. Le unità in tunica si inclinano meno; le unità a cavallo nuotano in orizzontale, con le zampe del cavallo che remano; l'Orda farneticante affonda fino alle teste. wkbai ricava questi movimenti dalla camminata di ogni unità (l'esploratore ha i suoi nei file del gioco e, se una mod o un modello HD ne ha di propri, vengono usati quelli).
 
-## Who fares differently <!-- #who-fares-differently -->
+## Chi se la cava diversamente <!-- #who-fares-differently -->
 
-- **War machines** (rams, bombards, trebuchets, mangonels, siege towers, carts, the DeathWyrm and the like) can't swim. Where the water is deep or flooded enough to carry them, they sink, losing 15 % a second, dragged along at a third of the current as they go under. In shallow water they are only dragged a little.
-- **Huge creatures** (the Behemoth, the large Elementals, the Spider Demon) drift with the current but can't swim out, and are hurt like anyone.
-- **The Archangel and Abaddon** walk the river bed untouched: the water neither carries nor hurts them. They also no longer drown in floods or fall through thawing ice, whether the currents are on or off.
+- **Le macchine da guerra** (arieti, bombarde, trabucchi, mangani, torri d'assedio, carretti, il Verme della morte e simili) non sanno nuotare. Dove l'acqua è abbastanza profonda, o in piena, da trascinarle, affondano: perdono il 15% al secondo, portate via a un terzo della velocità della corrente mentre vanno sotto. Nell'acqua bassa vengono solo trascinate un po'.
+- **Le creature enormi** (il Behemoth, gli elementali grandi, il Demone ragno) vanno alla deriva con la corrente ma non sanno mettersi in salvo a nuoto, e vengono ferite come tutti.
+- **L'Arcangelo e Abaddon** camminano indisturbati sul letto del fiume: l'acqua non li trascina e non li ferisce. Inoltre non annegano più nelle piene e non sprofondano nel ghiaccio che si scioglie, con le correnti attive o no.
 
-## Paths and the AI <!-- #paths-and-the-ai -->
+## I percorsi e l'IA <!-- #paths-and-the-ai -->
 
-- **Paths** go round the dangerous water when they can: a land unit's way avoids water that would carry or hurt it, the more the more dangerous it is. A frozen river has no current, so paths lead straight over its ice.
-- **The AI Generals** walk their units out of water that harms them, and war machines out of water that would carry them, to the nearest dry land.
+- **I percorsi** aggirano, se possono, l'acqua pericolosa: la strada di un'unità di terra evita l'acqua che la trascinerebbe o la ferirebbe, tanto più quanto più è pericolosa. Un fiume ghiacciato non ha corrente, quindi i percorsi passano dritti sul ghiaccio.
+- **I generali IA** portano le loro unità fuori dall'acqua che le ferisce, e le macchine da guerra fuori dall'acqua che le trascinerebbe, sulla terra asciutta più vicina.
 
-## Settings <!-- #settings -->
+## Impostazioni <!-- #settings -->
 
-- **River currents** (lobby): with it off, or without the seasons, none of this happens.
-- **Swim strokes:** `"madeSwimAnimations": false` in `wkconfig.json` ([settings without a menu](../options/config-file.md#madeswimanimations)) keeps wkbai from making the strokes; a swimmer then plays its walk, slowed down.
+- **Correnti dei fiumi** (sala): se è disattivata, o senza le stagioni, non succede nulla di tutto questo.
+- **Movimenti del nuoto:** `"madeSwimAnimations": false` in `wkconfig.json` ([impostazioni senza menu](../options/config-file.md#madeswimanimations)) impedisce a wkbai di crearli; chi nuota mostra allora la propria camminata, rallentata.

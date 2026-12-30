@@ -12,14 +12,14 @@ translation-of: 5810d7ce037c
 
 ## Ruolo <!-- #role -->
 
-Tells the carts of this [Village](../buildings/village-wood.md) (or [Dock](../buildings/dock-wood.md)) where to take its goods. Press the button, then click the building that should receive them; the cursor shows the delivery cursor over one that fits.
+Indica ai carretti di questo [villaggio](../buildings/village-wood.md) (o [porto](../buildings/dock-wood.md)) dove portare le sue merci. Premi il pulsante, poi fai clic sull'edificio che deve riceverle; sopra un edificio adatto il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** a Manor-type building, Village, Dock or [Warehouse](../buildings/warehouse-stone.md) of yours, other than this building.
-- **Effect:** from then on the carts that work for this building take their loads to the chosen building, instead of the nearest store ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **Over the sea:** point the line at a Dock, then give that Dock an [overseas supply line](set-up-oversea-supply-route.md) so a [Cog](../units/cog.md) ships the goods on.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Bersaglio:** una tua residenza o un tuo villaggio, porto o [magazzino](../buildings/warehouse-stone.md), diverso da questo edificio.
+- **Effetto:** da quel momento i carretti che lavorano per questo edificio portano i carichi all'edificio scelto, invece che al deposito più vicino ([Portare le risorse del villaggio nelle scorte](transport-resources-from-village-to-global-stocks.md)).
+- **Oltremare:** fai arrivare la linea a un porto, poi dai a quel porto una [linea di rifornimento via mare](set-up-oversea-supply-route.md), così una [cocca](../units/cog.md) porta avanti le merci.
+- **Annullare:** [Annullare la linea di rifornimento](clear-supply-route.md).
 
 ## Disponibile in <!-- #offered-by -->
 

@@ -21,7 +21,7 @@ translation-of: 25253aa9c5b1
 
 ## Ruolo <!-- #role -->
 
-Made at [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
+Si compie presso l'[Uomo di vimini](../buildings/wickerman.md): al termine, il signore dei demoni [Abaddon](../units/abaddon.md) viene a combattere per te. Dura 600 secondi.
 
 ## Si ricerca in <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Made at [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Ab
 
 ## Consigli <!-- #tips -->
 
-- Defend the Wickerman while the sacrifice runs.
+- Difendi l'Uomo di vimini finché il sacrificio è in corso.

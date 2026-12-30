@@ -12,17 +12,17 @@ translation-of: 5a54ea973109
 
 ## Ruolo <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bark for 20 seconds, so arrows and javelins barely hurt them.
+L'[arcidruido](../units/arch-druid.md) trasforma in corteccia la pelle delle unità amiche per 20 secondi, così frecce e giavellotti fanno loro ben poco.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** one of your or an ally's units (a character). Click the button, then the unit.
-- **Range:** 70 m.
-- **Area:** the target and friendly units around it, within 20 m of it.
-- **Effect:** arrows, ballista bolts and javelins do only a quarter of their damage to them. Bullets, cannon balls, rocks and melee blows are not reduced.
-- **Duration:** 20 s.
-- **Cost:** you need 150 mana to cast it; it then takes 5 mana for each unit it hardens. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** a unit gets bark skin only once in its life: units that have had it, and units that already resist arrows (such as the [High Priestess](../units/high-priestess.md) and the elementals), are passed over.
+- **Bersaglio:** un'unità tua o di un alleato (un personaggio). Fai clic sul pulsante, poi sull'unità.
+- **Portata:** 70 m.
+- **Area:** il bersaglio e le unità amiche entro 20 m da esso.
+- **Effetto:** frecce, dardi di balista e giavellotti fanno loro solo un quarto dei danni. Pallottole, palle di cannone, massi e colpi in corpo a corpo non vengono ridotti.
+- **Durata:** 20 s.
+- **Costo:** servono 150 di mana per lanciarlo; poi ne consuma 5 per ogni unità protetta. La barra di mana dell'arcidruido è di 200. Si ricarica di 2 ogni 1,9 s (circa 3 minuti da vuota a piena), meno finché vivono i suoi elementali (vedi [Risvegliare l'elementale di legno](awaken-wood-elemental.md)). I carri di rifornimenti non la ricaricano.
+- **Limiti:** un'unità riceve la pelle di corteccia una sola volta nella vita: vengono saltate le unità che l'hanno già avuta e quelle che già resistono alle frecce (come la [somma sacerdotessa](../units/high-priestess.md) e gli elementali).
 
 ## Disponibile in <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ The [Arch Druid](../units/arch-druid.md) turns the skin of friendly units to bar
 
 ## Consigli <!-- #tips -->
 
-- Cast it just before your soldiers walk into enemy archers or a tower's arrows.
+- Lancialo poco prima che i tuoi soldati finiscano sotto il tiro degli arcieri nemici o di una torre.

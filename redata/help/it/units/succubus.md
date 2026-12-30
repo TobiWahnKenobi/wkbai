@@ -30,28 +30,28 @@ blueprint: Succubus
 
 ## Ruolo <!-- #role -->
 
-The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 100 food and 50 gold. She goes about disguised as a peasant woman, steals enemy soldiers, drives them into a frenzy and turns peasants into heretics. She has 100 hit points and a 15-point blow, and doesn't show on the minimap.
+La succube è una tentatrice pagana del [cerchio di pietre](../buildings/henge.md), per 100 cibo e 50 oro. Gira travestita da contadina, ruba i soldati nemici, li getta in una furia cieca e trasforma i contadini in eretici. Ha 100 punti vita e un colpo da 15, e non compare sulla minimappa.
 
 ## Abilità <!-- #abilities -->
 
-- **Charge:** her spells use a charge bar of 60, which refills by about 1 a second. Every spell has a range of 50 m and takes effect 4 seconds after she casts it.
-- **[Charm](../commands/charm.md)** (45 charge): an enemy soldier becomes yours for good. Most troops can be charmed, knights included; holy units, clergy, the Archangel, elementals, succubi and the Undead Legion can't.
-- **[Berserker Rage](../commands/make-baresark.md)** (60 charge): up to four soldiers near her, those closest to the target first, go berserk for 50 seconds. They leave their owner's control and attack every unit around them, friend or foe, with a quarter more hit points, damage and attack speed but a quarter less armour. Then they go back to their owner. Soldiers of any side can be caught, so keep your own troops away. Peasants can't be driven berserk.
-- **[Possess](../commands/possess.md)** (needs a full bar): an enemy peasant becomes yours, disguised as a peasant. It can [spread heresy](../commands/become-heretic.md): enemy peasants within 50 m stop work and kneel around it until a priest burns it.
-- **[Desecrate](../commands/desecrate.md):** standing at an enemy [Cathedral](../buildings/cathedral-stone.md), she drains the charge it builds up for Acts of God.
-- **Disguise:** an enemy [Priest](priest.md), Bishop, Inquisitor, High Priestess, Arch Druid or spy that sees her unmasks her; she disguises herself again when none of them can see her.
-- **Spells fail** on targets within 50 m of their own side's holy units or temple buildings (priests, monks, Holy Warriors, Arch Druids, Churches, Cathedrals, Monasteries and the like). The charge is spent all the same.
+- **Carica:** i suoi incantesimi usano una barra di carica di 60, che si ricarica di circa 1 al secondo. Ogni incantesimo ha un raggio di 50 m e fa effetto 4 secondi dopo che l'ha lanciato.
+- **[Ammaliare](../commands/charm.md)** (45 punti di carica): un soldato nemico diventa tuo per sempre. Quasi tutte le truppe possono essere ammaliate, cavalieri compresi; non le unità sacre, il clero, l'Arcangelo, gli elementali, le succubi e la legione di non morti.
+- **[Furia berserker](../commands/make-baresark.md)** (60 punti di carica): fino a quattro soldati vicino a lei, a partire dai più vicini al bersaglio, vanno in furia per 50 secondi. Sfuggono al controllo del loro giocatore e attaccano ogni unità che hanno intorno, amica o nemica, con un quarto in più di punti vita, danno e velocità d'attacco ma un quarto in meno di armatura. Poi tornano al loro giocatore. Può colpire soldati di qualsiasi schieramento, quindi tieni lontane le tue truppe. Non funziona sui contadini.
+- **[Possedere](../commands/possess.md)** (richiede la barra piena): un contadino nemico diventa tuo, travestito da contadino. Può [diffondere l'eresia](../commands/become-heretic.md): i contadini nemici entro 50 m smettono di lavorare e gli si inginocchiano attorno finché un sacerdote non lo brucia.
+- **[Profanare](../commands/desecrate.md):** stando accanto a una [cattedrale](../buildings/cathedral-stone.md) nemica, prosciuga la carica che questa accumula per gli atti di Dio.
+- **Travestimento:** un [sacerdote](priest.md), un vescovo, un inquisitore, una somma sacerdotessa, un arcidruido o una spia del nemico che la vede la smaschera; si traveste di nuovo quando nessuno di loro può più vederla.
+- **Gli incantesimi falliscono** sui bersagli entro 50 m dalle unità sacre o dagli edifici di culto del loro schieramento (sacerdoti, monaci, guerrieri santi, arcidruidi, chiese, cattedrali, monasteri e simili). La carica va persa lo stesso.
 
 ## Forte contro <!-- #strong-against -->
 
-- **Expensive enemy soldiers**, which she charms one at a time from 50 m.
-- **Massed enemy troops** that a Berserker Rage turns on each other.
-- **The enemy economy**, through possessed peasants and heresy.
+- **Soldati nemici costosi**, che ammalia uno alla volta da 50 m.
+- **Truppe nemiche ammassate**, che la Furia berserker mette le une contro le altre.
+- **L'economia nemica**, con i contadini posseduti e l'eresia.
 
 ## Debole contro <!-- #weak-against -->
 
-- **Clergy**, which unmask her and make her spells fail; an exorcism does 100 to her, a whole succubus.
-- **Any soldier that reaches her**: she has 100 hit points and armour 5.
+- **Clero**, che la smaschera e fa fallire i suoi incantesimi; un esorcismo le infligge 100, cioè una succube intera.
+- **Qualsiasi soldato che la raggiunga**: ha 100 punti vita e armatura 5.
 
 ## Si addestra in / costruito da <!-- #trained-at--built-by -->
 
@@ -94,7 +94,7 @@ The succubus is a Pagan temptress from the [Henge](../buildings/henge.md), for 1
 
 ## Consigli <!-- #tips -->
 
-- [Charm](../commands/charm.md) the enemy's best units, away from his priests and churches.
-- Cast [Berserker Rage](../commands/make-baresark.md) into the middle of an enemy army, with your own men out of the way.
-- Possess peasants at the edge of the enemy town and set them preaching.
-- To stop a succubus, keep a priest with your army: she can't hide from him and her spells fail near him.
+- Usa [Ammaliare](../commands/charm.md) sulle unità migliori del nemico, lontano dai suoi sacerdoti e dalle sue chiese.
+- Lancia la [Furia berserker](../commands/make-baresark.md) nel mezzo di un esercito nemico, con i tuoi uomini a distanza.
+- Possiedi i contadini ai margini della città nemica e falli predicare.
+- Per fermare una succube, tieni un sacerdote con l'esercito: non può nascondersi da lui e vicino a lui i suoi incantesimi falliscono.

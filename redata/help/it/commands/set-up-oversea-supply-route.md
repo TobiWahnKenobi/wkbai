@@ -12,15 +12,15 @@ translation-of: b61601326bef
 
 ## Ruolo <!-- #role -->
 
-Tells the cogs of this [Dock](../buildings/dock-wood.md) which Dock to ship its goods to. Press the button, then click the other Dock; the cursor shows the delivery cursor over a Dock.
+Indica alle cocche di questo [porto](../buildings/dock-wood.md) verso quale porto spedire le sue merci. Premi il pulsante, poi fai clic sull'altro porto; sopra un porto il cursore mostra il simbolo della consegna.
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Target:** another Dock.
-- **Effect:** a [Cog](../units/cog.md) set to work at this Dock ([Deliver Resources (Cog)](cog-set-up-drop-off-dock.md)) loads up to 500 of the goods stored here, once at least 50 are waiting, sails them to the chosen Dock and unloads them there.
-- **Filling the Dock:** give a Village an [overland supply line](set-up-overland-supply-route.md) to this Dock, so its carts bring their goods here.
-- **Without a line:** a cog takes the goods to your Dock nearest to a Manor-type building that a cart can reach.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Bersaglio:** un altro porto.
+- **Effetto:** una [cocca](../units/cog.md) messa al lavoro in questo porto ([Consegnare risorse (cocca)](cog-set-up-drop-off-dock.md)) carica fino a 500 delle merci qui depositate, appena ce ne sono almeno 50 in attesa, le porta al porto scelto e le scarica lì.
+- **Rifornire il porto:** dai a un villaggio una [linea di rifornimento via terra](set-up-overland-supply-route.md) verso questo porto, così i suoi carretti portano qui le merci.
+- **Senza una linea:** una cocca porta le merci al tuo porto più vicino a una residenza raggiungibile da un carretto.
+- **Annullare:** [Annullare la linea di rifornimento](clear-supply-route.md).
 
 ## Disponibile in <!-- #offered-by -->
 
