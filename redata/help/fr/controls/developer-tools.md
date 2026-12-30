@@ -1,7 +1,7 @@
 ---
 title: Outils de développement et de triche
 order: 90
-translation-of: 8e229bf422de
+translation-of: e4b40ea01563
 ---
 
 # Outils de développement et de triche <!-- #developer-and-cheat-tools -->
@@ -12,7 +12,7 @@ Ces fenêtres sont destinées aux créateurs de mods, aux testeurs et aux curieu
 - pas dans un enregistrement,
 - qu'avec le **Mode triche** activé dans les paramètres de l'escarmouche, ou sur un niveau ouvert pour être modifié.
 
-Ailleurs, ces touches ne font rien. Ce sont de simples fenêtres d'outils (vous pouvez les déplacer et changer leur taille), en anglais seulement. L'[éditeur de cartes](#map-editor) est dans la [langue](help:option/language) que vous avez choisie, là où ses textes existent dans cette langue.
+Ailleurs, ces touches ne font rien. Ce sont de simples fenêtres d'outils : vous pouvez les déplacer et changer leur taille. Comme l'[éditeur de cartes](#map-editor), elles sont dans la [langue](help:option/language) que vous avez choisie, là où leurs textes existent dans cette langue. Les noms tirés des fichiers du jeu (objets, items, ordres) restent tels qu'ils y figurent.
 
 ## Fenêtre du serveur (Ctrl+F1) <!-- #server-window-ctrlf1 -->
 

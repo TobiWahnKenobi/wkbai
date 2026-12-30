@@ -1,7 +1,7 @@
 ---
 title: Entwickler- und Cheat-Werkzeuge
 order: 90
-translation-of: 8e229bf422de
+translation-of: e4b40ea01563
 ---
 
 # Entwickler- und Cheat-Werkzeuge <!-- #developer-and-cheat-tools -->
@@ -12,7 +12,7 @@ Diese Fenster sind für Mod-Bauer, Tester und Neugierige. Sie zeigen den Zustand
 - nicht in einer Aufzeichnung,
 - wenn der **Cheat-Modus** in den Gefechtseinstellungen an ist oder ein Level zum Bearbeiten geöffnet wurde.
 
-Sonst tun die Tasten nichts. Die Fenster sind schlichte Werkzeugfenster (du kannst sie verschieben und ihre Größe ändern), nur auf Englisch. Der [Karteneditor](#map-editor) erscheint in der [Sprache](help:option/language), die du gewählt hast, soweit es seine Texte in ihr gibt.
+Sonst tun die Tasten nichts. Die Fenster sind schlichte Werkzeugfenster: Du kannst sie verschieben und ihre Größe ändern. Wie der [Karteneditor](#map-editor) erscheinen sie in der [Sprache](help:option/language), die du gewählt hast, soweit es ihre Texte in ihr gibt. Die Namen aus den Dateien des Spiels (Objekte, Items, Befehle) bleiben so, wie sie dort stehen.
 
 ## Serverfenster (Strg+F1) <!-- #server-window-ctrlf1 -->
 
