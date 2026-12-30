@@ -1,7 +1,7 @@
 ---
 title: Menu principale
 order: 10
-translation-of: a2475eeb98ea
+translation-of: 99e866f1945e
 ---
 
 # Menu principale <!-- #main-menu -->
@@ -61,6 +61,18 @@ Chiudere la finestra di wkbai (con il pulsante di chiusura, con Alt+F4 o con «C
 Se il tuo wkbai include più di una lingua, un pulsante in basso a sinistra mostra quella attuale, con il suo nome in quella lingua. Apre [Opzioni > Sistema](../../options/system.md#language), dove puoi cambiarla.
 
 In una nuova installazione, prima di questo menu può comparire **Scegli la lingua**: wkbai te lo chiede quando non ha una traduzione completa per la lingua di Windows. Fai clic su una lingua per proseguire; Esc non chiude la domanda.
+
+## Nuove versioni <!-- #new-versions -->
+
+Prima del primo menu principale, wkbai può chiederti se deve cercare nuove versioni una volta al giorno. Sia **Sì, una volta al giorno** sia **No** vengono ricordati; Esc rimanda la domanda al prossimo avvio. Puoi cambiare la risposta in [Opzioni > Sistema](../../options/system.md#look-for-new-versions-once-a-day), dove è spiegato anche che cosa viene inviato.
+
+Quando esce una versione più recente, la annuncia un riquadro a destra dei pulsanti:
+
+- **Apri la pagina Nexus** e **Apri la pagina GitHub** aprono nel browser la pagina da cui scaricare la versione. Compaiono solo le pagine che ce l'hanno.
+- **Salta questa versione** nasconde il riquadro finché non ne esce una ancora più recente.
+- **«Non può giocare online con versioni precedenti»:** puoi giocare solo con chi ha aggiornato a sua volta.
+
+Come aggiornare: [Aggiornare wkbai](../../install.md#updating-wkbai).
 
 ## Il marchio wkbai <!-- #the-wkbai-mark -->
 

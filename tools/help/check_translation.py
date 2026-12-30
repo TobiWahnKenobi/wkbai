@@ -84,6 +84,9 @@ def main():
             en, tr = own(read(os.path.join(HELP, "en", page))), own(read(os.path.join(dp, f)))
             bad = []
             fe, ft = facts(en), facts(tr)
+            if a.lang == "es":  # (Spanish writes 2,000 as 2000, and 10,000 with a separator)
+                for f in (fe, ft):
+                    f["numbers"] = collections.Counter(re.sub(r"^(\d)\.(\d{3})$", r"\1\2", n) for n in f["numbers"].elements())
             for k in fe:
                 lost, extra = fe[k] - ft[k], ft[k] - fe[k]
                 if lost or extra:
