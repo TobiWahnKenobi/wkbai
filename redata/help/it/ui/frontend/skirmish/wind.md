@@ -27,7 +27,7 @@ Da dove viene il vento. Un clic passa alla scelta successiva, facendo il giro de
 
 Quanto è forte il vento. Un clic passa alla scelta successiva.
 
-- **In base al tempo** (all'inizio): lo decide il tempo. Calma con la nebbia, leggero con un'ondata di caldo, brezza con tempo sereno o nuvoloso, vivace con pioggia, acquaneve, rovesci e siccità, forte con la pioggia battente, burrasca con temporali, bufere di neve e burrasche. Un clima lo rende più ventoso o più calmo, e i fronti portano raffiche. Quando il tempo cambia, il vento sale o cala di conseguenza in circa 40 secondi, più in fretta se arriva una tempesta. Senza le stagioni lo decide il cielo scelto nella [scheda Stagioni e tempo](weather.md#clouds).
+- **Dal tempo** (all'inizio): lo decide il tempo. Calma con la nebbia, leggero con un'ondata di caldo, brezza con tempo sereno o nuvoloso, vivace con pioggia, acquaneve, rovesci e siccità, forte con la pioggia battente, burrasca con temporali, bufere di neve e burrasche. Un clima lo rende più ventoso o più calmo, e i fronti portano raffiche. Quando il tempo cambia, il vento sale o cala di conseguenza in circa 40 secondi, più in fretta se arriva una tempesta. Senza le stagioni lo decide il cielo scelto nella [scheda Stagioni e tempo](weather.md#clouds).
 - **Calma**, **Leggero**, **Brezza**, **Forte**, **Burrasca**: più o meno quell'intensità per tutta la partita.
 
 In ogni caso l'intensità sale e cala un po' con il passare del tempo, e ci sono raffiche.

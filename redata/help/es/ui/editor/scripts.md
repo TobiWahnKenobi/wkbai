@@ -12,13 +12,13 @@ Un nivel no tiene activadores propios. Nombra un **archivo de datos del juego**,
 
 El editor no escribe activadores. Se escriben en el archivo de datos del juego, fuera de la partida.
 
-## Archivo de datos del juego <!-- #game-set-file -->
+## Datos del juego <!-- #game-set-file -->
 
 El archivo con el que se guarda el nivel. Para cambiarlo, escribe el nuevo y haz clic en **Usar para el nivel guardado**. Los datos del juego en uso no cambian ahora: los nuevos se cargan la próxima vez que se cargue el nivel guardado.
 
 ## Alias <!-- #aliases -->
 
-«Alias (31 declarados en los datos del juego)»: todos los alias que declaran los datos del juego, cada uno con el número de objetos que contiene. **Filtro de alias** acorta la lista. Haz clic en un alias para elegirlo; la línea de debajo dice cuántos objetos contiene y cuántos están seleccionados.
+«Alias (31 declarados en los datos del juego)»: todos los alias que declaran los datos del juego, cada uno con el número de objetos que contiene. **Filtro** acorta la lista. Haz clic en un alias para elegirlo; la línea de debajo dice cuántos objetos contiene y cuántos están seleccionados.
 
 Selecciona primero los objetos, con la herramienta **Seleccionar, mover, girar** del modo [Objetos](objects.md#select-move-turn) o haciendo clic en ellos en el mapa.
 

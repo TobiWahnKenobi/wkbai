@@ -33,11 +33,11 @@ Il numero in ogni riga è la squadra del giocatore: con i clic scorri 1, 2, 3, 4
 
 Rende tua la posizione selezionata. Puoi occuparne una sola: quella che avevi prima resta vuota.
 
-## Espelli generale IA <!-- #kick-ai-general -->
+## Espelli IA <!-- #kick-ai-general -->
 
 Svuota la posizione del generale IA selezionato.
 
-## Aggiungi generale IA <!-- #add-ai-general -->
+## Aggiungi IA <!-- #add-ai-general -->
 
 Mette un generale IA casuale nella posizione selezionata, se è vuota o tua.
 

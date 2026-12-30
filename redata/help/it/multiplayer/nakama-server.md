@@ -278,7 +278,7 @@ Ogni giocatore, compreso il proprietario del server, lo fa una volta sola:
 2. **Server Nakama:** l'indirizzo, per esempio `https://games.example.org` (server a noleggio), `http://203.0.113.5:7350` (il PC di casa di qualcuno) o `http://127.0.0.1:7350` (il server è su questo PC). Sempre con `https://` o `http://`; con la porta, quando non è quella solita.
 3. **Chiave del server Nakama:** la `SERVER_KEY` del file `.env` del server.
 4. **Il suo nome nell'elenco delle partite:** un nome qualsiasi, fino a 40 caratteri, che fa da intestazione alle partite di questo server in Cerca partite, per esempio il nome della tua comunità. Vuoto: «Nakama».
-5. **Partite attraverso il server Nakama:** lascia **Se quella diretta fallisce**.
+5. **Partite attraverso il server Nakama:** lascia **Solo se necessario**.
 6. **Server STUN (indirizzo pubblico):** `games.example.org:3478` se sul server funziona il server STUN; altrimenti lascialo vuoto.
 7. Premi **OK**. wkbai accede subito.
 
@@ -313,7 +313,7 @@ wkbai scrive ciò che succede anche nella console, in righe che cominciano con `
 | (fallito: la connessione in tempo reale: ...) | L'accesso è riuscito, ma la connessione in tempo reale (un WebSocket su `/ws`) no. | Un reverse proxy o un firewall blocca i WebSocket. Il Caddy della cartella `server` li lascia passare. |
 | (fallito: la connessione al server si è interrotta) | Il server si è fermato o la rete è caduta. | Aspetta: wkbai accede di nuovo da solo, riprovando ogni 15 secondi, e rimette nell'elenco una partita che ospiti lì. Se continua, controlla il server. |
 | Le partite compaiono e poi spariscono | L'ospitante ha smesso, o ha perso la connessione al server: gli annunci non riscritti da 60 secondi vengono tralasciati. Conta l'orologio del server, quindi un orologio sbagliato sul PC di un giocatore non ha importanza. | Chiedi all'ospitante. Se offre ancora la partita, questa ricompare appena il suo wkbai ha effettuato di nuovo l'accesso. |
-| Il tentativo di unirsi finisce sempre dopo un po' | Non c'è una connessione diretta, e la ritrasmissione è disattivata o non risponde. | Sul PC di chi si unisce, imposta **Partite attraverso il server Nakama** su **Se quella diretta fallisce** o **Sempre**. |
+| Il tentativo di unirsi finisce sempre dopo un po' | Non c'è una connessione diretta, e la ritrasmissione è disattivata o non risponde. | Sul PC di chi si unisce, imposta **Partite attraverso il server Nakama** su **Solo se necessario** o **Sempre**. |
 | Una partita è grigia, «altra versione» | L'ospitante usa un'altra versione di wkbai. | Entrambi i giocatori devono avere la stessa versione. |
 
 Quando la connessione diretta funziona, unirsi è più rapido e il server ha meno lavoro. Aiutano:

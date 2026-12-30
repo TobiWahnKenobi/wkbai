@@ -54,7 +54,7 @@ Cerca subito le partite, senza aspettare il prossimo aggiornamento dei cinque se
 
 Il nome con cui ti vedono gli altri giocatori, fino a 24 caratteri. Viene ricordato per la prossima volta. Serve sia per ospitare sia per unirsi. L'ospitante toglie dai nomi degli invitati gli a capo e gli altri caratteri di controllo, e gli spazi all'inizio e alla fine; un carattere che non è testo valido (di un client difettoso o estraneo) appare come «?», nei nomi come nella chat.
 
-## Indirizzo ospitante <!-- #host-address -->
+## Indirizzo <!-- #host-address -->
 
 L'indirizzo del computer a cui collegarsi: un nome o un indirizzo IP, con `:port` se l'ospitante non usa la porta abituale 1234 (per esempio `192.168.1.20` o `example.org:1240`). Gli spazi vengono ignorati. Viene ricordato per la prossima volta; Invio in questo campo ti unisce alla partita.
 

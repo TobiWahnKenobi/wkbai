@@ -33,11 +33,11 @@ El número de cada fila es el equipo del jugador: con cada clic pasa por 1, 2, 3
 
 Hace tuya la posición seleccionada. Solo puedes tener una posición: la que tenías antes queda vacía.
 
-## Expulsar general IA <!-- #kick-ai-general -->
+## Expulsar IA <!-- #kick-ai-general -->
 
 Vacía la posición del general IA seleccionado.
 
-## Añadir general IA <!-- #add-ai-general -->
+## Añadir IA <!-- #add-ai-general -->
 
 Pone un general IA aleatorio en la posición seleccionada, si está vacía o es la tuya.
 

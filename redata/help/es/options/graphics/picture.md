@@ -66,7 +66,7 @@ La intensidad de los rayos de sol entre las sombras de las nubes, con [Nubes](sk
 
 ## Restablecer la imagen <!-- #reset-picture -->
 
-Devuelve los ajustes de la imagen a sus valores predeterminados: Exposición, Brillo, Contraste, Saturación, Viveza, Contraste de cine, Temperatura de color y Tinte, Sombras, Tonos medios y Luces altas, Viñeteado, Grano de película y Rayos de luz, además del [umbral y la intensidad del resplandor](effects.md#bloom-threshold). Los interruptores (Aspecto HDR, Adaptación del ojo, Salida HDR) se quedan como están; el botón [Predeterminado](../index.md#default) de la página también los restablece. Cancelar lo deshace, como cualquier cambio.
+Devuelve los ajustes de la imagen a sus valores predeterminados: Exposición, Brillo, Contraste, Saturación, Viveza, Contraste de cine, Temperatura de color y Tinte, Sombras, Tonos medios y Luces altas, Viñeteado, Grano de película y Rayos de luz, además del [umbral y la intensidad del resplandor](effects.md#bloom-threshold). Los interruptores (Aspecto HDR, Adaptación del ojo, Salida HDR) se quedan como están; el botón [Por defecto](../index.md#default) de la página también los restablece. Cancelar lo deshace, como cualquier cambio.
 
 ## Salida HDR (HDR10) <!-- #hdr-output-hdr10 -->
 

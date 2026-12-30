@@ -12,7 +12,7 @@ Un livello non ha trigger propri. Indica un **file dei dati di gioco**, ed è qu
 
 L'editor non scrive i trigger. Li scrivi tu nel file dei dati di gioco, fuori dal gioco.
 
-## File dei dati di gioco <!-- #game-set-file -->
+## Dati di gioco <!-- #game-set-file -->
 
 Il file con cui viene salvato il livello. Per cambiarlo, scrivi il nuovo file e fai clic su **Usa per il livello salvato**. I dati di gioco in uso non cambiano subito: quelli nuovi verranno caricati la prossima volta che si carica il livello salvato.
 

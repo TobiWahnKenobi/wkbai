@@ -35,7 +35,7 @@ Haz clic en el botón de una tecla: muestra «Pulsa una tecla…». Pulsa la tec
 
 Aparece mientras se espera una tecla: deja ese hueco sin ninguna tecla.
 
-## Predeterminado <!-- #default -->
+## Por defecto <!-- #default -->
 
 Devuelve a la acción sus dos teclas originales. Aparece en gris si ya tiene las predeterminadas.
 

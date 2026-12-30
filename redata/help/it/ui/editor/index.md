@@ -72,9 +72,9 @@ La visuale si muove come nel gioco: vedi [la visuale](../../controls/camera.md).
 
 Quando il mouse è sopra la finestra dell'editor, clic e pennelli non raggiungono la mappa. Mentre scrivi in un campo di testo i tasti non agiscono. Questi tasti si possono cambiare: vedi [l'elenco dei tasti](../../controls/keys.md#map-editor-f8) e [cambiare i tasti](../../controls/keys.md#changing-the-keys).
 
-## Nome della mappa <!-- #map-name -->
+## Nome mappa <!-- #map-name -->
 
-**Nome della mappa** è il nome con cui viene salvata la tua mappa (all'inizio «My map»). È anche il nome che ha nell'elenco dell'[editor di mappe](../frontend/map-editor.md) e in Schermaglia.
+**Nome mappa** è il nome con cui viene salvata la tua mappa (all'inizio «My map»). È anche il nome che ha nell'elenco dell'[editor di mappe](../frontend/map-editor.md) e in Schermaglia.
 
 - Un nome non può contenere `\ / : * ? " < > |`.
 - Un nome nella forma **«4 Player Green Vale»** dà alla tua mappa quattro posizioni di partenza nella sala. Vedi [Il nome giusto per Schermaglia](saving.md#name-it-for-skirmish).

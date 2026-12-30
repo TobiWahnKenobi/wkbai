@@ -72,9 +72,9 @@ La cámara se mueve como en el juego: consulta [la cámara](../../controls/camer
 
 Mientras el ratón está sobre la ventana del editor, los clics y los pinceles no llegan al mapa. Las teclas no actúan mientras escribes en un campo de texto. Puedes cambiar estas teclas: consulta [la lista de teclas](../../controls/keys.md#map-editor-f8) y [cómo cambiar las teclas](../../controls/keys.md#changing-the-keys).
 
-## Nombre del mapa <!-- #map-name -->
+## Nombre <!-- #map-name -->
 
-**Nombre del mapa** es el nombre con el que se guarda tu mapa (al principio, «My map»). También es el que lleva en la lista del [editor de mapas](../frontend/map-editor.md) y en Escaramuza.
+**Nombre** es el nombre con el que se guarda tu mapa (al principio, «My map»). También es el que lleva en la lista del [editor de mapas](../frontend/map-editor.md) y en Escaramuza.
 
 - El nombre no puede contener `\ / : * ? " < > |`.
 - Un nombre con la forma **«4 Player Green Vale»** da a tu mapa cuatro posiciones iniciales en la sala. Consulta [Un nombre para Escaramuza](saving.md#name-it-for-skirmish).

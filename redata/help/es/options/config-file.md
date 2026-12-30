@@ -84,7 +84,7 @@ Tu nombre en multijugador; se fija en la [pantalla Multijugador](../ui/frontend/
 
 ## joinAddress <!-- #joinaddress -->
 
-La última dirección a la que te uniste; se fija en [Dirección del anfitrión](../ui/frontend/multiplayer/index.md#host-address), en la pantalla Multijugador. Valor predeterminado: `localhost`.
+La última dirección a la que te uniste; se fija en [Dirección](../ui/frontend/multiplayer/index.md#host-address), en la pantalla Multijugador. Valor predeterminado: `localhost`.
 
 ## hostPort <!-- #hostport -->
 

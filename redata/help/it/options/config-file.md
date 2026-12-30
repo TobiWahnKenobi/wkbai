@@ -84,7 +84,7 @@ Il tuo nome nelle partite multigiocatore; lo imposta la [schermata Multigiocator
 
 ## joinAddress <!-- #joinaddress -->
 
-L'ultimo indirizzo a cui ti sei unito; lo imposta [Indirizzo ospitante](../ui/frontend/multiplayer/index.md#host-address) nella schermata Multigiocatore. Predefinito `localhost`.
+L'ultimo indirizzo a cui ti sei unito; lo imposta [Indirizzo](../ui/frontend/multiplayer/index.md#host-address) nella schermata Multigiocatore. Predefinito `localhost`.
 
 ## hostPort <!-- #hostport -->
 

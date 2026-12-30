@@ -10,7 +10,7 @@ Con los botones de la parte inferior de la [ventana del editor de mapas](index.m
 
 ## Guardar el mapa <!-- #save-map -->
 
-Guarda el mapa con el **Nombre del mapa** como un mapa tuyo, en el [formato de mapas](map-format.md) propio de wkbai: una sola carpeta, `My map.wkbai`, que contiene el mapa y su nivel. Lo confirma el mensaje «Guardado: Maps\My map.wkbai (en Escaramuza)».
+Guarda el mapa con el **Nombre** como un mapa tuyo, en el [formato de mapas](map-format.md) propio de wkbai: una sola carpeta, `My map.wkbai`, que contiene el mapa y su nivel. Lo confirma el mensaje «Guardado: Maps\My map.wkbai (en Escaramuza)».
 
 - El mapa que abriste se queda como estaba. Si vuelves a guardar con el mismo nombre, se actualiza lo que guardaste antes.
 - La carpeta mantiene lo que has cambiado a mano separado de aquello con lo que empezó el mapa: tus trazos de altura, las casillas que has pintado, los objetos que has colocado, movido o eliminado, y el agua. Las herramientas para creadores que reconstruyen el mapa a partir de sus reglas conservan tus cambios a mano.
@@ -50,7 +50,7 @@ El mapa mantiene su tamaño, su cielo y sus texturas. **Vaciar el mapa** lo hace
 
 Crea un mapa nuevo y vacío de cualquier tamaño y lo abre en el editor.
 
-1. Escribe primero el nombre en **Nombre del mapa**: el mapa nuevo se guarda con él.
+1. Escribe primero el nombre en **Nombre**: el mapa nuevo se guarda con él.
 2. Haz clic en **Nuevo mapa de otro tamaño…**
 3. Indica **Ancho (casillas de 5 m)** y **Alto (casillas de 5 m)**: de 16 a 1024 casillas cada uno (al principio, el tamaño del mapa abierto). 128 casillas son 640 m.
 4. Haz clic en **Crear**.

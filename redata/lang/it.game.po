@@ -6392,7 +6392,7 @@ msgstr "Valakia"
 #, machine
 msgctxt "566082560c3c5296"
 msgid "FRONT_END_CHAT_ADD_AI_GENERAL"
-msgstr "Aggiungi generale IA"
+msgstr "Aggiungi IA"
 
 #, machine
 msgctxt "2c71e072ea081f3c"
@@ -6452,7 +6452,7 @@ msgstr "<Posto per giocatore umano>"
 #, machine
 msgctxt "3230447457ae26db"
 msgid "FRONT_END_CHAT_KICK_GENERAL"
-msgstr "Espelli generale IA"
+msgstr "Espelli IA"
 
 #, machine
 msgctxt "9fba35655940f968"

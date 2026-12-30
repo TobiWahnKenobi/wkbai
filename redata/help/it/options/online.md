@@ -38,11 +38,11 @@ Il titolo sotto cui compaiono le partite del server in Cerca partite, e il nome 
 
 Come viaggia il traffico di rete di una partita dopo che l'hai trovata:
 
-- **Se quella diretta fallisce** (predefinito): i computer si collegano direttamente; se non ci riescono entro circa nove secondi (alcuni router lo impediscono), il traffico della partita passa invece dal server Nakama.
+- **Solo se necessario** (predefinito): i computer si collegano direttamente; se non ci riescono entro circa nove secondi (alcuni router lo impediscono), il traffico della partita passa invece dal server Nakama.
 - **Sempre:** sempre attraverso il server. È più lento, ma funziona dietro qualsiasi router.
 - **Mai:** solo direttamente. Se non si stabilisce una connessione diretta, non puoi unirti.
 
-Qui l'impostazione dell'ospitante non conta: decide quella di chi si unisce. Le partite che passano dal server vi scaricano tutto il loro traffico, quindi il proprietario potrebbe chiederti di lasciare **Se quella diretta fallisce**.
+Qui l'impostazione dell'ospitante non conta: decide quella di chi si unisce. Le partite che passano dal server vi scaricano tutto il loro traffico, quindi il proprietario potrebbe chiederti di lasciare **Solo se necessario**.
 
 ## Server STUN (indirizzo pubblico) <!-- #stun-server-public-address -->
 

@@ -884,7 +884,7 @@ msgstr "Pájaro carpintero"
 #, machine
 msgctxt "dev.calls"
 msgid "Calls"
-msgstr "Llamadas"
+msgstr "N.º"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -1522,7 +1522,7 @@ msgstr "GPU: esta API gráfica no mide tiempos"
 #, machine
 msgctxt "dev.gpu-peak"
 msgid "GPU peak"
-msgstr "Pico de GPU"
+msgstr "Pico GPU"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2651,8 +2651,8 @@ msgctxt "dev.timings.behind"
 msgid "GPU times {n} frame behind"
 msgid_plural "GPU times {n} frames behind"
 msgstr[0] "Tiempos de GPU con {n} fotograma de retraso"
-msgstr[1] "Tiempos de GPU con {n} fotogramas de retraso"
-msgstr[2] "Tiempos de GPU con {n} de fotogramas de retraso"
+msgstr[1] "Tiempos de GPU con {n} de fotogramas de retraso"
+msgstr[2] "Tiempos de GPU con {n} fotogramas de retraso"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2672,8 +2672,8 @@ msgctxt "dev.timings.gap"
 msgid "No new GPU times for {n} frame"
 msgid_plural "No new GPU times for {n} frames"
 msgstr[0] "Sin tiempos de GPU nuevos desde hace {n} fotograma"
-msgstr[1] "Sin tiempos de GPU nuevos desde hace {n} fotogramas"
-msgstr[2] "Sin tiempos de GPU nuevos desde hace {n} de fotogramas"
+msgstr[1] "Sin tiempos de GPU nuevos desde hace {n} de fotogramas"
+msgstr[2] "Sin tiempos de GPU nuevos desde hace {n} fotogramas"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2711,8 +2711,8 @@ msgctxt "dev.timings.timed"
 msgid "{timed} of {n} frame timed"
 msgid_plural "{timed} of {n} frames timed"
 msgstr[0] "{timed} de {n} fotograma medido"
-msgstr[1] "{timed} de {n} fotogramas medidos"
-msgstr[2] "{timed} de {n} de fotogramas medidos"
+msgstr[1] "{timed} de {n} de fotogramas medidos"
+msgstr[2] "{timed} de {n} fotogramas medidos"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2928,7 +2928,7 @@ msgstr "Efectos del tiempo y las estaciones"
 #, machine
 msgctxt "dev.weather-auto"
 msgid "Auto (as the season brings it)"
-msgstr "Automático (según la estación)"
+msgstr "Auto (según la estación)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -3084,7 +3084,7 @@ msgstr "«{alias}» vaciado"
 #, machine
 msgctxt "editor.alias-filter"
 msgid "Alias filter"
-msgstr "Filtro de alias"
+msgstr "Filtro"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3092,8 +3092,8 @@ msgctxt "editor.alias-objects"
 msgid "{alias}: {n} object; {chosen} selected"
 msgid_plural "{alias}: {n} objects; {chosen} selected"
 msgstr[0] "{alias}: {n} objeto; {chosen} seleccionado"
-msgstr[1] "{alias}: {n} objetos; {chosen} seleccionados"
-msgstr[2] "{alias}: {n} de objetos; {chosen} seleccionados"
+msgstr[1] "{alias}: {n} de objetos; {chosen} seleccionados"
+msgstr[2] "{alias}: {n} objetos; {chosen} seleccionados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3149,8 +3149,8 @@ msgctxt "editor.blank-made"
 msgid "Blank map: {n} object removed, the ground flat with {texture}. Save it under a new name."
 msgid_plural "Blank map: {n} objects removed, the ground flat with {texture}. Save it under a new name."
 msgstr[0] "Mapa vacío: {n} objeto eliminado, el suelo llano con {texture}. Guárdalo con un nombre nuevo."
-msgstr[1] "Mapa vacío: {n} objetos eliminados, el suelo llano con {texture}. Guárdalo con un nombre nuevo."
-msgstr[2] "Mapa vacío: {n} de objetos eliminados, el suelo llano con {texture}. Guárdalo con un nombre nuevo."
+msgstr[1] "Mapa vacío: {n} de objetos eliminados, el suelo llano con {texture}. Guárdalo con un nombre nuevo."
+msgstr[2] "Mapa vacío: {n} objetos eliminados, el suelo llano con {texture}. Guárdalo con un nombre nuevo."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3492,7 +3492,7 @@ msgstr "Un día de juego de {minutes} minutos: {summer} min de luz en pleno vera
 #, machine
 msgctxt "editor.game-set-file"
 msgid "Game set file"
-msgstr "Archivo de datos del juego"
+msgstr "Datos del juego"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3644,8 +3644,8 @@ msgctxt "editor.lakes"
 msgid "{n} lake (the original game sees the first 63)"
 msgid_plural "{n} lakes (the original game sees the first 63)"
 msgstr[0] "{n} lago (el juego original ve los 63 primeros)"
-msgstr[1] "{n} lagos (el juego original ve los 63 primeros)"
-msgstr[2] "{n} de lagos (el juego original ve los 63 primeros)"
+msgstr[1] "{n} de lagos (el juego original ve los 63 primeros)"
+msgstr[2] "{n} lagos (el juego original ve los 63 primeros)"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3699,7 +3699,7 @@ msgstr "No se ha podido crear el mapa nuevo"
 #, machine
 msgctxt "editor.map-name"
 msgid "Map name"
-msgstr "Nombre del mapa"
+msgstr "Nombre"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3761,8 +3761,8 @@ msgctxt "editor.moved"
 msgid "Moved {n} object"
 msgid_plural "Moved {n} objects"
 msgstr[0] "{n} objeto movido"
-msgstr[1] "{n} objetos movidos"
-msgstr[2] "{n} de objetos movidos"
+msgstr[1] "{n} de objetos movidos"
+msgstr[2] "{n} objetos movidos"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4130,8 +4130,8 @@ msgctxt "editor.region-row"
 msgid "{name} - {kind}, {n} cell"
 msgid_plural "{name} - {kind}, {n} cells"
 msgstr[0] "{name} – {kind}, {n} celda"
-msgstr[1] "{name} – {kind}, {n} celdas"
-msgstr[2] "{name} – {kind}, {n} de celdas"
+msgstr[1] "{name} – {kind}, {n} de celdas"
+msgstr[2] "{name} – {kind}, {n} celdas"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4187,8 +4187,8 @@ msgctxt "editor.removed"
 msgid "Removed {n} object"
 msgid_plural "Removed {n} objects"
 msgstr[0] "{n} objeto eliminado"
-msgstr[1] "{n} objetos eliminados"
-msgstr[2] "{n} de objetos eliminados"
+msgstr[1] "{n} de objetos eliminados"
+msgstr[2] "{n} objetos eliminados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4568,8 +4568,8 @@ msgctxt "editor.turned"
 msgid "Turned {n} object"
 msgid_plural "Turned {n} objects"
 msgstr[0] "{n} objeto girado"
-msgstr[1] "{n} objetos girados"
-msgstr[2] "{n} de objetos girados"
+msgstr[1] "{n} de objetos girados"
+msgstr[2] "{n} objetos girados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4631,8 +4631,8 @@ msgctxt "editor.waterfalls-placed"
 msgid "{n} waterfall placed"
 msgid_plural "{n} waterfalls placed"
 msgstr[0] "{n} cascada colocada"
-msgstr[1] "{n} cascadas colocadas"
-msgstr[2] "{n} de cascadas colocadas"
+msgstr[1] "{n} de cascadas colocadas"
+msgstr[2] "{n} cascadas colocadas"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4640,8 +4640,8 @@ msgctxt "editor.waterway-points"
 msgid "Waterway {number}: {n} point"
 msgid_plural "Waterway {number}: {n} points"
 msgstr[0] "Curso de agua {number}: {n} punto"
-msgstr[1] "Curso de agua {number}: {n} puntos"
-msgstr[2] "Curso de agua {number}: {n} de puntos"
+msgstr[1] "Curso de agua {number}: {n} de puntos"
+msgstr[2] "Curso de agua {number}: {n} puntos"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4679,8 +4679,8 @@ msgctxt "editor.zone-row"
 msgid "{name} - {type}, {n} tile"
 msgid_plural "{name} - {type}, {n} tiles"
 msgstr[0] "{name} – {type}, {n} casilla"
-msgstr[1] "{name} – {type}, {n} casillas"
-msgstr[2] "{name} – {type}, {n} de casillas"
+msgstr[1] "{name} – {type}, {n} de casillas"
+msgstr[2] "{name} – {type}, {n} casillas"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -5046,7 +5046,7 @@ msgstr "Día (min)"
 #, machine
 msgctxt "fe.default"
 msgid "Default"
-msgstr "Predeterminado"
+msgstr "Por defecto"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5166,7 +5166,7 @@ msgstr "Ocultar bloqueadas"
 #, machine
 msgctxt "fe.host-address"
 msgid "Host address"
-msgstr "Dirección del anfitrión"
+msgstr "Dirección"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5546,8 +5546,8 @@ msgctxt "fe.spectator-places-free"
 msgid "{n} spectator place free"
 msgid_plural "{n} spectator places free"
 msgstr[0] "{n} plaza de espectador libre"
-msgstr[1] "{n} plazas de espectador libres"
-msgstr[2] "{n} de plazas de espectador libres"
+msgstr[1] "{n} de plazas de espectador libres"
+msgstr[2] "{n} plazas de espectador libres"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -6040,6 +6040,54 @@ msgstr "desincronizado con el anfitrión en el paso {step}: este equipo ha salid
 msgctxt "host.desync-left-ai"
 msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
 msgstr "desincronizado con el anfitrión en el paso {step}: este equipo ha salido de la partida y un general IA juega en su lugar"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-needs-ids"
+msgid "needs the product's ids from Epic's Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+msgstr "hacen falta los identificadores del producto, del Developer Portal de Epic (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-device"
+msgid "no device id: {code}"
+msgstr "sin identificador de dispositivo: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-platform"
+msgid "the platform wasn't created (are the product's ids right?)"
+msgstr "no se ha creado la plataforma (¿son correctos los identificadores del producto?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-sdk"
+msgid "built without the Epic Online Services SDK (see docs/engine/matchmaking.md)"
+msgstr "compilado sin el SDK de Epic Online Services (consulta docs/engine/matchmaking.md)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-user"
+msgid "creating the user failed: {code}"
+msgstr "no se ha podido crear el usuario: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sdk-start"
+msgid "the SDK didn't start: {code}"
+msgstr "el SDK no se ha iniciado: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sign-in-failed"
+msgid "sign-in failed: {code}"
+msgstr "no se ha podido iniciar sesión: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-signing-in"
+msgid "signing in"
+msgstr "iniciando sesión"
 
 #: wkbai/HostText.cpp
 #, machine

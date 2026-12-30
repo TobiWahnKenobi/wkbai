@@ -48,9 +48,9 @@ Cada grupo recuerda la página que tenías abierta en él. Algunos ajustes no ti
 - **Aceptar** guarda todos los cambios en el archivo de ajustes `wkconfig.json` y aplica los que lo necesitan, como los volúmenes de sonido, Ampliar el mapa y los ajustes en línea.
 - **Cancelar** (o Esc) deja todos los ajustes como estaban cuando abriste las Opciones, teclas incluidas.
 
-## Predeterminado <!-- #default -->
+## Por defecto <!-- #default -->
 
-En todas las páginas de Gráficos salvo Calidad, el botón **Predeterminado**, abajo a la izquierda, devuelve los ajustes de esa página a los valores predeterminados de wkbai. No son los ajustes de tu [calidad gráfica](graphics/quality.md): para recuperar estos, vuelve a elegir la calidad. Las demás páginas se quedan como están. Aceptar conserva el cambio; Cancelar lo deshace junto con el resto.
+En todas las páginas de Gráficos salvo Calidad, el botón **Por defecto**, abajo a la izquierda, devuelve los ajustes de esa página a los valores predeterminados de wkbai. No son los ajustes de tu [calidad gráfica](graphics/quality.md): para recuperar estos, vuelve a elegir la calidad. Las demás páginas se quedan como están. Aceptar conserva el cambio; Cancelar lo deshace junto con el resto.
 
 ## Por dónde empezar con los gráficos <!-- #where-to-start-with-graphics -->
 

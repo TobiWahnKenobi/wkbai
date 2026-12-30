@@ -18,7 +18,7 @@ El editor no puede añadir ni quitar jugadores, así que tu mapa tendrá los del
 
 ## 2. Pon nombre a tu mapa <!-- #2-name-your-map -->
 
-En la parte inferior de la ventana, escribe un nombre en **Nombre del mapa**. Empieza por el número de jugadores y la palabra inglesa «Player», por ejemplo **2 Player Green Vale**. Así, Escaramuza le da dos posiciones iniciales ([por qué](saving.md#name-it-for-skirmish)).
+En la parte inferior de la ventana, escribe un nombre en **Nombre**. Empieza por el número de jugadores y la palabra inglesa «Player», por ejemplo **2 Player Green Vale**. Así, Escaramuza le da dos posiciones iniciales ([por qué](saving.md#name-it-for-skirmish)).
 
 ## 3. Despeja el terreno <!-- #3-clear-the-land -->
 

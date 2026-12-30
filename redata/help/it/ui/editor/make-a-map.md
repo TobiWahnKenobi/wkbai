@@ -18,7 +18,7 @@ L'editor non può aggiungere né togliere giocatori, quindi la tua mappa ha i gi
 
 ## 2. Dai un nome alla mappa <!-- #2-name-your-map -->
 
-In basso nella finestra, scrivi un nome in **Nome della mappa**. Comincia con il numero di giocatori e la parola «Player», per esempio **2 Player Green Vale**. In Schermaglia avrà allora due posizioni di partenza ([perché](saving.md#name-it-for-skirmish)).
+In basso nella finestra, scrivi un nome in **Nome mappa**. Comincia con il numero di giocatori e la parola «Player», per esempio **2 Player Green Vale**. In Schermaglia avrà allora due posizioni di partenza ([perché](saving.md#name-it-for-skirmish)).
 
 ## 3. Sgombera il terreno <!-- #3-clear-the-land -->
 

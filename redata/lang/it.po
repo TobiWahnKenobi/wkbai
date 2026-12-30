@@ -818,7 +818,7 @@ msgstr "In base alla nuvolosità"
 #, machine
 msgctxt "dev.by-the-weather"
 msgid "By the weather"
-msgstr "In base al tempo"
+msgstr "Dal tempo"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -884,7 +884,7 @@ msgstr "Picchio"
 #, machine
 msgctxt "dev.calls"
 msgid "Calls"
-msgstr "Chiamate"
+msgstr "N."
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2928,7 +2928,7 @@ msgstr "Effetti del tempo e delle stagioni"
 #, machine
 msgctxt "dev.weather-auto"
 msgid "Auto (as the season brings it)"
-msgstr "Automatico (secondo la stagione)"
+msgstr "Auto (secondo la stagione)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -3492,7 +3492,7 @@ msgstr "Un giorno di gioco di {minutes} minuti: {summer} min di luce al solstizi
 #, machine
 msgctxt "editor.game-set-file"
 msgid "Game set file"
-msgstr "File dei dati di gioco"
+msgstr "Dati di gioco"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3699,7 +3699,7 @@ msgstr "Creazione della nuova mappa non riuscita"
 #, machine
 msgctxt "editor.map-name"
 msgid "Map name"
-msgstr "Nome della mappa"
+msgstr "Nome mappa"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -5166,7 +5166,7 @@ msgstr "Nascondi protette"
 #, machine
 msgctxt "fe.host-address"
 msgid "Host address"
-msgstr "Indirizzo ospitante"
+msgstr "Indirizzo"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5703,7 +5703,7 @@ msgstr "Guarda"
 #, machine
 msgctxt "fe.watch-relay"
 msgid "Watch (relay)"
-msgstr "Guarda (ritrasmissione)"
+msgstr "Guarda (relay)"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -6040,6 +6040,54 @@ msgstr "sincronia con l'ospitante persa al passo {step}: questo computer ha lasc
 msgctxt "host.desync-left-ai"
 msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
 msgstr "sincronia con l'ospitante persa al passo {step}: questo computer ha lasciato la partita, un generale IA gioca al suo posto"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-needs-ids"
+msgid "needs the product's ids from Epic's Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+msgstr "servono gli ID del prodotto, dal Developer Portal di Epic (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-device"
+msgid "no device id: {code}"
+msgstr "nessun ID del dispositivo: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-platform"
+msgid "the platform wasn't created (are the product's ids right?)"
+msgstr "la piattaforma non è stata creata (gli ID del prodotto sono giusti?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-sdk"
+msgid "built without the Epic Online Services SDK (see docs/engine/matchmaking.md)"
+msgstr "compilato senza l'SDK di Epic Online Services (vedi docs/engine/matchmaking.md)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-user"
+msgid "creating the user failed: {code}"
+msgstr "la creazione dell'utente non è riuscita: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sdk-start"
+msgid "the SDK didn't start: {code}"
+msgstr "l'SDK non si è avviato: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sign-in-failed"
+msgid "sign-in failed: {code}"
+msgstr "l'accesso non è riuscito: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-signing-in"
+msgid "signing in"
+msgstr "accesso in corso"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -10031,7 +10079,7 @@ msgstr "Sempre"
 #, machine
 msgctxt "option.nakamaRelay=If direct fails"
 msgid "If direct fails"
-msgstr "Se quella diretta fallisce"
+msgstr "Solo se necessario"
 
 #: the options and keys
 #, machine
@@ -12380,7 +12428,7 @@ msgstr "Brezza"
 #, machine
 msgctxt "wind.strength.by-the-weather"
 msgid "By the weather"
-msgstr "In base al tempo"
+msgstr "Dal tempo"
 
 #: redata/FrontEndUI.lua
 #, machine

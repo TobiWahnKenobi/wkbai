@@ -10,7 +10,7 @@ I pulsanti in basso nella [finestra dell'editor di mappe](index.md#the-map-edito
 
 ## Salva mappa <!-- #save-map -->
 
-Salva la mappa con il **Nome della mappa** come mappa tua, nel [formato di mappa](map-format.md) proprio di wkbai: un'unica cartella, `My map.wkbai`, che contiene la mappa e il suo livello. Lo conferma «Salvato: Maps\My map.wkbai (in Schermaglia)».
+Salva la mappa con il **Nome mappa** come mappa tua, nel [formato di mappa](map-format.md) proprio di wkbai: un'unica cartella, `My map.wkbai`, che contiene la mappa e il suo livello. Lo conferma «Salvato: Maps\My map.wkbai (in Schermaglia)».
 
 - La mappa che hai aperto resta com'era. Salvando di nuovo con lo stesso nome aggiorni il salvataggio precedente.
 - La cartella tiene ciò che hai modificato a mano separato da ciò che la mappa era all'inizio: le pennellate sulle altezze, le caselle dipinte, gli oggetti posizionati, spostati o rimossi, e l'acqua. Gli strumenti di chi crea mappe, che rigenerano la mappa dalle sue regole, conservano le modifiche fatte a mano.
@@ -50,7 +50,7 @@ La mappa mantiene dimensioni, cielo e texture. **Svuota la mappa** procede; **An
 
 Crea una nuova mappa vuota di qualsiasi dimensione e la apre nell'editor.
 
-1. Per prima cosa scrivi il nome della mappa in **Nome della mappa**: la nuova mappa viene salvata con quello.
+1. Per prima cosa scrivi il nome della mappa in **Nome mappa**: la nuova mappa viene salvata con quello.
 2. Fai clic su **Nuova mappa di altre dimensioni…**
 3. Imposta **Larghezza (caselle da 5 m)** e **Altezza (caselle da 5 m)**: da 16 a 1024 caselle ciascuna (all'inizio le dimensioni della mappa aperta). 128 caselle sono 640 m.
 4. Fai clic su **Crea**.

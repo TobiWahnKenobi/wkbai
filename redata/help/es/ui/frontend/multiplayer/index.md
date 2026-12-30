@@ -54,7 +54,7 @@ Busca partidas de inmediato, sin esperar a la siguiente actualización de cada c
 
 Tu nombre para los demás jugadores, de hasta 24 caracteres. Se conserva para la próxima vez. Hace falta para crear una partida y para unirse. El anfitrión guarda el nombre de cada invitado sin saltos de línea ni otros caracteres de control y sin espacios en los extremos; un carácter que no sea texto válido (de un cliente defectuoso o ajeno) aparece como «?», tanto en los nombres como en el chat.
 
-## Dirección del anfitrión <!-- #host-address -->
+## Dirección <!-- #host-address -->
 
 La dirección del equipo al que quieres unirte: un nombre o una dirección IP, con `:port` si el anfitrión no usa el puerto habitual, el 1234 (por ejemplo, `192.168.1.20` o `example.org:1240`). Los espacios se ignoran. Se conserva para la próxima vez; con Intro en este campo te unes.
 
