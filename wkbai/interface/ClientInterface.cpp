@@ -8298,6 +8298,9 @@ void ClientInterface::iter()
 		PROFILE_SCOPE("Ground weather");
 		DrawGroundWeather(gfx, client, client->camera);
 	}
+	// "Clouds from above": the clouds below the horizon, over the land (only with the camera above them)
+	if (skyRenderer)
+		skyRenderer->drawOver();
 
 	if (particleRenderer && particlesContainer) {
 		ZoneScopedN("Particles");

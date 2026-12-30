@@ -93,6 +93,9 @@ cbuffer CloudBuffer
 	// (altostratus, 0-1: HighClouds); w: 1 the clouds are drawn for a camera above them too
 	// (RenderSettings::cloudsFromAbove)
 	float4 CloudLayers;
+	// the scene's depth to a distance (PS_CloudsOver: where the land ends the clouds' march): the
+	// projection's m33 and m43
+	float4 CloudView;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -925,7 +928,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 464;
+	cb.Size = 480;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -1463,7 +1466,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		}
 	}
 	const float cloudMapOn = CloudOld(7) ? 0.0f : env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
-	const float data[116] = {
+	const float data[120] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1493,8 +1496,9 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.cloudMapCentre[0], env.cloudMapCentre[1], cloudMapOn, rs.cloudQuality >= 2 ? 1.0f : 0.0f,
 		(float)s_aloftDrift[0], (float)s_aloftDrift[1], windWay.x * lean, windWay.z * lean,
 		CloudOld(18) ? 0.0f : 0.42f, 800.0f - 260.0f * veilSheet, ramp(0.6f, 1.0f, s_veils), rs.cloudsAbove() ? 1.0f : 0.0f,
+		camera.projMatrix._33, camera.projMatrix._43, 0.0f, 0.0f,
 	};
-	static_assert(sizeof(data) <= 464, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 480, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }
