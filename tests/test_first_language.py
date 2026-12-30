@@ -68,6 +68,10 @@ class FirstLanguage(unittest.TestCase):
         return log, self.path.read_text(encoding='utf-8') != text
 
     def test_asked_once(self):
+        # (English, German and French on the screen, whatever other translations there are: SECOND is German)
+        for po in (self.dir / 'redata' / 'lang').glob('*.po'):
+            if po.name.split('.')[0] not in ('de', 'fr'):
+                po.unlink()
         self.config(language='auto', testSystemLanguage='fr')
         log, _ = self.start('asked')
         self.assertIn(ASKED, log)
