@@ -851,7 +851,7 @@ Screens.load = {
 			recordings = getRecordings()
 			for i, r in ipairs(recordings) do
 				saves[i] = r.folder
-				names[i] = { r.name, YELLOW, columns = { { r.map, L(REPLAY_COLUMNS[2][2]), WHITE },
+				names[i] = { r.name, YELLOW, columns = { { FE_Help.mapName(r.map), L(REPLAY_COLUMNS[2][2]), WHITE },
 					{ r.date, L(REPLAY_COLUMNS[3][2]), GREY }, { lengthText(r.length), L(REPLAY_COLUMNS[4][2]), WHITE } } }
 			end
 		else
@@ -979,6 +979,23 @@ local function isStoryLevel(level)
 		or string.match(base, "^level %d+ %- ") ~= nil
 end
 
+-- An original map's name in the player's language, from its file's name or its title in a list
+-- ("2 Player 4 Peaks" or "4 Peaks (2)" -> TWO_PLAYERS_FOUR_PEAKS); in English, and for any other
+-- map, as it is
+function FE_Help.mapName(shown)
+	local _, _, _, _, code = getLanguage()
+	if code == "en" then return shown end
+	local players, name = string.match(shown, "^(%d+) Player (.+)$")
+	if not players then name, players = string.match(shown, "^(.+) %((%d+)%)$") end
+	local COUNTS = { "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT" }
+	if not players or not COUNTS[tonumber(players)] then return shown end
+	name = string.gsub(name, "^%d+", function(n) return COUNTS[tonumber(n)] end)
+	local key = COUNTS[tonumber(players)] .. "_PLAYERS_" .. string.gsub(string.gsub(string.upper(name), "'", ""), " ", "_")
+	if key == "FOUR_PLAYERS_FOUR_ISLANDS" then key = "FOUR_PLAYERS_FOUR_ISLES" end
+	local translated = getText(key)
+	return translated ~= key and translated ~= "" and translated or shown
+end
+
 -- A level as the skirmish list names it: "2 Player 4 Peaks.lvl" -> "4 Peaks (2)",
 -- "CH2_Angland_Multi.lvl" -> "Angland (3)" (FRONT_END_CAMPAIGN_MAP_Angland), others as they are
 local function levelDisplayName(level)
@@ -1031,7 +1048,7 @@ local function levelList(filter)
 		elseif players then
 			if wanted(players) then
 				levels[#levels + 1] = l
-				names[#names + 1] = name .. " (" .. players .. ")"
+				names[#names + 1] = FE_Help.mapName(name .. " (" .. players .. ")")
 			end
 		elseif province then
 			local isMulti = string.match(base, "_[Mm]ulti$") ~= nil
@@ -1554,7 +1571,7 @@ local function settingsTab()
 	panel(X(106), Y(123), L(742), L(364))
 	-- the map's image, square and centred (the original letterboxes it the same way)
 	if skirmish.level and not drawLevelPreview(skirmish.level, X(106) + (L(742) - L(364)) / 2, Y(123), L(364), L(364)) then
-		local name = levelDisplayName(skirmish.level)
+		local name = FE_Help.mapName(levelDisplayName(skirmish.level))
 		centredText(FONT_BUTTON, name, X(106), Y(123), L(742), L(364), WHITE)
 	end
 	if button(T("FRONT_END_SETTINGS_MAP_ALL"), X(965), Y(127), L(680), L(30), true, skirmish.playerFilter == 0) then
@@ -2064,7 +2081,7 @@ local function offerRow(x, y)
 			request("host_offer", table.concat(ids, ","))
 		end
 		local label = s.title
-		if not ready then label = label .. " (" .. s.state .. ")" end
+		if not ready then label = label .. " (" .. s.stateLabel .. ")" end
 		drawText(FONT_LIST, x + L(28), y + L(4), label, ready and YELLOW or GREY, S)
 		if hovered(x, y, L(28) + textWidth(FONT_LIST, label, S), L(22)) and s.text ~= "" then
 			drawText(FONT_LIST, X(28), y - L(22), s.text, GREY, S)
@@ -2495,7 +2512,7 @@ Screens.mpguest = {
 		local valhallaPoints = lines[1] and tonumber(string.match(lines[1], "\tV(%d+)$"))
 		-- each player's pause in the host's game ("\tP<minutes>/<window>")
 		local pauseMinutes, pauseWindow = string.match(lines[1] or "", "\tP(%d+)/(%d+)")
-		if lines[1] then lines[1] = string.gsub(lines[1], "\t.*$", "") end
+		if lines[1] then lines[1] = FE_Help.mapName((string.gsub(lines[1], "\t.*$", ""))) end
 		if not valhallaPoints then mpGuestArmyOpen = false end
 		panel(X(20), Y(130), L(930), L(870))
 		-- agent control: who has it on (the host's list)
@@ -3502,7 +3519,7 @@ local function gameRows()
 	local rows = {}
 	for _, g in ipairs(getGameList()) do
 		local heading = g.title
-		if g.state ~= "ready" then heading = heading .. "  (" .. g.state .. (g.text ~= "" and (": " .. g.text) or "") .. ")"
+		if g.state ~= "ready" then heading = heading .. "  (" .. g.stateLabel .. (g.text ~= "" and (": " .. g.text) or "") .. ")"
 		elseif #g.games == 0 then heading = heading .. "  (" .. tr("fe.no-games-found", "no games found") .. ")" end
 		rows[#rows + 1] = { heading = heading, ready = g.state == "ready" }
 		for _, game in ipairs(g.games) do
@@ -3551,7 +3568,7 @@ local function drawGameList(x, y, w, h)
 			local players = game.players .. " / " .. game.places
 			if game.allowSpectators then players = players .. "  " .. (game.relay ~= "" and tr("fe.count-watch-relay", "+{count} watch (relay)", { count = game.spectators }) or tr("fe.count-watch", "+{count} watch", { count = game.spectators })) end
 			local cells = {
-				game.name, game.map, players, game.password and tr("games.locked", "locked") or "",
+				game.name, FE_Help.mapName(game.map), players, game.password and tr("games.locked", "locked") or "",
 				game.versionOk and game.mods or tr("fe.other-version", "other version"),
 				game.ping >= 0 and tr("fe.ping-ms", "{ping} ms", { ping = game.ping }) or "-",
 				game.running and tr("games.in-progress", "in progress") or tr("games.lobby", "lobby"),
@@ -3589,14 +3606,14 @@ Screens.multiplayer = {
 		elseif mpState.tab == 3 then
 			listed, activated = drawGameList(X(20), Y(80), L(1880), L(880))
 			-- the filter
-			local fx = X(1200)
+			local fx = X(1160)
 			for _, f in ipairs({ { "hideFull", tr("fe.hide-full", "Hide full") }, { "hidePassword", tr("fe.hide-locked", "Hide locked") } }) do
 				if roundButton(fx, Y(52), L(22), gameList[f[1]], true, FE_Help.idsFor(nil, f[1] == "hideFull" and "games/hide-full" or "games/hide-locked"), f[2]) then
 					gameList[f[1]] = not gameList[f[1]]
 					setGameListFilter({ hideFull = gameList.hideFull, hidePassword = gameList.hidePassword })
 				end
 				drawText(FONT_LIST, fx + L(28), Y(56), f[2], YELLOW, S)
-				fx = fx + L(140)
+				fx = fx + math.max(L(140), L(48) + textWidth(FONT_LIST, f[2], S)) -- (longer in other languages)
 			end
 			if button(tr("fe.refresh", "Refresh"), X(1600), Y(50), L(180), L(26)) then
 				gameList.lastRefresh = getTime()

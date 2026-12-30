@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "TimeManager.h"
+#include "Localization.h"
 #include "util/GSFileParser.h"
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -70,12 +71,12 @@ bool TimeManager::step() {
 }
 
 void TimeManager::imgui() {
-	ImGui::Begin("Time Manager");
+	ImGui::Begin(TrId("dev.time-manager", "Time Manager").c_str());
 	ImGui::Value("Current time", currentTime);
 	ImGui::Value("Previous time", previousTime);
 	ImGui::Value("Elapsed time", elapsedTime);
-	ImGui::DragFloat("Speed", &timeSpeed);
+	ImGui::DragFloat(TrId("dev.speed", "Speed").c_str(), &timeSpeed);
 	ImGui::InputScalar("Lock count", ImGuiDataType_U32, &lockCount);
-	ImGui::Checkbox("Paused", &paused);
+	ImGui::Checkbox(TrId("dev.paused", "Paused").c_str(), &paused);
 	ImGui::End();
 }

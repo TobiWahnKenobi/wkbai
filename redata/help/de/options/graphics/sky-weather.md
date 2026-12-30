@@ -1,0 +1,126 @@
+---
+title: Himmel und Wetter
+order: 20
+translation-of: f60555e0d531
+---
+
+# Himmel und Wetter <!-- #sky-and-weather -->
+
+Der Himmel und seine Wolken und wie viel vom Wetter gezeichnet wird. Welches Wetter eine Partie hat und ob ihre Wolken freundlich oder stürmisch sind, wählst du in der Lobby auf dem [Reiter „Jahreszeiten & Wetter“](../../ui/frontend/skirmish/weather.md); diese Seite bestimmt nur, wie es aussieht.
+
+![Grafik > Himmel und Wetter](shot:options-sky)
+
+## Himmel <!-- #sky -->
+
+An (Standard): Der Himmel wird gezeichnet. Aus: Hinter der Landschaft wird kein Himmel gezeichnet, und „Himmelsmodell“ ist ausgegraut.
+
+## Himmelsmodell <!-- #sky-model -->
+
+Wie der Himmel hinter den volumetrischen Wolken gezeichnet wird:
+
+- **Normal:** der gemalte Himmel des Originals.
+- **Physikalisch** (Standard): ein Himmel, der aus dem Stand der Sonne berechnet wird: das Blau über dir (mittags ein helles Blau), der Dunst am Horizont in den Farben des Himmels, wärmer zu einer tief stehenden Sonne hin, und der Erdschatten, der nach Sonnenuntergang aufsteigt. In der Morgen- und Abenddämmerung geht der Himmel vom Gelb der Sonne über Türkis in Blau über, und der Sonne gegenüber steigt das dunkle Band des Erdschattens auf, mit einem rosa Band darüber. Nahe am Horizont wirken Sonne und Mond bis zur Hälfte breiter.
+
+Braucht „Himmel“ und „Wolken“ auf Volumetrisch. **Kosten:** praktisch keine.
+
+## Wolkenschatten <!-- #cloud-shadows -->
+
+An (Standard): Die Schatten der Wolken ziehen über das Land. Aus: keine Wolkenschatten, und die Wolkeneinstellungen darunter sind ausgegraut.
+
+## Wolken <!-- #clouds -->
+
+Wie die Wolken gemacht sind. Braucht „Wolkenschatten“.
+
+- **Original:** die Wolkenschatten des Originals, ein Muster, das über den Boden zieht.
+- **Ziehende Schatten:** ein Wolkenfeld, das mit dem Wind treibt; seine Schatten fallen dorthin, wo die Sonne sie hinwirft.
+- **Lichtstrahlen:** dasselbe, dazu Sonnenstrahlen in der Luft zwischen den Schatten.
+- **Volumetrisch** (Standard): dazu echte Wolken am Himmel, bis in die Tiefe beleuchtet, mit hellen Rändern zur Sonne hin. Aus der Nähe wirken ihre Ränder weich, in der Ferne fester. Der Himmel zeigt je nach Gegend mehrere Arten von Wolken: lange Wolkenstraßen entlang des Windes (wie er zu Beginn der Partie wehte), Schwärme kleiner Bäusche, runde Haufenwolken und riesige Türme von über einem Kilometer Breite. Sie entstehen, treiben und verändern sich mit dem Wetter. Ihre Unterseiten sind umso grauer, je mehr Wolke darüber steht: Eine dünne Schicht bleibt bis unten weiß, eine hohe Haufenwolke wird unten grau und eine mächtige Regenwolke dunkel. In feuchter Luft wachsen die Wolken höher, in trockener bleiben sie flacher.
+
+**Sonnenuntergang und Morgendämmerung:** Mit dem [Himmelsmodell „Physikalisch“](#sky-model) glühen die Kämme der Wolken und ihre der Sonne zugewandten Flanken, solange die Sonne ein paar Grad über oder knapp unter dem Horizont steht: golden, orange und dann rot, je tiefer sie sinkt, vor violettgrauen Wolkenkörpern. Die Wolken abseits der Sonne bekommen einen rosa Hauch, die hohen Schleier glühen als letzte, und der tiefe Himmel wird ringsum orange. Bei Gewitter, Regen oder Schnee oder unter geschlossener Wolkendecke gibt es davon wenig oder nichts: Die Dämmerung bleibt schiefrig blaugrau.
+
+**Kosten:** Die ersten drei kosten fast nichts (etwa 0,1 ms). Volumetrisch in mittlerer Qualität kostet etwa 0,4 ms mehr.
+
+## Wolkenqualität <!-- #cloud-quality -->
+
+Mit volumetrischen Wolken: wie fein die Wolken berechnet werden.
+
+- **Niedrig:** in einem Viertel der Bildschirmgröße, mit den wenigsten Schritten.
+- **Mittel** (Standard): in halber Größe.
+
+Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
+- **Hoch:** in voller Größe, mehr Schritte.
+- **Ultra:** in voller Größe, die meisten Schritte und feineres Licht.
+
+**Kosten:** die aufwendigste Grafikeinstellung. Gegenüber Mittel spart Niedrig ein wenig; Hoch und Ultra kosten ein Mehrfaches von Mittel, wenn viel Himmel zu sehen ist. Himmel hinter dem Land oder unter dem Horizont kostet keine Zeit. Ultra kostet etwa ein Drittel weniger als in früheren Versionen.
+
+## Wolkendetails <!-- #cloud-detail -->
+
+Mit volumetrischen Wolken: wie detailliert die Formen der Wolken sind.
+
+Auf jeder Stufe wölben Ballen die Oberfläche der Wolken nach außen und innen, mit dunkleren Falten dazwischen.
+
+- **Niedrig:** eine gleichmäßige Dichte in der ganzen Wolkenschicht.
+- **Mittel** (Standard): dicke und dünne Wolken; eine Wolkendecke mit dichteren und dünneren Stellen.
+- **Hoch:** auch Gewitterwolken als Türme unter breiten Ambossen.
+- **Sehr hoch:** auch Ballen, die einander beschatten, mehr Schritte durch die Wolke und Licht, das der Boden von unten zurückwirft.
+- **Ultra:** auch das Licht, das in der Wolke vielfach gestreut wird, je nachdem, wie dicht sie dort ist: Die dicken Mitten der Wolken sind etwas heller und weicher.
+
+**Kosten:** gering neben der Wolkenqualität; die höheren Stufen brauchen einige Texturzugriffe mehr pro Pixel Himmel. Ultra kostet kaum mehr als Sehr hoch.
+
+Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Schultern abfällt, mit Kuppen und Überhängen an den Seiten und einem Amboss aus Fasern, die der Wind auskämmt, mit Beuteln an der Unterseite. Ihre Wolkentürme haben ein eigenes Leben: Kommt das Gewitter, schießt eine niedrige Haufenwolke in etwa 12 Sekunden empor, ihr Kopf schwillt breiter an als ihr Stamm, und oben breitet sich ein Amboss aus. Ist es vorüber, lösen sich die Türme in etwa 15 Sekunden auf: Der Amboss wird dünner, der Turm sinkt ein und geht in die Breite, Löcher tun sich auf, und seine Ränder fransen zu Schleiern aus. Ihre Schatten am Boden machen das mit.
+
+> wkbai: Vor dieser Version war Ultra das, was jetzt Sehr hoch ist.
+
+## Wetter- und Jahreszeiteneffekte <!-- #weather-and-season-effects -->
+
+Wie viel vom Wetter gezeichnet wird, wenn die Partie [Jahreszeiten und Wetter](../../ui/frontend/skirmish/weather.md#seasons-and-weather) hat:
+
+- **Niedrig:** ein Drittel des Regens und Schnees.
+- **Mittel:** zwei Drittel; Schnee auf Dächern und Modellen, nasse Modelle dunkler.
+- **Hoch** (Standard): alles; Fußspuren in Schnee und Schlamm.
+- **Ultra:** noch einmal halb so viel Regen und Schnee dazu und mehr Fußspuren, die länger bleiben.
+
+Überschwemmungen, der Schnee und das Eis am Boden und das Licht von Tag und Nacht werden auf jeder Stufe gezeichnet: Sie gehören zum Spiel und sind keine Zierde. **Kosten:** vor allem für den Prozessor, bei starkem Regen oder Schnee.
+
+## Schneequalität <!-- #snow-quality -->
+
+Wie liegender Schnee aussieht:
+
+- **Niedrig:** einfache weiße Flecken.
+- **Mittel** (Standard): weichere Flecken, die bis weit in die Ferne geschlossen bleiben, bläulicher, wo der Schnee dünn ist.
+- **Hoch:** auch das Glitzern der Sonne im Schnee.
+- **Ultra:** Auf Gebäuden, Bäumen und Einheiten folgt der Schnee außerdem dem Relief ihrer Oberflächen: Er liegt oben auf den Ziegeln und Steinen, auf den Graten der Rinde und auf den nach oben gedrehten Blättern, und wird er tiefer, füllt er die Vertiefungen aller nach oben gerichteten Flächen.
+
+**Kosten:** bis Hoch sehr gering; Ultra kostet etwas mehr auf den Modellen im Schnee (einige Texturzugriffe mehr pro Pixel).
+
+## Eisqualität <!-- #ice-quality -->
+
+Wie gefrorenes Wasser aussieht:
+
+- **Niedrig:** ein einfaches Graublau.
+- **Mittel** (Standard): beleuchtet, spiegelt den Himmel, mit Rissen.
+- **Hoch:** auch ein glänzendes Licht, glitzernder Reif und eingefrorene Blasen.
+
+Bei Mittel und Hoch ist das Eis blass grauweiß und beleuchtet wie das offene Land ringsum. Liegt Schnee, bedeckt ein Hauch davon das Eis, mit breiteren Verwehungen, und das flache Eis an den Ufern liegt unter dem Schnee.
+
+Löcher, die Artillerie ins Eis schlägt ([das Eis brechen](../../mechanics/seasons-weather.md#breaking-the-ice)), sind auf jeder Stufe als zerbrochene Platten und Schollen zu sehen, bei Niedrig flach beleuchtet.
+
+**Kosten:** sehr gering.
+
+## Nasse Flächen bei Regen <!-- #wet-surfaces-in-rain -->
+
+Wie nass das Land und alles darauf aussieht, bei Regen und bis es wieder getrocknet ist:
+
+- **Aus:** Nasser Boden und nasse Modelle sind nur dunkler.
+- **Niedrig:** Sie glänzen auch: Im Boden, in Gebäuden und Einheiten und in den Grashalmen spiegeln sich Himmel und Sonne.
+- **Hoch** (Standard): auch Pfützen auf flacherem Boden, in denen die Regentropfen Ringe ziehen.
+
+## Regenbögen <!-- #rainbows -->
+
+An (Standard): Gegenüber der Sonne kann ein Regenbogen erscheinen, wenn sie tief steht und scheint, während es regnet oder gerade geregnet hat.
+
+## Flimmern bei Hitzewellen <!-- #heat-shimmer-in-a-heatwave -->
+
+An (Standard): Bei einer Hitzewelle flimmert tagsüber die Luft in der Ferne ganz leicht.
+
+> wkbai: Das Original hat einen gemalten Himmel und einen ziehenden Wolkenschatten; beides bleibt mit Original erhalten. Alles andere auf dieser Seite gibt es nur in wkbai.

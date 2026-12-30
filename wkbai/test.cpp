@@ -10074,6 +10074,11 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::causeName("drowned in the tide") == "in der Flut ertrunken", "German: " + ChronicleNarrator::causeName("drowned in the tide"));
 		check(ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet") == "erschlagen von einem Tribok von Saint Jane", "German: " + ChronicleNarrator::causeName("slain by Saint Jane's Trebuchet"));
 	}
+	check(ChronicleNarrator::capital("\xC3\xA9" "claireur") == "\xC3\x89" "claireur" && ChronicleNarrator::capital("lancier") == "Lancier", "an accented letter's capital");
+	if (ChronicleNarrator::load("fr")) {
+		check(ChronicleNarrator::title(events[0]) == "Bataille devant Nen Hithoel", "French: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanciers", "French: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
@@ -10092,7 +10097,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true;
+	bool english = true, french = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10222,7 +10227,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos)
+				if (rest.find(word) != std::string::npos && !(french && (!strcmp(word, " a ") || !strcmp(word, "illage")))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10245,6 +10250,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
+	french = code == "fr";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;
@@ -16831,7 +16837,7 @@ void Test_Localization()
 	}
 	// the host's sentences, sent in English
 	check("host's lines", HostChatText("Ann joined the game") == "Ann ist dem Spiel beigetreten"
-		&& HostChatText("Ann: an AI General took over") == "Ann: Ein Computergeneral hat \xC3\xBC" "bernommen"
+		&& HostChatText("Ann: an AI General took over") == "Ann: Ein KI-General hat \xC3\xBC" "bernommen"
 		&& HostChatText("[AGENT] Ann: agent control OFF") == "[AGENT] Ann: Agentensteuerung AUS"
 		&& HostChatText("Ann's pause time is used up (5 min in every 30): the game goes on").find("(5 Min. je 30)") != std::string::npos);
 	check("typed lines stay", HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game" && HostChatText("Ann: Wrong password") == "Ann: Wrong password"
@@ -16842,12 +16848,45 @@ void Test_Localization()
 		&& HostChatText("Spectators: lost the spectator relay; trying again in 10 s").find("verloren; neuer Versuch in 10 s") != std::string::npos);
 	check("waiting", HostReasonText("Waiting for Ann, Bob... 7 s (leaves the game in 9 s)").find("Ann, Bob ... 7 s (verl") != std::string::npos
 		&& HostReasonText("Waiting for the host... 3 s") == "Warten auf den Host ... 3 s");
+	check("map download reasons", HostReasonText("the host's map lacks its compiled files") == "der Karte des Hosts fehlen die kompilierten Dateien"
+		&& HostReasonText("can't write to C:\\Maps") == "in C:\\Maps kann nicht geschrieben werden");
+	// the map compiler's: the first pattern that fits, nested parts, a sentence starting with a rule
+	check("map compiler's lines", MapCompilerText("water: lake 3 at (10, 20) (level 4.5) leaks off the map's edge at (1, 2): its rim is lower there (or make it the sea)")
+			.find("Wasser: See 3 bei (10, 20) (H\xC3\xB6he 4.5) l\xC3\xA4uft bei (1, 2)") == 0
+		&& MapCompilerText("scatter:oaks: no mask layers/wood.png (left out)") == "scatter:oaks: keine Maske layers/wood.png (ausgelassen)"
+		&& MapCompilerText("ground rule 2: no mask layers/a.png (the rule never holds)").find("Bodenregel 2: keine Maske layers/a.png") == 0
+		&& MapCompilerText("placement: Barracks 12 at (1.00, 2.00) fails the server's rules: InvalidTooSteep").find("Regeln des Servers: zu steil") != std::string::npos
+		&& MapCompilerText("water.json design: not JSON: left out").find("kein JSON: ausgelassen") != std::string::npos
+		&& MapCompilerText("reading the map") == "Karte wird gelesen" && MapCompilerText("a newer build's warning") == "a newer build's warning");
+	check("passes", PassText("Depth pre-pass") == "Tiefenvorlauf" && PassText("Something new") == "Something new");
+	check("online states", HostReasonText("no answer from http://x:7350") == "keine Antwort von http://x:7350"
+		&& HostReasonText("the server refused the sign-in (401)") == "der Server hat die Anmeldung abgelehnt (401)"
+		&& HostReasonText("the connection to the server was lost") == "die Verbindung zum Server ist abgebrochen");
+	check("online states with a reason", HostReasonText("no answer from http://x:7350: the answer is too large")
+		== "keine Antwort von http://x:7350: die Antwort ist zu gro\xC3\x9F"
+		&& HostReasonText("no answer from http://x:7350: the request failed (12029)")
+		== "keine Antwort von http://x:7350: Anfrage fehlgeschlagen (12029)");
+	check("relay's last words", HostReasonText("your connection to the spectator relay was too slow for this game").find("zu langsam") != std::string::npos
+		&& HostChatText("The game ended: the game's host left.").find("Host des Spiels") != std::string::npos);
+	check("fatal errors", FatalErrorText("The save game \"a.sav\" is damaged or not a save game: it has no level.").find("\"a.sav\"") == std::string::npos
+		&& FatalErrorText("The save game \"a.sav\" is damaged or not a save game: it has no level.").find("a.sav") != std::string::npos
+		&& FatalErrorText("Diligent: could not create the swap chain.").find("the swap chain.") != std::string::npos
+		&& FatalErrorText("OBJECT_CREATION has no object type defined!") == "OBJECT_CREATION has no object type defined!");
 	check("unknown reasons stay", HostReasonText("a newer host's reason") == "a newer host's reason" && HostReasonText("") == "");
 	check("outdated shows english", Tr("menu.help", "Help me") == "Help me");
 	check("missing shows english", Tr("no.such.key", "Something") == "Something");
 	check("source", Loc::SourceOf("Hilfe") == "Help" && Loc::SourceOf("unknown") == "unknown");
 	check("original", Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Abbrechen");
 	check("a mod's own words", Loc::TrGame("BUTTON_CANCEL", "Never mind") == "Never mind");
+	Loc::SetLanguage("fr");
+	check("french", Loc::CurrentLanguage() == "fr" && Tr("menu.help", "Help") == "Aide" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Annuler"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Connect\xC3\xA9 sous le nom Ann");
+	check("french plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 place de spectateur libre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 places de spectateur libres");
+	check("french lines", HostChatText("Ann joined the game") == "Ann a rejoint la partie" && WeatherText(4) == "Orage"
+		&& HostReasonText("the host's map lacks its compiled files").find("il manque") == 0
+		&& MapCompilerText("reading the map") == "lecture de la carte" && PassText("Depth pre-pass") == "Pr\xC3\xA9passe de profondeur"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");
 	check("check language", marked.front() == '[' && marked.back() == ']' && marked.find("{name}") != std::string::npos);

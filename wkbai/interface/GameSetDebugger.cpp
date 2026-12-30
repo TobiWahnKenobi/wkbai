@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "GameSetDebugger.h"
+#include "../Localization.h"
 #include "../imgui/imgui.h"
 #include "../gameset/gameset.h"
 #include "../file.h"
@@ -28,7 +29,7 @@ std::map<int, std::vector<std::string>> g_openGsfFiles;
 void GameSetDebugger::draw()
 {
 	if (!gameSet) return;
-	ImGui::Begin("Game set");
+	ImGui::Begin(TrId("dev.game-set", "Game set").c_str());
 	if (ImGui::TreeNode("Object blueprints")) {
 		for (size_t i = 0; i < std::size(gameSet->objBlueprints); i++) {
 			enumBlueprintList(Tags::GAMEOBJCLASS_tagDict.getStringFromID(i), gameSet->objBlueprints[i]);
@@ -102,11 +103,11 @@ void GameSetDebugger::draw()
 			auto& breakpointMgr = BreakpointManager::instance();
 			auto currentBreak = breakpointMgr.getCurrentBreakLine();
 			ImGui::BeginDisabled(!currentBreak);
-			if(ImGui::Button("Resume")) {
+			if(ImGui::Button(TrId("dev.resume", "Resume").c_str())) {
 				breakpointMgr.resumeFromBreak();
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Step into")) {
+			if (ImGui::Button(TrId("dev.step-into", "Step into").c_str())) {
 				breakpointMgr.stepInto();
 			}
 			ImGui::EndDisabled();

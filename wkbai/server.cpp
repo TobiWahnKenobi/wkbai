@@ -291,8 +291,10 @@ void Server::loadSaveGame(const char * filename)
 	}
 	// (a damaged file, or no save game at all: refused as the game's other unreadable files are,
 	// not played as an empty world)
-	if (!gameSet || !level)
-		ferr("The save game \"%s\" is damaged or not a save game: it has no %s.", filename, gameSet ? "level" : "game set");
+	if (!gameSet)
+		ferr("The save game \"%s\" is damaged or not a save game: it has no game set.", filename);
+	if (!level)
+		ferr("The save game \"%s\" is damaged or not a save game: it has no level.", filename);
 	// the landscape's id, if the file had none (a level, a scenario): given now, once, so that saving
 	// later doesn't take an id from the game (Server::saveGame)
 	if (!landscapeId && !mapFile.empty())
