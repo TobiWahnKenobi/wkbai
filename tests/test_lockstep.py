@@ -494,6 +494,32 @@ class LockstepTest(unittest.TestCase):
         self.assertNotIn('an AI General takes over', h)
         print('\n  the spectator caught up at step %d, its hashes checked (%d), left' % (at, after - before))
 
+    def test_banks_held(self):
+        """the cloud cover's unevenness held at 200 % ("weatherBanks", the environment panel's Cloud banks):
+        the guest that set the game up and a spectator joining the running game both get the held
+        value (the environment message's byte after the cover's), and the game stays in step"""
+        port = tm.free_port()
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
+            'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
+            'settings': ['allowSpectators=1', 'dayNight=1', 'seasons=1', 'weatherBanks=200']}))
+        time.sleep(2)
+        guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
+        ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
+        self.assertTrue(ok, 'the game did not start\n--- host\n' + host.text()[-3000:] + '\n--- guest\n' + guest.text()[-3000:])
+        watcher = self.start('Watcher', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port, 'takeSeat': 0}))
+        ok = tm.wait_for(lambda: 'caught up at step' in watcher.text() or 'LOCKSTEP STOP' in host.text(), 240)
+        at = int(re.findall(r'caught up at step (\d+)', watcher.text())[-1]) if ok and 'LOCKSTEP STOP' not in host.text() else 0
+        ok = ok and tm.wait_for(lambda: any(int(s) >= at + 1500 for s in re.findall(r'LOCKSTEP host at step (\d+)', host.text()))
+                                or 'LOCKSTEP STOP' in host.text(), 240)
+        h, g, w = host.text(), guest.text(), watcher.text()
+        tail = '\n--- host\n' + h[-3000:] + '\n--- guest\n' + g[-3000:] + '\n--- watcher\n' + w[-3000:]
+        self.assertTrue(ok and 'LOCKSTEP STOP' not in h, 'the game with held cloud banks did not stay in step' + tail)
+        for name, text in (('host', h), ('guest', g), ('watcher', w)):
+            said = re.findall(r'Client: cloud banks (.*)', text)
+            self.assertTrue(said and said[-1].strip() == 'held at 200 %', '%s: %s%s' % (name, said, tail))
+        print('\n  cloud banks held at 200 %%: host, guest and a spectator joining at step %d' % at)
+
     def test_three_humans(self):
         """a host and two guests (and 3 AI Generals) through the menus: in step for a minute; one
         guest's computer goes, an AI General takes its place, the other guest plays on"""

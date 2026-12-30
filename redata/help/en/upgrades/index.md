@@ -111,7 +111,7 @@ The weapon and armour lines at the [Blacksmith](../buildings/blacksmith.md) come
 | [Ghost Army](ghost-army.md) | 200 wood, 100 gold | [Temple of the Moon](../buildings/black-mass.md) |
 | [Holy Chapter Upgrade](upgrade-holy-chapter.md) | 100 gold | [Monastery](../buildings/monastery.md) |
 | [Invoke Hecate](undead-legion.md) | 800 food, 200 gold | [Arcanum](../buildings/arcanum.md) |
-| [Sacrifice for Michael](sacrifice-for-michael.md) |  | [Statue of the Archangel](../buildings/michael-statue.md) |
+| [Sacrifice for the Archangel](sacrifice-for-michael.md) |  | [Statue of the Archangel](../buildings/michael-statue.md) |
 | [Summon Abaddon](sacrifice-for-abaddon.md) | 200 gold | [The Wickerman](../buildings/wickerman.md) |
 | [Summon the Fomorians](sacrifice-for-the-formorians.md) | 1000 food, 50 gold | [Temple of the Moon](../buildings/black-mass.md) |
 | [Witch Hunt](malleus-maleficarum.md) | 800 wood, 300 gold | [Scriptorium](../buildings/scriptorium.md) |
