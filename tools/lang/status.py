@@ -45,12 +45,11 @@ SHIPPED = LANG / 'shipped.txt'  # (the game reads it too: Loc::IsComplete)
 CHRONICLE = ROOT / 'redata' / 'chronicle'
 GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
-# while one is left. Remove a line once its texts are tr(...) calls.
-WITHOUT_KEYS = {
-    'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
-}
+# while one is left. Remove a line once its texts are tr(...) calls. (The help has a folder per language
+# instead: tools/package.py checks it with tools/help/translation.py and check_translation.py)
+WITHOUT_KEYS = {}
 # What writes the sentences HostText.cpp knows
-HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
+HOST_SOURCES = ['plugins/eos/eos_plugin.cpp', 'wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
                 'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp', 'wkbai/NetMaps.cpp',
                 'wkbai/matchmaking/NakamaService.cpp', 'wkbai/matchmaking/HttpClient.cpp']
 # and those of its other sentences: the map compiler's, the frame's passes

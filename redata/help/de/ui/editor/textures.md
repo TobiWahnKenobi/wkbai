@@ -21,7 +21,7 @@ Die Gruppen gehören zu den Texturen, die die Karte verwendet, und können daher
 
 ## Die Texturliste <!-- #the-texture-list -->
 
-Die Texturen der gewählten Gruppe, jede mit ihrer Nummer, dann ihrer Bilddatei und in Klammern ihrem Platz in diesem Bild. Klicke eine an, um mit ihr zu malen. Die Texturen eines Materials sind Varianten desselben Bodens; gemischt verbergen sie die Aufzeichnungen.
+Die Texturen der gewählten Gruppe, jede mit ihrer Nummer, dann ihrer Bilddatei und in Klammern ihrem Platz in diesem Bild. Klicke eine an, um mit ihr zu malen. Die Texturen eines Materials sind Varianten desselben Bodens; gemischt verbergen sie die Wiederholungen.
 
 ## Radius (m) <!-- #radius-m -->
 

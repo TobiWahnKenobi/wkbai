@@ -4,7 +4,7 @@ at a time, each with a user folder of its own. The system's language is simulate
 
     a system language without a complete translation: the main menu asks, again until it is
     answered; the click is saved in wkconfig.json and the next start doesn't ask
-    a complete one (redata/lang/shipped.txt): taken and saved, no question
+    a complete one (redata/lang/shipped.txt, each language in it): taken and saved, no question
     settings without a language: English, the file unchanged
     test runs with "auto": no question, English, the file unchanged
 
@@ -36,6 +36,9 @@ class FirstLanguage(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp(prefix='wkbai_language_'))
         shutil.copytree(REPO / 'redata', self.dir / 'redata')
+        # (no language complete, whatever the releases have; test_complete_system_language takes theirs)
+        self.shipped = self.dir / 'redata' / 'lang' / 'shipped.txt'
+        self.shipped.write_text('# none\n', encoding='utf-8')
 
     def tearDown(self):
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -81,13 +84,17 @@ class FirstLanguage(unittest.TestCase):
         self.assertIn(ASKED, self.start('unknown')[0])
 
     def test_complete_system_language(self):
-        with open(self.dir / 'redata' / 'lang' / 'shipped.txt', 'a', encoding='utf-8') as f:
-            f.write('\nde  # for this test\n')
-        self.config(language='auto', testSystemLanguage='de')
-        log, _ = self.start('complete')
-        self.assertIn(FIRST, log)
-        self.assertNotIn(ASKED, log)
-        self.assertEqual(self.saved()['language'], 'de')
+        text = (REPO / 'redata' / 'lang' / 'shipped.txt').read_text(encoding='utf-8')
+        self.shipped.write_text(text, encoding='utf-8')
+        codes = [c for c in (line.split('#')[0].strip() for line in text.splitlines()) if c]
+        self.assertTrue(codes, 'shipped.txt has no language')
+        for code in codes:
+            with self.subTest(code):
+                self.config(language='auto', testSystemLanguage=code)
+                log, _ = self.start('complete-' + code)
+                self.assertIn(FIRST, log)
+                self.assertNotIn(ASKED, log)
+                self.assertEqual(self.saved()['language'], code)
 
     def test_settings_without_language(self):
         self.config()

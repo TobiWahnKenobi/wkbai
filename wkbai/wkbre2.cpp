@@ -206,8 +206,10 @@ static void ExportGltfModels(const nlohmann::json& list)
 void LaunchQSM() {
 	LoadBCP("data.bcp");
 	Loc::Init(); // the player's language (after the mods, which may bring one)
+#ifdef _WIN32
 	g_crashText[0] = Tr("box.crash", "wkbai has crashed. A crash report was saved to");
 	g_crashText[1] = Tr("box.crash-report", "Please attach it (and wkbai's log) when you report the problem.");
+#endif
 	InitWindow();
 	AgentServer::ApplySettings(); // agent control, if the option is on (off by default)
 	ImGuiImpl_Init();

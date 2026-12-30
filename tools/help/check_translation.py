@@ -15,7 +15,11 @@ ENGLISH = set("the a and or of to on is are it its you your that this with for f
               "than then there they their can has have be at as if only each every all but does no more them "
               "until while after before into out up".split())
 # ... and of these the ones that are words of the language itself
-OWN_WORDS = {"fr": set("a or on as".split())}
+OWN_WORDS = {"fr": set("a or on as".split()), "es": set("a has no".split()), "it": set("a me no".split())}
+
+
+# Original maps whose names begin with a number, which a translation may spell out ("Vier Gipfel")
+MAP_NAMES = re.compile(r"\b(?:4 Peaks|3 Isles)\b")
 
 
 def read(path):
@@ -31,7 +35,7 @@ def own(text):
 
 def prose(line):
     line = re.sub(r"`[^`]*`|<!--.*?-->|\]\([^)]*\)|https?://\S+", " ", line)
-    return line
+    return MAP_NAMES.sub(" ", line)
 
 
 def facts(text):
