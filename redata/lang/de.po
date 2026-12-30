@@ -810,9 +810,21 @@ msgstr "Bump-Mapping"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.by-the-air"
+msgid "By the air"
+msgstr "Nach Luft"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.by-the-cloud-cover"
 msgid "By the cloud cover"
 msgstr "Nach der Bedeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.by-the-hour"
+msgid "By the hour"
+msgstr "Tageszeit"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -991,6 +1003,18 @@ msgstr "Objektbaum (Client)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.cloud-base-air"
+msgid "Cloud base (by the air)"
+msgstr "Wolkenbasis (nach Luft)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-base-held"
+msgid "Cloud base (held)"
+msgstr "Wolkenbasis (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.cloud-cover"
 msgid "Cloud cover"
 msgstr "Bedeckung"
@@ -1000,6 +1024,18 @@ msgstr "Bedeckung"
 msgctxt "dev.cloud-detail"
 msgid "Cloud detail"
 msgstr "Wolkendetails"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-growth-held"
+msgid "Cloud growth (held)"
+msgstr "Wolkenwuchs (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-growth-hour"
+msgid "Cloud growth (by the hour)"
+msgstr "Wolkenwuchs (Tageszeit)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
