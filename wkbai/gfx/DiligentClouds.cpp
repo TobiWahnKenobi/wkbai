@@ -1071,6 +1071,9 @@ const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 
 static float s_cloudBanks = 1.0f; // the cover's unevenness now (LightRegion.w)
 static float s_veils = 0.0f; // the veils ahead of the next weather now (EnvironmentView::veils, eased)
+// the air behind a rain or a snow (the weather's course, its end): 1 as the dry weather's front sets
+// out, gone over three minutes of the game; the cumulus that follow stand taller for it
+static float s_afterRain = 0.0f;
 static bool stormTestAnywhere = false; // (WKBAI_STORM_LIFE's growing 2)
 // the way a weather front comes: the wind's (Wind.h) as it was when the front set out (a veering
 // wind doesn't swing a front already on its way)
@@ -1170,6 +1173,13 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			}
 		}
 		else if (kind != env.cloudKindNow) { // a new weather: a front
+			{
+				const auto fell = [](int k) { return k == WEATHER_RAIN || k == WEATHER_HEAVY_RAIN || k == WEATHER_SNOW || k == WEATHER_BLIZZARD || k == WEATHER_SLEET || k == WEATHER_THUNDERSTORM; };
+				if (fell(env.cloudKindNow) && !fell(kind) && !CloudOld(19))
+					s_afterRain = 1.0f;
+				else if (fell(kind))
+					s_afterRain = 0.0f;
+			}
 			memcpy(from, at, sizeof(CloudPreset));
 			memcpy(to, tgt, sizeof(CloudPreset));
 			env.cloudKindNow = kind;
@@ -1189,6 +1199,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			// and the veils ahead of the next weather: they come over minutes by themselves; eased for
 			// the debug panel's value and for their end (the weather they came ahead of arrives as a
 			// front below them: gone at once, the sky cleared for a moment before the rain's deck closed)
+			s_afterRain = std::max(0.0f, s_afterRain - gameDt / 180.0f);
 			const float veils = env.cloudWeatherKind >= 0 && !CloudOld(19) ? g_environment.veils : 0.0f;
 			s_veils = firstWeather ? veils : s_veils + (veils - s_veils) * (1.0f - std::exp(-dt / 12.0f));
 		}
@@ -1294,6 +1305,9 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			if (p->storm < 0.5f) {
 				p->thickness *= 1.0f + 0.8f * hs;
 				p->thickness *= 1.0f + (g_environment.cloudGrowth - 1.0f) * byHour;
+				// (behind a rain the heaps tall and broken in the unstable air: the new weather's only)
+				if (p == &preset)
+					p->thickness *= 1.0f + 0.35f * s_afterRain * heaps;
 			}
 			p->base -= 80.0f * hs;
 			p->base += (g_environment.cloudBase - p->base) * byAir;
