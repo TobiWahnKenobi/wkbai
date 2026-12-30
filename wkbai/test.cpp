@@ -10080,7 +10080,7 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanciers", "French: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
 	if (ChronicleNarrator::load("es")) {
-		check(ChronicleNarrator::title(events[0]) == "Batalla en Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::title(events[0]) == "Batalla de Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
 	ChronicleNarrator::load(); // (the game's language again)
