@@ -2455,7 +2455,8 @@ CloudsOut PS_CloudsJoin(VS_OUTPUT input)
 		const float2 uv = input.Pos.xy / CloudReuse.xy;
 		const float2 ndc = float2(uv.x * 2 - 1, 1 - uv.y * 2);
 		const float3 rd = normalize(CamForward.xyz + ndc.x * CamForward.w * CamRight.xyz + ndc.y * CamRight.w * CamUp.xyz);
-		const float3 from = FogCamera.xyz + rd * o.Away - CloudWasAt.xyz;
+		// (the camera within a cloud: at no distance there was no direction left to look it up in)
+		const float3 from = FogCamera.xyz + rd * max(o.Away, 5) - CloudWasAt.xyz;
 		const float ahead = dot(from, CloudWasForward.xyz);
 		const float2 was = float2(dot(from, CloudWasRight.xyz) / CloudWasForward.w, dot(from, CloudWasUp.xyz) / CloudWasRight.w) / max(ahead, 1e-3);
 		const float2 st = float2(was.x * 0.5 + 0.5, 0.5 - was.y * 0.5) * CloudReuse.xy; // (in pixels)
