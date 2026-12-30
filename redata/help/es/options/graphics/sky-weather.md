@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: f60555e0d531
+translation-of: d793afb11c72
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -35,6 +35,8 @@ Cómo están hechas las nubes. Necesita «Sombras de las nubes».
 - **Sombras móviles:** un campo de nubes que se mueve con el viento; sus sombras caen donde las pone el sol.
 - **Rayos de luz:** lo mismo, con rayos de sol que atraviesan el aire entre las sombras.
 - **Volumétricas** (predeterminado): además, nubes de verdad en el cielo, iluminadas en toda su profundidad, con los bordes claros hacia el sol. De cerca, sus bordes se ven blandos; de lejos, más firmes. El cielo tiene varias clases de nubes según la zona: largas calles de nubes alineadas con el viento (tal como soplaba al empezar la partida), bandadas de copos pequeños, cúmulos redondos y moles enormes de más de un kilómetro de ancho. Se forman, se desplazan y cambian con el tiempo. Su parte inferior es más o menos gris según cuánta nube tenga encima: una capa fina se mantiene blanca hasta la base, una nube alta se vuelve gris por debajo y una nube de lluvia profunda, oscura. Con aire húmedo las nubes crecen más; con aire seco se quedan más planas.
+
+**Bancos y claros:** los tres últimos tipos no reparten las nubes por igual hasta el horizonte. Bancos más densos y claros más abiertos, de unos kilómetros de ancho, se desplazan con las nubes, y las sombras sobre el terreno los siguen. La intensidad del efecto cambia de un periodo de tiempo a otro: un día nublado es casi uniforme y el siguiente se rompe en bancos. Con chubascos y vendavales el cielo siempre está roto. La lluvia, la nieve y el aguanieve mantienen el cielo cerrado, con claros tenues como mucho cuando las nubes son más finas; la niebla conserva su capa uniforme, y la tormenta, sus propias torres. Es solo el aspecto: no cambia nada del tiempo en sí.
 
 **Atardecer y amanecer:** con el [modelo del cielo Físico](#sky-model), mientras el sol está unos grados por encima del horizonte o justo por debajo, las crestas de las nubes y los flancos que miran al sol se encienden en dorado, naranja y después rojo a medida que baja, sobre cuerpos de un gris violeta; las nubes alejadas del sol toman un matiz rosado, los velos altos son los últimos en encenderse y la parte baja del cielo se vuelve naranja en todo el horizonte. Con tormenta, lluvia o nieve, o con el cielo cubierto del todo, hay poco o nada de esto: el anochecer se queda en un gris azulado de pizarra.
 

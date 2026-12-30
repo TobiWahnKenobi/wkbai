@@ -1,7 +1,7 @@
 ---
 title: Herramientas de desarrollo y trucos
 order: 90
-translation-of: d8caf63a3fb4
+translation-of: e4b40ea01563
 ---
 
 # Herramientas de desarrollo y trucos <!-- #developer-and-cheat-tools -->
@@ -12,7 +12,7 @@ Estas ventanas son para creadores de mods, probadores y curiosos. Muestran el es
 - no en una grabación,
 - con **Modo trucos** activado en los ajustes de la escaramuza, o en un nivel abierto para editarlo.
 
-En los demás casos las teclas no hacen nada. Son simples ventanas de herramientas (puedes moverlas y cambiar su tamaño), solo en inglés. El [editor de mapas](#map-editor) aparece en el [idioma](help:option/language) que hayas elegido, allí donde ese idioma tiene sus textos.
+En los demás casos las teclas no hacen nada. Son simples ventanas de herramientas: puedes moverlas y cambiar su tamaño. Como el [editor de mapas](#map-editor), aparecen en el [idioma](help:option/language) que hayas elegido, allí donde ese idioma tiene sus textos. Los nombres que vienen de los archivos del propio juego (objetos, propiedades, órdenes) se quedan como están en ellos.
 
 ## Ventana del servidor (Ctrl+F1) <!-- #server-window-ctrlf1 -->
 
@@ -38,7 +38,7 @@ Acción de teclado [Depurador](keys.md#cheat-keys-cheat-mode-only). La partida t
 
 ## Panel del entorno (F9) <!-- #environment-panel-f9 -->
 
-Acción de teclado [Panel del entorno](keys.md#cheat-keys-cheat-mode-only). El día y la noche, las estaciones y el tiempo de wkbai tal como están ahora (la hora, la estación, el tiempo, la temperatura, las nubes, la lluvia, la nieve, la humedad, el hielo, el nivel del agua, la luna), con controles para cambiarlos en el acto. La dureza de una estación que fijes aquí (por ejemplo, un invierno duro) se aplica enseguida al año en curso, no solo a partir del próximo. **Tipos de niebla** activa o desactiva los [tipos de niebla](../mechanics/seasons-weather.md#the-kinds-of-fog) (con las estaciones activadas), y cuatro controles deslizantes debajo mantienen a una intensidad fija el tiempo de niebla, la niebla matinal, la niebla marina y las nubes en las colinas; del todo a la izquierda, vuelve a decidir el tiempo. El viento puede venir de cualquiera de los 16 rumbos de la brújula. Abajo del todo, la [marea](../mechanics/tides.md): su nivel actual, si sube o baja, lo cerca que está de la marea viva y las horas que faltan para la próxima pleamar y bajamar; **Mareas** la activa o desactiva, y **Amplitud en costa abierta** fija para la partida la amplitud de la marea viva en una costa abierta.
+Acción de teclado [Panel del entorno](keys.md#cheat-keys-cheat-mode-only). El día y la noche, las estaciones y el tiempo de wkbai tal como están ahora (la hora, la estación, el tiempo, la temperatura, las nubes, la lluvia, la nieve, la humedad, el hielo, el nivel del agua, la luna), con controles para cambiarlos en el acto. La dureza de una estación que fijes aquí (por ejemplo, un invierno duro) se aplica enseguida al año en curso, no solo a partir del próximo. **Tipos de niebla** activa o desactiva los [tipos de niebla](../mechanics/seasons-weather.md#the-kinds-of-fog) (con las estaciones activadas), y cuatro controles deslizantes debajo mantienen a una intensidad fija el tiempo de niebla, la niebla matinal, la niebla marina y las nubes en las colinas; del todo a la izquierda, vuelve a decidir el tiempo. Con las estaciones activadas, **Nubosidad** fija cuántas nubes hay, y **Bancos de nubes**, con qué desigualdad se reparten ([bancos y claros](../options/graphics/sky-weather.md#clouds)): 0 % es un cielo uniforme, 100 % la intensidad habitual y 200 % la máxima. Al mover un control deslizante, su valor queda fijo para todos los jugadores y se guarda con la partida; **Al azar**, a su lado, vuelve a dejarlo en manos del tiempo. El viento puede venir de cualquiera de los 16 rumbos de la brújula. Abajo del todo, la [marea](../mechanics/tides.md): su nivel actual, si sube o baja, lo cerca que está de la marea viva y las horas que faltan para la próxima pleamar y bajamar; **Mareas** la activa o desactiva, y **Amplitud en costa abierta** fija para la partida la amplitud de la marea viva en una costa abierta.
 
 ## Tiempos de fotograma <!-- #frame-timings -->
 
