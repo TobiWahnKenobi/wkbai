@@ -265,8 +265,8 @@ cbuffer SkyBuffer
 	float4 SkyAirExt;
 	// the clouds' reuse between frames (RenderSettings::cloudReuse, PS_CloudsJoin): the last frame's
 	// camera as CamForward, CamRight, CamUp (CloudWasUp.w: 1 there is a last frame's picture to take
-	// from), its place moved on with the clouds' drift since (w: 1 the reuse is on); the scene's size
-	// and which pixel of each 2 x 2 is marched this frame
+	// from, 2 one and a lightning flash now), its place moved on with the clouds' drift since (w: 1 the
+	// reuse is on); the scene's size and which pixel of each 2 x 2 is marched this frame
 	float4 CloudWasForward;
 	float4 CloudWasRight;
 	float4 CloudWasUp;
@@ -2370,7 +2370,9 @@ float4 CloudsAlong(float2 at_, float2 ndc)
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
 	// (linear lighting: into tClouds in linear light, laid over the sky there, PS)
-	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, at_, skyThere));
+	// (the jitter by the marched pixels' own numbers: by every second of the screen's, its noise turned
+	// into stripes in the dark clouds while the camera turned)
+	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, CloudWasAt.w != 0 ? floor(at_ / 2) + 0.5 : at_, skyThere));
 	// (the rims added as in the display values over a sky and cloud of about 0.3 there: what they add
 	// there in linear light, bounded and none without them)
 	c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
@@ -2423,7 +2425,8 @@ CloudsOut PS_CloudsJoin(VS_OUTPUT input)
 	}
 	const int2 q = at / 2, last = (size + 1) / 2 - 1, turn = int2(CloudReuse.zw);
 	float4 low = 1e6, high = -1e6, sum = 0;
-	float weight = 0, away = 1e6;
+	float weight = 0, away = 1e6, count = 0;
+	float4 near = 0;
 	{
 		[unroll] for (int y = -1; y <= 1; y++)
 			[unroll] for (int x = -1; x <= 1; x++) {
@@ -2433,8 +2436,11 @@ CloudsOut PS_CloudsJoin(VS_OUTPUT input)
 					const float4 v = tQuarter.Load(int3(k, 0));
 					const float2 off = float2(min(k * 2 + turn, size - 1) - at);
 					const float w = exp(-0.6 * dot(off, off)) + 1e-5;
-					sum += v * w;
+					const float2 tent = 3.05 - abs(off); // (none at the 3 x 3's border: no steps of two pixels)
+					sum += v * (tent.x * tent.y);
+					count += tent.x * tent.y;
 					weight += w;
+					near += v * w;
 					low = min(low, v);
 					high = max(high, v);
 					away = min(away, far);
@@ -2443,7 +2449,11 @@ CloudsOut PS_CloudsJoin(VS_OUTPUT input)
 	}
 	if (weight <= 0)
 		return o;
-	float4 colour = sum / weight;
+	// (new in the picture, from beyond its border or from behind a hill: the mean of the marched pixels
+	// around, over which their jitter evens out; the nearest alone brought stripes in, which lasted)
+	const float4 wide = sum / count;
+	float4 colour = lerp(near / weight, wide, CloudWasUp.w != 0 ? 1 : 0.5);
+	float moving = 1;
 	o.Away = away;
 	const float ownAway = tQuarterDist.Load(int3(q, 0));
 	const bool fresh = all(min(q * 2 + turn, size - 1) == at) && ownAway >= 0;
@@ -2488,13 +2498,21 @@ CloudsOut PS_CloudsJoin(VS_OUTPUT input)
 					before = five / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y);
 				}
 				const float4 room = (high - low) * 0.1;
-				colour = clamp(before, low - room, high + room);
+				// (hardly moved, what was there is right: not held then, or a wisp two pixels wide between
+				// this frame's marched pixels was cut away. A flash changes the light: held)
+				// (1: the picture stands still here, 0: moved 8 pixels and more since the last frame)
+				const float steady = CloudWasUp.w > 1 ? 0 : saturate(1 - length(st - input.Pos.xy) / 8);
+				// (in a flash mostly what is marched around now: it lights and goes dark within a frame or
+				// two, and dark patches of the picture before it stood in the lit cloud)
+				colour = lerp(clamp(before, low - room, high + room), CloudWasUp.w > 1 ? near / weight : before, CloudWasUp.w > 1 ? 0.7 : steady);
+				moving = 1 - steady;
 			}
 		}
 	}
-	// (the marched pixel mixed with what was there: each march has another jitter, their mean is smooth)
-	if (fresh)
-		colour = had ? lerp(colour, own, 0.6) : own;
+	// (the marched pixel mixed with what was there: each march has another jitter, their mean is smooth.
+	// While the picture moves, half of it the mean around: fewer frames find the same place then)
+	if (fresh && had)
+		colour = lerp(colour, lerp(own, wide, 0.5 * moving), CloudWasUp.w > 1 ? 0.7 : 0.3);
 	o.Colour = float4(max(colour.rgb, 0), saturate(colour.a));
 	return o;
 }
@@ -3805,7 +3823,7 @@ void DiligentSkyRenderer::render()
 		s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0,
 		_impl->wasForward.x, _impl->wasForward.y, _impl->wasForward.z, _impl->wasTanX,
 		_impl->wasRight.x, _impl->wasRight.y, _impl->wasRight.z, _impl->wasTanY,
-		_impl->wasUp.x, _impl->wasUp.y, _impl->wasUp.z, haveWas ? 1.0f : 0.0f,
+		_impl->wasUp.x, _impl->wasUp.y, _impl->wasUp.z, haveWas ? (ev.active && std::max(ev.cloudGlow, ev.lightningFlash) > 0.0f ? 2.0f : 1.0f) : 0.0f,
 		wasAt.x, wasAt.y, wasAt.z, _impl->reuse ? 1.0f : 0.0f,
 		(float)sceneDesc.Width, (float)sceneDesc.Height, turn[0], turn[1],
 	};
