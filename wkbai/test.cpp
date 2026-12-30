@@ -10101,7 +10101,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false, spanish = false;
+	bool english = true, french = false, spanish = false, italian = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10231,7 +10231,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos && !((french || spanish) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
+				if (rest.find(word) != std::string::npos && !((french || spanish || italian) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10254,7 +10254,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr", spanish = code == "es";
+	french = code == "fr", spanish = code == "es", italian = code == "it";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;
@@ -16900,6 +16900,16 @@ void Test_Localization()
 	check("spanish lines", HostChatText("Ann joined the game") == "Ann se ha unido a la partida" && WeatherText(4) == "Tormenta"
 		&& HostReasonText("the host's map lacks its compiled files") == "al mapa del anfitri\xC3\xB3n le faltan los archivos compilados"
 		&& MapCompilerText("reading the map") == "leyendo el mapa" && PassText("Depth pre-pass") == "Pasada previa de profundidad"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("it");
+	check("italian", Loc::CurrentLanguage() == "it" && Tr("menu.help", "Help") == "Guida" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Annulla"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Connesso come Ann");
+	check("italian plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 posto da spettatore libero"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 posti da spettatore liberi"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 posti da spettatore liberi");
+	check("italian lines", HostChatText("Ann joined the game") == "Ann entra in partita" && WeatherText(4) == "Temporale"
+		&& HostReasonText("the host's map lacks its compiled files") == "alla mappa dell'ospitante mancano i file compilati"
+		&& MapCompilerText("reading the map") == "lettura della mappa" && PassText("Depth pre-pass") == "Prepassata di profondit\xC3\xA0"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");

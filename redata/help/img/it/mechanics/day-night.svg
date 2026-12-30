@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <title>Un giorno e una notte in wkbai: il raggio visivo e i contadini</title>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#1d2340"/>
+      <stop offset="0.21" stop-color="#1d2340"/>
+      <stop offset="0.27" stop-color="#f2c88a"/>
+      <stop offset="0.32" stop-color="#cfe3f5"/>
+      <stop offset="0.68" stop-color="#cfe3f5"/>
+      <stop offset="0.73" stop-color="#f2b07a"/>
+      <stop offset="0.79" stop-color="#1d2340"/>
+      <stop offset="1" stop-color="#1d2340"/>
+    </linearGradient>
+    <style>
+      .ax { stroke: #4d4535; stroke-width: 1.2; }
+      .t { fill: #3d3424; }
+      .s { fill: #5f5747; font-size: 12px; }
+      .h { font-weight: bold; fill: #2b261c; }
+      .curve { stroke: #b0452e; stroke-width: 2.5; fill: none; }
+      .mark { stroke: #4d4535; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="900" height="330" fill="#ffffff"/>
+  <text class="h" x="60" y="28">Un giorno e una notte all'equinozio di primavera o d'autunno (12 ore di luce)</text>
+
+  <!-- the sky band -->
+  <rect x="60" y="45" width="780" height="40" fill="url(#sky)" stroke="#4d4535" stroke-width="1"/>
+  <text x="80" y="70" fill="#e6e8f2" font-size="13">notte</text>
+  <text x="420" y="70" class="t" font-size="13">giorno</text>
+  <text x="770" y="70" fill="#e6e8f2" font-size="13">notte</text>
+
+  <!-- sight factor plot: x = 60 + hour * 32.5, y = 260 - factor * 140 -->
+  <line class="ax" x1="60" y1="260" x2="840" y2="260"/>
+  <line class="ax" x1="60" y1="120" x2="60" y2="260"/>
+  <text class="s" x="22" y="124">1,0</text>
+  <text class="s" x="22" y="166">0,70</text>
+  <line x1="56" y1="162" x2="64" y2="162" class="ax"/>
+  <text class="s" x="22" y="208">0,40</text>
+  <line x1="56" y1="204" x2="64" y2="204" class="ax"/>
+  <path class="curve" d="M60,204 L200,204 C230,204 240,120 265,120 L635,120 C660,120 670,204 700,204 L840,204"/>
+  <path class="curve" stroke-dasharray="7 4" d="M60,162 L200,162 C230,162 240,120 265,120 L635,120 C660,120 670,162 700,162 L840,162"/>
+  <text class="s" x="72" y="155">luna piena, cielo sereno</text>
+  <text class="s" x="72" y="198">senza luna</text>
+  <text class="s" x="360" y="140" fill="#b0452e">raggio visivo lontano da ogni luce</text>
+
+  <!-- hours -->
+  <g class="s">
+    <text x="55" y="278">0</text>
+    <text x="249" y="278">6</text>
+    <text x="242" y="292">alba</text>
+    <text x="441" y="278">12</text>
+    <text x="636" y="278">18</text>
+    <text x="631" y="292">tramonto</text>
+    <text x="830" y="278">24</text>
+    <text x="313" y="278">8</text>
+    <text x="300" y="292">inizio (predefinito)</text>
+  </g>
+  <line class="mark" x1="255" y1="45" x2="255" y2="260"/>
+  <line class="mark" x1="645" y1="45" x2="645" y2="260"/>
+  <line x1="320" y1="250" x2="320" y2="262" class="ax"/>
+
+  <text class="s" x="660" y="238">i contadini rientrano (se attivato)</text>
+  <text class="s" x="80" y="238">di nuovo al lavoro all'alba</text>
+  <text class="s" x="60" y="318">A meno di 20 m da un edificio (40 m da un fuoco) la distanza è piena. Nebbia ×0,6, pioggia ×0,9, neve ×0,75; mai sotto 0,3.</text>
+</svg>
