@@ -1,0 +1,34 @@
+---
+title: Goldelementar erwecken
+order: 10
+translation-of: 29029d06dfd5
+---
+
+# Goldelementar erwecken
+
+## Rolle <!-- #role -->
+
+Der [Erzdruide](../units/arch-druid.md) erweckt ein Goldvorkommen und verwandelt es in einen [Goldelementar](../units/gold-elemental-large.md). Dafür brauchst du ein [Arkanum](../buildings/arcanum.md).
+
+## So funktioniert es <!-- #how-it-works -->
+
+- **Ziel:** Ein Goldvorkommen. Rechtsklicke darauf; der Mauszeiger ändert sich darüber, wenn du ein Arkanum gebaut hast und der Druide genug Mana hat.
+- **Reichweite:** Er geht heran (bis auf 5 m).
+- **Wirkung:** Das Goldvorkommen verschwindet, und an seiner Stelle erhebt sich der Elementar. Seine Größe hängt davon ab, wie viel Gold noch da war: Ein volles Goldvorkommen (200) ergibt einen ausgewachsenen Elementar, ein fast leeres einen kleinen (mindestens ein Fünftel der vollen Größe). Trefferpunkte, Reichweite, Nahkampfschaden und Schaden an Gebäuden wachsen mit der Größe; kleine Elementare sind etwas schneller. Je mehr Schaden er nimmt, desto kleiner wird er.
+- **Kosten:** So viel Mana, wie noch Gold im Goldvorkommen ist: 10 bis 200. Der Manabalken des Erzdruiden fasst 200. Er füllt sich alle 1,9 s um 2 auf (etwa 3 Minuten von leer bis voll), langsamer, solange seine Elementare leben (siehe [Holzelementar erwecken](awaken-wood-elemental.md)). Vorratswagen füllen ihn nicht auf.
+- **Unterhalt:** Solange er lebt, füllt sich der Balken des Druiden nur halb so schnell (alle 1,9 s um 1 statt 2). Stirbt der Elementar, gilt wieder das volle Tempo.
+- **Grenzen:** Stirbt der Erzdruide, zerfallen seine Goldelementare zu Gold, das Bauern einsammeln können.
+
+## Angeboten von <!-- #offered-by -->
+
+<!-- gen:trained -->
+- **Angeboten von:** [Erzdruide](../units/arch-druid.md)
+- Keine eigene Schaltfläche: Du gibst den Befehl mit einem Rechtsklick auf das Ziel (siehe [Befehle geben](../controls/orders.md#the-right-click)).
+<!-- /gen:trained -->
+
+## Voraussetzungen <!-- #needs -->
+
+<!-- gen:needs -->
+- Nichts: Der Befehl ist da, sobald die Einheit oder das Gebäude da ist.
+<!-- /gen:needs -->
+

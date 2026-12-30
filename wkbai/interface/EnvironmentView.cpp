@@ -693,6 +693,22 @@ std::string SeasonText(int climate, int season)
 	}
 }
 
+std::string MoonPhaseText(int setting)
+{
+	switch (setting) {
+	case 0: return Tr("moon.natural", "Natural");
+	case 1: return Tr("moon.new-moon", "New moon");
+	case 2: return Tr("moon.waxing-crescent", "Waxing crescent");
+	case 3: return Tr("moon.first-quarter", "First quarter");
+	case 4: return Tr("moon.waxing-gibbous", "Waxing gibbous");
+	case 5: return Tr("moon.full-moon", "Full moon");
+	case 6: return Tr("moon.waning-gibbous", "Waning gibbous");
+	case 7: return Tr("moon.third-quarter", "Third quarter");
+	case 8: return Tr("moon.waning-crescent", "Waning crescent");
+	default: return MoonPhaseName(setting);
+	}
+}
+
 std::string WindSpeedText(float speed)
 {
 	const std::string name = WindSpeedName(speed);

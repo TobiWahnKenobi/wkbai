@@ -1,4 +1,5 @@
 #include "QuickSkirmishMenu.h"
+#include "../Localization.h"
 #include <random>
 #include "../server.h"
 #include "../MapFolder.h"
@@ -18,74 +19,80 @@
 #include <algorithm>
 #include <regex>
 
+// ImGui::Combo with translated items
+static bool TrCombo(const char* label, int* chosen, const std::string* items, int count)
+{
+	return ImGui::Combo(label, chosen, [](void* data, int i) { return ((const std::string*)data)[i].c_str(); }, (void*)items, count);
+}
+
 void QuickSkirmishMenu::imguiWindow()
 {
 	const bool isWKBattles = g_settings.value<int>("gameVersion", 1) == 2;
 
-	ImGui::SeparatorText("Gameplay mode");
+	ImGui::SeparatorText(Tr("dev.gameplay-mode", "Gameplay mode").c_str());
 	int modeSelection = (int)mode;
-	ImGui::RadioButton("Dev mode", &modeSelection, (int)DevMode);
-	ImGui::RadioButton("Standard mode", &modeSelection, (int)StandardMode);
+	ImGui::RadioButton(TrId("dev.dev-mode", "Dev mode").c_str(), &modeSelection, (int)DevMode);
+	ImGui::RadioButton(TrId("dev.standard-mode", "Standard mode").c_str(), &modeSelection, (int)StandardMode);
 	if (isWKBattles) {
-		ImGui::RadioButton("Valhalla mode", &modeSelection, (int)ValhallaMode);
+		ImGui::RadioButton(TrId("dev.valhalla-mode", "Valhalla mode").c_str(), &modeSelection, (int)ValhallaMode);
 	}
-	ImGui::RadioButton("Campaign mode", &modeSelection, (int)CampaignMode);
+	ImGui::RadioButton(TrId("dev.campaign-mode", "Campaign mode").c_str(), &modeSelection, (int)CampaignMode);
 	mode = (GameMode)modeSelection;
 
 	ImGui::PushItemWidth(200.0f);
 
 	if (mode == StandardMode) {
-		ImGui::SeparatorText("Skirmish settings");
-		ImGui::InputInt("Start Food", &startFood, 50, 100);
-		ImGui::InputInt("Start Wood", &startWood, 50, 100);
-		ImGui::InputInt("Start Gold", &startGold, 50, 100);
-		ImGui::InputInt("Population Limit", &populationLimit, 10, 50);
+		ImGui::SeparatorText(Tr("dev.skirmish-settings", "Skirmish settings").c_str());
+		ImGui::InputInt(TrId("dev.start-food", "Start Food").c_str(), &startFood, 50, 100);
+		ImGui::InputInt(TrId("dev.start-wood", "Start Wood").c_str(), &startWood, 50, 100);
+		ImGui::InputInt(TrId("dev.start-gold", "Start Gold").c_str(), &startGold, 50, 100);
+		ImGui::InputInt(TrId("dev.population-limit", "Population Limit").c_str(), &populationLimit, 10, 50);
 
 		if (isWKBattles) {
-			static const char* randomResourceValueNames[4] = {
-				"Off", "Low", "Medium", "High"
+			const std::string randomResourceValueNames[4] = {
+				Tr("dev.off", "Off"), Tr("dev.low", "Low"), Tr("dev.medium", "Medium"), Tr("dev.high", "High")
 			};
-			ImGui::Combo("Randomise Resources", &randomiseResources, randomResourceValueNames, 4);
+			TrCombo(TrId("dev.randomise-resources", "Randomise Resources").c_str(), &randomiseResources, randomResourceValueNames, 4);
 			
-			ImGui::Checkbox("King Piece", &kingPiece);
-			ImGui::Checkbox("Clear Fog of War", &clearFogOfWar);
-			ImGui::Checkbox("Allow Diplomacy", &allowDiplomacy);
-			ImGui::Checkbox("Team Reconnaissance", &teamReconnaissance);
-			ImGui::Checkbox("Barbarian Tribes", &barbarianTribes);
-			ImGui::Checkbox("Aggressive AI", &aggressiveAI);
-			ImGui::Checkbox("Free peasants for the AI", &aiFreePeasants);
+			ImGui::Checkbox(TrId("dev.king-piece", "King Piece").c_str(), &kingPiece);
+			ImGui::Checkbox(TrId("dev.clear-fog-of-war", "Clear Fog of War").c_str(), &clearFogOfWar);
+			ImGui::Checkbox(TrId("dev.allow-diplomacy", "Allow Diplomacy").c_str(), &allowDiplomacy);
+			ImGui::Checkbox(TrId("dev.team-reconnaissance", "Team Reconnaissance").c_str(), &teamReconnaissance);
+			ImGui::Checkbox(TrId("dev.barbarian-tribes", "Barbarian Tribes").c_str(), &barbarianTribes);
+			ImGui::Checkbox(TrId("dev.aggressive-ai", "Aggressive AI").c_str(), &aggressiveAI);
+			ImGui::Checkbox(TrId("dev.free-peasants-for-the-ai", "Free peasants for the AI").c_str(), &aiFreePeasants);
 		}
 		else {
-			ImGui::SeparatorText("Victory Condition");
-			ImGui::RadioButton("Destroy Manor", &loseOnManorDestroyed, 1);
-			ImGui::RadioButton("Destroy All Enemy Units", &loseOnManorDestroyed, 0);
+			ImGui::SeparatorText(Tr("dev.victory-condition", "Victory Condition").c_str());
+			ImGui::RadioButton(TrId("dev.destroy-manor", "Destroy Manor").c_str(), &loseOnManorDestroyed, 1);
+			ImGui::RadioButton(TrId("dev.destroy-all-enemy-units", "Destroy All Enemy Units").c_str(), &loseOnManorDestroyed, 0);
 		}
 	}
 	else if (mode == ValhallaMode) {
-		ImGui::SeparatorText("Valhalla settings");
-		ImGui::InputInt("Resource Points", &resourcePoints, 100, 200);
-		ImGui::InputInt("Victory Point Limit", &victoryPointLimit, 500, 1000);
-		ImGui::InputInt("Valhalla Mode Food", &valhallaModeFood, 500, 1000);
-		ImGui::InputInt("Unit Lives", &unitLives);
-		ImGui::InputInt("Capturable Flags", &capturableFlags);
-		ImGui::Checkbox("Clear Fog of War", &clearFogOfWar);
+		ImGui::SeparatorText(Tr("dev.valhalla-settings", "Valhalla settings").c_str());
+		ImGui::InputInt(TrId("dev.resource-points", "Resource Points").c_str(), &resourcePoints, 100, 200);
+		ImGui::InputInt(TrId("dev.victory-point-limit", "Victory Point Limit").c_str(), &victoryPointLimit, 500, 1000);
+		ImGui::InputInt(TrId("dev.valhalla-mode-food", "Valhalla Mode Food").c_str(), &valhallaModeFood, 500, 1000);
+		ImGui::InputInt(TrId("dev.unit-lives", "Unit Lives").c_str(), &unitLives);
+		ImGui::InputInt(TrId("dev.capturable-flags", "Capturable Flags").c_str(), &capturableFlags);
+		ImGui::Checkbox(TrId("dev.clear-fog-of-war", "Clear Fog of War").c_str(), &clearFogOfWar);
 	}
 	else if (mode == CampaignMode) {
 		if (isWKBattles) {
-			ImGui::SeparatorText("User progress");
-			ImGui::InputInt("Start Food", &startFood, 50, 100);
-			ImGui::InputInt("Start Wood", &startWood, 50, 100);
-			ImGui::InputInt("Start Gold", &startGold, 50, 100);
-			ImGui::InputInt("Population Limit", &populationLimit, 10, 50);
-			ImGui::InputInt("Pagan Tech Level", &battlesCampaignPaganTechLevel);
-			ImGui::InputInt("Imperial Tech Level", &battlesCampaignImperialTechLevel);
-			ImGui::InputInt("Renaissance Tech Level", &battlesCampaignRenaissanceTechLevel);
+			ImGui::SeparatorText(Tr("dev.user-progress", "User progress").c_str());
+			ImGui::InputInt(TrId("dev.start-food", "Start Food").c_str(), &startFood, 50, 100);
+			ImGui::InputInt(TrId("dev.start-wood", "Start Wood").c_str(), &startWood, 50, 100);
+			ImGui::InputInt(TrId("dev.start-gold", "Start Gold").c_str(), &startGold, 50, 100);
+			ImGui::InputInt(TrId("dev.population-limit", "Population Limit").c_str(), &populationLimit, 10, 50);
+			ImGui::InputInt(TrId("dev.pagan-tech-level", "Pagan Tech Level").c_str(), &battlesCampaignPaganTechLevel);
+			ImGui::InputInt(TrId("dev.imperial-tech-level", "Imperial Tech Level").c_str(), &battlesCampaignImperialTechLevel);
+			ImGui::InputInt(TrId("dev.renaissance-tech-level", "Renaissance Tech Level").c_str(), &battlesCampaignRenaissanceTechLevel);
 		}
 		else {
-			ImGui::SeparatorText("Campaign Path");
-			ImGui::Text("Side alignment for Renaissance missions:");
-			ImGui::RadioButton("Pagan", &originalCampaignCelestialPath, 0);
-			ImGui::RadioButton("Imperial", &originalCampaignCelestialPath, 1);
+			ImGui::SeparatorText(Tr("dev.campaign-path", "Campaign Path").c_str());
+			ImGui::Text("%s", Tr("dev.side-alignment-for-renaissance-missions", "Side alignment for Renaissance missions:").c_str());
+			ImGui::RadioButton(TrId("dev.pagan", "Pagan").c_str(), &originalCampaignCelestialPath, 0);
+			ImGui::RadioButton(TrId("dev.imperial", "Imperial").c_str(), &originalCampaignCelestialPath, 1);
 		}
 	}
 

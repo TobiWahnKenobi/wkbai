@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "QuickStartMenu.h"
+#include "../Localization.h"
 #include "../MapFolder.h"
 #include "../NetMaps.h"
 #include "KeyBindings.h"
@@ -663,7 +664,7 @@ void QuickStartMenu::draw()
 		refreshSaveGames();
 
 	if (showSkirmishWnd) {
-		ImGui::Begin("Skirmish settings", &showSkirmishWnd);
+		ImGui::Begin(TrId("dev.skirmish-settings", "Skirmish settings").c_str(), &showSkirmishWnd);
 		skirmishMenu.imguiWindow();
 		ImGui::End();
 	}

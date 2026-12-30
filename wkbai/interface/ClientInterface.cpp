@@ -1799,288 +1799,294 @@ void ClientInterface::applyCameraLimits()
 	pos.y = std::min(pos.y, std::max(g_renderSettings.maxHeight, ground + g_renderSettings.minHeightAboveGround));
 }
 
+// ImGui::Combo with translated items
+static bool TrCombo(const char* label, int* chosen, const std::string* items, int count)
+{
+	return ImGui::Combo(label, chosen, [](void* data, int i) { return ((const std::string*)data)[i].c_str(); }, (void*)items, count);
+}
+
 // Temporary settings window (F10) for trying the render and camera settings while playing.
 // "Save" writes them to wkconfig.json; the renderer section only applies after a restart.
 void ClientInterface::drawSettingsWindow(bool* open)
 {
 	RenderSettings& s = g_renderSettings;
 	ImGui::SetNextWindowSize(ImVec2(560, 0), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin("Settings (temporary, F10)", open)) {
+	if (!ImGui::Begin(TrId("dev.settings-temporary-f10", "Settings (temporary, F10)").c_str(), open)) {
 		ImGui::End();
 		return;
 	}
-	if (ImGui::CollapsingHeader("View and fog", ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::Checkbox("View distance: whole map", &s.farClipWholeMap);
+	if (ImGui::CollapsingHeader(TrId("dev.view-and-fog", "View and fog").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::Checkbox(TrId("dev.view-distance-whole-map", "View distance: whole map").c_str(), &s.farClipWholeMap);
 		ImGui::BeginDisabled(s.farClipWholeMap);
-		ImGui::SliderFloat("View distance (sets the fog)", &s.farClip, 100.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+		ImGui::SliderFloat(TrId("dev.view-distance-sets-the-fog", "View distance (sets the fog)").c_str(), &s.farClip, 100.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
 		ImGui::EndDisabled();
-		ImGui::TextDisabled("The original's far_clip: 350 (options slider 280-1000)");
-		ImGui::Checkbox("Fog off", &s.fogOff);
+		ImGui::TextDisabled("%s", Tr("dev.the-originals-far-clip-350-options-slider-280", "The original's far_clip: 350 (options slider 280-1000)").c_str());
+		ImGui::Checkbox(TrId("dev.fog-off", "Fog off").c_str(), &s.fogOff);
 		ImGui::BeginDisabled(s.fogOff);
-		ImGui::Checkbox("Own fog distances", &s.fogCustom);
+		ImGui::Checkbox(TrId("dev.own-fog-distances", "Own fog distances").c_str(), &s.fogCustom);
 		if (s.fogCustom) {
 			const float viewDistance = client->camera.farDist;
-			ImGui::SliderFloat("Fog near", &s.fogNear, 0.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
-			ImGui::SliderFloat("Fog far (opaque)", &s.fogFar, 1.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+			ImGui::SliderFloat(TrId("dev.fog-near", "Fog near").c_str(), &s.fogNear, 0.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
+			ImGui::SliderFloat(TrId("dev.fog-far-opaque", "Fog far (opaque)").c_str(), &s.fogFar, 1.0f, 50000.0f, "%.0f", ImGuiSliderFlags_Logarithmic);
 			s.fogNear = std::min(s.fogNear, s.fogFar);
 			if (s.fogFar > viewDistance)
-				ImGui::TextDisabled("Fog far is capped at the view distance (%.0f)", viewDistance);
+				ImGui::TextDisabled("%s", Tr("dev.fog-far-capped", "Fog far is capped at the view distance ({metres})", { { "metres", LocalNumber(viewDistance, 0) } }).c_str());
 		}
 		else {
 			// (the weather haze makes the fog in a game with day and night or seasons: writeFogBuffer)
 			ImGui::BeginDisabled(s.airFog && g_environment.air.on);
-			ImGui::SliderFloat("Fog start (of fog end)", &s.fogStart, 0.0f, 0.99f, "%.2f");
+			ImGui::SliderFloat(TrId("dev.fog-start-of-fog-end", "Fog start (of fog end)").c_str(), &s.fogStart, 0.0f, 0.99f, "%.2f");
 			ImGui::EndDisabled();
 		}
 		ImGui::EndDisabled();
-		ImGui::Checkbox("Map-edge fog", &s.edgeFog);
-		ImGui::TextDisabled("The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains");
+		ImGui::Checkbox(TrId("dev.map-edge-fog", "Map-edge fog").c_str(), &s.edgeFog);
+		ImGui::TextDisabled("%s", Tr("dev.the-sliders-apply-to-long-views-fog-off-own-fog", "The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains").c_str());
 		ImGui::BeginDisabled(!s.edgeFog);
-		ImGui::SliderFloat("Edge fog starts (of edge band)", &s.edgeFogStart, -1.0f, 0.95f, "%.2f");
-		ImGui::SliderFloat("Edge fog opaque at (of edge band)", &s.edgeFogOpaque, 0.0f, 0.95f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.edge-fog-starts-of-edge-band", "Edge fog starts (of edge band)").c_str(), &s.edgeFogStart, -1.0f, 0.95f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.edge-fog-opaque-at-of-edge-band", "Edge fog opaque at (of edge band)").c_str(), &s.edgeFogOpaque, 0.0f, 0.95f, "%.2f");
 		s.edgeFogStart = std::min(s.edgeFogStart, s.edgeFogOpaque);
-		ImGui::TextDisabled("Band from the playable area's edge (0) to the map mesh's edge (1); below 0 is inside the playable area");
+		ImGui::TextDisabled("%s", Tr("dev.band-from-the-playable-areas-edge-0-to-the-map", "Band from the playable area's edge (0) to the map mesh's edge (1); below 0 is inside the playable area").c_str());
 		ImGui::EndDisabled();
-		ImGui::Checkbox("Own fog colour", &s.fogColourOverride);
+		ImGui::Checkbox(TrId("dev.own-fog-colour", "Own fog colour").c_str(), &s.fogColourOverride);
 		ImGui::BeginDisabled(!s.fogColourOverride);
-		ImGui::ColorEdit3("Fog colour", s.fogColour);
+		ImGui::ColorEdit3(TrId("dev.fog-colour", "Fog colour").c_str(), s.fogColour);
 		ImGui::EndDisabled();
-		ImGui::SliderFloat("Field of view (vertical)", &s.fovYDegrees, 20.0f, 100.0f, "%.1f deg");
+		ImGui::SliderFloat(TrId("dev.field-of-view-vertical", "Field of view (vertical)").c_str(), &s.fovYDegrees, 20.0f, 100.0f, "%.1f\xC2\xB0");
 	}
-	if (ImGui::CollapsingHeader("Picture")) {
-		ImGui::SliderFloat("Exposure", &s.exposure, 0.25f, 4.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
-		ImGui::SliderFloat("Brightness", &s.brightness, -0.5f, 0.5f, "%.2f");
-		ImGui::SliderFloat("Contrast", &s.contrast, 0.25f, 2.0f, "%.2f");
-		ImGui::SliderFloat("Saturation", &s.saturation, 0.0f, 2.0f, "%.2f");
-		ImGui::Checkbox("HDR look", &s.hdrLook);
+	if (ImGui::CollapsingHeader(TrId("dev.picture", "Picture").c_str())) {
+		ImGui::SliderFloat(TrId("dev.exposure", "Exposure").c_str(), &s.exposure, 0.25f, 4.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
+		ImGui::SliderFloat(TrId("dev.brightness", "Brightness").c_str(), &s.brightness, -0.5f, 0.5f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.contrast", "Contrast").c_str(), &s.contrast, 0.25f, 2.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.saturation", "Saturation").c_str(), &s.saturation, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox(TrId("dev.hdr-look", "HDR look").c_str(), &s.hdrLook);
 		ImGui::BeginDisabled(!s.hdrLook);
-		ImGui::SliderFloat("Vibrance", &s.vibrance, 0.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Filmic contrast", &s.filmicContrast, 0.0f, 2.0f, "%.2f");
-		ImGui::Checkbox("Eye adaptation", &s.eyeAdaptation);
+		ImGui::SliderFloat(TrId("dev.vibrance", "Vibrance").c_str(), &s.vibrance, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.filmic-contrast", "Filmic contrast").c_str(), &s.filmicContrast, 0.0f, 2.0f, "%.2f");
+		ImGui::Checkbox(TrId("dev.eye-adaptation", "Eye adaptation").c_str(), &s.eyeAdaptation);
 		ImGui::EndDisabled();
 		// the picture's tuning in the composite (RenderSettings::lookTemperature ... filmGrain)
-		ImGui::SliderFloat("Colour temperature (cool - warm)", &s.lookTemperature, -1.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Tint (green - magenta)", &s.lookTint, -1.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Shadows", &s.lookShadows, -1.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Midtones", &s.lookMidtones, -1.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Highlights", &s.lookHighlights, -1.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Vignette", &s.vignette, 0.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Film grain", &s.filmGrain, 0.0f, 1.0f, "%.2f");
-		if (ImGui::Button("Reset picture"))
+		ImGui::SliderFloat(TrId("dev.colour-temperature-cool-warm", "Colour temperature (cool - warm)").c_str(), &s.lookTemperature, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.tint-green-magenta", "Tint (green - magenta)").c_str(), &s.lookTint, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.shadows", "Shadows").c_str(), &s.lookShadows, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.midtones", "Midtones").c_str(), &s.lookMidtones, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.highlights", "Highlights").c_str(), &s.lookHighlights, -1.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.vignette", "Vignette").c_str(), &s.vignette, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.film-grain", "Film grain").c_str(), &s.filmGrain, 0.0f, 1.0f, "%.2f");
+		if (ImGui::Button(TrId("dev.reset-picture", "Reset picture").c_str()))
 			s.resetPicture();
-		ImGui::TextDisabled("Applies to the 3D scene, not the HUD");
+		ImGui::TextDisabled("%s", Tr("dev.applies-to-the-3d-scene-not-the-hud", "Applies to the 3D scene, not the HUD").c_str());
 	}
 	// (grouped as the Options menu's graphics pages, MenuOptions.cpp)
-	if (ImGui::CollapsingHeader("Sky and clouds")) {
-		ImGui::Checkbox("Sky", &s.sky);
+	if (ImGui::CollapsingHeader(TrId("dev.sky-and-clouds", "Sky and clouds").c_str())) {
+		ImGui::Checkbox(TrId("dev.sky", "Sky").c_str(), &s.sky);
 		{
-			static const char* const cloudLevels[] = { "Original (scrolling map)", "Moving cloud shadows", "+ light shafts", "+ volumetric clouds in the sky" };
-			ImGui::Combo("Clouds", &s.dynamicClouds, cloudLevels, 4);
-			static const char* const skyModels[] = { "Normal", "Physical (earth's shadow, ozone, sunset haze)" };
+			const std::string cloudLevels[] = { Tr("dev.original-scrolling-map", "Original (scrolling map)"), Tr("dev.moving-cloud-shadows", "Moving cloud shadows"), Tr("dev.light-shafts", "+ light shafts"), Tr("dev.volumetric-clouds-in-the-sky", "+ volumetric clouds in the sky") };
+			TrCombo(TrId("dev.clouds", "Clouds").c_str(), &s.dynamicClouds, cloudLevels, 4);
+			const std::string skyModels[] = { Tr("dev.normal", "Normal"), Tr("dev.physical-earths-shadow-ozone-sunset-haze", "Physical (earth's shadow, ozone, sunset haze)") };
 			ImGui::BeginDisabled(!s.sky || s.dynamicClouds < 3);
-			ImGui::Combo("Sky model (volumetric clouds' sky)", &s.skyModel, skyModels, 2);
+			TrCombo(TrId("dev.sky-model-volumetric-clouds-sky", "Sky model (volumetric clouds' sky)").c_str(), &s.skyModel, skyModels, 2);
 			ImGui::EndDisabled();
-			static const char* const cloudQualities[] = { "Low (quarter size)", "Medium (half size)", "High (full size)", "Ultra (full size, finer)" };
-			ImGui::Combo("Volumetric cloud quality", &s.cloudQuality, cloudQualities, 4);
-			static const char* const cloudDetails[] = { "Low (one density)", "Medium (varying density)", "High (+ billows, cumulonimbus)", "Very high (+ self-shadowed billows, more steps)", "Ultra (+ multiple scattering by density)" };
-			ImGui::Combo("Cloud detail", &s.cloudDetail, cloudDetails, 5);
+			const std::string cloudQualities[] = { Tr("dev.low-quarter-size", "Low (quarter size)"), Tr("dev.medium-half-size", "Medium (half size)"), Tr("dev.high-full-size", "High (full size)"), Tr("dev.ultra-full-size-finer", "Ultra (full size, finer)") };
+			TrCombo(TrId("dev.volumetric-cloud-quality", "Volumetric cloud quality").c_str(), &s.cloudQuality, cloudQualities, 4);
+			const std::string cloudDetails[] = { Tr("dev.low-one-density", "Low (one density)"), Tr("dev.medium-varying-density", "Medium (varying density)"), Tr("dev.high-billows-cumulonimbus", "High (+ billows, cumulonimbus)"), Tr("dev.very-high-self-shadowed-billows-more-steps", "Very high (+ self-shadowed billows, more steps)"), Tr("dev.ultra-multiple-scattering-by-density", "Ultra (+ multiple scattering by density)") };
+			TrCombo(TrId("dev.cloud-detail", "Cloud detail").c_str(), &s.cloudDetail, cloudDetails, 5);
 		}
-		ImGui::Checkbox("Cloud shadows", &s.cloudShadows);
-		ImGui::SliderFloat("Light shafts", &s.lightShaftStrength, 0.0f, 4.0f, "%.2f");
+		ImGui::Checkbox(TrId("dev.cloud-shadows", "Cloud shadows").c_str(), &s.cloudShadows);
+		ImGui::SliderFloat(TrId("dev.light-shafts-2", "Light shafts").c_str(), &s.lightShaftStrength, 0.0f, 4.0f, "%.2f");
 		{
-			static const char* const cloudWeathers[] = { "By the cloud cover", "Clear", "Cloudy", "Rain", "Heavy rain", "Thunderstorm", "Fog", "Snow", "Blizzard", "Heatwave", "Drought" };
+			const std::string cloudWeathers[] = { Tr("dev.by-the-cloud-cover", "By the cloud cover"), Tr("dev.clear", "Clear"), Tr("dev.cloudy", "Cloudy"), Tr("dev.rain", "Rain"), Tr("dev.heavy-rain", "Heavy rain"), Tr("dev.thunderstorm", "Thunderstorm"), Tr("dev.fog", "Fog"), Tr("dev.snow", "Snow"), Tr("dev.blizzard", "Blizzard"), Tr("dev.heatwave", "Heatwave"), Tr("dev.drought", "Drought") };
 			// (outside a game only: in one, its settings set the clouds)
 			ImGui::BeginDisabled(g_environment.active || g_environment.skyWeather >= 0);
-			ImGui::Combo("Cloud weather", &s.cloudWeather, cloudWeathers, 11);
-			ImGui::SliderFloat("Cloud cover", &s.cloudCover, 0.0f, 1.0f, "%.2f");
+			TrCombo(TrId("dev.cloud-weather", "Cloud weather").c_str(), &s.cloudWeather, cloudWeathers, 11);
+			ImGui::SliderFloat(TrId("dev.cloud-cover", "Cloud cover").c_str(), &s.cloudCover, 0.0f, 1.0f, "%.2f");
 			ImGui::EndDisabled();
 		}
 		{
-			static const char* const weatherLevels[] = { "Low", "Medium (snow on roofs and models)", "High (footprints)", "Ultra" };
-			ImGui::Combo("Weather and season effects", &s.weatherEffects, weatherLevels, 4);
-			static const char* const wetLevels[] = { "Off (only darker)", "Low (glossy)", "High (glossy, puddles)" };
-			ImGui::Combo("Wet surfaces in rain", &s.wetSurfaces, wetLevels, 3);
+			const std::string weatherLevels[] = { Tr("dev.low", "Low"), Tr("dev.medium-snow-on-roofs-and-models", "Medium (snow on roofs and models)"), Tr("dev.high-footprints", "High (footprints)"), Tr("dev.ultra", "Ultra") };
+			TrCombo(TrId("dev.weather-and-season-effects", "Weather and season effects").c_str(), &s.weatherEffects, weatherLevels, 4);
+			const std::string wetLevels[] = { Tr("dev.off-only-darker", "Off (only darker)"), Tr("dev.low-glossy", "Low (glossy)"), Tr("dev.high-glossy-puddles", "High (glossy, puddles)") };
+			TrCombo(TrId("dev.wet-surfaces-in-rain", "Wet surfaces in rain").c_str(), &s.wetSurfaces, wetLevels, 3);
 		}
 	}
-	if (ImGui::CollapsingHeader("Lights and shadows")) {
-		ImGui::SeparatorText("Shadows");
-		ImGui::Checkbox("Static shadows (buildings, trees)", &s.staticShadows);
+	if (ImGui::CollapsingHeader(TrId("dev.lights-and-shadows", "Lights and shadows").c_str())) {
+		ImGui::SeparatorText(Tr("dev.shadows", "Shadows").c_str());
+		ImGui::Checkbox(TrId("dev.static-shadows-buildings-trees", "Static shadows (buildings, trees)").c_str(), &s.staticShadows);
 		ImGui::BeginDisabled(!s.staticShadows);
-		ImGui::Checkbox("Ray-traced shadows (buildings, trees, units; needs DXR 1.1)", &s.rtShadows);
-		ImGui::SliderFloat("Light in static shadows", &s.staticShadowLight, 0.0f, 1.0f, "%.3f");
+		ImGui::Checkbox(TrId("dev.ray-traced-shadows-buildings-trees-units-needs", "Ray-traced shadows (buildings, trees, units; needs DXR 1.1)").c_str(), &s.rtShadows);
+		ImGui::SliderFloat(TrId("dev.light-in-static-shadows", "Light in static shadows").c_str(), &s.staticShadowLight, 0.0f, 1.0f, "%.3f");
 		{
-			static const char* const levels[] = { "Original (4 x 4 per tile)", "High (8 x 8)", "Very high (16 x 16)" };
+			const std::string levels[] = { Tr("dev.original-4-x-4-per-tile", "Original (4 x 4 per tile)"), Tr("dev.high-8-x-8", "High (8 x 8)"), Tr("dev.very-high-16-x-16", "Very high (16 x 16)") };
 			int level = s.shadowResolution == 4 ? 2 : s.shadowResolution == 2 ? 1 : 0;
-			if (ImGui::Combo("Static shadow detail", &level, levels, 3))
+			if (TrCombo(TrId("dev.static-shadow-detail", "Static shadow detail").c_str(), &level, levels, 3))
 				s.shadowResolution = level == 2 ? 4 : level == 1 ? 2 : 1;
 		}
-		ImGui::Checkbox("Wall shadows", &s.wallShadows);
+		ImGui::Checkbox(TrId("dev.wall-shadows", "Wall shadows").c_str(), &s.wallShadows);
 		ImGui::EndDisabled();
-		ImGui::Checkbox("Character shadows", &s.characterShadows);
-		ImGui::Checkbox("Real character shadows (shadow map)", &s.realCharacterShadows);
-		ImGui::Checkbox("Contact shadows (where feet, fences and walls meet the ground)", &s.contactShadows);
-		ImGui::Checkbox("Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)", &s.treeGroundShadows);
-		ImGui::SeparatorText("Light");
-		ImGui::Checkbox("Light from the sky (sky occlusion, bounce)", &s.skyGI);
+		ImGui::Checkbox(TrId("dev.character-shadows", "Character shadows").c_str(), &s.characterShadows);
+		ImGui::Checkbox(TrId("dev.real-character-shadows-shadow-map", "Real character shadows (shadow map)").c_str(), &s.realCharacterShadows);
+		ImGui::Checkbox(TrId("dev.contact-shadows-where-feet-fences-and-walls", "Contact shadows (where feet, fences and walls meet the ground)").c_str(), &s.contactShadows);
+		ImGui::Checkbox(TrId("dev.tree-ground-shadows-the-trees-beyond-the-shadow", "Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)").c_str(), &s.treeGroundShadows);
+		ImGui::SeparatorText(Tr("dev.light", "Light").c_str());
+		ImGui::Checkbox(TrId("dev.light-from-the-sky-sky-occlusion-bounce", "Light from the sky (sky occlusion, bounce)").c_str(), &s.skyGI);
 		{
-			static const char* const giLevels[] = { "Off", "Low (buildings, one bounce)", "High (units too, two bounces)", "Ultra (High, light from the glowing texels)" };
+			const std::string giLevels[] = { Tr("dev.off", "Off"), Tr("dev.low-buildings-one-bounce", "Low (buildings, one bounce)"), Tr("dev.high-units-too-two-bounces", "High (units too, two bounces)"), Tr("dev.ultra-high-light-from-the-glowing-texels", "Ultra (High, light from the glowing texels)") };
 			ImGui::BeginDisabled(!s.skyGI);
-			ImGui::Combo("Bounced light (dynamic GI)", &s.dynamicGI, giLevels, 4);
-			ImGui::SliderFloat("Bounced light strength", &s.dynamicGIStrength, 0.0f, 3.0f, "%.2f");
+			TrCombo(TrId("dev.bounced-light-dynamic-gi", "Bounced light (dynamic GI)").c_str(), &s.dynamicGI, giLevels, 4);
+			ImGui::SliderFloat(TrId("dev.bounced-light-strength", "Bounced light strength").c_str(), &s.dynamicGIStrength, 0.0f, 3.0f, "%.2f");
 			ImGui::BeginDisabled(s.dynamicGI < 3);
-			ImGui::SliderFloat("Window light strength (Ultra)", &s.emissiveLightStrength, 0.0f, 3.0f, "%.2f");
+			ImGui::SliderFloat(TrId("dev.window-light-strength-ultra", "Window light strength (Ultra)").c_str(), &s.emissiveLightStrength, 0.0f, 3.0f, "%.2f");
 			ImGui::EndDisabled();
 			ImGui::EndDisabled();
-			ImGui::SliderFloat("Night light distance", &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
-			ImGui::Checkbox("Weather haze (air fog)", &s.airFog);
+			ImGui::SliderFloat(TrId("dev.night-light-distance", "Night light distance").c_str(), &s.nightLightDistance, 100.0f, 600.0f, "%.0f");
+			ImGui::Checkbox(TrId("dev.weather-haze-air-fog", "Weather haze (air fog)").c_str(), &s.airFog);
 			ImGui::BeginDisabled(!s.airFog);
-			ImGui::Checkbox("Fog banks (kinds of fog)", &s.fogMap);
+			ImGui::Checkbox(TrId("dev.fog-banks-kinds-of-fog", "Fog banks (kinds of fog)").c_str(), &s.fogMap);
 			ImGui::EndDisabled();
 		}
-		ImGui::Checkbox("Fires light their surroundings", &s.fireLights);
+		ImGui::Checkbox(TrId("dev.fires-light-their-surroundings", "Fires light their surroundings").c_str(), &s.fireLights);
 		{
-			static const char* const fireLevels[] = { "Original (the sprites)", "Low (procedural flames)", "High (finer flames, glow, flicker, smoke, shimmer)" };
-			ImGui::Combo("Fire", &s.fireQuality, fireLevels, 3);
+			const std::string fireLevels[] = { Tr("dev.original-the-sprites", "Original (the sprites)"), Tr("dev.low-procedural-flames", "Low (procedural flames)"), Tr("dev.high-finer-flames-glow-flicker-smoke-shimmer", "High (finer flames, glow, flicker, smoke, shimmer)") };
+			TrCombo(TrId("dev.fire", "Fire").c_str(), &s.fireQuality, fireLevels, 3);
 		}
-		ImGui::Checkbox("Ambient occlusion", &s.ssao);
+		ImGui::Checkbox(TrId("dev.ambient-occlusion", "Ambient occlusion").c_str(), &s.ssao);
 		ImGui::BeginDisabled(!s.ssao);
-		ImGui::SliderFloat("AO radius", &s.ssaoRadius, 0.5f, 10.0f, "%.1f");
-		ImGui::SliderFloat("AO strength", &s.ssaoStrength, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.ao-radius", "AO radius").c_str(), &s.ssaoRadius, 0.5f, 10.0f, "%.1f");
+		ImGui::SliderFloat(TrId("dev.ao-strength", "AO strength").c_str(), &s.ssaoStrength, 0.0f, 1.0f, "%.2f");
 		ImGui::EndDisabled();
 	}
-	if (ImGui::CollapsingHeader("Water")) {
+	if (ImGui::CollapsingHeader(TrId("dev.water", "Water").c_str())) {
 		{
-			static const char* const waterLevels[RenderSettings::WATER_LEVELS] = { "Original (two drifting texture layers)", "Off (plain colour)",
-				"Very low (bump-mapped ripples)", "Low", "Medium", "High (tessellated waves)", "Very high", "Ultra" };
-			ImGui::Combo("Water", &s.waterQuality, waterLevels, RenderSettings::WATER_LEVELS);
+			const std::string waterLevels[RenderSettings::WATER_LEVELS] = { Tr("dev.original-two-drifting-texture-layers", "Original (two drifting texture layers)"), Tr("dev.off-plain-colour", "Off (plain colour)"),
+				Tr("dev.very-low-bump-mapped-ripples", "Very low (bump-mapped ripples)"), Tr("dev.low", "Low"), Tr("dev.medium", "Medium"), Tr("dev.high-tessellated-waves", "High (tessellated waves)"), Tr("dev.very-high", "Very high"), Tr("dev.ultra", "Ultra") };
+			TrCombo(TrId("dev.water", "Water").c_str(), &s.waterQuality, waterLevels, RenderSettings::WATER_LEVELS);
 		}
-		ImGui::Checkbox("Rivers flow downstream", &s.waterFlow);
-		ImGui::Checkbox("Screen-space water reflections (water Low or better)", &s.ssReflections);
-		ImGui::Checkbox("Ray-traced water reflections (needs DXR 1.1, water Low or better)", &s.rtReflections);
-		ImGui::Checkbox("Clouds in the water (volumetric clouds, water Low or better)", &s.cloudReflections);
+		ImGui::Checkbox(TrId("dev.rivers-flow-downstream", "Rivers flow downstream").c_str(), &s.waterFlow);
+		ImGui::Checkbox(TrId("dev.screen-space-water-reflections-water-low-or", "Screen-space water reflections (water Low or better)").c_str(), &s.ssReflections);
+		ImGui::Checkbox(TrId("dev.ray-traced-water-reflections-needs-dxr-1-1", "Ray-traced water reflections (needs DXR 1.1, water Low or better)").c_str(), &s.rtReflections);
+		ImGui::Checkbox(TrId("dev.clouds-in-the-water-volumetric-clouds-water-low", "Clouds in the water (volumetric clouds, water Low or better)").c_str(), &s.cloudReflections);
 	}
-	if (ImGui::CollapsingHeader("Terrain and grass")) {
+	if (ImGui::CollapsingHeader(TrId("dev.terrain-and-grass", "Terrain and grass").c_str())) {
 		{
-			static const char* const tessLevels[] = { "Off", "Low (4 per tile edge)", "Medium (8)", "High (16)" };
-			ImGui::Combo("Terrain tessellation", &s.terrainTessellation, tessLevels, 4);
-			static const char* const extendLevels[] = { "Off", "Near (64 tiles beyond the edge)", "Far (to about 3.6 km)", "Horizon (to about 30 km)" };
-			ImGui::Combo("Extend map (not in the editor)", &s.extendMap, extendLevels, 4);
-			static const char* const extendDetails[] = { "Low", "Medium", "High", "Ultra (slower to build)" };
+			const std::string tessLevels[] = { Tr("dev.off", "Off"), Tr("dev.low-4-per-tile-edge", "Low (4 per tile edge)"), Tr("dev.medium-8", "Medium (8)"), Tr("dev.high-16", "High (16)") };
+			TrCombo(TrId("dev.terrain-tessellation", "Terrain tessellation").c_str(), &s.terrainTessellation, tessLevels, 4);
+			const std::string extendLevels[] = { Tr("dev.off", "Off"), Tr("dev.near-64-tiles-beyond-the-edge", "Near (64 tiles beyond the edge)"), Tr("dev.far-to-about-3-6-km", "Far (to about 3.6 km)"), Tr("dev.horizon-to-about-30-km", "Horizon (to about 30 km)") };
+			TrCombo(TrId("dev.extend-map-not-in-the-editor", "Extend map (not in the editor)").c_str(), &s.extendMap, extendLevels, 4);
+			const std::string extendDetails[] = { Tr("dev.low", "Low"), Tr("dev.medium", "Medium"), Tr("dev.high", "High"), Tr("dev.ultra-slower-to-build", "Ultra (slower to build)") };
 			ImGui::BeginDisabled(s.extendMap < 2);
-			ImGui::Combo("Extend map detail (far land)", &s.extendMapDetail, extendDetails, 4);
-			ImGui::Checkbox("Far land shadows (soft terrain shadows, a little longer to build)", &s.extendMapShadows);
-			ImGui::Checkbox("Far land textures (the ground's pictures, ever coarser into the distance)", &s.farLandTextures);
-			ImGui::Checkbox("Far land trees (the far woods as pictures of the level's trees)", &s.farLandTrees);
-			ImGui::Checkbox("Far land tree shadows (soft patches at their feet and away from the sun)", &s.farLandTreeShadows);
+			TrCombo(TrId("dev.extend-map-detail-far-land", "Extend map detail (far land)").c_str(), &s.extendMapDetail, extendDetails, 4);
+			ImGui::Checkbox(TrId("dev.far-land-shadows-soft-terrain-shadows-a-little", "Far land shadows (soft terrain shadows, a little longer to build)").c_str(), &s.extendMapShadows);
+			ImGui::Checkbox(TrId("dev.far-land-textures-the-grounds-pictures-ever", "Far land textures (the ground's pictures, ever coarser into the distance)").c_str(), &s.farLandTextures);
+			ImGui::Checkbox(TrId("dev.far-land-trees-the-far-woods-as-pictures-of-the", "Far land trees (the far woods as pictures of the level's trees)").c_str(), &s.farLandTrees);
+			ImGui::Checkbox(TrId("dev.far-land-tree-shadows-soft-patches-at-their", "Far land tree shadows (soft patches at their feet and away from the sun)").c_str(), &s.farLandTreeShadows);
 			ImGui::EndDisabled();
 			// (built anew only on Apply: it takes seconds)
 			const bool pending = s.extendMap != s.appliedExtendMap || s.extendMapDetail != s.appliedExtendMapDetail
 				|| s.extendMapShadows != s.appliedExtendMapShadows;
 			ImGui::BeginDisabled(!pending);
-			if (ImGui::Button("Apply Extend map"))
+			if (ImGui::Button(TrId("dev.apply-extend-map", "Apply Extend map").c_str()))
 				s.applyExtendMap();
 			ImGui::EndDisabled();
 		}
-		ImGui::Checkbox("Terrain bump mapping", &s.bumpMapping);
+		ImGui::Checkbox(TrId("dev.terrain-bump-mapping", "Terrain bump mapping").c_str(), &s.bumpMapping);
 		{
 			// (where an override pack has <texture>_height maps; costly: the ground fills the screen)
-			static const char* const pomLevels[] = { "Off", "Low", "Medium", "High" };
-			ImGui::Combo("Parallax occlusion mapping (terrain)", &s.pomTerrain, pomLevels, 4);
+			const std::string pomLevels[] = { Tr("dev.off", "Off"), Tr("dev.low", "Low"), Tr("dev.medium", "Medium"), Tr("dev.high", "High") };
+			TrCombo(TrId("dev.parallax-occlusion-mapping-terrain", "Parallax occlusion mapping (terrain)").c_str(), &s.pomTerrain, pomLevels, 4);
 		}
 		ImGui::BeginDisabled(s.pomTerrain == 0);
-		ImGui::SliderFloat("Parallax depth (terrain)", &s.pomTerrainDepth, 0.0f, 4.0f, "%.2fx");
+		ImGui::SliderFloat(TrId("dev.parallax-depth-terrain", "Parallax depth (terrain)").c_str(), &s.pomTerrainDepth, 0.0f, 4.0f, "%.2fx");
 		ImGui::EndDisabled();
-		ImGui::Checkbox("Terrain lit as the original (light kept at least 1/3 up)", &s.terrainOriginalLight);
-		ImGui::SliderFloat("Ground Fresnel (sky sheen at grazing angles; 0 off)", &s.terrainFresnel, 0.0f, 1.0f);
+		ImGui::Checkbox(TrId("dev.terrain-lit-as-the-original-light-kept-at-least", "Terrain lit as the original (light kept at least 1/3 up)").c_str(), &s.terrainOriginalLight);
+		ImGui::SliderFloat(TrId("dev.ground-fresnel-sky-sheen-at-grazing-angles-0-off", "Ground Fresnel (sky sheen at grazing angles; 0 off)").c_str(), &s.terrainFresnel, 0.0f, 1.0f);
 		{
-			static const char* const windTreeLevels[] = { "Off", "Sway", "Sway and leaves" };
-			ImGui::Combo("Trees in the wind", &s.windTrees, windTreeLevels, 3);
+			const std::string windTreeLevels[] = { Tr("dev.off", "Off"), Tr("dev.sway", "Sway"), Tr("dev.sway-and-leaves", "Sway and leaves") };
+			TrCombo(TrId("dev.trees-in-the-wind", "Trees in the wind").c_str(), &s.windTrees, windTreeLevels, 3);
 		}
-		ImGui::Checkbox("Light through leaves and skin (subsurface scattering)", &s.leafScattering);
-		ImGui::Checkbox("Grass", &s.grass);
+		ImGui::Checkbox(TrId("dev.light-through-leaves-and-skin-subsurface", "Light through leaves and skin (subsurface scattering)").c_str(), &s.leafScattering);
+		ImGui::Checkbox(TrId("dev.grass", "Grass").c_str(), &s.grass);
 		{
-			static const char* const grassWindLevels[] = { "Off", "Waves", "Field (shelter, gust cells, swirl)" };
-			ImGui::Combo("Grass in the wind", &s.grassWind, grassWindLevels, 3);
+			const std::string grassWindLevels[] = { Tr("dev.off", "Off"), Tr("dev.waves", "Waves"), Tr("dev.field-shelter-gust-cells-swirl", "Field (shelter, gust cells, swirl)") };
+			TrCombo(TrId("dev.grass-in-the-wind", "Grass in the wind").c_str(), &s.grassWind, grassWindLevels, 3);
 		}
 		ImGui::BeginDisabled(!s.grass);
-		ImGui::SliderFloat("Grass density (blades per m²)", &s.grassDensity, 0.0f, 24.0f, "%.1f");
-		ImGui::SliderFloat("Grass height", &s.grassHeight, 0.2f, 3.0f, "%.2f");
-		ImGui::SliderFloat("Grass distance", &s.grassDistance, 10.0f, 250.0f, "%.0f");
+		ImGui::SliderFloat(TrId("dev.grass-density-blades-per-m", "Grass density (blades per m²)").c_str(), &s.grassDensity, 0.0f, 24.0f, "%.1f");
+		ImGui::SliderFloat(TrId("dev.grass-height", "Grass height").c_str(), &s.grassHeight, 0.2f, 3.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.grass-distance", "Grass distance").c_str(), &s.grassDistance, 10.0f, 250.0f, "%.0f");
 		ImGui::EndDisabled();
 	}
-	if (ImGui::CollapsingHeader("Models")) {
-		ImGui::Checkbox("Models lit per pixel, with highlights", &s.modelLighting);
+	if (ImGui::CollapsingHeader(TrId("dev.models", "Models").c_str())) {
+		ImGui::Checkbox(TrId("dev.models-lit-per-pixel-with-highlights", "Models lit per pixel, with highlights").c_str(), &s.modelLighting);
 		ImGui::BeginDisabled(!s.modelLighting);
-		ImGui::SliderFloat("Model highlight strength", &s.modelSpecular, 0.0f, 3.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.model-highlight-strength", "Model highlight strength").c_str(), &s.modelSpecular, 0.0f, 3.0f, "%.2f");
 		{
-			static const char* const reflLevels[] = { "Low (sky and ground)", "High (screen-space)", "Ultra (screen-space + ray-traced, needs DXR 1.1)" };
-			ImGui::Combo("Reflections on buildings and units", &s.modelReflections, reflLevels, 3);
+			const std::string reflLevels[] = { Tr("dev.low-sky-and-ground", "Low (sky and ground)"), Tr("dev.high-screen-space", "High (screen-space)"), Tr("dev.ultra-screen-space-ray-traced-needs-dxr-1-1", "Ultra (screen-space + ray-traced, needs DXR 1.1)") };
+			TrCombo(TrId("dev.reflections-on-buildings-and-units", "Reflections on buildings and units").c_str(), &s.modelReflections, reflLevels, 3);
 		}
-		ImGui::SliderFloat("Model detail from textures", &s.modelDetailNormals, 0.0f, 8.0f, "%.1f");
+		ImGui::SliderFloat(TrId("dev.model-detail-from-textures", "Model detail from textures").c_str(), &s.modelDetailNormals, 0.0f, 8.0f, "%.1f");
 		{
-			static const char* const pomLevels[] = { "Off", "Low", "High" };
-			ImGui::Combo("Parallax occlusion mapping (models)", &s.pomModels, pomLevels, 3);
+			const std::string pomLevels[] = { Tr("dev.off", "Off"), Tr("dev.low", "Low"), Tr("dev.high", "High") };
+			TrCombo(TrId("dev.parallax-occlusion-mapping-models", "Parallax occlusion mapping (models)").c_str(), &s.pomModels, pomLevels, 3);
 		}
 		ImGui::BeginDisabled(s.pomModels == 0);
-		ImGui::SliderFloat("Parallax depth (models)", &s.pomModelsDepth, 0.0f, 4.0f, "%.2fx");
+		ImGui::SliderFloat(TrId("dev.parallax-depth-models", "Parallax depth (models)").c_str(), &s.pomModelsDepth, 0.0f, 4.0f, "%.2fx");
 		ImGui::EndDisabled();
-		ImGui::Checkbox("Sky light on models", &s.skyLight);
+		ImGui::Checkbox(TrId("dev.sky-light-on-models", "Sky light on models").c_str(), &s.skyLight);
 		ImGui::EndDisabled();
-		ImGui::SliderFloat("Model ambient", &s.meshAmbient, 0.0f, 1.0f, "%.3f");
-		ImGui::SliderFloat("Model sun factor", &s.meshDiffuse, 0.0f, 1.5f, "%.3f");
+		ImGui::SliderFloat(TrId("dev.model-ambient", "Model ambient").c_str(), &s.meshAmbient, 0.0f, 1.0f, "%.3f");
+		ImGui::SliderFloat(TrId("dev.model-sun-factor", "Model sun factor").c_str(), &s.meshDiffuse, 0.0f, 1.5f, "%.3f");
 	}
-	if (ImGui::CollapsingHeader("Anti-aliasing and post effects")) {
+	if (ImGui::CollapsingHeader(TrId("dev.anti-aliasing-and-post-effects", "Anti-aliasing and post effects").c_str())) {
 		{
-			static const char* const aaLevels[] = { "Off", "FXAA", "TAA", "FSR 3.1" };
-			ImGui::Combo("Anti-aliasing", &s.antiAliasing, aaLevels, 4);
+			const std::string aaLevels[] = { Tr("dev.off", "Off"), "FXAA", "TAA", "FSR 3.1" };
+			TrCombo(TrId("dev.anti-aliasing", "Anti-aliasing").c_str(), &s.antiAliasing, aaLevels, 4);
 		}
-		ImGui::SliderInt("Anisotropic filtering (next map)", &s.anisotropy, 1, 16);
-		ImGui::Checkbox("Bloom", &s.bloom);
+		ImGui::SliderInt(TrId("dev.anisotropic-filtering-next-map", "Anisotropic filtering (next map)").c_str(), &s.anisotropy, 1, 16);
+		ImGui::Checkbox(TrId("dev.bloom", "Bloom").c_str(), &s.bloom);
 		ImGui::BeginDisabled(!s.bloom);
-		ImGui::SliderFloat("Bloom threshold", &s.bloomThreshold, 0.3f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Bloom intensity", &s.bloomIntensity, 0.0f, 1.5f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.bloom-threshold", "Bloom threshold").c_str(), &s.bloomThreshold, 0.3f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.bloom-intensity", "Bloom intensity").c_str(), &s.bloomIntensity, 0.0f, 1.5f, "%.2f");
 		ImGui::EndDisabled();
-		ImGui::SliderFloat("Camera motion blur", &s.motionBlur, 0.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat("Tilt-shift", &s.tiltShift, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.camera-motion-blur", "Camera motion blur").c_str(), &s.motionBlur, 0.0f, 1.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.tilt-shift", "Tilt-shift").c_str(), &s.tiltShift, 0.0f, 1.0f, "%.2f");
 	}
-	if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat("Movement speed", &s.scrollSpeed, 0.1f, 5.0f, "%.2f");
-		ImGui::SliderFloat("Wheel speed", &s.wheelSpeed, 0.25f, 4.0f, "%.2f");
-		ImGui::SliderFloat("Shift scroll factor", &s.shiftScrollFactor, 1.0f, 10.0f, "%.1f");
-		ImGui::SliderFloat("Mouse look sensitivity", &s.mouseLookSensitivity, 0.001f, 0.05f, "%.3f");
-		ImGui::SliderFloat("Lowest height above ground", &s.minHeightAboveGround, 0.5f, 50.0f, "%.1f");
-		ImGui::SliderFloat("Highest camera height", &s.maxHeight, 100.0f, 3000.0f, "%.0f");
+	if (ImGui::CollapsingHeader(TrId("dev.camera", "Camera").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderFloat(TrId("dev.movement-speed", "Movement speed").c_str(), &s.scrollSpeed, 0.1f, 5.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.wheel-speed", "Wheel speed").c_str(), &s.wheelSpeed, 0.25f, 4.0f, "%.2f");
+		ImGui::SliderFloat(TrId("dev.shift-scroll-factor", "Shift scroll factor").c_str(), &s.shiftScrollFactor, 1.0f, 10.0f, "%.1f");
+		ImGui::SliderFloat(TrId("dev.mouse-look-sensitivity", "Mouse look sensitivity").c_str(), &s.mouseLookSensitivity, 0.001f, 0.05f, "%.3f");
+		ImGui::SliderFloat(TrId("dev.lowest-height-above-ground", "Lowest height above ground").c_str(), &s.minHeightAboveGround, 0.5f, 50.0f, "%.1f");
+		ImGui::SliderFloat(TrId("dev.highest-camera-height", "Highest camera height").c_str(), &s.maxHeight, 100.0f, 3000.0f, "%.0f");
 	}
-	if (ImGui::CollapsingHeader("Renderer (after a restart)")) {
+	if (ImGui::CollapsingHeader(TrId("dev.renderer-after-a-restart", "Renderer (after a restart)").c_str())) {
 		static const char* backends[] = { "d3d12", "vulkan" };
 		std::string backend = g_settings.value<std::string>("diligentBackend", "d3d12");
 		int backendIndex = backend == "vulkan" ? 1 : 0;
-		if (ImGui::Combo("Backend", &backendIndex, backends, 2))
+		if (ImGui::Combo(TrId("dev.backend", "Backend").c_str(), &backendIndex, backends, 2))
 			g_settings["diligentBackend"] = backends[backendIndex];
 		bool enhanced = g_settings.value<bool>("enhancedGraphics", false);
-		if (ImGui::Checkbox("Enhanced graphics", &enhanced))
+		if (ImGui::Checkbox(TrId("dev.enhanced-graphics", "Enhanced graphics").c_str(), &enhanced))
 			g_settings["enhancedGraphics"] = enhanced;
 		bool vsync = g_settings.value<bool>("vsync", true);
-		if (ImGui::Checkbox("VSync", &vsync))
+		if (ImGui::Checkbox(TrId("dev.vsync", "VSync").c_str(), &vsync))
 			g_settings["vsync"] = vsync;
 		bool validation = g_settings.value<bool>("gfxValidation", false);
-		if (ImGui::Checkbox("Graphics validation (debug)", &validation))
+		if (ImGui::Checkbox(TrId("dev.graphics-validation-debug", "Graphics validation (debug)").c_str(), &validation))
 			g_settings["gfxValidation"] = validation;
 		int size[2] = { g_settings.value<int>("windowWidth", 1280), g_settings.value<int>("windowHeight", 720) };
-		if (ImGui::InputInt2("Window size", size)) {
+		if (ImGui::InputInt2(TrId("dev.window-size", "Window size").c_str(), size)) {
 			g_settings["windowWidth"] = size[0];
 			g_settings["windowHeight"] = size[1];
 		}
 	}
-	ImGui::Checkbox("Show FPS counter", &s.showFps);
+	ImGui::Checkbox(TrId("dev.show-fps-counter", "Show FPS counter").c_str(), &s.showFps);
 	ImGui::Separator();
-	if (ImGui::Button("Save to wkconfig.json"))
+	if (ImGui::Button(TrId("dev.save-to-wkconfig-json", "Save to wkconfig.json").c_str()))
 		s.save();
 	ImGui::SameLine();
-	if (ImGui::Button("Original values"))
+	if (ImGui::Button(TrId("dev.original-values", "Original values").c_str()))
 		s = RenderSettings();
 	ImGui::SameLine();
-	if (ImGui::Button("Reload saved"))
+	if (ImGui::Button(TrId("dev.reload-saved", "Reload saved").c_str()))
 		s.load();
 	ImGui::End();
 }
@@ -2580,10 +2586,7 @@ std::string UnitAgeText(Client* client, uint32_t id)
 static std::string KillsText(int kills) { return TrN("panel.kills", "{n} kill", "{n} kills", (uint64_t)std::max(0, kills)); }
 static std::string UnitTypeText(const std::string& type)
 {
-	std::string name = ChronicleNarrator::typeName(type, 1);
-	if (!name.empty() && name[0] >= 'a' && name[0] <= 'z')
-		name[0] -= 'a' - 'A';
-	return name;
+	return ChronicleNarrator::capital(ChronicleNarrator::typeName(type, 1));
 }
 
 void ClientInterface::drawUnitHistoryOverlay()
@@ -3160,7 +3163,7 @@ void ClientInterface::drawFrameTimings()
 		return;
 	ImGui::SetNextWindowPos(ImVec2(40, 110), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(640, 720), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin("Frame timings (Ctrl+F12)", &frameTimingsOpen)) {
+	if (!ImGui::Begin(TrId("dev.frame-timings-ctrl-f12", "Frame timings (Ctrl+F12)").c_str(), &frameTimingsOpen)) {
 		ImGui::End();
 		return;
 	}
@@ -3182,40 +3185,41 @@ void ClientInterface::drawFrameTimings()
 	float cAvg, cP99, cMax, gAvg, gP99, gMax;
 	stats(cpu, cAvg, cP99, cMax);
 	stats(gpu, gAvg, gP99, gMax);
-	ImGui::Text("Frame (CPU): %.2f ms avg (%.0f fps), p99 %.2f, max %.2f", cAvg, cAvg > 0 ? 1000.0f / cAvg : 0.0f, cP99, cMax);
+	ImGui::TextUnformatted(Tr("dev.timings.frame", "Frame (CPU): {average} ms avg ({fps} fps), p99 {p99}, max {max}", { { "average", LocalNumber(cAvg, 2) },
+		{ "fps", LocalNumber(cAvg > 0 ? 1000.0f / cAvg : 0.0f, 0) }, { "p99", LocalNumber(cP99, 2) }, { "max", LocalNumber(cMax, 2) } }).c_str());
 	if (gpu.empty())
-		ImGui::TextDisabled("GPU: no timestamp queries on this renderer");
+		ImGui::TextDisabled("%s", Tr("dev.gpu-no-timestamp-queries-on-this-renderer", "GPU: no timestamp queries on this renderer").c_str());
 	else
-		ImGui::Text("GPU (the passes): %.2f ms avg, p99 %.2f, max %.2f; whole frame %.2f ms", gAvg, gP99, gMax, g_gpuFrameMs);
+		ImGui::TextUnformatted(Tr("dev.timings.gpu", "GPU (the passes): {average} ms avg, p99 {p99}, max {max}; whole frame {frame} ms", { { "average", LocalNumber(gAvg, 2) },
+			{ "p99", LocalNumber(gP99, 2) }, { "max", LocalNumber(gMax, 2) }, { "frame", LocalNumber(g_gpuFrameMs, 2) } }).c_str());
 	const float graphMax = std::max({ 1000.0f / 30.0f, cP99 * 1.2f, gP99 * 1.2f });
 	if (!cpu.empty())
-		ImGui::PlotLines("##cpu", cpu.data(), (int)cpu.size(), 0, "CPU frame", 0.0f, graphMax, ImVec2(-1, 60));
+		ImGui::PlotLines("##cpu", cpu.data(), (int)cpu.size(), 0, Tr("dev.timings.cpu-graph", "CPU frame").c_str(), 0.0f, graphMax, ImVec2(-1, 60));
 	if (!gpu.empty())
-		ImGui::PlotLines("##gpu", gpu.data(), (int)gpu.size(), 0, "GPU passes", 0.0f, graphMax, ImVec2(-1, 60));
-	ImGui::TextDisabled("Graphs from 0 to %.1f ms (16.7 ms: 60 fps)", graphMax);
+		ImGui::PlotLines("##gpu", gpu.data(), (int)gpu.size(), 0, Tr("dev.timings.gpu-graph", "GPU passes").c_str(), 0.0f, graphMax, ImVec2(-1, 60));
+	ImGui::TextDisabled("%s", Tr("dev.timings.graphs", "Graphs from 0 to {ms} ms ({sixty} ms: 60 fps)", { { "ms", LocalNumber(graphMax, 1) }, { "sixty", LocalNumber(16.7, 1) } }).c_str());
 	// whether the GPU's times still come, and what kept them when they do not
 	if (!gpu.empty() || ProfilerCoverage().mostStamps) {
 		const ProfilerGpuCoverage& c = ProfilerCoverage();
-		char line[256];
-		int n = c.gap > 60 ? snprintf(line, sizeof(line), "No new GPU times for %u frames", c.gap)
-			: snprintf(line, sizeof(line), "GPU times %u frames behind", c.behind);
-		n += snprintf(line + n, sizeof(line) - n, "; %u of %u frames timed", c.timed, c.frames);
+		std::string line = c.gap > 60 ? TrN("dev.timings.gap", "No new GPU times for {n} frame", "No new GPU times for {n} frames", c.gap)
+			: TrN("dev.timings.behind", "GPU times {n} frame behind", "GPU times {n} frames behind", c.behind);
+		line += "; " + TrN("dev.timings.timed", "{timed} of {n} frame timed", "{timed} of {n} frames timed", c.frames, { { "timed", std::to_string(c.timed) } });
 		if (c.slotsFull)
-			n += snprintf(line + n, sizeof(line) - n, "; skipped, the GPU too far behind: %u", c.slotsFull);
+			line += "; " + Tr("dev.timings.skipped", "skipped, the GPU too far behind: {count}", { { "count", std::to_string(c.slotsFull) } });
 		if (c.failed)
-			n += snprintf(line + n, sizeof(line) - n, "; unreadable: %u", c.failed);
+			line += "; " + Tr("dev.timings.unreadable", "unreadable: {count}", { { "count", std::to_string(c.failed) } });
 		if (c.untimedScopes)
-			n += snprintf(line + n, sizeof(line) - n, "; passes over the limit: %u", c.untimedScopes);
+			line += "; " + Tr("dev.timings.over-limit", "passes over the limit: {count}", { { "count", std::to_string(c.untimedScopes) } });
 		if (c.gap > 60)
-			ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "%s", line);
+			ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "%s", line.c_str());
 		else
-			ImGui::TextDisabled("%s", line);
+			ImGui::TextDisabled("%s", line.c_str());
 	}
 	ImGui::Separator();
 	static bool showCpu = true, hideIdle = true;
-	ImGui::Checkbox("CPU times", &showCpu);
+	ImGui::Checkbox(TrId("dev.cpu-times", "CPU times").c_str(), &showCpu);
 	ImGui::SameLine();
-	ImGui::Checkbox("Hide passes not drawn", &hideIdle);
+	ImGui::Checkbox(TrId("dev.hide-passes-not-drawn", "Hide passes not drawn").c_str(), &hideIdle);
 	const auto& entries = ProfilerEntries();
 	uint64_t newest = 0;
 	for (const ProfileEntry& e : entries)
@@ -3223,13 +3227,13 @@ void ClientInterface::drawFrameTimings()
 	const int columns = showCpu ? 6 : 4;
 	if (ImGui::BeginTable("passes", columns, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp)) {
 		ImGui::TableSetupScrollFreeze(0, 1);
-		ImGui::TableSetupColumn("Pass", ImGuiTableColumnFlags_WidthStretch, 3.0f);
-		ImGui::TableSetupColumn("GPU ms", ImGuiTableColumnFlags_WidthStretch, 1.0f);
-		ImGui::TableSetupColumn("GPU peak", ImGuiTableColumnFlags_WidthStretch, 1.0f);
-		ImGui::TableSetupColumn("Share", ImGuiTableColumnFlags_WidthStretch, 2.0f);
+		ImGui::TableSetupColumn(Tr("dev.pass", "Pass").c_str(), ImGuiTableColumnFlags_WidthStretch, 3.0f);
+		ImGui::TableSetupColumn(Tr("dev.gpu-ms", "GPU ms").c_str(), ImGuiTableColumnFlags_WidthStretch, 1.0f);
+		ImGui::TableSetupColumn(Tr("dev.gpu-peak", "GPU peak").c_str(), ImGuiTableColumnFlags_WidthStretch, 1.0f);
+		ImGui::TableSetupColumn(Tr("dev.share", "Share").c_str(), ImGuiTableColumnFlags_WidthStretch, 2.0f);
 		if (showCpu) {
-			ImGui::TableSetupColumn("CPU ms", ImGuiTableColumnFlags_WidthStretch, 1.0f);
-			ImGui::TableSetupColumn("Calls", ImGuiTableColumnFlags_WidthStretch, 0.7f);
+			ImGui::TableSetupColumn(Tr("dev.cpu-ms", "CPU ms").c_str(), ImGuiTableColumnFlags_WidthStretch, 1.0f);
+			ImGui::TableSetupColumn(Tr("dev.calls", "Calls").c_str(), ImGuiTableColumnFlags_WidthStretch, 0.7f);
 		}
 		ImGui::TableHeadersRow();
 		// as a tree: each pass, then its parts (in the order first seen)
@@ -3250,7 +3254,7 @@ void ClientInterface::drawFrameTimings()
 			ImGui::TableNextColumn();
 			const size_t slash = e.name.find_last_of('/');
 			ImGui::Indent(14.0f * e.depth + 0.001f);
-			ImGui::TextUnformatted(slash == std::string::npos ? e.name.c_str() : e.name.c_str() + slash + 1);
+			ImGui::TextUnformatted(PassText(slash == std::string::npos ? e.name : e.name.substr(slash + 1)).c_str());
 			ImGui::Unindent(14.0f * e.depth + 0.001f);
 			ImGui::TableNextColumn();
 			if (gpu.empty() || (e.gpuMs < 0 && e.gpuPeak <= 0)) // (never timed: past the frame's stamps)
@@ -3287,38 +3291,40 @@ void ClientInterface::drawFrameTimings()
 // and what the ambience plays now. The weather, the hour and the season: the F9 panel
 void ClientInterface::drawAmbienceDebug()
 {
-	if (!ImGui::CollapsingHeader("Ambience tests"))
+	if (!ImGui::CollapsingHeader(TrId("dev.ambience-tests", "Ambience tests").c_str()))
 		return;
-	ImGui::TextUnformatted("Click on the map (right click or Esc: stop):");
-	static const char* const tools[] = { "Off", "Small wildfire", "Big wildfire (roars)", "Lightning strike" };
+	ImGui::TextUnformatted(Tr("dev.click-on-the-map-right-click-or-esc-stop", "Click on the map (right click or Esc: stop):").c_str());
+	const std::string tools[] = { Tr("dev.off", "Off"), Tr("dev.small-wildfire", "Small wildfire"), Tr("dev.big-wildfire-roars", "Big wildfire (roars)"), Tr("dev.lightning-strike", "Lightning strike") };
 	for (int i = 0; i < 4; i++) {
 		if (i)
 			ImGui::SameLine();
-		ImGui::RadioButton(tools[i], &ambienceTool, i);
+		ImGui::RadioButton(tools[i].c_str(), &ambienceTool, i);
 	}
 	if (ambienceTool)
-		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s: click the map", tools[ambienceTool]);
-	ImGui::TextUnformatted("Thunder ahead of the camera (no strike):");
-	static const std::pair<const char*, float> thunders[] = { { "0.3 km (near)", 300.0f }, { "1 km (near)", 1000.0f },
-		{ "2.5 km (rolling)", 2500.0f }, { "6 km (rumble)", 6000.0f } };
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s", Tr("dev.click-the-map", "{tool}: click the map", { { "tool", tools[ambienceTool] } }).c_str());
+	ImGui::TextUnformatted(Tr("dev.thunder-ahead-of-the-camera-no-strike", "Thunder ahead of the camera (no strike):").c_str());
+	const std::pair<std::string, float> thunders[] = { { Tr("dev.thunder.near", "{km} km (near)", { { "km", LocalNumber(0.3, 1) } }), 300.0f },
+		{ Tr("dev.thunder.near", "{km} km (near)", { { "km", "1" } }), 1000.0f }, { Tr("dev.thunder.rolling", "{km} km (rolling)", { { "km", LocalNumber(2.5, 1) } }), 2500.0f },
+		{ Tr("dev.thunder.rumble", "{km} km (rumble)", { { "km", "6" } }), 6000.0f } };
 	for (size_t i = 0; i < std::size(thunders); i++) {
 		if (i)
 			ImGui::SameLine();
-		if (ImGui::Button(thunders[i].first))
+		if (ImGui::Button(thunders[i].first.c_str()))
 			AmbientDebugThunder(thunders[i].second);
 	}
-	ImGui::TextUnformatted("Calls near the camera's focus:");
-	static const std::pair<const char*, const char*> calls[] = { { "Gull", "gull" }, { "Owl", "owl" }, { "Wolf (far)", "wolf" },
-		{ "Woodpecker", "woodpecker" }, { "Duck", "duck" }, { "Sheep", "sheep" }, { "Wave crash", "crash" },
-		{ "Fire crackle", "crackle" }, { "Chopping", "chop" }, { "Church bell", "bell" } };
+	ImGui::TextUnformatted(Tr("dev.calls-near-the-cameras-focus", "Calls near the camera's focus:").c_str());
+	const std::pair<std::string, const char*> calls[] = { { TrId("dev.call.gull", "Gull"), "gull" }, { TrId("dev.call.owl", "Owl"), "owl" },
+		{ TrId("dev.call.wolf", "Wolf (far)"), "wolf" }, { TrId("dev.call.woodpecker", "Woodpecker"), "woodpecker" }, { TrId("dev.call.duck", "Duck"), "duck" },
+		{ TrId("dev.call.sheep", "Sheep"), "sheep" }, { TrId("dev.call.crash", "Wave crash"), "crash" }, { TrId("dev.call.crackle", "Fire crackle"), "crackle" },
+		{ TrId("dev.call.chop", "Chopping"), "chop" }, { TrId("dev.call.bell", "Church bell"), "bell" } };
 	for (size_t i = 0; i < std::size(calls); i++) {
 		if (i % 5)
 			ImGui::SameLine();
-		if (ImGui::Button(calls[i].first))
+		if (ImGui::Button(calls[i].first.c_str()))
 			AmbientDebugCall(calls[i].second);
 	}
 	ImGui::Separator();
-	ImGui::TextUnformatted("Playing now:");
+	ImGui::TextUnformatted(Tr("dev.playing-now", "Playing now:").c_str());
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 560.0f);
 	ImGui::TextUnformatted(AmbientDebugText().c_str());
 	ImGui::PopTextWrapPos();
@@ -3330,7 +3336,7 @@ void ClientInterface::drawEnvironmentDebug()
 		return;
 	ImGui::SetNextWindowPos(ImVec2(40, 110), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(380, 0), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin("Environment debug (F9)", &environmentDebugOpen)) {
+	if (!ImGui::Begin(TrId("dev.environment-debug-f9", "Environment debug (F9)").c_str(), &environmentDebugOpen)) {
 		ImGui::End();
 		return;
 	}
@@ -3338,67 +3344,77 @@ void ClientInterface::drawEnvironmentDebug()
 	const EnvironmentState& st = client->environment;
 	const bool on = client->environmentActive;
 	auto send = [&](const char* name, float value) { client->sendEnvironmentDebug(name, value); };
+	ImGui::PushTextWrapPos(0.0f); // (the lines are longer in some languages)
 
 	// the state now
 	if (on) {
 		const float hour = g_environment.dayFraction * 24.0f;
-		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), ClimateSeasonName(es.climateClass, st.season),
-			st.severity <= 0 ? "gentle" : st.severity == 1 ? "normal" : "harsh", WeatherName(st.weather), FormatTemperature(st.temperatureC, es.tempScale).c_str());
-		ImGui::Text("clouds %.2f (drawn %.2f)  rain %.2f  snowfall %.2f  fog %.2f", st.cloudCover, g_environment.weatherCover, st.rain, st.snowfall, st.fog);
-		ImGui::Text("humidity %.0f%% (the light shafts' strength)", g_environment.humidity * 100.0f);
-		ImGui::Text("wet %.2f  snow cover %.2f  ice %.2f%s  water %+.1f m", st.wetness, st.snowCover, st.ice, st.ice >= ICE_WALKABLE ? " (walkable)" : "", st.waterRise);
+		ImGui::Text("%02d:%02d  %s (%s)  %s  %s", (int)hour, (int)((hour - (int)hour) * 60.0f), SeasonText(es.climateClass, st.season).c_str(),
+			(st.severity <= 0 ? Tr("dev.gentle", "gentle") : st.severity == 1 ? Tr("dev.normal-2", "normal") : Tr("dev.harsh", "harsh")).c_str(), WeatherText(st.weather).c_str(), FormatTemperature(st.temperatureC, es.tempScale).c_str());
+		ImGui::TextUnformatted(Tr("dev.env.sky", "clouds {clouds} (drawn {drawn})  rain {rain}  snowfall {snowfall}  fog {fog}", { { "clouds", LocalNumber(st.cloudCover, 2) },
+			{ "drawn", LocalNumber(g_environment.weatherCover, 2) }, { "rain", LocalNumber(st.rain, 2) }, { "snowfall", LocalNumber(st.snowfall, 2) }, { "fog", LocalNumber(st.fog, 2) } }).c_str());
+		ImGui::TextUnformatted(Tr("dev.env.humidity", "humidity {percent}% (the light shafts' strength)", { { "percent", LocalNumber(g_environment.humidity * 100.0f, 0) } }).c_str());
+		ImGui::TextUnformatted(Tr("dev.env.ground", "wet {wet}  snow cover {snow}  ice {ice}  water {water} m", { { "wet", LocalNumber(st.wetness, 2) }, { "snow", LocalNumber(st.snowCover, 2) },
+			{ "ice", LocalNumber(st.ice, 2) + (st.ice >= ICE_WALKABLE ? " " + Tr("dev.env.walkable", "(walkable)") : std::string()) }, { "water", LocalNumber(st.waterRise, 1, true) } }).c_str());
 		if (st.fogKinds)
-			ImGui::Text("morning fog %.2f  sea fog %.2f (%.0f m inland)  hills %.2f (from %.0f m)  fog's depth %.0f m", st.morningFog, st.seaFog, st.seaReach,
-				st.hillFog, st.cloudBase, st.fogDepth);
-		ImGui::Text("sight %.2f  ground speed %.2f  daylight %.2f", st.sightFactor, st.speedFactor, g_environment.sun.daylight);
+			ImGui::TextUnformatted(Tr("dev.env.fogs", "morning fog {morning}  sea fog {sea} ({reach} m inland)  hills {hills} (from {base} m)  fog's depth {depth} m",
+				{ { "morning", LocalNumber(st.morningFog, 2) }, { "sea", LocalNumber(st.seaFog, 2) }, { "reach", LocalNumber(st.seaReach, 0) },
+				{ "hills", LocalNumber(st.hillFog, 2) }, { "base", LocalNumber(st.cloudBase, 0) }, { "depth", LocalNumber(st.fogDepth, 0) } }).c_str());
+		ImGui::TextUnformatted(Tr("dev.env.sight", "sight {sight}  ground speed {speed}  daylight {daylight}", { { "sight", LocalNumber(st.sightFactor, 2) },
+			{ "speed", LocalNumber(st.speedFactor, 2) }, { "daylight", LocalNumber(g_environment.sun.daylight, 2) } }).c_str());
 		{
 			// the moon: its phase (the setting's, or natural), how much is lit, its light now
 			const SunState& sun = g_environment.sun;
 			const int named = (int)std::floor(sun.moonAge * 8.0f + 0.5f) % 8 + 1;
-			ImGui::Text("moon: %s, day %.1f of 29.5, lit %.0f%%, light %.2f", MoonPhaseName(named), sun.moonAge * 29.53f, sun.moonLit * 100.0f, sun.moonLight);
+			ImGui::TextUnformatted(Tr("dev.env.moon", "moon: {phase}, day {day} of {month}, lit {lit}%, light {light}", { { "phase", MoonPhaseText(named) }, { "day", LocalNumber(sun.moonAge * 29.53f, 1) },
+				{ "month", LocalNumber(29.5, 1) }, { "lit", LocalNumber(sun.moonLit * 100.0f, 0) }, { "light", LocalNumber(sun.moonLight, 2) } }).c_str());
 			int phase = es.moonPhase;
-			if (ImGui::BeginCombo("Moon phase", MoonPhaseName(phase))) {
+			if (ImGui::BeginCombo(TrId("dev.moon-phase", "Moon phase").c_str(), MoonPhaseText(phase).c_str())) {
 				for (int p = 0; p <= 8; p++)
-					if (ImGui::Selectable(MoonPhaseName(p), p == phase))
+					if (ImGui::Selectable((MoonPhaseText(p) + "###" + MoonPhaseName(p)).c_str(), p == phase))
 						send("moonPhase", (float)p);
 				ImGui::EndCombo();
 			}
 		}
 		// how often the weather changes, and in how long it does next
-		std::string stability = WeatherStabilityName(es.weatherStability);
+		const std::string stabilities[] = { Tr("dev.frequent", "Frequent"), Tr("dev.normal", "Normal"), Tr("dev.seldom", "Seldom"), Tr("dev.random", "Random"), Tr("dev.custom", "Custom") };
+		std::string stability = stabilities[std::clamp(es.weatherStability, 0, 4)];
 		float lo, hi;
 		if (es.changeRange(lo, hi))
-			stability += " (" + std::to_string((int)(lo / 60)) + "-" + std::to_string((int)(hi / 60)) + " min)";
+			stability += " " + Tr("dev.env.minutes", "({from}-{to} min)", { { "from", std::to_string((int)(lo / 60)) }, { "to", std::to_string((int)(hi / 60)) } });
 		else
-			stability += " (by the season's length)";
+			stability += " " + Tr("dev.env.by-season", "(by the season's length)");
 		const float left = client->environmentWeatherEnds - st.time;
 		if (!es.seasons || left > 1e20f || client->environmentWeatherHeld >= 0)
-			ImGui::Text("changes: %s  next: never (%s)", stability.c_str(), client->environmentWeatherHeld >= 0 ? "held" : "no seasons");
+			ImGui::TextUnformatted((client->environmentWeatherHeld >= 0 ? Tr("dev.env.held", "changes: {how}  next: never (held)", { { "how", stability } })
+				: Tr("dev.env.no-seasons", "changes: {how}  next: never (no seasons)", { { "how", stability } })).c_str());
 		else {
 			const int sec = std::max(0, (int)(left + 0.999f));
-			ImGui::Text("changes: %s  next in %d:%02d", stability.c_str(), sec / 60, sec % 60);
+			char in[16];
+			snprintf(in, sizeof(in), "%d:%02d", sec / 60, sec % 60);
+			ImGui::TextUnformatted(Tr("dev.env.next", "changes: {how}  next in {time}", { { "how", stability }, { "time", in } }).c_str());
 		}
 		if (es.weatherStability == 4) {
 			std::string types;
 			for (int w = 0; w < WEATHER_CLASSIC_COUNT; w++)
 				if (es.weatherAllowed(w))
-					types += (types.empty() ? "" : ", ") + std::string(WeatherName(w));
-			ImGui::TextWrapped("allowed: %s", types.empty() ? "none (clear)" : types.c_str());
+					types += (types.empty() ? "" : ", ") + WeatherText(w);
+			ImGui::TextWrapped("%s", (types.empty() ? Tr("dev.env.none-allowed", "allowed: none (clear)") : Tr("dev.env.allowed", "allowed: {weathers}", { { "weathers", types } })).c_str());
 		}
 	}
 	else
-		ImGui::TextUnformatted("Day and night and the seasons are off: the map's own look.");
+		ImGui::TextUnformatted(Tr("dev.day-and-night-and-the-seasons-are-off-the-maps", "Day and night and the seasons are off: the map's own look.").c_str());
 	ImGui::Separator();
 
 	// day and night
 	bool dayNight = es.dayNight;
-	if (ImGui::Checkbox("Day and night", &dayNight))
+	if (ImGui::Checkbox(TrId("dev.day-and-night", "Day and night").c_str(), &dayNight))
 		send("dayNight", dayNight ? 1.0f : 0.0f);
 	static int dayLength = 20;
 	if (!ImGui::IsAnyItemActive())
 		dayLength = es.dayLengthMin;
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt("Day length (min)", &dayLength, 1, 240);
+	ImGui::SliderInt(TrId("dev.day-length-min", "Day length (min)").c_str(), &dayLength, 1, 240);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("dayLength", (float)dayLength);
 	static float hour = 12.0f;
@@ -3406,14 +3422,14 @@ void ClientInterface::drawEnvironmentDebug()
 		hour = g_environment.active ? g_environment.dayFraction * 24.0f : 12.0f;
 	ImGui::BeginDisabled(!es.dayNight);
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderFloat("Time of day (h)", &hour, 0.0f, 24.0f, "%.2f");
+	ImGui::SliderFloat(TrId("dev.time-of-day-h", "Time of day (h)").c_str(), &hour, 0.0f, 24.0f, "%.2f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("hour", hour);
-	static const std::pair<const char*, float> hours[] = { { "Midnight", 0 }, { "Dawn", 6 }, { "Noon", 12 }, { "Dusk", 18.5f } };
+	const std::pair<std::string, float> hours[] = { { TrId("dev.midnight", "Midnight"), 0.0f }, { TrId("dev.dawn", "Dawn"), 6.0f }, { TrId("dev.noon", "Noon"), 12.0f }, { TrId("dev.dusk", "Dusk"), 18.5f } };
 	for (size_t i = 0; i < std::size(hours); i++) {
 		if (i)
 			ImGui::SameLine();
-		if (ImGui::Button(hours[i].first))
+		if (ImGui::Button(hours[i].first.c_str()))
 			send("hour", hours[i].second);
 	}
 	ImGui::EndDisabled();
@@ -3421,13 +3437,13 @@ void ClientInterface::drawEnvironmentDebug()
 
 	// the seasons
 	bool seasons = es.seasons;
-	if (ImGui::Checkbox("Seasons and weather", &seasons))
+	if (ImGui::Checkbox(TrId("dev.seasons-and-weather", "Seasons and weather").c_str(), &seasons))
 		send("seasons", seasons ? 1.0f : 0.0f);
 	static int seasonLength = 30;
 	if (!ImGui::IsAnyItemActive())
 		seasonLength = es.seasonLengthMin;
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt("Season length (min)", &seasonLength, 1, 240);
+	ImGui::SliderInt(TrId("dev.season-length-min", "Season length (min)").c_str(), &seasonLength, 1, 240);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("seasonLength", (float)seasonLength);
 	ImGui::BeginDisabled(!es.seasons);
@@ -3435,16 +3451,16 @@ void ClientInterface::drawEnvironmentDebug()
 	if (!ImGui::IsAnyItemActive())
 		season = g_environment.active ? g_environment.yearFraction * 4.0f : 0.5f;
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderFloat("Season (0 spring - 4)", &season, 0.0f, 3.999f, "%.2f");
+	ImGui::SliderFloat(TrId("dev.season-0-spring-4", "Season (0 spring - 4)").c_str(), &season, 0.0f, 3.999f, "%.2f");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("season", season);
 	for (int s = 0; s < 4; s++) {
 		if (s)
 			ImGui::SameLine();
-		if (ImGui::Button(ClimateSeasonName(es.climateClass, s)))
+		if (ImGui::Button((SeasonText(es.climateClass, s) + "###" + ClimateSeasonName(es.climateClass, s)).c_str()))
 			send("season", s + 0.05f); // the season's start
 	}
-	static const char* severities[] = { "gentle", "normal", "harsh", "random" };
+	const std::string severities[] = { Tr("dev.gentle", "gentle"), Tr("dev.normal-2", "normal"), Tr("dev.harsh", "harsh"), Tr("dev.severity-random", "random") };
 	static const char* severityNames[] = { "weatherSpring", "weatherSummer", "weatherAutumn", "weatherWinter" };
 	for (int s = 0; s < 4; s++) {
 		int v = std::clamp(es.severity[s], 0, 3);
@@ -3452,23 +3468,24 @@ void ClientInterface::drawEnvironmentDebug()
 		if (s % 2)
 			ImGui::SameLine(190);
 		// (an ID of its own: the season buttons above carry the same names)
-		const std::string label = std::string(SeasonName(s)) + "##severity";
-		if (ImGui::Combo(label.c_str(), &v, severities, 4))
+		const std::string label = SeasonText(CLIMATE_CLASSIC, s) + "###" + SeasonName(s) + " severity";
+		if (TrCombo(label.c_str(), &v, severities, 4))
 			send(severityNames[s], (float)v);
 	}
 	// the kinds of fog, and each held at a strength (-1: as the weather has it)
 	bool fogKinds = es.fogKinds;
-	if (ImGui::Checkbox("Kinds of fog", &fogKinds))
+	if (ImGui::Checkbox(TrId("dev.kinds-of-fog", "Kinds of fog").c_str(), &fogKinds))
 		send("fogKinds", fogKinds ? 1.0f : 0.0f);
 	if (es.kindsOfFog()) {
-		static const std::pair<const char*, const char*> holds[] = { { "Fog weather's strength", "fogStrength" }, { "Morning fog", "fogMorning" }, { "Sea fog", "fogSea" }, { "Cloud on the hills", "fogHills" } };
+		const std::pair<std::string, const char*> holds[] = { { TrId("dev.fog-weathers-strength", "Fog weather's strength"), "fogStrength" }, { TrId("dev.morning-fog", "Morning fog"), "fogMorning" },
+			{ TrId("dev.sea-fog", "Sea fog"), "fogSea" }, { TrId("dev.cloud-on-the-hills", "Cloud on the hills"), "fogHills" } };
 		const int now[] = { es.fogStrength, es.fogMorning, es.fogSea, es.fogHills };
 		static int held[4] = { -1, -1, -1, -1 };
 		for (int i = 0; i < 4; i++) {
 			if (!ImGui::IsAnyItemActive())
 				held[i] = now[i];
 			ImGui::SetNextItemWidth(200);
-			ImGui::SliderInt(holds[i].first, &held[i], -1, 100, held[i] < 0 ? "as the weather" : "%d%%");
+			ImGui::SliderInt(holds[i].first.c_str(), &held[i], -1, 100, held[i] < 0 ? Tr("dev.as-the-weather", "as the weather").c_str() : "%d%%");
 			if (ImGui::IsItemDeactivatedAfterEdit())
 				send(holds[i].second, (float)held[i]);
 		}
@@ -3478,12 +3495,12 @@ void ClientInterface::drawEnvironmentDebug()
 
 	// the weather: held (also without the seasons), or chosen as usual
 	int held = client->environmentWeatherHeld + 1;
-	std::vector<const char*> weathers = { "Auto (as the season brings it)" };
+	std::vector<std::string> weathers = { Tr("dev.weather-auto", "Auto (as the season brings it)") };
 	for (int w = 0; w < WEATHER_COUNT; w++)
-		weathers.push_back(WeatherName(w));
+		weathers.push_back(WeatherText(w));
 	ImGui::BeginDisabled(!on);
 	ImGui::SetNextItemWidth(220);
-	if (ImGui::Combo("Weather", &held, weathers.data(), (int)weathers.size()))
+	if (TrCombo(TrId("dev.weather", "Weather").c_str(), &held, weathers.data(), (int)weathers.size()))
 		send("weather", (float)(held - 1));
 	// the weather's cloud cover: random for each spell of weather (around its kind's), or held
 	// at the slider's (moving it holds it; Random lets it vary again). Saved with the game.
@@ -3492,12 +3509,12 @@ void ClientInterface::drawEnvironmentDebug()
 		cover = (int)std::lround(std::max(g_environment.weatherCover, 0.0f) * 100.0f);
 	ImGui::BeginDisabled(!es.seasons);
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt(es.weatherCover < 0 ? "Cloud cover (random)###cover" : "Cloud cover (held)###cover", &cover, 0, 100, "%d%%");
+	ImGui::SliderInt(((es.weatherCover < 0 ? Tr("dev.cover-random", "Cloud cover (random)") : Tr("dev.cover-held", "Cloud cover (held)")) + "###cover").c_str(), &cover, 0, 100, "%d%%");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("weatherCover", (float)cover);
 	ImGui::SameLine();
 	ImGui::BeginDisabled(es.weatherCover < 0);
-	if (ImGui::Button("Random"))
+	if (ImGui::Button(TrId("dev.random", "Random").c_str()))
 		send("weatherCover", -1.0f);
 	ImGui::EndDisabled();
 	// how uneven that cover is (banks and gaps): random for each spell, or held (100 %: the plain strength)
@@ -3505,55 +3522,59 @@ void ClientInterface::drawEnvironmentDebug()
 	if (!ImGui::IsAnyItemActive())
 		banks = (int)std::lround(g_environment.weatherBanks * 100.0f);
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt(es.weatherBanks < 0 ? "Cloud banks (random)###banks" : "Cloud banks (held)###banks", &banks, 0, 200, "%d%%");
+	ImGui::SliderInt(((es.weatherBanks < 0 ? Tr("dev.banks-random", "Cloud banks (random)") : Tr("dev.banks-held", "Cloud banks (held)")) + "###banks").c_str(), &banks, 0, 200, "%d%%");
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("weatherBanks", (float)banks);
 	ImGui::SameLine();
 	ImGui::BeginDisabled(es.weatherBanks < 0);
-	if (ImGui::Button("Random##banks"))
+	if (ImGui::Button((Tr("dev.random", "Random") + "###banks-random").c_str()))
 		send("weatherBanks", -1.0f);
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	// how often it changes (custom's limits and weathers: the lobby's)
+	const std::string stabilityNames[] = { Tr("dev.frequent", "Frequent"), Tr("dev.normal", "Normal"), Tr("dev.seldom", "Seldom"), Tr("dev.random", "Random"), Tr("dev.custom", "Custom") };
 	int stabilityChoice = std::clamp(es.weatherStability, 0, 4);
 	ImGui::BeginDisabled(!es.seasons);
 	ImGui::SetNextItemWidth(120);
-	if (ImGui::Combo("Weather changes", &stabilityChoice, "Frequent\0Normal\0Seldom\0Random\0Custom\0"))
+	if (TrCombo(TrId("dev.weather-changes", "Weather changes").c_str(), &stabilityChoice, stabilityNames, 5))
 		send("weatherStability", (float)stabilityChoice);
 	ImGui::EndDisabled();
 	// the wind (Wind.h): the server's now and as drawn (with its gust), its settings
 	{
 		ImGui::Separator();
 		if (client->windActive)
-			ImGui::Text("wind from %s at %.1f m/s (%s), gusts %.2f; drawn %.1f m/s", WindCompass(client->wind.dirX, client->wind.dirZ),
-				client->wind.speed, WindSpeedName(client->wind.speed), client->wind.gustiness, g_wind.now());
+			ImGui::TextUnformatted(Tr("dev.env.wind", "wind from {from} at {speed} m/s ({name}), gusts {gusts}; drawn {drawn} m/s",
+				{ { "from", CompassText(WindCompass(client->wind.dirX, client->wind.dirZ)) }, { "speed", LocalNumber(client->wind.speed, 1) }, { "name", WindSpeedText(client->wind.speed) },
+				{ "gusts", LocalNumber(client->wind.gustiness, 2) }, { "drawn", LocalNumber(g_wind.now(), 1) } }).c_str());
 		else
-			ImGui::TextDisabled("wind off (the fixed look from before)");
+			ImGui::TextDisabled("%s", Tr("dev.wind-off-the-fixed-look-from-before", "wind off (the fixed look from before)").c_str());
 		bool windOn = client->windActive;
-		if (ImGui::Checkbox("Wind", &windOn))
+		if (ImGui::Checkbox(TrId("dev.wind", "Wind").c_str(), &windOn))
 			send("wind", windOn ? 1.0f : 0.0f);
 		ImGui::BeginDisabled(!client->windActive);
 		// (round the compass; the settings' numbers: 1-8 the main points, 9-16 between them)
-		static const char* const froms[] = { "Random", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
+		std::string froms[] = { Tr("dev.random", "Random"), "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW" };
+		for (size_t k = 1; k < std::size(froms); k++)
+			froms[k] = CompassText(froms[k]);
 		static const int fromSetting[17] = { 0, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16 };
-		static const char* const strengths[] = { "By the weather", "Calm", "Light", "Breeze", "Strong", "Gale" };
+		const std::string strengths[] = { Tr("dev.by-the-weather", "By the weather"), Tr("dev.wind-calm", "Calm"), Tr("dev.wind-light", "Light"), Tr("dev.wind-breeze", "Breeze"), Tr("dev.wind-strong", "Strong"), Tr("dev.wind-gale", "Gale") };
 		int from = 0, strength = std::clamp(es.windStrength, 0, 5);
 		for (int k = 0; k < 17; k++)
 			if (fromSetting[k] == es.windFrom)
 				from = k;
 		ImGui::SetNextItemWidth(110);
-		if (ImGui::Combo("From", &from, froms, 17))
+		if (TrCombo(TrId("dev.from", "From").c_str(), &from, froms, 17))
 			send("windFrom", (float)fromSetting[from]);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(130);
-		if (ImGui::Combo("Strength", &strength, strengths, 6))
+		if (TrCombo(TrId("dev.strength", "Strength").c_str(), &strength, strengths, 6))
 			send("windStrength", (float)strength);
 		bool veers = es.windVeers, effects = es.windEffects;
-		if (ImGui::Checkbox("Veers", &veers))
+		if (ImGui::Checkbox(TrId("dev.veers", "Veers").c_str(), &veers))
 			send("windVeers", veers ? 1.0f : 0.0f);
 		ImGui::SameLine();
-		if (ImGui::Checkbox("Effects on the game", &effects))
+		if (ImGui::Checkbox(TrId("dev.effects-on-the-game", "Effects on the game").c_str(), &effects))
 			send("windEffects", effects ? 1.0f : 0.0f);
 		ImGui::EndDisabled();
 	}
@@ -3561,12 +3582,13 @@ void ClientInterface::drawEnvironmentDebug()
 	{
 		ImGui::Separator();
 		if (g_tide.on)
-			ImGui::Text("tide %+.2f m (%s), springs %.2f; high in %.1f h, low in %.1f h", g_tide.level[0], g_tide.rate[0] > 0.0f ? "rising" : "falling",
-				g_tide.spring, g_tide.nextHigh, g_tide.nextLow);
+			ImGui::TextUnformatted(Tr("dev.env.tide", "tide {level} m ({way}), springs {springs}; high in {high} h, low in {low} h", { { "level", LocalNumber(g_tide.level[0], 2, true) },
+				{ "way", g_tide.rate[0] > 0.0f ? Tr("dev.env.rising", "rising") : Tr("dev.env.falling", "falling") }, { "springs", LocalNumber(g_tide.spring, 2) },
+				{ "high", LocalNumber(g_tide.nextHigh, 1) }, { "low", LocalNumber(g_tide.nextLow, 1) } }).c_str());
 		else
-			ImGui::TextDisabled(client->tideActive ? "tides on, but no open sea on this map" : "tides off (the sea at the map's level)");
+			ImGui::TextDisabled("%s", (client->tideActive ? Tr("dev.env.no-sea", "tides on, but no open sea on this map") : Tr("dev.env.tides-off", "tides off (the sea at the map's level)")).c_str());
 		bool tidesOn = client->tideActive;
-		if (ImGui::Checkbox("Tides", &tidesOn))
+		if (ImGui::Checkbox(TrId("dev.tides", "Tides").c_str(), &tidesOn))
 			send("tides", tidesOn ? 1.0f : 0.0f);
 		ImGui::BeginDisabled(!client->tideActive);
 		ImGui::SameLine();
@@ -3575,16 +3597,17 @@ void ClientInterface::drawEnvironmentDebug()
 		if (!ImGui::IsAnyItemActive() || range < 0.0f)
 			range = es.tideRange < 0.0f ? TIDE_OPEN_RANGE : es.tideRange;
 		ImGui::SetNextItemWidth(160);
-		ImGui::SliderFloat("Open coast's range", &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+		ImGui::SliderFloat(TrId("dev.open-coasts-range", "Open coast's range").c_str(), &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
 		if (ImGui::IsItemDeactivatedAfterEdit())
 			send("tideRange", range);
 		ImGui::EndDisabled();
 	}
 	int scale = es.tempScale;
 	ImGui::SetNextItemWidth(120);
-	if (ImGui::Combo("Temperature", &scale, "Celsius\0Fahrenheit\0Kelvin\0"))
+	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, "Celsius\0" "Fahrenheit\0" "Kelvin\0"))
 		send("tempScale", (float)scale);
-	ImGui::TextDisabled("Changes are recorded and replay the same.");
+	ImGui::TextDisabled("%s", Tr("dev.changes-are-recorded-and-replay-the-same", "Changes are recorded and replay the same.").c_str());
+	ImGui::PopTextWrapPos();
 	ImGui::End();
 }
 
@@ -6566,20 +6589,21 @@ void ClientInterface::iter()
 	if (debuggerOn) {
 		debugger.draw();
 
-		ImGui::Begin("Client Interface Debug");
-		ImGui::Text("ODPF: %i", numObjectsDrawn);
+		ImGui::Begin(TrId("dev.client-interface-debug", "Client Interface Debug").c_str());
+		ImGui::TextUnformatted(Tr("dev.objects-drawn", "Objects drawn: {count}", { { "count", std::to_string(numObjectsDrawn) } }).c_str());
 		ImGui::Text("FPS: %i", framesPerSecond);
 		const FrameStats::Summary ft = g_frameStats.summarize();
-		ImGui::Text("Frame ms (last %zu): avg %.2f  p50 %.2f  p99 %.2f  max %.2f", ft.frames, ft.avgMs, ft.p50Ms, ft.p99Ms, ft.maxMs);
-		ImGui::DragFloat3("peapos", &peapos.x);
-		ImGui::Checkbox("Dev mode", &devMode);
-		if (ImGui::Button("Start level"))
+		ImGui::TextUnformatted(Tr("dev.frame-ms", "Frame ms (last {count}): avg {average}  p50 {p50}  p99 {p99}  max {max}", { { "count", std::to_string(ft.frames) }, { "average", LocalNumber(ft.avgMs, 2) },
+				{ "p50", LocalNumber(ft.p50Ms, 2) }, { "p99", LocalNumber(ft.p99Ms, 2) }, { "max", LocalNumber(ft.maxMs, 2) } }).c_str());
+		ImGui::DragFloat3(TrId("dev.peapos", "peapos").c_str(), &peapos.x);
+		ImGui::Checkbox(TrId("dev.dev-mode", "Dev mode").c_str(), &devMode);
+		if (ImGui::Button(TrId("dev.start-level", "Start level").c_str()))
 			client->sendStartLevelRequest();
-		ImGui::Checkbox("Terrain", &showTerrain);
+		ImGui::Checkbox(TrId("dev.terrain", "Terrain").c_str(), &showTerrain);
 		if (bool* bump = terrainRenderer ? terrainRenderer->bumpMapping() : nullptr) {
 			if (client->terrain)
-				ImGui::DragFloat3("Sun", &client->terrain->sunVector.x, 0.1f);
-			ImGui::Checkbox("Bump", bump);
+				ImGui::DragFloat3(TrId("dev.sun", "Sun").c_str(), &client->terrain->sunVector.x, 0.1f);
+			ImGui::Checkbox(TrId("dev.bump", "Bump").c_str(), bump);
 		}
 		drawAmbienceDebug();
 		ImGui::End();

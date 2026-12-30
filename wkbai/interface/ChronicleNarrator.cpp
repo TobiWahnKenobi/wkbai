@@ -184,7 +184,23 @@ std::string Capital(std::string s)
 		s[0] = (char)0xD0;
 		s[1] = (char)(b + 0x20);
 	}
+	else if (a == 0xC5 && b == 0x93) // (oe)
+		s[1] = (char)0x92;
 	return s;
+}
+
+// written with a vowel first, accents and the ligatures too: French takes "d'" before it ("d'Ondine")
+bool VowelLetter(const std::string& s)
+{
+	const std::string c = Capital(s);
+	if (c.empty())
+		return false;
+	if ((unsigned char)c[0] < 0x80) // (Yves, Ysuma, but York)
+		return std::strchr("AEIOU", c[0]) || (c[0] == 'Y' && c.size() > 1 && !std::strchr("aeiouAEIOU", c[1]));
+	if (c.size() < 2)
+		return false;
+	const unsigned char a = (unsigned char)c[0], b = (unsigned char)c[1];
+	return (a == 0xC3 && ((b >= 0x80 && b <= 0x8F && b != 0x87) || (b >= 0x92 && b <= 0x96) || (b >= 0x98 && b <= 0x9C))) || (a == 0xC5 && b == 0x92);
 }
 
 // "Spearman" -> "Spearmen", "Archer" -> "Archers", "Militia" stays
@@ -469,7 +485,7 @@ Fact List(std::vector<Fact> items)
 
 // a player's name, or another side's. Its tags: its first word ("first-der") if more follow, so
 // a book can decline an article ({REST}: the name without it; {TAIL}: without its second word
-// too, "first-der-stamm"); "ends-s"
+// too, "first-der-stamm"); "ends-s"; last "vowel" ("Ondine")
 // An AI General has the menus' name for it in another language's book. Where that changes with its
 // form ("Belisar dem Hammer"), the book has words GENERAL:dat.BELISAR_THE_HAMMER: then the tag
 // "general", and {SELF:dat} in the PLAYER's words is the name in that form.
@@ -505,6 +521,8 @@ Fact Name(const std::string& given, uint32_t id)
 	}
 	if (!name.empty() && name.back() == 's')
 		f.tags.push_back("ends-s");
+	if (VowelLetter(name))
+		f.tags.push_back("vowel");
 	f.with = std::make_shared<Vars>(Vars{ { "REST", Fact(Pieces{ Piece{ rest, id } }) }, { "TAIL", Fact(Pieces{ Piece{ tail, id } }) }, { "SELF", self } });
 	return f;
 }
@@ -900,6 +918,8 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	}
 	return out;
 }
+
+std::string ChronicleNarrator::capital(const std::string& text) { return Capital(text); }
 
 std::string ChronicleNarrator::typeName(const std::string& type, int count)
 {

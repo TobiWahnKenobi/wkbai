@@ -20,6 +20,8 @@ This creates two files to fill in:
   - `{0}` stands for a link.
   - An empty phrase stays English.
   - `decimal` is your decimal separator (`","` makes 2.5 into 2,5).
+  - `titles` (you may add it) names pages whose title in your game is no good as a title, such as `"commands/repair-wall": "Mauer reparieren"`.
+  - `title-drop` (you may add it) is a pattern taken off every upgrade's name, such as `" erforschen$"`.
 
 ## 2. Translate pages
 

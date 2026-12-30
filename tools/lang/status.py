@@ -10,6 +10,7 @@
     python tools/lang/status.py game-fill <code> <list>
                                                    the same for the original game's texts, by their
                                                    keys, for the originals in game-texts.tsv
+                                                   ("<key>@<hash>" where a key has several)
     python tools/lang/status.py --release          the release gate: fails while any text of a
                                                    language in redata/lang/shipped.txt is missing,
                                                    outdated or has other places than the English.
@@ -46,13 +47,15 @@ GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # Sources whose texts players see but which have no keys yet: no release with a language in it
 # while one is left. Remove a line once its texts are tr(...) calls.
 WITHOUT_KEYS = {
-    'wkbai/interface/ClientInterface.cpp': 'the developer tools: F9, F10, Ctrl+F12',
-    'wkbai/MapFolder.cpp': "the map compiler's reasons and warnings, which the editor lists after saving",
     'redata/help/en': "the help's window and pages (a folder per language, redata/help/TRANSLATING.md)",
 }
 # What writes the sentences HostText.cpp knows
 HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
-                'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp']
+                'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp', 'wkbai/NetMaps.cpp',
+                'wkbai/matchmaking/NakamaService.cpp', 'wkbai/matchmaking/HttpClient.cpp']
+# and those of its other sentences: the map compiler's, the frame's passes
+WRITERS = {'host.': HOST_SOURCES, 'mapc.': ['wkbai/MapFolder.cpp', 'wkbai/MapMaterials.cpp', 'wkbai/MapObjects.cpp', 'wkbai/MapWater.cpp', 'wkbai/WaterDesign.cpp'],
+           'pass.': ['wkbai'], 'err.': ['wkbai']}
 STRING = r'"((?:[^"\\]|\\.)*)"'
 # whole numbers' plural forms (Localization.cpp's KnownLanguages), where not 2
 FORMS = {'zh-CN': 1, 'zh-TW': 1, 'ja': 1, 'ko': 1, 'th': 1, 'vi': 1, 'id': 1, 'ru': 3, 'uk': 3, 'pl': 3, 'cs': 3,
@@ -106,6 +109,8 @@ def source_texts(problems):
             continue
         source = path.read_text(encoding='utf-8', errors='replace')
         lua = path.suffix == '.lua'
+        if not lua:  # (a literal written over several lines is one text)
+            source = re.sub(r'(?<!\\)"[ \t]*\r?\n\s*"', '', source)
         name = path.relative_to(ROOT).as_posix()
         for call in re.finditer((r'\b(trn|trk|tr)\(' if lua else r'\b(TrN|TrLine|TrId|Tr)\(') + r'\s*' + STRING + r'\s*,\s*' + STRING + r'(?:\s*,\s*' + STRING + ')?', source):
             before = source[source.rfind('\n', 0, call.start()) + 1:call.start()]
@@ -117,19 +122,23 @@ def source_texts(problems):
                 problems.append(f'{name}:{line}: "{call.group(2)}" has no plural text')
                 continue
             add(unescape(call.group(2)), unescape(call.group(3)), unescape(call.group(4)) if plural else None, f'{name}:{line}')
-    # the host's sentences are known by their English (HostText.cpp): its words must still be in the
-    # sources that write them, else that sentence would show in English
-    written = '\n'.join(re.sub(r'"\s*\n\s*"', '', (ROOT / f).read_text(encoding='utf-8', errors='replace')) for f in HOST_SOURCES)
+    # the sentences HostText.cpp knows by their English: their words must still be in the sources
+    # that write them, else such a sentence would show in English
+    for prefix, sources in WRITERS.items():
+        paths = [p for f in sources for p in ([ROOT / f] if (ROOT / f).is_file() else sorted((ROOT / f).rglob('*.cpp')))
+                 if p.name != 'HostText.cpp' and 'imgui' not in p.parts]
+        written = '\n'.join(re.sub(r'"\s*\n\s*"', '', p.read_text(encoding='utf-8', errors='replace')) for p in paths)
 
-    def is_written(part):
-        """Whole, or in two pieces put together there (a word chosen in between)."""
-        return part in written or any(part[:i] in written and part[i:] in written for i in range(3, len(part) - 2))
+        def is_written(part):
+            """Whole, or in two pieces put together there (a word chosen in between)."""
+            return part in written or any(part[:i] in written and part[i:] in written for i in range(3, len(part) - 2))
 
-    for key, text in texts.items():
-        if key.startswith('host.'):
-            for part in re.split(r'\{\w+\}', text.english):
-                if not is_written(escape(part.strip())):
-                    problems.append(f'{text.where[0]}: "{key}": no source writes "{part.strip()}"')
+        for key, text in texts.items():
+            if key.startswith(prefix):
+                for part in re.split(r'\{\w+\}', text.english):
+                    part = escape(part.strip())
+                    if not (is_written(part) if prefix != 'pass.' else f'"{part}"' in written):
+                        problems.append(f'{text.where[0]}: "{key}": no source writes "{part}"')
     for row in INSTALLER.read_text(encoding='utf-8').splitlines():
         key, english = row.split('\t', 1)
         add(key, unescape(english), None, 'packaging/installer-texts.tsv:0')
@@ -296,7 +305,8 @@ def game_fill(code, source):
             continue
         key, text = line.split('|', 1)
         text = unescape(text)
-        fitting = [digest for digest, wanted in rows.get(key, []) if printf_places(text) == wanted]
+        key, _, only = key.partition('@')  # ("<key>@<hash>": that original alone, where one key has several)
+        fitting = [digest for digest, wanted in rows.get(key, []) if printf_places(text) == wanted and only in ('', digest)]
         if not fitting:
             print(f'  no original with this key and these places: {key}')
         # (an original changed by a known mod or update has a line of its own; check that it means the same)

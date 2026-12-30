@@ -86,15 +86,16 @@ def license_files(build_root):
     return out
 
 
-def build_manual(out):
-    """The help pages (redata/help/en) as web pages in `out`/en, without screenshots (they show
-    game art); their own drawings go to `out`/img."""
+def build_manual(out, languages):
+    """The help pages (redata/help/<language>) as web pages in `out`/<language>, without screenshots
+    (they show game art); their own drawings go to `out`/img."""
     if out.exists():
         shutil.rmtree(out)
-    r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'help' / 'build_html.py'), '--no-shots', '--out', str(out / 'en')],
-                       capture_output=True, text=True, encoding='utf-8', errors='replace')
-    if r.returncode or not (out / 'en' / 'index.html').exists():
-        sys.exit(f'the HTML manual (tools/help/build_html.py) failed:\n{r.stdout}{r.stderr}')
+    for code in languages:
+        r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'help' / 'build_html.py'), '--lang', code, '--no-shots',
+                            '--out', str(out / code)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode or not (out / code / 'index.html').exists():
+            sys.exit(f'the HTML manual in {code} (tools/help/build_html.py) failed:\n{r.stdout}{r.stderr}')
 
 
 def check_translations():
@@ -105,7 +106,16 @@ def check_translations():
     if r.returncode:
         sys.exit(f'the translations are not complete (tools/lang/status.py):\n{r.stdout}{r.stderr}')
     lines = [line.split('#')[0].strip() for line in (ROOT / 'redata' / 'lang' / 'shipped.txt').read_text(encoding='utf-8').splitlines()]
-    return [line for line in lines if line]
+    codes = [line for line in lines if line]
+    for code in codes:   # the help pages too
+        if code == 'en':
+            continue
+        for tool in (['translation.py', 'status', code, '--complete', '--list'], ['check_translation.py', code]):
+            r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'tools' / 'help' / tool[0]), *tool[1:]],
+                               capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if r.returncode:
+                sys.exit(f'the help in {code} is not complete (tools/help/{tool[0]}):\n{r.stdout}{r.stderr}')
+    return codes
 
 
 def collect(build, tag=None, trial_languages=None):
@@ -159,10 +169,15 @@ def collect(build, tag=None, trial_languages=None):
             if path.parent == ROOT / 'redata' / 'lang' and path.suffix == '.po' and path.name.split('.')[0] not in languages:
                 print(f'{path.name}: not in redata/lang/shipped.txt, left out')
                 continue
+            help_page = path.relative_to(ROOT / 'redata').parts
+            if help_page[0] == 'help' and ((ROOT / 'redata' / 'help' / help_page[1] / '_language.json').exists() and help_page[1] not in ('en', *languages)
+                                           or help_page[1] == 'img' and (ROOT / 'redata' / 'help' / help_page[2] / '_language.json').exists()
+                                           and help_page[2] not in ('en', *languages)):
+                continue   # (the help in a language that isn't complete yet)
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
     # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
     manual = build / 'manual-html'
-    build_manual(manual)
+    build_manual(manual, ['en'] + [code for code in languages if (ROOT / 'redata' / 'help' / code / '_language.json').exists() and code != 'en'])
     files += [(path, 'manual/' + path.relative_to(manual).as_posix()) for path in sorted(manual.rglob('*')) if path.is_file()]
     for doc in ('LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md'):
         files.append((ROOT / doc, doc))

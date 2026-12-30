@@ -25,6 +25,7 @@ std::string LocalNumber(double value, int digits, bool sign = false); // its dec
 std::string WeatherText(int weather);
 std::string SeasonText(int climate, int season);
 std::string WindSpeedText(float speed);
+std::string MoonPhaseText(int setting); // MoonPhaseName's
 std::string CompassText(const std::string& point); // WindCompass's: "NNE"
 // on the ground, before the particles: the flood water spreading over the land beside the
 // rivers and lakes (as the server floods it), and the footprints in snow and mud (High and Ultra)

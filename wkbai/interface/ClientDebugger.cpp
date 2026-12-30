@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "ClientDebugger.h"
+#include "../Localization.h"
 #include "../imgui/imgui.h"
 #include "../client.h"
 #include "../gameset/gameset.h"
@@ -65,7 +66,7 @@ namespace {
 		else {
 			ImGui::ImageWithBg(nullptr, ImVec2(tlh, tlh), ImVec2(0, 0), ImVec2(1, 1), colorWhite);
 			ImGui::SameLine();
-			ImGui::Text("Click me to select a player.");
+			ImGui::Text("%s", Tr("dev.click-me-to-select-a-player", "Click me to select a player.").c_str());
 		}
 		ImGui::PopItemWidth();
 		ImGui::PopID();
@@ -75,20 +76,20 @@ namespace {
 
 void ClientDebugger::draw()
 {
-	ImGui::Begin("Client messages");
+	ImGui::Begin(TrId("dev.client-messages", "Client messages").c_str());
 
 	static char newmsg[256]; static int num = 0;
 	ImGui::PushItemWidth(-1.0f);
 	bool msgEntered = ImGui::InputText("##newmsg", newmsg, sizeof(newmsg), ImGuiInputTextFlags_EnterReturnsTrue);
 	ImGui::PopItemWidth();
-	msgEntered |= ImGui::Button("Send");
+	msgEntered |= ImGui::Button(TrId("dev.send", "Send").c_str());
 	if (msgEntered)
 		client->sendMessage(newmsg);
 	ImGui::SameLine();
-	if (ImGui::Button("Send number"))
+	if (ImGui::Button(TrId("dev.send-number", "Send number").c_str()))
 		client->sendMessage(std::to_string(num++));
 	ImGui::SameLine();
-	if (ImGui::Button("Stress")) {
+	if (ImGui::Button(TrId("dev.stress", "Stress").c_str())) {
 		for (int i = 0; i < 256; i++)
 			client->sendMessage(std::to_string(num++));
 	}
@@ -104,7 +105,7 @@ void ClientDebugger::draw()
 	ImGui::EndChild();
 	ImGui::End();
 
-	ImGui::Begin("Client Object Tree");
+	ImGui::Begin(TrId("dev.client-object-tree", "Client Object Tree").c_str());
 	const auto walkOnObj = [this](const auto &walkOnObj, ClientGameObject *obj) -> void {
 		const bool colored = obj->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && obj->color >= 0 && obj->color < 8;
 		if (colored)
@@ -126,23 +127,23 @@ void ClientDebugger::draw()
 	if (client->getLevel())
 		walkOnObj(walkOnObj, client->getLevel());
 	else
-		ImGui::Text("No level loaded");
+		ImGui::Text("%s", Tr("dev.no-level-loaded", "No level loaded").c_str());
 	ImGui::End();
 
-	ImGui::Begin("Client Object Properties");
+	ImGui::Begin(TrId("dev.client-object-properties", "Client Object Properties").c_str());
 	if (selectedObject) {
 		ClientGameObject *sel = selectedObject;
-		ImGui::Text("Object ID %i at %p\n%s", sel->id, sel, sel->blueprint->getFullName().c_str());
-		ImGui::DragFloat3("Position", &sel->position.x);
+		ImGui::Text("%s %i, %p\n%s", Tr("dev.object", "Object").c_str(), sel->id, sel, sel->blueprint->getFullName().c_str());
+		ImGui::DragFloat3(TrId("dev.position", "Position").c_str(), &sel->position.x);
 		ImGui::DragFloat2("Orientation", &sel->orientation.x);
-		ImGui::Text("Subtype=%i, Appearance=%i", sel->subtype, sel->appearance);
-		ImGui::Text("Items:");
+		ImGui::TextUnformatted(Tr("dev.subtype", "Subtype: {subtype}, appearance: {appearance}", { { "subtype", std::to_string(sel->subtype) }, { "appearance", std::to_string(sel->appearance) } }).c_str());
+		ImGui::Text("%s", Tr("dev.items", "Items:").c_str());
 		for (auto item : sel->items)
 			if (item.first != -1)
 				ImGui::BulletText("\"%s\": %f", client->gameSet->items.names.getString(item.first).c_str(), item.second);
-		ImGui::Text("Commands:");
+		ImGui::Text("%s", Tr("dev.commands-2", "Commands:").c_str());
 		static int targetid = 0;
-		ImGui::InputInt("Target ID", &targetid);
+		ImGui::InputInt(TrId("dev.target-id", "Target ID").c_str(), &targetid);
 		auto &io = ImGui::GetIO();
 		int assignmentMode = io.KeyCtrl ? Tags::ORDERASSIGNMODE_DO_FIRST : (io.KeyShift ? Tags::ORDERASSIGNMODE_DO_LAST : Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 		for (Command *cmd : sel->blueprint->offeredCommands)
@@ -150,20 +151,20 @@ void ClientDebugger::draw()
 				client->sendCommand(sel, cmd, assignmentMode, client->findObject(targetid));
 	}
 	else
-		ImGui::Text("No object selected.");
+		ImGui::Text("%s", Tr("dev.no-object-selected", "No object selected.").c_str());
 	ImGui::End();
 
-	ImGui::Begin("Camera");
-	ImGui::DragFloat3("Position", &client->camera.position.x);
+	ImGui::Begin(TrId("dev.camera", "Camera").c_str());
+	ImGui::DragFloat3(TrId("dev.position", "Position").c_str(), &client->camera.position.x);
 	ImGui::DragFloat2("Orientation", &client->camera.orientation.x, 0.1f);
 	ImGui::DragFloat2("Cam distance", &client->camera.nearDist);
 	ImGui::End();
 
 	if (client->gameSet) {
-		ImGui::Begin("Stampdown");
+		ImGui::Begin(TrId("dev.stampdown", "Stampdown").c_str());
 		//ImGui::Text("En chantier");
 		IGPlayerChooser("StampdownPlayerSelect", cliUi->stampdownPlayer, client);
-		ImGui::Checkbox("Send Stampdown Event", &cliUi->sendStampdownEvent);
+		ImGui::Checkbox(TrId("dev.send-stampdown-event", "Send Stampdown Event").c_str(), &cliUi->sendStampdownEvent);
 		ImGui::Separator();
 		ImGui::BeginChild("StampdownList", ImVec2(0, 0), false);
 		for (auto &cls : client->gameSet->objBlueprints) {
@@ -180,7 +181,7 @@ void ClientDebugger::draw()
 		ImGui::End();
 	}
 
-	ImGui::Begin("Diagnostics");
+	ImGui::Begin(TrId("dev.diagnostics", "Diagnostics").c_str());
 	ImGui::Text("animHits = %i", g_diag_animHits.load());
 	ImGui::Text("animMisses = %i", g_diag_animMisses.load());
 	static uint32_t diagLastCheck = SDL_GetTicks();
@@ -250,20 +251,20 @@ void ClientDebugger::draw()
 				ImGui::EndChild();
 			}
 		};
-		ImGui::Begin("Commands");
+		ImGui::Begin(TrId("dev.commands", "Commands").c_str());
 		if (ImGui::BeginTabBar("CommandTabBar")) {
 			auto& io = ImGui::GetIO();
-			if (ImGui::BeginTabItem("Orders")) {
+			if (ImGui::BeginTabItem(TrId("dev.orders", "Orders").c_str())) {
 				int assignmentMode = io.KeyCtrl ? Tags::ORDERASSIGNMODE_DO_FIRST : (io.KeyShift ? Tags::ORDERASSIGNMODE_DO_LAST : Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 				drawCmdIcons(assignmentMode, 1, [](const std::string& cmdname) {auto verb = cmdname.substr(0, 6); return verb != "Spawn " && verb != "Build "; });
 				ImGui::EndTabItem();
 			}
-			if (ImGui::BeginTabItem("Spawn units")) {
+			if (ImGui::BeginTabItem(TrId("dev.spawn-units", "Spawn units").c_str())) {
 				int count = io.KeyShift ? 10 : 1;
 				drawCmdIcons(Tags::ORDERASSIGNMODE_DO_LAST, count, [](const std::string& cmdname) {return cmdname.substr(0, 6) == "Spawn "; });
 				ImGui::EndTabItem();
 			}
-			if (ImGui::BeginTabItem("Buildings")) {
+			if (ImGui::BeginTabItem(TrId("dev.buildings", "Buildings").c_str())) {
 				int assignmentMode = io.KeyCtrl ? Tags::ORDERASSIGNMODE_DO_FIRST : (io.KeyShift ? Tags::ORDERASSIGNMODE_DO_LAST : Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
 				drawCmdIcons(assignmentMode, 1, [](const std::string& cmdname) {return cmdname.substr(0, 6) == "Build "; });
 				ImGui::EndTabItem();
