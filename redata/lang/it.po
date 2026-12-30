@@ -7209,7 +7209,7 @@ msgstr "Memorizza il gruppo 9"
 #, machine
 msgctxt "key.guard"
 msgid "Guard (hold, right-click a unit or building)"
-msgstr "Fare la guardia (tieni premuto, clic destro su un'unità o un edificio)"
+msgstr "Proteggere (tieni premuto, clic destro su un'unità o un edificio)"
 
 #: the options and keys
 #, machine

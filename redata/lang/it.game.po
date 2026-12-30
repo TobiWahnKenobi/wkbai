@@ -2442,7 +2442,7 @@ msgstr "Chiesa, richiede: Villaggio"
 #, machine
 msgctxt "bdbbb3167e824215"
 msgid "Clear_Supply_Route"
-msgstr "Annullare linea di rifornimento"
+msgstr "Annullare la linea di rifornimento"
 
 #, machine
 msgctxt "5e8250fb85d64c23"
@@ -2892,7 +2892,7 @@ msgstr "Arruolare tutti i contadini nella milizia"
 #, machine
 msgctxt "ea0e83ab07c1bf6a"
 msgid "Convert_To_Bayonet"
-msgstr "Innestare la baionetta\nNon può sparare, ma combatte come fanteria pesante."
+msgstr "Inastare la baionetta\nNon può sparare, ma combatte come fanteria pesante."
 
 #, machine
 msgctxt "e5cebb1157c72850"
@@ -6732,7 +6732,7 @@ msgstr "Arrogante"
 #, machine
 msgctxt "1efbfc3937d565bd"
 msgid "FRONT_END_GENERAL_CREATION_BACKGROUND"
-msgstr "Sfondo"
+msgstr "Storia"
 
 #, machine
 msgctxt "ce5dd2d4aefaab05"
@@ -8027,7 +8027,7 @@ msgstr "Germoglio verde\nMana attuale: %d Costo: %d\nTrasforma un'unità nemica 
 #, machine
 msgctxt "94ade1710a924474"
 msgid "Guard"
-msgstr "Sorvegliare la prossima unità selezionata"
+msgstr "Proteggere la prossima unità selezionata"
 
 #, machine
 msgctxt "52d3dca93c3e43cd"
@@ -11197,12 +11197,12 @@ msgstr "Scriptorium, richiede: Cattedrale e Osservatorio"
 #, machine
 msgctxt "f382e5217e0430fc"
 msgid "Set_up_overseas_supply_line"
-msgstr "Creare una linea di rifornimento marittima\nFai clic sulla destinazione (dev'essere un altro porto).\nSe una linea di rifornimento terrestre arriva a questo porto, le risorse saranno consegnate qui.\nAssegna una cocca a questo porto per portare i rifornimenti al porto di destinazione."
+msgstr "Stabilire una linea di rifornimento via mare\nFai clic sulla destinazione (dev'essere un altro porto).\nSe una linea di rifornimento terrestre arriva a questo porto, le risorse saranno consegnate qui.\nAssegna una cocca a questo porto per portare i rifornimenti al porto di destinazione."
 
 #, machine
 msgctxt "10a266f2e889b11b"
 msgid "Set_up_supply_line"
-msgstr "Creare una linea di rifornimento terrestre\nFai clic sulla destinazione.\nDa quel momento il carretto del villaggio farà le consegne lì."
+msgstr "Stabilire una linea di rifornimento via terra\nFai clic sulla destinazione.\nDa quel momento il carretto del villaggio farà le consegne lì."
 
 #, machine
 msgctxt "937231504c28ba57"
