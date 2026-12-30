@@ -16887,6 +16887,16 @@ void Test_Localization()
 		&& HostReasonText("the host's map lacks its compiled files").find("il manque") == 0
 		&& MapCompilerText("reading the map") == "lecture de la carte" && PassText("Depth pre-pass") == "Pr\xC3\xA9passe de profondeur"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("es");
+	check("spanish", Loc::CurrentLanguage() == "es" && Tr("menu.help", "Help") == "Ayuda" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Cancelar"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Conectado como Ann");
+	check("spanish plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 plaza de espectador libre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 plazas de espectador libres"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 plazas de espectador libres");
+	check("spanish lines", HostChatText("Ann joined the game") == "Ann se ha unido a la partida" && WeatherText(4) == "Tormenta"
+		&& HostReasonText("the host's map lacks its compiled files") == "al mapa del anfitri\xC3\xB3n le faltan los archivos compilados"
+		&& MapCompilerText("reading the map") == "leyendo el mapa" && PassText("Depth pre-pass") == "Pasada previa de profundidad"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");
 	check("check language", marked.front() == '[' && marked.back() == ']' && marked.find("{name}") != std::string::npos);
