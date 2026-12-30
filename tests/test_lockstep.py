@@ -499,7 +499,7 @@ class LockstepTest(unittest.TestCase):
         the guest that set the game up and a spectator joining the running game both get the held
         value (the environment message's byte after the cover's), and the game stays in step"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
             'settings': ['allowSpectators=1', 'dayNight=1', 'seasons=1', 'weatherBanks=200']}))
