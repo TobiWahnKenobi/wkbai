@@ -21,7 +21,7 @@ translation-of: 8ff0fad95fc1
 
 ## Función <!-- #role -->
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better armour. This is the first of three steps; it is offered from the start.
+Investigación de la herrería que da mejores armaduras a tus soldados de a pie ligeros, los arqueros y mosqueteros ([arqueros](../units/archer.md), [arqueros imperiales](../units/celestial-archer.md), [cazadoras del alba](../units/pagan-archer.md), [mosqueteros](../units/gunner.md)). Es el primero de tres pasos; está disponible desde el principio.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Blacksmith research that gives your light foot soldiers, the archers and gunne
 
 ## Consejos <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Cada paso cuesta más que el anterior: investiga la línea en la que se basa tu ejército.
+- La investigación vale tanto para las unidades que ya están en el campo de batalla como para las nuevas.

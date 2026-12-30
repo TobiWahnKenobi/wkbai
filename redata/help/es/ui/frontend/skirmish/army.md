@@ -1,62 +1,62 @@
 ---
-title: Army Enlistment tab
+title: Pestaña Alistar ejércitos
 order: 40
 translation-of: 16b046b5b48f
 ---
 
-# Army Enlistment tab <!-- #army-enlistment-tab -->
+# Pestaña Alistar ejércitos <!-- #army-enlistment-tab -->
 
-In [Valhalla mode](settings.md#standard-mode-and-valhalla-mode) you don't build an army, you enlist one before the game. This tab appears when Valhalla mode is chosen. Spend your Resource Points on companies; at the start they muster around your Manor. Start stays grey until every human player has enlisted an army.
+En el [modo Valhalla](settings.md#standard-mode-and-valhalla-mode) no formas un ejército durante la partida: lo reclutas antes. Esta pestaña aparece cuando se elige el modo Valhalla. Gasta tus puntos de recursos en compañías; al empezar, se reúnen alrededor de tu casa señorial. Empezar está en gris hasta que todos los jugadores humanos hayan reclutado un ejército.
 
-![The Army Enlistment tab with a few companies enlisted](shot:frontend-skirmish-army)
+![La pestaña Alistar ejércitos con algunas compañías reclutadas](shot:frontend-skirmish-army)
 
-## Alignment <!-- #alignment -->
+## Alineamiento <!-- #alignment -->
 
-The six buttons at the top left: **Pagan**, **Pagan Renaissance**, **Renaissance**, **Imperial Renaissance**, **Imperial** and **Random Alignment**. Each alignment has its own companies. Changing it removes the companies the new alignment can't have from your army.
+Los seis botones de arriba a la izquierda: **Pagano**, **Renacentista pagano**, **Renacentista**, **Renacentista imperial**, **Imperial** y **Alineamiento aleatorio**. Cada alineamiento tiene sus propias compañías. Si lo cambias, tu ejército pierde las compañías que el nuevo alineamiento no puede tener.
 
-**Random Alignment** picks one of the five at the start of the game, and companies of it at random while the points last. You then don't enlist anything yourself.
+**Alineamiento aleatorio** escoge uno de los cinco al empezar la partida, y compañías suyas al azar mientras queden puntos. En ese caso no reclutas nada tú mismo.
 
-## Weapon platforms <!-- #weapon-platforms -->
+## Tropas <!-- #weapon-platforms -->
 
-The buttons below the alignments filter the list of companies: **All**, **HI** (heavy infantry), **LI** (light infantry), **HC** (heavy cavalry), **LC** (light cavalry) and **Misc** (the companies that are none of these).
+Los botones bajo los alineamientos filtran la lista de compañías. Tras «Tropas:» pone **todas**, **infantería pesada**, **infantería ligera**, **caballería pesada**, **caballería ligera** u **otras** (las compañías que no son nada de lo anterior).
 
-## Resource points left <!-- #resource-points-left -->
+## Puntos de recursos restantes <!-- #resource-points-left -->
 
-The points you have left of the Resource Points set on the [Settings tab](settings.md#resource-points). It turns red if the army costs more than you have.
+Lo que te queda de los puntos de recursos fijados en la [pestaña Ajustes](settings.md#resource-points). El número se pone rojo si el ejército cuesta más de lo que tienes.
 
-## Companies <!-- #companies -->
+## Compañías <!-- #companies -->
 
-The companies of your alignment and the chosen platform, each with its cost in points. One you can't afford any more is grey. Click one to see its details; a double click enlists it.
+Las compañías de tu alineamiento y del tipo de tropas elegido, cada una con su coste en puntos. Las que ya no puedes pagar están en gris. Haz clic en una para ver sus detalles; un doble clic la recluta.
 
-## Chosen units <!-- #chosen-units -->
+## Unidades elegidas <!-- #chosen-units -->
 
-The companies in your army so far, with their costs. A double click on one disbands it.
+Las compañías que tiene tu ejército hasta ahora, con su coste. Un doble clic en una la licencia.
 
-## Enlist <!-- #enlist -->
+## Reclutar <!-- #enlist -->
 
-Adds the selected company to your army. A company can be enlisted more than once. Grey when you can't afford it.
+Añade a tu ejército la compañía seleccionada. Puedes reclutar la misma compañía más de una vez. Está en gris cuando no puedes pagarla.
 
-## Disband <!-- #disband -->
+## Licenciar <!-- #disband -->
 
-Removes the selected company from your army and gives its points back.
+Quita de tu ejército la compañía seleccionada y te devuelve sus puntos.
 
-## The company's details <!-- #the-companys-details -->
+## Los detalles de la compañía <!-- #the-companys-details -->
 
-The panel on the right shows the selected company's picture, name, unit type, cost and description.
+El panel de la derecha muestra la imagen, el nombre, el tipo de unidad, el coste y la descripción de la compañía seleccionada.
 
-## Saving and loading armies <!-- #saving-and-loading-armies -->
+## Guardar y cargar ejércitos <!-- #saving-and-loading-armies -->
 
-The bottom panel keeps armies for another game:
+El panel inferior guarda ejércitos para otra partida:
 
-- **Filename:** the name to save the army under (up to 40 characters).
-- **Save Army:** saves your alignment and companies under that name.
-- **The list of saved armies:** click one to select it; a double click loads it.
-- **Load Army:** replaces your army with the selected one. Companies that no longer exist are left out.
+- **Nombre del archivo:** el nombre con el que se guarda el ejército (hasta 40 caracteres).
+- **Guardar ejército:** guarda con ese nombre tu alineamiento y tus compañías.
+- **La lista de ejércitos guardados:** haz clic en uno para seleccionarlo; un doble clic lo carga.
+- **Cargar ejército:** sustituye tu ejército por el seleccionado. Las compañías que ya no existen se omiten.
 
-Saved armies are kept in your user folder (`%APPDATA%\wkbai\saved\Armies`).
+Los ejércitos guardados están en tu carpeta de usuario (`%APPDATA%\wkbai\saved\Armies`).
 
-## In multiplayer <!-- #in-multiplayer -->
+## En multijugador <!-- #in-multiplayer -->
 
-A guest opens the same panel with the **Army Enlistment** button in the [guest's lobby](../multiplayer/guest.md#army-enlistment); the host sees each guest's points in the positions list. The AI Generals choose their own armies.
+Un invitado abre el mismo panel con el botón **Alistar ejércitos** de la [sala del invitado](../multiplayer/guest.md#army-enlistment); el anfitrión ve los puntos de cada invitado en la lista de posiciones. Los generales IA eligen sus propios ejércitos.
 
-> wkbai: the tab follows the original's Army Enlistment, with its alignments, filters and buttons.
+> wkbai: la pestaña sigue la del original, con sus alineamientos, filtros y botones.

@@ -8,14 +8,14 @@ translation-of: 0e7f678cfb32
 
 ## Función <!-- #role -->
 
-Makes an [Explosive Mine](../buildings/explosive-mine.md) harmless: your [Sapper](../units/sapper.md) takes it apart before it can be set off.
+Vuelve inofensiva una [mina explosiva](../buildings/explosive-mine.md): tu [zapador](../units/sapper.md) la desmonta antes de que la hagan estallar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the sapper and right-click a laid mine. The cursor shows the defuse sign.
-- **Target:** any laid explosive mine. The game doesn't check whose it is, so this works on your own mines too.
-- **Time:** the sapper goes right up to the mine and works on it for 5 seconds. Then the mine is gone.
-- **Effect on the mine's owner:** the sapper who laid it loses his [Detonate](detonate-mine.md) button and can lay a new mine.
+- **Cómo darla:** selecciona al zapador y haz clic derecho en una mina colocada. El cursor muestra el símbolo de desactivar.
+- **Objetivo:** cualquier mina explosiva colocada. El juego no comprueba de quién es, así que también funciona con tus propias minas.
+- **Tiempo:** el zapador se pega a la mina y trabaja en ella durante 5 segundos. Después, la mina ha desaparecido.
+- **Efecto para el dueño de la mina:** el zapador que la colocó pierde su botón [Detonar](detonate-mine.md) y puede colocar otra.
 
 ## Disponible en <!-- #offered-by -->
 

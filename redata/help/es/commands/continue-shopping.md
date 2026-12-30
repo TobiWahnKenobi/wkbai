@@ -1,18 +1,18 @@
 ---
-title: Reanudar el comercio en la tienda
+title: Seguir comerciando en la tienda
 order: 10
 translation-of: 0d535457c693
 ---
 
-# Reanudar el comercio en la tienda
+# Seguir comerciando en la tienda
 
 <!-- gen:icon -->
-![Reanudar el comercio en la tienda](game:interface/icons/sic_shop.tga)
+![Seguir comerciando en la tienda](game:interface/icons/sic_shop.tga)
 <!-- /gen:icon -->
 
 ## Función <!-- #role -->
 
-Starts trade again at a [paused](pause-shopping.md) [Shop](../buildings/shop-stone.md). Its keeper goes back to turning materials into gold ([Trade at Shop](shop.md)). The button shows only while the shop is paused.
+Reanuda el comercio en una [tienda](../buildings/shop-stone.md) en [pausa](pause-shopping.md). Su tendero vuelve a convertir materiales en oro ([Comerciar en la tienda](shop.md)). El botón solo aparece mientras la tienda está en pausa.
 
 ## Disponible en <!-- #offered-by -->
 

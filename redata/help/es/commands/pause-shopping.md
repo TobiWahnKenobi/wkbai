@@ -1,18 +1,18 @@
 ---
-title: Suspender el comercio en la tienda
+title: Dejar de comerciar en la tienda
 order: 10
 translation-of: 6efd21a23634
 ---
 
-# Suspender el comercio en la tienda
+# Dejar de comerciar en la tienda
 
 <!-- gen:icon -->
-![Suspender el comercio en la tienda](game:interface/icons/SIC_Shop_Pause.tga)
+![Dejar de comerciar en la tienda](game:interface/icons/SIC_Shop_Pause.tga)
 <!-- /gen:icon -->
 
 ## Función <!-- #role -->
 
-Stops trade at this [Shop](../buildings/shop-stone.md) for now, to save your materials. The keeper stays at the shop and waits; he trades nothing and uses no materials. The button then changes to [Continue trading at Shop](continue-shopping.md).
+Detiene por ahora el comercio en esta [tienda](../buildings/shop-stone.md) para ahorrar materiales. El tendero se queda en la tienda y espera; no comercia ni gasta materiales. El botón cambia entonces a [Seguir comerciando en la tienda](continue-shopping.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -25,4 +25,3 @@ Stops trade at this [Shop](../buildings/shop-stone.md) for now, to save your mat
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

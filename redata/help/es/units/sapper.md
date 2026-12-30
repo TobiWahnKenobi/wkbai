@@ -31,26 +31,26 @@ blueprint: Sapper
 
 ## Función <!-- #role -->
 
-The sapper is the army's engineer. It puts up siege engines ([Battering Rams](battering-ram.md), [Siege Towers](siege-tower.md), [Trebuchets](trebuchet.md), [Rocket Launchers](rocket-launcher.md)), wooden [Palings](../buildings/palings.md), [Training Dummies](../buildings/training-dummy.md) and explosive mines, and repairs engines in the field. It costs 150 food and 25 gold at the [Armoury](../buildings/armoury-stone.md) and has 100 hit points; its own blows do 20 structural damage to buildings.
+El zapador es el ingeniero del ejército. Construye máquinas de asedio ([arietes](battering-ram.md), [torres de asedio](siege-tower.md), [trabuquetes](trebuchet.md), [lanzacohetes](rocket-launcher.md)), [cercas de estacas](../buildings/palings.md) de madera, [muñecos de entrenamiento](../buildings/training-dummy.md) y minas explosivas, y repara máquinas sobre el terreno. Cuesta 150 de comida y 25 de oro en la [armería](../buildings/armoury-stone.md) y tiene 100 puntos de vida; sus propios golpes hacen 20 de daño a la solidez de los edificios.
 
 ## Habilidades <!-- #abilities -->
 
-- **Explosive mine:** after the [Explosive Mine](../upgrades/explosive-mine.md) research (100 gold at the Armoury) each sapper can plant one [mine](../buildings/explosive-mine.md), free and in half a second. Planting a new one removes its old one, and the mine goes when the sapper dies.
-- **[Explosive Mine](../commands/detonate-mine.md) (detonate):** the sapper lights a fuse that runs to the mine. The blast hits every unit and building within 30 m, of any side, for up to 480 hit points and 300 structure at the centre, less farther out. The sapper can then plant another.
-- **[Defuse](../commands/defuse-mine.md):** 5 seconds next to any mine remove it.
-- **[Repair (Character)](../commands/repair-character.md):** mends siege engines, carts and boats, 3 hit points at a time for 1 wood.
-- **[Repair (Sapper)](../commands/sapper-repair.md):** speeds up building your Palings.
-- **Palings** (20 wood, 5 seconds to build) are a fence no unit can cross. Your archers don't skirmish away from enemies when Palings stand in front of them.
+- **Mina explosiva:** tras investigar [Mina explosiva](../upgrades/explosive-mine.md) (100 de oro en la armería), cada zapador puede colocar una [mina](../buildings/explosive-mine.md), gratis y en medio segundo. Si coloca otra, la anterior desaparece, y si el zapador muere, también desaparece su mina.
+- **[Mina explosiva](../commands/detonate-mine.md) (detonar):** el zapador enciende una mecha que llega hasta la mina. La explosión alcanza a todas las unidades y edificios a menos de 30 m, de cualquier bando, y les quita hasta 480 puntos de vida y 300 de solidez en el centro, menos cuanto más lejos. Después el zapador puede colocar otra.
+- **[Desactivar](../commands/defuse-mine.md):** 5 segundos junto a cualquier mina bastan para retirarla.
+- **[Reparar (unidad)](../commands/repair-character.md):** arregla máquinas de asedio, carretas y barcos, 3 puntos de vida cada vez por 1 de madera.
+- **[Reparar (zapador)](../commands/sapper-repair.md):** acelera la construcción de tus cercas de estacas.
+- **Las cercas de estacas** (20 de madera, 5 segundos de construcción) son una valla que ninguna unidad puede cruzar. Tus arqueros no retroceden ante el enemigo si tienen delante una cerca de estacas.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Walls and buildings**, through the engines it builds and its mines.
-- **Packed troops** that walk over a mine.
+- **Muros y edificios**, gracias a las máquinas que construye y a sus minas.
+- **Tropas apiñadas** que pasan por encima de una mina.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Any soldier**: it has 100 hit points and armour 5.
-- **Your own troops** near its mine: the blast spares no one.
+- **Cualquier soldado:** tiene 100 puntos de vida y armadura 5.
+- **Tus propias tropas** cerca de su mina: la explosión no perdona a nadie.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -99,6 +99,6 @@ The sapper is the army's engineer. It puts up siege engines ([Battering Rams](ba
 
 ## Consejos <!-- #tips -->
 
-- Take sappers with the army: the siege engines are built on the spot, close to the walls you want to break.
-- Plant a mine in a gateway or a narrow pass, pull your men back past 30 m, and detonate when the enemy is on it.
-- Ring your archers with Palings so cavalry can't reach them.
+- Lleva zapadores con el ejército: las máquinas de asedio se construyen sobre el terreno, cerca de los muros que quieres derribar.
+- Coloca una mina en una puerta o en un paso estrecho, aleja a tus hombres más de 30 m y hazla estallar cuando el enemigo esté encima.
+- Rodea a tus arqueros con cercas de estacas para que la caballería no pueda alcanzarlos.

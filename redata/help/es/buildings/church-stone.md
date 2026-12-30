@@ -27,21 +27,21 @@ blueprint: Church Stone
 
 ## Función <!-- #role -->
 
-The church is the first Imperial building: it trains priests and lets peasants and soldiers shelter inside. Building it sets you on the Imperial path: Pagan buildings and units are no longer offered.
+La iglesia es el primer edificio imperial: entrena sacerdotes y permite que campesinos y soldados se refugien dentro. Al construirla entras en la senda imperial: los edificios y las unidades paganos dejan de ofrecerse.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Prayer.** On every seventh delivery a peasant rests; on the way back he visits a church of yours or an ally's within 50 m, prays, and from then on carries 12 instead of 10 ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)). Selecting it shows the 50 m.
-- **Piety.** Post one [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) at it with [Pray](../commands/pray-at-church.md): peasants who pray there then carry 13, 14 or 15.
-- **Shelter:** 20 places for your units. They don't shoot from it. Peasants run here when you ring the bell, if it is the nearest building with room.
-- **Trains** priests.
+- **Rezo.** Cada siete entregas, el campesino descansa; en el camino de vuelta visita una iglesia tuya o de un aliado que esté a menos de 50 m, reza y desde entonces lleva 12 en vez de 10 ([iglesia y árbol de mayo](../mechanics/peasants-and-work.md#church-and-maypole)). Al seleccionar la iglesia se ven los 50 m.
+- **Devoción.** Destina a ella un [sacerdote](../units/priest.md), un [obispo](../units/bishop.md) o un [inquisidor](../units/inquisitor.md) con [Rezar](../commands/pray-at-church.md): los campesinos que recen allí llevarán 13, 14 o 15.
+- **Refugio:** 20 plazas para tus unidades. Desde ella no disparan. Los campesinos corren hasta aquí cuando tocas la campana, si es el edificio con sitio más cercano.
+- **Entrena** sacerdotes.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 7,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The church is the first Imperial building: it trains priests and lets peasants a
 
 ## Consejos <!-- #tips -->
 
-- Think before you build it: it closes the Pagan path for the rest of the game.
-- Build it close to where your peasants work, so they pass it on their day of rest.
-- A bishop praying there is worth two more goods per trip for every peasant who visits.
-- Unlocks the Monastery.
+- Piénsalo antes de construirla: cierra la senda pagana para el resto de la partida.
+- Constrúyela cerca de donde trabajan tus campesinos, para que pasen por ella en su día de descanso.
+- Un obispo que reza allí supone dos mercancías más por viaje para cada campesino que la visita.
+- Da acceso al monasterio.

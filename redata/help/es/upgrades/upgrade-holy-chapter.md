@@ -20,7 +20,7 @@ translation-of: f523536497db
 
 ## Función <!-- #role -->
 
-Raises your [Monastery](../buildings/monastery.md) into a [Holy Chapter](../buildings/holy-chapter.md), which trains monastic knights. It needs a Cathedral and costs 100 gold.
+Convierte tu [monasterio](../buildings/monastery.md) en un [santo capítulo](../buildings/holy-chapter.md), que entrena guerreros santos. Necesita una catedral y cuesta 100 de oro.
 
 ## Se investiga en <!-- #researched-at -->
 

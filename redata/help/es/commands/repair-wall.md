@@ -8,15 +8,15 @@ translation-of: af224aa61494
 
 ## Función <!-- #role -->
 
-The [Sapper](../units/sapper.md)'s way of mending damaged walls and gatehouses. Right-click a damaged wall piece or gatehouse; the cursor shows the repair cursor.
+Así arregla el [zapador](../units/sapper.md) los muros y las puertas fortificadas dañados. Haz clic derecho en un tramo de muro o una puerta dañados; el cursor muestra el símbolo de reparar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a finished, damaged wall piece, corner or gatehouse that isn't burning.
-- **Speed:** each sapper adds 3 strength a second. A [Stockade](../buildings/stockade.md) piece (100 strength) takes a lone sapper about 33 seconds from nothing.
-- **Cost:** like [Repair](repair.md): a full repair costs half of the piece's repair price, paid step by step from your stock (a Stockade piece: 15 materials).
-- **Short of wood:** the sapper then waits, checks every 5 seconds, and goes back to work once you have more than 50 materials.
-- **Afterwards:** he goes on to the nearest damaged wall piece or gatehouse within 100 m that has fewer than two workers, and stops when none is left.
+- **Objetivo:** un tramo de muro, una esquina o una puerta fortificada, terminados y dañados, que no estén ardiendo.
+- **Velocidad:** cada zapador añade 3 puntos de solidez por segundo. Con un tramo de [empalizada](../buildings/stockade.md) (100 de solidez), un zapador solo tarda unos 33 segundos desde cero.
+- **Coste:** como en [Reparar](repair.md): una reparación completa cuesta la mitad del precio de reparación del tramo, que se paga poco a poco con tus reservas (un tramo de empalizada: 15 de materiales).
+- **Falta de madera:** el zapador espera, lo comprueba cada 5 segundos y vuelve al trabajo cuando tienes más de 50 de materiales.
+- **Después:** pasa al tramo de muro o la puerta dañados más cercanos a menos de 100 m que tengan menos de dos trabajadores, y se detiene cuando no queda ninguno.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -30,4 +30,3 @@ The [Sapper](../units/sapper.md)'s way of mending damaged walls and gatehouses. 
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

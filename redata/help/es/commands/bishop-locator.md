@@ -12,13 +12,13 @@ translation-of: 64082f85c2af
 
 ## Función <!-- #role -->
 
-Shows you where all your [Bishops](../units/bishop.md) are, so you can find them on the map.
+Te muestra dónde están todos tus [obispos](../units/bishop.md) para que los encuentres en el mapa.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select your [Cathedral](../buildings/cathedral-stone.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Bishops on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Cómo darla:** selecciona tu [catedral](../buildings/cathedral-stone.md) y haz clic en el botón.
+- **Qué ocurre:** durante 2 segundos, un círculo blanco se cierra sobre cada uno de tus obispos en el minimapa. Muestra todos los que tienes, estén donde estén.
+- No los selecciona ni mueve la cámara.
 
 ## Disponible en <!-- #offered-by -->
 

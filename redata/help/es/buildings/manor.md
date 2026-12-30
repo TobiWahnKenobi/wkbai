@@ -29,21 +29,21 @@ blueprint: Manor
 
 ## Función <!-- #role -->
 
-The Manor is the heart of your town. It trains peasants and carts, stores goods, shoots at attackers and is where most games start. As you build the buildings of a path it grows: into a Keep, then a Castle, then a Palace, each one stronger.
+La casa señorial es el corazón de tu ciudad. Entrena campesinos y carretas, almacena mercancías, dispara a los atacantes y es donde empieza la mayoría de las partidas. A medida que construyes los edificios de una senda va creciendo: primero torreón, luego castillo y por fin palacio, cada vez más fuerte.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Its own archers:** four archers live inside. About every 5 seconds each looses an arrow. Its range is its sight (10, about 50 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Shelter for peasants:** 50 places. [Sanctuary (Ring Bell)](../commands/ring-bell.md) sends every peasant to the nearest of your buildings with room within 200 m; [Sanctuary (Recall Peasants)](../commands/recall-peasants.md) sends them back to the work they left. Soldiers can't be ordered inside (only Artos can enter). After the [Crossbow](../upgrades/crossbow.md) research everyone inside shoots too, sheltering peasants included.
-- **Stores goods:** peasants and carts deliver here, straight into your stock. If an enemy destroys it, they take a share of your stock ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
-- **Militia:** [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms every peasant at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
+- **Arqueros propios:** dentro viven cuatro arqueros. Cada 5 segundos más o menos, cada uno dispara una flecha. El alcance es el campo de visión del edificio (10, unos 50 m, un poco más desde un terreno elevado). Solo apuntan a unidades enemigas, nunca a edificios: a la más cercana, con un objetivo por cada dos disparos. Las flechas causan 15 de daño, más si el objetivo está más abajo (hasta el doble), y las [armas de infantería ligera](../upgrades/light-infantry-iron-tipped-weapon.md) de la herrería les dan más fuerza.
+- **Refugio para los campesinos:** 50 plazas. [Refugio (tocar la campana)](../commands/ring-bell.md) envía a cada campesino al más cercano de tus edificios con sitio a menos de 200 m; [Refugio (llamar a los campesinos)](../commands/recall-peasants.md) los devuelve al trabajo que dejaron. A los soldados no se les puede ordenar que entren (solo Artos puede). Tras investigar la [ballesta](../upgrades/crossbow.md), disparan todos los que están dentro, incluidos los campesinos refugiados.
+- **Almacena mercancías:** los campesinos y las carretas entregan aquí, directamente en tus reservas. Si un enemigo destruye el edificio, se lleva una parte de tus reservas ([sacos y pérdidas](../mechanics/resources.md#sacks-and-losses)).
+- **Milicia:** [Reclutar a todos los campesinos en la milicia](../commands/conscript-all-peasants.md) arma a todos los campesinos de una vez; [Devolver a toda la milicia al campo](../commands/demob-all-militia.md) los manda de vuelta al trabajo.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 600.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -78,8 +78,8 @@ The Manor is the heart of your town. It trains peasants and carts, stores goods,
 
 ## Consejos <!-- #tips -->
 
-- Keep it training peasants for most of the early game.
-- Ring the bell ([Sanctuary (Ring Bell)](../commands/ring-bell.md)) when raiders come: the peasants hide, and come back to work when you recall them.
-- It shoots without a garrison, but only four arrows at a time: it needs soldiers around it against a real attack.
-- [Conscript all Peasants into Militia](../commands/conscript-all-peasants.md) arms the whole town at once; [Convert all Militia into Peasants](../commands/demob-all-militia.md) sends them back to work.
-- A second Manor needs a Castle first.
+- Que no deje de entrenar campesinos durante la mayor parte del principio de la partida.
+- Toca la campana ([Refugio (tocar la campana)](../commands/ring-bell.md)) cuando lleguen los saqueadores: los campesinos se esconden y vuelven al trabajo cuando los llamas.
+- Dispara sin guarnición, pero solo cuatro flechas a la vez: ante un ataque de verdad necesita soldados alrededor.
+- [Reclutar a todos los campesinos en la milicia](../commands/conscript-all-peasants.md) arma a toda la ciudad de una vez; [Devolver a toda la milicia al campo](../commands/demob-all-militia.md) los manda de vuelta al trabajo.
+- Para una segunda casa señorial necesitas antes un castillo.

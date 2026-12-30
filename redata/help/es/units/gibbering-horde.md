@@ -30,7 +30,7 @@ blueprint: Gibbering Horde
 
 ## Función <!-- #role -->
 
-The gibbering horde is a cheap Pagan creature from the [Henge](../buildings/henge.md): 30 food, 40 hit points, armour 4 at the front and 0 at the rear, but a 30-point blow every 2.5 seconds. A [High Priestess](high-priestess.md) can also turn an enemy unit into a pack of them. Hordes multiply by eating the land.
+La horda aullante es una criatura pagana barata del [círculo de piedras](../buildings/henge.md): 30 de comida, 40 puntos de vida, armadura 4 en el frente y 0 en la retaguardia, pero un golpe de 30 cada 2,5 segundos. Una [suma sacerdotisa](high-priestess.md) también puede convertir a una unidad enemiga en una manada de ellas. Las hordas se multiplican comiéndose la tierra.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -70,25 +70,25 @@ The gibbering horde is a cheap Pagan creature from the [Henge](../buildings/heng
 
 ## Habilidades <!-- #abilities -->
 
-- **[Devour](../commands/devour.md):** the horde eats a tree, a farm, a rock or a gold deposit, a little every 3 s. Gold is worth the most, then farms and rock, then trees. At 40 points (the charge bar shows them), and if you are below your population limit, a new horde splits off and goes to eat the nearest food within 100 m. Eating does not heal it.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Devorar](../commands/devour.md):** la horda se come un árbol, una granja, una roca o un yacimiento de oro, un poco cada 3 s. Lo que más vale es el oro, después las granjas y la roca, y por último los árboles. Al llegar a 40 puntos (los muestra la barra de carga), y si no has alcanzado tu límite de población, se desprende una horda nueva y va a comerse el alimento más cercano a menos de 100 m. Comer no la cura.
+- **Naturaleza demoníaca:** el fuego sagrado le hace el doble de daño y [Exorcizar demonios](../commands/exorcism.md) funciona contra ella.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Cheap damage.** 30 a blow: 28 against an archer, 18 against a knight's front, 29 against its rear.
-- **Siege engines and isolated cavalry**: the game rates it well against both.
-- **The enemy economy**: hordes left alone eat farms, forests and mines and keep multiplying.
+- **Daño barato.** 30 por golpe: 28 contra un arquero, 18 contra el frente de un caballero, 29 contra su retaguardia.
+- **Máquinas de asedio y caballería aislada**: el juego la considera eficaz contra ambas.
+- **La economía enemiga**: las hordas a las que nadie molesta se comen granjas, bosques y minas y no dejan de multiplicarse.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Everything that hits it.** 40 hit points: a knight kills it in two blows (25 each), an arrow does 11.
-- **Light cavalry**: javelin riders and mounted archers shoot it down; the game rates them well against it.
-- **[Inquisitors](inquisitor.md)**: holy flame does 56 to it.
+- **Todo lo que la golpee.** 40 puntos de vida: un caballero la mata en dos golpes (25 cada uno), una flecha le hace 11.
+- **Caballería ligera**: los lanzadores de jabalina y los arqueros a caballo la abaten a distancia; el juego los considera eficaces contra ella.
+- **[Inquisidores](inquisitor.md)**: la llama sagrada le hace 56.
 
 ## Consejos <!-- #tips -->
 
-- Throw hordes at the enemy in numbers to soak up his attacks while your real army moves in.
-- Set a few to devour gold or farms near your base to breed more for free.
-- Against hordes, hunt the ones eating your land early, before they split.
+- Lanza hordas en gran número contra el enemigo para que absorban sus ataques mientras avanza tu verdadero ejército.
+- Pon a unas cuantas a devorar oro o granjas cerca de tu base para criar más gratis.
+- Contra las hordas, caza pronto a las que se comen tu tierra, antes de que se dividan.

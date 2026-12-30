@@ -8,15 +8,15 @@ translation-of: 6f8e83945ff9
 
 ## Función <!-- #role -->
 
-A [Spy](../units/spy.md) studies an enemy [Barracks](../buildings/barracks-stone.md) or [Hall of Warriors](../buildings/hall-of-warriors.md) and then shows you all that player's foot soldiers.
+Un [espía](../units/spy.md) estudia un [cuartel](../buildings/barracks-stone.md) o un [salón de los guerreros](../buildings/hall-of-warriors.md) enemigo y después te muestra a todos los soldados de a pie de ese jugador.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the spy and right-click an enemy Barracks or Hall of Warriors. The cursor shows the spy sign over them.
-- **Range and time:** he goes within 5 m of the building and watches it for 5 seconds; a bar counts down.
-- **Effect:** every heavy and light infantry unit of the building's owner, wherever it is on the map, is shown to you through the fog of war for 10 seconds (see [Fog of war](../mechanics/fog-of-war.md#brief-reveals)).
-- **Cost:** nothing. The spy is free again afterwards.
-- **Cavalry:** right-clicking an enemy [Stables](../buildings/stables.md) does the same for his cavalry (Spy on Cavalry).
+- **Cómo darla:** selecciona al espía y haz clic derecho en un cuartel o un salón de los guerreros enemigo. El cursor muestra sobre ellos el símbolo de espiar.
+- **Alcance y tiempo:** se acerca a menos de 5 m del edificio y lo observa durante 5 segundos; una barra muestra la cuenta atrás.
+- **Efecto:** ves a través de la niebla de guerra, durante 10 segundos, todas las unidades de infantería pesada y ligera del dueño del edificio, estén donde estén en el mapa (véase [Niebla de guerra](../mechanics/fog-of-war.md#brief-reveals)).
+- **Coste:** ninguno. Después, el espía vuelve a estar libre.
+- **Caballería:** hacer clic derecho en un [establo](../buildings/stables.md) enemigo hace lo mismo con su caballería (Espiar a la caballería).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -30,4 +30,3 @@ A [Spy](../units/spy.md) studies an enemy [Barracks](../buildings/barracks-stone
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

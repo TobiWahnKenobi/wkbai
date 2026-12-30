@@ -32,7 +32,7 @@ blueprint: Infernal Engine
 
 ## Función <!-- #role -->
 
-The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 500 hit points and three ranged attacks, a stone that hits for 70 (60 to buildings), a poison cloud and a patch of slime. It costs 400 food and 50 gold. It is slow (speed 3.5), has armour 5 at the front and almost none behind, and does not fire on its own until you tell it to.
+El gusano de la muerte es la máquina de guerra pagana del [círculo de piedras](../buildings/henge.md): 500 puntos de vida y tres ataques a distancia, una piedra que hace 70 (60 a los edificios), una nube de veneno y un charco de babas. Cuesta 400 de comida y 50 de oro. Es lento (velocidad 3,5), tiene armadura 5 en el frente y casi ninguna por detrás, y no dispara por su cuenta hasta que se lo ordenas.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -73,29 +73,29 @@ The DeathWyrm is the Pagan war machine from the [Henge](../buildings/henge.md): 
 
 ## Habilidades <!-- #abilities -->
 
-All three attacks reach 60 m and draw on a charge bar of 60 that starts empty and refills by itself at about 1 point a second.
+Los tres ataques alcanzan 60 m y gastan una barra de carga de 60 que empieza vacía y se rellena sola a razón de alrededor de 1 punto por segundo.
 
-- **[Spit Gallstone](../commands/spit-projectile.md):** 2 charge a shot. 70 damage and 60 structure damage, minus armour. Every unit within 8 m of the hit, yours included, takes a tenth of that.
-- **[Squirt Poison Bile](../commands/poison-bile.md):** 30 charge. Every unit within 15 m of where it lands, of any side, loses 10 hit points every 3 s, 8 times (up to 80 in about 24 s).
-- **[Squirt Slime](../commands/squirt-ichor.md):** 50 charge. A 15 m patch where everyone loses 2 hit points a second and slows to a crawl (speed 1) for about 31 s.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **[Escupir cálculo biliar](../commands/spit-projectile.md):** 2 de carga por disparo. 70 de daño y 60 de daño estructural, menos la armadura. Todas las unidades a menos de 8 m del impacto, incluidas las tuyas, reciben una décima parte.
+- **[Arrojar bilis venenosa](../commands/poison-bile.md):** 30 de carga. Todas las unidades a menos de 15 m de donde cae, sean del bando que sean, pierden 10 puntos de vida cada 3 s, 8 veces (hasta 80 en unos 24 s).
+- **[Lanzar babas](../commands/squirt-ichor.md):** 50 de carga. Una mancha de 15 m donde todos pierden 2 puntos de vida por segundo y avanzan casi a rastras (velocidad 1) durante unos 31 s.
+- **Naturaleza demoníaca:** el fuego sagrado le hace el doble de daño y [Exorcizar demonios](../commands/exorcism.md) funciona contra él.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Everything at range.** 70 a stone: 58 against a knight, 55 against an [Imperial Pikeman](man-at-arms.md).
-- **Blobs of troops.** Poison bile and slime hit whole formations, through armour, and the slime holds them in place for your other weapons.
-- **Buildings**: 60 structure damage a stone.
+- **Todo, a distancia.** 70 por piedra: 58 contra un caballero, 55 contra un [piquero imperial](man-at-arms.md).
+- **Tropas amontonadas.** La bilis venenosa y las babas alcanzan formaciones enteras, a través de la armadura, y las babas las retienen en el sitio para tus demás armas.
+- **Edificios**: 60 de daño estructural por piedra.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Cavalry and fast troops.** Every kind of cavalry is rated very well against it; a knight does 24 a blow from the front and 28 from behind.
-- **Archers and gunners**: it has no arrow armour, so an arrow does 10 and a bullet 15.
-- **Your own troops near the target**: bile and slime hurt your units as much as the enemy's.
+- **Caballería y tropas rápidas.** El juego considera muy eficaz contra él a toda la caballería; un caballero le hace 24 por golpe de frente y 28 por detrás.
+- **Arqueros y mosqueteros**: no tiene armadura contra flechas, así que una flecha le hace 10 y una bala 15.
+- **Tus propias tropas cerca del objetivo**: la bilis y las babas dañan a tus unidades tanto como a las del enemigo.
 
 ## Consejos <!-- #tips -->
 
-- Keep it behind your line and order it to fire; it waits for orders.
-- Slime a formation, then shoot it with stones while it crawls.
-- Keep your own troops out of the bile and slime.
+- Mantenlo detrás de tu línea y ordénale disparar; espera órdenes.
+- Cubre de babas una formación y luego dispárale piedras mientras avanza a rastras.
+- Mantén a tus propias tropas lejos de la bilis y las babas.

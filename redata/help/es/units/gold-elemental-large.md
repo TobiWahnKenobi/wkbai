@@ -24,7 +24,7 @@ blueprint: Gold Elemental Large
 
 ## Función <!-- #role -->
 
-The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gold deposit. Its size depends on the gold that was left: from a full deposit of 200 it has 500 hit points, 100-point blows and 30 damage to buildings; a smaller deposit gives a smaller, weaker but slightly faster elemental. Armour 30 on every side; speed 2.
+El elemental de oro es un gigante que un [archidruida](arch-druid.md) despierta de un yacimiento de oro. Su tamaño depende del oro que quedara: de un yacimiento lleno, de 200, sale con 500 puntos de vida, golpes de 100 y 30 de daño a los edificios; un yacimiento menor da un elemental más pequeño y más débil, pero algo más rápido. Armadura 30 por todos lados; velocidad 2.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -58,29 +58,29 @@ The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gol
 
 ## Habilidades <!-- #abilities -->
 
-- **Arrow armour.** Arrows and javelins do only a quarter of their damage.
-- **Shrinks with damage.** As it loses hit points it shrinks, and its blows and its reach shrink with it, until it is down to 200 hit points.
-- **Turns back to gold.** When the druid dies, it falls apart into small gold piles of 10 each, one for every 100 hit points it had left. Killed outright, it leaves nothing.
-- It slows the druid's charge bar by half while it lives.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it.
+- **Armadura contra flechas.** Las flechas y las jabalinas solo le hacen una cuarta parte de su daño.
+- **Encoge con el daño.** A medida que pierde puntos de vida encoge, y con él sus golpes y su alcance, hasta que le quedan 200 puntos de vida.
+- **Vuelve a ser oro.** Cuando muere el druida, se deshace en montoncitos de oro de 10 cada uno, uno por cada 100 puntos de vida que le quedaran. Si lo matan directamente, no deja nada.
+- Mientras vive, frena a la mitad la barra de carga del druida.
+- **Naturaleza demoníaca:** el fuego sagrado le hace el doble de daño y [Exorcizar demonios](../commands/exorcism.md) funciona contra él.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Almost everything that hits it.** Armour 30 all round: arrows, knights and spearmen do it nothing, a gunner's bullet 1.
-- **Light cavalry**: the game rates it well against riders who come close.
-- **Formations**: 100 a blow kills most soldiers outright.
+- **Casi todo lo que lo golpee.** Armadura 30 por todos lados: las flechas, los caballeros y los lanceros no le hacen nada; la bala de un mosquetero, 1.
+- **Caballería ligera**: el juego lo considera eficaz contra los jinetes que se acercan.
+- **Formaciones**: con 100 por golpe mata de una vez a casi todos los soldados.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Heavy hitters.** A [Trebuchet](trebuchet.md) does 45, a [Bombard](bombard.md) 15, a [Warrior of the Sun](pagan-pikeman.md) 10 a blow.
-- **[Inquisitors](inquisitor.md)**: Exorcise Demons up to 200, holy flame 30.
-- **Speed.** At speed 2 it cannot catch anything; troops simply walk away from it.
-- **Its druid.** Kill the [Arch Druid](arch-druid.md) and it collapses.
+- **Los que pegan fuerte.** Un [trabuquete](trebuchet.md) le hace 45, una [bombarda](bombard.md) 15 y un [guerrero del sol](pagan-pikeman.md) 10 por golpe.
+- **[Inquisidores](inquisitor.md)**: Exorcizar demonios, hasta 200; la llama sagrada, 30.
+- **La velocidad.** Con velocidad 2 no puede alcanzar nada; las tropas se alejan de él andando sin más.
+- **Su druida.** Mata al [archidruida](arch-druid.md) y se desmorona.
 
 ## Consejos <!-- #tips -->
 
-- Wake it from a full deposit; a small deposit gives a small elemental.
-- Wake it where the fight will come to it, for example in front of your gate.
-- Against it, go for the druid.
+- Despiértalo de un yacimiento lleno; un yacimiento pequeño da un elemental pequeño.
+- Despiértalo donde el combate vaya a llegar hasta él, por ejemplo delante de tu puerta.
+- Contra él, ve a por el druida.

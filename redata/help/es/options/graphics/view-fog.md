@@ -1,79 +1,79 @@
 ---
-title: View and fog
+title: Visión y niebla
 order: 10
 translation-of: be9c88d402b3
 ---
 
-# View and fog <!-- #view-and-fog -->
+# Visión y niebla <!-- #view-and-fog -->
 
-How far you can see, the haze in the distance, and how wide the camera's view is. Distances are in the game's units (a tile of the map is 5 units).
+Hasta dónde puedes ver, la bruma de la distancia y la amplitud de la vista de la cámara. Las distancias están en unidades del juego (una casilla del mapa son 5 unidades).
 
-The [graphics quality](quality.md) sets the view distance and the fog; you can change them here afterwards without losing the level.
+La [calidad gráfica](quality.md) fija la distancia de visión y la niebla; aquí puedes cambiarlas después sin perder el nivel.
 
-![Graphics > View and fog](shot:options-view)
+![Gráficos > Visión y niebla](shot:options-view)
 
-## View distance: whole map <!-- #view-distance-whole-map -->
+## Distancia de visión: mapa entero <!-- #view-distance-whole-map -->
 
-On: everything on the map is drawn, however far away. Off (the default): the View distance below applies.
+Activado: se dibuja todo lo que hay en el mapa, por lejos que esté. Desactivado (predeterminado): vale la «Distancia de visión» de abajo.
 
-- **Cost:** with the camera high above a large map, a lot more is drawn. On today's computers usually little.
+- **Coste:** con la cámara muy alta sobre un mapa grande se dibuja mucho más. En los equipos actuales suele ser poco.
 
-## View distance <!-- #view-distance -->
+## Distancia de visión <!-- #view-distance -->
 
-How far from the camera the landscape and everything on it is drawn: 100 to 50,000, default 350 (the original's). The distance fog grows with it, so the far edge fades out instead of ending sharply. Greyed out while View distance: whole map is on.
+Hasta qué distancia de la cámara se dibuja el paisaje con todo lo que contiene: de 100 a 50 000; predeterminado, 350 (la del original). La niebla de la distancia crece con ella, de modo que el límite lejano se desvanece en vez de cortarse de golpe. Aparece en gris mientras «Distancia de visión: mapa entero» está activado.
 
-- **Cost:** more to draw the further it reaches; noticeable only with the camera high up.
+- **Coste:** cuanto más lejos llega, más hay que dibujar; solo se nota con la cámara alta.
 
-## Fog off <!-- #fog-off -->
+## Sin niebla <!-- #fog-off -->
 
-On: no distance fog at all; the landscape stays clear up to the view distance, and rain, snow and mist don't close the view in either ([Weather haze](shadows-light.md#weather-haze-air-fog)). Off by default and with every quality; Ultra has no distance fog on the map without it, only the weather's haze.
+Activado: no hay ninguna niebla de la distancia; el paisaje se ve claro hasta la distancia de visión, y la lluvia, la nieve y la neblina tampoco acortan la vista ([Bruma del tiempo](shadows-light.md#weather-haze-air-fog)). Desactivado de forma predeterminada y con todas las calidades; Ultra no tiene niebla de la distancia en el mapa aunque no lo actives, solo la bruma del tiempo.
 
-## Own fog distances <!-- #own-fog-distances -->
+## Distancias de niebla propias <!-- #own-fog-distances -->
 
-On: the fog uses the two distances below instead of following the view distance. Off by default. Greyed out while Fog off is on.
+Activado: la niebla usa las dos distancias de abajo en lugar de seguir a la distancia de visión. Desactivado de forma predeterminada. Aparece en gris mientras «Sin niebla» está activado.
 
-## Fog near <!-- #fog-near -->
+## Inicio de niebla <!-- #fog-near -->
 
-With Own fog distances: where the fog begins, 1 to 50,000. Default 166.
+Con «Distancias de niebla propias»: dónde empieza la niebla, de 1 a 50 000. Predeterminado: 166.
 
-## Fog far (opaque) <!-- #fog-far-opaque -->
+## Final de niebla (opaca) <!-- #fog-far-opaque -->
 
-With Own fog distances: where the fog has hidden everything, 1 to 50,000. Default 332. Keep it within the view distance, or the landscape ends before the fog does.
+Con «Distancias de niebla propias»: dónde la niebla ya lo oculta todo, de 1 a 50 000. Predeterminado: 332. Mantenlo dentro de la distancia de visión, o el paisaje acabará antes que la niebla.
 
-## Fog start (of fog end) <!-- #fog-start-of-fog-end -->
+## Inicio de niebla (respecto al final) <!-- #fog-start-of-fog-end -->
 
-Without Own fog distances: where the fog begins, as a part of the distance where it ends: 0 to 0.99, default 0.5 (half way). Smaller values give a long, soft haze; larger ones a short band near the end. In a game with the lobby's [day and night or seasons](../../ui/frontend/skirmish/weather.md) on, [Weather haze](shadows-light.md#weather-haze-air-fog) takes this fog's place: the distance fog is then only a short band before the end of the view, and this setting has no effect and is greyed out.
+Sin «Distancias de niebla propias»: dónde empieza la niebla, como parte de la distancia a la que termina: de 0 a 0,99; predeterminado, 0,5 (a mitad de camino). Los valores más bajos dan una bruma larga y suave; los más altos, una franja corta cerca del final. En una partida con [día y noche o estaciones](../../ui/frontend/skirmish/weather.md) activados en la sala, la [bruma del tiempo](shadows-light.md#weather-haze-air-fog) ocupa el lugar de esta niebla: la niebla de la distancia es entonces solo una franja corta antes del final de la vista, y este ajuste no tiene efecto y aparece en gris.
 
-## Own fog colour <!-- #own-fog-colour -->
+## Color de niebla propio <!-- #own-fog-colour -->
 
-On: the fog has the colour set below instead of the map's own. Off by default.
+Activado: la niebla tiene el color fijado abajo en lugar del que trae el mapa. Desactivado de forma predeterminada.
 
-## Fog colour: red <!-- #fog-colour-red -->
+## Color de niebla: rojo <!-- #fog-colour-red -->
 
-With Own fog colour: the fog colour's red part, 0 to 1. Default 0.62.
+Con «Color de niebla propio»: el componente rojo del color de la niebla, de 0 a 1. Predeterminado: 0,62.
 
-## Fog colour: green <!-- #fog-colour-green -->
+## Color de niebla: verde <!-- #fog-colour-green -->
 
-With Own fog colour: the green part, 0 to 1. Default 0.77.
+Con «Color de niebla propio»: el componente verde, de 0 a 1. Predeterminado: 0,77.
 
-## Fog colour: blue <!-- #fog-colour-blue -->
+## Color de niebla: azul <!-- #fog-colour-blue -->
 
-With Own fog colour: the blue part, 0 to 1. Default 0.90. A swatch after this slider shows the colour the three make.
+Con «Color de niebla propio»: el componente azul, de 0 a 1. Predeterminado: 0,90. Una muestra junto a este control deslizante enseña el color que forman los tres.
 
-## Map-edge fog <!-- #map-edge-fog -->
+## Niebla del borde <!-- #map-edge-fog -->
 
-On (the default): the land outside the playable area fades into fog before the map's mesh ends, so you never see its edge drop away. With [Extend map](terrain-grass.md#extend-map) on, the drawn land reaches further out beyond the map.
+Activado (predeterminado): la tierra fuera de la zona de juego se funde en la niebla antes de que acabe la malla del mapa, así que nunca ves su borde caer al vacío. Con [Ampliar el mapa](terrain-grass.md#extend-map) activado, la tierra dibujada llega más lejos, más allá del mapa.
 
-## Edge fog starts <!-- #edge-fog-starts -->
+## Niebla del borde: inicio <!-- #edge-fog-starts -->
 
-With Map-edge fog: where the fog begins, measured across the band between the playable area's edge (0) and the end of the map's mesh (1). -1 to 0.95, default -0.25: a little inside the playable area.
+Con «Niebla del borde»: dónde empieza la niebla, medido en la franja que va del borde de la zona de juego (0) al final de la malla del mapa (1). De -1 a 0,95; predeterminado, -0,25: un poco dentro de la zona de juego.
 
-## Edge fog opaque at <!-- #edge-fog-opaque-at -->
+## Niebla del borde: opaca en <!-- #edge-fog-opaque-at -->
 
-With Map-edge fog: where it hides everything, on the same scale, 0 to 0.95. Default 0.5, half way out.
+Con «Niebla del borde»: dónde lo oculta todo, en la misma escala, de 0 a 0,95. Predeterminado: 0,5, a mitad de camino hacia fuera.
 
-## Field of view <!-- #field-of-view -->
+## Campo visual <!-- #field-of-view -->
 
-How wide the camera sees, from top to bottom, in degrees: 20 to 100, default 52. Narrow values look like a telephoto lens, wide ones show more around you.
+La amplitud con que ve la cámara, de arriba abajo, en grados: de 20 a 100; predeterminado, 52. Los valores estrechos se ven como con un teleobjetivo; los amplios muestran más de lo que te rodea.
 
-> wkbai: the original has a fixed view distance and fog. All of these are wkbai's own; the defaults and the quality Original give the original's.
+> wkbai: el original tiene una distancia de visión y una niebla fijas. Todos estos ajustes son propios de wkbai; los valores predeterminados y la calidad Original dan los del original.

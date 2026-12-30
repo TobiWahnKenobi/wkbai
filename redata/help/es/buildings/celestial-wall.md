@@ -23,18 +23,18 @@ blueprint: Celestial Wall
 
 ## Función <!-- #role -->
 
-The Imperial (celestial) wall is the strongest wall, after [Battlements to Ramparts](../upgrades/technological-wall-to-celestial-wall.md): strength 1100 per section.
+La muralla imperial es el muro más fuerte y llega con la [mejora a muralla](../upgrades/technological-wall-to-celestial-wall.md): solidez 1100 por tramo.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Blocks the way:** enemies must break through or come in by a gate.
-- **Towers:** select a section and use [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md) to raise it into a tower for five archers.
+- **Corta el paso:** los enemigos tienen que abrir brecha o entrar por una puerta.
+- **Torres:** selecciona un tramo y usa [Convertir el muro en torre de la muralla](../upgrades/upgrade-to-celestial-tower.md) para transformarlo en una torre para cinco arqueros.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 1100.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 1100.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -63,4 +63,4 @@ The Imperial (celestial) wall is the strongest wall, after [Battlements to Rampa
 
 ## Consejos <!-- #tips -->
 
-- Raise sections into towers with [Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md).
+- Transforma tramos en torres con [Convertir el muro en torre de la muralla](../upgrades/upgrade-to-celestial-tower.md).

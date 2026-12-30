@@ -12,19 +12,19 @@ translation-of: 01f923c65b8c
 
 ## Función <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy fire at an enemy, one after another, while his mana lasts.
+El ataque a distancia del [inquisidor](../units/inquisitor.md): lanza bolas de fuego sagrado a un enemigo, una tras otra, mientras le quede maná.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the inquisitor's sight, 70 m. He needs a clear line of sight; if something blocks it, he shows that he can't see the target and doesn't throw.
-- **Rate:** one fireball about every 5 s (4 to 6 s).
-- **Damage:** each fireball carries the inquisitor's missile damage, 30 against units and 25 against buildings, before armour. A fireball that hits a unit also singes the units within 8 m of it, friend or foe, for a tenth of that.
-- **Accuracy:** fireballs miss less at short range and as the inquisitor gains experience.
-- **Cost:** 15 mana a fireball. He keeps throwing until the target is gone or his mana runs short.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar of 90 is six fireballs. The button stays grey below 15.
-- **Hold Fire:** giving this order lifts [Hold Fire](hold-fire.md).
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** el campo de visión del inquisidor, 70 m. Necesita una línea de visión despejada; si algo la tapa, indica que no ve el objetivo y no lanza nada.
+- **Cadencia:** una bola de fuego cada 5 s aproximadamente (de 4 a 6 s).
+- **Daño:** cada bola de fuego causa el daño de proyectil del inquisidor, 30 contra unidades y 25 contra edificios, antes de descontar la armadura. Si alcanza a una unidad, también chamusca a las que estén a menos de 8 m de ella, amigas o enemigas, con una décima parte de ese daño.
+- **Precisión:** las bolas de fuego fallan menos a corta distancia y a medida que el inquisidor gana experiencia.
+- **Coste:** 15 de maná por bola de fuego. Sigue lanzando hasta que el objetivo desaparece o se queda sin maná suficiente.
+- **Recarga:** el maná aumenta 2 cada 1,9 s (alrededor de 1 por segundo); una barra llena de 90 da para seis bolas de fuego. El botón sigue en gris por debajo de 15.
+- **No disparar:** dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -40,4 +40,4 @@ The [Inquisitor](../units/inquisitor.md)'s ranged attack: he hurls balls of holy
 
 ## Consejos <!-- #tips -->
 
-- Six fireballs and then a long wait: save the mana for [Exorcise Demons](exorcism.md) or [Banish Demon](banish.md) when demons are about.
+- Son seis bolas de fuego y luego una larga espera: guarda el maná para [Exorcizar demonios](exorcism.md) o [Desterrar al demonio](banish.md) si hay demonios cerca.

@@ -29,25 +29,25 @@ blueprint: Watch Tower
 
 ## Función <!-- #role -->
 
-The watch tower is a lone wooden lookout. It sees far, warns you of enemies and, with troops inside, shoots at them. It needs a Barracks and can be upgraded into a [Fort](fort-wood.md).
+La torre de vigilancia es un puesto de vigía aislado, de madera. Ve lejos, te avisa de los enemigos y, con tropas dentro, les dispara. Necesita un cuartel y se puede convertir en un [fuerte](fort-wood.md).
 
 ## Efecto <!-- #what-it-does -->
 
-- **Garrison:** 5 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow and each gunner fires a bullet (28 damage). Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (15, about 75 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 18 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it; [Ungarrison Hand to Hand Defenders](../commands/ungarrison-hand-to-hand-units.md) only those who don't shoot. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Lookout:** it alerts you when it spots enemies, like a scout.
-- **Upgrade:** [Upgrade Watch Tower to Fort](../upgrades/upgrade-to-wooden-fort.md) turns it into a [Fort](fort-wood.md) (10 places, more strength), once the Guildhall has the [Fort Upgrade](../upgrades/fort-wood.md).
+- **Guarnición:** dentro caben 5 de tus unidades, a pie o a caballo, también campesinos (pero no máquinas de asedio ni carretas). Selecciónalas y haz clic derecho en el edificio ([Guarnecer](../commands/garrison.md)).
+- **Disparo:** solo dispara mientras haya alguien dentro. Cada 5 segundos más o menos, cada arquero de dentro dispara una flecha y cada mosquetero una bala (28 de daño). Las demás tropas se refugian, pero no disparan hasta que la catedral investiga la [ballesta](../upgrades/crossbow.md): a partir de entonces disparan todos los que están dentro.
+- **Alcance y daño:** el alcance es el campo de visión del edificio (15, unos 75 m, un poco más desde un terreno elevado). Solo apunta a unidades enemigas, nunca a edificios: a la más cercana, con un objetivo por cada dos disparos. Las flechas causan 18 de daño, más si el objetivo está más abajo (hasta el doble), y las [armas de infantería ligera](../upgrades/light-infantry-iron-tipped-weapon.md) de la herrería les dan más fuerza.
+- **Órdenes:** [Atacar (fuerte)](../commands/fort-attack.md) elige un objetivo a su alcance; [No disparar](../commands/hold-fire.md) detiene los disparos y [Disparar a discreción](../commands/fire-at-will.md) los reanuda.
+- **Salida:** [Sacar la guarnición](../commands/ungarrison.md) hace salir a todos, que forman un círculo de 10 m alrededor; [Sacar a los defensores cuerpo a cuerpo](../commands/ungarrison-hand-to-hand-units.md), solo a los que no disparan. Cuando cae por debajo del 10 % de su solidez, todos los que están dentro salen corriendo ilesos.
+- **Munición:** tus arqueros, mosqueteros, máquinas de asedio y demás tropas que gastan munición, y también los de tus aliados, recuperan 10 cada 5 segundos más o menos mientras estén a menos de 25 m del edificio; a menos de 50 m con la [logística](../upgrades/logistics.md).
+- **Vigía:** te avisa cuando descubre enemigos, igual que un explorador.
+- **Mejora:** [Convertir la torre de vigilancia en fuerte](../upgrades/upgrade-to-wooden-fort.md) la transforma en un [fuerte](fort-wood.md) (10 plazas, más solidez) cuando la casa de los gremios ha terminado la [investigación del fuerte](../upgrades/fort-wood.md).
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 150. Weak for a strongpoint: a few siege shots bring it down.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 150. Es débil para una posición defensiva: unos pocos disparos de asedio la derriban.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 7,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -79,7 +79,7 @@ The watch tower is a lone wooden lookout. It sees far, warns you of enemies and,
 
 ## Consejos <!-- #tips -->
 
-- An empty watch tower doesn't shoot. Put five archers in it.
-- Put one on each approach to an outlying Village: its warning buys time.
-- Build it on high ground: it sees and shoots further, and its arrows hit harder.
-- [Upgrade Watch Tower to Fort](../upgrades/upgrade-to-wooden-fort.md) after the Guildhall's fort research.
+- Una torre de vigilancia vacía no dispara. Mete en ella cinco arqueros.
+- Pon una en cada acceso a una aldea alejada: su aviso te da tiempo.
+- Constrúyela en terreno elevado: ve y dispara más lejos, y sus flechas pegan más fuerte.
+- [Convertir la torre de vigilancia en fuerte](../upgrades/upgrade-to-wooden-fort.md) está disponible tras la investigación del fuerte en la casa de los gremios.

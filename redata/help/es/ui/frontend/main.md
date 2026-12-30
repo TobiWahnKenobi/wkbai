@@ -1,69 +1,69 @@
 ---
-title: Main menu
+title: Menú principal
 order: 10
 translation-of: a2475eeb98ea
 ---
 
-# Main menu <!-- #main-menu -->
+# Menú principal <!-- #main-menu -->
 
-The first screen after the intro: the Warrior Kings logo over the sunset, and a column of buttons. Each button opens a screen; Exit leaves the game.
+La primera pantalla después de la introducción: el logotipo de Warrior Kings sobre el atardecer y una columna de botones. Cada botón abre una pantalla; Salir cierra el juego.
 
-![The main menu](shot:frontend-main)
+![El menú principal](shot:frontend-main)
 
-## Load Game <!-- #load-game -->
+## Cargar partida <!-- #load-game -->
 
-Opens [Load Game](load.md): your saved games, the game's own scenario saves, and the replays of recorded games.
+Abre [Cargar partida](load.md): tus partidas guardadas, los escenarios guardados del propio juego y las grabaciones.
 
-## Campaign <!-- #campaign -->
+## Campaña <!-- #campaign -->
 
-Opens [Campaign](campaign.md), where you start a new Kingmaker campaign or carry on with one, province by province.
+Abre [Campaña](campaign.md), donde empiezas una nueva campaña Kingmaker o continúas otra, provincia a provincia.
 
-## Skirmish <!-- #skirmish -->
+## Escaramuza <!-- #skirmish -->
 
-Opens the [skirmish lobby](skirmish/index.md): pick a map, set up the AI Generals and the rules, and play.
+Abre la [sala de escaramuza](skirmish/index.md): elige un mapa, prepara los generales IA y las reglas, y juega.
 
-## Multiplayer <!-- #multiplayer -->
+## Multijugador <!-- #multiplayer -->
 
-Opens [Multiplayer](multiplayer/index.md): host a game, join one by its address, or find games on your network and online.
+Abre [Multijugador](multiplayer/index.md): crea una partida, únete a otra por su dirección o busca partidas en tu red y en internet.
 
 ## Tutorial <!-- #tutorial -->
 
-Opens the [Tutorials](tutorial.md): the interactive tutorial and the four lessons on economy and warfare.
+Abre los [Tutoriales](tutorial.md): el tutorial interactivo y las cuatro lecciones sobre economía y combate.
 
-## Options <!-- #options -->
+## Opciones <!-- #options -->
 
-Opens the [Options](../../options/index.md): graphics, controls and keys, sound, interface, display and online settings.
+Abre las [Opciones](../../options/index.md): ajustes de gráficos, controles y teclas, sonido, interfaz, pantalla y juego en línea.
 
 ## Mods <!-- #mods -->
 
-Opens the [mod manager](mods.md), where you switch mods on and off and choose which one wins when two change the same file.
+Abre el [gestor de mods](mods.md), donde activas y desactivas mods y decides cuál prevalece cuando dos cambian el mismo archivo.
 
-## Editors <!-- #editors -->
+## Editores <!-- #editors -->
 
-Opens the [Editors](editors/index.md) screen: the [Map Editor](map-editor.md) and the [AI General Editor](general-editor.md).
+Abre la pantalla [Editores](editors/index.md): el [Editor de mapas](map-editor.md) y el [Editor de generales IA](general-editor.md).
 
-## Help <!-- #help -->
+## Ayuda <!-- #help -->
 
-Opens this help at the page of the main menu. Anywhere else, F1 opens the help for what is under the cursor: see [Using the help](../../using-help.md).
+Abre esta ayuda por la página del menú principal. En cualquier otro lugar, F1 abre la ayuda sobre lo que haya bajo el cursor: consulta [Usar la ayuda](../../using-help.md).
 
-## Credits <!-- #credits -->
+## Créditos <!-- #credits -->
 
-Shows the [credits](credits.md) of the original game and of wkbai.
+Muestra los [créditos](credits.md) del juego original y de wkbai.
 
-## Exit <!-- #exit -->
+## Salir <!-- #exit -->
 
-Asks whether you really want to leave, then closes wkbai.
+Te pregunta si de verdad quieres salir y después cierra wkbai.
 
-Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) asks the same question here: **Yes** quits, **No** (or Esc) stays in the menu. While a map loads or the intro video plays, closing the window quits at once.
+Si cierras aquí la ventana de wkbai (con su botón de cerrar, con Alt+F4 o con Cerrar en la barra de tareas), aparece la misma pregunta: **Sí** cierra wkbai; **No** (o Esc) te deja en el menú. Mientras se carga un mapa o se reproduce el vídeo de introducción, cerrar la ventana sale al instante.
 
-## The language <!-- #the-language -->
+## El idioma <!-- #the-language -->
 
-When wkbai came with more than one language, a button at the bottom left shows the present one in its own name. It opens [Options > System](../../options/system.md#language), where you can change it.
+Si tu wkbai trae más de un idioma, un botón abajo a la izquierda muestra el actual con su propio nombre. Abre [Opciones > Sistema](../../options/system.md#language), donde puedes cambiarlo.
 
-On a new installation, **Choose the language** may come before this menu: wkbai asks when it has no complete translation for Windows' language. Click a language to go on; Esc doesn't close the question.
+En una instalación nueva, puede que antes de este menú aparezca **Elige el idioma**: wkbai pregunta cuando no tiene una traducción completa para el idioma de Windows. Haz clic en un idioma para continuar; Esc no cierra la pregunta.
 
-## The wkbai mark <!-- #the-wkbai-mark -->
+## La marca de wkbai <!-- #the-wkbai-mark -->
 
-The small "wkbai" in the bottom right corner shows that this is wkbai, not the original game.
+El pequeño «wkbai» de la esquina inferior derecha indica que esto es wkbai, no el juego original.
 
-> wkbai: Mods, Editors and Help are wkbai's own entries. A mod can add more buttons to this column; the column tightens its spacing so that they all fit.
+> wkbai: Mods, Editores y Ayuda son entradas propias de wkbai. Un mod puede añadir más botones a esta columna; la columna reduce su separación para que quepan todos.

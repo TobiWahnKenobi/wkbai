@@ -12,12 +12,12 @@ translation-of: e220ac18e071
 
 ## Función <!-- #role -->
 
-Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winning over enemy peasants.
+Pone fin a la [Misión sagrada](start-mission.md) de un [espía](../units/spy.md): deja de atraer a los campesinos enemigos.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the spy and click the button. It shows only while his mission runs.
-- Peasants already won over carry on to your Monastery.
+- **Cómo darla:** selecciona al espía y haz clic en el botón. Solo aparece mientras dura su misión.
+- Los campesinos ya convertidos siguen su camino hacia tu monasterio.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -30,4 +30,3 @@ Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winn
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

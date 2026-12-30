@@ -27,20 +27,20 @@ blueprint: Dock Wood
 
 ## Función <!-- #role -->
 
-The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, Fire Boats, Carracks, Galleasses). It can also run supply routes over sea or land.
+El puerto construye barcos: cocas para llevar tropas y mercancías, y barcos de guerra (corsarios, brulotes, carracas y galeazas). También puede mantener líneas de suministro por mar o por tierra.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Builds ships** (see the list below; [ships](../mechanics/naval.md)).
-- **Repairs ships:** a damaged boat is mended at a dock ([Repair (Docking)](../commands/docking.md)).
-- **Supply lines:** cogs carry goods between docks, carts overland ([supply routes](../mechanics/naval.md#supply-routes)).
-- **Only without AI Generals:** it is offered only when no AI plays ([docks](../mechanics/naval.md#docks-only-without-ai-generals)).
+- **Construye barcos** (consulta la lista de abajo; [barcos](../mechanics/naval.md)).
+- **Repara barcos:** un barco dañado se arregla en un puerto ([Reparar (en el puerto)](../commands/docking.md)).
+- **Líneas de suministro:** las cocas llevan mercancías entre puertos; las carretas, por tierra ([líneas de suministro](../mechanics/naval.md#supply-routes)).
+- **Solo sin generales IA:** solo se ofrece cuando no juega ninguna IA ([puertos](../mechanics/naval.md#docks-only-without-ai-generals)).
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 600.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, F
 
 ## Consejos <!-- #tips -->
 
-- Only maps with water need one.
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.
+- Solo hace falta en los mapas con agua.
+- Con [Establecer una línea de suministro por mar](../commands/set-up-oversea-supply-route.md), las cocas traen mercancías a casa desde muy lejos.

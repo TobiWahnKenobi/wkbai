@@ -12,14 +12,14 @@ translation-of: 7a46009a8d69
 
 ## Función <!-- #role -->
 
-Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md) so units can pass through the wall.
+Abre tu [puerta de la empalizada](../buildings/stockade-gatehouse-closed.md) cerrada para que las unidades puedan atravesar la empalizada.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the closed gatehouse and click the button.
-- **What happens:** the gate plays its opening animation and sound; when that ends, the gatehouse is open and the way through is clear. Its button is now [Close](close-stockade-gatehouse.md).
-- **Limits:** clicking again while it opens does nothing.
-- A newly built gatehouse starts open.
+- **Cómo darla:** selecciona la puerta cerrada y haz clic en el botón.
+- **Qué ocurre:** la puerta se abre con su animación y su sonido; cuando terminan, queda abierta y el paso está libre. Su botón es ahora [Cerrar](close-stockade-gatehouse.md).
+- **Límites:** volver a hacer clic mientras se abre no hace nada.
+- Una puerta recién construida empieza abierta.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Opens your closed [Stockade Gatehouse](../buildings/stockade-gatehouse-closed.md
 
 ## Consejos <!-- #tips -->
 
-- An open gate lets the enemy in too: close it when he is near.
+- Una puerta abierta también deja entrar al enemigo: ciérrala cuando esté cerca.

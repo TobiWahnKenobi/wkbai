@@ -8,7 +8,7 @@ translation-of: 76caa1f432ce
 
 ## Función <!-- #role -->
 
-Raises one section of [Renaissance wall](../buildings/technological-wall.md) into a [Renaissance tower](../buildings/technological-tower-stone.md).
+Convierte un tramo de [muro almenado](../buildings/technological-wall.md) en una [torre del muro almenado](../buildings/technological-tower-stone.md).
 
 ## Se investiga en <!-- #researched-at -->
 

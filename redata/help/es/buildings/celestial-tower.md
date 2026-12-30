@@ -22,23 +22,23 @@ blueprint: Celestial Tower
 
 ## Función <!-- #role -->
 
-A Ramparts Tower is a section of Ramparts raised into a tower ([Upgrade to Ramparts Tower](../upgrades/upgrade-to-celestial-tower.md)): strength 900, and troops inside shoot from it.
+La torre de la muralla es un tramo de muralla convertido en torre ([Convertir el muro en torre de la muralla](../upgrades/upgrade-to-celestial-tower.md)): solidez 900, y las tropas de dentro disparan desde ella.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Garrison:** 5 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow. Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (19, about 95 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Made from a wall:** a tower is a wall section raised by research at that section. It blocks like the wall around it.
+- **Guarnición:** dentro caben 5 de tus unidades, a pie o a caballo, también campesinos (pero no máquinas de asedio ni carretas). Selecciónalas y haz clic derecho en el edificio ([Guarnecer](../commands/garrison.md)).
+- **Disparo:** solo dispara mientras haya alguien dentro. Cada 5 segundos más o menos, cada arquero de dentro dispara una flecha. Las demás tropas se refugian, pero no disparan hasta que la catedral investiga la [ballesta](../upgrades/crossbow.md): a partir de entonces disparan todos los que están dentro.
+- **Alcance y daño:** el alcance es el campo de visión del edificio (19, unos 95 m, un poco más desde un terreno elevado). Solo apunta a unidades enemigas, nunca a edificios: a la más cercana, con un objetivo por cada dos disparos. Las flechas causan 15 de daño, más si el objetivo está más abajo (hasta el doble), y las [armas de infantería ligera](../upgrades/light-infantry-iron-tipped-weapon.md) de la herrería les dan más fuerza.
+- **Órdenes:** [Atacar (fuerte)](../commands/fort-attack.md) elige un objetivo a su alcance; [No disparar](../commands/hold-fire.md) detiene los disparos y [Disparar a discreción](../commands/fire-at-will.md) los reanuda.
+- **Salida:** [Sacar la guarnición](../commands/ungarrison.md) hace salir a todos, que forman un círculo de 10 m alrededor. Cuando cae por debajo del 10 % de su solidez, todos los que están dentro salen corriendo ilesos.
+- **Nace de un muro:** la torre es un tramo de muro que se eleva con una investigación en ese mismo tramo. Corta el paso igual que el muro que la rodea.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 900.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 900.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** a prueba de fuego. Las flechas incendiarias no consiguen prenderle fuego, pero un espía incendiario, el fuego griego y los rayos sí pueden.
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -69,5 +69,5 @@ A Ramparts Tower is a section of Ramparts raised into a tower ([Upgrade to Rampa
 
 ## Consejos <!-- #tips -->
 
-- An empty tower doesn't shoot: put five archers in each.
-- Raise towers at corners and next to gates, where attackers bunch up.
+- Una torre vacía no dispara: mete cinco arqueros en cada una.
+- Levanta torres en las esquinas y junto a las puertas, donde se amontonan los atacantes.

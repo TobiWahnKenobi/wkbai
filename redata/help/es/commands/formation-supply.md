@@ -8,15 +8,15 @@ translation-of: 45324b0fec79
 
 ## Función <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) heals the wounded men of one of your formations with food. Right-click a unit in a formation of yours that has wounded men; the cursor shows the heal cursor.
+Un [carro de suministros](../units/supply-wagon.md) cura con comida a los heridos de una de tus formaciones. Haz clic derecho en una unidad de una formación tuya que tenga heridos; el cursor muestra el símbolo de curar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a formation of yours with at least one wounded member.
-- **Reach:** the wagon drives to within 5 m of the unit you clicked.
-- **Effect:** each second, every wounded member of that formation gets 5 hit points back (about 8 after [Surgery](../upgrades/surgery.md)), never above full. Machines and elementals in it don't count.
-- **Cost:** 1 food from your stock for every man healed, every second. With no food left, the wagon stops healing.
-- **When it ends:** when nobody in the formation is wounded any more.
+- **Objetivo:** una formación tuya con al menos un miembro herido.
+- **Alcance:** el carro se acerca a menos de 5 m de la unidad en la que has hecho clic.
+- **Efecto:** cada segundo, todos los miembros heridos de esa formación recuperan 5 puntos de vida (unos 8 con [Cirugía](../upgrades/surgery.md)), sin pasar nunca del máximo. Las máquinas y los elementales que haya en ella no cuentan.
+- **Coste:** 1 de comida de tus reservas por cada herido curado, cada segundo. Si se acaba la comida, el carro deja de curar.
+- **Final:** cuando ya no queda ningún herido en la formación.
 
 ## Disponible en <!-- #offered-by -->
 

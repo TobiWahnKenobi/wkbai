@@ -12,17 +12,17 @@ translation-of: 7b4b277f3cef
 
 ## Función <!-- #role -->
 
-Lights the [Explosive Cart](../units/explosive-cart.md)'s fuse. 30 seconds later the cart blows up, wrecking everything around it.
+Enciende la mecha de la [carreta explosiva](../units/explosive-cart.md). A los 30 segundos, la carreta estalla y destroza todo lo que la rodea.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How:** press the button. The cart lights its fuse; its bar then counts the 30 s down.
-- **While the fuse burns:** the cart speeds up from 5 to 8, so you can still drive it into place.
-- **Area and damage:** every unit and building within 30 m, yours and your allies' included, is hit. Armour doesn't help. The damage falls off with distance: at the cart, 480 hit points and 300 structure; at 15 m, 240 and 150; nothing at 30 m.
-- **On a ship:** if the cart goes off while aboard, the ship is destroyed and the blast hits everything around it.
-- **The cart itself:** it is destroyed in the blast, which also uncovers the land 40 m around for a moment.
-- **Limits:** the button is greyed out once the fuse is lit; you can't put it out.
-- **Counter:** a cart destroyed before its fuse burns down doesn't explode. A flaming arrow that hits a cart has two chances in three of setting it off at once.
+- **Cómo darla:** pulsa el botón. La carreta enciende la mecha; su barra muestra entonces la cuenta atrás de 30 s.
+- **Mientras arde la mecha:** la carreta acelera de 5 a 8, así que aún puedes llevarla hasta su sitio.
+- **Zona y daño:** alcanza a todas las unidades y los edificios a menos de 30 m, también a los tuyos y los de tus aliados. La armadura no sirve de nada. El daño disminuye con la distancia: junto a la carreta, 480 puntos de vida y 300 de solidez; a 15 m, 240 y 150; a 30 m, nada.
+- **En un barco:** si la carreta estalla a bordo, el barco se destruye y la explosión alcanza todo lo que lo rodea.
+- **La propia carreta:** se destruye en la explosión, que además descubre por un momento los 40 m de terreno de alrededor.
+- **Límites:** el botón se queda en gris cuando la mecha está encendida; no puedes apagarla.
+- **Contramedida:** una carreta destruida antes de que se consuma la mecha no estalla. Una flecha incendiaria que alcanza una carreta tiene dos probabilidades de cada tres de hacerla estallar en el acto.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,3 @@ Lights the [Explosive Cart](../units/explosive-cart.md)'s fuse. 30 seconds later
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

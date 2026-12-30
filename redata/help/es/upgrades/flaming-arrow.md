@@ -21,7 +21,7 @@ translation-of: 3bfdc1a766cd
 
 ## Función <!-- #role -->
 
-A Guildhall research that gives your archers burning arrows.
+Investigación de la casa de los gremios que da flechas encendidas a tus arqueros.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that gives your archers burning arrows.
 
 ## Consejos <!-- #tips -->
 
-- Burning arrows are good against wooden buildings and engines.
+- Las flechas encendidas son buenas contra los edificios de madera y las máquinas.

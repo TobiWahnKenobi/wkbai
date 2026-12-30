@@ -32,22 +32,22 @@ blueprint: Mangonel Boat
 
 ## Función <!-- #role -->
 
-The Carrack is a warship with a catapult: 600 hit points, armour 19 all round and 35-point stones (25 to buildings) about every 8 seconds, from 15 m out to 150 m. It is built at the [Dock](../buildings/dock-wood.md) for 600 wood and 70 gold. It carries no passengers.
+La carraca es un barco de guerra con catapulta: 600 puntos de vida, armadura 19 por todos lados y piedras de 35 de daño (25 contra edificios) cada 8 segundos más o menos, con un alcance de 15 a 150 m. Se construye en el [puerto](../buildings/dock-wood.md) por 600 de madera y 70 de oro. No lleva pasajeros.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** it never runs out of stones. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **[Repair (Docking)](../commands/docking.md):** at your own or an ally's Dock, a damaged Carrack is mended by 10 hit points a second, for 1 wood each, until it is whole.
+- **[Fuego (mangonel)](../commands/fire-mangonel.md):** nunca se queda sin piedras. Cada piedra hiere además a todas las unidades a menos de 8 m del punto de impacto, también a las tuyas y a las de tus aliados: les hace una décima parte de su daño, menos la armadura de cada una.
+- **[Reparar (en el puerto)](../commands/docking.md):** en un puerto tuyo o de un aliado, una carraca dañada recupera 10 puntos de vida por segundo, a cambio de 1 de madera cada vez, hasta quedar como nueva.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Buildings and troops along the shore**, from 150 m, beyond most towers.
-- **Archers ashore**: arrows do little through armour 19.
+- **Edificios y tropas en la costa**, desde 150 m, fuera del alcance de casi todas las torres.
+- **Arqueros en tierra:** las flechas pueden poco contra una armadura de 19.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Enemy fire from close by**: it can't hit anything nearer than 15 m.
-- It is a poor fighter alongside: its own melee blow is 20.
+- **Fuego enemigo desde cerca:** no puede alcanzar nada que esté a menos de 15 m.
+- Es mala luchadora en el abordaje: su propio golpe cuerpo a cuerpo es de 20.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -81,6 +81,6 @@ The Carrack is a warship with a catapult: 600 hit points, armour 19 all round an
 
 ## Consejos <!-- #tips -->
 
-- Use it to batter buildings along the shore from out of their reach.
-- Sail it back to a Dock to repair between attacks.
-- Mind the splash when your own troops fight on the beach.
+- Úsala para machacar los edificios de la costa desde fuera de su alcance.
+- Entre un ataque y otro, llévala a un puerto para repararla.
+- Cuidado con el daño en área cuando tus propias tropas luchen en la playa.

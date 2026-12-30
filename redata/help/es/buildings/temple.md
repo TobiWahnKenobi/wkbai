@@ -27,20 +27,20 @@ blueprint: Temple
 
 ## Función <!-- #role -->
 
-The temple trains high priestesses and holds the Pagan festivals ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)) and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md). It turns your Manor into the Pagan Keep and unlocks heavy horsemen, mounted bowwomen and Vandavar Barbarian raiders.
+La arboleda sagrada entrena sumas sacerdotisas y acoge las fiestas paganas ([Beltane](../upgrades/festival-of-beltane.md), [Samhain](../upgrades/festival-of-samhain.md)) y las [Bendiciones de la Diosa](../upgrades/sacrifice-for-fertility.md). Convierte tu casa señorial en el torreón pagano y da acceso a los jinetes de batalla, las cazadoras a caballo y los saqueadores bárbaros vandavar.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** high priestesses; holds the festivals and the [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) (300 seconds).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Keep:** finishing it turns your Manor into the Pagan Keep.
+- **Entrena** sumas sacerdotisas; acoge las fiestas y las [Bendiciones de la Diosa](../upgrades/sacrifice-for-fertility.md) (300 segundos).
+- **Sacrificios:** mientras haya en curso uno de sus sacrificios, selecciona campesinos y haz clic derecho en el edificio ([Sacrificio al Hombre de mimbre](../commands/wickerman-sacrifice.md)). Cada campesino quemado resta 10 segundos.
+- **Torreón pagano:** al terminarla, tu casa señorial se convierte en el torreón pagano.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 2,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The temple trains high priestesses and holds the Pagan festivals ([Beltane](../u
 
 ## Consejos <!-- #tips -->
 
-- The festivals make your farms yield more.
+- Con las fiestas, tus granjas rinden más.

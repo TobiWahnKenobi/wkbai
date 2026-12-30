@@ -8,13 +8,13 @@ translation-of: bfe497faf68f
 
 ## Función <!-- #role -->
 
-Sends a unit through a dark portal that your [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) has opened ([Create Dark Portal](dark-portal.md)): it steps in beside the caster and comes out at the far portal.
+Envía una unidad por un portal oscuro que ha abierto tu [archidruida](../units/arch-druid.md) o tu [suma sacerdotisa](../units/high-priestess.md) ([Crear un portal oscuro](dark-portal.md)): entra junto al hechicero y sale por el portal lejano.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** one of your own portals. Right-click it with the units selected; the cursor changes over your portal.
-- **Effect:** each unit walks into the portal and appears 5 m in front of the other one.
-- **Limits:** a pair of portals carries 1200 hit points' worth of units: each unit uses up as much as it has hit points. When that runs out both portals close, and the unit that used up the last of it stays behind. Only the portal beside the caster sends units on; the far one is the way out.
+- **Objetivo:** uno de tus propios portales. Haz clic derecho en él con las unidades seleccionadas; el cursor cambia sobre tu portal.
+- **Efecto:** cada unidad entra en el portal y aparece 5 m por delante del otro.
+- **Límites:** una pareja de portales transporta unidades por un total de 1200 puntos de vida: cada unidad gasta tantos como tenga. Cuando se agotan, ambos portales se cierran, y la unidad que gastó los últimos se queda atrás. Solo el portal que está junto al hechicero envía unidades; el lejano es la salida.
 
 ## Disponible en <!-- #offered-by -->
 

@@ -1,64 +1,64 @@
 ---
-title: Diplomacy windows
+title: Ventanas de diplomacia
 order: 80
 translation-of: 6d8e2eaf8874
 ---
 
-# Diplomacy windows <!-- #diplomacy-windows -->
+# Ventanas de diplomacia <!-- #diplomacy-windows -->
 
-The top bar's **Global Diplomacy**, **Diplomacy** and **Tributes** buttons open three windows in the middle of the screen. Each player is listed with its flag and its name in its colour. Click the same button again, or the window's Cancel or OK, to close it. See [Diplomacy](help:mechanic/diplomacy) for the rules.
+Los botones **Diplomacia mundial**, **Diplomacia** y **Tributos** de la barra superior abren tres ventanas en el centro de la pantalla. Cada jugador aparece con su bandera y su nombre en su color. Para cerrar la ventana, haz clic otra vez en el mismo botón, o en Cancelar o Aceptar dentro de ella. Las reglas están en [Diplomacia](help:mechanic/diplomacy).
 
-## Diplomacy <!-- #diplomacy -->
+## Diplomacia <!-- #diplomacy -->
 
-![The Diplomacy window with an alliance offered](shot:hud-diplomacy)
+![La ventana Diplomacia con una alianza ofrecida](shot:hud-diplomacy)
 
-**Opens:** the top bar's Diplomacy button, lit when the lobby's **Allow Diplomacy** was on.
+**Se abre con:** el botón Diplomacia de la barra superior, iluminado si **Permitir diplomacia** estaba activado en la sala.
 
-One row per other player, with a button for each status: **Allied**, **Neutral** and **Enemy**, best first.
+Una fila por cada uno de los demás jugadores, con un botón para cada relación: **Aliado**, **Neutral** y **Enemigo**, de mejor a peor.
 
-### The status buttons <!-- #the-status-buttons -->
+### Los botones de relación <!-- #the-status-buttons -->
 
-What a button does depends on where you stand with that player:
+Lo que hace un botón depende de tu relación con ese jugador:
 
-| The button | Meaning | Click |
+| El botón | Significado | Clic |
 |---|---|---|
-| Your present status | Shown pressed in | – |
-| A worse status | Change it: declare war, or end an alliance | Set at once when you press Send |
-| A better status | Offer it | The other player must accept |
-| The status you offered | Blinks "Cancel offer" | Withdraw your offer |
-| The status they offered you | Blinks "Accept offer" | Accept it |
+| Tu relación actual | Aparece hundido | – |
+| Una relación peor | Cambiarla: declarar la guerra o romper una alianza | Vale en cuanto pulsas Enviar |
+| Una relación mejor | Ofrecerla | El otro jugador debe aceptar |
+| La relación que has ofrecido | Parpadea «Cancel offer» (retirar la oferta) | Retira tu oferta |
+| La relación que te han ofrecido | Parpadea «Accept offer» (aceptar la oferta) | La acepta |
 
-The tooltip of each button says what it will do ("Declare war", "Offer alliance", ...).
+La descripción emergente de cada botón dice lo que hará («Declarar la guerra», «Ofrecer alianza»...).
 
-At the bottom:
+Abajo:
 
-- **Send** (it reads **OK** while nothing is changed) sends your changes and closes the window;
-- **Cancel** closes it and forgets them;
-- **Reset changes** forgets them and keeps it open.
+- **Enviar** (pone **Aceptar** mientras no haya cambios) envía tus cambios y cierra la ventana;
+- **Cancelar** la cierra y descarta los cambios;
+- **Descartar cambios** los descarta y la deja abierta.
 
-On a level that doesn't allow diplomacy the buttons are greyed.
+En un nivel que no permite la diplomacia, los botones están en gris.
 
-## Global Diplomacy <!-- #global-diplomacy -->
+## Diplomacia mundial <!-- #global-diplomacy -->
 
-![The Global Diplomacy report for four players](shot:hud-global-diplomacy)
+![El informe de Diplomacia mundial con cuatro jugadores](shot:hud-global-diplomacy)
 
-**Opens:** the top bar's Global Diplomacy button, lit once you own a **Tavern**.
+**Se abre con:** el botón Diplomacia mundial de la barra superior, iluminado cuando tienes una **taberna**.
 
-A table of every pair of players, each pair once, as its status's picture. Point at a picture to read its name. **OK** closes it. With a Tavern you also get a notice whenever two other players change how they stand.
+Una tabla con todas las parejas de jugadores, cada pareja una sola vez, con la imagen de su relación. Pasa el ratón por una imagen para leer su nombre. **Aceptar** la cierra. Con una taberna recibes además un aviso cada vez que otros dos jugadores cambian su relación.
 
-## Tributes <!-- #tributes -->
+## Tributos <!-- #tributes -->
 
-![The Tributes window with gold set aside for an ally](shot:hud-tributes)
+![La ventana Tributos con oro reservado para un aliado](shot:hud-tributes)
 
-**Opens:** the top bar's Tributes button, lit when you own a **Trading Post** and diplomacy is allowed or the game has teams.
+**Se abre con:** el botón Tributos de la barra superior, iluminado cuando tienes un **puesto comercial** y se permite la diplomacia o la partida tiene equipos.
 
-A row per other player, a column for each resource (food, wood, gold). Under each resource's icon, what you have left to give.
+Una fila por cada uno de los demás jugadores y una columna por recurso (comida, madera, oro). Bajo el icono de cada recurso, lo que te queda para dar.
 
-- **Left-click** a cell: 10 more for that player (with **Shift**, 50 more). You can't give more than you have.
-- **Right-click** a cell: 10 less.
-- **Send** gives it all at once and closes the window.
-- **Clear tributes** sets every cell back to 0; **Cancel** closes without giving.
+- **Clic izquierdo** en una casilla: 10 más para ese jugador (con **Mayús**, 50 más). No puedes dar más de lo que tienes.
+- **Clic derecho** en una casilla: 10 menos.
+- **Enviar** lo entrega todo de una vez y cierra la ventana.
+- **Borrar tributos** devuelve todas las casillas a 0; **Cancelar** cierra sin dar nada.
 
-The other player gets a notice and the resources at once.
+El otro jugador recibe un aviso y los recursos al instante.
 
-> wkbai: the original's three windows, drawn in the game windows' gold frame. Their exact sizes and positions weren't measured from the original. The original has no surrender, and neither has wkbai.
+> wkbai: las tres ventanas del original, con el marco dorado de las ventanas del juego. Sus tamaños y posiciones exactos no se midieron en el original. En el original no existe la rendición, y en wkbai tampoco.

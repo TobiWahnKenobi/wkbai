@@ -12,18 +12,18 @@ translation-of: 29e281ffd439
 
 ## Función <!-- #role -->
 
-The Pagan casters' answer to an enemy army: a curse that halves the damage of the target and the units around it for 30 seconds. The [Arch Druid](../units/arch-druid.md) and the [High Priestess](../units/high-priestess.md) both know it.
+La respuesta de los hechiceros paganos a un ejército enemigo: una maldición que reduce a la mitad el daño del objetivo y de las unidades que lo rodean durante 30 segundos. La conocen tanto el [archidruida](../units/arch-druid.md) como la [suma sacerdotisa](../units/high-priestess.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character).
-- **Range:** 70 m for the arch druid, 50 m for the high priestess.
-- **Area:** the target and up to 7 more of its side's units within 10 m of it.
-- **Effect:** their melee damage, missile damage and damage to buildings are halved. A unit that was blessed loses the blessing first (see [Bless](bless.md)).
-- **Duration:** 30 s.
-- **Cost:** 45 mana. The high priestess's mana bar holds 60, the arch druid's 200; both refill by 2 every 1.9 s (about a minute and about 3 minutes from empty to full), the druid's less while his elementals live. Supply wagons don't refill them.
-- **Limits:** a unit already cursed isn't cursed again.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the curse fizzles and the 45 mana are lost.
+- **Objetivo:** una unidad enemiga, no un edificio.
+- **Alcance:** 70 m el archidruida, 50 m la suma sacerdotisa.
+- **Zona:** el objetivo y hasta 7 unidades más de su bando a menos de 10 m de él.
+- **Efecto:** su daño cuerpo a cuerpo, el de sus proyectiles y el que hacen a los edificios se reducen a la mitad. Una unidad bendecida pierde primero la bendición (véase [Bendecir](bless.md)).
+- **Duración:** 30 s.
+- **Coste:** 45 de maná. La barra de maná de la suma sacerdotisa es de 60 y la del archidruida, de 200; ambas se recargan 2 cada 1,9 s (cerca de un minuto y unos 3 minutos de vacía a llena), la del archidruida menos mientras vivan sus elementales. Los carros de suministros no las recargan.
+- **Límites:** una unidad ya maldita no se maldice otra vez.
+- **Contramedida:** si hay un [monje](../units/monk.md), un [inquisidor](../units/inquisitor.md), un [archidruida](../units/arch-druid.md) o una [suma sacerdotisa](../units/high-priestess.md) del enemigo a menos de 50 m del objetivo, la maldición fracasa y se pierden los 45 de maná.
 
 ## Disponible en <!-- #offered-by -->
 

@@ -12,17 +12,17 @@ translation-of: 01e0bf5c06d0
 
 ## Función <!-- #role -->
 
-Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../units/sapper.md) has laid.
+Hace estallar la [mina explosiva](../buildings/explosive-mine.md) que ha colocado tu [zapador](../units/sapper.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Button:** it shows once the sapper's mine is laid. Each sapper has one mine at a time.
-- **What happens:** the sapper lights a fuse. After 1 second a burning fuse appears 2 m in front of him and runs along the ground to the mine. When it stops within 10 m of the mine, the mine explodes.
-- **Damage:** every unit and building within 30 m, yours and your allies' too. The closer, the harder: next to the mine about 480 damage to units and 300 to buildings, falling to nothing at 30 m.
-- **Sight:** the blast lights up 40 m around it for 5 seconds.
-- **Failure:** if the fuse can't get within 10 m of the mine, it goes out and the button comes back.
-- **Afterwards:** the sapper can lay a new mine.
-- **Counter:** an enemy sapper can [Defuse Mine](defuse-mine.md) first. If the mine is removed while the fuse runs, the fuse goes out too.
+- **Botón:** aparece cuando la mina del zapador está colocada. Cada zapador tiene una sola mina a la vez.
+- **Qué ocurre:** el zapador enciende una mecha. Al cabo de 1 segundo aparece una mecha encendida 2 m por delante de él y corre por el suelo hasta la mina. Si se detiene a menos de 10 m de la mina, esta explota.
+- **Daño:** a todas las unidades y todos los edificios a menos de 30 m, también a los tuyos y a los de tus aliados. Cuanto más cerca, más fuerte: junto a la mina, unos 480 de daño a las unidades y 300 a los edificios, que bajan hasta nada a los 30 m.
+- **Visión:** la explosión ilumina 40 m a su alrededor durante 5 segundos.
+- **Fallo:** si la mecha no puede llegar a menos de 10 m de la mina, se apaga y el botón vuelve a aparecer.
+- **Después:** el zapador puede colocar otra mina.
+- **Contramedida:** un zapador enemigo puede [desactivar la mina](defuse-mine.md) antes. Si la mina desaparece mientras corre la mecha, esta también se apaga.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../u
 
 ## Consejos <!-- #tips -->
 
-- Keep the sapper and your own troops more than 30 m from the mine when you set it off.
+- Mantén al zapador y a tus propias tropas a más de 30 m de la mina cuando la hagas estallar.

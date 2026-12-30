@@ -26,7 +26,7 @@ blueprint: Celestial Hero
 
 ## Función <!-- #role -->
 
-Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at the front, 14 at the sides and 4 at the rear, a 55-point blow every second and a sight of 15. He is not trained; the missions bring him in.
+El gran duque Artos es el héroe imperial de la campaña: 400 puntos de vida, armadura 24 en el frente, 14 en los costados y 4 en la retaguardia, un golpe de 55 cada segundo y un campo de visión de 15. No se entrena; aparece en las misiones.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -67,22 +67,22 @@ Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at t
 
 ## Habilidades <!-- #abilities -->
 
-- **Heals himself and others.** When he is idle, hurt and no enemy is within 30 m, he uses 10 points of his charge bar (90 at most) each second to heal 15 hit points (25 after [Surgery](../upgrades/surgery.md)), then heals other hurt units within 30 m. The bar refills at about 1 point a second.
-- **Heals the unit he guards** a little every 3 s.
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **Se cura a sí mismo y a otros.** Cuando está inactivo y herido y no hay enemigos a menos de 30 m, gasta 10 puntos de su barra de carga (90 como máximo) cada segundo para curar 15 puntos de vida (25 con [Cirugía](../upgrades/surgery.md)), y después cura a otras unidades heridas a menos de 30 m. La barra se rellena sola a razón de alrededor de 1 punto por segundo.
+- **Cura a la unidad que protege** un poco cada 3 s.
+- **Hechizos fallidos:** las maldiciones, los enredos y las posesiones del enemigo contra unidades a menos de 50 m de él fallan.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Cavalry and missile troops.** 55 a second: 43 against a knight's front, 53 against an archer. Knights do him 5 from the front, arrows 1.
+- **Caballería y tropas de tiro.** 55 por segundo: 43 contra el frente de un caballero, 53 contra un arquero. De frente, los caballeros le hacen 5 y las flechas 1.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Heavy infantry and monsters.** A [Warrior of the Sun](pagan-pikeman.md) does 16 a blow, an [Undead Legion](undead-legion.md) 13; the game rates heavy infantry as good against him.
-- **Blows from behind**: his rear armour is 4.
+- **Infantería pesada y monstruos.** Un [guerrero del sol](pagan-pikeman.md) le hace 16 por golpe y una [legión de no muertos](undead-legion.md) 13; el juego considera eficaz contra él a la infantería pesada.
+- **Golpes por la espalda**: su armadura en la retaguardia es de 4.
 
 ## Consejos <!-- #tips -->
 
-- Lead with him, but pull him back before he is surrounded; out of combat he heals himself.
-- Let him guard a valuable unit to keep it topped up.
+- Ponlo al frente, pero retíralo antes de que lo rodeen; fuera del combate se cura solo.
+- Haz que proteja a una unidad valiosa para mantenerla siempre sana.

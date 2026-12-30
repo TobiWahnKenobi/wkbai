@@ -12,16 +12,16 @@ translation-of: ce8dc7b472fb
 
 ## Función <!-- #role -->
 
-The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the battle: it vanishes and reappears at home, beside its owner's nearest [Manor](../buildings/manor.md) or other building that takes in goods (never a [Village](../buildings/village-wood.md)). It is not hurt.
+El [inquisidor](../units/inquisitor.md) expulsa de la batalla a un demonio enemigo: este se esfuma y reaparece en casa, junto a la [casa señorial](../buildings/manor.md) de su dueño u otro edificio que reciba mercancías, el que tenga más cerca (nunca una [aldea](../buildings/village-wood.md)). No sufre daño.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the banish cursor shows only over one).
-- **Target:** an enemy demonic unit, the same kinds that [Exorcise Demons](exorcism.md) hurts: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the elementals, the [DeathWyrm](../units/infernal-engine.md) and the other dark creatures.
-- **Range:** the inquisitor walks to within 50 m.
-- **Cost:** you need at least 20 mana to give the order. The banishing then takes 1 mana for every 16.66 hit points the target has left (60 for a demon with 1000), or all your mana if that is less.
-- **Limits:** it only works if some mana is left after paying. If the target has too many hit points for the bar, the mana is spent anyway and the spell fizzles in a puff of smoke. With a full bar of 90, an inquisitor can banish a demon with up to about 1500 hit points.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second); a full bar takes about a minute and a half.
+- **Cómo darla:** pulsa el botón y haz clic en un demonio enemigo (el cursor de destierro solo aparece sobre uno).
+- **Objetivo:** una unidad demoníaca enemiga, de las mismas clases a las que daña [Exorcizar demonios](exorcism.md): [Abadón](../units/abaddon.md), el [súcubo](../units/succubus.md), la [suma sacerdotisa](../units/high-priestess.md), el [archidruida](../units/arch-druid.md), los elementales, el [gusano de la muerte](../units/infernal-engine.md) y las demás criaturas oscuras.
+- **Alcance:** el inquisidor se acerca a menos de 50 m.
+- **Coste:** necesitas al menos 20 de maná para dar la orden. El destierro gasta después 1 de maná por cada 16,66 puntos de vida que le queden al objetivo (60 para un demonio con 1000), o todo tu maná si tienes menos.
+- **Límites:** solo funciona si queda algo de maná después de pagar. Si el objetivo tiene demasiados puntos de vida para la barra, el maná se gasta igualmente y el hechizo se queda en una nube de humo. Con la barra llena, de 90, un inquisidor puede desterrar a un demonio de hasta unos 1500 puntos de vida.
+- **Recarga:** el maná se recarga 2 cada 1,9 s (alrededor de 1 por segundo); la barra tarda cerca de un minuto y medio en llenarse.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ The [Inquisitor](../units/inquisitor.md) sends an enemy demon away from the batt
 
 ## Consejos <!-- #tips -->
 
-- Wounded demons are cheap to banish: wear a big one down first, then send it home.
-- A banished demon keeps its orders and simply walks back, so use the time it is away to win the fight it left.
+- Desterrar a un demonio herido sale barato: desgasta primero a uno grande y mándalo después a casa.
+- Un demonio desterrado conserva sus órdenes y sencillamente vuelve andando, así que aprovecha su ausencia para ganar el combate que ha dejado.

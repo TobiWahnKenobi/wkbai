@@ -29,7 +29,7 @@ blueprint: Cart
 
 ## Función <!-- #role -->
 
-The cart moves goods: up to 500 food, wood and gold in all, from a Village or a Dock to your stocks, or to a building that takes deliveries. It has 400 hit points and armour 5 at the front, but its 15-point blow is no real defence.
+La carreta transporta mercancías: hasta 500 de comida, madera y oro en total, desde una aldea o un puerto hasta tus reservas, o hasta un edificio que acepte entregas. Tiene 400 puntos de vida y armadura 5 en el frente, pero su golpe de 15 no es una verdadera defensa.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -67,21 +67,21 @@ The cart moves goods: up to 500 food, wood and gold in all, from a Village or a 
 
 ## Habilidades <!-- #abilities -->
 
-- **[Transport Resources from Village to Global Stocks](../commands/transport-resources-from-village-to-global-stocks.md):** right-click a Village or a Dock. The cart waits until it holds at least 50 goods, loads up, drives them to the Village's supply route or the nearest Palace, Warehouse or Village, and comes back. It keeps doing this until you give it another order.
-- **[Deliver Resources (to Deliverable Building)](../commands/deliver-resources-to-deliverable-building.md)** and **[Deliver Resources (Cart to Deliverable Building and Return to Village)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** take the load to a building that accepts deliveries.
-- **Losing the driver.** When the cart is down to a quarter of its hit points (100), its driver is killed. The cart stops, keeps its load and has only 40 hit points. Any soldier with [Take Cart](../commands/take-cart.md) (archers, gunners, javelineers, barbarians, knights and others) can climb on: the cart becomes his player's, back at full hit points, with the load.
-- It can be carried in a [Cog](cog.md); it takes the room of 3 soldiers.
+- **[Llevar los recursos de la aldea a las reservas](../commands/transport-resources-from-village-to-global-stocks.md):** haz clic derecho en una aldea o en un puerto. La carreta espera a que haya al menos 50 mercancías, las carga, las lleva al destino de la línea de suministro de la aldea o al palacio, almacén o aldea más cercanos, y vuelve. Lo repite hasta que le des otra orden.
+- **[Entregar recursos (a un edificio)](../commands/deliver-resources-to-deliverable-building.md)** y **[Entregar recursos (carreta, vuelta a la aldea)](../commands/cart-deliver-resources-to-deliverable-building-and-return-to-village.md):** lleva la carga a un edificio que acepta entregas.
+- **Perder al conductor.** Cuando a la carreta solo le queda una cuarta parte de sus puntos de vida (100), su conductor muere. La carreta se detiene, conserva la carga y tiene solo 40 puntos de vida. Cualquier soldado con [Tomar la carreta](../commands/take-cart.md) (arqueros, mosqueteros, lanzadores de jabalina, bárbaros, caballeros y otros) puede subirse: la carreta pasa a ser de su jugador, con todos los puntos de vida y con la carga.
+- Puede viajar en una [coca](cog.md); ocupa el sitio de 3 soldados.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- Nothing: it is a transport.
+- Nada: es un transporte.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Raiders.** Cavalry, barbarians and javelin riders kill the driver quickly; an arrow does it 10.
+- **Saqueadores.** La caballería, los bárbaros y los lanzadores de jabalina matan enseguida al conductor; una flecha le hace 10.
 
 ## Consejos <!-- #tips -->
 
-- Villages far from the Manor need carts to get their goods home: guard the road between them.
-- If an enemy cart loses its driver, send an archer or a rider to take it, load and all.
-- Do not leave carts alone near the front.
+- Las aldeas alejadas de la casa señorial necesitan carretas para llevar a casa sus mercancías: vigila el camino que las une.
+- Si una carreta enemiga pierde a su conductor, manda a un arquero o a un jinete a tomarla, con carga y todo.
+- No dejes carretas solas cerca del frente.

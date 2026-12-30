@@ -1,53 +1,53 @@
 ---
-title: Skirmish lobby
+title: Sala de escaramuza
 order: 50
 translation-of: e59c020da9d3
 ---
 
-# Skirmish lobby <!-- #skirmish-lobby -->
+# Sala de escaramuza <!-- #skirmish-lobby -->
 
-Set up a game on any map against AI Generals: who plays at each start position, the map and the rules, and (wkbai's own) day and night, seasons, weather and wind. Then press Start.
+Prepara una partida en cualquier mapa contra generales IA: quién juega en cada posición inicial, el mapa y las reglas y (propio de wkbai) el día y la noche, las estaciones, el tiempo y el viento. Después pulsa Empezar.
 
-The same lobby, with a list of guests and a chat added, is the host's lobby of a [multiplayer game](../multiplayer/host.md).
+Esta misma sala, con una lista de invitados y un chat, es la sala del anfitrión de una [partida multijugador](../multiplayer/host.md).
 
-![The skirmish lobby, Players tab](shot:frontend-skirmish-players)
+![La sala de escaramuza, pestaña Jugadores](shot:frontend-skirmish-players)
 
-## The tabs <!-- #the-tabs -->
+## Las pestañas <!-- #the-tabs -->
 
-- **[Players](players.md):** the start positions: you, AI Generals or nobody, with colours and teams.
-- **[Settings](settings.md):** the map, the starting resources, the game mode and the rule switches.
-- **[Seasons & Weather](weather.md):** day and night, the seasons, the weather, the sky and the river currents.
-- **[Wind & Tides](wind.md):** the wind's direction and strength, whether it changes the game, and the sea's ebb and tide.
-- **[Army Enlistment](army.md):** only in Valhalla mode: the companies your army starts with.
+- **[Jugadores](players.md):** las posiciones iniciales: tú, generales IA o nadie, con colores y equipos.
+- **[Ajustes](settings.md):** el mapa, los recursos iniciales, el modo de juego y los interruptores de las reglas.
+- **[Estaciones y tiempo](weather.md):** el día y la noche, las estaciones, el tiempo, el cielo y la corriente de los ríos.
+- **[Viento y mareas](wind.md):** la dirección y la fuerza del viento, si influye en la partida y el flujo y reflujo del mar.
+- **[Alistar ejércitos](army.md):** solo en el modo Valhalla: las compañías con las que empieza tu ejército.
 
-## Start <!-- #start -->
+## Empezar <!-- #start -->
 
-Starts the game with this setup. It is grey while something stops the game from starting; the reason is shown in red beside it.
+Empieza la partida con esta configuración. Está en gris mientras algo lo impida; el motivo aparece al lado en rojo.
 
-## Why Start is grey <!-- #why-start-is-grey -->
+## Por qué Empezar está en gris <!-- #why-start-is-grey -->
 
-- **No map chosen:** pick one on the [Settings tab](settings.md#the-map-list).
-- **AI Generals on an island map:** the AI can't play "3 Isles" and "Four Islands"; make their positions human or empty, or choose another map.
-- **Two players with one colour:** every player needs a colour of their own; click a colour on the [Players tab](players.md#colour) to change it.
-- **Valhalla without an army:** in Valhalla mode every human player must enlist an army on the [Army Enlistment tab](army.md).
-- **No human position:** one position must be yours.
-- In multiplayer also: a guest who isn't ready, or a position held by a guest who has left.
+- **No has elegido ningún mapa:** elige uno en la [pestaña Ajustes](settings.md#the-map-list).
+- **Generales IA en un mapa de islas:** la IA no sabe jugar en «Tres islas» ni en «Cuatro islas»; pon jugadores humanos en sus posiciones, déjalas vacías o elige otro mapa.
+- **Dos jugadores con el mismo color:** cada jugador necesita un color propio; haz clic en un color en la [pestaña Jugadores](players.md#colour) para cambiarlo.
+- **Valhalla sin ejército:** en el modo Valhalla, cada jugador humano debe reclutar un ejército en la [pestaña Alistar ejércitos](army.md).
+- **Ninguna posición humana:** una de las posiciones tiene que ser tuya.
+- En multijugador, además: un invitado que no está listo o una posición ocupada por un invitado que se ha ido.
 
-## Questions at the start <!-- #questions-at-the-start -->
+## Preguntas al empezar <!-- #questions-at-the-start -->
 
-Some setups are allowed, but you are asked first:
+Algunas configuraciones se permiten, pero antes se te pregunta:
 
-- **Only one player:** starting with no opponents at all.
-- **Everyone on one team:** nobody to fight.
-- **Too many guests** (multiplayer): guests without a position, beyond the spectators allowed, are removed when the game starts.
+- **Un solo jugador:** empezar sin ningún rival.
+- **Todos en el mismo equipo:** nadie contra quien luchar.
+- **Demasiados invitados** (multijugador): los invitados sin posición que superen el número de espectadores permitidos quedan fuera al empezar la partida.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Returns to the [main menu](../main.md). Esc does the same. The lobby keeps its setup for the next time you open it, until you close wkbai.
+Vuelve al [menú principal](../main.md). Esc hace lo mismo. La sala conserva su configuración para la próxima vez que la abras, hasta que cierres wkbai.
 
 ## Consejos <!-- #tips -->
 
-- The lobby remembers the map you chose last; a new map sets up its positions again (you at the first, Random AI Generals at the others).
-- Hover over an AI General in the list to read its story before you pick it.
+- La sala recuerda el último mapa que elegiste; un mapa nuevo vuelve a preparar sus posiciones (tú en la primera, generales IA aleatorios en las demás).
+- Pasa el ratón por encima de un general IA de la lista para leer su historia antes de elegirlo.
 
-> wkbai: the checks before the start are the original's, in its order. Seasons & Weather, the Lua AI, the ministry AI, Aggressive AI and Record game are wkbai's own.
+> wkbai: las comprobaciones previas al comienzo son las del original, en su mismo orden. Estaciones y tiempo, la IA Lua, la IA de ministerios, IA agresiva y Grabar la partida son propios de wkbai.

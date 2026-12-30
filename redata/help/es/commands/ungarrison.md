@@ -12,13 +12,13 @@ translation-of: 5162aebf22a1
 
 ## Función <!-- #role -->
 
-Sends every unit out of the building. The button shows while anyone is inside.
+Hace salir del edificio a todas las unidades. El botón aparece mientras hay alguien dentro.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Order:** one unit leaves every 0.3 s, heavy infantry and cavalry first.
-- **Where to:** a Fort, Holy Fortress or Watch Tower sets them down in a ring 10 m around it; other buildings at the nearest free spot. Peasants who work go back to their work.
-- **Late comers:** units that go in after you pressed it stay inside.
+- **Orden de salida:** sale una unidad cada 0,3 s; primero, la infantería pesada y la caballería.
+- **Hacia dónde:** un fuerte, una fortaleza santa o una torre de vigilancia las dejan en un círculo a 10 m a su alrededor; los demás edificios, en el sitio libre más cercano. Los campesinos que tenían trabajo vuelven a él.
+- **Quienes llegan tarde:** las unidades que entran después de pulsar el botón se quedan dentro.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Sends every unit out of the building. The button shows while anyone is inside.
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

@@ -14,13 +14,13 @@ blueprint: Observation Point
 
 ## Función <!-- #role -->
 
-An observation point is a lookout placed by the Observatory. It shows you the land around it.
+El puesto de observación es un puesto de vigía que coloca el observatorio. Te muestra el terreno que lo rodea.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Placed by the Observatory** when its charge is full, anywhere on the map, even in the fog.
-- **What you see:** about 40 m around it at first, shrinking every 3 seconds; after about 20 seconds it is gone.
-- It can't be seen or attacked by anyone.
+- **Lo coloca el observatorio** cuando su carga está llena, en cualquier punto del mapa, incluso en la niebla.
+- **Qué ves:** al principio, unos 40 m a la redonda, que se reducen cada 3 segundos; al cabo de unos 20 segundos desaparece.
+- Nadie puede verlo ni atacarlo.
 
 ## Lo construye <!-- #built-by -->
 
@@ -48,5 +48,5 @@ An observation point is a lookout placed by the Observatory. It shows you the la
 
 ## Consejos <!-- #tips -->
 
-- Place them over roads and fords the enemy is likely to use.
-- Use one just before an attack, on the enemy's town.
+- Colócalos sobre los caminos y vados que el enemigo probablemente use.
+- Usa uno justo antes de un ataque, sobre la ciudad enemiga.

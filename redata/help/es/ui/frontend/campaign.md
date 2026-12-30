@@ -1,55 +1,55 @@
 ---
-title: Campaign
+title: Campaña
 order: 40
 translation-of: 8d86f06629a9
 ---
 
-# Campaign <!-- #campaign -->
+# Campaña <!-- #campaign -->
 
-The Kingmaker campaign is a war of conquest over 22 provinces. Each campaign is kept under a name of its own (a profile): which provinces you have taken, and the resources, population and advances you carry from one province to the next. This screen starts a new campaign or carries on with one; the provinces themselves are on the [campaign map](campaign-map.md).
+La campaña Kingmaker es una guerra de conquista por 22 provincias. Cada campaña se guarda con su propio nombre (un perfil): qué provincias has tomado y los recursos, la población y los avances que llevas de una provincia a la siguiente. En esta pantalla empiezas una campaña nueva o continúas otra; las provincias están en el [mapa de campaña](campaign-map.md).
 
-![The Campaign screen](shot:frontend-campaign)
+![La pantalla Campaña](shot:frontend-campaign)
 
-## The campaign <!-- #the-campaign -->
+## La campaña <!-- #the-campaign -->
 
-With a mod that brings campaigns of its own ([making campaigns and missions](../../mechanics/campaigns-and-missions.md)), a button on the left, under the starting resources, shows the chosen campaign, `< Kingmaker >` at first; a click goes on to the next one. The title then names the campaign, the list shows only the games started in that campaign, and the starting resources are shown only for a campaign that has them. Without such a mod there is only Kingmaker, and no button.
+Si un mod trae sus propias campañas ([crear campañas y misiones](../../mechanics/campaigns-and-missions.md)), un botón a la izquierda, bajo los recursos iniciales, muestra la campaña elegida, al principio `< Kingmaker >`; con un clic pasas a la siguiente. Entonces el título lleva el nombre de la campaña, la lista muestra solo las partidas empezadas en ella y los recursos iniciales aparecen solo si la campaña los tiene. Sin un mod así solo existe Kingmaker, y no hay botón.
 
-## Starting resources <!-- #starting-resources -->
+## Recursos iniciales <!-- #starting-resources -->
 
-The panel on the left sets how a **new** campaign begins:
+El panel de la izquierda fija cómo empieza una campaña **nueva**:
 
-- **Starting Food, Starting Materials, Starting Gold:** 0 to 10,000 each (500, 500 and 200 at first), in steps of 100, 100 and 50.
-- **Pagan Advance, Imperial Advance, Renaissance Advance:** 0 to 3 each: how far along each research path you start.
+- **Comida inicial, Materiales iniciales, Oro inicial:** de 0 a 10 000 cada uno (al principio 500, 500 y 200), en pasos de 100, 100 y 50.
+- **Avance pagano, Avance imperial, Avance renacentista:** de 0 a 3 cada uno: lo avanzado que empiezas en cada senda de investigación.
 
-Hold the **-** or **+** button to step faster. These values are used only when you press New Campaign; a loaded campaign keeps its own.
+Mantén pulsado el botón **-** o **+** para avanzar más deprisa. Estos valores solo cuentan al pulsar Nueva campaña; una campaña cargada conserva los suyos.
 
-## Your campaigns <!-- #your-campaigns -->
+## Tus campañas <!-- #your-campaigns -->
 
-The campaigns you have started. Click one to select it; a double click loads it.
+Las campañas que has empezado. Haz clic en una para seleccionarla; un doble clic la carga.
 
-## Enter Campaign Name <!-- #enter-campaign-name -->
+## Nombre de la campaña <!-- #enter-campaign-name -->
 
-The name for a new campaign, up to 40 characters.
+El nombre de una campaña nueva, de hasta 40 caracteres.
 
-## New Campaign <!-- #new-campaign -->
+## Nueva campaña <!-- #new-campaign -->
 
-Starts a campaign under the typed name with the starting resources on the left, plays the campaign's intro if it has one, and opens its map. Enter in the name field does the same. If a campaign of that name exists, you are asked whether to overwrite it.
+Empieza una campaña con el nombre escrito y los recursos iniciales de la izquierda, reproduce la introducción de la campaña si la tiene y abre su mapa. La tecla Intro en el campo del nombre hace lo mismo. Si ya existe una campaña con ese nombre, se te pregunta si quieres sobrescribirla.
 
-## Load Campaign <!-- #load-campaign -->
+## Cargar campaña <!-- #load-campaign -->
 
-Opens the selected campaign's map. A double click on it does the same.
+Abre el mapa de la campaña seleccionada. Un doble clic en ella hace lo mismo.
 
-## Delete <!-- #delete -->
+## Eliminar <!-- #delete -->
 
-Deletes the selected campaign after asking. It can't be undone.
+Elimina la campaña seleccionada, después de preguntarte. No se puede deshacer.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Returns to the [main menu](main.md).
+Vuelve al [menú principal](main.md).
 
 ## Consejos <!-- #tips -->
 
-- The population limit of a new campaign is the one set in the skirmish lobby's [Settings tab](skirmish/settings.md#population-limit).
-- Your campaigns are kept in your user folder (`%APPDATA%\wkbai\saved\Campaigns`).
+- El límite de población de una campaña nueva es el que esté fijado en la [pestaña Ajustes](skirmish/settings.md#population-limit) de la sala de escaramuza.
+- Tus campañas se guardan en tu carpeta de usuario (`%APPDATA%\wkbai\saved\Campaigns`).
 
-> wkbai: campaigns are kept in wkbai's own files, not in the original's profile files, so the original's campaigns can't be carried over. A campaign's file is written whole or not at all, so a crash or a power cut while it is saved keeps the campaign as it was.
+> wkbai: las campañas se guardan en archivos propios de wkbai, no en los archivos de perfil del original, así que no se pueden traspasar las campañas del original. El archivo de una campaña se escribe entero o no se escribe: si el juego se cierra por un error o se va la luz mientras se guarda, la campaña queda como estaba.

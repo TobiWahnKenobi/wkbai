@@ -30,27 +30,27 @@ blueprint: Vandavar
 
 ## Función <!-- #role -->
 
-Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../buildings/trading-post.md), for 80 food once you have a [Sacred Grove](../buildings/temple.md). They have 120 hit points and fast, 27-point blows every 1.5 seconds, but little armour (5 at the front, 2 on the sides, none behind) and cannot form up. Their work is stealing and burning.
+Los bárbaros vandavares son saqueadores paganos del [puesto comercial](../buildings/trading-post.md), por 80 de comida una vez que tienes una [arboleda sagrada](../buildings/temple.md). Tienen 120 puntos de vida y rápidos golpes de 27 cada 1,5 segundos, pero poca armadura (5 en el frente, 2 en los costados, nada en la retaguardia), y no pueden formar. Lo suyo es robar y quemar.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Plunder](../commands/plunder.md):** at an enemy [Village](../buildings/village-wood.md), Warehouse or Manor, the barbarian takes one unit of goods every 5 seconds, gold first, then wood, then food. At a Village it empties the Village's own store; at a Warehouse or Manor it takes from the enemy's whole stock. When there is nothing left it sets the building on fire. It can also plunder an abandoned cart.
-- **[Arson Attack](../commands/arson.md):** 15 seconds at a building to set it alight.
-- **[Pick Up Resource Sack](../commands/vandavar-pick-up-sack.md):** goods from a sack go straight into your stock, without carrying them home.
-- **Raiding kills:** a worker carrying goods that a barbarian kills gives its load straight to you.
+- **[Saquear](../commands/plunder.md):** en una [aldea](../buildings/village-wood.md), un almacén o una casa señorial del enemigo, el bárbaro roba una unidad de bienes cada 5 segundos: primero oro, luego madera y luego comida. En una aldea vacía las reservas de la propia aldea; en un almacén o una casa señorial roba de todas las reservas del enemigo. Cuando no queda nada, prende fuego al edificio. También puede saquear una carreta abandonada.
+- **[Incendiar](../commands/arson.md):** 15 segundos junto a un edificio para prenderle fuego.
+- **[Recoger el saco de recursos](../commands/vandavar-pick-up-sack.md):** los bienes de un saco van directos a tus reservas, sin tener que llevarlos a casa.
+- **Matar y robar:** si un bárbaro mata a un trabajador cargado de bienes, la carga pasa directamente a ti.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Peasants and carts**: 26 a blow to a peasant, which dies in four.
-- **Archers and gunners** in melee: 25 a blow, twice as often as most soldiers.
-- **Undefended Villages and Warehouses**, through plunder and fire.
+- **Campesinos y carretas:** 26 por golpe a un campesino, que muere en cuatro.
+- **Arqueros y mosqueteros** cuerpo a cuerpo: 25 por golpe, con el doble de frecuencia que la mayoría de los soldados.
+- **Aldeas y almacenes sin defensa**, con el saqueo y el fuego.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Heavy cavalry**: a [Knight](knight.md) does 24 a blow and takes 15.
-- **Formed spears and pikes**: a [Man-at-Arms](pikeman.md) does 30 a blow.
-- **Missiles**: a [Huntress of the Dawn](pagan-archer.md) or [Gunner](gunner.md) does 15 a shot through its front.
-- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle barbarians flee.
+- **Caballería pesada:** un [caballero](knight.md) le hace 24 por golpe y recibe 15.
+- **Lanzas y picas en formación:** un [hombre de armas](pikeman.md) le hace 30 por golpe.
+- **Proyectiles:** una [cazadora del alba](pagan-archer.md) o un [mosquetero](gunner.md) le hace 15 por disparo de frente.
+- El [Arcángel](michael.md), [Abadón](abaddon.md) y el [behemot](behemoth.md) ponen en fuga a los bárbaros inactivos.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -94,6 +94,6 @@ Vandavar Barbarian raiders are Pagan plunderers from the [Trading Post](../build
 
 ## Consejos <!-- #tips -->
 
-- Raid the enemy's outlying Villages and farms, not his army.
-- Plunder the Manor or a Warehouse to take from the enemy's whole stock, gold first.
-- Their 120 hit points don't last against real soldiers: hit and run.
+- Ataca las aldeas y granjas apartadas del enemigo, no a su ejército.
+- Saquea la casa señorial o un almacén para robar de todas las reservas del enemigo, empezando por el oro.
+- Sus 120 puntos de vida no duran contra soldados de verdad: golpea y huye.

@@ -12,14 +12,14 @@ translation-of: 165106860f00
 
 ## Función <!-- #role -->
 
-Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in your buildings. Use it when raiders come.
+Da la alarma: todos tus [campesinos](../units/peasant.md) dejan de trabajar y se esconden en tus edificios. Úsala cuando lleguen saqueadores.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Who:** every peasant you own, wherever he is, except those listening to an enemy's heresy.
-- **Where:** each one notes his job (farming, woodcutting, stone or gold mining, shop keeping, building or repairing) and goes to the nearest of your buildings within 200 m that still has room for a [Garrison](garrison.md). If it is full when he gets there, he tries the next.
-- **Sound:** an alarm plays for you.
-- **Limits:** the bell rings once: the button stays hidden until you call the peasants out with [Sanctuary (Recall Peasants)](recall-peasants.md). Not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
+- **Quién:** todos tus campesinos, estén donde estén, salvo los que escuchan la herejía de un enemigo.
+- **Dónde:** cada uno recuerda lo que hacía (cultivar, cortar leña, extraer piedra u oro, atender una tienda, construir o reparar) y va al más cercano de tus edificios a menos de 200 m en el que aún quepa una [guarnición](garrison.md). Si está lleno cuando llega, prueba en el siguiente.
+- **Sonido:** oyes una alarma.
+- **Límites:** la campana suena una sola vez: el botón queda oculto hasta que haces salir a los campesinos con [Refugio (llamar a los campesinos)](recall-peasants.md). No está disponible en el [modo Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,5 +35,5 @@ Rings the alarm: all your [peasants](../units/peasant.md) stop work and hide in 
 
 ## Consejos <!-- #tips -->
 
-- Ring it when raiders appear, then use [Sanctuary (Recall Peasants)](recall-peasants.md) to send them back once the danger has passed.
-- A peasant with no building with room within 200 m stays outside.
+- Tócala cuando aparezcan saqueadores y usa después [Refugio (llamar a los campesinos)](recall-peasants.md) para que vuelvan al trabajo cuando haya pasado el peligro.
+- Un campesino que no tiene ningún edificio con sitio a menos de 200 m se queda fuera.

@@ -1,34 +1,34 @@
 ---
-title: Save Game As
+title: Guardar como
 order: 35
 translation-of: 930477d27d97
 ---
 
-# Save Game As <!-- #save-game-as -->
+# Guardar como <!-- #save-game-as -->
 
-Saves the game you are playing under a name. It opens from the [in-game menu](ingame-menu.md) (Esc) with **Save Game As**, and with **Save Game** the first time you save a game.
+Guarda con un nombre la partida que estás jugando. Se abre desde el [menú de la partida](ingame-menu.md) (Esc) con **Guardar como**, y con **Guardar partida** la primera vez que guardas una partida.
 
-![The Save Game As window](shot:frontend-save)
+![La ventana Guardar como](shot:frontend-save)
 
-## The list of saves <!-- #the-list-of-saves -->
+## La lista de partidas guardadas <!-- #the-list-of-saves -->
 
-Your saved games so far. Clicking one fills in its name below, so that you can save over it. A double click saves over it straight away (after the question).
+Las partidas que has guardado hasta ahora. Un clic en una pone su nombre abajo, para que puedas sobrescribirla. Un doble clic la sobrescribe directamente (después de la pregunta).
 
-## Filename <!-- #filename -->
+## Nombre del archivo <!-- #filename -->
 
-The name to save under. It starts with the name this game was last saved as. Characters a file name can't hold (`\ / : * ? " < > |`) are ignored, and a name of dots only isn't accepted.
+El nombre con el que se guarda. Al principio es el último nombre con el que se guardó esta partida. Se ignoran los caracteres que un nombre de archivo no admite (`\ / : * ? " < > |`), y no se acepta un nombre formado solo por puntos.
 
-## Save <!-- #save -->
+## Guardar <!-- #save -->
 
-Saves the game. If a save of that name exists, you are asked whether to overwrite it. Enter in the name field does the same. When the save is written, "Game saved successfully" appears and you are back in the in-game menu; if it can't be written, a message says so. Every save is written beside its place first, flushed to the disk and put in place only once it is whole: if the game stops partway or the power goes, or the older save can't be replaced (a read-only file, say), the older save is kept as it was. What a stopped save left behind is cleared away.
+Guarda la partida. Si ya existe una con ese nombre, se te pregunta si quieres sobrescribirla. La tecla Intro en el campo del nombre hace lo mismo. Cuando la partida se ha escrito, aparece «Partida guardada» y vuelves al menú de la partida; si no se puede escribir, un mensaje lo indica. Cada partida se escribe primero aparte, se vuelca al disco y solo ocupa su sitio cuando está completa: si el juego se detiene a medias o se va la luz, o si no se puede sustituir la partida anterior (por ejemplo, un archivo de solo lectura), la anterior se conserva como estaba. Los restos de un guardado interrumpido se eliminan.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Returns to the in-game menu without saving.
+Vuelve al menú de la partida sin guardar.
 
 ## Consejos <!-- #tips -->
 
-- **Save Game** in the in-game menu saves straight over the last name used, without this window.
-- Saving works in single player and for the host of a multiplayer game. A guest in someone else's game can't save; the buttons are grey.
+- **Guardar partida**, en el menú de la partida, guarda directamente con el último nombre usado, sin esta ventana.
+- Pueden guardar quien juega solo y el anfitrión de una partida multijugador. Un invitado en la partida de otro no puede guardar; los botones están en gris.
 
-> wkbai: saves are written in the original game's own format, so they look like the original's saves. A few things the original keeps are not saved yet: the AI's progress through its plan starts again after loading.
+> wkbai: las partidas se guardan en el formato propio del juego original, así que tienen el aspecto de las del original. Algunas cosas que el original conserva aún no se guardan: después de cargar, la IA vuelve a empezar su plan desde el principio.

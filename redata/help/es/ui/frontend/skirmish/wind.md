@@ -1,55 +1,55 @@
 ---
-title: Wind & Tides tab
+title: Pestaña Viento y mareas
 order: 35
 translation-of: ed839cf270c5
 ---
 
-# Wind & Tides <!-- #wind--tides -->
+# Viento y mareas <!-- #wind--tides -->
 
-wkbai's own: a wind that blows over the whole map, and the sea's ebb and tide, the same for every player. The left half of the tab sets the wind and the tides; the right half lists what the wind does in the game.
+Propio de wkbai: un viento que sopla sobre todo el mapa y el flujo y reflujo del mar, iguales para todos los jugadores. La mitad izquierda de la pestaña fija el viento y las mareas; la derecha enumera lo que hace el viento en la partida.
 
-![The Wind tab with the wind on](shot:frontend-skirmish-wind)
+![La pestaña Viento con el viento activado](shot:frontend-skirmish-wind)
 
-## Wind <!-- #wind -->
+## Viento <!-- #wind -->
 
-On at first. The wind has a direction and a strength, and both change as the game goes on. The clouds, the rain and the snow, smoke and flames, the sea's waves, the grass, the banners and the trees all move with it. Off: everything looks as before, with a light, steady breeze, and the wind changes nothing in the game.
+Activado al principio. El viento tiene una dirección y una fuerza, y ambas cambian a lo largo de la partida. Las nubes, la lluvia y la nieve, el humo y las llamas, las olas del mar, la hierba, los estandartes y los árboles se mueven con él. Desactivado: todo se ve como antes, con una brisa ligera y constante, y el viento no cambia nada en la partida.
 
-The settings below appear when it is on.
+Los ajustes siguientes aparecen cuando está activado.
 
-## From <!-- #from -->
+## Desde <!-- #from -->
 
-Where the wind comes from. A click takes the next choice, round the compass.
+De dónde viene el viento. Un clic pasa a la opción siguiente, dando la vuelta a la rosa de los vientos.
 
-- **Random (mostly westerly)** (at first): chosen anew for each game, somewhere on the western side of the compass (from south-south-east round to north-north-west), like the westerly winds over Europe. With the seasons and a [climate](../../../mechanics/climate.md), each spell of weather brings its own wind instead, mostly the one that prevails at the map's latitude (the trade winds, the westerlies or the polar easterlies), now and then from anywhere ([wind](../../../mechanics/seasons-weather.md#wind)).
-- **North**, **North-north-east**, **North-east**, **East-north-east**, **East** and so on round the compass, the 16 points to **North-north-west**: from that side all game. North is the top of the minimap.
+- **Al azar (sobre todo del oeste)** (al principio): se elige de nuevo en cada partida, en algún punto del lado oeste de la rosa de los vientos (del sursureste al nornoroeste), como los vientos del oeste que soplan sobre Europa. Con las estaciones y un [clima](../../../mechanics/climate.md), cada periodo de tiempo trae en cambio su propio viento, casi siempre el que predomina en la latitud del mapa (los alisios, los vientos del oeste o los vientos polares del este) y de vez en cuando de cualquier parte ([viento](../../../mechanics/seasons-weather.md#wind)).
+- **Norte**, **Nornoreste**, **Noreste**, **Estenoreste**, **Este** y así sucesivamente por los 16 puntos de la rosa, hasta **Nornoroeste**: desde ese lado toda la partida. El norte es la parte superior del minimapa.
 
-## Strength <!-- #strength -->
+## Intensidad <!-- #strength -->
 
-How strong the wind blows. A click takes the next choice.
+La fuerza con que sopla el viento. Un clic pasa a la opción siguiente.
 
-- **By the weather** (at first): the weather sets it. Calm in fog, light in a heatwave, a breeze in clear or cloudy weather, fresh in rain, sleet, showers and droughts, strong in heavy rain, a gale in thunderstorms, blizzards and gales. A climate makes it windier or calmer, and fronts gust it. When the weather changes, the wind rises or falls to match over about 40 seconds, faster when a storm comes in. Without the seasons, the sky chosen on the [Seasons & Weather tab](weather.md#clouds) sets it.
-- **Calm**, **Light**, **Breeze**, **Strong**, **Gale**: about that strength all game.
+- **Según el tiempo** (al principio): la fija el tiempo. En calma con niebla, ligero en una ola de calor, brisa cuando está despejado o nublado, fresco con lluvia, aguanieve, chubascos y sequía, fuerte con lluvia fuerte, y temporal con tormentas, ventiscas y temporales. Un clima lo hace más ventoso o más tranquilo, y los frentes traen rachas. Cuando el tiempo cambia, el viento sube o baja para acompañarlo en unos 40 segundos, y más deprisa si llega una tormenta. Sin las estaciones, la fija el cielo elegido en la [pestaña Estaciones y tiempo](weather.md#clouds).
+- **Calma**, **Ligero**, **Brisa**, **Fuerte**, **Temporal**: más o menos esa fuerza toda la partida.
 
-Either way it rises and falls a little as it goes, and it gusts.
+En ambos casos sube y baja un poco sobre la marcha, y hay rachas.
 
-## Changes direction <!-- #changes-direction -->
+## Cambia de dirección <!-- #changes-direction -->
 
-On at first. The wind veers slowly, up to 35 degrees either way of where it comes from, and faster in storms. Off: it keeps its direction all game, except that with a climate a passing front still turns it for a few minutes.
+Activado al principio. El viento cambia de dirección despacio, hasta 35 grados a cada lado de su procedencia, y más deprisa con tormenta. Desactivado: mantiene su dirección toda la partida, salvo que, con un clima, el paso de un frente aún lo desvía unos minutos.
 
-## Effects on the game <!-- #effects-on-the-game -->
+## Efectos en la partida <!-- #effects-on-the-game -->
 
-On at first. Off: the wind is only seen. On, it does this:
+Activado al principio. Desactivado: el viento solo se ve. Activado, hace lo siguiente:
 
-- **Wildfires:** with the [seasons](weather.md#seasons-and-weather), in a heatwave or a drought, fires on the land break out more often in a wind. They spread faster and further, mostly downwind, burn hotter and burn out sooner, and set buildings alight more often. In a strong wind they throw embers well ahead of the flames.
-- **Wind chill:** with the seasons, a wind makes the cold bite harder: about 1.5 degrees colder in a gentle breeze, 5 in a gale. Units in the open freeze sooner, most of all in a blizzard. In the heat it cools them a little.
-- **Boats:** they sail faster with the wind behind them and slower into it ([ships](../../../mechanics/naval.md#sailing-and-the-wind)).
+- **Incendios forestales:** con las [estaciones](weather.md#seasons-and-weather), en una ola de calor o una sequía, el fuego en el campo se declara más a menudo cuando hay viento. Se extiende más deprisa y más lejos, sobre todo a favor del viento, arde con más calor, se consume antes y prende más a menudo en los edificios. Con viento fuerte lanza pavesas muy por delante de las llamas.
+- **Sensación térmica:** con las estaciones, el viento acentúa el frío: unos 1,5 grados menos con una brisa débil, 5 con un temporal. Las unidades a la intemperie se congelan antes, sobre todo en una ventisca. Con calor, las refresca un poco.
+- **Barcos:** navegan más rápido con el viento a favor y más lento con el viento en contra ([barcos](../../../mechanics/naval.md#sailing-and-the-wind)).
 
-The wind also raises the sea's waves: higher and longer the stronger it blows and the more open water lies upwind, low on a lake, none in a calm, and running the way the wind blows. The surf breaks on the shores the waves run onto; on a shore sheltered from the wind the water only laps. Without the wind the waves are as in the original.
+El viento también levanta las olas del mar: más altas y largas cuanto más fuerte sopla y cuanta más agua abierta hay a barlovento, bajas en un lago, ninguna en calma, y siempre avanzan hacia donde sopla el viento. El oleaje rompe en las costas a las que llegan las olas; en una costa resguardada del viento, el agua apenas lame la orilla. Sin el viento, las olas son como en el original.
 
-## Ebb and tide <!-- #ebb-and-tide -->
+## Mareas <!-- #ebb-and-tide -->
 
-On at first. The open sea falls and rises twice a game day: most at new and full moon (springs), least at the half moons (neaps). At low tide units wade over the flats; the rising water cuts off those still out there; boats run aground. Lakes and rivers have no tide, and the map's water line is the highest the tide comes. It works with or without the wind. See [Ebb and tide](../../../mechanics/tides.md). Off: the sea stays at the map's line.
+Activado al principio. El mar abierto baja y sube dos veces por día de juego: más con luna nueva y luna llena (mareas vivas), menos con media luna (mareas muertas). En marea baja, las unidades vadean los bajíos; el agua que sube corta el paso a las que siguen allí; los barcos encallan. Los lagos y los ríos no tienen marea, y la línea de agua del mapa es lo más alto que llega la marea. Funciona con viento o sin él. Consulta [Mareas](../../../mechanics/tides.md). Desactivado: el mar se queda en la línea del mapa.
 
-How the trees and the grass move in the wind is a graphics setting of your own: Options, Terrain and grass, [Trees in the wind](help:option/windTrees) and [Grass in the wind](help:option/grassWind). The [wind gauge](../../hud/top-bar.md#wind-gauge) shows the wind during the game.
+El movimiento de los árboles y la hierba con el viento es un ajuste gráfico tuyo: Opciones, Terreno y hierba, [Árboles al viento](help:option/windTrees) y [Hierba al viento](help:option/grassWind). El [indicador de viento](../../hud/top-bar.md#wind-gauge) muestra el viento durante la partida.
 
-> wkbai: the original game has no wind and no tides. With both off, the game plays as before. The campaign has neither.
+> wkbai: el juego original no tiene viento ni mareas. Con ambos desactivados, la partida se juega como antes. La campaña no tiene ninguno de los dos.

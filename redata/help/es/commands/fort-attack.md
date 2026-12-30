@@ -8,19 +8,19 @@ translation-of: 141cde0221dd
 
 ## Función <!-- #role -->
 
-How towers, forts, the Manor and keeps, castles and palaces shoot. They fire on their own at enemy units in range. Right-click an enemy with the building selected (attack cursor) to make every shot go at that one target.
+Así disparan las torres, los fuertes, la casa señorial y los torreones, castillos y palacios. Tiran por sí solos a las unidades enemigas a su alcance. Haz clic derecho en un enemigo con el edificio seleccionado (cursor de ataque) para que todos los disparos vayan a ese único objetivo.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Who shoots:** the archers inside. Each [garrisoned](garrison.md) light infantry unit fires one arrow, each garrisoned gunner one bullet. The Manor, keeps, castles and palaces also have 4 archers of their own, so they shoot even when empty; towers and forts shoot only with a garrison. With [Crossbow](../upgrades/crossbow.md) researched, every garrisoned unit fires an arrow.
-- **Rate:** one round from everyone inside every 5 s. Each shot leaves from one of the 3 arrow slits nearest the target, after a random delay of up to 2 s.
-- **Range:** the building's sight range × 5 m: Manor, keeps, castles and palaces 50 m, Watch Tower 75 m, Fort 90 m, stone towers 95 m, Holy Fortress 115 m. Height adds a little.
-- **Targets by itself:** the nearest enemy units in range that it can see, one target for every two shooters, each shot going at the one fewest shots are already aimed at. It doesn't pick buildings.
-- **Your target:** any enemy unit or building in range. All shots go at it as long as it stays an enemy within range; then the building goes back to choosing.
-- **Damage:** arrows Watch Tower 18, Holy Fortress 20, the others 15; bullets Watch Tower 28, Fort 25, Holy Fortress 30. The target's armour on the side hit is taken off, and arrow-proof targets take a quarter of an arrow. Shots from a building never harm buildings.
-- **Aim:** there is no hit roll. The scatter grows with distance: up to 4.5 m either way at full range for arrows, 5 m for bullets. Without a clear line from the slit the arrow is lobbed.
-- **Ammunition:** none: buildings never run out.
-- **Hold fire:** while a building [holds fire](hold-fire.md) it doesn't choose targets; a target you right-click is still shot (the right-click switches Hold Fire off).
+- **Quién dispara:** los arqueros de dentro. Cada unidad de infantería ligera de la [guarnición](garrison.md) dispara una flecha y cada mosquetero, una bala. La casa señorial, los torreones, los castillos y los palacios tienen además 4 arqueros propios, así que disparan incluso vacíos; las torres y los fuertes solo disparan con guarnición. Una vez investigada la [ballesta](../upgrades/crossbow.md), todas las unidades de la guarnición disparan una flecha.
+- **Cadencia:** una ronda de todos los de dentro cada 5 s. Cada disparo sale de una de las 3 aspilleras más cercanas al objetivo, tras una espera al azar de hasta 2 s.
+- **Alcance:** el campo de visión del edificio × 5 m: casa señorial, torreones, castillos y palacios 50 m, torre de vigilancia 75 m, fuerte 90 m, torres de piedra 95 m, fortaleza santa 115 m. La altura añade un poco.
+- **Objetivos por sí solo:** las unidades enemigas más cercanas a su alcance que pueda ver, un objetivo por cada dos tiradores; cada disparo va a aquel al que apuntan menos disparos. No elige edificios.
+- **Tu objetivo:** cualquier unidad o edificio enemigo a su alcance. Todos los disparos van hacia él mientras siga siendo enemigo y esté a su alcance; después, el edificio vuelve a elegir.
+- **Daño:** flechas: torre de vigilancia 18, fortaleza santa 20, los demás 15; balas: torre de vigilancia 28, fuerte 25, fortaleza santa 30. Se resta la armadura del objetivo en el lado del impacto, y los objetivos a prueba de flechas reciben una cuarta parte de una flecha. Los disparos de un edificio nunca dañan a otros edificios.
+- **Puntería:** no hay tirada de acierto. La dispersión crece con la distancia: hasta 4,5 m a cada lado al alcance máximo las flechas y 5 m las balas. Sin una línea de tiro despejada desde la aspillera, la flecha se dispara por elevación.
+- **Munición:** no gastan; a los edificios nunca se les agota.
+- **No disparar:** mientras un edificio tiene la orden de [no disparar](hold-fire.md), no elige objetivos; aun así dispara al que marques con un clic derecho (el clic derecho desactiva No disparar).
 
 ## Disponible en <!-- #offered-by -->
 

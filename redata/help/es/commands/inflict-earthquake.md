@@ -12,19 +12,19 @@ translation-of: 99b7f001c560
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves once around the target, battering every building and wounding every unit over a wide area. No other Act of God strikes so wide an area.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): la tierra se sacude una vez alrededor del objetivo, golpea todos los edificios y hiere a todas las unidades de una zona amplia. Ningún otro Acto de Dios abarca tanto terreno.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building. A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the earth shakes.
-- **Area:** every unit and building within 50 m of the target, whoever it belongs to: your own and your allies' too.
-- **Effect:** each building there loses about 200 to 420 of its structure, each unit about 30 to 120 hit points (a random amount for each one). The target itself is struck twice.
-- **Duration:** a single shock.
-- **Cost:** 900 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). A single Cathedral can only hold that much after [Witch Hunt](../upgrades/malleus-maleficarum.md). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos. Con el clic derecho nunca se lanza.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** el obispo se acerca hasta 100 m. Un segundo después de llegar, tiembla la tierra.
+- **Zona:** todas las unidades y los edificios a menos de 50 m del objetivo, sean de quien sean: también los tuyos y los de tus aliados.
+- **Efecto:** cada edificio de la zona pierde entre 200 y 420 de solidez aproximadamente, y cada unidad, entre 30 y 120 puntos de vida (una cantidad al azar para cada uno). El propio objetivo recibe dos golpes.
+- **Duración:** una sola sacudida.
+- **Coste:** 900 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). Una catedral por sí sola no puede guardar tanta hasta después de la [Caza de brujas](../upgrades/malleus-maleficarum.md). El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Un vistazo al objetivo:** la niebla de guerra se abre sobre el objetivo durante unos 6 s para que veas el resultado.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the ground heaves
 
 ## Consejos <!-- #tips -->
 
-- Aim at the middle of a crowded town or castle: the shock reaches every building within 50 m.
-- Pull your own troops back first; the earthquake doesn't spare them.
+- Apunta al centro de una ciudad o un castillo con muchos edificios: la sacudida alcanza todos los que estén a menos de 50 m.
+- Retira antes a tus tropas; el terremoto no las perdona.

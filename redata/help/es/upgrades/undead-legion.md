@@ -21,7 +21,7 @@ translation-of: 2b099477be1e
 
 ## Función <!-- #role -->
 
-An Arcanum research that lets the Hall of Warriors raise the [undead legion](../units/undead-legion.md). It takes 400 seconds.
+Investigación del Arcanum que permite al salón de los guerreros alzar la [legión de no muertos](../units/undead-legion.md). Tarda 400 segundos.
 
 ## Se investiga en <!-- #researched-at -->
 

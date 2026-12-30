@@ -1,26 +1,26 @@
 ---
-title: wkbai help
+title: Ayuda de wkbai
 order: 0
 translation-of: 77b3f9388603
 ---
 
-# wkbai help <!-- #wkbai-help -->
+# Ayuda de wkbai <!-- #wkbai-help -->
 
-wkbai plays the real-time strategy game *Warrior Kings: Battles* with a new engine: modern graphics, larger maps, a new AI and many fixes, using the game files of your own copy.
+wkbai ejecuta el juego de estrategia en tiempo real *Warrior Kings: Battles* con un motor nuevo: gráficos modernos, mapas más grandes, una IA nueva y muchas correcciones, con los archivos de tu propia copia del juego.
 
-## Where to start <!-- #where-to-start -->
+## Por dónde empezar <!-- #where-to-start -->
 
-- **Installing:** [what you need and the first start](install.md), and [where wkbai keeps its files](files.md).
-- **New to the game?** Read [Your first skirmish](getting-started.md), then [the in-game screen](ui/hud/index.md).
-- **Played the original?** [What wkbai changes](differences.md).
-- **The menus:** [every screen of the front end](ui/frontend/index.md) and [all options](options/index.md).
-- **Playing:** [mouse, keys and camera](controls/index.md) and [the rules of the game](mechanics/index.md).
-- **Your army and town:** [units](units/index.md), [buildings](buildings/index.md), [upgrades](upgrades/index.md) and [commands](commands/index.md).
-- **This help itself:** [how to find help for anything on screen](using-help.md).
-- **Problems and questions:** [troubleshooting](troubleshooting.md), [questions and answers](faq.md) and the [glossary](glossary.md).
+- **Instalar:** [lo que necesitas y el primer inicio](install.md), y [dónde guarda wkbai sus archivos](files.md).
+- **¿No conoces el juego?** Lee [Tu primera escaramuza](getting-started.md) y después [la pantalla de juego](ui/hud/index.md).
+- **¿Jugaste al original?** [Lo que cambia wkbai](differences.md).
+- **Los menús:** [todas las pantallas de los menús](ui/frontend/index.md) y [todas las opciones](options/index.md).
+- **Jugar:** [ratón, teclas y cámara](controls/index.md) y [las reglas del juego](mechanics/index.md).
+- **Tu ejército y tu ciudad:** [unidades](units/index.md), [edificios](buildings/index.md), [mejoras](upgrades/index.md) y [órdenes](commands/index.md).
+- **Esta misma ayuda:** [cómo encontrar ayuda sobre cualquier cosa de la pantalla](using-help.md).
+- **Problemas y preguntas:** [solución de problemas](troubleshooting.md), [preguntas y respuestas](faq.md) y el [glosario](glossary.md).
 
-## About wkbai <!-- #about-wkbai -->
+## Acerca de wkbai <!-- #about-wkbai -->
 
-wkbai is free software under the GNU General Public License, version 3. It started from AdrienTD's wkbre2.
+wkbai es software libre bajo la Licencia Pública General de GNU, versión 3. Partió de wkbre2, de AdrienTD.
 
-wkbai is in no way affiliated with Black Cactus Games, the owners of the rights to *Warrior Kings*, or with wkbre2 and AdrienTD. You need your own copy of *Warrior Kings: Battles*: wkbai reads its files and contains none of them. The licence, the source code and the work of others that wkbai is built with: [about wkbai](about.md).
+wkbai no está afiliado de ningún modo a Black Cactus Games, a los propietarios de los derechos de *Warrior Kings*, ni a wkbre2 y AdrienTD. Necesitas tu propia copia de *Warrior Kings: Battles*: wkbai lee sus archivos y no contiene ninguno. La licencia, el código fuente y el trabajo de otros en el que se apoya wkbai: [acerca de wkbai](about.md).

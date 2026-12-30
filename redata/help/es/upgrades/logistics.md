@@ -21,7 +21,7 @@ translation-of: f488fd5452bf
 
 ## Función <!-- #role -->
 
-A Warehouse research that lets your troops refill their ammunition from further away: within 50 m instead of 25 m of a [Supply Wagon](../units/supply-wagon.md), barracks, armoury, fort, Watch Tower, keep, castle or palace.
+Investigación del almacén que permite a tus tropas reponer munición desde más lejos: a menos de 50 m, en vez de 25 m, de un [carro de suministros](../units/supply-wagon.md), un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Warehouse research that lets your troops refill their ammunition from further 
 
 ## Consejos <!-- #tips -->
 
-- Cheap (100 gold), and worth it once you field archers, gunners or siege engines.
+- Es barata (100 de oro) y merece la pena en cuanto llevas al combate arqueros, mosqueteros o máquinas de asedio.

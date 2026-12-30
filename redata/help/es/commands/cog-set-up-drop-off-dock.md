@@ -8,14 +8,14 @@ translation-of: ec4115199714
 
 ## Función <!-- #role -->
 
-Puts a [Cog](../units/cog.md) to work carrying goods overseas from a [Dock](../buildings/dock-wood.md). Select the Cog and right-click the Dock to load at; the cursor shows the delivery sign.
+Pone a una [coca](../units/cog.md) a llevar mercancías por mar desde un [puerto](../buildings/dock-wood.md). Selecciona la coca y haz clic derecho en el puerto donde deba cargar; el cursor muestra el símbolo de entrega.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Dock of yours or of an ally.
-- **Loading:** the Cog waits at the Dock until at least 50 goods are stored there and no cart or other Cog is loading, checking every 5 s. Then it takes up to 500 food, wood and gold in one load.
-- **Delivery:** it sails to the Dock chosen with [Up Overseas Supply Line](set-up-oversea-supply-route.md), or, when none was chosen, to your Dock nearest to a Manor-type building that a cart can reach. It unloads there in 3 s.
-- **Again:** then it goes back for the next load, until you give it another order.
+- **Objetivo:** un puerto tuyo o de un aliado.
+- **Carga:** la coca espera en el puerto hasta que haya al menos 50 mercancías almacenadas y no esté cargando ninguna carreta ni otra coca; lo comprueba cada 5 s. Entonces se lleva hasta 500 de comida, madera y oro en una sola carga.
+- **Entrega:** navega hasta el puerto elegido con [Establecer una línea de suministro por mar](set-up-oversea-supply-route.md) o, si no has elegido ninguno, hasta el puerto tuyo más cercano a una residencia a la que pueda llegar una carreta. Allí descarga en 3 s.
+- **Vuelta a empezar:** después regresa a por la siguiente carga, hasta que le des otra orden.
 
 ## Disponible en <!-- #offered-by -->
 

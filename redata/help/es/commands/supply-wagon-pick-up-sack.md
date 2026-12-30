@@ -8,14 +8,14 @@ translation-of: a5edad57a50d
 
 ## Función <!-- #role -->
 
-A [Supply Wagon](../units/supply-wagon.md) collects the goods from sacks lying on the ground. Right-click a sack; the cursor shows the delivery cursor.
+Un [carro de suministros](../units/supply-wagon.md) recoge las mercancías de los sacos que hay en el suelo. Haz clic derecho en un saco; el cursor muestra el símbolo de entrega.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a sack with something in it, while the wagon has room.
-- **Load:** the wagon holds up to 800, far more than a peasant.
-- **Speed:** every fifth of a second it takes 1 of each good the sack holds.
-- **Then:** when a sack is empty it vanishes, and the wagon moves on to the nearest sack within 30 m, until none are left or it is full. It doesn't take the goods home by itself: send it to a store with [Deliver Resources](deliver-resources-to-deliverable-building.md).
+- **Objetivo:** un saco que no esté vacío, mientras al carro le quede sitio.
+- **Carga:** el carro lleva hasta 800, mucho más que un campesino.
+- **Velocidad:** cada quinto de segundo toma 1 de cada mercancía que contiene el saco.
+- **Después:** un saco vacío desaparece, y el carro pasa al saco más cercano en un radio de 30 m, hasta que no queda ninguno o está lleno. No lleva las mercancías a casa por su cuenta: envíalo a un depósito con [Entregar recursos](deliver-resources-to-deliverable-building.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -29,4 +29,3 @@ A [Supply Wagon](../units/supply-wagon.md) collects the goods from sacks lying o
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

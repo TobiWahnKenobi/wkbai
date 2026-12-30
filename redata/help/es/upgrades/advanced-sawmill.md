@@ -21,7 +21,7 @@ translation-of: 9f6fa620924c
 
 ## Función <!-- #role -->
 
-A University research that improves the [Sawmill](../buildings/sawmill.md).
+Investigación de la universidad que mejora el [aserradero](../buildings/sawmill.md).
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Sawmill](../buildings/sawmill.md).
 
 ## Consejos <!-- #tips -->
 
-- Worth it when you need a lot of wood for walls, forts and engines.
+- Merece la pena cuando necesitas mucha madera para muros, fuertes y máquinas.

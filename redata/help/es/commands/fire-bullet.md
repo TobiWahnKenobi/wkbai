@@ -8,19 +8,19 @@ translation-of: 1fbf67c3212c
 
 ## Función <!-- #role -->
 
-The handgun shot of the [Gunner](../units/gunner.md), the [Gunner (with Bayonet)](../units/gunner-bayonet.md) and the [Dragoon](../units/mounted-hand-gunner.md). Right-click an enemy. They also fire at enemies they see by themselves, unless you told them to [Hold Fire](hold-fire.md).
+El disparo de arma de fuego del [mosquetero](../units/gunner.md), el [mosquetero con bayoneta](../units/gunner-bayonet.md) y el [dragón a caballo](../units/mounted-hand-gunner.md). Haz clic derecho en un enemigo. También disparan por sí solos a los enemigos que ven, a menos que les hayas ordenado [No disparar](hold-fire.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 70 m for the gunners, 75 m for the Dragoon (sight range × 5 m), a little more from high ground. If the target is further away, the gunner walks into range first. On [Hold Ground](hold-ground.md) or in a formation it gives up instead.
-- **Line of sight:** gunners never lob. If a wall, a building or a hill crest is in the way, the shot isn't fired (a sign shows the gunner can't see the target) and no ammunition is used.
-- **Rate:** about one shot every 4.2 s (Dragoon 4 s), varied at random by up to 20 %.
-- **Damage:** 20, minus the target's armour on the side the bullet strikes; at least 1 always gets through. +5 % for each metre the gunner stands above the target, up to double. Arrow-proof armour doesn't help against bullets. A building loses 1 per gunner's shot, 0.1 per Dragoon's.
-- **Aim:** there is no hit roll: the bullet hits what it meets on its almost flat path, but passes through your own and your allies' units. It scatters more than an arrow, up to about 5 m either way at full range, less with [experience](../mechanics/experience.md).
-- **Ammunition:** 15 per shot from a bar of 250 (16 shots; Dragoon 200, 13 shots). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **Stepping back:** while firing, the gunner checks every 2 s for enemy heavy infantry or heavy cavalry within half its range. If it finds some, it moves away to their far side. It stays put on [Hold Ground](hold-ground.md), in a formation, behind palings, behind your own heavy infantry, or when the enemy is across a cliff (see [Skirmish Mode](skirmish-mode.md)).
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** 70 m los mosqueteros y 75 m el dragón (campo de visión × 5 m), algo más desde un terreno elevado. Si el objetivo está más lejos, el mosquetero se acerca primero hasta tenerlo a su alcance. Con [Mantener la posición](hold-ground.md) o en una formación, en cambio, desiste.
+- **Línea de tiro:** los mosqueteros nunca disparan por elevación. Si se interpone un muro, un edificio o la cresta de una colina, no hacen el disparo (un símbolo indica que el mosquetero no ve el objetivo) y no gastan munición.
+- **Cadencia:** alrededor de un disparo cada 4,2 s (el dragón, 4 s), con variaciones al azar de hasta el 20 %.
+- **Daño:** 20, menos la armadura del objetivo en el lado del impacto; siempre pasa como mínimo 1. +5 % por cada metro que el mosquetero esté por encima del objetivo, hasta el doble. La protección contra flechas no sirve contra las balas. Un edificio pierde 1 por disparo de mosquetero y 0,1 por disparo de dragón.
+- **Puntería:** no hay tirada de acierto: la bala alcanza lo que encuentra en su trayectoria casi recta, pero atraviesa a tus unidades y a las de tus aliados. Se dispersa más que una flecha, hasta unos 5 m a cada lado al alcance máximo, menos con la [experiencia](../mechanics/experience.md).
+- **Munición:** 15 por disparo de una barra de 250 (16 disparos; el dragón, 200, 13 disparos). Se recarga sola, 2 puntos cada 2 s aproximadamente, y 10 cada 5 s a menos de 25 m de un [carro de suministros](../units/supply-wagon.md) o de un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio (50 m con [Logística](../upgrades/logistics.md)).
+- **Retroceder:** mientras dispara, el mosquetero comprueba cada 2 s si hay infantería pesada o caballería pesada enemigas a menos de la mitad de su alcance. Si las encuentra, se retira al lado opuesto a ellas. No se mueve con [Mantener la posición](hold-ground.md), en una formación, detrás de una cerca de estacas, detrás de tu propia infantería pesada ni cuando el enemigo está al otro lado de un precipicio (véase [Hostigar](skirmish-mode.md)).
+- Dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 

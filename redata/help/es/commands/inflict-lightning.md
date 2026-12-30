@@ -12,21 +12,21 @@ translation-of: 4116c3a4049d
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the sky strikes one target. It kills almost any unit outright, hurts everyone standing near it, and sets a building on fire.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): un rayo cae del cielo sobre un solo objetivo. Mata en el acto a casi cualquier unidad, hiere a todos los que están cerca e incendia el edificio que alcanza.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the bolt falls.
-- **On a unit:** it loses 400 hit points.
-- **On a building:** it loses 350 of its structure and catches fire. The fire then burns and spreads like any other, until peasants put it out.
-- **Around it:** every unit within 12 m loses up to 480 hit points, the most at the centre and less with distance (40 less for every metre), whoever it belongs to: your own and your allies' too. A struck unit takes this as well. Smaller bolts flash over a few of them.
-- **Cost:** 700 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). Building the statue that unlocks it also lets each Cathedral hold 1200. The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos (el cursor cambia sobre un objetivo cuando hay suficiente devoción). Con el clic derecho nunca se lanza.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** el obispo se acerca hasta 100 m. Un segundo después de llegar, cae el rayo.
+- **Contra una unidad:** pierde 400 puntos de vida.
+- **Contra un edificio:** pierde 350 de solidez y se incendia. El fuego arde y se propaga como cualquier otro, hasta que los campesinos lo apagan.
+- **Alrededor:** todas las unidades a menos de 12 m pierden hasta 480 puntos de vida, el máximo en el centro y menos con la distancia (40 menos por cada metro), sean de quien sean: también las tuyas y las de tus aliados. La unidad alcanzada sufre también este daño. Sobre algunas de ellas saltan rayos más pequeños.
+- **Coste:** 700 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). Además, al construir la estatua que lo desbloquea, cada catedral puede guardar 1200. El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Un vistazo al objetivo:** la niebla de guerra se abre sobre el objetivo durante unos 6 s para que veas el resultado.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
-**wkbai:** a struck building loses 6% of its full structure instead of 350 (a house about 23, a barracks 41) and is set on fire; the fire does the real harm. In the original game, 350 was more than a whole house. Units are struck as before. The same bolt falls in wkbai's [thunderstorms](../mechanics/seasons-weather.md#thunderstorms). A mod can change this with its own copy of wkbai's Lightning patch to the game set.
+**wkbai:** un edificio alcanzado pierde el 6 % de su solidez total en lugar de 350 (una casa, unos 23; un cuartel, 41) y se incendia; el fuego es lo que de verdad lo daña. En el juego original, 350 era más que una casa entera. Las unidades sufren lo mismo que antes. Es el mismo rayo que cae en las [tormentas](../mechanics/seasons-weather.md#thunderstorms) de wkbai. Un mod puede cambiarlo si trae su propia copia del parche Lightning de wkbai para los datos del juego.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -42,4 +42,4 @@ An Act of God called down by the [Bishop](../units/bishop.md): a bolt from the s
 
 ## Consejos <!-- #tips -->
 
-- Use it on the enemy's strongest unit, a hero or a great demon: the bolt and the blast together take up to 880 hit points.
+- Úsalo contra la unidad más fuerte del enemigo, un héroe o un gran demonio: el rayo y la descarga juntos quitan hasta 880 puntos de vida.

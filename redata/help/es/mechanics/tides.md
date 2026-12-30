@@ -1,47 +1,47 @@
 ---
-title: Ebb and tide
+title: Mareas
 order: 106
 translation-of: 3d4056041a30
 ---
 
-# Ebb and tide <!-- #ebb-and-tide -->
+# Mareas <!-- #ebb-and-tide -->
 
-With the lobby's [Ebb and tide](../ui/frontend/skirmish/wind.md#ebb-and-tide) on (on at first), the open sea falls and rises twice a game day, the same for every player. The water on the map, as its maker drew it, is the highest the tide ever comes: the tide only falls below it, so the land, the buildings and the docks on the shore never flood.
+Con las [mareas](../ui/frontend/skirmish/wind.md#ebb-and-tide) de la sala activadas (lo están al principio), el mar abierto baja y sube dos veces por día de juego, igual para todos los jugadores. El agua del mapa, tal como la dibujó su autor, es lo más alto que llega nunca la marea: solo baja por debajo de ella, así que la tierra, los edificios y los puertos de la orilla no se inundan nunca.
 
-## The tide's day and month <!-- #the-tides-day-and-month -->
+## El día y el mes de la marea <!-- #the-tides-day-and-month -->
 
-- **Two high waters and two low waters a game day.** With the 20-minute day, a high water comes about every 10 minutes. The moon rises a little later every day, and the high waters come a little later with it.
-- **Springs and neaps:** at new and full moon the tide is at its largest (springs): from the map's water line down to the full range. At the half moons it is at its smallest (neaps): about a third of the range (37 %), so even its high water stays a little below the line.
-- The [weather line](../ui/hud/top-bar.md#weather-line) shows the tide, for example "Tide rising, high in 1.5 h (springs)" (game hours).
+- **Dos pleamares y dos bajamares por día de juego.** Con el día de 20 minutos, hay una pleamar cada 10 minutos más o menos. La luna sale cada día un poco más tarde, y las pleamares se retrasan un poco con ella.
+- **Mareas vivas y muertas:** con luna nueva y luna llena, la marea es máxima (mareas vivas): desde la línea del agua del mapa hasta toda la amplitud. Con las medias lunas es mínima (mareas muertas): más o menos un tercio de la amplitud (37 %), así que incluso su pleamar se queda un poco por debajo de la línea.
+- La [línea meteorológica](../ui/hud/top-bar.md#weather-line) muestra la marea, por ejemplo «Sube la marea, pleamar en 1,5 h (marea viva)» (horas de juego).
 
-## Where the tide runs <!-- #where-the-tide-runs -->
+## Dónde hay marea <!-- #where-the-tide-runs -->
 
-- **Only the open sea** has a tide: the sea that reaches the map's edge. Lakes, rivers and enclosed water have none. Up a river mouth the tide dies away over a few tiles, so the water has no step.
-- **The range** (from high to low water at springs) is about 1.5 m on an open coast. Shallow shelves and bays get more, up to 3 m; a sea mostly closed in by land gets less, down to a quarter of a metre.
-- A map can set its own ranges and the hour of its high water, per sea region ([the editor's Tides panel](../ui/editor/tides.md)).
-- The tide ends at the map's edge: the sea drawn beyond it stays at the map's line.
+- **Solo el mar abierto** tiene marea: el mar que llega al borde del mapa. Los lagos, los ríos y las aguas cerradas no la tienen. En la desembocadura de un río, la marea se apaga a lo largo de unas pocas casillas, para que el agua no forme un escalón.
+- **La amplitud** (de la pleamar a la bajamar en mareas vivas) es de unos 1,5 m en una costa abierta. Las plataformas poco profundas y las bahías tienen más, hasta 3 m; un mar casi rodeado de tierra tiene menos, hasta un cuarto de metro.
+- Un mapa puede fijar sus propias amplitudes y la hora de su pleamar para cada zona del mar ([el panel de mareas del editor](../ui/editor/tides.md)).
+- La marea termina en el borde del mapa: el mar que se dibuja más allá se queda en la línea del mapa.
 
-## Flats and crossings <!-- #flats-and-crossings -->
+## Bajíos y pasos <!-- #flats-and-crossings -->
 
-- Units wade sea water up to 1.5 m deep, as they wade fords. At low tide the flats and sandbanks off the shore open up: units walk over them, and their paths take them where that is shorter.
-- At high tide the flats are sea again. While the tide is rising, paths over the flats are avoided; while it falls, they are taken.
+- Las unidades vadean el agua del mar hasta 1,5 m de profundidad, como hacen en los vados. Con la marea baja quedan al descubierto los bajíos y los bancos de arena de la costa: las unidades andan por ellos, y sus rutas los cruzan cuando así se acorta el camino.
+- Con la marea alta, los bajíos vuelven a ser mar. Mientras la marea sube, las rutas los evitan; mientras baja, los aprovechan.
 
-## Cut off by the flood <!-- #cut-off-by-the-flood -->
+## Aislados por la marea <!-- #cut-off-by-the-flood -->
 
-A unit still out on the flats when the water comes back over 1 m (the undead 0.5 m) is in deep water. It loses 5 % of its hit points a second (the undead 10 %; siege machines sink) and swims to the nearest land it can stand on, as in a [flood](seasons-weather.md). Bring your units in before the tide turns.
+Una unidad que sigue en los bajíos cuando vuelve el agua y pasa de 1 m (los no muertos, 0,5 m) está en aguas profundas. Pierde un 5 % de sus puntos de vida por segundo (los no muertos, un 10 %; las máquinas de asedio se hunden) y nada hasta la tierra más cercana donde pueda estar de pie, como en una [inundación](seasons-weather.md). Retira tus unidades antes de que cambie la marea.
 
-## Boats aground <!-- #boats-aground -->
+## Barcos encallados <!-- #boats-aground -->
 
-A boat needs 0.8 m of water. Where the falling tide leaves less, it runs aground: it can't move until the water comes back (to 0.9 m), and it is an easy target meanwhile. Boats' paths keep off water that is too shallow. A dock in shallow water may be out of a boat's reach at low tide for a while ([ships](naval.md)).
+Un barco necesita 0,8 m de agua. Donde la marea que baja deja menos, encalla: no puede moverse hasta que vuelve el agua (a 0,9 m), y mientras tanto es un blanco fácil. Las rutas de los barcos evitan el agua demasiado poco profunda. Un puerto en aguas poco profundas puede quedar durante un rato fuera del alcance de los barcos con la marea baja ([barcos](naval.md)).
 
-## The AI Generals <!-- #the-ai-generals -->
+## Los generales IA <!-- #the-ai-generals -->
 
-The AI knows the tide: it brings its units off the flats before the water comes back, holds an attack across the flats until the ebb (at most 4 minutes), and lands troops only where the water will stay deep enough.
+La IA conoce la marea: saca a sus unidades de los bajíos antes de que vuelva el agua, retrasa un ataque a través de ellos hasta que la marea baje (4 minutos como máximo) y solo desembarca tropas donde el agua seguirá siendo lo bastante profunda.
 
-## How it looks <!-- #how-it-looks -->
+## Qué aspecto tiene <!-- #how-it-looks -->
 
-- The sea's surface sinks with the tide, and the sea bed and the flats show.
-- The ground the water has left is dark and wet with pools in its hollows, with a sheen of sky and sun on it; the band just above the falling water is the wettest.
-- When snow lies, it lies down to the water as the tide stands: the flats the ebb leaves are white like the land, not dark.
+- La superficie del mar baja con la marea y deja ver el fondo y los bajíos.
+- El suelo que el agua ha dejado al descubierto está oscuro y mojado, con charcos en las hondonadas y un brillo de cielo y sol; la franja justo por encima del agua que baja es la más mojada.
+- Cuando hay nieve, llega hasta el agua según esté la marea: los bajíos que deja la bajamar están blancos como la tierra, no oscuros.
 
-> wkbai: the original game has no tides. With Ebb and tide off, or on a map without open sea, the sea stays at the map's line. Saves and recordings keep the tide's settings; the level itself follows from the game's clock, so every computer sees the same tide.
+> wkbai: el juego original no tiene mareas. Con las mareas desactivadas, o en un mapa sin mar abierto, el mar se queda en la línea del mapa. Las partidas guardadas y las grabaciones conservan los ajustes de las mareas; el nivel del agua sale del reloj de la partida, así que todos los equipos ven la misma marea.

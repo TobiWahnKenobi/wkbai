@@ -8,15 +8,15 @@ translation-of: 3e9d26770a8b
 
 ## Función <!-- #role -->
 
-[The Archangel, Sword of God](../units/michael.md) fights on his own: from the moment he appears he marches against your enemies by himself. This order chooses which enemy player he goes after.
+[El Arcángel, espada de Dios](../units/michael.md), lucha por su cuenta: desde que aparece, marcha él solo contra tus enemigos. Esta orden decide a qué jugador enemigo persigue.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** right-click any unit or building of the enemy player you want him to destroy (the attack cursor shows).
-- **Effect:** he turns his campaign against that player. He goes first for its pagan places of worship and magic, the nearest first: the [Arcanum](../buildings/arcanum.md), [The Wickerman](../buildings/wickerman.md), the [Temple of the Moon](../buildings/black-mass.md), the [Sacred Grove](../buildings/temple.md), the [Henge](../buildings/henge.md) and the [Maypole](../buildings/maypole.md). Then he goes for all of that player's units and buildings, walls apart, the nearest first.
-- **On the way:** enemies that come within 100 m are dealt with first. He uses his special attack whenever his charge bar is full and enemies are in sight.
-- **Afterwards:** when that player has nothing left, he goes back to fighting all your enemies.
-- **Limits:** right-clicking the player he is already fighting changes nothing.
+- **Cómo darla:** haz clic derecho en cualquier unidad o edificio del jugador enemigo que quieres que destruya (se muestra el cursor de ataque).
+- **Efecto:** dirige su campaña contra ese jugador. Primero va a por sus lugares paganos de culto y de magia, empezando por el más cercano: el [Arcanum](../buildings/arcanum.md), [el Hombre de mimbre](../buildings/wickerman.md), el [Templo de la Luna](../buildings/black-mass.md), la [arboleda sagrada](../buildings/temple.md), el [círculo de piedras](../buildings/henge.md) y el [árbol de mayo](../buildings/maypole.md). Después va a por todas las unidades y los edificios de ese jugador, salvo los muros, también del más cercano al más lejano.
+- **Por el camino:** primero se ocupa de los enemigos que se acercan a menos de 100 m. Usa su ataque especial siempre que su barra de carga está llena y hay enemigos a la vista.
+- **Después:** cuando a ese jugador no le queda nada, vuelve a luchar contra todos tus enemigos.
+- **Límites:** hacer clic derecho en el jugador contra el que ya lucha no cambia nada.
 
 ## Disponible en <!-- #offered-by -->
 

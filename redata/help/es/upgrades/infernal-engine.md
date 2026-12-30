@@ -21,7 +21,7 @@ translation-of: 623ebc993c54
 
 ## Función <!-- #role -->
 
-An Arcanum research that lets the Henge bring forth the [infernal engine](../units/infernal-engine.md).
+Investigación del Arcanum que permite al círculo de piedras engendrar el [gusano de la muerte](../units/infernal-engine.md).
 
 ## Se investiga en <!-- #researched-at -->
 

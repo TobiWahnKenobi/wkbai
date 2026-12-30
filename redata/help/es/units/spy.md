@@ -30,26 +30,26 @@ blueprint: Spy
 
 ## Función <!-- #role -->
 
-The spy works behind enemy lines. It goes about disguised as a peasant, hides in carts, sets fire to buildings, blows open gates and lures enemy peasants to your side. It costs 100 food and 50 gold at the [Tavern](../buildings/tavern-wood.md), has 120 hit points and sees 50 m, but fights no better than a peasant (15-point blow, armour 5).
+El espía actúa tras las líneas enemigas. Va disfrazado de campesino, se esconde en carretas, incendia edificios, vuela puertas y atrae a tu bando a los campesinos enemigos. Cuesta 100 de comida y 50 de oro en la [taberna](../buildings/tavern-wood.md), tiene 120 puntos de vida y ve a 50 m, pero no lucha mejor que un campesino (golpe de 15, armadura 5).
 
 ## Habilidades <!-- #abilities -->
 
-- **Disguise:** a spy always looks like a peasant to the enemy, and enemy soldiers don't attack it on their own. It is unmasked when an enemy [Priest](priest.md) or Bishop (25 m), Inquisitor (70 m), High Priestess (30 m), Arch Druid (35 m) or spy (50 m) sees it; then everyone attacks it. When it can no longer see any of them it disguises itself again. Scouts and towers don't see through it. More in [disguises and spies](../mechanics/disguises-and-spies.md).
-- **[Enter Cart](../commands/enter-cart.md):** the spy hides in a cart, one spy a cart, and rides along unseen. It climbs out when the cart delivers its load or is destroyed. Every 4 seconds you get a glimpse of where the cart is.
-- **[Blow Open Gates](../commands/blow-open-gates.md):** 10 seconds at an enemy gatehouse destroy it outright.
-- **[Spy on Infantry](../commands/spy-on-infantry.md):** 5 seconds at an enemy Barracks or Hall of Warriors reveal all of that player's foot soldiers on the map for a short while.
-- **[Arson Attack](../commands/arson.md):** 15 seconds at an enemy building set it on fire.
-- **[Start Mission](../commands/start-mission.md):** once you have built a [Monastery](../buildings/monastery.md), every 20 seconds the nearest enemy peasant within 25 m comes to pray with the spy, walks to your Monastery and becomes your [Archer](archer.md), [Squire](mounted-spearman.md) or [Spearman](spearman.md) (while you are under your population limit). [Stop converting enemy Peasants](../commands/stop-mission.md) ends it.
+- **Disfraz:** para el enemigo, un espía siempre parece un campesino, y los soldados enemigos no lo atacan por sí solos. Queda desenmascarado cuando lo ve un [sacerdote](priest.md) o un obispo (25 m), un inquisidor (70 m), una suma sacerdotisa (30 m), un archidruida (35 m) o un espía (50 m) del enemigo; entonces todos lo atacan. Cuando ya no ve a ninguno de ellos, vuelve a disfrazarse. Los exploradores y las torres no descubren su disfraz. Más en [disfraces y espías](../mechanics/disguises-and-spies.md).
+- **[Subir a la carreta](../commands/enter-cart.md):** el espía se esconde en una carreta, un espía por carreta, y viaja en ella sin que lo vean. Sale cuando la carreta entrega su carga o la destruyen. Cada 4 segundos ves por un instante dónde está la carreta.
+- **[Volar las puertas](../commands/blow-open-gates.md):** 10 segundos junto a una puerta fortificada enemiga la destruyen por completo.
+- **[Espiar a la infantería](../commands/spy-on-infantry.md):** 5 segundos junto a un cuartel o un salón de los guerreros enemigo muestran en el mapa durante un rato a todos los soldados de a pie de ese jugador.
+- **[Incendiar](../commands/arson.md):** 15 segundos junto a un edificio enemigo le prenden fuego.
+- **[Misión sagrada](../commands/start-mission.md):** una vez que has construido un [monasterio](../buildings/monastery.md), cada 20 segundos el campesino enemigo más cercano a menos de 25 m viene a rezar con el espía, camina hasta tu monasterio y se convierte en tu [arquero](archer.md), [escudero](mounted-spearman.md) o [lancero](spearman.md) (mientras no llegues a tu límite de población). [Dejar de convertir campesinos enemigos](../commands/stop-mission.md) le pone fin.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Gatehouses and buildings**, through its tricks rather than its blade.
-- **Enemy peasants**, which its mission turns into your soldiers.
+- **Puertas fortificadas y edificios**, por sus artimañas más que por su espada.
+- **Campesinos enemigos**, que su misión convierte en soldados tuyos.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Clergy and casters** that unmask it, and then any soldier.
-- In open fight it loses to almost everything.
+- **Clérigos y hechiceros** que lo desenmascaran, y después cualquier soldado.
+- En combate abierto pierde contra casi todo.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -92,7 +92,7 @@ The spy works behind enemy lines. It goes about disguised as a peasant, hides in
 
 ## Consejos <!-- #tips -->
 
-- Open an enemy gate with [Blow Open Gates](../commands/blow-open-gates.md) just as your army arrives.
-- Ride into an enemy town in a cart, then slip out when it delivers.
-- Check for enemy priests before you send a spy in: one in sight blows its cover.
-- Your own priests and spies unmask enemy spies; keep one near your Barracks and gates.
+- Abre una puerta enemiga con [Volar las puertas](../commands/blow-open-gates.md) justo cuando llegue tu ejército.
+- Entra en una ciudad enemiga dentro de una carreta y escabúllete cuando entregue su carga.
+- Comprueba si hay sacerdotes enemigos antes de enviar a un espía: basta con que uno lo vea para descubrirlo.
+- Tus propios sacerdotes y espías desenmascaran a los espías enemigos; ten uno cerca de tus cuarteles y puertas.

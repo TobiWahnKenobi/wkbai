@@ -21,7 +21,7 @@ translation-of: 717267324e37
 
 ## Función <!-- #role -->
 
-A Sacred Grove festival that makes your farms yield more and strengthens the Pagan faith.
+Fiesta de la arboleda sagrada que hace que tus granjas rindan más y fortalece la fe pagana.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Sacred Grove festival that makes your farms yield more and strengthens the Pag
 
 ## Consejos <!-- #tips -->
 
-- Opens the [Festival of Samhain](festival-of-samhain.md).
+- Da acceso a la [Fiesta de Samhain](festival-of-samhain.md).

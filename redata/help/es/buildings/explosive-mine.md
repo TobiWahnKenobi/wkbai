@@ -24,13 +24,13 @@ blueprint: Explosive Mine
 
 ## Función <!-- #role -->
 
-An explosive mine is a hidden charge that a sapper buries after the [Explosive Mine](../upgrades/explosive-mine.md) research. It goes off under the enemy.
+Una mina explosiva es una carga oculta que entierra un zapador tras investigar la [mina explosiva](../upgrades/explosive-mine.md). Estalla bajo el enemigo.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Planting.** After the [Explosive Mine](../upgrades/explosive-mine.md) research at the Armoury, a [Sapper](../units/sapper.md) buries a mine where you place it. Each sapper has one mine at a time.
-- **Setting it off.** The sapper's [Explosive Mine](../commands/detonate-mine.md) button lights a fuse that runs to the mine. When it gets there, everything within 30 m is hit: buildings lose up to 300 strength and units up to 480 hit points at the centre, less further out, nothing at 30 m.
-- **Defusing.** An enemy sapper can [Defuse](../commands/defuse-mine.md) it.
+- **Colocarla.** Tras investigar la [mina explosiva](../upgrades/explosive-mine.md) en la armería, un [zapador](../units/sapper.md) entierra una mina donde tú le indiques. Cada zapador tiene una sola mina a la vez.
+- **Hacerla estallar.** El botón [Mina explosiva](../commands/detonate-mine.md) del zapador enciende una mecha que corre hasta la mina. Cuando llega, alcanza a todo lo que haya en 30 m: en el centro, los edificios pierden hasta 300 de solidez y las unidades hasta 480 puntos de vida; más lejos, menos, y a 30 m, nada.
+- **Desactivarla.** Un zapador enemigo puede [desactivarla](../commands/defuse-mine.md).
 
 ## Lo construye <!-- #built-by -->
 
@@ -58,6 +58,6 @@ An explosive mine is a hidden charge that a sapper buries after the [Explosive M
 
 ## Consejos <!-- #tips -->
 
-- Bury mines on the paths the enemy uses to reach your town.
-- Under a wall or a gatehouse, a mine opens a breach no ordinary soldier could make.
-- Keep your own men 30 m away when you set it off.
+- Entierra minas en los caminos por los que el enemigo llega a tu ciudad.
+- Bajo un muro o una puerta fortificada, una mina abre una brecha que ningún soldado corriente podría abrir.
+- Mantén a tus hombres a 30 m de distancia cuando la hagas estallar.

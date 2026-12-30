@@ -21,7 +21,7 @@ translation-of: 8b12c2ff733a
 
 ## Función <!-- #role -->
 
-A Cathedral research that arms your forts with crossbows.
+Investigación de la catedral que arma tus fuertes con ballestas.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Cathedral research that arms your forts with crossbows.
 
 ## Consejos <!-- #tips -->
 
-- Worth it if you rely on forts to hold the border.
+- Merece la pena si confías en los fuertes para defender la frontera.

@@ -23,18 +23,18 @@ blueprint: Celestial Gatehouse Closed
 
 ## Función <!-- #role -->
 
-The Gatehouse Ramparts is the gate in Ramparts: strength 900. It opens for your own units and blocks the way when closed.
+La puerta de la muralla es la entrada de una muralla: solidez 900. Se abre para tus propias unidades y, cerrada, corta el paso.
 
 ## Efecto <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-celestial-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-celestial-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Una puerta en el muro.** Abierta ([Abrir](../commands/open-celestial-gatehouse.md)), tus tropas la cruzan; cerrada ([Cerrar](../commands/close-celestial-gatehouse.md)), corta el paso igual que el muro.
+- **No dispara** ni admite guarnición. Convierte en torres los tramos de muro contiguos para cubrirla.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 900.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 900.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -64,5 +64,5 @@ The Gatehouse Ramparts is the gate in Ramparts: strength 900. It opens for your 
 
 ## Consejos <!-- #tips -->
 
-- Keep it closed when the enemy is near.
-- Raise the sections on either side into Ramparts Towers.
+- Mantenla cerrada cuando el enemigo ande cerca.
+- Convierte los tramos de ambos lados en torres de la muralla.

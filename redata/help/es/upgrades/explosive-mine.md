@@ -21,7 +21,7 @@ translation-of: 37e46016ed8b
 
 ## Función <!-- #role -->
 
-An Armoury research that lets sappers bury [explosive mines](../buildings/explosive-mine.md).
+Investigación de la armería que permite a los zapadores enterrar [minas explosivas](../buildings/explosive-mine.md).
 
 ## Se investiga en <!-- #researched-at -->
 

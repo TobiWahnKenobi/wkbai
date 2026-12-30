@@ -12,17 +12,17 @@ translation-of: 0f3699b6e60e
 
 ## Función <!-- #role -->
 
-The [Holy Warrior](../units/monastic-knight.md) tends the wounded: he rides up to an injured friendly unit and gives back its hit points with his mana, then moves on to the next one.
+El [guerrero santo](../units/monastic-knight.md) atiende a los heridos: cabalga hasta una unidad amiga herida, le devuelve puntos de vida con su maná y pasa a la siguiente.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click a wounded friendly unit (the healing cursor shows only over one).
-- **Target:** one of your own or an allied unit that has lost hit points. Machines and boats can't be healed (they are repaired, see [Repair (Character)](repair-character.md)), nor can units that refuse healing, such as the Archangel.
-- **Range:** he comes to within 5 m.
-- **Effect:** once a second he heals up to 15 hit points (25 after [Surgery](../upgrades/surgery.md)), never more than the unit has lost.
-- **Cost:** 10 mana for each second of healing. With too little mana he waits beside the unit until he has 10 again.
-- **Next patient:** when the unit is whole, he goes on by himself to the nearest wounded friendly unit within 30 m.
-- **Recharge:** his bar holds 30 mana (three heals) and refills by 2 every 1.9 s, so one heal about every 9.5 s once it is empty. Supply wagons don't refill it.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad amiga herida (el cursor muestra el símbolo de curar solo sobre ellas).
+- **Objetivo:** una unidad tuya o de un aliado que haya perdido puntos de vida. No se puede curar a las máquinas ni a los barcos (se reparan, véase [Reparar (unidad)](repair-character.md)), ni a las unidades que rechazan la curación, como el Arcángel.
+- **Alcance:** se acerca hasta 5 m.
+- **Efecto:** una vez por segundo cura hasta 15 puntos de vida (25 con [Cirugía](../upgrades/surgery.md)), nunca más de los que ha perdido la unidad.
+- **Coste:** 10 de maná por cada segundo de curación. Si le falta maná, espera junto a la unidad hasta que vuelve a tener 10.
+- **El siguiente paciente:** cuando la unidad está curada del todo, va por su cuenta a la unidad amiga herida más cercana en un radio de 30 m.
+- **Recarga:** su barra es de 30 de maná (tres curaciones) y se recarga 2 cada 1,9 s, es decir, una curación cada 9,5 s aproximadamente cuando está vacía. Los carros de suministros no la recargan.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,4 +38,4 @@ The [Holy Warrior](../units/monastic-knight.md) tends the wounded: he rides up t
 
 ## Consejos <!-- #tips -->
 
-- Research [Surgery](../upgrades/surgery.md): every heal gives 25 instead of 15 for the same mana.
+- Investiga [Cirugía](../upgrades/surgery.md): cada curación da 25 en lugar de 15 por el mismo maná.

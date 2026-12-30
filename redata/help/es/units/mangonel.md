@@ -32,26 +32,26 @@ blueprint: Mangonel
 
 ## Función <!-- #role -->
 
-The mangonel is the first siege catapult you can train, with no research: 200 hit points and a 30-point stone (40 to buildings) about every 7 seconds, from 15 m out to 90 m. It costs 200 food and 200 wood at the [Armoury](../buildings/armoury-stone.md). It can't enter forest or rocky ground.
+El mangonel es la primera catapulta que puedes entrenar, sin investigar nada: 200 puntos de vida y una piedra de 30 de daño (40 contra edificios) cada 7 segundos más o menos, con un alcance de 15 a 90 m. Cuesta 200 de comida y 200 de madera en la [armería](../buildings/armoury-stone.md). No puede entrar en bosques ni en terreno rocoso.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire (Mangonel)](../commands/fire-mangonel.md):** a target out of range makes it walk closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first three it throws about one stone every 19 seconds.
-- **Arrows** do it only a quarter of their damage; it even swings a 30-point blow at anyone who closes in.
+- **[Fuego (mangonel)](../commands/fire-mangonel.md):** si el objetivo está fuera de alcance, se acerca por sí solo. Cada piedra hiere además a todas las unidades a menos de 8 m del punto de impacto, también a las tuyas y a las de tus aliados: les hace una décima parte de su daño, menos la armadura de cada una.
+- **Munición:** con la barra de carga llena tiene tres piedras; la barra recupera alrededor de 1 punto por segundo, y mucho más deprisa cerca de un [carro de suministros](supply-wagon.md). Por eso, tras las tres primeras, lanza más o menos una piedra cada 19 segundos.
+- **Flechas:** solo le hacen una cuarta parte de su daño. Y a quien se acerque, el mangonel le responde incluso con un golpe de 30.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Other siege engines**, which the game rates as a siege weapon's best targets: rams, trebuchets, rocket launchers, siege towers.
-- **Towers and walls**: 40 structure a stone from beyond most towers' reach.
-- **Packed infantry**: 22 a stone through a [Spearman](spearman.md)'s front, plus the splash on his neighbours.
-- **Archers**, whose arrows hardly hurt it.
+- **Otras máquinas de asedio**, que el juego considera el mejor objetivo de un arma de asedio: arietes, trabuquetes, lanzacohetes y torres de asedio.
+- **Torres y muros:** 40 de solidez por piedra, desde más lejos de lo que alcanzan casi todas las torres.
+- **Infantería apiñada:** 22 por piedra a un [lancero](spearman.md) de frente, más el daño en área a los que tiene al lado.
+- **Arqueros**, cuyas flechas apenas le hacen daño.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow (armour 5 at the front, almost none behind), and it can't shoot anything closer than 15 m.
-- **Gunners and Dragoons**: bullets do 15 a shot.
-- **Its own side**: the splash hits your troops fighting near the target.
+- **Caballería:** un [caballero](knight.md) le hace 24 por golpe (armadura 5 en el frente, casi nada detrás), y el mangonel no puede disparar a nada que esté a menos de 15 m.
+- **Mosqueteros y dragones a caballo:** las balas le hacen 15 por disparo.
+- **Los suyos:** el daño en área alcanza a tus tropas si luchan cerca del objetivo.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -90,6 +90,6 @@ The mangonel is the first siege catapult you can train, with no research: 200 hi
 
 ## Consejos <!-- #tips -->
 
-- Keep it behind your troops: it cannot hit anything closer than 15 m.
-- Fire the first three stones at what matters most; then it slows down until a Supply Wagon refills it.
-- Guard it with spearmen against horsemen.
+- Mantenlo detrás de tus tropas: no puede alcanzar nada que esté a menos de 15 m.
+- Lanza las tres primeras piedras contra lo que más importe; después va más lento hasta que un carro de suministros lo recarga.
+- Protégelo de los jinetes con lanceros.

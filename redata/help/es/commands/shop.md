@@ -20,17 +20,17 @@ translation-of: 7fc8b2089f16
 
 ## Función <!-- #role -->
 
-Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to keep a [Shop](../buildings/shop-stone.md), turning your materials into gold. Right-click one of your shops that has no keeper; the cursor shows the shop cursor.
+Pone a un [campesino](../units/peasant.md) o un [mercader](../units/merchant.md) a atender una [tienda](../buildings/shop-stone.md), que convierte tus materiales en oro. Haz clic derecho en una de tus tiendas que no tenga tendero; el cursor muestra el símbolo de la tienda.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Shop of yours without a keeper. One keeper per shop: if it is taken, he goes to your nearest shop that has none, and gives up if there isn't one.
-- **Trade:** every 2.75 seconds the keeper takes 1 materials from your stock and makes 0.28 gold (a Merchant 0.42 gold).
-- **Load:** a peasant is full at 10 gold, about 36 rounds (100 seconds); a Merchant carries 20. He then takes the gold to your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way, and comes back.
-- **Bank:** if a [Bank](../buildings/bank.md) of yours or an ally's stands within 60 m (or nearer than the nearest Village), he stops there first and his gold counts 1.5 times.
-- **No materials:** when your materials run out, the keeper waits at the shop and checks every 5 seconds.
-- **Paused:** while the shop is [paused](pause-shopping.md), the keeper waits and uses nothing.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Objetivo:** una tienda tuya sin tendero. Hay un tendero por tienda: si está ocupada, va a la más cercana de las tuyas que no tenga, y desiste si no hay ninguna.
+- **Comercio:** cada 2,75 segundos, el tendero toma 1 de materiales de tus reservas y gana 0,28 de oro (un mercader, 0,42 de oro).
+- **Carga:** un campesino completa su carga con 10 de oro, unas 36 rondas (100 segundos); un mercader lleva 20. Después lleva el oro a tu residencia o [almacén](../buildings/warehouse-stone.md) más cercano, o a una [aldea](../buildings/village-wood.md) tuya que le pille de camino, y vuelve.
+- **Banco:** si hay un [banco](../buildings/bank.md) tuyo o de un aliado a menos de 60 m (o más cerca que la aldea más próxima), pasa primero por él y su oro cuenta 1,5 veces.
+- **Sin materiales:** cuando se te acaban los materiales, el tendero espera en la tienda y lo comprueba cada 5 segundos.
+- **En pausa:** mientras la tienda está [en pausa](pause-shopping.md), el tendero espera y no gasta nada.
+- **Límites:** una unidad [poseída](possess.md) no puede recibir la orden.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -46,5 +46,5 @@ Sets a [peasant](../units/peasant.md) or [Merchant](../units/merchant.md) to kee
 
 ## Consejos <!-- #tips -->
 
-- When a Shop is finished, one of its builders becomes its keeper by himself.
-- A Merchant earns half as much again as a peasant for the same materials; a Bank next to the shop multiplies that again.
+- Cuando se termina una tienda, uno de sus constructores se convierte por su cuenta en tendero.
+- Un mercader gana la mitad más que un campesino con los mismos materiales; un banco junto a la tienda multiplica todavía más esa ganancia.

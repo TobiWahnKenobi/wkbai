@@ -1,70 +1,70 @@
 ---
-title: Alignment and the five paths
+title: El alineamiento y las cinco sendas
 order: 60
 translation-of: d2c3b88f5d31
 ---
 
-# Alignment and the five paths <!-- #alignment-and-the-five-paths -->
+# El alineamiento y las cinco sendas <!-- #alignment-and-the-five-paths -->
 
-You don't choose a side at the start. Your **alignment** grows out of what you build. There are three ways of life, and each has its own buildings, units and powers:
+Al empezar no eliges bando. Tu **alineamiento** surge de lo que construyes. Hay tres formas de vida, y cada una tiene sus propios edificios, unidades y poderes:
 
-- **Imperial**: the church, monks, knights and the Archangel. The game set calls it *Celestial*.
-- **Renaissance**: mills, science, gunpowder and machines. The game set calls it *Technological*.
-- **Pagan**: the old gods, druids, beasts and demons.
+- **Imperial**: la iglesia, los monjes, los caballeros y el Arcángel. Los datos del juego la llaman *Celestial*.
+- **Renacentista**: molinos, ciencia, pólvora y máquinas. Los datos del juego la llaman *Technological*.
+- **Pagana**: los antiguos dioses, los druidas, las bestias y los demonios.
 
-Your headquarters shows the path you are on. It starts as a [Manor](../buildings/manor.md) and is rebuilt three times, each time as the Imperial, Renaissance or Pagan version of a **Keep**, a **Castle** and finally a **Palace**.
+Tu residencia muestra la senda que sigues. Empieza como [casa señorial](../buildings/manor.md) y se reconstruye tres veces, cada vez como la versión imperial, renacentista o pagana de un **torreón**, un **castillo** y, por último, un **palacio**.
 
-![The five paths and the buildings that make the Keep, Castle and Palace](../../img/mechanics/alignment-tree.svg)
+![Las cinco sendas y los edificios que dan lugar al torreón, el castillo y el palacio](../../img/mechanics/alignment-tree.svg)
 
-## The ladder <!-- #the-ladder -->
+## La escalera <!-- #the-ladder -->
 
-| Step | Imperial | Renaissance | Pagan |
+| Paso | Imperial | Renacentista | Pagano |
 |---|---|---|---|
-| Start, after a [Village](../buildings/village-wood.md) | [Church](../buildings/church-stone.md) | [Guildhall](../buildings/guildhall-stone.md) | [Maypole](../buildings/maypole.md) |
-| Manor → Keep | [Monastery](../buildings/monastery.md) | [Windmill](../buildings/windmill.md) or [Sawmill](../buildings/sawmill.md) | [Sacred Grove](../buildings/temple.md) |
-| Keep → Castle | [Cathedral](../buildings/cathedral-stone.md) | [Observatory](../buildings/observatory.md) (needs a Windmill or Sawmill) | [Temple of the Moon](../buildings/black-mass.md) |
-| Castle → Palace | [Statue of the Archangel](../buildings/michael-statue.md) (after the *Crusade* research at the Cathedral) | [University](../buildings/university.md) | [The Wickerman](../buildings/wickerman.md) |
+| Inicio, tras una [aldea](../buildings/village-wood.md) | [Iglesia](../buildings/church-stone.md) | [Casa de los gremios](../buildings/guildhall-stone.md) | [Árbol de mayo](../buildings/maypole.md) |
+| Casa señorial → Torreón | [Monasterio](../buildings/monastery.md) | [Molino de viento](../buildings/windmill.md) o [Aserradero](../buildings/sawmill.md) | [Arboleda sagrada](../buildings/temple.md) |
+| Torreón → Castillo | [Catedral](../buildings/cathedral-stone.md) | [Observatorio](../buildings/observatory.md) (necesita un molino de viento o un aserradero) | [Templo de la Luna](../buildings/black-mass.md) |
+| Castillo → Palacio | [Estatua del Arcángel](../buildings/michael-statue.md) (tras investigar la *Cruzada* en la catedral) | [Universidad](../buildings/university.md) | [El Hombre de mimbre](../buildings/wickerman.md) |
 
-- **The first one decides.** The first second-step building you finish turns the Manor into its kind of Keep; the first third-step building turns the Keep into its kind of Castle. Building another path's building later doesn't change the Keep or Castle again.
-- **Mixing is allowed at first.** You can have a Monastery and a Sacred Grove, or a Cathedral and an Observatory. The fourth step is where the paths close.
+- **El primero decide.** El primer edificio del segundo paso que terminas convierte la casa señorial en su tipo de torreón; el primero del tercer paso convierte el torreón en su tipo de castillo. Construir más tarde el edificio de otra senda no vuelve a cambiar el torreón ni el castillo.
+- **Al principio se puede mezclar.** Puedes tener un monasterio y una arboleda sagrada, o una catedral y un observatorio. En el cuarto paso es donde se cierran las sendas.
 
-## The five paths <!-- #the-five-paths -->
+## Las cinco sendas <!-- #the-five-paths -->
 
-The two mixed Palaces come from combining an Observatory with another path's third step:
+Los dos palacios mixtos salen de combinar un observatorio con el tercer paso de otra senda:
 
-| Path | Palace building | Needs | Palace you get |
+| Senda | Edificio del palacio | Necesita | Palacio que obtienes |
 |---|---|---|---|
-| **Imperial** | [Statue of the Archangel](../buildings/michael-statue.md) | Cathedral, Crusade | [Imperial Palace](../buildings/palace-celestial.md) |
-| **Imperial Renaissance** | [Scriptorium](../buildings/scriptorium.md) | Cathedral and Observatory | Imperial if your Castle is Imperial, else Renaissance |
-| **Renaissance** | [University](../buildings/university.md) | Observatory | [Renaissance Palace](../buildings/palace-tech.md) |
-| **Pagan Renaissance** | [Arcanum](../buildings/arcanum.md) | Temple of the Moon and Observatory | Pagan if your Castle is Pagan, else Renaissance |
-| **Pagan** | [The Wickerman](../buildings/wickerman.md) | Temple of the Moon | [Pagan Palace](../buildings/palace-pagan.md) |
+| **Imperial** | [Estatua del Arcángel](../buildings/michael-statue.md) | Catedral, Cruzada | [Palacio imperial](../buildings/palace-celestial.md) |
+| **Renacentista imperial** | [Scriptorium](../buildings/scriptorium.md) | Catedral y observatorio | Imperial si tu castillo es imperial; si no, renacentista |
+| **Renacentista** | [Universidad](../buildings/university.md) | Observatorio | [Palacio renacentista](../buildings/palace-tech.md) |
+| **Renacentista pagano** | [Arcanum](../buildings/arcanum.md) | Templo de la Luna y observatorio | Pagano si tu castillo es pagano; si no, renacentista |
+| **Pagano** | [El Hombre de mimbre](../buildings/wickerman.md) | Templo de la Luna | [Palacio pagano](../buildings/palace-pagan.md) |
 
-## What closes <!-- #what-closes -->
+## Lo que se cierra <!-- #what-closes -->
 
-Building one path's buildings takes others away, some for good, some only while the building stands:
+Construir los edificios de una senda te quita otros, algunos para siempre y otros solo mientras el edificio siga en pie:
 
-- **Cathedral or Temple of the Moon:** no University.
-- **Observatory:** no Statue of the Archangel or Inquisitor; no Imperial Archers, Imperial Knights, Imperial Pikemen or Imperial War Elephants; no Warriors of the Sun. No Wickerman while it stands.
-- **Statue of the Archangel:** no Scriptorium, University, Observatory or Bank; no Dragoons.
-- **University:** no Statue of the Archangel, Scriptorium, Arcanum, Wickerman, Cathedral, Temple of the Moon, stone fort or Hell's Barracks; no Dragoons, Fomorian Beasts or DeathWyrms.
-- **Scriptorium:** no Statue of the Archangel, Arcanum, University or Wickerman; no Rocket Launchers.
-- **Arcanum:** no Statue of the Archangel, Scriptorium, University or Wickerman; no Warriors of the Sun or Rocket Launchers.
-- **Cathedral and Temple of the Moon** also shut out the Rocket Launcher and the Galleass.
+- **Catedral o templo de la Luna:** sin universidad.
+- **Observatorio:** sin estatua del Arcángel ni inquisidor; sin arqueros imperiales, caballeros imperiales, piqueros imperiales ni elefantes de guerra imperiales; sin guerreros del sol. Sin Hombre de mimbre mientras siga en pie.
+- **Estatua del Arcángel:** sin Scriptorium, universidad, observatorio ni banco; sin dragones a caballo.
+- **Universidad:** sin estatua del Arcángel, Scriptorium, Arcanum, Hombre de mimbre, catedral, templo de la Luna, fortaleza santa ni cuartel del infierno; sin dragones a caballo, bestias fomorianas ni gusanos de la muerte.
+- **Scriptorium:** sin estatua del Arcángel, Arcanum, universidad ni Hombre de mimbre; sin lanzacohetes.
+- **Arcanum:** sin estatua del Arcángel, Scriptorium, universidad ni Hombre de mimbre; sin guerreros del sol ni lanzacohetes.
+- **La catedral y el templo de la Luna** excluyen además el lanzacohetes y la galeaza.
 
-A button whose building is ruled out shows its ghost icon with the reason in its tooltip.
+Un botón cuyo edificio está descartado muestra su icono atenuado, con el motivo en la descripción emergente.
 
-## What each step brings <!-- #what-each-step-brings -->
+## Lo que aporta cada paso <!-- #what-each-step-brings -->
 
-Each step opens units, research and powers of its own; the building pages list them. A few examples:
+Cada paso da acceso a sus propias unidades, investigaciones y poderes; las páginas de los edificios los enumeran. Algunos ejemplos:
 
-- The Monastery, Sacred Grove and Sawmill each open the second tier of armour and weapons; the University the third ([training and research](upgrades-and-research.md#armour-and-weapons)).
-- The Cathedral opens the Bishop and the Crusade; the Statue of the Archangel the Inquisitor.
-- The Sacred Grove opens heavy horsemen and mounted bowwomen; the Hall of Warriors Pagan spearwomen and archers.
-- The University opens Gunners; the Arcanum the elementals and the Dark Portal.
+- El monasterio, la arboleda sagrada y el aserradero dan acceso cada uno al segundo nivel de armaduras y armas; la universidad, al tercero ([entrenamiento e investigación](upgrades-and-research.md#armour-and-weapons)).
+- La catedral da acceso al obispo y a la Cruzada; la estatua del Arcángel, al inquisidor.
+- La arboleda sagrada da acceso a los jinetes pesados y a las arqueras a caballo; el salón de los guerreros, a las lanceras y arqueras paganas.
+- La universidad da acceso a los mosqueteros; el Arcanum, a los elementales y al portal oscuro.
 
-## In the campaign <!-- #in-the-campaign -->
+## En la campaña <!-- #in-the-campaign -->
 
-In the [Kingmaker campaign](campaign.md) each building also needs enough **Advances** of its kind: Imperial, Renaissance or Pagan. A Monastery, Sacred Grove, Windmill or Sawmill needs 1; a Cathedral, Temple of the Moon, Observatory or Bank 2; a University or Wickerman 3. The Scriptorium needs 2 Imperial and 2 Renaissance, the Arcanum 2 Pagan and 2 Renaissance. You earn Advances by conquering provinces. In skirmish and multiplayer they don't apply.
+En la [campaña Kingmaker](campaign.md), cada edificio necesita además suficientes **avances** de su clase: imperiales, renacentistas o paganos. Un monasterio, una arboleda sagrada, un molino de viento o un aserradero necesitan 1; una catedral, un templo de la Luna, un observatorio o un banco, 2; una universidad o un Hombre de mimbre, 3. El Scriptorium necesita 2 imperiales y 2 renacentistas; el Arcanum, 2 paganos y 2 renacentistas. Los avances se ganan conquistando provincias. En escaramuza y multijugador no se aplican.
 
-![The build menu's Alignment tab with some buildings ruled out](shot:mech-alignment-menu)
+![La pestaña de edificios de alineamiento del menú de construcción, con algunos edificios descartados](shot:mech-alignment-menu)

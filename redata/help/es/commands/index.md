@@ -1,16 +1,16 @@
 ---
-title: Commands
+title: Órdenes
 order: 53
 translation-of: f1c31c287ddf
 ---
 
-# Commands <!-- #commands -->
+# Órdenes <!-- #commands -->
 
-Every order and button that units and buildings offer. Some have a button of their own; others are given with the mouse, usually a right-click on the target (see [Orders](../controls/orders.md)). Training a unit, putting up a building and buying research are buttons too: their pages are the [unit](../units/index.md), [building](../buildings/index.md) and [upgrade](../upgrades/index.md) pages.
+Todas las órdenes y los botones que ofrecen las unidades y los edificios. Algunas tienen botón propio; otras se dan con el ratón, normalmente con un clic derecho sobre el objetivo (véase [Dar órdenes](../controls/orders.md)). Entrenar una unidad, levantar un edificio y pagar una investigación también son botones: sus páginas están entre las de [unidades](../units/index.md), [edificios](../buildings/index.md) y [mejoras](../upgrades/index.md).
 
-![An archer selected: its command buttons round the selection panel](shot:gamedata-commands)
+![Un arquero seleccionado: sus botones de orden alrededor del panel de selección](shot:gamedata-commands)
 
-Spells, prayers and acts of God draw on a charge that refills over time; their buttons stay grey until there is enough.
+Los hechizos, las oraciones y los Actos de Dios gastan una carga que se recupera con el tiempo; sus botones siguen en gris hasta que hay suficiente.
 
 <!-- gen:index -->
 ## Movimiento y combate
@@ -54,6 +54,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Borrar línea de suministro](clear-supply-route.md) | sí | [Aldea](../buildings/village-wood.md), [Puerto](../buildings/dock-wood.md) |
 | [Cambiar mercancías por oro](convert-goods-to-gold.md) | no | [Mercader](../units/merchant.md) |
 | [Comerciar en la tienda](shop.md) | sí | [Campesino](../units/peasant.md), [Mercader](../units/merchant.md) |
+| [Dejar de comerciar en la tienda](pause-shopping.md) | sí | [Tienda](../buildings/shop-stone.md) |
 | [Desactivar](defuse-mine.md) | no | [Zapador](../units/sapper.md) |
 | [Entregar recursos (a un edificio)](deliver-resources-to-deliverable-building.md) | no | [Campesino](../units/peasant.md), [Carreta](../units/cart.md), [Carro de suministros](../units/supply-wagon.md), [Mercader](../units/merchant.md) |
 | [Entregar recursos (carreta, vuelta a la aldea)](cart-deliver-resources-to-deliverable-building-and-return-to-village.md) | no | [Carreta](../units/cart.md) |
@@ -66,14 +67,13 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Granja](farm.md) | sí | [Campesino](../units/peasant.md) |
 | [Llevar los recursos de la aldea a las reservas](transport-resources-from-village-to-global-stocks.md) | no | [Carreta](../units/cart.md) |
 | [Mina explosiva](detonate-mine.md) | sí | [Zapador](../units/sapper.md) |
-| [Reanudar el comercio en la tienda](continue-shopping.md) | sí | [Tienda](../buildings/shop-stone.md) |
 | [Recoger el saco de recursos (bárbaro vandavar)](vandavar-pick-up-sack.md) | no | [Bárbaro vandavar](../units/vandavar.md) |
 | [Recoger el saco de recursos (campesino)](peasant-pick-up-sack.md) | no | [Campesino](../units/peasant.md) |
 | [Recoger el saco de recursos (carro de suministros)](supply-wagon-pick-up-sack.md) | no | [Carro de suministros](../units/supply-wagon.md) |
 | [Recoger materiales](chop-tree.md) | sí | [Campesino](../units/peasant.md) |
 | [Repartir raciones (carro de suministros)](supply.md) | sí | [Carro de suministros](../units/supply-wagon.md) |
 | [Reponer munición](resupply.md) | no | 15 unidades |
-| [Suspender el comercio en la tienda](pause-shopping.md) | sí | [Tienda](../buildings/shop-stone.md) |
+| [Seguir comerciando en la tienda](continue-shopping.md) | sí | [Tienda](../buildings/shop-stone.md) |
 | [Tomar la carreta](take-cart.md) | no | 28 unidades |
 
 ## Edificios y guarniciones

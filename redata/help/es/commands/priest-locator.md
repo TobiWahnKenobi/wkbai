@@ -12,13 +12,13 @@ translation-of: ecb5c6b47c2a
 
 ## Función <!-- #role -->
 
-Shows you where all your [Priests](../units/priest.md) are, so you can find them on the map.
+Te muestra dónde están todos tus [sacerdotes](../units/priest.md) para que los encuentres en el mapa.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select your [Church](../buildings/church-stone.md) and click the button.
-- **What happens:** a white circle shrinks onto each of your Priests on the minimap, for 2 seconds. It shows every one you own, wherever it is.
-- It doesn't select them or move the camera.
+- **Cómo darla:** selecciona tu [iglesia](../buildings/church-stone.md) y haz clic en el botón.
+- **Qué ocurre:** durante 2 segundos, un círculo blanco se cierra sobre cada uno de tus sacerdotes en el minimapa. Muestra todos los que tienes, estén donde estén.
+- No los selecciona ni mueve la cámara.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Shows you where all your [Priests](../units/priest.md) are, so you can find them
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

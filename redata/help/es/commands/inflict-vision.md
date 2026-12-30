@@ -12,16 +12,16 @@ translation-of: 0982e3e19c80
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): point at one enemy unit or building, and for a few seconds you see every soldier its owner has, wherever they are on the map.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): señala una unidad o un edificio enemigos y, durante unos segundos, verás a todos los soldados de su dueño, estén donde estén en el mapa.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. It only chooses which enemy player you spy on.
-- **Range:** the bishop walks to within 100 m.
-- **Effect:** every military unit of the target's owner shows through the fog of war for 10 s, with the ground 30 m around each one. Peasants and buildings are not shown.
-- **Cost:** 100 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos (el cursor cambia sobre un objetivo cuando hay suficiente devoción). Con el clic derecho nunca se lanza.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo. Solo sirve para elegir a qué jugador enemigo espías.
+- **Alcance:** el obispo se acerca hasta 100 m.
+- **Efecto:** todas las unidades militares del dueño del objetivo se ven a través de la niebla de guerra durante 10 s, junto con los 30 m de terreno que rodean a cada una. Los campesinos y los edificios no se muestran.
+- **Coste:** 100 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): point at one enem
 
 ## Consejos <!-- #tips -->
 
-- The cheapest Act of God, and the only one with no upgrade to wait for. Before the [Crusade](../upgrades/crusade.md) a Cathedral gains no piety by itself, but holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) can fill it to exactly 100.
-- Cast it before an attack to see where the enemy army is gathering.
+- Es el Acto de Dios más barato y el único que no exige ninguna mejora. Antes de la [Cruzada](../upgrades/crusade.md), una catedral no gana devoción por sí sola, pero los clérigos que rezan en ella ([Rezar por la virtud](pray-for-righteousness.md)) pueden llenarla justo hasta 100.
+- Lánzalo antes de un ataque para ver dónde se reúne el ejército enemigo.

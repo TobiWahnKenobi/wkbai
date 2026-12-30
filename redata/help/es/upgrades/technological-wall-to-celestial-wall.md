@@ -16,7 +16,7 @@ translation-of: bf16a3ee390f
 
 ## Función <!-- #role -->
 
-The last wall research at the Guildhall: your walls become the strongest kind, the [Imperial walls](../buildings/celestial-wall.md). It needs a Cathedral.
+La última investigación de murallas de la casa de los gremios: tus muros pasan a ser del tipo más fuerte, la [muralla](../buildings/celestial-wall.md) imperial. Necesita una catedral.
 
 ## Se investiga en <!-- #researched-at -->
 

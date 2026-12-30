@@ -21,7 +21,7 @@ translation-of: d19de4f90025
 
 ## Función <!-- #role -->
 
-A Cathedral research in stonework that unlocks the [stone fort](../buildings/fort-stone.md) and the upgrade from wooden to stone fort.
+Investigación de la catedral sobre cantería que desbloquea la [fortaleza santa](../buildings/fort-stone.md) y la mejora del fuerte de madera a fortaleza santa.
 
 ## Se investiga en <!-- #researched-at -->
 

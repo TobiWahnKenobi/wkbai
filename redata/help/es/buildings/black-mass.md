@@ -27,21 +27,21 @@ blueprint: Black Mass
 
 ## Función <!-- #role -->
 
-The Temple of the Moon trains arch druids and researches the [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md), the [Ghost Army](../upgrades/ghost-army.md) and the [Charm of Madness](../upgrades/charm-of-madness.md). It turns your Keep into the Pagan Castle and unlocks the Hall of Warriors, the Arcanum and the Wickerman.
+El templo de la Luna entrena archidruidas e investiga [Invocar a los fomorianos](../upgrades/sacrifice-for-the-formorians.md), el [ejército fantasma](../upgrades/ghost-army.md) y el [hechizo de locura](../upgrades/charm-of-madness.md). Convierte tu torreón en el castillo pagano y da acceso al salón de los guerreros, al Arcanum y al Hombre de mimbre.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** arch druids; researches the Fomorians, the Ghost Army and the Charm of Madness (see the list below).
-- **Charge.** It gathers power, 2 every 1.9 seconds, up to 300 (about 5 minutes from empty). [Charm of Madness](../commands/charm-of-madness.md) uses all 300.
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time. [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) takes 300 seconds.
-- **Pagan Castle:** finishing it turns your Keep into the Pagan Castle.
+- **Entrena** archidruidas; investiga los fomorianos, el ejército fantasma y el hechizo de locura (consulta la lista de abajo).
+- **Carga.** Acumula poder, 2 cada 1,9 segundos, hasta 300 (unos 5 minutos si parte de cero). El [hechizo de locura](../commands/charm-of-madness.md) gasta los 300.
+- **Sacrificios:** mientras haya en curso uno de sus sacrificios, selecciona campesinos y haz clic derecho en el edificio ([Sacrificio al Hombre de mimbre](../commands/wickerman-sacrifice.md)). Cada campesino quemado resta 10 segundos. [Invocar a los fomorianos](../upgrades/sacrifice-for-the-formorians.md) tarda 300 segundos.
+- **Castillo pagano:** al terminarlo, tu torreón se convierte en el castillo pagano.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 1000.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -72,4 +72,4 @@ The Temple of the Moon trains arch druids and researches the [Summon the Fomoria
 
 ## Consejos <!-- #tips -->
 
-- [Charm of Madness](../commands/charm-of-madness.md) is cast from the building itself once researched.
+- Una vez investigado, el [hechizo de locura](../commands/charm-of-madness.md) se lanza desde el propio edificio.

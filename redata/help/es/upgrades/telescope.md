@@ -21,7 +21,7 @@ translation-of: dbe241a00e1f
 
 ## Función <!-- #role -->
 
-An Observatory research for your [scouts](../units/scout.md): a scout that stands still raises its telescope and sees twice as far, 200 m. Other units see no further.
+Investigación del observatorio para tus [exploradores](../units/scout.md): un explorador que está quieto saca el catalejo y ve el doble de lejos, 200 m. Las demás unidades no ven más lejos.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ An Observatory research for your [scouts](../units/scout.md): a scout that stand
 
 ## Consejos <!-- #tips -->
 
-- Cheap (100 gold) and useful on large maps, if you keep a few scouts posted.
+- Es barata (100 de oro) y útil en mapas grandes, si mantienes apostados a unos cuantos exploradores.

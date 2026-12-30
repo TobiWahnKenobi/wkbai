@@ -8,15 +8,15 @@ translation-of: 7ad62588ae84
 
 ## Función <!-- #role -->
 
-Takes over a building that the map has made capturable, by walking a unit up to it. Right-click it; the cursor shows the capture sign over a target you can take.
+Se apodera de un edificio que el mapa ha hecho capturable acercando una unidad a él. Haz clic derecho en él; el cursor muestra el símbolo de captura sobre los objetivos que puedes tomar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an object marked as capturable that isn't yours already. No unit or building of the game is capturable by itself: only a map can mark one so. On most maps the capture cursor never shows.
-- **Range:** the unit walks to within 5 m, and the target becomes yours.
-- **King of the Hill:** the game's King of the Hill rules use it. A hill building you capture adds its victory points to your score every second.
-- **Valhalla flags** are not taken with this command: a flag goes to the side whose units are near it alone, and turns neutral while units of two sides are near it ([Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode)).
-- **Who:** nearly every land unit, peasants and siege engines too.
+- **Objetivo:** un objeto marcado como capturable que no sea ya tuyo. Ninguna unidad ni edificio del juego es capturable de por sí: solo un mapa puede marcarlos así. En la mayoría de los mapas, el cursor de captura no aparece nunca.
+- **Alcance:** la unidad se acerca a menos de 5 m y el objetivo pasa a ser tuyo.
+- **Rey de la colina:** la usan las reglas de Rey de la colina (King of the Hill) del juego. Un edificio de colina que captures suma cada segundo sus puntos de victoria a tu marcador.
+- **Las banderas de Valhalla** no se toman con esta orden: una bandera pasa al bando cuyas unidades sean las únicas cerca de ella, y se vuelve neutral mientras haya cerca unidades de dos bandos ([modo Valhalla](../mechanics/victory-conditions.md#valhalla-mode)).
+- **Quién:** casi todas las unidades terrestres, también los campesinos y las máquinas de asedio.
 
 ## Disponible en <!-- #offered-by -->
 

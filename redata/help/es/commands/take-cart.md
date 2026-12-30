@@ -8,13 +8,13 @@ translation-of: 95fa3886fd9a
 
 ## Función <!-- #role -->
 
-A unit takes over a cart whose driver has been killed and drives it for you. Right-click the driverless cart; the cursor shows the mount cursor.
+Una unidad se hace cargo de una carreta cuyo conductor ha muerto y la conduce para ti. Haz clic derecho en la carreta sin conductor; el cursor muestra el símbolo de montar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a cart without a driver, anyone's.
-- **Effect:** the unit walks up to the cart and becomes its driver. The cart becomes your [Cart](../units/cart.md) at full health, and the unit itself is gone. Whatever goods the unit carried go into the cart (stone as 2 materials).
-- **Who:** peasants, sappers, spies, scouts and most foot and mounted soldiers.
+- **Objetivo:** una carreta sin conductor, sea de quien sea.
+- **Efecto:** la unidad llega hasta la carreta y se convierte en su conductor. La carreta pasa a ser una [carreta](../units/cart.md) tuya con toda su vida, y la unidad deja de existir como tal. Las mercancías que llevaba la unidad pasan a la carreta (la piedra, como 2 de materiales).
+- **Quién:** campesinos, zapadores, espías, exploradores y la mayoría de los soldados de a pie y a caballo.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -28,4 +28,3 @@ A unit takes over a cart whose driver has been killed and drives it for you. Rig
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

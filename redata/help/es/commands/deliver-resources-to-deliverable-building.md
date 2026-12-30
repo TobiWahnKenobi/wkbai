@@ -8,15 +8,15 @@ translation-of: 29e414bb03bd
 
 ## Función <!-- #role -->
 
-Carries what a unit holds to a building that takes goods. Gatherers do it by themselves when their load is full; you can also right-click one of your stores while the unit carries something (the cursor shows the delivery cursor).
+Lleva lo que carga una unidad a un edificio que recibe mercancías. Los recolectores lo hacen por sí solos cuando completan la carga; también puedes hacer clic derecho en uno de tus depósitos mientras la unidad lleva algo (el cursor muestra el símbolo de entrega).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Where to:** your [Manor](../buildings/manor.md) (or Keep, Castle, Palace), a [Warehouse](../buildings/warehouse-stone.md) or a [Village](../buildings/village-wood.md). The unit always heads for the nearest of these, whichever you clicked.
-- **Into the stock:** at a Manor-type building or a Warehouse the goods go straight into your stock. At a Village they stay in the village's own store until a [Cart](../units/cart.md) takes them on ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **What arrives:** wood and gold as they are; each stone as 2 materials; food less the share your army eats ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)). When your army eats more than your farmers support, a sign appears over the delivering peasant.
-- **Unloading:** the unit puts everything down at once. A gatherer then goes back to his work; given on its own, the order ends there.
-- **Day of rest:** each delivery counts towards a peasant's seventh trip ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Adónde:** a tu [casa señorial](../buildings/manor.md) (o torreón, castillo o palacio), a un [almacén](../buildings/warehouse-stone.md) o a una [aldea](../buildings/village-wood.md). La unidad siempre va al más cercano, hagas clic en el que hagas clic.
+- **A las reservas:** en la residencia o en un almacén, las mercancías pasan directamente a tus reservas. En una aldea se quedan en las reservas de la propia aldea hasta que se las lleva una [carreta](../units/cart.md) ([Llevar los recursos](transport-resources-from-village-to-global-stocks.md)).
+- **Lo que llega:** la madera y el oro, tal cual; cada piedra, como 2 materiales; la comida, menos la parte que consume tu ejército ([la penalización por consumo](../mechanics/population-and-food.md#the-upkeep-penalty)). Cuando tu ejército come más de lo que mantienen tus granjeros, aparece un símbolo sobre el campesino que entrega.
+- **Descarga:** la unidad lo deja todo de una vez. Un recolector vuelve después a su trabajo; si la has dado tú aparte, la orden acaba ahí.
+- **Día de descanso:** cada entrega cuenta para el séptimo viaje del campesino ([la iglesia y el árbol de mayo](../mechanics/peasants-and-work.md#church-and-maypole)).
 
 ## Disponible en <!-- #offered-by -->
 

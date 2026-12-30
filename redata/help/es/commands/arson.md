@@ -8,16 +8,16 @@ translation-of: f8ca37e3e33a
 
 ## Función <!-- #role -->
 
-Sets an enemy building on fire. [Spies](../units/spy.md), [Mercenaries](../units/mercenary.md), [Barbarians](../units/barbarian.md) and [Vandavar Barbarians](../units/vandavar.md) can do it.
+Prende fuego a un edificio enemigo. Pueden hacerlo los [espías](../units/spy.md), los [mercenarios](../units/mercenary.md), los [bárbaros](../units/barbarian.md) y los [bárbaros vandavar](../units/vandavar.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click an enemy building that is still standing. The cursor shows the arson sign.
-- **Formations:** a formation breaks up, and every member goes to burn the target.
-- **Time:** the unit goes right up to the building and works on it for 15 seconds; a bar counts down.
-- **Effect:** a building not yet on fire catches fire and loses 5 strength at once. Its owner gets an orange circle on his minimap and a warning sound. A building already burning burns harder, up to the fire's maximum. The fire then keeps damaging it (see [Fire](../mechanics/buildings-and-construction.md#fire)).
-- **Spies:** for 8 seconds after a spy sets a fire, computer players' defences can notice him, disguise or not.
-- **Counter:** peasants on [Extinguish Fire](extinguish.md) put fires out.
+- **Cómo darla:** selecciona las unidades y haz clic derecho en un edificio enemigo que siga en pie. El cursor muestra el símbolo de incendio.
+- **Formaciones:** la formación se deshace y todos sus miembros van a quemar el objetivo.
+- **Tiempo:** la unidad se pega al edificio y trabaja en él durante 15 segundos; una barra muestra la cuenta atrás.
+- **Efecto:** si el edificio aún no ardía, se incendia y pierde 5 puntos de solidez al instante. Su dueño ve un círculo naranja en el minimapa y oye un aviso. Si ya ardía, arde con más fuerza, hasta la intensidad máxima del fuego. Después, el fuego sigue dañándolo (véase [Fuego](../mechanics/buildings-and-construction.md#fire)).
+- **Espías:** durante 8 segundos después de que un espía provoque un incendio, las defensas de los jugadores IA pueden descubrirlo, vaya disfrazado o no.
+- **Contramedida:** los campesinos con [Apagar el fuego](extinguish.md) extinguen los incendios.
 
 ## Disponible en <!-- #offered-by -->
 

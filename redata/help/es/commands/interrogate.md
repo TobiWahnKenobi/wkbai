@@ -8,16 +8,16 @@ translation-of: 170e20a480df
 
 ## Función <!-- #role -->
 
-Opens a supply crate. Right-click the crate; the cursor shows the talk sign over something that can be opened or spoken to.
+Abre una caja de suministros. Haz clic derecho en la caja; el cursor muestra el símbolo de hablar sobre todo lo que se puede abrir o a quien se puede hablar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** anything marked as ready to talk. In the game's own rules that is the supply crate; a campaign or custom map may mark other things.
-- **Range:** the unit walks to within 12 m.
-- **Crates:** in Valhalla games and skirmish campaign levels, a crate sits at a random place, and every 300 s it is replaced by a new one somewhere else. The first unit to reach it opens it; it can't be opened twice.
-- **What's inside**, by chance:
-  - **24 times in 25**, something joins your side: a siege engine (1 in 5: a [Mangonel](../units/mangonel.md) most often, else a [Bombard](../units/bombard.md) or a [Rocket Launcher](../units/rocket-launcher.md)), a monster (1 in 5: [Imperial War Elephant](../units/war-elephant.md), [Fomorian Beast](../units/rock-thrower.md), [Behemoth](../units/behemoth.md), [Spider Demon](../units/horde-spewer.md) or [DeathWyrm](../units/infernal-engine.md), the Spider Demon twice as likely), or 6 to 12 soldiers of one kind (3 in 5: [Warriors of the Sun](../units/pagan-pikeman.md), [Huntresses of the Sun](../units/pagan-archer-upgrade.md), [Imperial Pikemen](../units/man-at-arms.md), [Imperial Archers](../units/celestial-archer.md), [Gunners](../units/gunner.md), [War Riders](../units/heavy-horseman-upgrade.md) or [Imperial Knights](../units/celestial-knight.md)).
-  - **1 time in 25**, a trap: the crate blows up in fire and hurts your units within 10 m, or the five units nearest to it, of any side, turn into chickens or sheep.
+- **Objetivo:** todo lo que esté marcado como dispuesto a hablar. En las reglas del propio juego es la caja de suministros; una campaña o un mapa personalizado pueden marcar otras cosas.
+- **Alcance:** la unidad se acerca hasta 12 m.
+- **Cajas:** en las partidas Valhalla y en los niveles de escaramuza de la campaña hay una caja en un lugar al azar, y cada 300 s la sustituye otra nueva en un sitio distinto. La abre la primera unidad que llega; no se puede abrir dos veces.
+- **Qué hay dentro**, según la suerte:
+  - **24 de cada 25 veces**, algo se une a tu bando: una máquina de asedio (1 de cada 5: casi siempre un [mangonel](../units/mangonel.md) y, si no, una [bombarda](../units/bombard.md) o un [lanzacohetes](../units/rocket-launcher.md)), un monstruo (1 de cada 5: un [elefante de guerra imperial](../units/war-elephant.md), una [bestia fomoriana](../units/rock-thrower.md), un [behemot](../units/behemoth.md), un [demonio araña](../units/horde-spewer.md) o un [gusano de la muerte](../units/infernal-engine.md); el demonio araña, con el doble de probabilidad) o de 6 a 12 soldados de un mismo tipo (3 de cada 5: [guerreros del sol](../units/pagan-pikeman.md), [cazadoras del sol](../units/pagan-archer-upgrade.md), [piqueros imperiales](../units/man-at-arms.md), [arqueros imperiales](../units/celestial-archer.md), [mosqueteros](../units/gunner.md), [jinetes de guerra](../units/heavy-horseman-upgrade.md) o [caballeros imperiales](../units/celestial-knight.md)).
+  - **1 de cada 25 veces**, es una trampa: la caja estalla en llamas y hiere a tus unidades a menos de 10 m, o las cinco unidades más cercanas a ella, de cualquier bando, se convierten en gallinas u ovejas.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Opens a supply crate. Right-click the crate; the cursor shows the talk sign over
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

@@ -27,22 +27,22 @@ blueprint: Village Wood
 
 ## Función <!-- #role -->
 
-The Village is a small settlement of peasants away from the Manor. It trains peasants and carts, takes in goods gathered nearby and sends them home by cart. Most other buildings need a Village first.
+La aldea es un pequeño asentamiento de campesinos lejos de la casa señorial. Entrena campesinos y carretas, recibe las mercancías recogidas en los alrededores y las envía a casa en carreta. La mayoría de los demás edificios necesitan antes una aldea.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Store:** peasants working nearby deliver here instead of walking home. The goods stay in the Village's own store.
-- **Cart:** when it is finished, the nearest Manor sends it a [Cart](../units/cart.md) for free. The cart carries up to 500 at a time to your stock ([carrying and delivering](../mechanics/resources.md#carrying-and-delivering)).
-- **Trains** peasants and carts.
-- **Losses:** destroyed while holding goods, it leaves them on the ground as sacks that anyone's peasants can pick up.
-- **Supply line:** [Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
+- **Almacén:** los campesinos que trabajan cerca entregan aquí en vez de volver andando a casa. Las mercancías se quedan en el almacén propio de la aldea.
+- **Carreta:** cuando está terminada, la casa señorial más cercana le envía gratis una [carreta](../units/cart.md). La carreta lleva hasta 500 de una vez a tus reservas ([carga y entrega](../mechanics/resources.md#carrying-and-delivering)).
+- **Entrena** campesinos y carretas.
+- **Pérdidas:** si la destruyen con mercancías dentro, estas quedan en el suelo en sacos que pueden recoger los campesinos de cualquiera.
+- **Línea de suministro:** [Establecer una línea de suministro por tierra](../commands/set-up-overland-supply-route.md) fija una ruta de carretas.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 400.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 15 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -73,7 +73,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 
 ## Consejos <!-- #tips -->
 
-- Build Villages next to good farmland, woods or mines to save walking.
-- Carts carry the Village's goods to your stocks: protect the road.
-- Don't let a Village fill up far from home: what it holds is lost to the enemy if it falls.
-- Unlocks the Farm, Barracks, Stables, Church, Maypole, Guildhall, Shop and Dock.
+- Construye aldeas junto a buenas tierras de cultivo, bosques o minas para ahorrar camino.
+- Las carretas llevan las mercancías de la aldea a tus reservas: protege el camino.
+- No dejes que una aldea se llene lejos de casa: si cae, el enemigo se queda con lo que guarda.
+- Da acceso a la granja, el cuartel, el establo, la iglesia, el árbol de mayo, la casa de los gremios, la tienda y el puerto.

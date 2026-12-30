@@ -30,21 +30,21 @@ blueprint: Merchant
 
 ## Función <!-- #role -->
 
-The merchant turns your wood into gold. Trained at the [Warehouse](../buildings/warehouse-stone.md) for 100 food and 20 gold, it works a [Shop](../buildings/shop-stone.md) half as well again as a peasant does, then carries the money home. It has 80 hit points and no real fighting value.
+El mercader convierte tu madera en oro. Se entrena en el [almacén](../buildings/warehouse-stone.md) por 100 de comida y 20 de oro, atiende una [tienda](../buildings/shop-stone.md) donde rinde la mitad más que un campesino, y luego lleva el dinero a casa. Tiene 80 puntos de vida y no vale para combatir.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Trade at Shop](../commands/shop.md):** at one of your own Shops that nobody else is using, each round of trade (about 2.75 seconds) uses 1 wood from your stock and earns 0.42 gold (a peasant earns 0.28). The merchant carries up to 20 gold, about 48 wood's worth.
-- **Banks:** on the way home it stops at your [Bank](../buildings/bank.md) if one is within 60 m (or nearer than the Village), which raises the load by half, to 30 gold.
-- It stops when you run out of wood or the Shop is paused.
+- **[Comerciar en la tienda](../commands/shop.md):** en una tienda tuya que nadie más esté usando, cada ronda de comercio (unos 2,75 segundos) gasta 1 de madera de tus reservas y da 0,42 de oro (un campesino gana 0,28). El mercader lleva hasta 20 de oro, lo que equivale a unos 48 de madera.
+- **Bancos:** de camino a casa se detiene en tu [banco](../buildings/bank.md) si hay uno a menos de 60 m (o más cerca que la aldea), y así su carga aumenta en la mitad, hasta 30 de oro.
+- Se detiene cuando te quedas sin madera o la tienda está en pausa.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- Nothing: it fights only to defend itself (8-point blows).
+- Nada: solo lucha para defenderse (golpes de 8).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Everything.** Raiders and light cavalry kill merchants quickly, and the [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make them flee.
+- **Todo.** Los saqueadores y la caballería ligera matan enseguida a los mercaderes, y el [Arcángel](michael.md), [Abadón](abaddon.md) y el [behemot](behemoth.md) los ponen en fuga.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -83,6 +83,6 @@ The merchant turns your wood into gold. Trained at the [Warehouse](../buildings/
 
 ## Consejos <!-- #tips -->
 
-- Merchants are a steady source of gold when your mines run dry, as long as you have wood to spare.
-- Build a Bank close to your Shops: it adds half to every load.
-- Keep their route short and away from enemy patrols.
+- Los mercaderes son una fuente constante de oro cuando se agotan tus minas, siempre que te sobre madera.
+- Construye un banco cerca de tus tiendas: añade la mitad a cada carga.
+- Procura que su ruta sea corta y quede lejos de las patrullas enemigas.

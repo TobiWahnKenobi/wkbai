@@ -8,16 +8,16 @@ translation-of: a83229237e53
 
 ## Función <!-- #role -->
 
-Sends units on board one of your [Cogs](../units/cog.md): right-click the Cog. The cursor shows the boarding sign while it has room.
+Embarca unidades en una de tus [cocas](../units/cog.md): haz clic derecho en la coca. El cursor muestra el símbolo de embarque mientras quede sitio.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Cog of yours with room. A Cog carries a load of 40; what each unit weighs is on [Ships](../mechanics/naval.md#carrying-troops).
-- **Pick-up:** the Cog sails to the shore within 6 m of the first unit sent to board. The units walk to where it lands and get on once it is waiting there. A unit more than 40 m from the one being fetched, and closer to the ship, is fetched first.
-- **Full:** a unit that no longer fits stays ashore.
-- **On board:** the passengers are out of sight; the Cog's bar shows its load.
-- **Formations** break up, and every member boards.
-- **Getting off:** [Disembark](unload-passengers.md).
+- **Objetivo:** una coca tuya con sitio. Una coca lleva una carga de 40; lo que pesa cada unidad está en [Barcos](../mechanics/naval.md#carrying-troops).
+- **Recogida:** la coca navega hasta la orilla, a menos de 6 m de la primera unidad enviada a embarcar. Las unidades caminan hasta el punto donde atraca y suben cuando ya las espera allí. Si una unidad está a más de 40 m de la que va a recoger y más cerca del barco, la recoge primero.
+- **Llena:** la unidad que ya no cabe se queda en tierra.
+- **A bordo:** los pasajeros no se ven; la barra de la coca muestra su carga.
+- **Las formaciones** se deshacen y todos sus miembros embarcan.
+- **Bajar a tierra:** [Desembarcar](unload-passengers.md).
 
 ## Disponible en <!-- #offered-by -->
 

@@ -1,58 +1,58 @@
 ---
-title: Fog of war and sight
+title: Niebla de guerra y visión
 order: 120
 translation-of: b353353108ee
 ---
 
-# Fog of war and sight <!-- #fog-of-war-and-sight -->
+# Niebla de guerra y visión <!-- #fog-of-war-and-sight -->
 
-You see only what your units and buildings see. Everything else on the map is darker, and enemy units there are hidden, on the map and on the minimap.
+Solo ves lo que ven tus unidades y tus edificios. El resto del mapa está más oscuro, y las unidades enemigas que hay allí quedan ocultas, en el mapa y en el minimapa.
 
-## What is hidden <!-- #what-is-hidden -->
+## Lo que queda oculto <!-- #what-is-hidden -->
 
-- **Enemy units** (and their arrows and shots) outside your sight aren't shown.
-- **Enemy buildings** are shown only once you have seen them, and then **as you last saw them**: a building destroyed out of your sight stays on your map until you look again. Neutral buildings that belong to the map are always shown.
-- **Trees** are shown as you last saw them (below).
-- **The ground** itself is always drawn, only darker.
-- **Your allies' units** are always shown, but they don't light the map for you unless they share their sight (below).
+- **Las unidades enemigas** (y sus flechas y disparos) fuera de tu vista no se muestran.
+- **Los edificios enemigos** se muestran solo cuando los has visto, y entonces **tal como los viste por última vez**: un edificio destruido fuera de tu vista sigue en tu mapa hasta que vuelves a mirar. Los edificios neutrales que pertenecen al mapa se muestran siempre.
+- **Los árboles** se muestran tal como los viste por última vez (más abajo).
+- **El terreno** en sí se dibuja siempre, solo que más oscuro.
+- **Las unidades de tus aliados** se muestran siempre, pero no te iluminan el mapa a menos que compartan su visión (más abajo).
 
-## Trees <!-- #trees -->
+## Árboles <!-- #trees -->
 
-You know every tree on the map as it stands at the start. After that you see a tree change only where you, or an ally who shares sight with you, can see it:
+Conoces todos los árboles del mapa tal como están al empezar. Después solo ves cambiar un árbol si está a tu vista o a la de un aliado que comparte su visión contigo:
 
-- **Felled, used up or removed out of your sight:** still drawn standing, on the map and on the minimap, until you see its ground again.
-- **New or grown again out of your sight:** not shown until you see it.
-- A tree in the fog makes no sound and no effects when it falls.
+- **Talado, agotado o retirado fuera de tu vista:** se sigue dibujando en pie, en el mapa y en el minimapa, hasta que vuelves a ver su terreno.
+- **Nuevo o vuelto a crecer fuera de tu vista:** no se muestra hasta que lo ves.
+- Un árbol en la niebla no produce sonido ni efectos al caer.
 
-So an enemy's woodcutters can clear a wood behind the fog without your map showing it. Your memory of the trees is kept in a save game. In multiplayer, a guest's memory stays on the guest's computer and isn't saved.
+Así, los leñadores de un enemigo pueden talar un bosque tras la niebla sin que tu mapa lo muestre. Lo que recuerdas de los árboles se conserva en las partidas guardadas. En multijugador, lo que recuerda un invitado se queda en el equipo del invitado y no se guarda.
 
-## How far a unit sees <!-- #how-far-a-unit-sees -->
+## Hasta dónde ve una unidad <!-- #how-far-a-unit-sees -->
 
-- Each type has a **sight range** (a peasant 7, so 35 m; many soldiers more). It is counted in 5 m tiles, in all three directions.
-- **Height.** Every metre a unit stands above the lowest point of the map adds 0.6 m to its sight. A scout on a hill 50 m up sees 30 m further than one in the valley. Buildings gain the same way.
-- **Missile range is sight range.** An archer shoots as far as it sees, so high ground lengthens its range too ([combat](combat.md#missiles)).
-- **Night and weather** (wkbai's own, when the lobby turns them on) shorten it away from light: at night to between 0.40 and 0.70 by the moon and the clouds ([night sight](day-night.md#night-sight)), in fog to 0.6, in a blizzard to half ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)). With the lobby's [kinds of fog](seasons-weather.md#the-kinds-of-fog) on, the densest fog leaves only 0.25, and a fog can also lie in one part of the map and shorten sight only there.
-- Some powers and buildings change sight: the Observatory's research, the Acts of God *Vision* and *Blindness*, and others listed on their pages.
+- Cada tipo tiene un **campo de visión** (un campesino, 7, es decir, 35 m; muchos soldados, más). Se cuenta en casillas de 5 m, en las tres direcciones.
+- **Altura.** Cada metro que una unidad está por encima del punto más bajo del mapa añade 0,6 m a su visión. Un explorador en una colina de 50 m de alto ve 30 m más lejos que uno en el valle. Con los edificios ocurre lo mismo.
+- **El alcance de los proyectiles es el campo de visión.** Un arquero dispara tan lejos como ve, así que el terreno alto también aumenta su alcance ([combate](combat.md#missiles)).
+- **La noche y el tiempo** (propios de wkbai, cuando se activan en la sala) lo acortan lejos de la luz: de noche, a entre 0,40 y 0,70 según la luna y las nubes ([visión nocturna](day-night.md#night-sight)); con niebla, a 0,6; en una ventisca, a la mitad ([la visión con mal tiempo](seasons-weather.md#sight-in-bad-weather)). Con los [tipos de niebla](seasons-weather.md#the-kinds-of-fog) activados en la sala, la niebla más densa deja solo 0,25, y también puede haber niebla en una sola parte del mapa y acortar la visión solo allí.
+- Algunos poderes y edificios cambian la visión: la investigación del observatorio, los Actos de Dios *Visiones* e *Infligir ceguera*, y otros que se indican en sus páginas.
 
-## Allies <!-- #allies -->
+## Aliados <!-- #allies -->
 
-- With **Team Reconnaissance** on in the lobby, allies see what each other sees from the start.
-- Otherwise a player shares its sight with its allies once it has the [Shared Vision](../upgrades/reconnaissance.md) research (at the Trading Post).
+- Con **Reconocimiento en equipo** activado en la sala, los aliados ven desde el principio lo que ven los demás aliados.
+- Si no, un jugador comparte su visión con sus aliados cuando tiene la investigación [Visión compartida](../upgrades/reconnaissance.md) (en el puesto comercial).
 
-## Brief reveals <!-- #brief-reveals -->
+## Revelaciones breves <!-- #brief-reveals -->
 
-Some events show the enemy to you for a moment, even in the fog:
+Algunos sucesos te muestran al enemigo por un momento, incluso en la niebla:
 
-- a unit hit by a missile sees its shooter for about 3 seconds;
-- artillery shelling you, and a priest's Act of God on you, are shown for 10 seconds around the caster;
-- a spy's [Spy on Infantry](../commands/spy-on-infantry.md) reveals the enemy's troops for 10 seconds.
+- una unidad alcanzada por un proyectil ve a quien le disparó durante unos 3 segundos;
+- la artillería que te bombardea y el Acto de Dios que un sacerdote lanza contra ti se muestran durante 10 segundos alrededor de quien lo lanza;
+- la orden [Espiar a la infantería](../commands/spy-on-infantry.md) de un espía revela las tropas del enemigo durante 10 segundos.
 
-## Settings <!-- #settings -->
+## Ajustes <!-- #settings -->
 
-- **Clear Fog Of War** (lobby) shows the whole map to everyone all game. It is off by default. The campaign always has the fog.
-- **After the game ends** for you (won or lost) while others still play, the fog lifts and you watch everything. You can then only chat with other watchers.
-- **Replays and spectators** see the whole map.
+- **Sin niebla de guerra** (sala) muestra todo el mapa a todos durante toda la partida. Está desactivado de forma predeterminada. La campaña siempre tiene niebla.
+- **Cuando la partida termina** para ti (ganada o perdida) mientras otros siguen jugando, la niebla se levanta y lo ves todo. A partir de entonces solo puedes chatear con los demás que miran.
+- **Las grabaciones y los espectadores** ven todo el mapa.
 
-![The same valley seen from a scout on a hill and from one below it](shot:mech-fog-hill-scout)
+![El mismo valle visto por un explorador en una colina y por otro al pie de ella](shot:mech-fog-hill-scout)
 
-> **wkbai.** Earlier versions of wkbai showed every tree in the fog as it really was. The original's exact fog darkness wasn't read from its files; wkbai's is an estimate from screenshots.
+> **wkbai.** Las versiones anteriores de wkbai mostraban todos los árboles de la niebla como estaban de verdad. La oscuridad exacta de la niebla del original no se leyó de sus archivos; la de wkbai es una estimación a partir de capturas de pantalla.

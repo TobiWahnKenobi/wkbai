@@ -27,20 +27,20 @@ blueprint: Arcanum
 
 ## Función <!-- #role -->
 
-The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](../upgrades/infernal-engine.md) and the [Invoke Hecate](../upgrades/undead-legion.md). It needs a Temple of the Moon and an Observatory, and it turns your Castle into a Palace.
+El Arcanum investiga los [proyectiles explosivos](../upgrades/grapeshot.md), el [gusano de la muerte](../upgrades/infernal-engine.md) e [Invocar a Hécate](../upgrades/undead-legion.md). Necesita un templo de la Luna y un observatorio, y convierte tu castillo en un palacio.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Research:** Explosives, the DeathWyrm and Invoke Hecate (see the list below).
-- **Dark portals:** with an Arcanum, druids and priestesses can open dark portals.
-- **Palace:** finishing it turns your Castle into a Palace: Pagan if your Castle is Pagan, else Renaissance ([the five paths](../mechanics/alignment.md#the-five-paths)).
+- **Investigación:** proyectiles explosivos, el gusano de la muerte e Invocar a Hécate (consulta la lista de abajo).
+- **Portales oscuros:** con un Arcanum, los archidruidas y las sumas sacerdotisas pueden abrir portales oscuros.
+- **Palacio:** al terminarlo, tu castillo se convierte en un palacio: pagano si tu castillo es pagano; si no, renacentista ([las cinco sendas](../mechanics/alignment.md#the-five-paths)).
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 2000. As strong as a Castle.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** fireproof. Flaming arrows don't set it alight; a spy's arson, Greek fire and lightning still can.
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 2000. Tanta como la de un castillo.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** a prueba de fuego. Las flechas incendiarias no consiguen prenderle fuego, pero un espía incendiario, el fuego griego y los rayos sí pueden.
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -71,4 +71,4 @@ The arcanum researches [Explosives](../upgrades/grapeshot.md), the [DeathWyrm](.
 
 ## Consejos <!-- #tips -->
 
-- With an Arcanum, druids and priestesses can open dark portals.
+- Con un Arcanum, los archidruidas y las sumas sacerdotisas pueden abrir portales oscuros.

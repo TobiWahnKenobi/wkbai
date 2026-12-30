@@ -12,17 +12,17 @@ translation-of: 674ef5640b89
 
 ## Función <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a gob of slime that leaves a sticky patch, slowing every unit near it to a crawl. Press the button and click a target, or right-click the target.
+Uno de los tres ataques a distancia del [gusano de la muerte](../units/infernal-engine.md): un escupitajo de babas que deja un charco pegajoso y hace que todas las unidades cercanas apenas puedan avanzar. Pulsa el botón y haz clic en un objetivo, o haz clic derecho sobre él.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** every unit within 15 m of the unit hit is caught: its speed drops to 1 (a walking soldier normally makes about 5) and it loses 2 hit points a second, with no armour taken off. Units that come within 15 m later are caught too. A caught unit stays slowed even if it leaves the patch. Your own and allied units are caught as well.
-- **Duration:** about 31 s; then every caught unit gets its speed back.
-- **Cost:** 50 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm squirts once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** 60 m (campo de visión × 5 m), un poco más desde terreno elevado. Si el objetivo está más lejos, el gusano de la muerte se acerca primero.
+- **Efecto:** atrapa a todas las unidades a menos de 15 m de la unidad alcanzada: su velocidad baja a 1 (un soldado a pie suele ir a unos 5) y pierden 2 puntos de vida por segundo, sin descontar la armadura. También atrapa a las que se acercan después a menos de 15 m. Una unidad atrapada sigue lenta aunque salga del charco. Tus unidades y las de tus aliados también quedan atrapadas.
+- **Duración:** unos 31 s; después, todas las unidades atrapadas recuperan su velocidad.
+- **Coste:** 50 de maná. La barra de maná del gusano de la muerte es de 60 y empieza vacía. Se recarga sola, 2 puntos cada 2 s aproximadamente, y 10 cada 5 s a menos de 25 m de un [carro de suministros](../units/supply-wagon.md) o de un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio (50 m con [Logística](../upgrades/logistics.md)). El botón está en gris mientras no hay suficiente.
+- **Un disparo por orden:** el gusano de la muerte lanza babas una vez y espera la siguiente orden.
+- Dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,3 @@ One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a go
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

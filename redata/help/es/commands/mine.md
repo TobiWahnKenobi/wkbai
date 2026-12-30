@@ -12,16 +12,16 @@ translation-of: cb998b80a763
 
 ## Función <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut stone at a stone outcrop. Right-click the outcrop; the cursor shows the mining cursor. Stone isn't a stock of its own: each stone delivered adds 2 materials.
+Envía [campesinos](../units/peasant.md) a cortar piedra en un afloramiento de piedra. Haz clic derecho en el afloramiento; el cursor muestra el símbolo de extraer. La piedra no se guarda como recurso propio: cada piedra entregada suma 2 de materiales.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a stone outcrop that still has stone. There is no button for it: you give it with a right-click.
-- **Speed:** 1 stone per blow of the pick. A load is full at 10 stone, which gives 20 materials on delivery.
-- **The outcrop:** it shrinks as it is mined and is gone when empty. The miner then moves to the nearest stone outcrop within 30 m of the old one, or else within 70 m of himself.
-- **Going home:** like any gatherer, to the nearest Manor-type building, [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours ([Deliver Resources](deliver-resources-to-deliverable-building.md)). There is no mill bonus for stone.
-- **Day of rest:** every seventh trip a visit to a church nearby ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Objetivo:** un afloramiento al que todavía le quede piedra. No tiene botón: la orden se da con un clic derecho.
+- **Velocidad:** 1 de piedra por golpe de pico. La carga está completa con 10 de piedra, que dan 20 de materiales al entregarla.
+- **El afloramiento:** va menguando a medida que se extrae y desaparece cuando se agota. El minero pasa entonces al afloramiento más cercano en un radio de 30 m alrededor del anterior o, si no lo hay, en un radio de 70 m alrededor de él mismo.
+- **De vuelta a casa:** como cualquier recolector, la lleva a la residencia, el [almacén](../buildings/warehouse-stone.md) o la [aldea](../buildings/village-wood.md) más cercanos que tengas ([Entregar recursos](deliver-resources-to-deliverable-building.md)). La piedra no recibe ninguna bonificación por molino.
+- **Día de descanso:** cada siete viajes, una visita a una iglesia cercana ([la iglesia y el árbol de mayo](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Límites:** una unidad [poseída](possess.md) no puede recibir la orden.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -34,4 +34,3 @@ Sends [peasants](../units/peasant.md) to cut stone at a stone outcrop. Right-cli
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

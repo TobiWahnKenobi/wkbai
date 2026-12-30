@@ -12,17 +12,17 @@ translation-of: 1f10e4cf3e27
 
 ## Función <!-- #role -->
 
-Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials. Right-click a tree; the cursor shows the wood-cutting cursor.
+Envía a los [campesinos](../units/peasant.md) a cortar leña, que se convierte en tus materiales. Haz clic derecho en un árbol; el cursor muestra el símbolo de talar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a tree that still has wood and fewer than five woodcutters.
-- **Speed:** 1 wood per stroke, one stroke every 2 seconds. A peasant fills his load of 10 in about 20 seconds.
-- **Trees run out:** a tree that has no wood left is gone. The woodcutter then takes the nearest tree with room for him, within 25 m of where he was cutting.
-- **Going home:** with a full load he walks to the nearest [Manor](../buildings/manor.md) (or Keep, Castle, Palace), [Warehouse](../buildings/warehouse-stone.md) or [Village](../buildings/village-wood.md) of yours, and comes back for more ([Deliver Resources](deliver-resources-to-deliverable-building.md)).
-- **Sawmill:** if a [Sawmill](../buildings/sawmill.md) of yours or an ally's stands within 40 m on the way, he stops there for 6 seconds and his load counts double (×2.5 after [Advanced Sawmill](../upgrades/advanced-sawmill.md)).
-- **Day of rest:** every seventh trip he visits a church or maypole nearby, if there is one ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Limits:** at most five woodcutters on one tree. A unit under [Possess](possess.md) can't take the order.
+- **Objetivo:** un árbol al que le quede madera y que tenga menos de cinco leñadores.
+- **Velocidad:** 1 de madera por hachazo y un hachazo cada 2 segundos. Un campesino completa su carga de 10 en unos 20 segundos.
+- **Los árboles se agotan:** un árbol sin madera desaparece. El leñador pasa entonces al árbol más cercano con sitio para él, a menos de 25 m de donde estaba talando.
+- **De vuelta a casa:** con la carga completa, camina hasta tu [casa señorial](../buildings/manor.md) (o torreón, castillo o palacio), tu [almacén](../buildings/warehouse-stone.md) o tu [aldea](../buildings/village-wood.md) más cercanos y vuelve a por más ([Entregar recursos](deliver-resources-to-deliverable-building.md)).
+- **Aserradero:** si hay de camino un [aserradero](../buildings/sawmill.md) tuyo o de un aliado a menos de 40 m, para en él 6 segundos y su carga cuenta el doble (×2,5 con [Aserradero avanzado](../upgrades/advanced-sawmill.md)).
+- **Día de descanso:** cada séptimo viaje visita una iglesia o un árbol de mayo cercanos, si los hay ([la iglesia y el árbol de mayo](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Límites:** como máximo cinco leñadores por árbol. Una unidad [poseída](possess.md) no puede recibir la orden.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ Sends [peasants](../units/peasant.md) to cut wood, which becomes your materials.
 
 ## Consejos <!-- #tips -->
 
-- Woods close to a Village or the Manor save walking time; a Sawmill at the edge of the wood doubles every load.
-- A building's rally point on a tree sends its new peasants straight to work there.
+- Los bosques cercanos a una aldea o a la casa señorial ahorran camino; un aserradero en la linde del bosque duplica cada carga.
+- Si pones el punto de reunión de un edificio en un árbol, sus nuevos campesinos van directos a trabajar allí.

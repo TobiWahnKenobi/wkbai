@@ -8,18 +8,18 @@ translation-of: 3c852a4f5a34
 
 ## Función <!-- #role -->
 
-The stone throw of the [Mangonel](../units/mangonel.md) and the [Carrack](../units/mangonel-boat.md): a heavy ball that smashes buildings and hurts every unit near where it lands. Right-click an enemy unit or building.
+El lanzamiento de piedras del [mangonel](../units/mangonel.md) y la [carraca](../units/mangonel-boat.md): una bola pesada que destroza edificios y hiere a todas las unidades cercanas al punto de caída. Haz clic derecho en una unidad o un edificio del enemigo.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" for a target nearer than 15 m, and the order is refused.
-- **Range:** 90 m for the Mangonel, 150 m for the Carrack (sight range × 7.5 m), a little more from high ground; at least 15 m. A target further away: the engine moves closer first. If the target then gets out of range, it stops.
-- **Rate:** one throw about every 7 s (Carrack 8 s), varied at random by up to 20 %.
-- **Damage:** Mangonel 30, Carrack 35 to the unit hit, minus its armour; at least 1. Buildings lose 40 (Carrack 25) structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** when the ball hits a unit on land, or the ground, every unit within 8 m takes a tenth of the damage, minus its own armour. That includes your own and your allies' units. When it hits a building, the units building or repairing it take that tenth. A ball landing on a field damages the field.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). The Carrack always scatters at least 5 m, even close in. A Mangonel's shot at a boat isn't scattered, nor is any shot at a building. The shot passes through your own and your allies' units on its way.
-- **Ammunition:** the Mangonel uses 20 per throw from a bar of 75 (3 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The Carrack's throws cost nothing.
-- **Hold fire:** a new Mangonel starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo. El cursor muestra «demasiado cerca» si el objetivo está a menos de 15 m, y la orden se rechaza.
+- **Alcance:** 90 m el mangonel y 150 m la carraca (campo de visión × 7,5 m), algo más desde un terreno elevado; como mínimo 15 m. Si el objetivo está más lejos, la máquina se acerca primero. Si después el objetivo sale de su alcance, se detiene.
+- **Cadencia:** un lanzamiento cada 7 s, más o menos (la carraca, 8 s), con variaciones al azar de hasta el 20 %.
+- **Daño:** mangonel 30, carraca 35 a la unidad alcanzada, menos su armadura; como mínimo 1. Los edificios pierden 40 (carraca: 25) puntos de solidez por impacto. Disparar desde arriba añade un 5 % por metro de altura, hasta el doble.
+- **Zona:** cuando la bola da en una unidad en tierra, o en el suelo, todas las unidades a menos de 8 m reciben una décima parte del daño, menos su propia armadura. Eso incluye a tus unidades y a las de tus aliados. Cuando da en un edificio, reciben esa décima parte las unidades que lo construyen o reparan. Una bola que cae en un campo daña el campo.
+- **Puntería:** no hay tirada de acierto. La dispersión crece con la distancia, hasta unos 8 m a cada lado al alcance máximo, y baja hasta 2 m con la [experiencia](../mechanics/experience.md). La de la carraca siempre es de al menos 5 m, incluso de cerca. El disparo de un mangonel contra un barco no se dispersa, ni tampoco ningún disparo contra un edificio. Por el camino, el disparo atraviesa a tus unidades y a las de tus aliados.
+- **Munición:** el mangonel gasta 20 por lanzamiento de una barra de 75 (3 lanzamientos). Se recarga sola, 2 puntos cada 2 s aproximadamente, y 10 cada 5 s a menos de 25 m de un [carro de suministros](../units/supply-wagon.md) o de un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio (50 m con [Logística](../upgrades/logistics.md)). Los lanzamientos de la carraca no cuestan nada.
+- **No disparar:** un mangonel nuevo empieza sin disparar: solo tira cuando se lo ordenas, hasta que pulses [Disparar a discreción](fire-at-will.md). Dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 

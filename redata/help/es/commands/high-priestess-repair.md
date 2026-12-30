@@ -8,15 +8,15 @@ translation-of: 6307b151664a
 
 ## Función <!-- #role -->
 
-How the [High Priestess](../units/high-priestess.md) and the [Arch Druid](../units/arch-druid.md) raise a [Henge](../buildings/henge.md): they finish its construction with magic instead of tools.
+Así levantan la [suma sacerdotisa](../units/high-priestess.md) y el [archidruida](../units/arch-druid.md) un [círculo de piedras](../buildings/henge.md): terminan su construcción con magia en vez de herramientas.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an unfinished Henge of yours or an ally's. Right-click it; the cursor changes only over a Henge that is still being built.
-- **Range:** the caster stands next to it (6.5 m).
-- **Effect:** every second the Henge gains a fortieth of its full strength, so a fresh one is finished in about 40 s. More casters build it faster.
-- **Cost:** no mana and no resources.
-- **Limits:** only Henge foundations. A finished Henge that is damaged is [repaired](repair.md) by peasants.
+- **Objetivo:** un círculo de piedras sin terminar, tuyo o de un aliado. Haz clic derecho en él; el cursor solo cambia sobre un círculo de piedras que aún se esté construyendo.
+- **Alcance:** el hechicero se coloca al lado (a 6,5 m).
+- **Efecto:** cada segundo, el círculo de piedras gana una cuadragésima parte de su solidez total, así que uno recién empezado está terminado en unos 40 s. Con más hechiceros se construye más deprisa.
+- **Coste:** ni maná ni recursos.
+- **Límites:** solo los cimientos de un círculo de piedras. Si uno terminado sufre daños, lo [reparan](repair.md) los campesinos.
 
 ## Disponible en <!-- #offered-by -->
 

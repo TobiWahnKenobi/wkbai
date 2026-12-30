@@ -8,14 +8,14 @@ translation-of: 93f9f0b396d6
 
 ## Función <!-- #role -->
 
-Lets a wounded [Archer](../units/archer.md) heal by eating the carcass a dead sheep leaves behind.
+Permite que un [arquero](../units/archer.md) herido se cure comiendo los restos que deja una oveja muerta.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a sheep carcass. The eating cursor shows only while the archer has lost hit points.
-- **Range:** the archer walks up to within 6 m.
-- **Effect:** each round of its eating animation the archer gains 5 hit points and the carcass loses 5 of its 100 food. It stops when the archer is back to full health.
-- **Limits:** a carcass is gone once all its food is eaten, so one carcass heals at most 100 hit points in all.
+- **Objetivo:** los restos de una oveja. El cursor de comer solo aparece cuando el arquero ha perdido puntos de vida.
+- **Alcance:** el arquero se acerca a menos de 6 m.
+- **Efecto:** en cada ciclo de su animación de comer, el arquero gana 5 puntos de vida y los restos pierden 5 de sus 100 de comida. Para cuando el arquero vuelve a tener toda la vida.
+- **Límites:** los restos desaparecen cuando se acaba su comida, así que una oveja cura como mucho 100 puntos de vida en total.
 
 ## Disponible en <!-- #offered-by -->
 

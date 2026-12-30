@@ -27,7 +27,7 @@ blueprint: Abaddon
 
 ## Función <!-- #role -->
 
-Abaddon is the demon lord of the pure Pagan path, the Pagan answer to the [Archangel](michael.md). He comes out of [The Wickerman](../buildings/wickerman.md) after [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md): 800 hit points, armour 25 at the front and 15 on the other sides, 100-point blows and 150 damage to buildings per blow. He is slow (speed 4), cannot be healed, possessed or carried on ships, and you can only have one at a time.
+Abadón es el señor de los demonios de la senda pagana pura, la réplica pagana al [Arcángel](michael.md). Sale del [Hombre de mimbre](../buildings/wickerman.md) después de [Invocar a Abadón](../upgrades/sacrifice-for-abaddon.md): 800 puntos de vida, armadura 25 en el frente y 15 en los demás lados, golpes de 100 y 150 de daño a los edificios por golpe. Es lento (velocidad 4), no se lo puede curar, poseer ni transportar en barco, y solo puedes tener uno a la vez.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -55,28 +55,28 @@ Abaddon is the demon lord of the pure Pagan path, the Pagan answer to the [Archa
 
 ## Habilidades <!-- #abilities -->
 
-- **He fights on his own.** Once he appears he forms his own army and attacks enemies within 100 m without orders. He goes for religious buildings first (Cathedral, Church, Holy Chapter, Scriptorium, Monastery), then everything else. [Abaddon Attack Player Of Target](../commands/abaddon-attack-player-of-target.md) chooses which enemy player he goes after.
-- **Sweeping blows.** Each blow also hits up to 4 other enemy units within 5 m of his victim, for the full damage.
-- **Stamp.** When his charge bar is full (80 points, about 76 s to fill) and enemies are in sight, he stamps: every enemy unit and building within 15 m takes 16 points for each metre inside that circle, up to 240 right next to him. Armour does not count. The bar then empties.
-- **Burns unbelievers.** The first time he sees an enemy unit, a bolt hits it for 85. If that kills it, the victim bursts into flames.
-- **Terror.** Peasants, and idle Militia, Spearmen, Scouts, Barbarians, Mercenaries, Merchants, Javelineers, Squires and Battle Riders that see him run away. Each of them can be scared by him again only after 60 s.
+- **Lucha por su cuenta.** En cuanto aparece, forma su propio ejército y ataca sin órdenes a los enemigos que estén a menos de 100 m. Primero va a por los edificios religiosos (catedral, iglesia, santo capítulo, scriptorium, monasterio) y después a por todo lo demás. [Abadón: atacar al jugador del objetivo](../commands/abaddon-attack-player-of-target.md) decide a qué jugador enemigo persigue.
+- **Golpes de barrido.** Cada golpe alcanza también a otras 4 unidades enemigas como máximo a menos de 5 m de su víctima, con todo el daño.
+- **Pisotón.** Cuando su barra de carga está llena (80 puntos, tarda unos 76 s) y hay enemigos a la vista, da un pisotón: cada unidad y cada edificio enemigo en un radio de 15 m recibe 16 puntos por cada metro que esté dentro de ese círculo, hasta 240 justo a su lado. La armadura no cuenta. Después la barra se vacía.
+- **Quema a los infieles.** La primera vez que ve a una unidad enemiga, un rayo la alcanza y le hace 85. Si eso la mata, la víctima estalla en llamas.
+- **Terror.** Los campesinos que lo ven huyen, y también los milicianos, lanceros, exploradores, bárbaros, mercenarios, mercaderes, lanzadores de jabalina, escuderos y jinetes de batalla que estén inactivos. Cada uno de ellos no puede volver a asustarse de él hasta pasados 60 s.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Everything on foot or horseback.** 100 a blow kills an archer or a peasant at once and a knight in two (88 a blow), and the sweep hits the men around them too.
-- **Arrows and javelins.** He has armour against small missiles: arrows and javelins do only a quarter of their damage, and against his armour of 15-25 that is nothing at all.
-- **Religious buildings and towns.** 150 structure damage per blow, plus the stamp.
+- **Todo lo que va a pie o a caballo.** Con 100 por golpe mata de una vez a un arquero o a un campesino, y a un caballero en dos golpes (88 cada uno), y el barrido alcanza además a los que lo rodean.
+- **Flechas y jabalinas.** Tiene armadura contra proyectiles pequeños: las flechas y las jabalinas solo le hacen una cuarta parte de su daño, y contra su armadura de 15–25 eso se queda en nada.
+- **Edificios religiosos y ciudades.** 150 de daño estructural por golpe, más el pisotón.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Holy power.** An [Inquisitor](inquisitor.md)'s [Exorcise Demons](../commands/exorcism.md) does up to 200 damage to a demon, and his [Holy Flame](../commands/holy-fire.md) does double damage to demons (60 before armour, so 35 a shot).
-- **The [Archangel](michael.md)** (75 a blow, 50 after armour) and heavy engines. A [Bombard](bombard.md) ball still does 20, a gunner's bullet only 1.
-- **Slowness and size.** At speed 4 he cannot catch cavalry or chase archers, and missiles keep chipping at him.
+- **El poder sagrado.** [Exorcizar demonios](../commands/exorcism.md), la orden del [inquisidor](inquisitor.md), hace hasta 200 de daño a un demonio, y su [Llama sagrada](../commands/holy-fire.md) hace el doble de daño a los demonios (60 antes de la armadura, es decir, 35 por disparo).
+- **El [Arcángel](michael.md)** (75 por golpe, 50 tras la armadura) y las máquinas pesadas. La bala de una [bombarda](bombard.md) aún le hace 20; la de un mosquetero, solo 1.
+- **Lentitud y tamaño.** Con velocidad 4 no puede alcanzar a la caballería ni perseguir a los arqueros, y los proyectiles lo van desgastando.
 
 ## Consejos <!-- #tips -->
 
-- Send him at the enemy's churches and cathedral, and let your army follow behind his stamp.
-- Keep him away from inquisitors: kill them first with your own troops.
-- Against Abaddon, do not waste arrows. Use gunners, bombards, inquisitors and heavy infantry from the sides, and keep peasants out of his sight.
+- Mándalo contra las iglesias y la catedral del enemigo, y haz que tu ejército avance detrás de su pisotón.
+- Mantenlo lejos de los inquisidores: mátalos antes con tus propias tropas.
+- Contra Abadón no malgastes flechas. Usa mosqueteros, bombardas, inquisidores e infantería pesada por los costados, y mantén a los campesinos fuera de su vista.

@@ -27,19 +27,19 @@ blueprint: Bank
 
 ## Función <!-- #role -->
 
-The bank is a late economy building of the Renaissance side. It costs 600 wood, needs an Observatory and is not offered once you take a pure path (Statue of the Archangel or Wickerman).
+El banco es un edificio económico tardío del bando renacentista. Cuesta 600 de madera, necesita un observatorio y deja de ofrecerse en cuanto tomas una senda pura (estatua del Arcángel u Hombre de mimbre).
 
 ## Efecto <!-- #what-it-does -->
 
-- **More gold from shops.** A shopkeeper who passes it within 60 m gets 1.5 times the gold for his trade ([gold](../mechanics/resources.md#gold)). Selecting it shows the 60 m.
-- It does nothing on its own: it needs shops around it.
+- **Más oro de las tiendas.** Un tendero que pasa a menos de 60 m del banco recibe 1,5 veces el oro de su venta ([oro](../mechanics/resources.md#gold)). Al seleccionar el banco se ven los 60 m.
+- Por sí solo no hace nada: necesita tiendas alrededor.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 300.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 300.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 7,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -68,5 +68,5 @@ The bank is a late economy building of the Renaissance side. It costs 600 wood, 
 
 ## Consejos <!-- #tips -->
 
-- It is weak (strength 300): build it inside your walls.
-- Put it in the middle of a ring of shops.
+- Es débil (solidez 300): constrúyelo dentro de tus murallas.
+- Ponlo en el centro de un círculo de tiendas.

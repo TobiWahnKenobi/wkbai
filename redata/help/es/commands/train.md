@@ -12,16 +12,16 @@ translation-of: bbdd3bd2ea30
 
 ## Función <!-- #role -->
 
-Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md), which gives them experience without a fight, up to half the most they can have.
+Envía a los soldados a practicar con un [muñeco de entrenamiento](../buildings/training-dummy.md), que les da experiencia sin combatir, hasta la mitad del máximo que pueden tener.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** right-click a dummy of yours or an ally's with a free place. With the button, they go to the nearest dummy with a free place within 350 m.
-- **Places:** four soldiers at a time per dummy.
-- **Gain:** each blow at the dummy gives 0.0025 experience. Training stops at half the unit's maximum ([Experience](../mechanics/experience.md)): 0.375 after 150 blows for the plain early troops, 0.5 after 200 for most others, 0.575 after 230 for the best. A sound tells you when one is done.
-- **Taking turns:** when a soldier is done, an idle soldier of yours within 20 m who still needs training takes its place, and the finished one steps away from the dummies.
-- **Formations** break up; members who don't get a place go near the dummy and train at the nearest one with room.
-- **Limits:** the button shows only while you own a Training Dummy. The cursor shows only for a unit not yet fully trained and not training already.
+- **Objetivo:** haz clic derecho en un muñeco tuyo o de un aliado que tenga un puesto libre. Con el botón, van al muñeco con un puesto libre más cercano en un radio de 350 m.
+- **Puestos:** cuatro soldados a la vez por muñeco.
+- **Ganancia:** cada golpe al muñeco da 0,0025 de experiencia. El entrenamiento termina en la mitad del máximo de la unidad ([Experiencia](../mechanics/experience.md)): 0,375 tras 150 golpes para las tropas básicas del principio, 0,5 tras 200 para la mayoría de las demás y 0,575 tras 230 para las mejores. Un sonido te avisa cuando una ha terminado.
+- **Por turnos:** cuando un soldado termina, ocupa su puesto otro soldado tuyo inactivo a menos de 20 m que aún necesite entrenarse, y el que ha terminado se aparta de los muñecos.
+- **Las formaciones** se deshacen; los miembros que no consiguen puesto van cerca del muñeco y se entrenan en el más cercano que tenga sitio.
+- **Límites:** el botón solo aparece mientras tienes un muñeco de entrenamiento. El cursor solo aparece para una unidad que aún no ha completado su entrenamiento y que no se está entrenando ya.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ Sends soldiers to practise at a [Training Dummy](../buildings/training-dummy.md)
 
 ## Consejos <!-- #tips -->
 
-- Set a barracks' rally point on a dummy, so new soldiers start training at once.
+- Pon el punto de reunión de un cuartel en un muñeco para que los soldados nuevos empiecen a entrenarse enseguida.

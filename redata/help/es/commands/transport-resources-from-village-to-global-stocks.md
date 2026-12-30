@@ -8,15 +8,15 @@ translation-of: 6d1b5568772a
 
 ## Función <!-- #role -->
 
-The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your stock, over and over. Right-click a [Village](../buildings/village-wood.md) or a [Dock](../buildings/dock-wood.md) with the cart; the cursor shows the delivery cursor. A new Village asks for a cart by itself when it is finished.
+El trabajo principal de la [carreta](../units/cart.md): lleva las mercancías de una aldea a tus reservas, una y otra vez. Haz clic derecho en una [aldea](../buildings/village-wood.md) o un [puerto](../buildings/dock-wood.md) con la carreta; el cursor muestra el símbolo de entrega. Una aldea nueva pide por su cuenta una carreta cuando está terminada.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Loading:** the cart waits at the Village until it holds at least 50 goods and no other cart is loading there (checking every 5 seconds), then takes up to 500, a share of each good the village holds.
-- **Unloading:** at the nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md) of yours it can reach, or at a Village of yours on the way that lies nearer to it. Wood, food and gold arrive as they are, each stone as 2 materials.
-- **Supply lines:** if the Village has a [supply line](set-up-overland-supply-route.md), the cart takes its goods there instead. If no Manor-type building can be reached over land (a village on an island), the Village's goods go to your nearest Dock, for a [Cog](../units/cog.md) to ship ([Set Up Overseas Supply Line](set-up-oversea-supply-route.md)).
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
-- **It keeps going** until you give the cart another order or the Village is gone.
+- **Carga:** la carreta espera en la aldea hasta que esta guarda al menos 50 mercancías y no hay otra carreta cargando allí (lo comprueba cada 5 segundos); entonces toma hasta 500, una parte de cada mercancía que guarda la aldea.
+- **Descarga:** en la residencia o el [almacén](../buildings/warehouse-stone.md) más cercano que tengas y al que pueda llegar, o en una aldea tuya que quede de camino y esté más cerca. La madera, la comida y el oro llegan tal cual; cada piedra, como 2 de materiales.
+- **Líneas de suministro:** si la aldea tiene una [línea de suministro](set-up-overland-supply-route.md), la carreta lleva allí las mercancías. Si no se puede llegar por tierra a ninguna residencia (una aldea en una isla), las mercancías de la aldea van a tu puerto más cercano, para que una [coca](../units/cog.md) las lleve por mar ([Establecer una línea de suministro por mar](set-up-oversea-supply-route.md)).
+- **Un espía dentro:** un espía escondido en la carreta ([Subir a la carreta](enter-cart.md)) se baja cuando descarga.
+- **No para** hasta que le das otra orden a la carreta o la aldea desaparece.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -33,4 +33,4 @@ The [Cart](../units/cart.md)'s main job: it carries a Village's goods to your st
 
 ## Consejos <!-- #tips -->
 
-- Carts are slow and easy prey. Keep the road between a far Village and your Manor guarded, or put a [Warehouse](../buildings/warehouse-stone.md) closer.
+- Las carretas son lentas y una presa fácil. Mantén vigilado el camino entre una aldea lejana y tu casa señorial, o pon un [almacén](../buildings/warehouse-stone.md) más cerca.

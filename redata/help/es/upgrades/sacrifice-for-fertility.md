@@ -20,7 +20,7 @@ translation-of: 366641729dd9
 
 ## Función <!-- #role -->
 
-A Sacred Grove sacrifice that again improves your farms. It costs 600 food and 600 wood.
+Sacrificio de la arboleda sagrada que vuelve a mejorar tus granjas. Cuesta 600 de comida y 600 de madera.
 
 ## Se investiga en <!-- #researched-at -->
 

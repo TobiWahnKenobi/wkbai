@@ -33,29 +33,29 @@ blueprint: Trebuchet
 
 ## Función <!-- #role -->
 
-The trebuchet is a huge siege catapult: 75-point stones (65 to buildings) about every 12 seconds, from 20 m out to 160 m. A [Sapper](sapper.md) builds it for 200 food and 500 wood after the [Trebuchet](../upgrades/trebuchet.md) research at the [Observatory](../buildings/observatory.md); building it takes 40 seconds. A trebuchet built this way has 400 hit points (the 300 in the table belong to another version in the game's data), armour 5 all round, and **can't move**.
+El trabuquete es una enorme catapulta de asedio: piedras de 75 de daño (65 contra edificios) cada 12 segundos más o menos, con un alcance de 20 a 160 m. Un [zapador](sapper.md) lo construye por 200 de comida y 500 de madera tras investigar [Trabuquete](../upgrades/trebuchet.md) en el [observatorio](../buildings/observatory.md); tarda 40 segundos en construirlo. Un trabuquete construido así tiene 400 puntos de vida (los 300 de la tabla son de otra versión que hay en los datos del juego), armadura 5 por todos lados y **no puede moverse**.
 
-![A trebuchet throwing at an enemy tower](shot:gamedata-trebuchet)
+![Un trabuquete lanzando piedras a una torre enemiga](shot:gamedata-trebuchet)
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire (Trebuchet)](../commands/fire-trebuchet.md):** it doesn't walk to a target that is out of range, and won't fire at anything closer than 20 m. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds four stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first four it throws about one stone every 33 seconds.
-- **[Greek Fire](../upgrades/greek-fire.md) and [Explosives](../upgrades/grapeshot.md):** after these researches it throws fire pots or grapeshot instead, one shot per full bar. Greek fire sets buildings within 10 m alight.
-- Arrows do it only a quarter of their damage.
-- Deleting a trebuchet gives back half its wood and food, less if it is damaged.
+- **[Fuego (trabuquete)](../commands/fire-trebuchet.md):** no se acerca a un objetivo que esté fuera de alcance ni dispara a nada que esté a menos de 20 m. Cada piedra hiere además a todas las unidades a menos de 8 m del punto de impacto, también a las tuyas y a las de tus aliados: les hace una décima parte de su daño, menos la armadura de cada una.
+- **Munición:** con la barra de carga llena tiene cuatro piedras; la barra recupera alrededor de 1 punto por segundo, y mucho más deprisa cerca de un [carro de suministros](supply-wagon.md). Por eso, tras las cuatro primeras, lanza más o menos una piedra cada 33 segundos.
+- **[Fuego griego](../upgrades/greek-fire.md) y [Proyectiles explosivos](../upgrades/grapeshot.md):** tras estas investigaciones lanza ollas incendiarias o metralla, un disparo por cada barra llena. El fuego griego incendia los edificios a menos de 10 m.
+- Las flechas solo le hacen una cuarta parte de su daño.
+- Si eliminas un trabuquete, recuperas la mitad de su madera y su comida, menos si está dañado.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Towers, forts and walls**: its 160 m range outreaches them.
-- **Other siege engines**, the game's preferred target for siege weapons.
-- **Massed troops**: 67 a stone through a [Spearman](spearman.md)'s front, 60 through an [Imperial Pikeman](man-at-arms.md)'s.
+- **Torres, fuertes y muros:** con sus 160 m de alcance dispara desde más lejos que ellos.
+- **Otras máquinas de asedio**, el objetivo preferido de las armas de asedio en este juego.
+- **Tropas concentradas:** 67 por piedra a un [lancero](spearman.md) de frente, 60 a un [piquero imperial](man-at-arms.md).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow and it can't run or shoot back at close range.
-- **Gunners**: bullets do 15 a shot.
-- **Rocket launchers** (200 m) and enemy trebuchets outrange or match it.
+- **Caballería:** un [caballero](knight.md) le hace 24 por golpe, y el trabuquete no puede huir ni disparar de cerca.
+- **Mosqueteros:** las balas le hacen 15 por disparo.
+- **Los lanzacohetes** (200 m) lo superan en alcance, y los trabuquetes enemigos lo igualan.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The trebuchet is a huge siege catapult: 75-point stones (65 to buildings) about 
 
 ## Consejos <!-- #tips -->
 
-- Its range lets it destroy towers and forts without coming within their reach.
-- It can't move once built: have the sapper build it where you mean to use it, within 160 m of the target.
-- Leave spearmen with it; it is helpless against horsemen.
+- Su alcance le permite destruir torres y fuertes sin ponerse a tiro.
+- Una vez construido no puede moverse: haz que el zapador lo construya donde vayas a usarlo, a menos de 160 m del objetivo.
+- Deja lanceros con él; está indefenso ante los jinetes.

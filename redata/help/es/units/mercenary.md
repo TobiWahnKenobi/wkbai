@@ -29,23 +29,23 @@ blueprint: Mercenary
 
 ## Función <!-- #role -->
 
-The mercenary is paid in gold only (20 gold at the [Tavern](../buildings/tavern-wood.md)) and eats no food, which makes it useful when food is short. It is heavy infantry with 120 hit points, a 25-point blow every 3 seconds and armour 10 from the front, 5 on the sides and 2 from behind. It can also set buildings on fire.
+El mercenario se paga solo con oro (20 de oro en la [taberna](../buildings/tavern-wood.md)) y no consume comida, así que viene bien cuando esta escasea. Es infantería pesada con 120 puntos de vida, un golpe de 25 cada 3 segundos y armadura 10 en el frente, 5 en los costados y 2 en la retaguardia. También puede prender fuego a los edificios.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Arson Attack](../commands/arson.md):** the mercenary stands at an enemy building for 15 seconds and sets it alight. If it is interrupted, nothing burns. A fresh fire takes 5 structure at once and then keeps burning, growing stronger and spreading to buildings within 25 m until peasants put it out. A formation that is given the order breaks up and every member sets a fire.
+- **[Incendiar](../commands/arson.md):** el mercenario se planta 15 segundos junto a un edificio enemigo y le prende fuego. Si lo interrumpen, no arde nada. Un fuego recién prendido quita 5 de solidez de golpe y luego sigue ardiendo, cada vez con más fuerza, y se propaga a los edificios a menos de 25 m hasta que los campesinos lo apagan. Si das la orden a una formación, esta se deshace y cada miembro prende un fuego.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Buildings**, through arson: fire does far more than its 0.1 structure damage a blow.
-- **Light foot**: 23 a blow to an [Archer](archer.md) or [Gunner](gunner.md).
+- **Edificios**, gracias al fuego, que hace mucho más que los 0,1 de daño a la solidez de cada golpe suyo.
+- **Infantería ligera:** 23 por golpe a un [arquero](archer.md) o a un [mosquetero](gunner.md).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Regular heavy infantry.** It does 17 every 3 seconds to a [Spearman](spearman.md); the spearman does 20 every 2.5 seconds back.
-- **Cavalry**: a [Knight](knight.md) does 19 a blow and the mercenary only 13 back.
-- **The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md)**: idle mercenaries flee from them.
-- It sees little (sight 3) and is slow (speed 3).
+- **Infantería pesada regular.** Hace 17 cada 3 segundos a un [lancero](spearman.md); el lancero le devuelve 20 cada 2,5 segundos.
+- **Caballería:** un [caballero](knight.md) hace 19 por golpe y el mercenario solo le devuelve 13.
+- **El [Arcángel](michael.md), [Abadón](abaddon.md) y el [behemot](behemoth.md):** los mercenarios inactivos huyen de ellos.
+- Ve poco (campo de visión 3) y es lento (velocidad 3).
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -92,6 +92,6 @@ The mercenary is paid in gold only (20 gold at the [Tavern](../buildings/tavern-
 
 ## Consejos <!-- #tips -->
 
-- Hire mercenaries when your farms cannot feed more soldiers.
-- Use them to burn outlying enemy buildings while your army keeps the enemy busy.
-- Pair them with faster units that spot for them.
+- Contrata mercenarios cuando tus granjas no den para alimentar a más soldados.
+- Úsalos para quemar edificios enemigos apartados mientras tu ejército mantiene ocupado al rival.
+- Combínalos con unidades más rápidas que vean por ellos.

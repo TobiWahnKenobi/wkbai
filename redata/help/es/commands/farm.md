@@ -12,17 +12,17 @@ translation-of: 074c7a771161
 
 ## Función <!-- #role -->
 
-Sends a [peasant](../units/peasant.md) to work a field for food. Right-click a farm; the cursor shows the food cursor. A farmer also raises your food support, which decides how big an army you can feed.
+Envía a un [campesino](../units/peasant.md) a trabajar un campo para obtener comida. Haz clic derecho en una granja; el cursor muestra el símbolo de comida. Un granjero también aumenta tu suministro de comida, que decide lo grande que puede ser el ejército que alimentas.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a farm of yours or an ally's that nobody is working. One farmer per farm: if it is taken, he looks for the nearest free farm of yours he can reach, and gives up if there is none.
-- **Yield:** each turn of the hoe adds food by the farm's ground: 1.5 on a Fertile Farm, 1 on a [Standard Farm](../buildings/standard-farm.md), 0.5 on a Barren Farm. His load is full at 10.
-- **Windmill:** if a [Windmill](../buildings/windmill.md) of yours or an ally's stands within 40 m on the way home, he stops there for 6 seconds and his load counts double (×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md)).
-- **Maypole:** on his day of rest (every seventh trip) a farmer who dances at a [Maypole](../buildings/maypole.md) within 50 m farms 1.5 times as fast from then on (1.8 after [Festival of Beltane](../upgrades/festival-of-beltane.md), 2.2 after [Festival of Samhain](../upgrades/festival-of-samhain.md), 2.5 after [Sacrifice for Fertility](../upgrades/sacrifice-for-fertility.md)). Praying at a church instead resets this ([church and maypole](../mechanics/peasants-and-work.md#church-and-maypole)).
-- **Food support:** while he farms, each farmer supports 4 food of army upkeep (6 after [Heavy Plough](../upgrades/heavy-plough.md), 10 after [Horse Harness](../upgrades/horse-harness.md), 15 after [Crop Rotation](../upgrades/crop-rotation.md)). See [food, population and upkeep](../mechanics/population-and-food.md).
-- **Upkeep on delivery:** part of each load goes to feed your army, the share your army's upkeep takes of your food support ([the upkeep penalty](../mechanics/population-and-food.md#the-upkeep-penalty)).
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Objetivo:** una granja tuya o de un aliado en la que no trabaje nadie. Un granjero por granja: si está ocupada, busca la granja libre tuya más cercana a la que pueda llegar, y desiste si no hay ninguna.
+- **Rendimiento:** cada golpe de azada da comida según el suelo de la granja: 1,5 en una granja fértil, 1 en una [granja normal](../buildings/standard-farm.md) y 0,5 en una granja árida. Su carga está completa con 10.
+- **Molino de viento:** si hay un [molino de viento](../buildings/windmill.md) tuyo o de un aliado a menos de 40 m en el camino a casa, para en él 6 segundos y su carga cuenta el doble (×2,5 con [Molino de viento avanzado](../upgrades/advanced-windmill.md)).
+- **Árbol de mayo:** en su día de descanso (cada séptimo viaje), un granjero que baila en un [árbol de mayo](../buildings/maypole.md) a menos de 50 m cultiva desde entonces 1,5 veces más rápido (1,8 con la [Fiesta de Beltane](../upgrades/festival-of-beltane.md), 2,2 con la [Fiesta de Samhain](../upgrades/festival-of-samhain.md), 2,5 con las [Bendiciones de la Diosa](../upgrades/sacrifice-for-fertility.md)). Si en cambio reza en una iglesia, pierde ese efecto ([la iglesia y el árbol de mayo](../mechanics/peasants-and-work.md#church-and-maypole)).
+- **Suministro de comida:** mientras cultiva, cada granjero mantiene 4 de comida del consumo del ejército (6 con [Arado pesado](../upgrades/heavy-plough.md), 10 con [Arnés de caballo](../upgrades/horse-harness.md), 15 con [Rotación de cultivos](../upgrades/crop-rotation.md)). Véase [comida, población y consumo](../mechanics/population-and-food.md).
+- **Consumo en la entrega:** una parte de cada carga se va en alimentar a tu ejército: la misma proporción de tu suministro de comida que ocupa su consumo ([la penalización por consumo](../mechanics/population-and-food.md#the-upkeep-penalty)).
+- **Límites:** una unidad [poseída](possess.md) no puede recibir la orden.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,6 +38,6 @@ Sends a [peasant](../units/peasant.md) to work a field for food. Right-click a f
 
 ## Consejos <!-- #tips -->
 
-- When a farm is finished, one of its builders starts farming it by himself.
-- Farmers matter more for the support they give than for the food itself: keep enough of them working before you build up an army.
-- Fertile ground gives three times the food of barren ground; place farms where the ground is good ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
+- Cuando se termina una granja, uno de sus constructores empieza a cultivarla por sí solo.
+- Los granjeros importan más por el suministro que dan que por la comida en sí: ten suficientes trabajando antes de formar un ejército.
+- El suelo fértil da el triple de comida que el estéril; coloca las granjas donde el suelo sea bueno ([las granjas y el suelo](../mechanics/resources.md#farms-and-the-ground)).

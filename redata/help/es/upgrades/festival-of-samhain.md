@@ -21,7 +21,7 @@ translation-of: ca2dbcda316c
 
 ## Función <!-- #role -->
 
-The second Pagan festival at the Sacred Grove, after Beltane: farms yield more again.
+La segunda fiesta pagana de la arboleda sagrada, después de Beltane: las granjas vuelven a rendir más.
 
 ## Se investiga en <!-- #researched-at -->
 

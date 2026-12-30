@@ -1,37 +1,37 @@
 ---
-title: Agent control
+title: Control por agente
 order: 70
 translation-of: cfb1105b2d2f
 ---
 
-# Agent control <!-- #agent-control -->
+# Control por agente <!-- #agent-control -->
 
-Lets a program on this computer, such as an AI assistant or a test script, play wkbai the way you do: it moves the cursor, clicks and presses keys, and the game turns that into orders exactly as it does yours. It never gives the game orders any other way. Off by default.
+Permite que un programa de este equipo, por ejemplo un asistente de IA o un script de pruebas, juegue a wkbai igual que tú: mueve el cursor, hace clic y pulsa teclas, y el juego lo convierte en órdenes exactamente como hace contigo. Nunca da órdenes al juego de otra manera. Desactivado de forma predeterminada.
 
-When agent control is on, everyone can see it: "[AGENT]" after the player's name in the lobby, a line under the lobby and under the game's top bar naming who has it on, a chat line when it is switched on or off, and on your own screen a banner and the drawn cursor with an "AGENT" tag. A host can refuse such players (see [Agent players](../ui/frontend/multiplayer/host.md#agent-players)).
+Cuando el control por agente está activado, todos pueden verlo: «[AGENTE]» detrás del nombre del jugador en la sala, una línea bajo la sala y bajo la barra superior de la partida que dice quién lo tiene activado, una línea en el chat cuando se activa o se desactiva y, en tu propia pantalla, un aviso y el cursor dibujado con la etiqueta «AGENTE». Un anfitrión puede rechazar a estos jugadores (consulta [Jugadores agente](../ui/frontend/multiplayer/host.md#agent-players)).
 
-![The Agent control page](shot:options-agent)
+![La página «Control por agente»](shot:options-agent)
 
-## Agent control <!-- #agent-control -->
+## Control por agente <!-- #agent-control -->
 
-The label reads "Agent control (a program on this computer plays as you)". On: wkbai listens for a program on this computer at the port below. Off (the default): nothing can connect. Applied when you press OK.
+En pantalla se llama «Control por agente (un programa de este equipo juega por ti)». Activado: wkbai espera a un programa de este equipo en el puerto de abajo. Desactivado (predeterminado): nada puede conectarse. Se aplica al pulsar Aceptar.
 
-While the program has the input, your own mouse and keyboard are ignored in the game window, except for **Ctrl+Alt+F12** ([`agentTakeOver`](help:key/agentTakeOver)), which takes the input back; press it again to hand it back to the program.
+Mientras el programa tiene el mando, tu ratón y tu teclado no responden en la ventana del juego, salvo **Ctrl+Alt+F12** ([`agentTakeOver`](help:key/agentTakeOver)), que te devuelve el mando; púlsalo otra vez para dárselo de nuevo al programa.
 
-## Its port <!-- #its-port -->
+## Su puerto <!-- #its-port -->
 
-The label reads "Its port (127.0.0.1 only)": the network port the program connects to, 1024 to 65535. Empty: 7790. Only programs on this same computer can connect.
+En pantalla se llama «Su puerto (solo 127.0.0.1)»: el puerto de red al que se conecta el programa, de 1024 a 65535. Vacío: 7790. Solo pueden conectarse programas de este mismo equipo.
 
-## Human limit: actions per minute <!-- #human-limit-actions-per-minute -->
+## Límite humano: acciones por minuto <!-- #human-limit-actions-per-minute -->
 
-The label reads "Human limit: actions per minute (empty: none)": at most this many actions a minute (up to 2,000), so the program can't play faster than a person could. An action is a mouse button or a key (other than Ctrl, Shift and Alt) going down. Empty: no limit.
+En pantalla se llama «Límite humano: acciones por minuto (vacío: ninguno)»: como máximo este número de acciones por minuto (hasta 2000), para que el programa no juegue más rápido de lo que podría una persona. Una acción es pulsar un botón del ratón o una tecla (que no sea Ctrl, Mayús ni Alt). Vacío: sin límite.
 
-## Changing a map <!-- #changing-a-map -->
+## Modificar un mapa <!-- #changing-a-map -->
 
-Where cheats work (the map editor, single player with cheat mode on, test runs), a program can also change the map through agent control: raise, lower, flatten and smooth the ground or lay a ramp, paint the ground, add and remove lakes, place, remove and move objects, check the map, move the camera, undo, redo and save. Each change is one undo step of the [map editor](../ui/editor/index.md#undo-and-redo)'s, so Ctrl+Z takes it back too. In a normal game none of this works.
+Donde funcionan los trucos (el editor de mapas, un jugador con el modo de trucos activado, las ejecuciones de prueba), un programa también puede modificar el mapa mediante el control por agente: elevar, bajar, allanar y suavizar el terreno o trazar una rampa, pintar el suelo, añadir y quitar lagos, colocar, quitar y mover objetos, comprobar el mapa, mover la cámara, deshacer, rehacer y guardar. Cada cambio es un paso de deshacer del [editor de mapas](../ui/editor/index.md#undo-and-redo), así que Ctrl+Z también lo revierte. En una partida normal, nada de esto funciona.
 
-## Human limit: reaction delay <!-- #human-limit-reaction-delay -->
+## Límite humano: tiempo de reacción <!-- #human-limit-reaction-delay -->
 
-The label reads "Human limit: reaction delay in ms (empty: none)": each thing the program asks for starts only this many milliseconds later (up to 5,000), as a person needs time to react. Empty: no delay.
+En pantalla se llama «Límite humano: tiempo de reacción en ms (vacío: ninguno)»: todo lo que pide el programa empieza este número de milisegundos más tarde (hasta 5000), igual que una persona necesita tiempo para reaccionar. Vacío: sin retraso.
 
-> wkbai: agent control is wkbai's own, for testing the game and for AI players that play fair.
+> wkbai: el control por agente es propio de wkbai y sirve para probar el juego y para jugadores de IA que juegan limpio.

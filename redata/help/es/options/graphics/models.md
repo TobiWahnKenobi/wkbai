@@ -1,53 +1,53 @@
 ---
-title: Models
+title: Modelos
 order: 60
 translation-of: 76b73a577845
 ---
 
-# Models <!-- #models -->
+# Modelos <!-- #models -->
 
-How buildings, units, trees and props are lit.
+Cómo se iluminan los edificios, las unidades, los árboles y los demás objetos.
 
-![Graphics > Models](shot:options-models)
+![Gráficos > Modelos](shot:options-models)
 
-## Model highlights <!-- #model-highlights -->
+## Brillos en modelos <!-- #model-highlights -->
 
-Off by default. On: models are lit point by point instead of corner by corner as in the original, with the sun's highlight on shiny parts: metal, wet stone, glass. Models and textures that come with surface maps of their own (such as HD mods) show their full detail only with this on. **Cost:** a few more texture reads per pixel of model; small.
+Desactivado de forma predeterminada. Activado: los modelos se iluminan punto por punto en lugar de vértice por vértice como en el original, y el sol brilla en las partes pulidas: el metal, la piedra mojada, el cristal. Los modelos y las texturas que traen sus propios mapas de superficie (como los mods HD) solo muestran todo su detalle con esta opción. **Coste:** unas cuantas lecturas de textura más por píxel de modelo; pequeño.
 
-## Reflections on buildings and units <!-- #reflections-on-buildings-and-units -->
+## Reflejos en edificios y unidades <!-- #reflections-on-buildings-and-units -->
 
-With Model highlights: what shiny surfaces reflect.
+Con «Brillos en modelos»: qué reflejan las superficies brillantes.
 
-- **Low** (the default): the sky and the ground.
-- **High (screen-space):** also what is on the screen around them.
-- **Ultra (+ ray-traced):** screen-space as High, and also what is off the screen, by tracing rays. Needs a graphics card with ray tracing; without one it looks as High.
+- **Bajo** (predeterminado): el cielo y el suelo.
+- **Alto (espacio de pantalla):** también lo que hay en la pantalla a su alrededor.
+- **Ultra (+ trazado de rayos):** lo mismo que Alto y, además, lo que queda fuera de la pantalla, mediante el trazado de rayos. Necesita una tarjeta gráfica con trazado de rayos; sin ella se ve como Alto.
 
-**Cost:** small at Low; High and Ultra add a pass over the screen, Ultra also rays.
+**Coste:** pequeño en Bajo; Alto y Ultra añaden una pasada sobre la pantalla, y Ultra también los rayos.
 
-## Model surface detail <!-- #model-surface-detail -->
+## Detalle de superficie (modelos) <!-- #model-surface-detail -->
 
-With Model highlights: for textures without a surface map of their own, how strongly their light and dark parts are shown as small bumps: 0 (flat) to 8, default 2.
+Con «Brillos en modelos»: en las texturas sin mapa de superficie propio, con qué fuerza se muestran sus partes claras y oscuras como pequeños relieves: de 0 (plano) a 8; predeterminado, 2.
 
-## Parallax occlusion mapping (models) <!-- #parallax-occlusion-mapping-models -->
+## Relieve por paralaje (modelos) <!-- #parallax-occlusion-mapping-models -->
 
-With Model highlights: gives the HD models' textures real relief, such as the joints between bricks and the grain of boards, with their own small shadows. It needs textures with height maps, such as the HD models' ([material maps](../../mechanics/mods.md)).
+Con «Brillos en modelos»: da verdadero relieve a las texturas de los modelos HD, por ejemplo a las juntas entre ladrillos y a la veta de las tablas, con sus propias sombras pequeñas. Necesita texturas con mapas de altura, como las de los modelos HD ([mapas de material](../../mechanics/mods.md)).
 
-- **Off**.
-- **Low:** fewer steps per ray.
-- **High** (the default): the models' look before this setting existed.
+- **Desactivado**.
+- **Bajo:** menos pasos por rayo.
+- **Alto** (predeterminado): el aspecto que tenían los modelos antes de que existiera este ajuste.
 
-**Cost:** small: about 0.05 ms on a view of several HD buildings at High.
+**Coste:** pequeño: unos 0,05 ms en una vista con varios edificios HD en Alto.
 
-## Parallax depth (models) <!-- #parallax-depth-models -->
+## Profundidad del paralaje (modelos) <!-- #parallax-depth-models -->
 
-With Parallax occlusion mapping (models) on: how deep the relief is, 0 to 4 times its real depth (default 1, up to 6 cm; 4 makes it 24 cm). At the game's usual zoom the real depth moves the surface by less than a pixel, so mostly the relief's shadows show; raise it to see more. **Cost:** none.
+Con «Relieve por paralaje (modelos)» activado: la profundidad del relieve, de 0 a 4 veces la real (predeterminado, 1, hasta 6 cm; con 4 son 24 cm). Con el zoom habitual del juego, la profundidad real desplaza la superficie menos de un píxel, así que se ven sobre todo las sombras del relieve; súbela para ver más. **Coste:** ninguno.
 
-## Model ambient light <!-- #model-ambient-light -->
+## Luz ambiental en modelos <!-- #model-ambient-light -->
 
-The light that reaches models from all around, 0 to 1. Default 0.38, the original's. Higher values make shaded sides brighter.
+La luz que llega a los modelos desde todas partes, de 0 a 1. Predeterminado: 0,38, como en el original. Con valores más altos, los lados en sombra se ven más claros.
 
-## Model sunlight <!-- #model-sunlight -->
+## Luz solar en modelos <!-- #model-sunlight -->
 
-How strongly the sun lights the models, 0 to 1.5. Default 0.78, the original's.
+La fuerza con que el sol ilumina los modelos, de 0 a 1,5. Predeterminado: 0,78, como en el original.
 
-> wkbai: the original lights models corner by corner, with the two values Model ambient light and Model sunlight. Highlights, reflections and surface detail are wkbai's own.
+> wkbai: el original ilumina los modelos vértice por vértice, con los dos valores Luz ambiental en modelos y Luz solar en modelos. Los brillos, los reflejos y el detalle de superficie son propios de wkbai.

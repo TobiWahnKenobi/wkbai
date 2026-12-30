@@ -8,20 +8,20 @@ translation-of: 0cc9e143478d
 
 ## Función <!-- #role -->
 
-The [Trebuchet](../units/trebuchet.md)'s throw: the longest-reaching and hardest-hitting stone in the game, made for knocking down walls and buildings. Right-click a target in range. The trebuchet must be set up: packed for travel it can't fire, and set up it can't move.
+El lanzamiento del [trabuquete](../units/trebuchet.md): la piedra que llega más lejos y golpea más fuerte de todo el juego, hecha para derribar muros y edificios. Haz clic derecho en un objetivo a su alcance. El trabuquete tiene que estar emplazado: enganchado para viajar no puede disparar, y emplazado no puede moverse.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation. The cursor shows "too close" under 20 m and a crossed-out arrow beyond range; in both cases nothing happens.
-- **Range:** 20 m to 160 m (sight range × 13.3 m), a little more from high ground.
-- **Rate:** one throw about every 12 s, varied at random by up to 20 %.
-- **Damage:** 75 to the unit hit, minus its armour; at least 1. Buildings lose 65 structure per hit. Shooting from above adds 5 % per metre of height, up to double.
-- **Area:** a ball that hits a unit on land, or the ground, hurts every unit within 8 m by a tenth of the damage, minus its armour: your own and your allies' units too. One that hits a building hurts the units building or repairing it the same way. A ball landing on a field damages the field.
-- **Aim:** there is no hit roll. The scatter grows with distance, up to about 8 m either way at full range, down to 2 m with [experience](../mechanics/experience.md). A shot at a boat or a building isn't scattered. The shot passes through your own and your allies' units on its way.
-- **Ammunition:** 35 per throw from a bar of 150 (4 throws). It refills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)).
-- **With [Greek Fire](../upgrades/greek-fire.md):** every throw is Greek fire and costs 75. The ball does its normal damage to what it hits (no 8 m blast). It sets every building within 10 m on fire and bursts into 7 burning pieces that land 10 to 20 m around. Each piece sets what it hits on fire and takes 10 to 40 hit points and 15 structure from it. A piece that lands on the ground burns there for 10 s and sets a field under it alight.
-- **With [Explosives](../upgrades/grapeshot.md) (and no Greek fire):** every throw is a shell of shot and costs 75. Besides the hit itself, every unit and building within 30 m, yours included, loses 10 to 40 hit points and 15 structure, with no armour taken off. It scatters twice as much as a stone.
-- **Hold fire:** a new Trebuchet starts out holding fire: it only shoots when you order it, until you press [Fire at Will](fire-at-will.md). Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo. El cursor muestra «demasiado cerca» a menos de 20 m y una flecha tachada más allá de su alcance; en ambos casos no ocurre nada.
+- **Alcance:** de 20 m a 160 m (campo de visión × 13,3 m), algo más desde un terreno elevado.
+- **Cadencia:** un lanzamiento cada 12 s, más o menos, con variaciones al azar de hasta el 20 %.
+- **Daño:** 75 a la unidad alcanzada, menos su armadura; como mínimo 1. Los edificios pierden 65 puntos de solidez por impacto. Disparar desde arriba añade un 5 % por metro de altura, hasta el doble.
+- **Zona:** una bola que da en una unidad en tierra, o en el suelo, hiere a todas las unidades a menos de 8 m con una décima parte del daño, menos su armadura: también a las tuyas y a las de tus aliados. La que da en un edificio hiere de la misma forma a las unidades que lo construyen o reparan. Una bola que cae en un campo daña el campo.
+- **Puntería:** no hay tirada de acierto. La dispersión crece con la distancia, hasta unos 8 m a cada lado al alcance máximo, y baja hasta 2 m con la [experiencia](../mechanics/experience.md). Un disparo contra un barco o un edificio no se dispersa. Por el camino, el disparo atraviesa a tus unidades y a las de tus aliados.
+- **Munición:** 35 por lanzamiento de una barra de 150 (4 lanzamientos). Se recarga sola, 2 puntos cada 2 s aproximadamente, y 10 cada 5 s a menos de 25 m de un [carro de suministros](../units/supply-wagon.md) o de un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio (50 m con [Logística](../upgrades/logistics.md)).
+- **Con [Fuego griego](../upgrades/greek-fire.md):** cada lanzamiento es de fuego griego y gasta 75. La bola hace su daño normal a lo que alcanza (sin la explosión de 8 m). Prende fuego a todos los edificios a menos de 10 m y estalla en 7 fragmentos ardientes que caen de 10 a 20 m a la redonda. Cada fragmento prende fuego a lo que alcanza y le quita de 10 a 40 puntos de vida y 15 de solidez. Un fragmento que cae al suelo arde allí 10 s e incendia el campo que tenga debajo.
+- **Con [Proyectiles explosivos](../upgrades/grapeshot.md) (y sin fuego griego):** cada lanzamiento es una bomba de metralla y gasta 75. Además del impacto en sí, todas las unidades y los edificios a menos de 30 m, incluidos los tuyos, pierden de 10 a 40 puntos de vida y 15 de solidez, sin descontar armadura. Se dispersa el doble que una piedra.
+- **No disparar:** un trabuquete nuevo empieza sin disparar: solo tira cuando se lo ordenas, hasta que pulses [Disparar a discreción](fire-at-will.md). Dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 

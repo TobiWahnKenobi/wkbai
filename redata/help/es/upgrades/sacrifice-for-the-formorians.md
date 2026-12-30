@@ -16,7 +16,7 @@ translation-of: cdf78b53ac5f
 
 ## Función <!-- #role -->
 
-A Temple of the Moon sacrifice that unlocks the [rock thrower](../units/rock-thrower.md) at the Henge.
+Sacrificio del Templo de la Luna que desbloquea la [bestia fomoriana](../units/rock-thrower.md) en el círculo de piedras.
 
 ## Se investiga en <!-- #researched-at -->
 

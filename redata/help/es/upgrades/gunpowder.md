@@ -21,7 +21,7 @@ translation-of: 553ed4f651e6
 
 ## Función <!-- #role -->
 
-The University's gunpowder research: it unlocks [bombards](../units/bombard.md) and [Galleasses](../units/bombard-boat.md). It allows [gunners](../units/gunner.md) too, but building the University has already unlocked those.
+La investigación de la pólvora de la universidad: desbloquea las [bombardas](../units/bombard.md) y las [galeazas](../units/bombard-boat.md). También permite los [mosqueteros](../units/gunner.md), pero al construir la universidad ya los habías desbloqueado.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The University's gunpowder research: it unlocks [bombards](../units/bombard.md) 
 
 ## Consejos <!-- #tips -->
 
-- Not offered on the pure paths (Statue of the Archangel or Wickerman).
+- No se ofrece en las sendas puras (Estatua del Arcángel u Hombre de mimbre).

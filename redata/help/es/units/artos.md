@@ -26,7 +26,7 @@ blueprint: Artos
 
 ## Función <!-- #role -->
 
-Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 13 at the sides and 7 at the rear, and a 45-point blow every second. He is not trained; the missions bring him in.
+El barón Artos es un héroe de la campaña: 350 puntos de vida, armadura 22 en el frente, 13 en los costados y 7 en la retaguardia, y un golpe de 45 cada segundo. No se entrena; aparece en las misiones.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -67,24 +67,24 @@ Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 1
 
 ## Habilidades <!-- #abilities -->
 
-- **Heals himself.** When he is idle, hurt and no enemy is within 30 m, he spends 10 points of his charge bar (60 at most) each second to heal himself, then moves on to heal other hurt units within 30 m. The charge bar refills by itself at about 1 point a second. Each heal restores 15 hit points, 25 after [Surgery](../upgrades/surgery.md).
-- **Heals the unit he guards.** Told to [guard](../commands/guard.md) a unit, he heals it a little every 3 s.
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
-- **Warning.** When he is attacked, a yellow circle flashes on the minimap.
+- **Se cura solo.** Cuando está inactivo y herido y no hay enemigos a menos de 30 m, gasta 10 puntos de su barra de carga (60 como máximo) cada segundo para curarse, y después pasa a curar a otras unidades heridas a menos de 30 m. La barra de carga se rellena sola a razón de alrededor de 1 punto por segundo. Cada cura devuelve 15 puntos de vida, 25 con [Cirugía](../upgrades/surgery.md).
+- **Cura a la unidad que protege.** Si le ordenas [proteger](../commands/guard.md) a una unidad, la cura un poco cada 3 s.
+- **Hechizos fallidos:** las maldiciones, los enredos y las posesiones del enemigo contra unidades a menos de 50 m de él fallan.
+- **Aviso.** Cuando lo atacan, un círculo amarillo parpadea en el minimapa.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Cavalry.** A blow every second for 45: 33 against a knight's front, 40 against its flank. His front armour of 22 turns a knight's blow to 7.
-- **Archers and light troops.** His armour stops most of their damage: an arrow does him 1.
+- **Caballería.** Un golpe por segundo de 45: 33 contra el frente de un caballero, 40 contra su flanco. Su armadura frontal de 22 reduce a 7 el golpe de un caballero.
+- **Arqueros y tropas ligeras.** Su armadura detiene casi todo su daño: una flecha le hace 1.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Heavy infantry in numbers.** A [Man-at-Arms](pikeman.md) still does 13 a blow and an [Imperial Pikeman](man-at-arms.md) 16, and three at a time wear him down. The game rates heavy infantry as good against him.
-- **Being surrounded.** His rear armour is only 7.
+- **Infantería pesada en gran número.** Un [hombre de armas](pikeman.md) aún le hace 13 por golpe y un [piquero imperial](man-at-arms.md) 16, y tres a la vez acaban con él poco a poco. El juego considera eficaz contra él a la infantería pesada.
+- **Verse rodeado.** Su armadura en la retaguardia es solo de 7.
 
 ## Consejos <!-- #tips -->
 
-- He cannot be trained again: keep him out of the worst fighting.
-- Pull him out of the fight to let him heal: he heals only when no enemy is within 30 m.
+- No se puede volver a entrenar: mantenlo lejos de lo peor del combate.
+- Sácalo de la lucha para que se cure: solo lo hace cuando no hay enemigos a menos de 30 m.

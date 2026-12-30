@@ -5322,7 +5322,7 @@ msgstr "No hay servidor de retransmisión configurado (Opciones > En línea)"
 #, machine
 msgctxt "fe.none"
 msgid "(none)"
-msgstr "(ninguno)"
+msgstr "(ninguna)"
 
 #: redata/FrontEndUI.lua
 #, machine

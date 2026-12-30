@@ -8,16 +8,16 @@ translation-of: 629449744c5c
 
 ## Función <!-- #role -->
 
-Despite its name, this heals: a hurt unit goes to a [Supply Wagon](../units/supply-wagon.md) and gets its hit points back. Right-click the wagon; the cursor shows the heal sign.
+A pesar de su nombre, esta orden cura: una unidad herida va a un [carro de suministros](../units/supply-wagon.md) y recupera puntos de vida. Haz clic derecho en el carro; el cursor muestra el símbolo de curar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Supply Wagon of yours or of an ally.
-- **Range:** the unit walks to within 10 m of the wagon.
-- **Healing:** it gets 5 hit points back every second, about 8 after you research [Surgery](../upgrades/surgery.md). It stops when the unit is whole.
-- **Cost:** 1 food each second. With no food in your stocks, nothing happens.
-- **Formations:** a formation goes to within 6 m, and all its hurt members are healed together, ten times a second, each costing food.
-- **Ammunition:** this command doesn't refill arrows, bullets or javelins.
+- **Objetivo:** un carro de suministros tuyo o de un aliado.
+- **Alcance:** la unidad se acerca hasta 10 m del carro.
+- **Curación:** recupera 5 puntos de vida cada segundo, unos 8 después de investigar [Cirugía](../upgrades/surgery.md). Se detiene cuando la unidad está curada del todo.
+- **Coste:** 1 de comida por segundo. Si no hay comida en tus reservas, no ocurre nada.
+- **Formaciones:** una formación se acerca hasta 6 m y todos sus miembros heridos se curan a la vez, diez veces por segundo, y cada uno gasta comida.
+- **Munición:** esta orden no repone flechas, balas ni jabalinas.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Despite its name, this heals: a hurt unit goes to a [Supply Wagon](../units/supp
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

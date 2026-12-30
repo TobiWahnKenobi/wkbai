@@ -12,16 +12,16 @@ translation-of: e217d89b2b4a
 
 ## Función <!-- #role -->
 
-The [Succubus](../units/succubus.md) bewitches an enemy unit, which then belongs to you for good.
+El [súcubo](../units/succubus.md) embruja a una unidad enemiga, que desde entonces es tuya para siempre.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character). Most soldiers, peasants, militia, merchants, scouts, spies, sappers, carts, wagons and siege engines can be charmed. Clerics, Holy Warriors, the Pagan casters, demons, elementals, ships and ghost soldiers can't: the spell fails on them, though the cursor still shows.
-- **Range:** 50 m.
-- **Effect:** 4 s after she reaches range, the target changes to your side, forgets its orders and stays yours.
-- **Cost:** 45 mana, spent when she starts, whether it works or not. The succubus's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** casting shows her true form for 8 s (see [Disguises and spies](../mechanics/disguises-and-spies.md)). Not offered in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode).
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the charm fizzles.
+- **Objetivo:** una unidad enemiga, no un edificio. Se puede hechizar a la mayoría de los soldados, campesinos, milicianos, mercaderes, exploradores, espías, zapadores, carretas, carros y máquinas de asedio. A los clérigos, los guerreros santos, los hechiceros paganos, los demonios, los elementales, los barcos y los soldados fantasma, no: el hechizo fracasa con ellos, aunque el cursor aparezca igualmente.
+- **Alcance:** 50 m.
+- **Efecto:** 4 s después de tenerlo a su alcance, el objetivo se pasa a tu bando, olvida sus órdenes y sigue siendo tuyo.
+- **Coste:** 45 de maná, que se gastan al empezar, funcione o no. La barra de maná del súcubo es de 60 y se recarga 2 cada 1,9 s (cerca de un minuto de vacía a llena). Los carros de suministros no la recargan.
+- **Límites:** al lanzar el hechizo, el súcubo muestra su verdadera forma durante 8 s (véase [Disfraces y espías](../mechanics/disguises-and-spies.md)). No está disponible en el [modo Valhalla](../mechanics/victory-conditions.md#valhalla-mode).
+- **Contramedida:** si hay un [monje](../units/monk.md), un [inquisidor](../units/inquisitor.md), un [archidruida](../units/arch-druid.md) o una [suma sacerdotisa](../units/high-priestess.md) del enemigo a menos de 50 m del objetivo, el hechizo fracasa.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [Succubus](../units/succubus.md) bewitches an enemy unit, which then belongs
 
 ## Consejos <!-- #tips -->
 
-- Charm the most expensive unit you can reach: a knight or a siege engine is worth far more than the mana.
+- Hechiza a la unidad más cara que tengas a tu alcance: un caballero o una máquina de asedio valen mucho más que el maná.

@@ -8,12 +8,12 @@ translation-of: c74deb9029f8
 
 ## Función <!-- #role -->
 
-Tells a [Cog](../units/cog.md) to fetch a unit: select the Cog and right-click the unit. The cursor shows the boarding sign over a unit it can take.
+Ordena a una [coca](../units/cog.md) que recoja a una unidad: selecciona la coca y haz clic derecho en la unidad. El cursor muestra el símbolo de embarcar sobre las unidades que puede llevar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a unit of yours or of an ally that fits into what is left of the Cog's load of 40. Ships, [Abaddon](../units/abaddon.md) and [The Archangel, Sword of God](../units/michael.md) can't board.
-- **Effect:** the unit is told to board, and the Cog lands near it, as with [Board Vessel](board-vessel.md).
+- **Objetivo:** una unidad tuya o de un aliado que quepa en lo que queda de la capacidad de 40 de la coca. Los barcos, [Abadón](../units/abaddon.md) y [el Arcángel, espada de Dios](../units/michael.md), no pueden embarcar.
+- **Efecto:** la unidad recibe la orden de embarcar y la coca atraca cerca de ella, como con [Subir a bordo](board-vessel.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -27,4 +27,3 @@ Tells a [Cog](../units/cog.md) to fetch a unit: select the Cog and right-click t
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

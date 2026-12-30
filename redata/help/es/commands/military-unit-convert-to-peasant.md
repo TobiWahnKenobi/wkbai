@@ -8,14 +8,14 @@ translation-of: 6883fd96a23d
 
 ## Función <!-- #role -->
 
-Dismisses soldiers and most other trained units: they walk home and become [peasants](../units/peasant.md). Use it to turn an army you no longer need back into workers.
+Licencia a los soldados y a la mayoría de las demás unidades entrenadas: vuelven a casa y se convierten en [campesinos](../units/peasant.md). Úsala para volver a convertir en trabajadores a un ejército que ya no necesitas.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the units and right-click one of your own Manor, Keep, Castle or Palace buildings or a [Village](../buildings/village-wood.md). The cursor shows the dismiss sign over them.
-- **Confirm:** a box asks whether to dismiss the troops. *Yes* sends them; *No* cancels. Only one box is open at a time: units you send while it is open wait for the same answer.
-- **Where:** each unit walks to the building you clicked and becomes a peasant once within 6 m of it.
-- **Limits:** not in [Valhalla mode](../mechanics/victory-conditions.md#valhalla-mode) or in the tutorial.
+- **Cómo darla:** selecciona las unidades y haz clic derecho en tu casa señorial, torreón, castillo o palacio, o en una [aldea](../buildings/village-wood.md) tuya. El cursor muestra sobre ellos el símbolo de licenciar.
+- **Confirmación:** un cuadro pregunta si quieres licenciar a las tropas. Con *Sí* se marchan; con *No* se cancela. Solo hay un cuadro abierto a la vez: las unidades que envíes mientras está abierto esperan la misma respuesta.
+- **Dónde:** cada unidad va hasta el edificio en el que hiciste clic y se convierte en campesino cuando está a menos de 6 m de él.
+- **Límites:** no está disponible en el [modo Valhalla](../mechanics/victory-conditions.md#valhalla-mode) ni en el tutorial.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ Dismisses soldiers and most other trained units: they walk home and become [peas
 
 ## Consejos <!-- #tips -->
 
-- Each unit becomes one peasant. Nothing you paid for it comes back.
+- Cada unidad se convierte en un solo campesino. No recuperas nada de lo que pagaste por ella.

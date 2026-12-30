@@ -12,13 +12,13 @@ translation-of: efedd004cbb5
 
 ## Función <!-- #role -->
 
-Sets up a packed [Rocket Launcher](../units/rocket-launcher.md) so it can fire again. Set up, it can't move until you [Limber](limber.md) it.
+Emplaza un [lanzacohetes](../units/rocket-launcher.md) enganchado para que pueda volver a disparar. Una vez emplazado, no puede moverse hasta que uses [Enganchar](limber.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How:** press the button where you want the launcher to stand. The crew plays its setting-up animation once, then the launcher is ready, with [Fire Rocket](fire-rocket.md) and [Hold Fire](hold-fire.md) / [Fire at Will](fire-at-will.md).
-- **Can't be interrupted:** an order you give while it is setting up doesn't stop it. A Move given then is dropped.
-- **Limits:** the button is hidden while the launcher is already setting up.
+- **Cómo darla:** pulsa el botón donde quieras colocar el lanzacohetes. La dotación hace una vez la animación de emplazarlo y queda listo, con [Disparar cohete](fire-rocket.md) y [No disparar](hold-fire.md) / [Disparar a discreción](fire-at-will.md).
+- **No se puede interrumpir:** una orden que le das mientras se emplaza no lo detiene. Si es Mover, se pierde.
+- **Límites:** el botón se oculta mientras el lanzacohetes ya se está emplazando.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Sets up a packed [Rocket Launcher](../units/rocket-launcher.md) so it can fire a
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

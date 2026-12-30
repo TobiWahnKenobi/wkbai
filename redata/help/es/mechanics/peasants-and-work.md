@@ -1,56 +1,56 @@
 ---
-title: Peasants and their work
+title: Los campesinos y su trabajo
 order: 20
 translation-of: 945875f645de
 ---
 
-# Peasants and their work <!-- #peasants-and-their-work -->
+# Los campesinos y su trabajo <!-- #peasants-and-their-work -->
 
-[Peasants](../units/peasant.md) do all the work of your town. A peasant costs 50 food and eats nothing, so the only limit on how many you keep is your population limit.
+Los [campesinos](../units/peasant.md) hacen todo el trabajo de tu ciudad. Un campesino cuesta 50 de comida y no come nada, así que lo único que limita cuántos tienes es tu límite de población.
 
-## Giving work <!-- #giving-work -->
+## Dar trabajo <!-- #giving-work -->
 
-Select peasants and right-click what they should work on. The cursor shows the job:
+Selecciona campesinos y haz clic derecho en aquello en lo que deban trabajar. El cursor indica la tarea:
 
-| Right-click on | Job | What they do |
+| Clic derecho en | Tarea | Qué hacen |
 |---|---|---|
-| a farm | [Farm](../commands/farm.md) | work the field, carry the food home |
-| a tree | [Gather Materials](../commands/chop-tree.md) | cut wood, then the next tree nearby |
-| a stone outcrop | [Mine for Stone](../commands/mine.md) | cut stone (each stone = 2 materials) |
-| a gold outcrop | [Mine Gold](../commands/mine-gold.md) | mine gold |
-| a shop | [Trade at Shop](../commands/shop.md) | turn materials into gold ([resources](resources.md#gold)) |
-| a foundation | [Build](../commands/build.md) | raise the building |
-| a damaged building | [Repair](../commands/repair.md) | repair it, at a cost |
-| a burning building | [Extinguish Fire](../commands/extinguish.md) | put the fire out |
-| a sack | [Pick Up Sack](../commands/peasant-pick-up-sack.md) | carry its goods home |
+| una granja | [Granja](../commands/farm.md) | labran el campo y llevan la comida a casa |
+| un árbol | [Recoger materiales](../commands/chop-tree.md) | cortan leña y pasan al siguiente árbol cercano |
+| un yacimiento de piedra | [Extraer piedra](../commands/mine.md) | pican piedra (cada piedra = 2 materiales) |
+| un yacimiento de oro | [Extraer oro](../commands/mine-gold.md) | sacan oro |
+| una tienda | [Comerciar en la tienda](../commands/shop.md) | convierten materiales en oro ([recursos](resources.md#gold)) |
+| unos cimientos | [Construir](../commands/build.md) | levantan el edificio |
+| un edificio dañado | [Reparar](../commands/repair.md) | lo reparan, pagando un coste |
+| un edificio en llamas | [Apagar el fuego](../commands/extinguish.md) | apagan el fuego |
+| un saco | [Recoger el saco de recursos](../commands/peasant-pick-up-sack.md) | llevan su contenido a casa |
 
-- **One farmer a farm.** A second peasant sent to a busy farm looks for a free one.
-- **After building**, a builder goes on to the next unfinished foundation within 50 m; a peasant who built a sawmill goes to chop the nearest tree.
-- **New peasants** go to the building's rally point. If you set the rally point on a tree, a farm or a mine, they start working there at once.
-- **Idle peasants** stand and doze. The idle count and a button that selects them are on the peasant activity panel above the minimap ([peasant activity](../ui/hud/peasant-activity.md)).
+- **Un granjero por granja.** Si envías a un segundo campesino a una granja ocupada, busca una libre.
+- **Después de construir,** el campesino pasa a los siguientes cimientos sin terminar en un radio de 50 m; el que ha construido un aserradero se va a talar el árbol más cercano.
+- **Los campesinos nuevos** van al punto de reunión del edificio. Si lo pones en un árbol, una granja o una mina, empiezan a trabajar allí enseguida.
+- **Los campesinos ociosos** se quedan de pie, adormilados. Su número y un botón que los selecciona están en el panel de actividad de los campesinos, encima del minimapa ([actividad de los campesinos](../ui/hud/peasant-activity.md)).
 
-## How fast they work <!-- #how-fast-they-work -->
+## A qué ritmo trabajan <!-- #how-fast-they-work -->
 
-- Each stroke of the axe, pick or hoe adds 1 to the load (a farmer 0.5 to 1.5 by the farm's ground; see [farms and the ground](resources.md#farms-and-the-ground)).
-- The load is full at **10**. The peasant then walks to deliver, and walks back. A short way home is the biggest gain: build a [Village](../buildings/village-wood.md) near the work, or a [Stone Warehouse](../buildings/warehouse-stone.md).
-- A [Windmill](../buildings/windmill.md) or [Sawmill](../buildings/sawmill.md) within 40 m of the way home doubles a farmer's or woodcutter's load (×2.5 after the advanced research).
+- Cada golpe de hacha, pico o azada añade 1 a la carga (en el caso de un granjero, de 0,5 a 1,5 según el suelo de la granja; consulta [las granjas y el suelo](resources.md#farms-and-the-ground)).
+- La carga está completa con **10**. Entonces el campesino va a entregarla y vuelve. Lo que más se nota es que el camino sea corto: construye una [aldea](../buildings/village-wood.md) o un [almacén](../buildings/warehouse-stone.md) cerca del trabajo.
+- Un [molino de viento](../buildings/windmill.md) o un [aserradero](../buildings/sawmill.md) a menos de 40 m del camino a casa duplica la carga del granjero o del leñador (×2,5 después de la investigación avanzada).
 
-## Church and maypole <!-- #church-and-maypole -->
+## La iglesia y el árbol de mayo <!-- #church-and-maypole -->
 
-Every seventh delivery is a day of rest. On the way back from it, a peasant visits a place of worship of yours or an ally's within 50 m, if there is one:
+Cada séptima entrega hay un día de descanso. Al volver de ella, el campesino visita un lugar de culto tuyo o de un aliado en un radio de 50 m, si lo hay:
 
-- **[Church](../buildings/church-stone.md):** he prays, and then carries **12** instead of 10. The more a church is prayed at ([Pray](../commands/pray-at-church.md)), the more its piety, and up to 3 more on top.
-- **[Maypole](../buildings/maypole.md):** he dances, and then farms at **1.5 times** the rate, but carries the plain 10.
+- **[Iglesia](../buildings/church-stone.md):** reza, y después lleva **12** en vez de 10. Cuanto más se reza en una iglesia ([Rezar](../commands/pray-at-church.md)), mayor es su piedad, y eso suma hasta 3 más.
+- **[Árbol de mayo](../buildings/maypole.md):** baila, y después labra a **1,5 veces** el ritmo normal, pero lleva los 10 de siempre.
 
-The bonus lasts until the next day of rest, when another visit renews it; a peasant who finds no place of worship then goes back to the plain rates. The last visit counts: a peasant who prays after dancing loses the dance's bonus, and the other way round.
+La ventaja dura hasta el siguiente día de descanso, cuando otra visita la renueva; el campesino que entonces no encuentra un lugar de culto vuelve al ritmo normal. Cuenta la última visita: quien reza después de bailar pierde la ventaja del baile, y al revés.
 
-## Danger <!-- #danger -->
+## Peligros <!-- #danger -->
 
-- **Panic.** A peasant who is hit while not fighting runs about 15 m away from the attacker, and goes back to work after about 5 seconds.
-- **Fighting back.** Peasants can attack, weakly (5 damage a blow, 80 hit points).
-- **Militia.** [Conscript Peasant into Militia](../commands/convert-to-militia.md) turns peasants into [Militia](../units/militia.md) for a fight, and back again afterwards. A Manor-type building can call up all your peasants at once ([Conscript All Peasants](../commands/conscript-all-peasants.md)).
-- **Shelter.** Peasants can [garrison](../commands/garrison.md) in your Manor, Keep, Castle or Palace (50 places).
+- **Pánico.** Un campesino que recibe un golpe sin estar luchando se aleja corriendo unos 15 m del atacante y vuelve al trabajo a los 5 segundos más o menos.
+- **Defenderse.** Los campesinos pueden atacar, pero con poca fuerza (5 de daño por golpe, 80 puntos de vida).
+- **Milicia.** [Reclutar campesinos en la milicia](../commands/convert-to-militia.md) los convierte en [milicia](../units/militia.md) para un combate, y después vuelven a ser campesinos. Una residencia puede llamar a todos tus campesinos a la vez ([Reclutar a todos los campesinos en la milicia](../commands/conscript-all-peasants.md)).
+- **Refugio.** Los campesinos pueden [guarnecer](../commands/garrison.md) tu casa señorial, torreón, castillo o palacio (50 plazas).
 
-![Peasants farming, chopping and carrying, with the peasant activity panel open](shot:mech-peasants-at-work)
+![Campesinos que labran, talan y acarrean, con el panel de actividad abierto](shot:mech-peasants-at-work)
 
-> **wkbai.** With wkbai's day and night or seasons on, peasants can sleep indoors at night and farmers spend the winter inside: see [peasants at night and in winter](peasant-lodging.md).
+> **wkbai.** Con el día y la noche o las estaciones de wkbai activados, los campesinos pueden dormir a cubierto de noche y los granjeros pasan el invierno dentro: consulta [los campesinos de noche y en invierno](peasant-lodging.md).

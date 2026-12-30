@@ -12,14 +12,14 @@ translation-of: 5810d7ce037c
 
 ## Función <!-- #role -->
 
-Tells the carts of this [Village](../buildings/village-wood.md) (or [Dock](../buildings/dock-wood.md)) where to take its goods. Press the button, then click the building that should receive them; the cursor shows the delivery cursor over one that fits.
+Indica a las carretas de esta [aldea](../buildings/village-wood.md) (o este [puerto](../buildings/dock-wood.md)) adónde deben llevar sus mercancías. Pulsa el botón y haz clic en el edificio que debe recibirlas; el cursor muestra el símbolo de entrega sobre los que sirven.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Manor-type building, Village, Dock or [Warehouse](../buildings/warehouse-stone.md) of yours, other than this building.
-- **Effect:** from then on the carts that work for this building take their loads to the chosen building, instead of the nearest store ([Transport Resources](transport-resources-from-village-to-global-stocks.md)).
-- **Over the sea:** point the line at a Dock, then give that Dock an [overseas supply line](set-up-oversea-supply-route.md) so a [Cog](../units/cog.md) ships the goods on.
-- **Undo:** [Clear Supply Line](clear-supply-route.md).
+- **Objetivo:** una residencia, una aldea, un puerto o un [almacén](../buildings/warehouse-stone.md) tuyo, distinto de este edificio.
+- **Efecto:** desde ese momento, las carretas que trabajan para este edificio llevan su carga al edificio elegido en lugar de al depósito más cercano ([Llevar los recursos de la aldea a las reservas](transport-resources-from-village-to-global-stocks.md)).
+- **Por mar:** dirige la línea a un puerto y dale después a ese puerto una [línea de suministro por mar](set-up-oversea-supply-route.md) para que una [coca](../units/cog.md) lleve las mercancías más lejos.
+- **Deshacer:** [Borrar línea de suministro](clear-supply-route.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,3 @@ Tells the carts of this [Village](../buildings/village-wood.md) (or [Dock](../bu
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

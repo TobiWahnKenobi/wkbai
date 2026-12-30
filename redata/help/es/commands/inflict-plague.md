@@ -12,18 +12,18 @@ translation-of: 2a605c9d59fe
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a sickness falls on an enemy unit and the people around it, wearing them down for 30 s. It weakens; it seldom kills.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): una enfermedad cae sobre una unidad enemiga y quienes la rodean, y los consume durante 30 s. Debilita, pero rara vez mata.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit (the cursor changes over one once there is enough piety). A right-click never casts it.
-- **Target:** an enemy unit. Buildings can't be struck.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the plague breaks out.
-- **Area:** the target and up to 13 other units within 20 m of it, picked at random among those with more than a quarter of their health. Anyone standing there can catch it, your own units and your allies' too.
-- **Effect:** every 3 s each sick unit loses 5 to 15 hit points. A unit that drops below a quarter of its health suffers no more (it doesn't get the hit points back).
-- **Duration:** 30 s (ten bouts of sickness). The victims are chosen when it breaks out; the plague doesn't spread to others later.
-- **Cost:** 300 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad enemiga (el cursor cambia sobre ella cuando hay suficiente devoción). Con el clic derecho nunca se lanza.
+- **Objetivo:** una unidad enemiga. No afecta a los edificios.
+- **Alcance:** el obispo se acerca hasta 100 m. Un segundo después de llegar, se declara la peste.
+- **Zona:** el objetivo y hasta 13 unidades más a menos de 20 m de él, elegidas al azar entre las que conservan más de un cuarto de su vida. Puede contagiarse cualquiera que esté allí, también tus unidades y las de tus aliados.
+- **Efecto:** cada 3 s, cada unidad enferma pierde de 5 a 15 puntos de vida. Una unidad que baja de un cuarto de su vida deja de sufrir (pero no recupera los puntos de vida).
+- **Duración:** 30 s (diez ataques de la enfermedad). Las víctimas se eligen cuando se declara; después, la peste no se contagia a otras.
+- **Coste:** 300 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -39,5 +39,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): a sickness falls 
 
 ## Consejos <!-- #tips -->
 
-- Strike a crowd before your own troops reach it, or they may fall sick too.
-- It can leave a crowd of enemy soldiers at about a quarter of their health: attack as it ends.
+- Lánzala sobre un grupo antes de que tus tropas lleguen hasta él, o pueden enfermar también.
+- Puede dejar a un grupo de soldados enemigos con un cuarto de su vida más o menos: ataca justo cuando termine.

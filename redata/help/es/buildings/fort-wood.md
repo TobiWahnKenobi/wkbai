@@ -29,24 +29,24 @@ blueprint: Fort Wood
 
 ## Función <!-- #role -->
 
-The Fort is a wooden strongpoint for ten men. Garrisoned, it shoots at enemies around it and refills your archers' ammunition. It needs the Guildhall's [Fort Upgrade](../upgrades/fort-wood.md) research and a Barracks, and it can be rebuilt in stone as the [Holy Fortress](fort-stone.md).
+El fuerte es una posición de madera para diez hombres. Con guarnición, dispara a los enemigos de alrededor y repone la munición de tus arqueros. Necesita la [investigación del fuerte](../upgrades/fort-wood.md) en la casa de los gremios y un cuartel, y se puede reconstruir en piedra como [fortaleza santa](fort-stone.md).
 
 ## Efecto <!-- #what-it-does -->
 
-- **Garrison:** 10 of your units fit inside, foot or horse, peasants too (not siege engines or carts). Select them and right-click it ([Garrison](../commands/garrison.md)).
-- **Shooting:** it shoots only while someone is inside. About every 5 seconds each archer inside looses an arrow and each gunner fires a bullet (25 damage). Other troops shelter but don't shoot, until the Cathedral's [Crossbow](../upgrades/crossbow.md) research: from then on everyone inside shoots.
-- **Range and damage:** its range is its sight (18, about 90 m, a little more from high ground). It aims at enemy units only, never at buildings: the nearest, one target for every two shots. Arrows do 15 damage, more when the target stands lower (up to double), and the Blacksmith's [light infantry weapons](../upgrades/light-infantry-iron-tipped-weapon.md) make them hit harder.
-- **Orders:** [Attack (Fort)](../commands/fort-attack.md) picks a target in range; [Hold Fire](../commands/hold-fire.md) stops it shooting, [Fire at Will](../commands/fire-at-will.md) starts it again.
-- **Leaving:** [Ungarrison](../commands/ungarrison.md) lets everyone out into a ring 10 m around it; [Ungarrison Hand to Hand Defenders](../commands/ungarrison-hand-to-hand-units.md) only those who don't shoot. When it falls below 10% of its strength, everyone inside runs out unhurt.
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Upgrade:** [Upgrade to Holy Fortress](../upgrades/upgrade-to-stone-fort.md) after [Shield of God](../upgrades/masonry.md): 20 places, strength 900.
+- **Guarnición:** dentro caben 10 de tus unidades, a pie o a caballo, también campesinos (pero no máquinas de asedio ni carretas). Selecciónalas y haz clic derecho en el edificio ([Guarnecer](../commands/garrison.md)).
+- **Disparo:** solo dispara mientras haya alguien dentro. Cada 5 segundos más o menos, cada arquero de dentro dispara una flecha y cada mosquetero una bala (25 de daño). Las demás tropas se refugian, pero no disparan hasta que la catedral investiga la [ballesta](../upgrades/crossbow.md): a partir de entonces disparan todos los que están dentro.
+- **Alcance y daño:** el alcance es el campo de visión del edificio (18, unos 90 m, un poco más desde un terreno elevado). Solo apunta a unidades enemigas, nunca a edificios: a la más cercana, con un objetivo por cada dos disparos. Las flechas causan 15 de daño, más si el objetivo está más abajo (hasta el doble), y las [armas de infantería ligera](../upgrades/light-infantry-iron-tipped-weapon.md) de la herrería les dan más fuerza.
+- **Órdenes:** [Atacar (fuerte)](../commands/fort-attack.md) elige un objetivo a su alcance; [No disparar](../commands/hold-fire.md) detiene los disparos y [Disparar a discreción](../commands/fire-at-will.md) los reanuda.
+- **Salida:** [Sacar la guarnición](../commands/ungarrison.md) hace salir a todos, que forman un círculo de 10 m alrededor; [Sacar a los defensores cuerpo a cuerpo](../commands/ungarrison-hand-to-hand-units.md), solo a los que no disparan. Cuando cae por debajo del 10 % de su solidez, todos los que están dentro salen corriendo ilesos.
+- **Munición:** tus arqueros, mosqueteros, máquinas de asedio y demás tropas que gastan munición, y también los de tus aliados, recuperan 10 cada 5 segundos más o menos mientras estén a menos de 25 m del edificio; a menos de 50 m con la [logística](../upgrades/logistics.md).
+- **Mejora:** [Mejora a fortaleza santa](../upgrades/upgrade-to-stone-fort.md) tras investigar el [Escudo de Dios](../upgrades/masonry.md): 20 plazas, solidez 900.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 7.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 400.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 7,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -80,7 +80,7 @@ The Fort is a wooden strongpoint for ten men. Garrisoned, it shoots at enemies a
 
 ## Consejos <!-- #tips -->
 
-- Garrison archers or gunners: other troops only shelter (until the Crossbow research).
-- Ten archers mean ten arrows every 5 seconds at five targets.
-- Archers and siege engines fighting next to it keep their ammunition topped up.
-- [Upgrade to Holy Fortress](../upgrades/upgrade-to-stone-fort.md) after [Shield of God](../upgrades/masonry.md).
+- Guarnécelo con arqueros o mosqueteros: las demás tropas solo se refugian (hasta que investigues la ballesta).
+- Diez arqueros son diez flechas cada 5 segundos contra cinco objetivos.
+- Los arqueros y las máquinas de asedio que combaten a su lado siempre tienen munición.
+- [Mejora a fortaleza santa](../upgrades/upgrade-to-stone-fort.md) tras investigar el [Escudo de Dios](../upgrades/masonry.md).

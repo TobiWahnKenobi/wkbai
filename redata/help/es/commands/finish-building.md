@@ -12,14 +12,14 @@ translation-of: 332011917c90
 
 ## Función <!-- #role -->
 
-Sends builders back to work on an unfinished building site. Select them and right-click the site; the cursor turns into the repair cursor when the order fits.
+Manda a los constructores de vuelta a una obra sin terminar. Selecciónalos y haz clic derecho en la obra; el cursor pasa a ser el de reparar cuando la orden es posible.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an unfinished foundation that isn't burning. Wall pieces and gatehouses use [Finish Wall](finish-wall.md) instead.
-- **Who may work on what:** a [Peasant](../units/peasant.md) on any site except siege engines and [Explosive Mines](../buildings/explosive-mine.md) (sapper work) and the [Henge](../buildings/henge.md) (High Priestess work). A [Sapper](../units/sapper.md) only on the sapper sites.
-- **The work:** the same as [Build](build.md): every stroke adds a fixed share of the building's strength, several builders add up, and nothing more is paid.
-- **Limits:** a unit under [Possess](possess.md) can't take the order.
+- **Objetivo:** unos cimientos sin terminar que no estén ardiendo. Para los tramos de muro y las puertas se usa [Terminar el muro](finish-wall.md).
+- **Quién puede trabajar en qué:** un [campesino](../units/peasant.md), en cualquier obra salvo las máquinas de asedio y las [minas explosivas](../buildings/explosive-mine.md) (trabajo de zapador) y el [círculo de piedras](../buildings/henge.md) (trabajo de la suma sacerdotisa). Un [zapador](../units/sapper.md), solo en las obras de zapador.
+- **El trabajo:** igual que en [Construir](build.md): cada golpe añade una parte fija de la solidez del edificio, los golpes de varios constructores se suman y no se paga nada más.
+- **Límites:** una unidad [poseída](possess.md) no puede recibir la orden.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Sends builders back to work on an unfinished building site. Select them and righ
 
 ## Consejos <!-- #tips -->
 
-- Set a building's rally point on an unfinished site: the new peasants go straight to building it.
+- Pon el punto de reunión de un edificio en una obra sin terminar: los nuevos campesinos irán directos a construirla.

@@ -8,14 +8,14 @@ translation-of: 128e54c5e5aa
 
 ## Función <!-- #role -->
 
-Starts a [Cart](../units/cart.md)'s round trip with the stores it carries: it takes them to your stock and then goes back to its Village for the next load. Right-click your Manor-type building or a [Warehouse](../buildings/warehouse-stone.md) with the cart; the cursor shows the delivery cursor.
+Pone en marcha el viaje de ida y vuelta de una [carreta](../units/cart.md) con los recursos que lleva: los transporta a tus reservas y luego vuelve a su aldea a por la siguiente carga. Haz clic derecho en tu residencia o en un [almacén](../buildings/warehouse-stone.md) con la carreta seleccionada; el cursor muestra el símbolo de entrega.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Where it unloads:** the nearest Manor-type building or Warehouse of yours that it can reach. A [Village](../buildings/village-wood.md) of yours that lies on the way, nearer to that store, takes the load instead. If the cart's own Village has a [supply line](set-up-overland-supply-route.md), the load goes there.
-- **What arrives:** wood, food and gold as they are, each stone as 2 materials. Food carried by cart isn't cut for upkeep a second time.
-- **Back at the Village:** the cart waits until the village holds at least 50 goods and no other cart is loading there (it checks every 5 seconds), then loads up to 500 of whatever the village holds, and sets off again.
-- **A spy inside:** a spy hiding in the cart ([Enter Cart](enter-cart.md)) climbs out when it unloads.
+- **Dónde descarga:** en la residencia o el almacén tuyos más cercanos a los que pueda llegar. Si hay de camino una [aldea](../buildings/village-wood.md) tuya más próxima a ese depósito, la carga se queda en ella. Si la aldea de la propia carreta tiene una [línea de suministro](set-up-overland-supply-route.md), la carga va adonde lleve esa línea.
+- **Lo que llega:** la madera, la comida y el oro, tal cual; cada piedra, como 2 materiales. A la comida que viaja en carreta no se le descuenta el consumo por segunda vez.
+- **De vuelta en la aldea:** la carreta espera hasta que la aldea tenga al menos 50 mercancías y ninguna otra carreta esté cargando allí (lo comprueba cada 5 segundos); entonces carga hasta 500 de lo que haya en la aldea y vuelve a salir.
+- **Un espía dentro:** un espía escondido en la carreta ([Subir a la carreta](enter-cart.md)) baja de ella cuando descarga.
 
 ## Disponible en <!-- #offered-by -->
 

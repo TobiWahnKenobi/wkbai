@@ -1,143 +1,143 @@
 ---
-title: Keys
+title: Teclas
 order: 70
 translation-of: 95f8787ff9d4
 ---
 
-# Keys <!-- #keys -->
+# Teclas <!-- #keys -->
 
-Every key below is a **key action**: it has up to two keys, and both can be changed (see [Changing the keys](#changing-the-keys)). The tables give the defaults, grouped as on the **Options > Controls > Keyboard** page. Keys marked *held* work while you hold them; the rest act once per press.
+Cada tecla de esta página corresponde a una **acción de teclado**, que tiene hasta dos teclas, y ambas se pueden cambiar (consulta [Cambiar las teclas](#changing-the-keys)). Las tablas muestran las predeterminadas, agrupadas como en la página **Opciones > Controles > Teclado**. Las teclas marcadas con *mantener* funcionan mientras las tienes pulsadas; las demás actúan una vez por pulsación.
 
-"Where" says when a key works: **always** (in a game, a replay or the menus over them), **game** (playing, not in a replay), **editor** or **replay**.
+«Dónde» dice cuándo funciona una tecla: **siempre** (en una partida, en una grabación o en los menús que se abren sobre ellas), **partida** (jugando, no en una grabación), **editor** o **grabación**.
 
-## Camera <!-- #camera -->
+## Cámara <!-- #camera -->
 
-| Action | Keys | Where | Does |
+| Acción | Teclas | Dónde | Qué hace |
 |---|---|---|---|
-| Scroll forward | Up, W | always, *held* | Moves the camera the way it looks |
-| Scroll back | Down, S | always, *held* | Back |
-| Scroll left | Left, A | always, *held* | Left |
-| Scroll right | Right, D | always, *held* | Right |
-| Scroll faster | Left Shift, Right Shift | always, *held* | Scrolling, and the mouse wheel's steps, three times as fast (option) |
-| Turn the camera | Keypad 0 | always, *held* | Move the mouse to turn, as with the middle button |
-| Jump to the selection | Space | game | Again: the next selected unit; a formation is one stop |
+| Cámara hacia delante | Arriba, W | siempre, *mantener* | Mueve la cámara en la dirección en que mira |
+| Cámara hacia atrás | Abajo, S | siempre, *mantener* | Hacia atrás |
+| Cámara a la izquierda | Izquierda, A | siempre, *mantener* | A la izquierda |
+| Cámara a la derecha | Derecha, D | siempre, *mantener* | A la derecha |
+| Cámara más rápida | Mayús izquierda, Mayús derecha | siempre, *mantener* | El desplazamiento y los pasos de la rueda del ratón, el triple de rápidos (opción) |
+| Girar la cámara | Teclado num. 0 | siempre, *mantener* | Mueve el ratón para girar, como con el botón central |
+| Ir a la selección | Espacio | partida | Otra vez: la siguiente unidad seleccionada; una formación es una sola parada |
 
-See [Camera](camera.md).
+Consulta [Cámara](camera.md).
 
-## Selection and orders <!-- #selection-and-orders -->
+## Selección y órdenes <!-- #selection-and-orders -->
 
-| Action | Keys | Where | Does |
+| Acción | Teclas | Dónde | Qué hace |
 |---|---|---|---|
-| Next command at the cursor | E | game | The next order that fits under the mouse ([Cursors](../ui/hud/cursors.md#more-than-one-order)) |
-| Destroy the selection | Delete | game | Destroys what is selected, at once (in the map editor: removes it, with undo) |
-| Turn the building being placed (left) | [ | game | A quarter turn |
-| Turn the building being placed (right) | ] | game | A quarter turn the other way |
-| Select a Village | V | game | Again: the next |
-| Select an idle Peasant | I | game | Again: the next |
-| Select a priest, druid, succubus or sapper | X | game | Again: the next |
-| Select a Barracks | B | game | Again: the next |
-| Select a Stables | L | game | Again: the next |
-| Select an economic building | K | game | Again: the next |
-| Select the Manor, Keep, Castle or Palace | M | game | Again: the next |
-| Select a burning building | Z | game | Again: the next |
-| Select a Scout or Spy | N | game | Again: the next |
-| Select a Supply Wagon | C | game | Again: the next |
-| Select a Trading Post | T | game | Again: the next |
-| Select a tower or fort | Y | game | Again: the next |
-| Select a Dock | U | game | Again: the next |
-| Show a place of interest | J | game | Again: the next (the camera goes there; nothing is selected) |
-| Follow | F | game, *held* | Right-click a unit to follow it |
-| Guard | G | game, *held* | Right-click a unit or building to guard it |
-| Halt | H | game | Stops the selection |
-| Patrol | R | game, *held* | Right-click: patrol there; with Shift: one more point |
-| To the last warning | Home | game | The camera to the latest warning; again, the one before (up to four) |
+| Siguiente orden en el cursor | E | partida | La siguiente orden posible bajo el ratón ([Cursores](../ui/hud/cursors.md#more-than-one-order)) |
+| Destruir la selección | Supr | partida | Destruye lo seleccionado, al momento (en el editor de mapas lo quita, y se puede deshacer) |
+| Girar a la izquierda el edificio que se coloca | [ | partida | Un cuarto de vuelta |
+| Girar a la derecha el edificio que se coloca | ] | partida | Un cuarto de vuelta hacia el otro lado |
+| Seleccionar una aldea | V | partida | Otra vez: la siguiente |
+| Seleccionar un campesino ocioso | I | partida | Otra vez: el siguiente |
+| Seleccionar un sacerdote, druida, súcubo o zapador | X | partida | Otra vez: el siguiente |
+| Seleccionar un cuartel | B | partida | Otra vez: el siguiente |
+| Seleccionar un establo | L | partida | Otra vez: el siguiente |
+| Seleccionar un edificio económico | K | partida | Otra vez: el siguiente |
+| Seleccionar la casa señorial, el torreón, el castillo o el palacio | M | partida | Otra vez: la siguiente residencia |
+| Seleccionar un edificio en llamas | Z | partida | Otra vez: el siguiente |
+| Seleccionar un explorador o un espía | N | partida | Otra vez: el siguiente |
+| Seleccionar un carro de suministros | C | partida | Otra vez: el siguiente |
+| Seleccionar un puesto comercial | T | partida | Otra vez: el siguiente |
+| Seleccionar una torre o un fuerte | Y | partida | Otra vez: el siguiente |
+| Seleccionar un puerto | U | partida | Otra vez: el siguiente |
+| Mostrar un lugar de interés | J | partida | Otra vez: el siguiente (la cámara va allí; no se selecciona nada) |
+| Seguir | F | partida, *mantener* | Clic derecho en una unidad para seguirla |
+| Proteger | G | partida, *mantener* | Clic derecho en una unidad o un edificio para protegerlo |
+| Alto | H | partida | Detiene la selección |
+| Patrullar | R | partida, *mantener* | Clic derecho: patrullar hasta allí; con Mayús: un punto más |
+| Ir al último aviso | Inicio | partida | Lleva la cámara al aviso más reciente; otra vez, al anterior (hasta cuatro) |
 
-The selection keys pick the nearest to the camera first; see [Selection keys](selection.md#selection-keys). Orders: [Orders](orders.md).
+Las teclas de selección eligen primero lo más cercano a la cámara; consulta [Teclas de selección](selection.md#selection-keys). Órdenes: [Órdenes](orders.md).
 
-## Control groups <!-- #control-groups -->
+## Grupos <!-- #control-groups -->
 
-| Action | Keys | Where |
+| Acción | Teclas | Dónde |
 |---|---|---|
-| Store control group 1 ... 9 | Ctrl+1 ... Ctrl+9, Ctrl+Keypad 1 ... Ctrl+Keypad 9 | game |
-| Store control group 0 | Ctrl+0 | game |
-| Select control group 1 ... 9 (twice: go there) | 1 ... 9, Keypad 1 ... Keypad 9 | game |
-| Select control group 0 (twice: go there) | 0 | game |
+| Asignar el grupo 1 ... 9 | Ctrl+1 ... Ctrl+9, Ctrl+Teclado num. 1 ... Ctrl+Teclado num. 9 | partida |
+| Asignar el grupo 0 | Ctrl+0 | partida |
+| Seleccionar el grupo 1 ... 9 (dos veces: ir allí) | 1 ... 9, Teclado num. 1 ... Teclado num. 9 | partida |
+| Seleccionar el grupo 0 (dos veces: ir allí) | 0 | partida |
 
-Each group number is an action of its own (20 in all). See [Control groups](selection.md#control-groups).
+Cada número de grupo es una acción propia (20 en total). Consulta [Grupos](selection.md#control-groups).
 
-## Game <!-- #game -->
+## Juego <!-- #game -->
 
-| Action | Keys | Where | Does |
+| Acción | Teclas | Dónde | Qué hace |
 |---|---|---|---|
-| Game menu | Esc | always | Opens the game menu; pauses a single-player game |
-| Options | F10 | always | Opens the Options over the game; Back goes to the game menu. Pauses a single-player game |
-| Chat | Tab, Enter | always | Opens the chat line in multiplayer ([Chat](../ui/hud/chat.md)) |
-| Pause | P | game | Pauses or goes on. In a multiplayer game, only while you have [pause time](../ui/frontend/multiplayer/host.md#pause-time) left |
-| Game faster | Keypad + | game | Doubles the speed (not in a multiplayer game) |
-| Game slower | Keypad − | game | Halves the speed (not in a multiplayer game) |
-| Mission objectives | O | game | Opens or closes the objectives window, on levels that have one |
-| Agent control: take over | Ctrl+Alt+F12 | always | Takes the input back from an agent; again: gives it back ([Agent control](developer-tools.md#agent-control)) |
+| Menú del juego | Esc | siempre | Abre el menú del juego; pausa una partida de un jugador |
+| Opciones | F10 | siempre | Abre las opciones sobre la partida; Atrás lleva al menú del juego. Pausa una partida de un jugador |
+| Chat | Tab, Intro | siempre | Abre la línea de chat en multijugador ([Chat](../ui/hud/chat.md)) |
+| Pausa | P | partida | Pausa o reanuda. En una partida multijugador, solo mientras te quede [tiempo de pausa](../ui/frontend/multiplayer/host.md#pause-time) |
+| Juego más rápido | Teclado num. + | partida | Duplica la velocidad (no en una partida multijugador) |
+| Juego más lento | Teclado num. − | partida | Reduce la velocidad a la mitad (no en una partida multijugador) |
+| Objetivos de la misión | O | partida | Abre o cierra la ventana de objetivos, en los niveles que los tienen |
+| Control por agente: tomar el mando | Ctrl+Alt+F12 | siempre | Le quita el mando a un agente; otra vez: se lo devuelve ([Control por agente](developer-tools.md#agent-control)) |
 
-## Windows and tools <!-- #windows-and-tools -->
+## Ventanas y herramientas <!-- #windows-and-tools -->
 
-| Action | Keys | Where | Does |
+| Acción | Teclas | Dónde | Qué hace |
 |---|---|---|---|
-| Show or hide the interface | F3 | always | [Hiding the interface](../ui/hud/index.md#hiding-the-interface) |
-| Help for what is under the cursor | F1 | always | [Using the help](../using-help.md) |
-| What's this? (then click on something) | Shift+F1 | always | [Using the help](../using-help.md#whats-this) |
-| Statistics | F6 | always | [Statistics](../ui/hud/chronicle.md#statistics) |
-| Timeline | F7 | always | [Timeline](../ui/hud/chronicle.md#timeline) |
-| Frame timings | Ctrl+F12 | always | [Frame timings](developer-tools.md#frame-timings) |
-| Map editor | F8 | game | Opens or closes the map editor: single player, levels opened for editing only |
+| Mostrar u ocultar la interfaz | F3 | siempre | [Ocultar la interfaz](../ui/hud/index.md#hiding-the-interface) |
+| Ayuda sobre lo que hay bajo el cursor | F1 | siempre | [Usar la ayuda](../using-help.md) |
+| ¿Qué es esto? (luego haz clic en algo) | Mayús+F1 | siempre | [Usar la ayuda](../using-help.md#whats-this) |
+| Estadísticas | F6 | siempre | [Estadísticas](../ui/hud/chronicle.md#statistics) |
+| Cronología | F7 | siempre | [Cronología](../ui/hud/chronicle.md#timeline) |
+| Tiempos de fotograma | Ctrl+F12 | siempre | [Tiempos de fotograma](developer-tools.md#frame-timings) |
+| Editor de mapas | F8 | partida | Abre o cierra el editor de mapas: solo en partidas de un jugador y en niveles abiertos para editarlos |
 
-## Map editor (F8) <!-- #map-editor-f8 -->
+## Editor de mapas (F8) <!-- #map-editor-f8 -->
 
-| Action | Keys | Where |
+| Acción | Teclas | Dónde |
 |---|---|---|
-| Undo | Ctrl+Z | editor |
-| Redo | Ctrl+Y, Ctrl+Shift+Z | editor |
-| Move the selected objects | G | editor |
-| Turn the selected objects | R | editor |
-| Turn the selected objects back | Shift+R | editor |
+| Deshacer | Ctrl+Z | editor |
+| Rehacer | Ctrl+Y, Ctrl+Mayús+Z | editor |
+| Mover los objetos seleccionados | G | editor |
+| Girar los objetos seleccionados | R | editor |
+| Girar los objetos seleccionados al revés | Mayús+R | editor |
 
-See [the map editor](help:ui/editor) for the editor itself.
+Consulta [el editor de mapas](help:ui/editor) para conocer el propio editor.
 
-## Replays <!-- #replays -->
+## Grabaciones <!-- #replays -->
 
-| Action | Keys | Where |
+| Acción | Teclas | Dónde |
 |---|---|---|
-| Pause or play | P | replay |
-| Show the log | L | replay |
-| Faster | Keypad + | replay |
-| Slower | Keypad − | replay |
+| Pausar o reproducir | P | grabación |
+| Mostrar el registro | L | grabación |
+| Más rápido | Teclado num. + | grabación |
+| Más lento | Teclado num. − | grabación |
 
-See [Replay controls](../ui/hud/replay-controls.md).
+Consulta [Controles de la grabación](../ui/hud/replay-controls.md).
 
-## Cheat keys (cheat mode only) <!-- #cheat-keys-cheat-mode-only -->
+## Teclas de trucos (solo en el modo de trucos) <!-- #cheat-keys-cheat-mode-only -->
 
-| Action | Keys | Where |
+| Acción | Teclas | Dónde |
 |---|---|---|
-| Server window | Ctrl+F1 | game, cheats |
-| Debugger | F2 | game, cheats |
-| Environment panel | F9 | game, cheats |
+| Ventana del servidor | Ctrl+F1 | partida, trucos |
+| Depurador | F2 | partida, trucos |
+| Panel del entorno | F9 | partida, trucos |
 
-They work only in single player with cheat mode on; see [Developer and cheat tools](developer-tools.md).
+Solo funcionan en partidas de un jugador con el modo de trucos activado; consulta [Herramientas de desarrollo y trucos](developer-tools.md).
 
-## Keys with Ctrl, Shift or Alt <!-- #keys-with-ctrl-shift-or-alt -->
+## Teclas con Ctrl, Mayús o Alt <!-- #keys-with-ctrl-shift-or-alt -->
 
-- A key action **pressed once** needs exactly its modifiers: with Shift held, **E** is not "Next command" and **1** is not "Select group 1".
-- A key action **held** (the camera keys, F, G, R) needs at least its modifiers, so you can scroll with Shift held for speed.
-- A modifier on its own (Left Shift for "Scroll faster") works whatever else is held.
-- While you type (the chat line, a name), no key action works.
+- Una acción que se **pulsa una vez** necesita exactamente sus modificadores: con Mayús pulsada, **E** no es «Siguiente orden en el cursor» y **1** no es «Seleccionar el grupo 1».
+- Una acción que se **mantiene pulsada** (las teclas de la cámara, F, G, R) necesita al menos sus modificadores, así que puedes desplazarte con Mayús pulsada para ir más rápido.
+- Un modificador por sí solo (Mayús izquierda para «Cámara más rápida») funciona aunque haya otras teclas pulsadas.
+- Mientras escribes (la línea de chat, un nombre), no funciona ninguna acción de teclado.
 
-## Changing the keys <!-- #changing-the-keys -->
+## Cambiar las teclas <!-- #changing-the-keys -->
 
-On **Options > Controls > Keyboard** each action has two key boxes:
+En **Opciones > Controles > Teclado**, cada acción tiene dos casillas de tecla:
 
-1. Click a box; it waits for a key.
-2. Press the key, with Ctrl, Shift or Alt if you like. A modifier pressed and let go alone becomes the key itself. **Esc** cancels.
-3. If another action uses that key where both work, you are asked first.
+1. Haz clic en una casilla; se queda esperando una tecla.
+2. Pulsa la tecla, con Ctrl, Mayús o Alt si quieres. Un modificador que se pulsa y se suelta solo se convierte él mismo en la tecla. **Esc** cancela.
+3. Si otra acción usa esa tecla donde ambas funcionan, se te pregunta antes.
 
-Each action can go back to its default; all of them at once too. Changed keys are kept with your settings (under `keyBindings` in `wkconfig.json`).
+Cada acción puede volver a su tecla predeterminada, y también todas a la vez. Las teclas cambiadas se guardan con tus ajustes (en `keyBindings`, dentro de `wkconfig.json`).
 
-> wkbai: the original's letters are kept (its game set's hot keys: V, I, X, B, L, K, M, Z, N, C, T, Y, U, J, and E, F, G, H, O, P, R, Space, Home). wkbai adds the rest, makes every key changeable and gives each two slots. The original's Q ("ignore distance check") isn't in wkbai: what it did is unknown.
+> wkbai: se conservan las letras del original (las teclas rápidas de sus datos del juego: V, I, X, B, L, K, M, Z, N, C, T, Y, U, J, además de E, F, G, H, O, P, R, Espacio e Inicio). wkbai añade el resto, permite cambiar todas las teclas y da dos huecos a cada una. La Q del original («ignore distance check», ignorar la comprobación de distancia) no está en wkbai: no se sabe qué hacía.

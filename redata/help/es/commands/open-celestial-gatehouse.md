@@ -12,14 +12,14 @@ translation-of: 0fcf6fb2bb5d
 
 ## Función <!-- #role -->
 
-Opens your closed [Gatehouse Ramparts](../buildings/celestial-gatehouse-closed.md) so units can pass through the wall.
+Abre tu [puerta de la muralla](../buildings/celestial-gatehouse-closed.md) cerrada para que las unidades puedan atravesar la muralla.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the closed gatehouse and click the button.
-- **What happens:** the gate plays its opening animation and sound; when that ends, the gatehouse is open and the way through is clear. Its button is now [Close](close-celestial-gatehouse.md).
-- **Limits:** clicking again while it opens does nothing.
-- A newly built gatehouse starts open.
+- **Cómo darla:** selecciona la puerta cerrada y haz clic en el botón.
+- **Qué ocurre:** la puerta se abre con su animación y su sonido; cuando terminan, queda abierta y el paso está libre. Su botón es ahora [Cerrar](close-celestial-gatehouse.md).
+- **Límites:** volver a hacer clic mientras se abre no hace nada.
+- Una puerta recién construida empieza abierta.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,4 @@ Opens your closed [Gatehouse Ramparts](../buildings/celestial-gatehouse-closed.m
 
 ## Consejos <!-- #tips -->
 
-- An open gate lets anyone through, the enemy too: close it when he is near.
+- Una puerta abierta deja pasar a cualquiera, también al enemigo: ciérrala cuando esté cerca.

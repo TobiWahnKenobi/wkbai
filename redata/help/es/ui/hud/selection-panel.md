@@ -1,64 +1,64 @@
 ---
-title: Selection panel
+title: Panel de selección
 order: 30
 translation-of: 23a471581f1c
 ---
 
-# Selection panel <!-- #selection-panel -->
+# Panel de selección <!-- #selection-panel -->
 
-![The selection panel with a spearman selected](shot:hud-selection-panel-soldier)
+![El panel de selección con un lancero seleccionado](shot:hud-selection-panel-soldier)
 
-The round panel in the lower left corner shows the **first selected** unit or building. A selected formation of your own fills the window with the [formation pad](command-panel.md#formation-buttons), its four shapes, as in the original game; only the formation's line [over the panel](#over-the-panel) is shown with it. In a replay, where the pad takes no orders, and for another player's formation, a formation of one type shows one of its members (its picture, hit points and values), and a formation of several types a figure of each type, side by side and overlapping, each turning. With nothing selected, it shows **whatever is under the mouse**, your own or an enemy's, so you can size up an enemy soldier by pointing at it.
+El panel redondo de la esquina inferior izquierda muestra la **primera** unidad o el primer edificio de la selección. Si seleccionas una formación tuya, el [selector de formación](command-panel.md#formation-buttons) con sus cuatro formas ocupa la ventana, como en el juego original; con él solo se muestra la línea de la formación [encima del panel](#over-the-panel). En una grabación, donde el selector no admite órdenes, y con la formación de otro jugador, una formación de un solo tipo muestra a uno de sus miembros (su imagen, sus puntos de vida y sus valores), y una formación de varios tipos, una figura de cada tipo, una junto a otra y algo superpuestas, todas girando. Sin nada seleccionado, muestra **lo que haya bajo el ratón**, tuyo o del enemigo, así que puedes evaluar a un soldado enemigo con solo señalarlo.
 
-The [command buttons](command-panel.md#knuckle-buttons) for the selection sit around the panel's rim.
+Los [botones de órdenes](command-panel.md#knuckle-buttons) de la selección rodean el borde del panel.
 
-## The portrait <!-- #the-portrait -->
+## El retrato <!-- #the-portrait -->
 
-The panel's window shows the unit or building as a small 3D model, turning slowly (once every 12 seconds), in the middle of the glass rose. A soldier is centred on its body, so a long spear or a banner doesn't push it aside. The window itself is drawn as stained glass.
+La ventana del panel muestra la unidad o el edificio como un pequeño modelo 3D que gira despacio (una vuelta cada 12 segundos) en el centro del rosetón de vidrio. Un soldado se centra por su cuerpo, para que una lanza larga o un estandarte no lo desplacen. La propia ventana está dibujada como una vidriera.
 
-> wkbai: the portrait and the glass need the enhanced graphics; with the basic renderer the window shows the panel's art only.
+> wkbai: el retrato y el vidrio necesitan los gráficos mejorados; con el renderizador básico, la ventana muestra solo la ilustración del panel.
 
-## Hit points <!-- #hit-points -->
+## Puntos de vida <!-- #hit-points -->
 
-Under the heart: **hit points now / most hit points**, for example "45/60". For a building these are its structural integrity, which falls as it is damaged and burns.
+Bajo el corazón: **puntos de vida actuales / puntos de vida máximos**, por ejemplo «45/60». En un edificio son su solidez, que baja a medida que se daña y arde.
 
-## Name, age and kills <!-- #name-age-and-kills -->
+## Nombre, edad y enemigos abatidos <!-- #name-age-and-kills -->
 
-wkbai names the soldiers it keeps a history of:
+wkbai pone nombre a los soldados cuyo historial guarda:
 
-- **the name** under the unit's picture in the window, with a shadow so it reads over the glass. A **hero** has its name in gold, with "born ..." and its birth name under it;
-- under the hit points, **its age and its kills**: "Age 4:12, 7 kills +2". The age is in game minutes, or in days when day and night are on, or in years (from 25) with seasons. "+2" counts the buildings it has destroyed.
+- **el nombre,** bajo la imagen de la unidad en la ventana, con una sombra para que se lea sobre el vidrio. Un **héroe** lleva el nombre en dorado y, debajo, «al nacer, ...» con su nombre de nacimiento;
+- bajo los puntos de vida, **su edad y sus enemigos abatidos**: «Edad: 4:12, 7 abatidos +2». La edad va en minutos de juego; en días si están activados el día y la noche, o en años (a partir de 25) con las estaciones. «+2» cuenta los edificios que ha destruido.
 
-The age is always the unit's whole age: a saved game keeps it. A unit from a save made before wkbai kept these histories counts as born when the game began.
+La edad es siempre la edad completa de la unidad: una partida guardada la conserva. Una unidad de una partida guardada antes de que wkbai llevara estos historiales cuenta como nacida al empezar la partida.
 
-Peasants have no history. See [Unit history and heroes](help:mechanic/unit-history).
+Los campesinos no tienen historial. Consulta [Historial de las unidades y héroes](help:mechanic/unit-history).
 
-## Experience <!-- #experience -->
+## Experiencia <!-- #experience -->
 
-A soldier's experience fills an **arc of 16 lit segments** round the right of the window. Each segment stands for a sixteenth of the most experience it can gain.
+La experiencia de un soldado llena un **arco de 16 segmentos iluminados** alrededor del lado derecho de la ventana. Cada segmento representa una decimosexta parte de la experiencia máxima que puede ganar.
 
-## The stat rows <!-- #the-stat-rows -->
+## Las filas de valores <!-- #the-stat-rows -->
 
-The rows at the left, an icon and a number each, depend on what is shown:
+Las filas de la izquierda, cada una con un icono y un número, dependen de lo que se muestre:
 
-| Shown | Rows |
+| Se muestra | Filas |
 |---|---|
-| **A soldier** | Shield: its front armour. Sword: its hand-to-hand damage (left out for a pure missile unit). Bow: its missile damage, when it has one. |
-| **A merchant** | Trade goods and gold carried. |
-| **A peasant or a cart** | Food, wood, gold and stone it carries. |
-| **A building** | Hit points only. |
+| **Un soldado** | Escudo: su armadura frontal. Espada: su daño cuerpo a cuerpo (se omite en una unidad que solo dispara). Arco: su daño a distancia, si lo tiene. |
+| **Un mercader** | Las mercancías y el oro que lleva. |
+| **Un campesino o una carreta** | La comida, la madera, el oro y la piedra que lleva. |
+| **Un edificio** | Solo los puntos de vida. |
 
-**Upgrades:** where your armour or weapon research adds to a soldier's value, the number shows its share: "8+2" is 8 of its own and 2 from the upgrade.
+**Mejoras:** cuando tu investigación de armaduras o armas aumenta el valor de un soldado, el número muestra su parte: «8+2» son 8 propios y 2 de la mejora.
 
-## Over the panel <!-- #over-the-panel -->
+## Encima del panel <!-- #over-the-panel -->
 
-A short line just above the panel:
+Una línea corta justo encima del panel:
 
-- **a formation** (or one of its members): "Formation: 212 kills · heroes: Sigurd the Valiant";
-- **several units selected:** the one with the most kills, "Best: Sigurd the Valiant, 64 kills".
+- **una formación** (o uno de sus miembros): «Formación: 212 abatidos · héroes: Sigurd the Valiant»;
+- **varias unidades seleccionadas:** la que más enemigos ha abatido, «Mejor unidad: Sigurd the Valiant, 64 abatidos».
 
-## What it doesn't show <!-- #what-it-doesnt-show -->
+## Lo que no muestra <!-- #what-it-doesnt-show -->
 
-A disguised enemy (a spy dressed as one of your peasants) shows nothing: the panel would give it away.
+Un enemigo disfrazado (un espía vestido como uno de tus campesinos) no muestra nada: el panel lo delataría.
 
-![The panel with a peasant carrying wood](shot:hud-selection-panel-peasant)
+![El panel con un campesino que lleva madera](shot:hud-selection-panel-peasant)

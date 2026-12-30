@@ -30,7 +30,7 @@ blueprint: Bishop
 
 ## Función <!-- #role -->
 
-The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathedral-stone.md). He calls down acts of God: visions, blindness, plague, winter, lightning, the wrath of heaven, earthquake and the falling star Wormwood. He has 100 hit points, armour 5 at the front, a 20-point blow and arrow armour.
+El obispo es el clérigo imperial de mayor rango y sale de la [catedral](../buildings/cathedral-stone.md). Invoca los Actos de Dios: visiones, ceguera, peste, invierno, rayos, la Ira del Cielo, terremotos y la estrella fugaz Ajenjo. Tiene 100 puntos de vida, armadura 5 en el frente, un golpe de 20 y armadura contra flechas.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -77,36 +77,36 @@ The bishop is the senior Imperial cleric from the [Cathedral](../buildings/cathe
 
 ## Habilidades <!-- #abilities -->
 
-**Where the power comes from.** The acts of God do not use the bishop's own charge but the charge of your Cathedrals (your allies' Cathedrals count too); a cast drains them all. Each Cathedral holds 100 at first, 400 after [Crusade](../upgrades/crusade.md), 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you finish a [Statue of the Archangel](../buildings/michael-statue.md). After Crusade each Cathedral fills by itself at about 0.7 a second. **[Pray for Righteousness](../commands/pray-for-righteousness.md)** at a Cathedral adds about 0.5 a second per bishop, before Crusade too. Acts of God reach 100 m (Blindness 200 m).
+**De dónde sale el poder.** Los Actos de Dios no gastan la carga del obispo, sino la de tus catedrales (las de tus aliados también cuentan); cada acto las vacía todas. Cada catedral guarda 100 al principio, 400 con [Cruzada](../upgrades/crusade.md), 1000 con [Caza de brujas](../upgrades/malleus-maleficarum.md) y 1200 cuando terminas una [Estatua del Arcángel](../buildings/michael-statue.md). Después de Cruzada, cada catedral se llena sola a razón de unos 0,7 por segundo. **[Rezar por la virtud](../commands/pray-for-righteousness.md)** en una catedral añade alrededor de 0,5 por segundo y obispo, también antes de Cruzada. Los Actos de Dios alcanzan 100 m (la ceguera, 200 m).
 
-- **[Visions](../commands/inflict-vision.md):** 100. Shows you all the military units of the target's owner.
-- **[Inflict Blindness](../commands/inflict-blindness.md):** 400, after Crusade. Units and buildings within 5 m of the target see nothing for 45 s.
-- **[Inflict Plague](../commands/inflict-plague.md):** 300, after Crusade. The target and up to 13 units within 20 m lose 5-15 hit points every 3 s for 30 s. It can strike your own units too.
-- **[Inflict Fimbulwinter](../commands/inflict-fimblewinter.md):** 300, after Witch Hunt. Every unit within 30 m, of any side, is frozen in place for 60 s.
-- **[Inflict Lightning](../commands/inflict-lightning.md):** 700, needs the Statue. The struck unit loses 400 hit points; units within 12 m lose up to 480, more the closer they are. A struck building catches fire.
-- **[Inflict Wrath of Heaven](../commands/inflict-firestorm.md):** 1000, after Witch Hunt. For 16 s every unit within 30 m loses 8 hit points every 2 s (64 in all), and buildings within 20 m may catch fire.
-- **[Inflict Earthquake](../commands/inflict-earthquake.md):** 900, after Witch Hunt. Every unit and building within 50 m loses 30-120 hit points and 200-420 structure.
-- **[Inflict Wormwood](../commands/inflict-wormwood.md):** 1000, needs the Statue. A falling star lands near the target: buildings within 20 m are smashed, units within 10 m lose about 250 hit points, and every unit within 30 m loses a random part of its hit points, up to all of them.
-- **[Pray](../commands/pray-at-church.md):** at a Church; peasants who go there to worship bring back more (piety 3).
-- **Fizzle:** enemy curses, entangles and possessions aimed at units within 50 m of him fail.
+- **[Visiones](../commands/inflict-vision.md):** 100. Te muestra todas las unidades militares del dueño del objetivo.
+- **[Infligir ceguera](../commands/inflict-blindness.md):** 400, después de Cruzada. Las unidades y los edificios a menos de 5 m del objetivo no ven nada durante 45 s.
+- **[Propagar la peste](../commands/inflict-plague.md):** 300, después de Cruzada. El objetivo y hasta 13 unidades a menos de 20 m pierden 5–15 puntos de vida cada 3 s durante 30 s. También puede afectar a tus propias unidades.
+- **[Desatar el Fimbulvetr](../commands/inflict-fimblewinter.md):** 300, después de Caza de brujas. Todas las unidades a menos de 30 m, sean del bando que sean, quedan congeladas en el sitio durante 60 s.
+- **[Lanzar rayo](../commands/inflict-lightning.md):** 700, necesita la estatua. La unidad alcanzada pierde 400 puntos de vida; las que estén a menos de 12 m pierden hasta 480, más cuanto más cerca estén. Un edificio alcanzado se incendia.
+- **[Desatar la Ira del Cielo](../commands/inflict-firestorm.md):** 1000, después de Caza de brujas. Durante 16 s, todas las unidades a menos de 30 m pierden 8 puntos de vida cada 2 s (64 en total), y los edificios a menos de 20 m pueden incendiarse.
+- **[Provocar terremoto](../commands/inflict-earthquake.md):** 900, después de Caza de brujas. Todas las unidades y todos los edificios a menos de 50 m pierden 30–120 puntos de vida y 200–420 de solidez.
+- **[Invocar el Ajenjo](../commands/inflict-wormwood.md):** 1000, necesita la estatua. Una estrella fugaz cae cerca del objetivo: los edificios a menos de 20 m quedan destrozados, las unidades a menos de 10 m pierden unos 250 puntos de vida y todas las que estén a menos de 30 m pierden una parte al azar de sus puntos de vida, que puede llegar a ser todos.
+- **[Rezar](../commands/pray-at-church.md):** en una iglesia; los campesinos que van allí al culto vuelven con más (devoción 3).
+- **Hechizos fallidos:** las maldiciones, los enredos y las posesiones del enemigo contra unidades a menos de 50 m de él fallan.
 
-> **wkbai.** Lightning only scratches a building (6% of its strength) but still sets it on fire; in the original game it took a flat 350.
+> **wkbai.** El rayo solo araña un edificio (6 % de su solidez), pero sigue prendiéndole fuego; en el juego original le quitaba 350 fijos.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Massed armies and towns.** Earthquake, Wormwood, Plague and the Wrath of Heaven hit everything in a wide circle, through armour.
-- **Archers**: his arrow armour and front armour 5 mean an arrow does him nothing from the front. The game rates him well against archers and siege engines.
+- **Ejércitos numerosos y ciudades.** El terremoto, el Ajenjo, la peste y la Ira del Cielo alcanzan todo lo que haya en un amplio círculo, a través de la armadura.
+- **Arqueros**: con su armadura contra flechas y su armadura frontal de 5, una flecha no le hace nada de frente. El juego lo considera eficaz contra los arqueros y las máquinas de asedio.
 
 ## Débil contra <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Cavalry and gunners.** A knight does 24 a blow, a bullet 15; he has 100 hit points.
-- **Time.** The big acts need research, a Statue and a lot of prayer.
-- **Crowded fights**: Plague, Fimbulwinter, Lightning, Earthquake and Wormwood hurt your own units in the area too.
+- **Caballería y mosqueteros.** Un caballero le hace 24 por golpe y una bala 15; tiene 100 puntos de vida.
+- **El tiempo.** Los grandes actos exigen investigación, una estatua y mucho rezo.
+- **Las refriegas apretadas**: la peste, el Fimbulvetr, el rayo, el terremoto y el Ajenjo también dañan a tus propias unidades en la zona.
 
 ## Consejos <!-- #tips -->
 
-- Keep a bishop or two praying at a Cathedral all game; that is what fills the pool.
-- Strike before the armies meet, while only the enemy is in the area.
-- Keep bishops well behind the line: 100 hit points do not last.
+- Ten a uno o dos obispos rezando en una catedral toda la partida; eso es lo que llena la reserva.
+- Golpea antes de que choquen los ejércitos, mientras en la zona solo esté el enemigo.
+- Mantén a los obispos muy por detrás de la línea: 100 puntos de vida no duran nada.

@@ -8,13 +8,13 @@ translation-of: 64bea14de2e2
 
 ## Función <!-- #role -->
 
-Lets the [Imperial Archer](../units/celestial-archer.md) shoot sheep. It is not a special arrow: right-clicking a sheep (attack cursor) gives the archer its ordinary [Fire Arrow](fire-arrow.md) order at it.
+Permite al [arquero imperial](../units/celestial-archer.md) cazar ovejas. No es una flecha especial: al hacer clic derecho en una oveja (cursor de ataque), el arquero recibe contra ella su orden normal de [Disparar una flecha](fire-arrow.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** sheep only. Enemy units and buildings take the normal [Fire Arrow](fire-arrow.md) order.
-- **Range, rate, damage, ammunition:** as for [Fire Arrow](fire-arrow.md): 125 m, one arrow about every 6 s, 20 damage, 15 ammunition per arrow.
-- **What is left:** a sheep that dies leaves a carcass holding 100 food. Wounded [Archers](../units/archer.md) can eat it to heal (see [Eat Carrion](eat-carrion.md)).
+- **Objetivo:** solo ovejas. Contra las unidades y los edificios enemigos vale la orden normal [Disparar una flecha](fire-arrow.md).
+- **Alcance, cadencia, daño y munición:** como en [Disparar una flecha](fire-arrow.md): 125 m, una flecha cada 6 s aproximadamente, 20 de daño y 15 de munición por flecha.
+- **Lo que queda:** una oveja muerta deja un cadáver con 100 de comida. Los [arqueros](../units/archer.md) heridos pueden comérselo para curarse (véase [Comer carroña](eat-carrion.md)).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -28,4 +28,3 @@ Lets the [Imperial Archer](../units/celestial-archer.md) shoot sheep. It is not 
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

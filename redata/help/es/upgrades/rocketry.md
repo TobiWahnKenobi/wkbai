@@ -21,7 +21,7 @@ translation-of: 2b0d809ddc16
 
 ## Función <!-- #role -->
 
-A University research that unlocks the [rocket launcher](../units/rocket-launcher.md), built by sappers.
+Investigación de la universidad que desbloquea el [lanzacohetes](../units/rocket-launcher.md), que construyen los zapadores.
 
 ## Se investiga en <!-- #researched-at -->
 

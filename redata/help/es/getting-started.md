@@ -1,42 +1,42 @@
 ---
-title: Your first skirmish
+title: Tu primera escaramuza
 order: 1
 translation-of: 0e4053db2722
 ---
 
-# Your first skirmish <!-- #your-first-skirmish -->
+# Tu primera escaramuza <!-- #your-first-skirmish -->
 
-A skirmish is a single game against the computer on a map of your choice. This page walks through the first ten minutes.
+Una escaramuza es una partida suelta contra la IA en el mapa que elijas. Esta página te acompaña durante los primeros diez minutos.
 
-![A skirmish just started: your manor, its palisade and four peasants](shot:core-game-start)
+![Una escaramuza recién empezada: tu casa señorial, su empalizada y cuatro campesinos](shot:core-game-start)
 
-## Start a game <!-- #start-a-game -->
+## Empezar una partida <!-- #start-a-game -->
 
-1. In the [main menu](ui/frontend/main.md) choose **Skirmish**.
-2. On the [Players tab](ui/frontend/skirmish/players.md) pick a map; *2 Player 4 Peaks* is a good first one. Put an AI General in the second position.
-3. Leave the [Settings](ui/frontend/skirmish/settings.md) as they are and press **Start**.
+1. En el [menú principal](ui/frontend/main.md), elige **Escaramuza**.
+2. En la [pestaña Jugadores](ui/frontend/skirmish/players.md), elige un mapa; *Cuatro picos (2)* es bueno para empezar. Pon un general IA en la segunda posición.
+3. Deja los [Ajustes](ui/frontend/skirmish/settings.md) como están y pulsa **Empezar**.
 
-## What you see <!-- #what-you-see -->
+## Lo que ves <!-- #what-you-see -->
 
-- **The top bar** shows your population and your food, wood and gold ([top bar](ui/hud/top-bar.md)).
-- **The lower left** is the [selection panel](ui/hud/selection-panel.md): what you have selected, and the [command buttons](ui/hud/command-panel.md) round its rim.
-- **The lower right** is the [minimap](ui/hud/minimap.md).
-- In the middle is your [Manor](buildings/manor.md) inside its palisade, with a few [peasants](units/peasant.md) in front of it.
+- **La barra superior** muestra tu población y tu comida, tu madera y tu oro ([barra superior](ui/hud/top-bar.md)).
+- **Abajo a la izquierda** está el [panel de selección](ui/hud/selection-panel.md): lo que tienes seleccionado y, alrededor del borde, los [botones de órdenes](ui/hud/command-panel.md).
+- **Abajo a la derecha** está el [minimapa](ui/hud/minimap.md).
+- En el centro está tu [casa señorial](buildings/manor.md), dentro de su empalizada, con unos cuantos [campesinos](units/peasant.md) delante.
 
-## The first minutes <!-- #the-first-minutes -->
+## Los primeros minutos <!-- #the-first-minutes -->
 
-1. **Put the peasants to work.** Select a peasant with a left click, then right-click a tree for wood, or a field for food. See [peasants and work](mechanics/peasants-and-work.md).
-2. **Train more peasants.** Select the manor and press its peasant button a few times. More hands are the fastest way to grow ([resources](mechanics/resources.md)).
-3. **Build farms** for food: select a peasant, open the Economic tab of the build menu and place a farm on flat land near the manor ([placing buildings](controls/building-placement.md)).
-4. **Build a barracks** once wood comes in, and train a few [spearmen](units/spearman.md) and [archers](units/archer.md) to guard your town.
-5. **Look around.** Drag the minimap or move the mouse to the screen's edge to move the [camera](controls/camera.md); the dark parts of the map are under the [fog of war](mechanics/fog-of-war.md).
+1. **Pon a trabajar a los campesinos.** Selecciona un campesino con un clic izquierdo y haz clic derecho en un árbol para obtener madera, o en un campo para obtener comida. Consulta [los campesinos y su trabajo](mechanics/peasants-and-work.md).
+2. **Entrena más campesinos.** Selecciona la casa señorial y pulsa unas cuantas veces su botón de campesino. Tener más manos es la forma más rápida de crecer ([recursos](mechanics/resources.md)).
+3. **Construye granjas** para tener comida: selecciona un campesino, abre la pestaña Economía del menú de construcción y coloca una granja en terreno llano cerca de la casa señorial ([colocar edificios](controls/building-placement.md)).
+4. **Construye un cuartel** cuando empiece a llegar madera, y entrena unos cuantos [lanceros](units/spearman.md) y [arqueros](units/archer.md) para proteger tu ciudad.
+5. **Mira a tu alrededor.** Arrastra el ratón por el minimapa o llévalo al borde de la pantalla para mover la [cámara](controls/camera.md); las partes oscuras del mapa están bajo la [niebla de guerra](mechanics/fog-of-war.md).
 
-## Winning <!-- #winning -->
+## Ganar <!-- #winning -->
 
-You win when no enemy can fight on; the [victory conditions](mechanics/victory-conditions.md) page explains the details and the other game modes. Press **Esc** at any time for the [game menu](ui/frontend/ingame-menu.md): save, options or leave.
+Ganas cuando ningún enemigo puede seguir luchando; la página [victoria y derrota](mechanics/victory-conditions.md) explica los detalles y los demás modos de juego. Pulsa **Esc** en cualquier momento para abrir el [menú de la partida](ui/frontend/ingame-menu.md): guardar, opciones o salir.
 
-## Learn more <!-- #learn-more -->
+## Más información <!-- #learn-more -->
 
-- [Mouse and keys](controls/index.md): selection, orders, control groups, formations.
-- [Units](units/index.md) and [buildings](buildings/index.md): what each one does and costs.
-- [Alignment](mechanics/alignment.md): the three paths your realm can take later in the game.
+- [Ratón y teclas](controls/index.md): selección, órdenes, grupos, formaciones.
+- [Unidades](units/index.md) y [edificios](buildings/index.md): lo que hace y lo que cuesta cada uno.
+- [Alineamiento](mechanics/alignment.md): las tres sendas que tu reino puede tomar más adelante en la partida.

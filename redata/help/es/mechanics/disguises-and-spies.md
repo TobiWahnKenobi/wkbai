@@ -1,37 +1,37 @@
 ---
-title: Disguises and spies
+title: Disfraces y espías
 order: 160
 translation-of: 8eb655a3f174
 ---
 
-# Disguises and spies <!-- #disguises-and-spies -->
+# Disfraces y espías <!-- #disguises-and-spies -->
 
-Some units can pass for harmless peasants. To an enemy they look exactly like one of **the enemy's own** peasants, in its colour, on the map and on the minimap, and they have no selection panel for it.
+Algunas unidades pueden hacerse pasar por campesinos inofensivos. Para un enemigo son idénticas a uno de **sus propios** campesinos, con su color, en el mapa y en el minimapa, y no le muestran ningún panel de selección.
 
-## Who goes in disguise <!-- #who-goes-in-disguise -->
+## Quién va disfrazado <!-- #who-goes-in-disguise -->
 
-| Unit | Looks like |
+| Unidad | Parece |
 |---|---|
-| [Spy](../units/spy.md) | a male peasant |
-| [Succubus](../units/succubus.md) | a female peasant at market |
-| a peasant taken over by the *Possess* spell | a peasant at market |
+| [Espía](../units/spy.md) | un campesino |
+| [Súcubo](../units/succubus.md) | una campesina en el mercado |
+| un campesino dominado con el hechizo *Poseer* | un campesino en el mercado |
 
-You always see your own and your allies' disguised units as they are.
+Tú siempre ves tal como son tus unidades disfrazadas y las de tus aliados.
 
-## Seeing through a disguise <!-- #seeing-through-a-disguise -->
+## Descubrir un disfraz <!-- #seeing-through-a-disguise -->
 
-- **Holy men and spies see through them.** A [Priest](../units/priest.md), [Bishop](../units/bishop.md), [Inquisitor](../units/inquisitor.md), [High Priestess](../units/high-priestess.md), [Arch Druid](../units/arch-druid.md) or [Spy](../units/spy.md) unmasks an enemy spy it sees. Succubi and possessed peasants are unmasked in the same way by those who can see them for what they are.
-- **Towers and forts** unmask spies they see once their owner has the [Espionage](../upgrades/espionage.md) research (at the University), or has a spy of its own garrisoned inside.
-- **Caught in the act:** a spy who attacks a fortified building is unmasked to everyone near.
-- **Once unmasked**, the spy can be attacked like any unit, and nearby enemies notice it. When no detector sees it any more, it slips back into its disguise.
+- **Los religiosos y los espías no se dejan engañar.** Un [sacerdote](../units/priest.md), un [obispo](../units/bishop.md), un [inquisidor](../units/inquisitor.md), una [suma sacerdotisa](../units/high-priestess.md), un [archidruida](../units/arch-druid.md) o un [espía](../units/spy.md) desenmascara a un espía enemigo al que ve. A los súcubos y a los campesinos poseídos los desenmascaran del mismo modo quienes pueden ver lo que son.
+- **Las torres y los fuertes** desenmascaran a los espías que ven cuando su dueño tiene la investigación [Espionaje](../upgrades/espionage.md) (en la universidad) o un espía propio de guarnición dentro.
+- **Con las manos en la masa:** un espía que ataca un edificio fortificado queda desenmascarado ante todos los que están cerca.
+- **Una vez desenmascarado**, el espía puede ser atacado como cualquier unidad, y los enemigos cercanos se fijan en él. Cuando ya no lo ve nadie capaz de descubrirlo, vuelve a su disfraz.
 
-## What spies do <!-- #what-spies-do -->
+## Lo que hacen los espías <!-- #what-spies-do -->
 
-- **[Arson Attack](../commands/arson.md):** set an enemy building on fire.
-- **[Blow Open Gates](../commands/blow-open-gates.md):** open an enemy gatehouse.
-- **[Spy on Infantry](../commands/spy-on-infantry.md)** (and on cavalry): show you the enemy's troops for 10 seconds, even in the fog.
-- **Ride in a cart:** a spy can hide in a cart and climb out when it delivers in an enemy town.
+- **[Incendiar](../commands/arson.md):** prender fuego a un edificio enemigo.
+- **[Volar las puertas](../commands/blow-open-gates.md):** abrir una puerta fortificada enemiga.
+- **[Espiar a la infantería](../commands/spy-on-infantry.md)** (y a la caballería): te muestra las tropas del enemigo durante 10 segundos, incluso en la niebla.
+- **Viajar en una carreta:** un espía puede esconderse en una carreta y bajarse cuando entrega su carga en una ciudad enemiga.
 
-![An enemy spy, disguised as one of your own peasants, unmasked by a priest](shot:mech-disguise-spy)
+![Un espía enemigo, disfrazado de uno de tus campesinos, desenmascarado por un sacerdote](shot:mech-disguise-spy)
 
-> **wkbai.** The hover tooltip of a disguised unit still names what it really is. This is a known gap.
+> **wkbai.** La descripción emergente de una unidad disfrazada sigue diciendo lo que es en realidad. Es un defecto conocido.

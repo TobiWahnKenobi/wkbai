@@ -21,7 +21,7 @@ translation-of: 10a3ac925cbc
 
 ## Función <!-- #role -->
 
-A Trading Post research that shares your sight with your allies: they see what your units see ([fog of war](../mechanics/fog-of-war.md#allies)).
+Investigación del puesto comercial que comparte tu visión con tus aliados: ven lo que ven tus unidades ([niebla de guerra](../mechanics/fog-of-war.md#allies)).
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,5 +49,5 @@ A Trading Post research that shares your sight with your allies: they see what y
 
 ## Consejos <!-- #tips -->
 
-- It helps your allies, not you: you see through their units once they research it too. Without allies it does nothing.
-- With **Team Reconnaissance** on in the lobby, allies share their sight from the start and nobody needs it.
+- Ayuda a tus aliados, no a ti: tú ves a través de sus unidades cuando ellos también la investigan. Sin aliados no sirve de nada.
+- Con **Reconocimiento en equipo** activado en la sala, los aliados comparten la visión desde el principio y nadie la necesita.

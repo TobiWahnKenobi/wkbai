@@ -1,53 +1,53 @@
 ---
-title: Textures
+title: Texturas
 order: 20
 translation-of: 432ee4d9daa5
 ---
 
-# Textures <!-- #textures -->
+# Texturas <!-- #textures -->
 
-The **Textures** mode paints the ground's pictures. The map is a grid of square tiles, 5 m a side, and each tile shows one texture: grass, earth, rock, sand, snow, a river bed, or a transition between two of them.
+El modo **Texturas** pinta las imágenes del suelo. El mapa es una cuadrícula de casillas de 5 m de lado, y cada una muestra una textura: hierba, tierra, roca, arena, nieve, el lecho de un río o una transición entre dos de ellas.
 
-Choose a group and a texture, then hold the left mouse button on the ground and move the mouse. Every tile whose centre is inside the brush gets the texture.
+Elige un grupo y una textura, mantén pulsado el botón izquierdo del ratón sobre el suelo y mueve el ratón. Todas las casillas cuyo centro quede dentro del pincel reciben la textura.
 
-## Group <!-- #group -->
+## Grupo <!-- #group -->
 
-The map's textures come in groups, listed by name.
+Las texturas del mapa están en grupos, ordenados por nombre.
 
-- **Materials:** one kind of ground, such as `GRASS1`, `SAND1`, `SNOW3` or `MOUNTAIN1`.
-- **Transitions:** two materials meeting, such as `CLIFF1-SAND1` or `GRASS1-SNOW4`. Paint them along the border between two materials, so that one blends into the other instead of meeting in a hard square edge.
+- **Materiales:** un solo tipo de suelo, como `GRASS1`, `SAND1`, `SNOW3` o `MOUNTAIN1`.
+- **Transiciones:** el encuentro de dos materiales, como `CLIFF1-SAND1` o `GRASS1-SNOW4`. Píntalas a lo largo del límite entre dos materiales para que uno se funda con el otro en lugar de formar un borde recto y duro.
 
-The groups are those of the texture set the map uses, so they can differ from map to map.
+Los grupos son los del conjunto de texturas que usa el mapa, así que pueden variar de un mapa a otro.
 
-## The texture list <!-- #the-texture-list -->
+## La lista de texturas <!-- #the-texture-list -->
 
-The textures of the chosen group, each as its number, then its picture file and, in brackets, its place in that picture. Click one to paint with it. A material's textures are variants of the same ground; mixing them hides the repeats.
+Las texturas del grupo elegido: de cada una, su número, su archivo de imagen y, entre paréntesis, su posición en esa imagen. Haz clic en una para pintar con ella. Las texturas de un material son variantes del mismo suelo; si las mezclas, se nota menos la repetición.
 
-## Radius (m) <!-- #radius-m -->
+## Radio (m) <!-- #radius-m -->
 
-The brush's size: 2.5 to 60 metres. At 2.5 m it paints a single tile.
+El tamaño del pincel: de 2,5 a 60 metros. Con 2,5 m pinta una sola casilla.
 
-## Random turn <!-- #random-turn -->
+## Giro al azar <!-- #random-turn -->
 
-Gives each tile its own quarter turn. A field of one texture then looks less like a pattern. Painting over the same tiles again keeps their turns.
+Da a cada casilla su propio giro en cuartos de vuelta. Así, un campo de una sola textura parece menos un dibujo repetido. Si vuelves a pintar las mismas casillas, conservan su giro.
 
-## Turn <!-- #turn -->
+## Giro <!-- #turn -->
 
-With **Random turn** off: the quarter turns every painted tile gets, 0 to 3 ("1 x 90" is a quarter turn). Turn transition tiles until their edges match their neighbours.
+Con **Giro al azar** desactivado: los cuartos de vuelta que recibe cada casilla pintada, de 0 a 3 («1 x 90» es un cuarto de vuelta). Gira las casillas de transición hasta que sus bordes encajen con los de las vecinas.
 
-## Flip x and Flip z <!-- #flip-x-and-flip-z -->
+## Voltear x y Voltear z <!-- #flip-x-and-flip-z -->
 
-Mirror the painted tiles left to right (**Flip x**) or top to bottom (**Flip z**). With turns, they give every way a transition tile can lie.
+Reflejan las casillas pintadas de izquierda a derecha (**Voltear x**) o de arriba abajo (**Voltear z**). Junto con los giros, permiten todas las posiciones posibles de una casilla de transición.
 
-## The ground decides who can walk there <!-- #the-ground-decides-who-can-walk-there -->
+## El suelo decide quién puede pasar <!-- #the-ground-decides-who-can-walk-there -->
 
-Each texture group belongs to a terrain type, and the terrain type decides who may stand on it. Land units can't stand on **Coastline**, **Desert Mountain**, **Desert Rock**, **Grass 'n' Water**, **Mountains**, **River Bed** or **Water** ground. So painting is also level design:
+Cada grupo de texturas pertenece a un tipo de terreno, y el tipo de terreno decide quién puede estar en él. Las unidades terrestres no pueden estar en suelo de los tipos **Coastline** (costa), **Desert Mountain** (montaña desértica), **Desert Rock** (roca desértica), **Grass 'n' Water** (hierba y agua), **Mountains** (montañas), **River Bed** (lecho de río) ni **Water** (agua). Por eso, al pintar también diseñas el nivel:
 
-- a band of mountain ground is a wall no army can cross;
-- a gap left in it is a pass, which an army must go through.
+- una franja de suelo de montaña es una barrera que ningún ejército puede cruzar;
+- un hueco en ella es un paso por el que un ejército tiene que pasar.
 
-After painting, run [Check](saving.md#check): it tells you if a player can't be reached by land.
+Después de pintar, usa [Comprobar](saving.md#check): te dice si no se puede llegar por tierra a algún jugador.
 
-The ground also matters to farms: a farm is fertile, standard or barren depending on the ground it is built on ([resources](../../mechanics/resources.md#farms-and-the-ground)).
+El suelo también importa para las granjas: una granja es fértil, normal o yerma según el suelo en el que se construya ([recursos](../../mechanics/resources.md#farms-and-the-ground)).
 
-> wkbai: the editor paints what you choose. It doesn't check that neighbouring tiles fit together, so look at the borders from close up.
+> wkbai: el editor pinta lo que eliges. No comprueba que las casillas vecinas encajen, así que mira los límites de cerca.

@@ -30,21 +30,21 @@ blueprint: Pikeman
 
 ## Función <!-- #role -->
 
-The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points, a 35-point blow every 2.5 seconds and armour 12 from the front, 6 on the sides and 1 from behind. It costs 60 food and 30 wood and needs [Chivalry](../upgrades/chivalry.md) (or a [Statue of the Archangel](../buildings/michael-statue.md)) before the [Barracks](../buildings/barracks-stone.md) can train it. It is heavy infantry, the anvil of an Imperial army.
+El hombre de armas es el soldado de a pie más pesado del bando imperial: 150 puntos de vida, un golpe de 35 cada 2,5 segundos y armadura 12 en el frente, 6 en los costados y 1 en la retaguardia. Cuesta 60 de comida y 30 de madera, y el [cuartel](../buildings/barracks-stone.md) no puede entrenarlo hasta que tengas [Caballería andante](../upgrades/chivalry.md) (o una [estatua del Arcángel](../buildings/michael-statue.md)). Es infantería pesada, el yunque de un ejército imperial.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Heavy cavalry from the front.** It hits a [Knight](knight.md) for 23 a blow and takes 17. Against a [Squire](mounted-spearman.md) it is 27 against 13.
-- **Cavalry charging a formed line.** Heavy cavalry that strikes the front of formed heavy infantry rears up and rides away after one blow, unless it attacks in a Wedge.
-- **Lighter foot.** It hits a [Spearman](spearman.md) for 27 and takes 18; a [Militia](militia.md) man lasts three blows.
-- **Arrows from the front.** An [Archer](archer.md)'s 15-point arrow does only 3 through armour 12.
+- **Caballería pesada de frente.** Golpea a un [caballero](knight.md) con 23 y recibe 17. Contra un [escudero](mounted-spearman.md) son 27 frente a 13.
+- **Caballería que carga contra una línea formada.** La caballería pesada que golpea de frente a una infantería pesada en formación se encabrita y se aleja tras un solo golpe, salvo que ataque en cuña.
+- **Infantería más ligera.** Golpea a un [lancero](spearman.md) con 27 y recibe 18; un [miliciano](militia.md) aguanta tres golpes.
+- **Flechas de frente.** La flecha de 15 de un [arquero](archer.md) solo le hace 3 contra su armadura de 12.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Mounted archers and gunners**, which the game rates as its worst enemy: they outrun it (speed 12 against 3) and shoot it in the flank (armour 6) and back (armour 1).
-- **Flanks and rear.** A knight from behind does 28 a blow.
-- **Siege stones**: a [Mangonel](mangonel.md) does 18 through the front, and the splash hurts everyone within 8 m.
-- **Bigger heavy infantry**: a [Warrior of the Sun](pagan-pikeman.md) hits it for 28 and takes 17.
+- **Arqueros y tiradores a caballo**, que el juego considera su peor enemigo: son más rápidos (velocidad 12 contra 3) y le disparan al flanco (armadura 6) y a la espalda (armadura 1).
+- **Flancos y retaguardia.** Un caballero por la espalda le hace 28 por golpe.
+- **Piedras de asedio:** un [mangonel](mangonel.md) le hace 18 de frente, y el daño en área hiere a todos los que estén a menos de 8 m.
+- **Infantería pesada más fuerte:** un [guerrero del sol](pagan-pikeman.md) lo golpea con 28 y recibe 17.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -90,7 +90,7 @@ The Man-at-Arms is the heavier foot soldier of the Imperial side: 150 hit points
 
 ## Consejos <!-- #tips -->
 
-- Keep Men-at-Arms in a [Line](../commands/formation.md) in front of your archers; it raises attack and armour by a fifth.
-- Turn the line towards the threat: the front is armoured 12 times better than the back.
-- They are slow (speed 3): let cavalry do the chasing.
-- Building a [Statue of the Archangel](../buildings/michael-statue.md) turns your Men-at-Arms into [Imperial Pikemen](man-at-arms.md).
+- Pon a los hombres de armas en [línea](../commands/formation.md) delante de tus arqueros; así su ataque y su armadura aumentan en una quinta parte.
+- Orienta la línea hacia la amenaza: el frente está 12 veces mejor protegido que la espalda.
+- Son lentos (velocidad 3): deja las persecuciones a la caballería.
+- Al construir una [estatua del Arcángel](../buildings/michael-statue.md), tus hombres de armas se convierten en [piqueros imperiales](man-at-arms.md).

@@ -1,54 +1,54 @@
 ---
-title: Diplomacy
+title: Diplomacia
 order: 150
 translation-of: 7bd4f3d975d9
 ---
 
-# Diplomacy <!-- #diplomacy -->
+# Diplomacia <!-- #diplomacy -->
 
-## The three relations <!-- #the-three-relations -->
+## Las tres relaciones <!-- #the-three-relations -->
 
-Between any two players there is one relation, the same both ways:
+Entre dos jugadores cualesquiera hay una relación, la misma en ambos sentidos:
 
-| Relation | What it means |
+| Relación | Qué significa |
 |---|---|
-| **Allied** | Your units never attack each other and can guard each other. Allies' units are shown to you even in the fog. Allied churches, windmills and the like serve your peasants too. |
-| **Neutral** (at peace) | Units leave each other alone, but nothing is shared. |
-| **Enemy** | Units fight on sight. Every player starts as everyone's enemy unless teams say otherwise. |
+| **Aliado** | Las unidades de ambos nunca se atacan y pueden protegerse entre sí. Ves las unidades de los aliados incluso en la niebla. Las iglesias, los molinos de viento y otros edificios aliados sirven también a tus campesinos. |
+| **Neutral** (en paz) | Las unidades se dejan tranquilas, pero no se comparte nada. |
+| **Enemigo** | Las unidades luchan en cuanto se ven. Todos los jugadores empiezan siendo enemigos de todos, salvo que los equipos digan otra cosa. |
 
-## Changing relations <!-- #changing-relations -->
+## Cambiar las relaciones <!-- #changing-relations -->
 
-What the lobby chose decides whether relations can change during the game ([the lobby's settings](../ui/frontend/skirmish/settings.md)):
+Lo elegido en la sala decide si las relaciones pueden cambiar durante la partida ([los ajustes de la sala](../ui/frontend/skirmish/settings.md)):
 
-- **Allow Diplomacy on, no teams:** every player may change its relations.
-- **Teams chosen:** team-mates are allies and everyone else an enemy, all game.
-- **Neither:** everyone is everyone's enemy, all game.
+- **Permitir diplomacia activado, sin equipos:** cada jugador puede cambiar sus relaciones.
+- **Con equipos elegidos:** los compañeros de equipo son aliados y todos los demás, enemigos, durante toda la partida.
+- **Ninguna de las dos cosas:** todos son enemigos de todos durante toda la partida.
 
-When changes are allowed:
+Cuando se permiten los cambios:
 
-- **A worse relation is yours to set at once:** declare war on an ally or a neutral, or end an alliance.
-- **A better one is an offer.** The other player sees it and may accept; accepting makes it the relation for both. Offers don't expire. An offer is withdrawn when you cancel it or set a worse relation instead.
-- There is **no surrender**.
+- **Una relación peor la fijas tú al instante:** declara la guerra a un aliado o a un neutral, o pon fin a una alianza.
+- **Una mejor es una oferta.** El otro jugador la ve y puede aceptarla; si la acepta, pasa a ser la relación de ambos. Las ofertas no caducan. Una oferta se retira cuando la cancelas o fijas una relación peor.
+- **No existe la rendición**.
 
-## The windows <!-- #the-windows -->
+## Las ventanas <!-- #the-windows -->
 
-The top bar has three buttons ([the diplomacy windows](../ui/hud/diplomacy-window.md)):
+La barra superior tiene tres botones ([las ventanas de diplomacia](../ui/hud/diplomacy-window.md)):
 
-- **Diplomacy:** your relation with each player, offers to make, accept or cancel. It is lit only when changes are allowed.
-- **Global Diplomacy:** everyone's relations with everyone. It needs a [Tavern](../buildings/tavern-wood.md).
-- **Tributes:** give food, materials or gold to another player. It needs a [Trading Post](../buildings/trading-post.md), and diplomacy allowed or teams chosen.
+- **Diplomacia:** tu relación con cada jugador y las ofertas que puedes hacer, aceptar o cancelar. Solo está iluminado cuando se permiten los cambios.
+- **Diplomacia mundial:** las relaciones de todos con todos. Necesita una [taberna](../buildings/tavern-wood.md).
+- **Tributos:** da comida, materiales u oro a otro jugador. Necesita un [puesto comercial](../buildings/trading-post.md), y que se permita la diplomacia o se hayan elegido equipos.
 
-## Tributes <!-- #tributes -->
+## Tributos <!-- #tributes -->
 
-- Pick amounts per player and good: a click adds 10, Shift+click 50, a right-click takes 10 away. You can't give more than you have.
-- **Send** delivers it all at once, straight into their stock. They get a notice.
-- AI Generals may ask you for tribute, sometimes with a threat.
+- Elige las cantidades por jugador y recurso: un clic añade 10; Mayús+clic, 50; un clic derecho quita 10. No puedes dar más de lo que tienes.
+- **Enviar** lo entrega todo de una vez, directamente en sus reservas. El jugador recibe un aviso.
+- Los generales IA pueden pedirte tributo, a veces con una amenaza.
 
-## AI Generals and diplomacy <!-- #ai-generals-and-diplomacy -->
+## Los generales IA y la diplomacia <!-- #ai-generals-and-diplomacy -->
 
-- AI Generals make and answer offers among themselves and with you, by their personality: some fawning, some plain, some arrogant. Their messages appear in a window with their portrait.
-- Their editor settings (greed, treachery, pride, friendliness, chattiness) steer how they behave ([AI opponents](ai-opponents.md)).
+- Los generales IA hacen y responden ofertas entre ellos y contigo según su personalidad: unos aduladores, otros directos, otros arrogantes. Sus mensajes aparecen en una ventana con su retrato.
+- Los valores del editor (codicia, traición, orgullo, amabilidad, locuacidad) determinan cómo se comportan ([jugadores IA](ai-opponents.md)).
 
-![The Diplomacy window with an alliance offered by an AI General](shot:mech-diplomacy-offer)
+![La ventana Diplomacia con una alianza ofrecida por un general IA](shot:mech-diplomacy-offer)
 
-> **wkbai.** All three windows, offers, tributes and the AI's messages work as in the original. wkbai shows a notice to the other side whenever a script changes a relation; the original only refreshed its window.
+> **wkbai.** Las tres ventanas, las ofertas, los tributos y los mensajes de la IA funcionan como en el original. wkbai muestra un aviso a la otra parte cada vez que un script cambia una relación; el original solo actualizaba su ventana.

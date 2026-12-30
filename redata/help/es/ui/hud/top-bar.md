@@ -1,112 +1,112 @@
 ---
-title: Top bar
+title: Barra superior
 order: 20
 translation-of: 3c82bc8ee07b
 ---
 
-# Top bar <!-- #top-bar -->
+# Barra superior <!-- #top-bar -->
 
-![The top bar: seven buttons at the left, the resources at the right](shot:hud-top-bar)
+![La barra superior: siete botones a la izquierda, los recursos a la derecha](shot:hud-top-bar)
 
-The bar across the top has two halves. The **buttons** sit at its left end, the **resources** at its right end, and a band of Celtic knotwork fills the space between them on a wide screen.
+La barra que recorre el borde superior tiene dos mitades. Los **botones** están en el extremo izquierdo, los **recursos** en el derecho, y en una pantalla ancha una banda de lacería celta llena el espacio entre ambos.
 
-## Statistics and Timeline <!-- #statistics-and-timeline -->
+## Estadísticas y Cronología <!-- #statistics-and-timeline -->
 
-Two buttons of wkbai's own sit left of the five, where the knotwork was: the rail of the five starts further left and holds them too.
+Dos botones propios de wkbai están a la izquierda de los cinco, donde antes había lacería: el riel de los cinco empieza más a la izquierda y los incluye también.
 
-- **Statistics** (a bar chart) opens the [statistics window](chronicle.md#statistics), as **F6** does;
-- **Timeline** (an hourglass) opens the [timeline](chronicle.md#timeline), as **F7** does.
+- **Estadísticas** (un gráfico de barras) abre la [ventana de estadísticas](chronicle.md#statistics), como **F6**;
+- **Cronología** (un reloj de arena) abre la [cronología](chronicle.md#timeline), como **F7**.
 
-A button lights up under the mouse, and stays **lit** while its window is open. Click it again (or press the key) to close the window. The tooltip names the key, as set in the [key bindings](help:controls/keys/rebind).
+Un botón se ilumina bajo el ratón y sigue **iluminado** mientras su ventana está abierta. Haz clic en él otra vez (o pulsa la tecla) para cerrar la ventana. La descripción emergente indica la tecla, según esté fijada en la [asignación de teclas](help:controls/keys/rebind).
 
-> wkbai: the original had no statistics or timeline during a game; the space held only knotwork.
+> wkbai: en el original no había estadísticas ni cronología durante la partida; en ese espacio solo había lacería.
 
-## The five buttons <!-- #the-five-buttons -->
+## Los cinco botones <!-- #the-five-buttons -->
 
-The original's five small buttons, from left to right. A button is **greyed** when it can't be used; clicking a grey one does nothing (the click doesn't go through to the battlefield either). A button **flashes** when there is something new in its window, until you open it. Each tooltip says what the button does, or why it is grey.
+Los cinco botoncitos del original, de izquierda a derecha. Un botón está **en gris** cuando no se puede usar; hacer clic en uno gris no hace nada (el clic tampoco pasa al campo de batalla). Un botón **parpadea** cuando hay algo nuevo en su ventana, hasta que la abres. Cada descripción emergente dice lo que hace el botón, o por qué está en gris.
 
-### Settings <!-- #settings -->
+### Ajustes <!-- #settings -->
 
-Opens the game menu, as **Esc** does: return to the game, save, load, restart, options, leave. In single player the game pauses while the menu is open. See [the game menu](help:ui/frontend/ingame).
+Abre el menú de la partida, como **Esc**: volver a la partida, guardar, cargar, reiniciar, opciones, salir. En un jugador, la partida queda en pausa mientras el menú está abierto. Consulta [el menú de la partida](help:ui/frontend/ingame).
 
-### Mission Objectives <!-- #mission-objectives -->
+### Objetivos de la misión <!-- #mission-objectives -->
 
-Opens the [objectives window](text-windows.md#mission-objectives). It is lit only on levels that have objectives (the tutorials); elsewhere it is grey. It flashes when a new objective was added that you haven't looked at. Key: **O**.
+Abre la [ventana de objetivos](text-windows.md#mission-objectives). Solo está iluminado en los niveles que tienen objetivos (los tutoriales); en los demás está en gris. Parpadea cuando se ha añadido un objetivo nuevo que aún no has mirado. Tecla: **O**.
 
-### Global Diplomacy <!-- #global-diplomacy -->
+### Diplomacia mundial <!-- #global-diplomacy -->
 
-Opens the report of how every player stands with every other ([Global Diplomacy](diplomacy-window.md#global-diplomacy)). It lights up once you own a **Tavern**.
+Abre el informe sobre la relación de cada jugador con todos los demás ([Diplomacia mundial](diplomacy-window.md#global-diplomacy)). Se ilumina cuando tienes una **taberna**.
 
-### Diplomacy <!-- #diplomacy -->
+### Diplomacia <!-- #diplomacy -->
 
-Opens the [Diplomacy window](diplomacy-window.md#diplomacy), where you offer alliances or declare war. It is lit when the lobby's **Allow Diplomacy** was on, and when there is at least one other player. It flashes when someone makes you an offer.
+Abre la [ventana Diplomacia](diplomacy-window.md#diplomacy), donde ofreces alianzas o declaras la guerra. Está iluminado si **Permitir diplomacia** estaba activado en la sala y hay al menos otro jugador. Parpadea cuando alguien te hace una oferta.
 
-### Tributes <!-- #tributes -->
+### Tributos <!-- #tributes -->
 
-Opens the [Tributes window](diplomacy-window.md#tributes), for giving food, wood and gold away. It needs a **Trading Post**, and either diplomacy allowed or a game with teams.
+Abre la [ventana Tributos](diplomacy-window.md#tributes), para regalar comida, madera y oro. Necesita un **puesto comercial** y, además, que se permita la diplomacia o que la partida tenga equipos.
 
-## The resources <!-- #the-resources -->
+## Los recursos <!-- #the-resources -->
 
-### Your colour <!-- #your-colour -->
+### Tu color <!-- #your-colour -->
 
-A small banner in your player colour, left of the numbers.
+Un pequeño estandarte de tu color de jugador, a la izquierda de los números.
 
-### Population <!-- #population -->
+### Población <!-- #population -->
 
-Two numbers, one above the other:
+Dos números, uno encima del otro:
 
-- **top:** how many people you have now;
-- **bottom:** your population limit (the lobby's Population Limit, or the level's).
+- **arriba:** la población que tienes ahora;
+- **abajo:** tu límite de población (el Límite de población de la sala, o el del nivel).
 
-When the top number reaches the bottom one, you can't train more until someone dies or the limit rises.
+Cuando el número de arriba alcanza al de abajo, no puedes entrenar a nadie más hasta que alguien muera o suba el límite.
 
-### Food, wood and gold <!-- #food-wood-and-gold -->
+### Comida, madera y oro <!-- #food-wood-and-gold -->
 
-What you have in store, rounded to whole numbers. Peasants add to them when they deliver at a building that takes their load.
+Lo que tienes en reserva, redondeado a números enteros. Los campesinos lo aumentan cuando entregan en un edificio que admite su carga.
 
-### The food bar <!-- #the-food-bar -->
+### La barra de comida <!-- #the-food-bar -->
 
-Under the food number, a small bar compares what your people eat with what your farmers can feed:
+Bajo el número de la comida, una barrita compara lo que come tu gente con lo que pueden alimentar tus granjeros:
 
-- **two colours, brown and green:** the brown part is what your people eat, the green part what your farms could feed on top;
-- **flashing red:** your people eat as much as or more than your farmers provide. Build farms or put more peasants on them.
+- **dos colores, marrón y verde:** la parte marrón es lo que come tu gente; la verde, lo que tus granjas podrían alimentar además;
+- **rojo que parpadea:** tu gente come tanto como producen tus granjeros, o más. Construye granjas o pon más campesinos en ellas.
 
-The text over it reads *eaten / fed*, for example "38/60". With no farms at all there is no bar.
+El texto que hay encima se lee *comido / alimentado*, por ejemplo «38/60». Si no hay ninguna granja, no hay barra.
 
-## Game speed line <!-- #game-speed-line -->
+## Línea de velocidad <!-- #game-speed-line -->
 
-Under the left end of the bar, a line shows the speed:
+Bajo el extremo izquierdo de la barra, una línea muestra la velocidad:
 
-- **"Speed 1x"**, "Speed 2x", "Speed 0.5x": the speed set with **Keypad +** and **Keypad −**;
-- **"(reached 1.6x)"** after it when the computer can't keep up with that speed on a busy map;
-- **"Paused"** while the game stands still (**P**).
+- **«Velocidad 1x»**, «Velocidad 2x», «Velocidad 0,5x»: la velocidad fijada con las teclas **+** y **−** del teclado numérico;
+- **«(alcanzada: 1,6x)»** detrás, cuando el equipo no puede mantener esa velocidad en un mapa muy concurrido;
+- **«En pausa»** mientras la partida está detenida (**P**).
 
-In a replay this line is replaced by the [replay controls](replay-controls.md).
+En una grabación, los [controles de la grabación](replay-controls.md) sustituyen a esta línea.
 
-> wkbai: the original knew three speeds. wkbai halves or doubles the speed with each press, without a limit, and shows the speed it really reaches.
+> wkbai: el original tenía tres velocidades. wkbai duplica o reduce a la mitad la velocidad con cada pulsación, sin límite, y muestra la que alcanza de verdad.
 
-## Weather line <!-- #weather-line -->
+## Línea meteorológica <!-- #weather-line -->
 
-Under the right end of the bar, when day and night, seasons, weather or the tides are switched on for the game (wkbai's own), one line sums them up, for example:
+Bajo el extremo derecho de la barra, cuando la partida tiene activados el día y la noche, las estaciones, el tiempo o las mareas (propios de wkbai), una línea los resume, por ejemplo:
 
-"14:20  Winter (harsh)  Snow  −4 °C  Frozen  Fields fallow"
+«14:20  Invierno (inclemente)  Nieve  −4 °C  Aguas heladas  Campos en barbecho»
 
-- **the time of day** with day and night;
-- **the season** ("Dry season" and "Wet season" in a monsoon or rainforest [climate](../../mechanics/climate.md)), with "(gentle)" or "(harsh)" when it isn't a normal one; **the weather**, with the lobby's [kinds of fog](../../mechanics/seasons-weather.md#the-kinds-of-fog) on also a fog that lies in some places ("Clear, morning fog", "sea fog", "cloud on the hills"); **the temperature**;
-- **"Flood +1.2 m"** or **"Low water −0.8 m"** when the rivers have risen or fallen;
-- **"Frozen"** when the water has frozen hard enough to walk on;
-- **"Fields fallow"** in winter;
-- **the tide** on a map with open sea, for example "Tide rising, high in 1.5 h (springs)": whether it rises or falls, the game hours to the next high or low water, and "(springs)" or "(neaps)" near the largest and smallest tides ([Ebb and tide](../../mechanics/tides.md)).
+- **la hora del día,** con el día y la noche;
+- **la estación** («Estación seca» y «Estación lluviosa» en un [clima](../../mechanics/climate.md) monzónico o de selva tropical), con «(suave)» o «(inclemente)» cuando no es normal; **el tiempo** y, con los [tipos de niebla](../../mechanics/seasons-weather.md#the-kinds-of-fog) activados en la sala, también una niebla que cubre algunos lugares («Despejado, niebla matinal», «niebla marina», «nubes en los montes»); **la temperatura**;
+- **«Crecida +1,2 m»** o **«Aguas bajas −0,8 m»** cuando los ríos han subido o bajado;
+- **«Aguas heladas»** cuando el agua se ha helado lo bastante para caminar sobre ella;
+- **«Campos en barbecho»** en invierno;
+- **la marea,** en un mapa con mar abierto, por ejemplo «Sube la marea, pleamar en 1,5 h (marea viva)»: si sube o baja, las horas de juego hasta la próxima pleamar o bajamar, y «(marea viva)» o «(marea muerta)» cerca de las mareas más grandes y más pequeñas ([Mareas](../../mechanics/tides.md)).
 
-The line may carry a few more notes of the same kind (farmers wintering indoors, for example). See [Seasons and weather](help:mechanic/seasons-weather) for what they do.
+La línea puede llevar algunas notas más del mismo tipo (por ejemplo, granjeros que pasan el invierno a cubierto). Consulta [Estaciones y tiempo](help:mechanic/seasons-weather) para saber qué efecto tienen.
 
-## Wind gauge <!-- #wind-gauge -->
+## Indicador de viento <!-- #wind-gauge -->
 
-At the top right, below the resources, when the game has the lobby's [wind](../frontend/skirmish/wind.md) on (wkbai's own):
+Arriba a la derecha, bajo los recursos, cuando la partida tiene activado el [viento](../frontend/skirmish/wind.md) de la sala (propio de wkbai):
 
-- **the dial** turns with the camera: its top is the way the camera looks, and N, E, S and W mark the map's sides (N is the top of the minimap);
-- **the arrow** points the way the wind blows, from where it comes from to where it goes. It is longer the stronger the wind, and green in a light wind (up to about 5 m/s), yellow up to about 11 m/s and red in a stronger wind;
-- **below the dial,** where it comes from and its speed, for example "WSW 7 m/s", and the wind's name on the Beaufort scale, from "calm" to "storm";
-- **its tooltip** also gives the speed of the gust blowing now and what the wind does in the game.
+- **la esfera** gira con la cámara: su parte superior es hacia donde mira la cámara, y N, E, S y O marcan los lados del mapa (N es la parte superior del minimapa);
+- **la flecha** señala hacia dónde sopla el viento, desde donde viene hasta donde va. Es más larga cuanto más fuerte es el viento: verde con viento ligero (hasta unos 5 m/s), amarilla hasta unos 11 m/s y roja con viento más fuerte;
+- **bajo la esfera,** de dónde viene y su velocidad, por ejemplo «OSO 7 m/s», y el nombre del viento en la escala de Beaufort, de «calma» a «temporal duro»;
+- **su descripción emergente** indica además la velocidad de la racha que sopla en ese momento y lo que hace el viento en la partida.
 
-The option [Wind gauge (direction and strength)](help:option/windGauge) hides it.
+La opción [Indicador de viento (dirección y fuerza)](help:option/windGauge) lo oculta.

@@ -12,14 +12,14 @@ translation-of: 71f885d48031
 
 ## Función <!-- #role -->
 
-Shuts your open [Gatehouse Ramparts](../buildings/celestial-gatehouse-closed.md), so nobody can pass through it.
+Cierra la [puerta de la muralla](../buildings/celestial-gatehouse-closed.md) que tengas abierta para que nadie pueda pasar por ella.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the open gatehouse and click the button.
-- **What happens:** the gate plays its closing animation and sound; when that ends, the gatehouse is closed and blocks the way like the wall. Its button is now [Open](open-celestial-gatehouse.md).
-- **Limits:** clicking again while it closes does nothing.
-- **Counter:** an enemy [Spy](../units/spy.md) can wreck a closed gatehouse with [Blow Open Gates](blow-open-gates.md).
+- **Cómo darla:** selecciona la puerta abierta y haz clic en el botón.
+- **Qué ocurre:** la puerta se cierra con su animación y su sonido; cuando terminan, queda cerrada y corta el paso igual que el muro. Su botón pasa a ser [Abrir](open-celestial-gatehouse.md).
+- **Límites:** volver a hacer clic mientras se cierra no tiene ningún efecto.
+- **Contramedida:** un [espía](../units/spy.md) enemigo puede destrozar una puerta cerrada con [Volar las puertas](blow-open-gates.md).
 
 ## Disponible en <!-- #offered-by -->
 

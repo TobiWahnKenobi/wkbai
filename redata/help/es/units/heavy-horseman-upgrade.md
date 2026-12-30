@@ -30,7 +30,7 @@ blueprint: Heavy Horseman Upgrade
 
 ## Función <!-- #role -->
 
-The War Rider is the [Battle Rider](heavy-horseman.md) after the Wickerman's gathering: when you finish [The Wickerman](../buildings/wickerman.md), every Battle Rider you have becomes a War Rider, and new ones arrive as War Riders. It has 180 hit points instead of 150, armour 14 at the front, 7 at the sides and 2 at the rear, and a 32-point blow, at the same speed of 8.5.
+El jinete de guerra es el [jinete de batalla](heavy-horseman.md) tras la reunión del Hombre de mimbre: cuando terminas [El Hombre de mimbre](../buildings/wickerman.md), todos tus jinetes de batalla se convierten en jinetes de guerra, y los nuevos llegan ya como jinetes de guerra. Tiene 180 puntos de vida en vez de 150, armadura 14 en el frente, 7 en los costados y 2 en la retaguardia, y un golpe de 32, con la misma velocidad de 8,5.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -76,25 +76,25 @@ The War Rider is the [Battle Rider](heavy-horseman.md) after the Wickerman's gat
 
 ## Habilidades <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- No other special abilities.
+- **Cuña.** En una [cuña](../mechanics/formations.md), el primer golpe de cada jinete hace el triple de daño.
+- **Retirada tras el golpe.** Un jinete que golpea de frente a infantería pesada en formación, sin ir en cuña, se aparta después del golpe y se aleja 25–35 m.
+- Ninguna otra habilidad especial.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Missile troops.** 30 a blow to an archer or a gunner. Arrows do it 1 from the front, bullets 6.
-- **Siege engines**: 27 a blow to a mangonel.
-- **Flanks and rears of infantry**: 26 into a [Man-at-Arms](pikeman.md)'s flank, 31 into his rear.
+- **Tropas de tiro.** 30 por golpe a un arquero o a un mosquetero. De frente, las flechas le hacen 1 y las balas 6.
+- **Máquinas de asedio**: 27 por golpe a un mangonel.
+- **Flancos y retaguardia de la infantería**: 26 en el flanco de un [hombre de armas](pikeman.md), 31 en su retaguardia.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 21, an [Imperial Pikeman](man-at-arms.md) 24, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Light cavalry**: rated well against it.
-- **Long melees**: rear armour 2.
+- **Picas y lanzas de frente.** Un [hombre de armas](pikeman.md) le hace 21 y un [piquero imperial](man-at-arms.md) 24, y de frente se aparta después de un golpe si no va en cuña.
+- **Caballería ligera**: el juego la considera eficaz contra él.
+- **Combates cuerpo a cuerpo largos**: armadura 2 en la retaguardia.
 
 ## Consejos <!-- #tips -->
 
-- Use it like the Battle Rider, as the hammer of a Pagan army: hit flanks and archers, in a Wedge.
-- Its front armour makes it good at riding through arrow fire to reach the archers.
+- Úsalo como al jinete de batalla, como martillo de un ejército pagano: golpea los flancos y a los arqueros, en cuña.
+- Gracias a su armadura frontal es bueno para cabalgar entre las flechas hasta llegar a los arqueros.

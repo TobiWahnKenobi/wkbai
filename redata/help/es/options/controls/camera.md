@@ -1,41 +1,41 @@
 ---
-title: Camera
+title: Cámara
 order: 30
 translation-of: 3ff6eaa206bf
 ---
 
-# Camera <!-- #camera -->
+# Cámara <!-- #camera -->
 
-How the camera moves over the battlefield. How to steer it is explained in [the camera](help:controls/camera).
+Cómo se mueve la cámara sobre el campo de batalla. Cómo manejarla se explica en [la cámara](help:controls/camera).
 
-![Controls > Camera](shot:options-camera)
+![Controles > Cámara](shot:options-camera)
 
-## Movement speed <!-- #movement-speed -->
+## Velocidad de movimiento <!-- #movement-speed -->
 
-How fast the view moves over the map with the arrow keys or W, A, S, D (and at the window's edge, if that is on): 0.1 to 5 times the usual speed, default 1.
+La rapidez con que la vista se mueve por el mapa con las teclas de flecha o W, A, S, D (y en el borde de la ventana, si está activado): de 0,1 a 5 veces la velocidad habitual; valor predeterminado, 1.
 
-## Scroll speed (mouse wheel) <!-- #scroll-speed-mouse-wheel -->
+## Velocidad del zoom (rueda del ratón) <!-- #scroll-speed-mouse-wheel -->
 
-How far one notch of the mouse wheel moves the camera up or down (with the fixed camera: how far it zooms): 0.25 to 4 times the usual 2 metres, default 1.
+Cuánto sube o baja la cámara con cada paso de la rueda del ratón (con la cámara fija: cuánto se acerca o se aleja): de 0,25 a 4 veces los 2 metros habituales; valor predeterminado, 1.
 
-## Held faster (Shift) <!-- #held-faster-shift -->
+## Más rápido al mantener Mayús <!-- #held-faster-shift -->
 
-How many times faster the camera moves, and how many times farther a wheel notch takes it, while you hold Shift: 1 to 10, default 3. Each speed above is multiplied by it.
+Cuántas veces más rápido se mueve la cámara, y cuántas veces más lejos la lleva un paso de la rueda, mientras mantienes pulsada Mayús: de 1 a 10; valor predeterminado, 3. Las dos velocidades de arriba se multiplican por este valor.
 
-## Lowest height above ground <!-- #lowest-height-above-ground -->
+## Altura mínima sobre el suelo <!-- #lowest-height-above-ground -->
 
-How close to the ground the camera may come, 0.5 to 50 units, default 3.
+Lo cerca del suelo que puede bajar la cámara, de 0,5 a 50 unidades; valor predeterminado, 3.
 
-## Highest camera height <!-- #highest-camera-height -->
+## Altura máxima de la cámara <!-- #highest-camera-height -->
 
-How high the camera may rise, 100 to 3,000 units, default 1,000. High values let you look over the whole map; the View distance on the [View and fog](../graphics/view-fog.md) page decides how much of it is drawn.
+Lo alto que puede subir la cámara, de 100 a 3000 unidades; valor predeterminado, 1000. Con valores altos puedes ver el mapa entero desde arriba; la opción Distancia de visión de la página [Visión y niebla](../graphics/view-fog.md) decide qué parte se dibuja.
 
-## Fixed camera (no free look) <!-- #fixed-camera-no-free-look -->
+## Cámara fija (sin vista libre) <!-- #fixed-camera-no-free-look -->
 
-Off by default. On: the original's fixed camera. It keeps its height above the ground, zooming tilts it to a set angle, and the middle mouse button only turns it round. Off: the free camera, which can look in any direction.
+Desactivado de forma predeterminada. Activado: la cámara fija del original. Mantiene su altura sobre el suelo, al acercarla o alejarla se inclina hasta un ángulo fijo, y el botón central del ratón solo la hace girar. Desactivado: la cámara libre, que puede mirar en cualquier dirección.
 
-## Camera Snapping (minimap) <!-- #camera-snapping-minimap -->
+## Ajuste automático de la cámara (minimapa) <!-- #camera-snapping-minimap -->
 
-Off by default, as in the original. Off: a click on the minimap glides the camera there in about a third of a second. On: the camera jumps there at once. Dragging on the minimap follows the mouse either way.
+Desactivado de forma predeterminada, como en el original. Desactivado: al hacer clic en el minimapa, la cámara se desliza hasta allí en cosa de un tercio de segundo. Activado: la cámara salta allí de inmediato. Al arrastrar sobre el minimapa, sigue al ratón en ambos casos.
 
-> wkbai: Camera Snapping is the original's setting, and Fixed camera is the original's camera (its free look is the setting the other way round). The other values are wkbai's own.
+> wkbai: Ajuste automático de la cámara es un ajuste del original, y Cámara fija es la cámara del original (su vista libre es el mismo ajuste al revés). Los demás valores son propios de wkbai.

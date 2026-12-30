@@ -30,26 +30,26 @@ blueprint: Rocket Launcher
 
 ## Función <!-- #role -->
 
-The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) builds it for 500 wood and 500 gold in 80 seconds, after [Rocketry](../upgrades/rocketry.md). It has 400 hit points and armour 5, and comes out limbered: it must be unlimbered to fire, and can't move while unlimbered.
+El lanzacohetes dispara cohetes que ignoran la armadura. Un [zapador](sapper.md) lo construye por 500 de madera y 500 de oro en 80 segundos, después de investigar [Cohetes de guerra](../upgrades/rocketry.md). Tiene 400 puntos de vida y armadura 5, y sale enganchado: hay que emplazarlo para disparar, y mientras está emplazado no puede moverse.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire Rocket](../commands/fire-rocket.md):** from 25 m out to 200 m. A rocket takes 150 hit points and 250 structure from everything within 10 m of where it hits, and 60 hit points and 80 structure from everything within 30 m. The unit or building it strikes takes another 150 and 250. Armour, research and arrow-proofing don't count, and it hits your own and allied units as well.
-- **Ammunition:** one rocket per full charge bar; the bar refills in about 38 seconds, faster near a [Supply Wagon](supply-wagon.md).
-- **[Limber](../commands/limber.md)** (5 seconds) packs it up to move at speed 3; **[Unlimber](../commands/unlimber.md)** sets it up again. It can't fire while limbered.
-- Set up, arrows do it only a quarter of their damage.
+- **[Disparar cohete](../commands/fire-rocket.md):** con un alcance de 25 a 200 m. Un cohete quita 150 puntos de vida y 250 de solidez a todo lo que esté a menos de 10 m del impacto, y 60 puntos de vida y 80 de solidez a todo lo que esté a menos de 30 m. La unidad o el edificio en que impacta pierde otros 150 y 250. La armadura, las investigaciones y la protección contra flechas no cuentan, y también alcanza a tus unidades y a las aliadas.
+- **Munición:** un cohete por cada barra de carga llena; la barra se llena en unos 38 segundos, y más deprisa cerca de un [carro de suministros](supply-wagon.md).
+- **[Enganchar](../commands/limber.md)** (5 segundos) lo prepara para moverse a velocidad 3; **[Emplazar](../commands/unlimber.md)** vuelve a montarlo. Enganchado no puede disparar.
+- Una vez emplazado, las flechas solo le hacen una cuarta parte de su daño.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Packed formations**: one rocket can wreck a whole block of men.
-- **Heavily armoured targets**: the [Archangel](michael.md), giants, elephants and the [Undead Legion](undead-legion.md) take the full damage.
-- **Buildings**: 580 structure to the building it strikes.
+- **Formaciones apiñadas:** un solo cohete puede destrozar un bloque entero de hombres.
+- **Objetivos muy acorazados:** el [Arcángel](michael.md), los gigantes, los elefantes y la [legión de no muertos](undead-legion.md) reciben el daño completo.
+- **Edificios:** 580 de solidez al edificio en que impacta.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Cavalry**: a [Knight](knight.md) does 24 a blow, and it can't shoot inside 25 m or run while set up.
-- **Slow fire**: one rocket every 38 seconds.
-- **Your own troops** near the target.
+- **Caballería:** un [caballero](knight.md) le hace 24 por golpe, y el lanzacohetes no puede disparar a menos de 25 m ni huir mientras está emplazado.
+- **Cadencia lenta:** un cohete cada 38 segundos.
+- **Tus propias tropas** cerca del objetivo.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -88,6 +88,6 @@ The rocket launcher fires rockets that ignore armour. A [Sapper](sapper.md) buil
 
 ## Consejos <!-- #tips -->
 
-- [Limber](../commands/limber.md) it to move and [Unlimber](../commands/unlimber.md) it to shoot; plan where it will stand.
-- Fire into enemy formations before your troops close in, never into a melee.
-- Guard it closely: it can't escape once set up.
+- [Engánchalo](../commands/limber.md) para moverlo y [emplázalo](../commands/unlimber.md) para disparar; piensa bien dónde lo vas a poner.
+- Dispara a las formaciones enemigas antes de que tus tropas lleguen al choque, nunca en pleno cuerpo a cuerpo.
+- Protégelo de cerca: una vez emplazado no puede escapar.

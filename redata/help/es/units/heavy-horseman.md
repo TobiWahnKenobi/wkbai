@@ -30,7 +30,7 @@ blueprint: Heavy Horseman
 
 ## Función <!-- #role -->
 
-The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the front, 5 at the sides and 0 at the rear, and a 29-point blow at speed 8.5. It costs 100 food and 40 wood, needs a [Sacred Grove](../buildings/temple.md) or [The Wickerman](../buildings/wickerman.md) and is not offered on the Imperial path.
+El jinete de batalla es la caballería pesada pagana: 150 puntos de vida, armadura 10 en el frente, 5 en los costados y 0 en la retaguardia, y un golpe de 29 con velocidad 8,5. Cuesta 100 de comida y 40 de madera, necesita una [arboleda sagrada](../buildings/temple.md) o [El Hombre de mimbre](../buildings/wickerman.md) y no se ofrece en la senda imperial.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -76,27 +76,27 @@ The Battle Rider is the Pagan heavy cavalry: 150 hit points, armour 10 at the fr
 
 ## Habilidades <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- **[The Wickerman](../buildings/wickerman.md):** when it is finished, all your Battle Riders become [War Riders](heavy-horseman-upgrade.md), and new ones arrive as War Riders.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **Cuña.** En una [cuña](../mechanics/formations.md), el primer golpe de cada jinete hace el triple de daño.
+- **Retirada tras el golpe.** Un jinete que golpea de frente a infantería pesada en formación, sin ir en cuña, se aparta después del golpe y se aleja 25–35 m.
+- **[El Hombre de mimbre](../buildings/wickerman.md):** al terminarlo, todos tus jinetes de batalla se convierten en [jinetes de guerra](heavy-horseman-upgrade.md), y los nuevos llegan ya como jinetes de guerra.
+- Cuando no tiene nada que hacer, huye de [Abadón](abaddon.md) y del [Behemot](behemoth.md).
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Missile troops.** 27 a blow to an archer or a gunner, 26 to a [Huntress of the Dawn](pagan-archer.md): two blows each.
-- **Siege engines**: 24 a blow to a mangonel or a bombard, and engines are rated poorly against it.
-- **Flanks and rears**: 23 into a [Man-at-Arms](pikeman.md)'s flank, 28 into his rear.
+- **Tropas de tiro.** 27 por golpe a un arquero o a un mosquetero, 26 a una [cazadora del alba](pagan-archer.md): dos golpes para cada uno.
+- **Máquinas de asedio**: 24 por golpe a un mangonel o a una bombarda, y el juego considera poco eficaces contra él a las máquinas.
+- **Flancos y retaguardia**: 23 en el flanco de un [hombre de armas](pikeman.md), 28 en su retaguardia.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 25, an [Imperial Pikeman](man-at-arms.md) 28, and it breaks off after one blow from the front unless it is in a Wedge.
-- **Missiles from behind**: rear armour 0, so an arrow in the back does the full 15.
-- **Light cavalry**: rated well against it, and too fast to catch.
+- **Picas y lanzas de frente.** Un [hombre de armas](pikeman.md) le hace 25 y un [piquero imperial](man-at-arms.md) 28, y de frente se aparta después de un golpe si no va en cuña.
+- **Proyectiles por la espalda**: con armadura 0 en la retaguardia, una flecha por detrás le hace los 15 enteros.
+- **Caballería ligera**: el juego la considera eficaz contra él, y es demasiado rápida para alcanzarla.
 
 ## Consejos <!-- #tips -->
 
-- Charge the enemy's missile troops and flanks, in a Wedge for the first blow.
-- Never leave it standing in a melee; pull it out and charge again.
-- Build The Wickerman to upgrade all your riders at once.
+- Carga contra las tropas de tiro y los flancos del enemigo, en cuña para el primer golpe.
+- No lo dejes nunca parado en un cuerpo a cuerpo; sácalo y vuelve a cargar.
+- Construye El Hombre de mimbre para mejorar a todos tus jinetes de una vez.

@@ -29,21 +29,21 @@ blueprint: Monk
 
 ## Función <!-- #role -->
 
-The monk is a healer. A finished [Monastery](../buildings/monastery.md) or [Holy Chapter](../buildings/holy-chapter.md) brings one monk with it; there is no button to train more, so a dead monk is not replaced. Monks take no orders at all: they work on their own.
+El monje es un sanador. Cada [monasterio](../buildings/monastery.md) o [santo capítulo](../buildings/holy-chapter.md) terminado trae consigo un monje; no hay ningún botón para entrenar más, así que un monje muerto no se repone. Los monjes no obedecen ninguna orden: actúan por su cuenta.
 
 ## Habilidades <!-- #abilities -->
 
-- **Healing:** every 4 seconds the monks of a Monastery look for wounded allies within 50 m of it, go to them and heal them quickly (15 hit points every half second, 25 after [Surgery](../upgrades/surgery.md)), at no cost. When everyone is whole they go back to the Monastery.
-- **Hiding:** when an enemy soldier comes within 50 m, the monks shut themselves in the Monastery until the danger has passed.
-- **Holy protection:** enemy spells (Charm, Possess, Berserker Rage) fail on your units within 50 m of a monk.
+- **Curación:** cada 4 segundos, los monjes de un monasterio buscan aliados heridos a menos de 50 m de él, van hasta ellos y los curan deprisa (15 puntos de vida cada medio segundo, 25 tras investigar [Cirugía](../upgrades/surgery.md)), sin coste. Cuando todos están sanos, vuelven al monasterio.
+- **Esconderse:** cuando un soldado enemigo se acerca a menos de 50 m, los monjes se encierran en el monasterio hasta que pasa el peligro.
+- **Protección sagrada:** los hechizos enemigos (Hechizar, Poseer, Furia berserker) fallan con tus unidades a menos de 50 m de un monje.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- Nothing in a fight (an 8-point blow).
+- Nada en combate (un golpe de 8).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Any attacker.** It has 80 hit points.
+- **Cualquier atacante.** Tiene 80 puntos de vida.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -72,5 +72,5 @@ The monk is a healer. A finished [Monastery](../buildings/monastery.md) or [Holy
 
 ## Consejos <!-- #tips -->
 
-- Monks are not fighters: they stay near their Monastery. Bring wounded troops back there to be healed for free.
-- A Monastery near the front is a free field hospital, but its monk hides whenever enemies come close.
+- Los monjes no son guerreros: se quedan cerca de su monasterio. Lleva allí a las tropas heridas para que las curen gratis.
+- Un monasterio cerca del frente es un hospital de campaña gratuito, pero su monje se esconde cada vez que se acercan enemigos.

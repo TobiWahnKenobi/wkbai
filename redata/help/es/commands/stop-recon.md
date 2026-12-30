@@ -12,12 +12,12 @@ translation-of: aaaca02e1016
 
 ## Función <!-- #role -->
 
-Ends a [Scout](../units/scout.md)'s [Recon](recon.md): he stops exploring and waits for your orders.
+Pone fin a la orden [Reconocer el terreno](recon.md) de un [explorador](../units/scout.md): deja de explorar y espera tus órdenes.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the exploring scout and click the button. It shows only while he is on recon.
-- **What happens:** he stops where he is, no longer runs from enemies by himself, and is under your direct command again. The button turns back into Recon.
+- **Cómo darla:** selecciona al explorador que está explorando y haz clic en el botón. Solo aparece mientras explora.
+- **Qué ocurre:** se detiene donde está, deja de huir de los enemigos por su cuenta y vuelve a estar bajo tu mando directo. El botón vuelve a ser Reconocer el terreno.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -30,4 +30,3 @@ Ends a [Scout](../units/scout.md)'s [Recon](recon.md): he stops exploring and wa
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

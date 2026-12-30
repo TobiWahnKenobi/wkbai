@@ -21,7 +21,7 @@ translation-of: 112225d22324
 
 ## Función <!-- #role -->
 
-A Guildhall research that lets each farmer feed more people, so the same farms support a bigger army.
+Investigación de la casa de los gremios con la que cada granjero alimenta a más gente, de modo que las mismas granjas mantienen un ejército mayor.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that lets each farmer feed more people, so the same farms s
 
 ## Consejos <!-- #tips -->
 
-- One of the first researches worth buying: food limits everything.
+- Una de las primeras investigaciones que merece la pena comprar: la comida lo limita todo.

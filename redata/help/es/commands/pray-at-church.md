@@ -12,15 +12,15 @@ translation-of: fd845ac1b620
 
 ## Función <!-- #role -->
 
-A holy man takes charge of a [Church](../buildings/church-stone.md). Your peasants who worship there come away able to carry more, and the higher the holy man, the bigger the gain.
+Un clérigo se hace cargo de una [iglesia](../buildings/church-stone.md). Los campesinos tuyos que acuden a rezar en ella pueden llevar después más carga, y cuanto más alto es el rango del clérigo, mayor es la ventaja.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** right-click a Church with a [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) selected (the prayer cursor shows over a Church that has no holy man yet). On a building that trains holy men, the button sends each new one to pray (see [A building's new units](../controls/orders.md#a-buildings-new-units)).
-- **Limits:** one holy man per Church. He walks to it and stays there, praying, until you give him another order.
-- **Effect:** every seventh delivery, a peasant with a Church within 50 m goes there to worship. Without a holy man it then carries 12 instead of 10. With a priest it carries 13, a bishop 14, an inquisitor 15.
-- **Ends:** when the holy man leaves, the Church goes back to the plain bonus.
-- **Cost:** none.
+- **Cómo darla:** haz clic derecho en una iglesia con un [sacerdote](../units/priest.md), un [obispo](../units/bishop.md) o un [inquisidor](../units/inquisitor.md) seleccionado (el cursor muestra el símbolo de rezar sobre una iglesia que aún no tiene clérigo). En un edificio que entrena clérigos, el botón envía a rezar a cada uno nuevo (véase [Las unidades nuevas de un edificio](../controls/orders.md#a-buildings-new-units)).
+- **Límites:** un clérigo por iglesia. Va hasta ella y se queda allí rezando hasta que le das otra orden.
+- **Efecto:** cada siete entregas, un campesino que tiene una iglesia a menos de 50 m acude a rezar en ella. Si no hay clérigo, después lleva 12 en lugar de 10. Con un sacerdote lleva 13; con un obispo, 14; con un inquisidor, 15.
+- **Final:** cuando el clérigo se va, la iglesia vuelve a dar solo la ventaja básica.
+- **Coste:** ninguno.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -36,5 +36,5 @@ A holy man takes charge of a [Church](../buildings/church-stone.md). Your peasan
 
 ## Consejos <!-- #tips -->
 
-- A priest who has nothing else to do earns his keep at the Church nearest your busiest fields and woods.
-- Not to be confused with [Pray for Righteousness](pray-for-righteousness.md), which fills the Cathedral's piety for the Acts of God.
+- Un sacerdote que no tiene nada mejor que hacer se gana el sustento en la iglesia más cercana a tus campos y bosques con más actividad.
+- No la confundas con [Rezar por la virtud](pray-for-righteousness.md), que llena la devoción de la catedral para los Actos de Dios.

@@ -31,23 +31,23 @@ blueprint: Pagan Archer Upgrade
 
 ## Función <!-- #role -->
 
-The Huntress of the Sun is the Pagan archer after the Wickerman's battle gathering: 70 hit points, a 24-point arrow every 4 seconds out to 70 m, a little more armour at the front (4) and speed 5.5, for the same 100 food and 50 wood. When [The Wickerman](../buildings/wickerman.md) is finished, every [Huntress of the Dawn](pagan-archer.md) you own turns into one, even those in buildings or on ships, and the old button disappears.
+La cazadora del sol es la arquera pagana tras la reunión de guerra del Hombre de mimbre: 70 puntos de vida, una flecha de 24 cada 4 segundos con un alcance de 70 m, algo más de armadura en el frente (4) y velocidad 5,5, por los mismos 100 de comida y 50 de madera. Cuando se termina [el Hombre de mimbre](../buildings/wickerman.md), todas tus [cazadoras del alba](pagan-archer.md) se convierten en cazadoras del sol, incluso las que están en edificios o en barcos, y el botón antiguo desaparece.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 10 arrows on a full charge bar, refilling by about 1 a second; lobbed over obstacles when she can't see the target.
-- **[Skirmish](../commands/skirmish-mode.md):** she steps back from enemy heavy troops within about 35 m, shooting as she goes. [Hold Ground](../commands/hold-ground.md) switches this off.
+- **[Disparar una flecha](../commands/fire-arrow.md):** 10 flechas con la barra de carga llena, que recupera alrededor de 1 punto por segundo; las lanza por encima de los obstáculos cuando no ve el objetivo.
+- **[Hostigar](../commands/skirmish-mode.md):** retrocede ante las tropas pesadas enemigas que estén a menos de unos 35 m, sin dejar de disparar. [Mantener la posición](../commands/hold-ground.md) lo desactiva.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Cavalry**: 12 a shot through a [Knight](knight.md)'s front, 23 from behind.
-- **Spearmen and light foot**: 16 a shot to a [Spearman](spearman.md)'s front, 22 to an [Archer](archer.md).
+- **Caballería:** 12 por flecha a un [caballero](knight.md) de frente, 23 por la espalda.
+- **Lanceros e infantería ligera:** 16 por flecha a un [lancero](spearman.md) de frente, 22 a un [arquero](archer.md).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Heavy cavalry that reaches her**: a [Knight](knight.md) does 25 a blow.
-- **Arrow-proof units**: siege engines, priests and the [Archangel](michael.md) take only a quarter of an arrow's damage; a [Mangonel](mangonel.md)'s front takes 1.
-- **Armoured fronts**: 6 a shot to a [Warrior of the Sun](pagan-pikeman.md).
+- **Caballería pesada que llega hasta ella:** un [caballero](knight.md) le hace 25 por golpe.
+- **Unidades a prueba de flechas:** las máquinas de asedio, los sacerdotes y el [Arcángel](michael.md) solo reciben una cuarta parte del daño de las flechas; un [mangonel](mangonel.md) de frente recibe 1.
+- **Frentes acorazados:** 6 por flecha a un [guerrero del sol](pagan-pikeman.md).
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -97,6 +97,6 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 
 ## Consejos <!-- #tips -->
 
-- Use her like any archer, behind a wall of spearwomen or pikemen.
-- Mass them: a dozen arrows a volley wear down even knights.
-- Leave enemy siege engines to cavalry or giants.
+- Úsala como a cualquier arquero, tras un muro de guerreras del alba o piqueros.
+- Reúne muchas: una docena de flechas por descarga desgasta incluso a los caballeros.
+- Deja las máquinas de asedio enemigas para la caballería o los gigantes.

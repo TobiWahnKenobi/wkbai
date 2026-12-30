@@ -1,33 +1,33 @@
 ---
-title: Effects
+title: Efectos
 order: 90
 translation-of: 9d6db022071f
 ---
 
-# Effects <!-- #effects -->
+# Efectos <!-- #effects -->
 
-Finishing touches on the picture after it is drawn.
+Los últimos retoques de la imagen, una vez dibujada.
 
-![Graphics > Effects](shot:options-effects)
+![Gráficos > Efectos](shot:options-effects)
 
-## Bloom <!-- #bloom -->
+## Resplandor <!-- #bloom -->
 
-On (the default): the brightest parts of the picture (the sun on water, fires, lit windows at night) glow softly into their surroundings. **Cost:** small.
+Activado (predeterminado): las partes más luminosas de la imagen (el sol en el agua, los fuegos, las ventanas iluminadas de noche) irradian un brillo suave a su alrededor. **Coste:** pequeño.
 
-## Bloom threshold <!-- #bloom-threshold -->
+## Umbral del resplandor <!-- #bloom-threshold -->
 
-With Bloom on: how bright a part of the picture must be to glow, 0.3 to 1, default 0.72. Lower values make more of the picture glow.
+Con Resplandor activado: lo luminosa que debe ser una parte de la imagen para resplandecer, de 0,3 a 1; predeterminado, 0,72. Con valores más bajos resplandece una parte mayor de la imagen.
 
-## Bloom intensity <!-- #bloom-intensity -->
+## Intensidad del resplandor <!-- #bloom-intensity -->
 
-With Bloom on: how strongly it glows, 0 (none) to 1.5, default 0.35.
+Con Resplandor activado: la fuerza con que resplandece, de 0 (nada) a 1,5; predeterminado, 0,35.
 
-## Camera motion blur <!-- #camera-motion-blur -->
+## Desenfoque al mover la cámara <!-- #camera-motion-blur -->
 
-How much the picture blurs while the camera moves, as a film camera's would: 0 (off, the default) to 1 (the whole of each frame's movement). It follows the camera's movement only, not the units' own. **Cost:** small.
+Cuánto se desenfoca la imagen mientras se mueve la cámara, como en una cámara de cine: de 0 (desactivado, el valor predeterminado) a 1 (todo el movimiento de cada fotograma). Solo sigue el movimiento de la cámara, no el de las unidades. **Coste:** pequeño.
 
-## Tilt-shift <!-- #tilt-shift -->
+## Efecto maqueta <!-- #tilt-shift -->
 
-Makes the battlefield look like a model on a table: a sharp band across the middle of the picture, blurring more and more above and below it. 0 (off, the default) to 1 (the strongest blur). **Cost:** small.
+Hace que el campo de batalla parezca una maqueta sobre una mesa: una franja nítida cruza el centro de la imagen, y por encima y por debajo el desenfoque va en aumento. De 0 (desactivado, el valor predeterminado) a 1 (el desenfoque más fuerte). **Coste:** pequeño.
 
-> wkbai: none of these is in the original.
+> wkbai: nada de esto existe en el original.

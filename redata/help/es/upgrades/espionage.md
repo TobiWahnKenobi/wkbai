@@ -21,7 +21,7 @@ translation-of: ca581c82b065
 
 ## Función <!-- #role -->
 
-A University research that improves your spies' work.
+Investigación de la universidad que mejora el trabajo de tus espías.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves your spies' work.
 
 ## Consejos <!-- #tips -->
 
-- Only worth it if you use [spies](../units/spy.md).
+- Solo merece la pena si usas [espías](../units/spy.md).

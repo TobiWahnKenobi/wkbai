@@ -30,20 +30,20 @@ blueprint: Pagan Pikeman
 
 ## Función <!-- #role -->
 
-The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-point blow every 2.5 seconds and armour 18 from the front, 9 on the sides and 3 from behind, for 70 food and 20 gold. The [Hall of Warriors](../buildings/hall-of-warriors.md) trains it once you have built [The Wickerman](../buildings/wickerman.md) (or the battle-gathering sacrifice was made).
+El guerrero del sol es el soldado de a pie más acorazado de los paganos: 200 puntos de vida, un golpe de 40 cada 2,5 segundos y armadura 18 en el frente, 9 en los costados y 3 en la retaguardia, por 70 de comida y 20 de oro. El [salón de los guerreros](../buildings/hall-of-warriors.md) lo entrena una vez que has construido [el Hombre de mimbre](../buildings/wickerman.md) (o si se ha hecho el sacrificio de la reunión de guerra).
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Cavalry from the front.** A [Knight](knight.md) does 11 a blow to it and takes 28. Heavy cavalry that strikes the front of formed heavy infantry rears and rides away after one blow, unless it attacks in a Wedge.
-- **Missiles from the front.** Archers and gunners do 1 or 2 a shot through armour 18.
-- **Other heavy infantry.** It hits a [Man-at-Arms](pikeman.md) for 28 and takes 17.
-- **Siege engines up close**: 35 a blow to a [Mangonel](mangonel.md).
+- **Caballería de frente.** Un [caballero](knight.md) le hace 11 por golpe y recibe 28. La caballería pesada que golpea de frente a una infantería pesada en formación se encabrita y se aleja tras un solo golpe, salvo que ataque en cuña.
+- **Proyectiles de frente.** Los arqueros y mosqueteros le hacen 1 o 2 por disparo contra su armadura de 18.
+- **Otra infantería pesada.** Golpea a un [hombre de armas](pikeman.md) con 28 y recibe 17.
+- **Máquinas de asedio de cerca:** 35 por golpe a un [mangonel](mangonel.md).
 
 ## Débil contra <!-- #weak-against -->
 
-- **Flanks and rear** (armour 9 and 3): a knight from behind does 26 a blow; mounted archers that circle it do 15 to 17 a shot in the back.
-- **Heavy siege and monsters**: [Trebuchet](trebuchet.md) stones (57), rockets (armour doesn't count), the [Imperial War Elephant](war-elephant.md) (32 a blow, and it hits several men at once).
-- It is slow (speed 3).
+- **Flancos y retaguardia** (armadura 9 y 3): un caballero por la espalda le hace 26 por golpe; los arqueros a caballo que lo rodean, de 15 a 17 por flecha en la espalda.
+- **Armas de asedio pesadas y monstruos:** las piedras de un [trabuquete](trebuchet.md) (57), los cohetes (la armadura no cuenta) y el [elefante de guerra imperial](war-elephant.md) (32 por golpe, y alcanza a varios hombres a la vez).
+- Es lento (velocidad 3).
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -89,6 +89,6 @@ The Warrior of the Sun is the heaviest Pagan foot soldier: 200 hit points, a 40-
 
 ## Consejos <!-- #tips -->
 
-- Use it as the anvil of a Pagan army, with [Huntresses](pagan-archer-upgrade.md) or [Mounted Huntresses](pagan-mounted-bowoman.md) behind.
-- Keep the front towards the enemy and the flanks covered by spearwomen.
-- Enemy succubi can [charm](../commands/charm.md) it: against another Pagan player, keep your own Arch Druid or holy buildings near, as they make the spell fail.
+- Úsalo como yunque de un ejército pagano, con [cazadoras del sol](pagan-archer-upgrade.md) o [cazadoras a caballo](pagan-mounted-bowoman.md) detrás.
+- Mantén el frente hacia el enemigo y los flancos cubiertos por guerreras del alba.
+- Los súcubos enemigos pueden [hechizarlo](../commands/charm.md): contra otro jugador pagano, ten cerca tu archidruida o tus edificios sagrados, que hacen fallar el hechizo.

@@ -1,51 +1,51 @@
 ---
-title: Multiplayer
+title: Multijugador
 order: 210
 translation-of: cc8760a46149
 ---
 
-# Multiplayer <!-- #multiplayer -->
+# Multijugador <!-- #multiplayer -->
 
-The rules of a multiplayer game are those of a skirmish. This page covers what is different with other people. How to host and join is in [the multiplayer screens](help:ui/frontend/multiplayer).
+Las reglas de una partida multijugador son las de una escaramuza. Esta página explica lo que cambia cuando juegas con otras personas. Cómo crear una partida o unirse a ella se explica en [las pantallas del modo multijugador](help:ui/frontend/multiplayer).
 
-## The host <!-- #the-host -->
+## El anfitrión <!-- #the-host -->
 
-- **Every computer runs the game** (lockstep, on by default: [Host games in lockstep](../options/online.md#host-games-in-lockstep)). Everyone's orders go to the host, which passes them on to every computer in turns, a fraction of a second ahead, so every computer plays them at the same moment and gets the same game. This takes little traffic: about 1 kB a second in a game of six with AI Generals.
-- **The check:** every few steps the host compares its game with each guest's. A guest whose game differs leaves it (an AI General plays its side) and can [join again](#during-the-game) at once; the others play on.
-- **With the option off,** the game runs on the host's computer only, and the others send their orders there and are sent what happens (7 to 9 kB a second in the same game).
-- **When the host leaves** a game in progress, the game ends, and each guest saves it (`saved\Save_Games\Host left <date time>.sav`). One of them can host that save from the Multiplayer menu and the others join again. When the host leaves a game that is over, it just ends.
-- **Up to 8 players**, humans and AI Generals together.
-- **Each player commands only their own side:** a guest can't order, delete or build with another player's units and buildings.
-- **The host saves** (and the guests when the host leaves). Loading a saved multiplayer game opens its lobby: each saved player is taken by the guest of the same name, or given out by the host; players nobody takes are played by AI Generals.
-- **The host's AI Generals:** the Generals the host made in the [AI General Editor](help:ui/frontend/generaleditor) are sent to every guest for the game (the guest's own files stay as they are). A saved game keeps them, so a loaded game plays with the Generals it started with, even on a computer that doesn't have them. A General's file over 4 MB (an edited one is a few kB) isn't sent; the host's log names it, and the guests play their own.
-- **Cheat mode** is never available with guests.
+- **Todos los equipos calculan la partida** (lockstep, activado de forma predeterminada: [Crear partidas en lockstep](../options/online.md#host-games-in-lockstep)). Las órdenes de todos van al anfitrión, que las reenvía por turnos a cada equipo con una fracción de segundo de antelación, de modo que todos las ejecutan en el mismo momento y obtienen la misma partida. Esto genera poco tráfico: alrededor de 1 kB por segundo en una partida de seis con generales IA.
+- **La comprobación:** cada pocos pasos, el anfitrión compara su partida con la de cada invitado. El invitado cuya partida no coincide sale de ella (un general IA lleva su bando) y puede [volver a unirse](#during-the-game) enseguida; los demás siguen jugando.
+- **Con la opción desactivada,** la partida se calcula solo en el equipo del anfitrión; los demás le envían sus órdenes y reciben lo que ocurre (de 7 a 9 kB por segundo en la misma partida).
+- **Si el anfitrión se va** con la partida en curso, la partida termina y cada invitado la guarda (`saved\Save_Games\Host left <date time>.sav`). Uno de ellos puede crear una partida con ese archivo desde el menú Multijugador, y los demás se unen de nuevo. Si el anfitrión deja una partida que ya ha acabado, simplemente termina.
+- **Hasta 8 jugadores,** entre personas y generales IA.
+- **Cada jugador manda solo en su bando:** un invitado no puede dar órdenes a las unidades y los edificios de otro jugador, ni borrarlos, ni construir con ellos.
+- **Guarda el anfitrión** (y los invitados cuando el anfitrión se va). Al cargar una partida multijugador guardada se abre su sala: cada jugador guardado pasa al invitado del mismo nombre o lo asigna el anfitrión; los que nadie ocupa los llevan generales IA.
+- **Los generales IA del anfitrión:** los generales que el anfitrión ha creado en el [Editor de generales IA](help:ui/frontend/generaleditor) se envían a todos los invitados para la partida (los archivos del invitado no cambian). Una partida guardada los conserva, así que al cargarla se juega con los mismos generales que al principio, incluso en un equipo que no los tenga. El archivo de un general de más de 4 MB (uno editado ocupa unos pocos kB) no se envía; el registro del anfitrión lo nombra y los invitados usan el suyo.
+- **El modo trucos** nunca está disponible con invitados.
 
-## Before the start <!-- #before-the-start -->
+## Antes de empezar <!-- #before-the-start -->
 
-- Every human must pick a unique colour and press Ready.
-- Teams, Allow Diplomacy and Team Reconnaissance decide the relations ([diplomacy](diplomacy.md)).
-- **Docks** appear only when no AI General plays ([ships](naval.md)).
-- **Password** and **Lock Server** keep strangers out: a locked server refuses new guests; those already in stay.
+- Cada persona debe elegir un color que nadie más tenga y pulsar Listo.
+- Los equipos y las opciones Permitir diplomacia y Reconocimiento en equipo deciden las relaciones ([diplomacia](diplomacy.md)).
+- **Los puertos** solo aparecen si no juega ningún general IA ([barcos](naval.md)).
+- **Contraseña** y **Bloquear servidor** dejan fuera a los desconocidos: un servidor bloqueado rechaza a nuevos invitados; los que ya están dentro se quedan.
 
-## During the game <!-- #during-the-game -->
+## Durante la partida <!-- #during-the-game -->
 
-- **Chat:** Enter (or Tab) opens a line for everyone; Tab in the line switches it to your allies only ([Chat](../ui/hud/chat.md#typing-a-message)).
-- **A player who leaves:** with *AI takes over players who leave* (on by default), a random AI General takes over that player's town and army, and everyone is told. Otherwise the player's side stands idle.
-- **Joining a game in progress:** a guest who connects later may take over a player an AI plays (or one whose human left), or watch. The guest is sent the game as it stands and catches up in a few seconds.
-- **Starting together:** the clock stands until the host and every playing guest have loaded the map, so the game begins at its start hour for everyone. The host waits for its own screen however long it takes, and for a guest up to 3 minutes after that.
-- **Waiting:** when a guest's computer or connection holds the game back for more than a second, everyone sees "Waiting for <name>..." with the seconds. After a minute that guest leaves the game, as one whose game differs does. A guest who hears nothing from the host sees "Waiting for the host...". A guest whose computer sends nothing at all for 15 seconds during the game is let go by the host.
-- **Dropped or cut off:** a guest who has been taken out of the game, or whose connection is lost, gets a window saying why, with **Join again** (the same game) and **Main menu**. A game stopped for everyone offers **Main menu** only.
-- **Spectators** (if the host allows them, up to a set number) see the whole map and every player's statistics, but can't act. The host may send them to a [spectator relay](../multiplayer/spectator-relay.md), which shows them the game some minutes late, so that what they see can't help a player. They read the chat to every player (not to allies); their own goes to the other spectators only ([Spectators' chat](../ui/hud/chat.md#spectators-chat)).
-- **The host checks the guests' orders:** an order to a place that can't be on the map (a move, a building, a patrol, a rally point) is refused, as is a rally point aimed at a unit or building that isn't there, and a guest who sends far more messages than a player can has the excess dropped; short bursts, such as ordering a large selection at once, are fine. A guest can only answer the game's text windows that were shown to it, and end only the camera paths it was shown. Every computer plays the same either way.
-- **The host's options count:** an option that changes how the game plays, such as [Improved mixed formations](../options/controls/mouse.md#improved-mixed-formations), is the host's for every guest. A guest's own setting isn't changed; it counts again in that player's own games.
-- **Beaten players** may stay and watch; they then see everything, and their chat reaches only other watchers, so they can't tell the players what they see.
+- **Chat:** Intro (o Tab) abre una línea para todos; Tab dentro de la línea la cambia para que la lean solo tus aliados ([Chat](../ui/hud/chat.md#typing-a-message)).
+- **Si un jugador se va:** con *La IA sustituye a los que se van* (activado de forma predeterminada), un general IA al azar toma el mando de su ciudad y su ejército, y se avisa a todos. Si no, su bando se queda parado.
+- **Unirse a una partida en curso:** un invitado que se conecta más tarde puede ocupar el lugar de un jugador que lleva la IA (o cuyo jugador humano se fue), o mirar. Recibe la partida tal como está y se pone al día en unos segundos.
+- **Empezar juntos:** el reloj no corre hasta que el anfitrión y todos los invitados que juegan han cargado el mapa, así que la partida empieza a su hora de inicio para todos. El anfitrión espera a su propia pantalla el tiempo que haga falta, y después a un invitado hasta 3 minutos.
+- **Esperas:** cuando el equipo o la conexión de un invitado retiene la partida más de un segundo, todos ven «En espera: <nombre>…» con los segundos. Al cabo de un minuto, ese invitado sale de la partida, igual que uno cuya partida no coincide. Un invitado que no recibe nada del anfitrión ve «Esperando al anfitrión…». Si el equipo de un invitado no envía nada en absoluto durante 15 segundos de partida, el anfitrión lo da por perdido.
+- **Expulsado o sin conexión:** un invitado al que se ha sacado de la partida, o que ha perdido la conexión, ve una ventana con el motivo y los botones **Volver a unirse** (a la misma partida) y **Menú principal**. Si la partida se ha detenido para todos, solo ofrece **Menú principal**.
+- **Los espectadores** (si el anfitrión los admite, hasta un número fijado) ven todo el mapa y las estadísticas de todos los jugadores, pero no pueden actuar. El anfitrión puede enviarlos a un [servidor de retransmisión](../multiplayer/spectator-relay.md), que les muestra la partida con unos minutos de retraso, para que lo que ven no pueda ayudar a ningún jugador. Leen los mensajes dirigidos a todos los jugadores (no a los aliados); los suyos solo llegan a los demás espectadores ([Chat de los espectadores](../ui/hud/chat.md#spectators-chat)).
+- **El anfitrión comprueba las órdenes de los invitados:** se rechaza una orden hacia un lugar que no puede estar en el mapa (un movimiento, un edificio, una patrulla, un punto de reunión), así como un punto de reunión dirigido a una unidad o un edificio que no existe. Si un invitado envía muchos más mensajes de los que puede enviar un jugador, se descarta el exceso; las ráfagas cortas, como dar una orden a una gran selección, no son problema. Un invitado solo puede responder a las ventanas de texto de la partida que se le han mostrado, y cortar solo los recorridos de cámara que ha visto. En cualquier caso, todos los equipos juegan lo mismo.
+- **Valen las opciones del anfitrión:** una opción que cambia cómo se juega, como [Formaciones mixtas mejoradas](../options/controls/mouse.md#improved-mixed-formations), es para todos los invitados la del anfitrión. El ajuste propio del invitado no cambia y vuelve a valer en sus propias partidas.
+- **Los jugadores derrotados** pueden quedarse a mirar; entonces lo ven todo, y sus mensajes solo llegan a otros que miran, así que no pueden contar a los jugadores lo que ven.
 
-## Mods and versions <!-- #mods-and-versions -->
+## Mods y versiones <!-- #mods-and-versions -->
 
-- Everyone must run a compatible wkbai. The host chooses how strict: the same network version, the same build (default), or an identical copy. The network version must be the same in every case, and it changes when games of the old and the new wkbai would no longer run alike; a guest with another one is turned away and told both versions. It has changed since 0.9.2, so this wkbai can't play online with 0.9.2 or earlier. The simplest rule: everyone installs the same release.
-- **The map**: a guest who lacks the host's map (one of wkbai's own map folders), or has a different one of that name, downloads the host's copy in the lobby; every computer then plays the same map. See [joining a game](../ui/frontend/multiplayer/guest.md#the-hosts-map). The first time a computer loads a game, it makes the [ground transitions](../ui/editor/map-format.md#generated-transitions), which can take a while, with a count on the loading screen; the guests stay connected to the host meanwhile.
-- **Mods that change the rules** (the game set, maps, levels) must match the host's, unless the host sends its own to guests for the game. Mods that only change looks or sounds are free. The host can also allow no mods, or only its own. See [mods](mods.md#mods-in-multiplayer). A sent mod file, AI or map named as Windows names a device (`CON`, `NUL`, `COM1.lua` and the like) is left out, and a host's mods are 100000 files at most.
+- Todos deben usar un wkbai compatible. El anfitrión elige el grado de exigencia: la misma versión de red, la misma compilación (predeterminado) o una copia idéntica. La versión de red debe coincidir siempre, y cambia cuando las partidas del wkbai antiguo y del nuevo ya no transcurrirían igual; a un invitado con otra se le rechaza y se le dicen las dos versiones. Ha cambiado desde la 0.9.2, así que este wkbai no puede jugar en línea con la 0.9.2 ni con versiones anteriores. La regla más sencilla: que todos instalen la misma versión publicada.
+- **El mapa:** un invitado que no tiene el mapa del anfitrión (una de las carpetas de mapa propias de wkbai), o que tiene otro distinto con el mismo nombre, descarga en la sala la copia del anfitrión; así todos los equipos juegan en el mismo mapa. Consulta [unirse a una partida](../ui/frontend/multiplayer/guest.md#the-hosts-map). La primera vez que un equipo carga una partida genera las [transiciones del suelo](../ui/editor/map-format.md#generated-transitions), lo que puede tardar un rato, con un contador en la pantalla de carga; mientras tanto, los invitados siguen conectados al anfitrión.
+- **Los mods que cambian las reglas** (los datos del juego, mapas, niveles) deben coincidir con los del anfitrión, a no ser que este envíe los suyos a los invitados para la partida. Los mods que solo cambian el aspecto o los sonidos son libres. El anfitrión también puede no admitir mods, o admitir solo los suyos. Consulta [mods](mods.md#mods-in-multiplayer). Se omite cualquier archivo de mod, IA o mapa enviado cuyo nombre sea el que Windows da a un dispositivo (`CON`, `NUL`, `COM1.lua` y similares), y los mods de un anfitrión no pueden pasar de 100000 archivos.
 
-> **wkbai.** The original's GameSpy service is long gone; wkbai has its own matchmaking and its own network protocol, so it can't play against the original game. Lockstep, joining running games, spectators, AI takeover and the build check are wkbai's own.
+> **wkbai.** El servicio GameSpy del original desapareció hace mucho; wkbai tiene su propio servicio de búsqueda de partidas y su propio protocolo de red, así que no puede jugar contra el juego original. El lockstep, la entrada en partidas en curso, los espectadores, el relevo por la IA y la comprobación de versiones son propios de wkbai.
 
-![A multiplayer lobby with two humans and an AI General](shot:mech-multiplayer-lobby)
+![Una sala multijugador con dos personas y un general IA](shot:mech-multiplayer-lobby)

@@ -21,7 +21,7 @@ translation-of: 25253aa9c5b1
 
 ## Función <!-- #role -->
 
-Made at [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Abaddon](../units/abaddon.md) comes to fight for you. It takes 600 seconds.
+Se hace en [El Hombre de mimbre](../buildings/wickerman.md): después, [Abadón](../units/abaddon.md), el señor de los demonios, acude a luchar por ti. Tarda 600 segundos.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ Made at [The Wickerman](../buildings/wickerman.md): after it, the demon lord [Ab
 
 ## Consejos <!-- #tips -->
 
-- Defend the Wickerman while the sacrifice runs.
+- Defiende al Hombre de mimbre mientras dure el sacrificio.

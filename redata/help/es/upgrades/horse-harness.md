@@ -21,7 +21,7 @@ translation-of: 26952e1e54b4
 
 ## Función <!-- #role -->
 
-A Guildhall research that again raises how many people each farmer feeds. It needs a Windmill or a Sawmill.
+Investigación de la casa de los gremios que vuelve a aumentar la gente a la que alimenta cada granjero. Necesita un molino de viento o un aserradero.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A Guildhall research that again raises how many people each farmer feeds. It nee
 
 ## Consejos <!-- #tips -->
 
-- Research it after the [Heavy Plough](heavy-plough.md) when your army outgrows your farms.
+- Investígalo después del [Arado pesado](heavy-plough.md), cuando tu ejército se quede grande para tus granjas.

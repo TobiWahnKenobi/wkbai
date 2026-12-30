@@ -12,15 +12,15 @@ translation-of: e40f7687b32d
 
 ## Función <!-- #role -->
 
-The [High Priestess](../units/high-priestess.md) conjures a fake army of 40 Pagan soldiers to fool the enemy. It needs the [Ghost Army](../upgrades/ghost-army.md) research. You can move the ghosts like real troops, but they never shoot, and they vanish as soon as an enemy unit walks into them.
+La [suma sacerdotisa](../units/high-priestess.md) conjura un ejército falso de 40 soldados paganos para engañar al enemigo. Necesita la investigación [Ejército fantasma](../upgrades/ghost-army.md). Puedes mover a los fantasmas como a tropas de verdad, pero nunca disparan y se desvanecen en cuanto una unidad enemiga tropieza con ellos.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** a button; no target. The ghosts appear 10 to 20 m in front of her, in a line formation that you can move like any other.
-- **Effect:** 40 ghost soldiers, either all [Warrioress of the Dawn](../units/pagan-spearwoman.md) or all [Huntress of the Dawn](../units/pagan-archer.md) (at random). They eat no food, never shoot, and missiles pass through them without harm. They can't be charmed, enraged or turned into a horde. Only you see the shimmer that gives them away.
-- **Duration:** until an enemy unit walks into any one of them; then the whole army disappears.
-- **Cost:** 60 mana, the whole bar. The high priestess's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** one ghost army per high priestess at a time. The button comes back when her army has vanished.
+- **Cómo darla:** un botón; sin objetivo. Los fantasmas aparecen de 10 a 20 m por delante de ella, en una formación en línea que puedes mover como cualquier otra.
+- **Efecto:** 40 soldados fantasma, todos [guerreras del alba](../units/pagan-spearwoman.md) o todos [cazadoras del alba](../units/pagan-archer.md) (al azar). No consumen comida, nunca disparan y los proyectiles los atraviesan sin hacerles nada. No se los puede hechizar, enfurecer ni convertir en horda. Solo tú ves el brillo que los delata.
+- **Duración:** hasta que una unidad enemiga tropieza con cualquiera de ellos; entonces desaparece el ejército entero.
+- **Coste:** 60 de maná, toda la barra. La barra de maná de la suma sacerdotisa es de 60 y se recarga 2 cada 1,9 s (cerca de un minuto de vacía a llena). Los carros de suministros no la recargan.
+- **Límites:** un solo ejército fantasma por suma sacerdotisa a la vez. El botón vuelve cuando su ejército se ha desvanecido.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [High Priestess](../units/high-priestess.md) conjures a fake army of 40 Paga
 
 ## Consejos <!-- #tips -->
 
-- March the ghosts at one gate while your real army attacks another.
+- Haz marchar a los fantasmas hacia una puerta mientras tu ejército de verdad ataca otra.

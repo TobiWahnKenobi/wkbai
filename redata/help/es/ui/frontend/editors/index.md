@@ -1,25 +1,25 @@
 ---
-title: Editors
+title: Editores
 order: 85
 translation-of: ca4701999fc8
 ---
 
-# Editors <!-- #editors -->
+# Editores <!-- #editors -->
 
-The main menu's Editors button opens this screen. It holds wkbai's two editors.
+El botón Editores del menú principal abre esta pantalla. Aquí están los dos editores de wkbai.
 
-![The Editors screen](shot:frontend-editors)
+![La pantalla Editores](shot:frontend-editors)
 
-## Map Editor <!-- #map-editor -->
+## Editor de mapas <!-- #map-editor -->
 
-Opens the [list of maps to edit](../map-editor.md). The chosen map opens paused with the editor: see [the map editor](../../editor/index.md) and [making a map](../../editor/make-a-map.md).
+Abre la [lista de mapas que puedes editar](../map-editor.md). El mapa elegido se abre en pausa con el editor: consulta [el editor de mapas](../../editor/index.md) y [crear un mapa](../../editor/make-a-map.md).
 
-## AI General Editor <!-- #ai-general-editor -->
+## Editor de generales IA <!-- #ai-general-editor -->
 
-Opens the [AI General Editor](../general-editor.md), where you make AI Generals of your own with a portrait, a story and fourteen personality sliders.
+Abre el [Editor de generales IA](../general-editor.md), donde creas tus propios generales IA con un retrato, una historia y catorce controles de personalidad.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Goes back to the [main menu](../main.md).
+Vuelve al [menú principal](../main.md).
 
-> wkbai: the original game has no Editors screen. wkbai puts its editors behind one button, so that the main menu has room for Help.
+> wkbai: el juego original no tiene pantalla Editores. wkbai reúne sus editores tras un solo botón para que en el menú principal quede sitio para Ayuda.

@@ -21,7 +21,7 @@ translation-of: ddd5d264a64e
 
 ## Función <!-- #role -->
 
-A Cathedral research in medicine: wounded troops recover better.
+Investigación de la catedral sobre medicina: las tropas heridas se recuperan mejor.
 
 ## Se investiga en <!-- #researched-at -->
 

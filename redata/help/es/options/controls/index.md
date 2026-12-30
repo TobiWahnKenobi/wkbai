@@ -1,15 +1,15 @@
 ---
-title: Controls
+title: Controles
 order: 20
 translation-of: 72b3da11fd07
 ---
 
-# Controls <!-- #controls -->
+# Controles <!-- #controls -->
 
-The Controls tab has three pages:
+La pestaña Controles tiene tres páginas:
 
-- **[Keyboard](keyboard.md):** every key of the game, two keys per action, all changeable.
-- **[Mouse](mouse.md):** turning the camera with the middle button, the wheel, scrolling at the window's edge, how clicks select.
-- **[Camera](camera.md):** scroll speeds, how low and high the camera goes, the fixed camera, the minimap's camera jump.
+- **[Teclado](keyboard.md):** todas las teclas del juego, dos por acción, y todas se pueden cambiar.
+- **[Ratón](mouse.md):** girar la cámara con el botón central, la rueda, mover la vista en el borde de la ventana y cómo seleccionan los clics.
+- **[Cámara](camera.md):** velocidades de movimiento y zoom, hasta dónde baja y sube la cámara, la cámara fija y el salto de la cámara con el minimapa.
 
-How to use the mouse and the keys in the game is explained under [Controls](help:controls).
+Cómo usar el ratón y las teclas durante la partida se explica en [Controles](help:controls).

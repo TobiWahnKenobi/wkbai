@@ -30,26 +30,26 @@ blueprint: Monastic Knight
 
 ## Función <!-- #role -->
 
-The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chapter.md): 180 hit points, a 37-point blow every 2.5 seconds, speed 8.5 and good armour all round (16 at the front, 9 on the sides, 6 behind), for 100 food and 20 gold. It is heavy cavalry that also heals and fights demons.
+El guerrero santo es un caballero sagrado del [santo capítulo](../buildings/holy-chapter.md): 180 puntos de vida, un golpe de 37 cada 2,5 segundos, velocidad 8,5 y buena armadura por todos lados (16 en el frente, 9 en los costados, 6 en la retaguardia), por 100 de comida y 20 de oro. Es caballería pesada que además cura y combate a los demonios.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Heal](../commands/monastic-knight-heal.md):** costs 10 charge a second and heals one ally within 5 m by 15 hit points a second (25 after [Surgery](../upgrades/surgery.md)). A full charge bar (30) gives three ticks, 45 hit points. When the patient is whole it moves on to the nearest wounded ally within 30 m. Siege engines and other repairable units can't be healed this way.
-- **Heals itself** when it stands idle, hurt and with no enemy within 30 m, as long as it has charge.
-- **[Exorcise Demons](../commands/exorcism.md):** 20 damage to a demonic unit within 70 m, shared with the target's demonic comrades within 10 m. It costs 15 charge.
-- **Holy protection:** enemy spells fail on your units within 50 m of a Holy Warrior (Charm, Possess, Berserker Rage). It can't be charmed itself.
-- The charge bar refills by about 1 a second.
+- **[Curar](../commands/monastic-knight-heal.md):** cuesta 10 de carga por segundo y cura a un aliado a menos de 5 m a razón de 15 puntos de vida por segundo (25 tras investigar [Cirugía](../upgrades/surgery.md)). Una barra de carga llena (30) da para tres curas, 45 puntos de vida. Cuando el paciente está sano, pasa al aliado herido más cercano a menos de 30 m. Las máquinas de asedio y otras unidades reparables no se pueden curar así.
+- **Se cura a sí mismo** cuando está inactivo, herido y sin enemigos a menos de 30 m, mientras le quede carga.
+- **[Exorcizar demonios](../commands/exorcism.md):** 20 de daño a una unidad demoníaca a menos de 70 m, repartido con los demonios que acompañen al objetivo a menos de 10 m. Cuesta 15 de carga.
+- **Protección sagrada:** los hechizos enemigos (Hechizar, Poseer, Furia berserker) fallan con tus unidades a menos de 50 m de un guerrero santo. A él mismo no se le puede hechizar.
+- La barra de carga recupera alrededor de 1 punto por segundo.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Archers and gunners**: 35 a blow to an [Archer](archer.md); 32 to a [Mangonel](mangonel.md).
-- **Missiles**: arrows do little through armour 16 (an [Archer](archer.md) does 1, a [Huntress of the Dawn](pagan-archer.md) 4).
-- **Pagan casters and demons** such as the [Succubus](succubus.md), which it hits hard and whose spells it blocks.
+- **Arqueros y mosqueteros:** 35 por golpe a un [arquero](archer.md); 32 a un [mangonel](mangonel.md).
+- **Proyectiles:** las flechas pueden poco contra una armadura de 16 (un [arquero](archer.md) hace 1; una [cazadora del alba](pagan-archer.md), 4).
+- **Hechiceros paganos y demonios** como la [súcubo](succubus.md), a la que golpea fuerte y cuyos hechizos bloquea.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Formed pikes from the front**: a [Warrior of the Sun](pagan-pikeman.md) does 24 a blow, and a formed line makes it break off after one blow unless it is in a Wedge.
-- **Monsters and giants**: a [Stone Elemental](stone-elemental-large.md) or the [Imperial War Elephant](war-elephant.md) outclass it.
+- **Picas en formación, de frente:** un [guerrero del sol](pagan-pikeman.md) le hace 24 por golpe, y una línea formada lo obliga a retirarse tras un solo golpe si no va en cuña.
+- **Monstruos y gigantes:** un [elemental de piedra](stone-elemental-large.md) o el [elefante de guerra imperial](war-elephant.md) le superan.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -97,6 +97,6 @@ The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chap
 
 ## Consejos <!-- #tips -->
 
-- Use [Heal](../commands/monastic-knight-heal.md) between fights to patch up the army; leave it idle out of reach of the enemy and it heals itself.
-- Ride with your army against Pagans: its presence makes enemy succubus spells fail.
-- Charge archers and engines in a [Wedge](../commands/formation.md) for a triple first blow.
+- Usa [Curar](../commands/monastic-knight-heal.md) entre combates para recomponer el ejército; déjalo inactivo fuera del alcance del enemigo y se curará solo.
+- Cabalga con tu ejército contra los paganos: su presencia hace fallar los hechizos de los súcubos enemigos.
+- Carga contra arqueros y máquinas en [cuña](../commands/formation.md): el primer golpe se triplica.

@@ -12,13 +12,13 @@ translation-of: 5a8f98d07782
 
 ## Función <!-- #role -->
 
-Missile troops stay where they stand: they don't walk towards their targets and don't step back from enemies that come close. The button shows while a unit [skirmishes](skirmish-mode.md), as all of them do at first; pressed, it swaps to the Skirmish button.
+Las tropas de tiro se quedan donde están: no avanzan hacia sus objetivos ni retroceden ante los enemigos que se acercan. El botón aparece mientras la unidad está en modo [Hostigar](skirmish-mode.md), como lo están todas al principio; al pulsarlo, lo sustituye el botón Hostigar.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Targets:** they pick only targets already in range. A target that moves out of range is dropped, not followed.
-- **No falling back:** they stop skirmishing until you press [Skirmish](skirmish-mode.md).
-- **Who:** archers, gunners, javelineers and mounted archers and gunners.
+- **Objetivos:** solo eligen los que ya están a su alcance. Si un objetivo sale del alcance, lo abandonan y no lo siguen.
+- **Sin retroceder:** dejan de hostigar hasta que pulses [Hostigar](skirmish-mode.md).
+- **Quién:** arqueros, mosqueteros, lanzadores de jabalina y los arqueros y mosqueteros a caballo.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Missile troops stay where they stand: they don't walk towards their targets and 
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

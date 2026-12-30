@@ -21,7 +21,7 @@ translation-of: ef5d765adf66
 
 ## Función <!-- #role -->
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+Investigación de la herrería que da mejores armaduras a tus soldados de a pie pesados ([lanceros](../units/spearman.md), [hombres de armas](../units/pikeman.md), [piqueros imperiales](../units/man-at-arms.md), las guerreras del alba y los guerreros del sol paganos, bárbaros, mercenarios y milicianos). Es el segundo de tres pasos; está disponible cuando tu casa señorial se ha convertido en torreón, y necesita el primer paso.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/s
 
 ## Consejos <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Cada paso cuesta más que el anterior: investiga la línea en la que se basa tu ejército.
+- La investigación vale tanto para las unidades que ya están en el campo de batalla como para las nuevas.

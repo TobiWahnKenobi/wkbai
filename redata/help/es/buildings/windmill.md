@@ -27,19 +27,19 @@ blueprint: Windmill
 
 ## Función <!-- #role -->
 
-The windmill improves your food production and is one of the buildings that turn your Manor into the Renaissance Keep.
+El molino de viento mejora tu producción de comida y es uno de los edificios que convierten tu casa señorial en el torreón renacentista.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Doubles the harvest.** A farmer who passes it within 40 m on his way to deliver doubles his load; ×2.5 after [Advanced Windmill](../upgrades/advanced-windmill.md). Selecting it shows the 40 m. The worker goes by the mill first, which takes time, so the gathering as a whole grows by about a quarter (with the mill 30 m from the store).
-- **Renaissance Keep:** the first Windmill or Sawmill you finish turns your Manor into the Renaissance Keep.
+- **Duplica la cosecha.** Un campesino de una granja que pasa a menos de 40 m del molino cuando va a entregar duplica su carga; ×2,5 con el [molino de viento avanzado](../upgrades/advanced-windmill.md). Al seleccionar el molino se ven los 40 m. El trabajador pasa primero por él, y eso lleva tiempo, así que en conjunto la producción crece alrededor de una cuarta parte (con el molino a 30 m del almacén).
+- **Torreón renacentista:** el primer molino de viento o aserradero que terminas convierte tu casa señorial en el torreón renacentista.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 400.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 15% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 400.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 15 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -67,5 +67,5 @@ The windmill improves your food production and is one of the buildings that turn
 
 ## Consejos <!-- #tips -->
 
-- Research [Advanced Windmill](../upgrades/advanced-windmill.md) at the University for more.
-- With a Sawmill or a Windmill, the Observatory can be built.
+- Investiga el [molino de viento avanzado](../upgrades/advanced-windmill.md) en la universidad para obtener más.
+- Con un aserradero o un molino de viento se puede construir el observatorio.

@@ -12,13 +12,13 @@ translation-of: c00e22036701
 
 ## Función <!-- #role -->
 
-Forms the selected soldiers into a formation that moves and fights as one body. It always starts as a Line; the formation buttons change the shape. See [Formations](../controls/formations.md) for the shapes and how to give them orders, and [Formations](../mechanics/formations.md) for what they are good for.
+Reúne a los soldados seleccionados en una formación que se mueve y combate en bloque. Siempre empieza en Línea; los botones de formación cambian la figura. En [Formaciones](../controls/formations.md) están las figuras y cómo darles órdenes, y en [Formaciones](../mechanics/formations.md), para qué sirven.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Size:** at least 8 soldiers. A formation that drops below 8 breaks up.
-- **Who:** almost every soldier, foot and horse alike, and they can be mixed in one formation.
-- **Orders:** every formation can Move, Follow, Guard, Flee and Join Formation, whoever is in it.
+- **Tamaño:** al menos 8 soldados. Una formación que baja de 8 se deshace.
+- **Quién:** casi todos los soldados, tanto a pie como a caballo, y se pueden mezclar en una misma formación.
+- **Órdenes:** toda formación puede moverse, seguir, proteger, huir y unirse a otra formación, la compongan quienes la compongan.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -34,4 +34,4 @@ Forms the selected soldiers into a formation that moves and fights as one body. 
 
 ## Consejos <!-- #tips -->
 
-- A formation keeps its shape on the march and faces the enemy as a line.
+- Una formación conserva su figura en marcha y se planta ante el enemigo en línea.

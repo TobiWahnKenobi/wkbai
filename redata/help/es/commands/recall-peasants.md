@@ -12,14 +12,14 @@ translation-of: 9bc7172afc60
 
 ## Función <!-- #role -->
 
-Ends the alarm of [Sanctuary (Ring Bell)](ring-bell.md): the sheltering [peasants](../units/peasant.md) come out and go back to work.
+Pone fin a la alarma de [Refugio (tocar la campana)](ring-bell.md): los [campesinos](../units/peasant.md) refugiados salen y vuelven al trabajo.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Button:** it shows only after the bell has rung, on the same buildings.
-- **Who:** every peasant inside any of your buildings comes out, and those still on their way turn back.
-- **Back to work:** each goes back to the job he had when the bell rang: his farm, the trees, the stone or gold, his shop, or the building he was putting up or repairing. A peasant who had no job just leaves the building.
-- **Sound:** the alarm plays again.
+- **Botón:** solo aparece después de tocar la campana, en los mismos edificios.
+- **Quién:** salen todos los campesinos que estén dentro de cualquiera de tus edificios, y los que aún van de camino dan media vuelta.
+- **De vuelta al trabajo:** cada uno retoma lo que hacía cuando sonó la campana: su granja, los árboles, la piedra o el oro, su tienda, o el edificio que construía o reparaba. Un campesino que no tenía trabajo simplemente sale del edificio.
+- **Sonido:** la alarma vuelve a sonar.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,3 @@ Ends the alarm of [Sanctuary (Ring Bell)](ring-bell.md): the sheltering [peasant
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

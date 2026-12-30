@@ -12,16 +12,16 @@ translation-of: 4822f0d58c4b
 
 ## Función <!-- #role -->
 
-Sends a [Spy](../units/spy.md) to win enemy [peasants](../units/peasant.md) over to your side. They walk to your Monastery and take up arms for you.
+Envía a un [espía](../units/spy.md) a ganar para tu bando a los [campesinos](../units/peasant.md) enemigos. Van a tu monasterio y toman las armas por ti.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Button:** it appears once you have built a [Monastery](../buildings/monastery.md). While the mission runs, the button is [Stop Mission](stop-mission.md).
-- **Who:** at once, and then every 20 seconds, the nearest enemy peasant within 25 m of the spy. Move the spy close to enemy workers first: he stays where he is.
-- **What happens to the peasant:** he goes to the spy and prays with him, and his owner can no longer select him. Then he walks to the nearest of your Monasteries or [Holy Chapters](../buildings/holy-chapter.md) and prays again within 10 m of it. If you are below your population limit, he joins you as an [Archer](../units/archer.md), a [Squire](../units/mounted-spearman.md) or a [Spearman](../units/spearman.md), at random. If you are at the limit, he stays his owner's and goes free.
-- **Cost:** nothing.
-- **Exposure:** after each try, computer players' defences can notice the spy for 8 seconds, disguise or not.
-- **Limits:** any other order you give the spy ends the mission.
+- **Botón:** aparece cuando has construido un [monasterio](../buildings/monastery.md). Mientras dura la misión, el botón es [Dejar de convertir campesinos enemigos](stop-mission.md).
+- **Quién:** de inmediato, y después cada 20 segundos, el campesino enemigo más cercano en un radio de 25 m alrededor del espía. Lleva antes al espía cerca de los trabajadores enemigos: no se mueve de donde está.
+- **Qué le ocurre al campesino:** va hasta el espía y reza con él, y su dueño ya no puede seleccionarlo. Luego camina hasta el más cercano de tus monasterios o [santos capítulos](../buildings/holy-chapter.md) y vuelve a rezar a menos de 10 m de él. Si estás por debajo de tu límite de población, se une a ti como [arquero](../units/archer.md), [escudero](../units/mounted-spearman.md) o [lancero](../units/spearman.md), al azar. Si has llegado al límite, sigue siendo de su dueño y queda libre.
+- **Coste:** ninguno.
+- **Exposición:** después de cada intento, las defensas de los jugadores IA pueden descubrir al espía durante 8 segundos, con disfraz o sin él.
+- **Límites:** cualquier otra orden que le des al espía pone fin a la misión.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -34,4 +34,3 @@ Sends a [Spy](../units/spy.md) to win enemy [peasants](../units/peasant.md) over
 <!-- gen:needs -->
 - construir: [Monasterio](../buildings/monastery.md)
 <!-- /gen:needs -->
-

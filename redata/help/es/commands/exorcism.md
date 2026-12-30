@@ -12,17 +12,17 @@ translation-of: 951bb2c3f4ee
 
 ## Función <!-- #role -->
 
-A holy man's strike against the creatures of darkness: it hurts an enemy demon and the demons standing beside it. Ordinary soldiers are not touched.
+El golpe de un clérigo contra las criaturas de las tinieblas: daña a un demonio enemigo y a los demonios que tiene al lado. A los soldados corrientes no les hace nada.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy demon (the exorcism cursor shows only over one).
-- **Target:** an enemy demonic unit: [Abaddon](../units/abaddon.md), the [Succubus](../units/succubus.md), the [High Priestess](../units/high-priestess.md), the [Arch Druid](../units/arch-druid.md), the [Gibbering Horde](../units/gibbering-horde.md), the [Spider Demon](../units/horde-spewer.md), the [Fomorian Beast](../units/rock-thrower.md), the [DeathWyrm](../units/infernal-engine.md), the [Behemoth](../units/behemoth.md) and the [Stone](../units/stone-elemental-large.md), [Gold](../units/gold-elemental-large.md) and [Wood](../units/wood-elemental.md) Elementals.
-- **Range:** the holy man walks to within 70 m, then prays for about 3 s; the blow lands when the prayer ends.
-- **Damage:** a [Priest](../units/priest.md) deals 100, an [Inquisitor](../units/inquisitor.md) 200, a [Holy Warrior](../units/monastic-knight.md) 20. Armour doesn't help.
-- **Area:** the damage is shared between the target and every demon of the same owner within 10 m of it. The target takes two shares, each other demon one. A lone demon takes the whole blow.
-- **Cost:** 15 mana, paid as soon as the order starts, even if the prayer is then broken off.
-- **Recharge:** mana refills by 2 every 1.9 s (about 1 a second). A priest holds 60, an inquisitor 90, a holy warrior 30. The button stays grey below 15.
+- **Cómo darla:** pulsa el botón y haz clic en un demonio enemigo (el cursor de exorcismo solo aparece sobre uno).
+- **Objetivo:** una unidad demoníaca enemiga: [Abadón](../units/abaddon.md), el [súcubo](../units/succubus.md), la [suma sacerdotisa](../units/high-priestess.md), el [archidruida](../units/arch-druid.md), la [horda aullante](../units/gibbering-horde.md), el [demonio araña](../units/horde-spewer.md), la [bestia fomoriana](../units/rock-thrower.md), el [gusano de la muerte](../units/infernal-engine.md), el [behemot](../units/behemoth.md) y los elementales de [piedra](../units/stone-elemental-large.md), de [oro](../units/gold-elemental-large.md) y de [madera](../units/wood-elemental.md).
+- **Alcance:** el clérigo se acerca a menos de 70 m y reza unos 3 s; el golpe llega cuando termina la oración.
+- **Daño:** un [sacerdote](../units/priest.md) hace 100, un [inquisidor](../units/inquisitor.md), 200, y un [guerrero santo](../units/monastic-knight.md), 20. La armadura no sirve de nada.
+- **Zona:** el daño se reparte entre el objetivo y todos los demonios del mismo dueño a menos de 10 m de él. El objetivo recibe dos partes y cada uno de los demás demonios, una. Un demonio solo se lleva el golpe entero.
+- **Coste:** 15 de maná, que se pagan en cuanto empieza la orden, aunque después se interrumpa la oración.
+- **Recarga:** el maná se recarga 2 cada 1,9 s (alrededor de 1 por segundo). Un sacerdote tiene hasta 60, un inquisidor, 90, y un guerrero santo, 30. El botón sigue gris por debajo de 15.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ A holy man's strike against the creatures of darkness: it hurts an enemy demon a
 
 ## Consejos <!-- #tips -->
 
-- The blow is split, so it hits hardest on a demon standing alone. Against a pack, aim at the one you most want dead: it takes a double share.
-- An inquisitor with a full bar can exorcise six times in a row.
+- El golpe se reparte, así que pega más fuerte a un demonio que está solo. Contra un grupo, apunta al que más te interese matar: recibe el doble.
+- Un inquisidor con la barra llena puede exorcizar seis veces seguidas.

@@ -27,18 +27,18 @@ blueprint: Stables
 
 ## Función <!-- #role -->
 
-The stables train every horseman: mounted spearmen and javelineers from the start, then knights, heavy horsemen, mounted bowwomen and hand gunners depending on your path and research.
+El establo entrena a todos los jinetes: escuderos y lanzadores de jabalina desde el principio, y después caballeros, jinetes de batalla, cazadoras a caballo y dragones a caballo, según tu senda y tus investigaciones.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** every kind of horseman (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new riders start training at once.
+- **Entrena** todo tipo de jinetes (consulta la lista de abajo).
+- **Punto de reunión:** ponlo en un [muñeco de entrenamiento](training-dummy.md) y los nuevos jinetes empezarán a entrenarse al momento.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 200. Weak: keep it inside your walls.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 200. Es débil: tenlo dentro de tus murallas.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -66,5 +66,5 @@ The stables train every horseman: mounted spearmen and javelineers from the star
 
 ## Consejos <!-- #tips -->
 
-- Fast cavalry from here answers raids on outlying Villages.
-- It is fragile for its price: don't build it on the edge of town.
+- La caballería rápida que sale de aquí responde a los saqueos en las aldeas alejadas.
+- Es frágil para lo que cuesta: no lo construyas en las afueras de la ciudad.

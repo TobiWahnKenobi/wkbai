@@ -24,28 +24,28 @@ blueprint: Stone Elemental Large
 
 ## Función <!-- #role -->
 
-The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) from a rock outcrop, once you have built an [Arcanum](../buildings/arcanum.md). At full size it has 500 hit points, 100-point blows and armour 30 on every side, but crawls along at speed 2. It is a demon: it eats nothing and can't be healed.
+El elemental de piedra es un gigante de roca que un [archidruida](arch-druid.md) despierta de un yacimiento de piedra, una vez que has construido un [Arcanum](../buildings/arcanum.md). A tamaño completo tiene 500 puntos de vida, golpes de 100 y armadura 30 por todos lados, pero se arrastra a velocidad 2. Es un demonio: no come nada y no se le puede curar.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Awaken Stone Elemental](../commands/awaken-stone-elemental.md):** the druid stands next to a rock outcrop and spends charge equal to the stone in it (10 to 200). The rock is used up. The elemental's size is the stone divided by 200 (at least a fifth): a small rock gives a small elemental with fewer hit points and weaker blows, but a little faster.
-- **Shrinks as it is hurt:** while it has 200 hit points or more, each wound makes it smaller, weaker and quicker.
-- **Lasts** until it is killed or its druid dies; then it falls back into small rocks (10 stone each) you can mine.
-- While it lives, its druid's charge refills a third slower; that comes back when the elemental dies.
-- It takes only a quarter of an arrow's damage, and can wade through water.
+- **[Despertar al elemental de piedra](../commands/awaken-stone-elemental.md):** el druida se coloca junto a un yacimiento de piedra y gasta tanta carga como piedra haya en él (de 10 a 200). La roca se consume. El tamaño del elemental es la cantidad de piedra dividida entre 200 (como mínimo, una quinta parte): una roca pequeña da un elemental pequeño, con menos puntos de vida y golpes más débiles, pero algo más rápido.
+- **Encoge cuando lo hieren:** mientras tenga 200 puntos de vida o más, cada herida lo hace más pequeño, más débil y más rápido.
+- **Dura** hasta que lo matan o muere su druida; entonces se deshace en rocas pequeñas (de 10 de piedra cada una) de las que puedes extraer piedra.
+- Mientras vive, la barra de carga de su druida se llena un tercio más despacio; cuando el elemental muere, vuelve a la normalidad.
+- Solo recibe una cuarta parte del daño de las flechas y puede vadear el agua.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Almost everything hand to hand.** Through armour 30, a [Knight](knight.md) or [Spearman](spearman.md) does nothing at all, a [Man-at-Arms](pikeman.md) 5. It hits a knight for 88.
-- **Missiles**: arrows and bullets do 1 or nothing; a [Mangonel](mangonel.md) stone 1.
-- **Buildings**: its blows wreck walls and towers.
+- **Casi todo cuerpo a cuerpo.** Contra su armadura de 30, un [caballero](knight.md) o un [lancero](spearman.md) no le hace nada; un [hombre de armas](pikeman.md), 5. Golpea a un caballero con 88.
+- **Proyectiles:** las flechas y las balas le hacen 1 o nada; la piedra de un [mangonel](mangonel.md), 1.
+- **Edificios:** sus golpes destrozan muros y torres.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Exorcism**: a [Priest](priest.md) does 100 to it.
-- **Rockets**, which ignore armour, and [Trebuchet](trebuchet.md) stones (45).
-- **The heaviest blows**: the [Archangel](michael.md) does 45, an [Imperial War Elephant](war-elephant.md) 20, and blessed or upgraded heavy infantry gets through.
-- **Speed**: at 2 everything can walk away from it.
+- **Exorcismo:** un [sacerdote](priest.md) le hace 100.
+- **Cohetes**, que ignoran la armadura, y piedras de [trabuquete](trebuchet.md) (45).
+- **Los golpes más fuertes:** el [Arcángel](michael.md) le hace 45; un [elefante de guerra imperial](war-elephant.md), 20, y la infantería pesada bendecida o mejorada también logra herirlo.
+- **Velocidad:** con 2, cualquiera puede alejarse de él andando.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -79,6 +79,6 @@ The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) f
 
 ## Consejos <!-- #tips -->
 
-- Very slow: wake it where the fight will come to it, or next to the walls you want down.
-- Use the biggest rocks you can find: a full-size elemental is far tougher.
-- Keep the druid safe: if he dies, the elemental crumbles.
+- Es lentísimo: despiértalo donde el combate vaya a llegar hasta él o junto a los muros que quieres derribar.
+- Usa las rocas más grandes que encuentres: un elemental de tamaño completo es mucho más resistente.
+- Protege al druida: si muere, el elemental se desmorona.

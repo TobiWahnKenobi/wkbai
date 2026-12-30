@@ -1,50 +1,50 @@
 ---
-title: Regions
+title: Regiones
 order: 80
 translation-of: 5b900bdf7544
 ---
 
-# Regions <!-- #regions -->
+# Regiones <!-- #regions -->
 
-The [timeline (F7)](../hud/chronicle.md#timeline) names its events after the place they happen in: "Battle of Ergor". Those places are the map's **regions**. wkbai works them out by itself when a map is first played, from the ground: forest, hills, water and so on. The **Regions** mode lets you change them and name them yourself.
+La [cronología (F7)](../hud/chronicle.md#timeline) nombra sus sucesos según el lugar en el que ocurren: «Batalla de Ergor». Esos lugares son las **regiones** del mapa. wkbai las calcula por sí solo la primera vez que se juega un mapa, a partir del terreno: bosque, colinas, agua, etcétera. En el modo **Regiones** puedes cambiarlas y ponerles nombre.
 
-A region is made of **cells** of 8 by 8 tiles (40 m a side). Over the map, the cells' borders are drawn: strong white lines between regions, faint ones inside a region. The chosen region is filled in its colour, and every region's name stands at its centre.
+Una región se compone de **celdas** de 8 por 8 casillas (40 m de lado). Sobre el mapa se dibujan los límites de las celdas: líneas blancas marcadas entre regiones y líneas tenues dentro de cada una. La región elegida se rellena con su color, y el nombre de cada región aparece en su centro.
 
-## Paint cells and Pick a region <!-- #paint-cells-and-pick-a-region -->
+## Pintar celdas y Elegir una región <!-- #paint-cells-and-pick-a-region -->
 
-- **Paint cells:** hold the left mouse button on the ground: the cells under the brush join the chosen region.
-- **Pick a region:** click the map to choose the region there.
+- **Pintar celdas:** mantén pulsado el botón izquierdo del ratón sobre el suelo: las celdas que quedan bajo el pincel se unen a la región elegida.
+- **Elegir una región:** haz clic en el mapa para elegir la región de ese punto.
 
-## Radius (m) <!-- #radius-m -->
+## Radio (m) <!-- #radius-m -->
 
-The painting brush's size: 2.5 to 150 metres.
+El tamaño del pincel: de 2,5 a 150 metros.
 
-## The region list <!-- #the-region-list -->
+## La lista de regiones <!-- #the-region-list -->
 
-The map's regions, each with its name, kind and number of cells. Click one to choose it.
+Las regiones del mapa, cada una con su nombre, su tipo y su número de celdas. Haz clic en una para elegirla.
 
-## Name <!-- #name -->
+## Nombre <!-- #name -->
 
-The chosen region's name, as the timeline shows it.
+El nombre de la región elegida, tal como lo muestra la cronología.
 
-## Kind <!-- #kind -->
+## Tipo <!-- #kind -->
 
-What the region is: plains, meadows, forest, hills, mountains, marsh, desert, shore, water or sea.
+Qué es la región: llanura, prados, bosque, colinas, montañas, pantano, desierto, costa, agua o mar.
 
-## Delete region <!-- #delete-region -->
+## Borrar la región <!-- #delete-region -->
 
-Removes the chosen region. Its cells go to the region beside it. The last region can't be deleted.
+Elimina la región elegida. Sus celdas pasan a la región de al lado. La última región no se puede borrar.
 
-## New region <!-- #new-region -->
+## Nueva región <!-- #new-region -->
 
-Choose a kind in the box before the button, then click **New region**. It gets a name of that kind and is chosen, ready to paint.
+Elige un tipo en el cuadro que hay delante del botón y haz clic en **Nueva región**. Recibe un nombre de ese tipo y queda elegida, lista para pintar.
 
-## Save regions <!-- #save-regions -->
+## Guardar las regiones <!-- #save-regions -->
 
-Keeps your regions for this map, in your user folder (`saved\Regions\<map>.json`).
+Conserva tus regiones de este mapa en tu carpeta de usuario (`saved\Regions\<map>.json`).
 
-- Saved regions stay when the map is edited, as long as it keeps its size.
-- **Save map** saves edited regions under your map's new name too.
-- Region changes are part of undo.
+- Las regiones guardadas se conservan aunque se edite el mapa, siempre que este no cambie de tamaño.
+- **Guardar el mapa** guarda también las regiones editadas con el nuevo nombre de tu mapa.
+- Los cambios en las regiones se pueden deshacer.
 
-> wkbai: the original game has no timeline and no regions.
+> wkbai: el juego original no tiene cronología ni regiones.

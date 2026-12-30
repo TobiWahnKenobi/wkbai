@@ -12,17 +12,17 @@ translation-of: fd1988d8a7d1
 
 ## Función <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md)'s trap: roots grow out of the ground around an enemy unit and pin everyone there in place for 30 seconds, hurting them a little as they struggle.
+La trampa del [archidruida](../units/arch-druid.md): del suelo brotan raíces alrededor de una unidad enemiga y sujetan a todos los que están allí durante 30 segundos, haciéndoles un poco de daño mientras forcejean.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy unit (a character, not a building). Click the button, then the target; the cursor changes only over an enemy unit when there is enough mana.
-- **Range:** 70 m. The druid walks closer if needed.
-- **Area:** every enemy unit within 20 m of where the target stood. Every 3 s the spell catches anyone else who walks into that circle, **your own units too**.
-- **Effect:** the units caught can't move at all (their speed drops to nothing) and lose 4 hit points at once and 4 more every 3 s. The units caught at the start also drop what they were doing and stand idle for 10 s.
-- **Duration:** 30 s; then everyone caught gets their speed back.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the spell fizzles: nothing happens and the mana is still spent.
+- **Objetivo:** una unidad enemiga, no un edificio. Haz clic en el botón y después en el objetivo; el cursor solo cambia sobre una unidad enemiga cuando hay maná suficiente.
+- **Alcance:** 70 m. Si hace falta, el druida se acerca.
+- **Zona:** todas las unidades enemigas a menos de 20 m de donde estaba el objetivo. Cada 3 s, el hechizo atrapa a cualquiera que entre en ese círculo, **también a tus propias unidades**.
+- **Efecto:** las unidades atrapadas no pueden moverse en absoluto (su velocidad cae a cero) y pierden 4 puntos de vida al instante y 4 más cada 3 s. Las que quedan atrapadas al principio dejan además lo que estaban haciendo y se quedan ociosas 10 s.
+- **Duración:** 30 s; después, todas las atrapadas recuperan su velocidad.
+- **Coste:** 100 de maná. La barra de maná del archidruida es de 200. Se recarga 2 cada 1,9 s (unos 3 minutos de vacía a llena), menos mientras vivan sus elementales (véase [Despertar al elemental de madera](awaken-wood-elemental.md)). Los carros de suministros no la recargan.
+- **Contramedida:** si hay un [monje](../units/monk.md), un [inquisidor](../units/inquisitor.md), un [archidruida](../units/arch-druid.md) o una [suma sacerdotisa](../units/high-priestess.md) del enemigo a menos de 50 m del objetivo, el hechizo fracasa: no ocurre nada y el maná se gasta igualmente.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -38,5 +38,5 @@ The [Arch Druid](../units/arch-druid.md)'s trap: roots grow out of the ground ar
 
 ## Consejos <!-- #tips -->
 
-- Cast it on the front of an enemy column, then shoot the pinned units with archers.
-- Don't send your own soldiers into the roots: they get stuck as well.
+- Lánzalo sobre la cabeza de una columna enemiga y dispara después con arqueros a las unidades atrapadas.
+- No mandes a tus propios soldados a las raíces: también se quedan atrapados.

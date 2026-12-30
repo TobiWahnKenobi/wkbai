@@ -12,7 +12,7 @@ translation-of: c92fa9528022
 
 ## Función <!-- #role -->
 
-Removes the supply lines set up from this [Village](../buildings/village-wood.md) or [Dock](../buildings/dock-wood.md), both the [overland](set-up-overland-supply-route.md) and the [overseas](set-up-oversea-supply-route.md) one. Its carts then take their goods to the nearest store again.
+Elimina las líneas de suministro que parten de esta [aldea](../buildings/village-wood.md) o de este [puerto](../buildings/dock-wood.md), tanto la de [tierra](set-up-overland-supply-route.md) como la de [mar](set-up-oversea-supply-route.md). Sus carretas vuelven entonces a llevar las mercancías al depósito más cercano.
 
 ## Disponible en <!-- #offered-by -->
 

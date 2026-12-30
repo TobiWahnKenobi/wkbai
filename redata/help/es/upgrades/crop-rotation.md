@@ -21,7 +21,7 @@ translation-of: 94bf904e9ac1
 
 ## Función <!-- #role -->
 
-The last of the Guildhall's farming research: each farmer feeds more again. It needs a University and costs 1000 wood and 200 gold.
+La última de las investigaciones agrícolas de la casa de los gremios: cada granjero vuelve a alimentar a más gente. Necesita una universidad y cuesta 1000 de madera y 200 de oro.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The last of the Guildhall's farming research: each farmer feeds more again. It n
 
 ## Consejos <!-- #tips -->
 
-- Late-game research for the largest armies.
+- Una investigación de final de partida para los ejércitos más grandes.

@@ -8,15 +8,15 @@ translation-of: d8cd636d4c38
 
 ## Función <!-- #role -->
 
-Lets [Vandavar Barbarian](../units/vandavar.md) raiders steal resources from enemy towns, then burn what they have emptied.
+Permite a los saqueadores [bárbaros vandavar](../units/vandavar.md) robar recursos de las ciudades enemigas y quemar después lo que han vaciado.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **How to give it:** select the raiders and right-click the target. The cursor shows the plunder sign.
-- **Targets:** an enemy [Village](../buildings/village-wood.md) that holds resources; an enemy [Warehouse](../buildings/warehouse-stone.md), Manor, Keep, Castle or Palace; or a [Cart](../units/cart.md) whose driver has been killed.
-- **Range:** within 5 m.
-- **Haul:** every 5 seconds, one unit of gold, or wood when there is no gold, or food when there is neither. From a Village or a cart it comes out of what that one holds; from a Warehouse or a Manor-type building, out of its owner's stocks. It goes straight into your stocks.
-- **When it's empty:** the raider sets the building on fire ([Arson Attack](arson.md)). An empty cart is just left.
+- **Cómo darla:** selecciona a los saqueadores y haz clic derecho en el objetivo. El cursor muestra el símbolo de saquear.
+- **Objetivos:** una [aldea](../buildings/village-wood.md) enemiga que guarde recursos; un [almacén](../buildings/warehouse-stone.md), una casa señorial, un torreón, un castillo o un palacio enemigos; o una [carreta](../units/cart.md) cuyo conductor haya muerto.
+- **Alcance:** a menos de 5 m.
+- **Botín:** cada 5 segundos, una unidad de oro, o de madera si no hay oro, o de comida si no hay ninguno de los dos. De una aldea o una carreta sale de lo que guarda; de un almacén o una residencia, de las reservas de su dueño. Va directamente a tus reservas.
+- **Cuando está vacío:** el saqueador prende fuego al edificio ([Incendiar](arson.md)). Una carreta vacía simplemente se abandona.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -30,4 +30,3 @@ Lets [Vandavar Barbarian](../units/vandavar.md) raiders steal resources from ene
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

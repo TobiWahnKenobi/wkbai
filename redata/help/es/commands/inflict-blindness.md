@@ -12,18 +12,18 @@ translation-of: bc1c42ffae79
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): the target and the enemy units and buildings packed around it lose their sight for 45 s.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): el objetivo y las unidades y los edificios enemigos apiñados a su alrededor pierden la vista durante 45 s.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation.
-- **Range:** the bishop walks to within 200 m, the longest reach of all the Acts of God. One second after he gets there, the blindness falls.
-- **Area:** every unit and building of the target's owner within 5 m of the target. Its allies' units are spared.
-- **Effect:** their sight drops to nothing, so they no longer show their owner anything around them. Red flashes play over them while it lasts.
-- **Duration:** 45 s, then their sight comes back.
-- **Cost:** 400 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos (el cursor cambia sobre un objetivo cuando hay suficiente devoción). Con el clic derecho nunca se lanza.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** el obispo se acerca hasta 200 m, el mayor alcance de todos los Actos de Dios. Un segundo después de llegar, cae la ceguera.
+- **Zona:** todas las unidades y los edificios del dueño del objetivo a menos de 5 m de este. Las unidades de sus aliados se libran.
+- **Efecto:** su campo de visión se reduce a cero, así que ya no muestran a su dueño nada de lo que las rodea. Mientras dura, se ven destellos rojos sobre ellas.
+- **Duración:** 45 s; después recuperan la vista.
+- **Coste:** 400 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -39,5 +39,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): the target and th
 
 ## Consejos <!-- #tips -->
 
-- 400 piety is the whole store of a Cathedral after the [Crusade](../upgrades/crusade.md). Holy men praying at it ([Pray for Righteousness](pray-for-righteousness.md)) fill it sooner.
-- The area is small: aim at a tower or a unit in a tight crowd, not at a lone scout.
+- 400 de devoción es toda la reserva de una catedral después de la [Cruzada](../upgrades/crusade.md). Los clérigos que rezan en ella ([Rezar por la virtud](pray-for-righteousness.md)) la llenan antes.
+- El área es pequeña: apunta a una torre o a una unidad en medio de un grupo apretado, no a un explorador solitario.

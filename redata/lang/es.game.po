@@ -2882,12 +2882,12 @@ msgstr "Arqueros largos imperiales"
 #, machine
 msgctxt "be046b2ef59d3bd3"
 msgid "Conscript_Local_Peasants"
-msgstr "Alistar en la milicia a los campesinos de la zona"
+msgstr "Reclutar en la milicia a los campesinos de la zona"
 
 #, machine
 msgctxt "dd00217c94580ec3"
 msgid "Conscript_all_Peasants"
-msgstr "Alistar en la milicia a todos los campesinos"
+msgstr "Reclutar a todos los campesinos en la milicia"
 
 #, machine
 msgctxt "ea0e83ab07c1bf6a"
@@ -2902,7 +2902,7 @@ msgstr "Quitar la bayoneta\nVuelve a disparar como infantería ligera."
 #, machine
 msgctxt "40f77f469839f683"
 msgid "Convert_To_Militia"
-msgstr "Alistar al campesino en la milicia"
+msgstr "Reclutar al campesino en la milicia"
 
 #, machine
 msgctxt "d9107783803ee185"
@@ -3037,7 +3037,7 @@ msgstr "Entregar recursos"
 #, machine
 msgctxt "ab529372209a5385"
 msgid "Demob_all_Militia"
-msgstr "Convertir a todos los milicianos en campesinos"
+msgstr "Devolver a toda la milicia al campo"
 
 #, machine
 msgctxt "e15461cf62ccc827"
@@ -5667,7 +5667,7 @@ msgstr "Licenciar"
 #, machine
 msgctxt "11a1bd14cb6bee4d"
 msgid "Disband_and_Board_Vessel"
-msgstr "Disolver y subir a bordo"
+msgstr "Licenciar y subir a bordo"
 
 #, machine
 msgctxt "7365b3ba48783aef"
@@ -5702,7 +5702,7 @@ msgstr "Seleccionar a todos los campesinos que producen oro (mineros de oro y te
 #, machine
 msgctxt "6595f0e4237f369d"
 msgid "ECONOMIC_BUTTON_TIP_IDLE"
-msgstr "Seleccionar a todos los campesinos inactivos"
+msgstr "Seleccionar a todos los campesinos ociosos"
 
 #, machine
 msgctxt "97beb0fa36a63c8d"
@@ -5717,7 +5717,7 @@ msgstr "Mostrar la actividad de los campesinos"
 #, machine
 msgctxt "c92905d14a9421f3"
 msgid "ECONOMIC_IDLE"
-msgstr "Inactivos"
+msgstr "Ociosos"
 
 #, machine
 msgctxt "b65745af699b9aae"

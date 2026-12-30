@@ -1,59 +1,59 @@
 ---
-title: Camera
+title: Cámara
 order: 20
 translation-of: 4ba5dce521a4
 ---
 
-# Camera <!-- #camera -->
+# Cámara <!-- #camera -->
 
-## Scrolling <!-- #scrolling -->
+## Desplazamiento <!-- #scrolling -->
 
-- **Arrow keys** or **W A S D:** move the camera forwards, back, left and right, along the ground the way it looks.
-- **Shift** held: three times as fast (option [Held faster (Shift)](help:option/shiftScrollFactor)).
-- **The window's edge:** with [Scroll at the window's edge](help:option/edgeScroll) on, the mouse at the edge scrolls too.
-- **Movement speed** ([option](help:option/scrollSpeed)) sets the speed of both.
+- **Flechas** o **W A S D:** mueven la cámara hacia delante, hacia atrás, a la izquierda y a la derecha, a ras del suelo y en la dirección en que mira.
+- **Mayús** pulsada: el triple de rápido (opción [Más rápido al mantener Mayús](help:option/shiftScrollFactor)).
+- **El borde de la ventana:** con [Mover la cámara en el borde de la ventana](help:option/edgeScroll) activado, el ratón en el borde también la desplaza.
+- **Velocidad de movimiento** ([opción](help:option/scrollSpeed)) fija la velocidad de ambas cosas.
 
-## Turning <!-- #turning -->
+## Giro <!-- #turning -->
 
-Hold the **middle mouse button** (or **Keypad 0**) and move the mouse:
+Mantén pulsado el **botón central del ratón** (o **Teclado num. 0**) y mueve el ratón:
 
-- left and right turns the camera round;
-- up and down tilts it, from straight down to straight up (not with the fixed camera).
+- a izquierda y derecha, la cámara gira;
+- arriba y abajo, se inclina, desde mirar en vertical hacia abajo hasta en vertical hacia arriba (no con la cámara fija).
 
-Its speed is **Camera rotation speed** ([option](help:option/cameraRotationSpeed)).
+Su velocidad es **Velocidad de giro de la cámara** ([opción](help:option/cameraRotationSpeed)).
 
-## Height and zoom <!-- #height-and-zoom -->
+## Altura y zoom <!-- #height-and-zoom -->
 
-- **Mouse wheel:** up and down, 2 metres a notch.
-- **Shift** held while turning the wheel: three times as far a notch (the same [Held faster (Shift)](help:option/shiftScrollFactor) as for scrolling).
-- **Scroll speed (mouse wheel)** ([option](help:option/wheelSpeed)) sets how far a notch goes, with or without Shift.
-- **Side button held** and the mouse moved up or down: up and down smoothly.
+- **Rueda del ratón:** sube y baja, 2 metros por paso.
+- **Mayús** pulsada al girar la rueda: cada paso, el triple de largo (el mismo [Más rápido al mantener Mayús](help:option/shiftScrollFactor) que para el desplazamiento).
+- **Velocidad del zoom (rueda del ratón)** ([opción](help:option/wheelSpeed)) fija cuánto avanza cada paso, con o sin Mayús.
+- **Botón lateral pulsado** y el ratón hacia arriba o hacia abajo: sube y baja de forma continua.
 
-## The fixed camera <!-- #the-fixed-camera -->
+## La cámara fija <!-- #the-fixed-camera -->
 
-With **Fixed camera** on ([option](help:option/fixedCamera), off at first) the camera behaves like the original's default view:
+Con **Cámara fija** activada ([opción](help:option/fixedCamera), de entrada desactivada), la cámara se comporta como la vista predeterminada del original:
 
-- the wheel **zooms** (in bigger steps with Shift, and by its own speed option) between near (12 m over the ground, looking 35° down) and far (110 m, 62° down);
-- it keeps its height over hills and valleys as it scrolls, easing smoothly;
-- the middle button only turns it round, never tilts it.
+- la rueda hace **zoom** (a pasos mayores con Mayús, y con su propia opción de velocidad) entre cerca (12 m sobre el suelo, mirando 35° hacia abajo) y lejos (110 m, 62° hacia abajo);
+- mantiene su altura sobre colinas y valles al desplazarse, con transiciones suaves;
+- el botón central solo la gira, nunca la inclina.
 
-Without it, the camera is free: any height, any angle.
+Sin ella, la cámara es libre: cualquier altura, cualquier ángulo.
 
-## Jumping <!-- #jumping -->
+## Saltos <!-- #jumping -->
 
-| Key or click | The camera goes to |
+| Tecla o clic | La cámara va a |
 |---|---|
-| **Space** | The selection. Press again for the next selected unit (a formation is one stop, at its centre). |
-| **Click the minimap** | That point (gliding, or at once with [Camera Snapping](help:option/cameraSnapping)) |
-| A **group key twice** (1 ... 0 within 0.4 s) | The middle of that group |
-| A [selection key](selection.md#selection-keys) (V, I, B, ...) | The unit or building it picked |
-| **Home** | The last warning's place; again, the one before (up to four) |
-| An entry of the **timeline** (F7), the **replay log** or the replay bar | That event's place |
+| **Espacio** | La selección. Púlsala otra vez para la siguiente unidad seleccionada (una formación es una sola parada, en su centro). |
+| **Clic en el minimapa** | Ese punto (deslizándose, o al momento con [Ajuste automático de la cámara](help:option/cameraSnapping)) |
+| Una **tecla de grupo dos veces** (1 ... 0 en menos de 0,4 s) | El centro de ese grupo |
+| Una [tecla de selección](selection.md#selection-keys) (V, I, B, ...) | La unidad o el edificio que ha elegido |
+| **Inicio** | El lugar del último aviso; otra vez, el anterior (hasta cuatro) |
+| Una entrada de la **cronología** (F7), del **registro de la grabación** o de la barra de la grabación | El lugar de ese suceso |
 
-Each jump keeps the camera's height and angle and moves it so the place is in the middle of the view.
+En cada salto, la cámara conserva la altura y el ángulo y se mueve de modo que el lugar quede en el centro de la vista.
 
-## Limits <!-- #limits -->
+## Límites <!-- #limits -->
 
-- The camera stays over the playable map.
-- It never goes lower than **3 m** above the ground under it ([Lowest height above ground](help:option/minHeight)) nor higher than **1000 m** ([Highest camera height](help:option/maxHeight)).
-- How far you see is set in the graphics options (view distance).
+- La cámara no sale de la zona de juego del mapa.
+- Nunca baja a menos de **3 m** sobre el suelo que tiene debajo ([Altura mínima sobre el suelo](help:option/minHeight)) ni sube a más de **1000 m** ([Altura máxima de la cámara](help:option/maxHeight)).
+- Hasta dónde ves se ajusta en las opciones de gráficos (distancia de visión).

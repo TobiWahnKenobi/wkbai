@@ -8,16 +8,16 @@ translation-of: e3f70df3f407
 
 ## Función <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a rock outcrop and turns it into a [Stone Elemental](../units/stone-elemental-large.md). It needs an [Arcanum](../buildings/arcanum.md).
+El [archidruida](../units/arch-druid.md) despierta un afloramiento de piedra y lo convierte en un [elemental de piedra](../units/stone-elemental-large.md). Necesita un [Arcanum](../buildings/arcanum.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a rock outcrop. Right-click it; the cursor changes over it when you have built an Arcanum and he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the rock outcrop is gone and the elemental rises there. Its size depends on how much stone was left: a full rock outcrop (200) gives a full-size elemental, a nearly empty one a small one (at least a fifth of full size). Hit points, reach, melee damage and damage to buildings grow with the size; small elementals are a little faster. As it is hurt, it shrinks.
-- **Cost:** as much mana as there is stone left in the rock outcrop: 10 to 200. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a third slower (1.34 instead of 2 every 1.9 s). The full rate comes back when it dies.
-- **Limits:** if the arch druid dies, his stone elementals crumble into stone that peasants can gather.
+- **Objetivo:** un afloramiento de piedra. Haz clic derecho en él; el cursor cambia al pasar por encima si has construido un Arcanum y el archidruida tiene maná suficiente.
+- **Alcance:** se acerca hasta él (a menos de 5 m).
+- **Efecto:** el afloramiento de piedra desaparece y en su lugar se alza el elemental. Su tamaño depende de la piedra que quedara: un afloramiento lleno (200) da un elemental de tamaño completo, y uno casi vacío, uno pequeño (como mínimo, de una quinta parte del tamaño completo). Los puntos de vida, el alcance, el daño cuerpo a cuerpo y el daño a los edificios aumentan con el tamaño; los elementales pequeños son algo más rápidos. A medida que recibe daño, encoge.
+- **Coste:** tanto maná como piedra quede en el afloramiento: de 10 a 200. La barra de maná del archidruida es de 200. Se recarga 2 cada 1,9 s (unos 3 minutos de vacía a llena), menos mientras vivan sus elementales (véase [Despertar al elemental de madera](awaken-wood-elemental.md)). Los carros de suministros no la recargan.
+- **Mantenimiento:** mientras vive el elemental, la barra del archidruida se recarga un tercio más despacio (1,34 en vez de 2 cada 1,9 s). Cuando muere, vuelve al ritmo normal.
+- **Límites:** si el archidruida muere, sus elementales de piedra se desmoronan en piedra que los campesinos pueden recoger.
 
 ## Disponible en <!-- #offered-by -->
 

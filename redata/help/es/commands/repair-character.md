@@ -16,15 +16,15 @@ translation-of: 4ec66f8165d3
 
 ## Función <!-- #role -->
 
-Mends a damaged machine or ship with timber: carts, siege engines, artillery and boats can't be healed, so your workers repair them instead.
+Arregla con madera una máquina o un barco dañados: las carretas, las máquinas de asedio, la artillería y los barcos no se pueden curar, así que tus trabajadores los reparan.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** right-click the damaged machine with a [Peasant](../units/peasant.md), [Sapper](../units/sapper.md) or [King Artos](../units/hero-technological.md) selected (the repair cursor shows only over one that needs it).
-- **Target:** one of your own or an allied machine that has lost hit points: the [Cart](../units/cart.md), [Battering Ram](../units/battering-ram.md), [Siege Tower](../units/siege-tower.md), [Mangonel](../units/mangonel.md), [Trebuchet](../units/trebuchet.md), [Bombard](../units/bombard.md), [Rocket Launcher](../units/rocket-launcher.md), and the ships: [Cog](../units/cog.md), [Corsair](../units/arrow-boat.md), [Fire Boat](../units/fire-boat.md), [Carrack](../units/mangonel-boat.md) and [Galleass](../units/bombard-boat.md).
-- **Range:** the worker comes to within 5 m and hammers away.
-- **Effect:** each stroke of the hammer gives back 3 hit points and costs 1 wood.
-- **Ends:** when the machine is whole, or when your wood runs out.
+- **Cómo darla:** haz clic derecho en la máquina dañada con un [campesino](../units/peasant.md), un [zapador](../units/sapper.md) o el [rey Artos](../units/hero-technological.md) seleccionado (el cursor muestra el símbolo de reparar solo sobre las que lo necesitan).
+- **Objetivo:** una máquina tuya o de un aliado que haya perdido puntos de vida: la [carreta](../units/cart.md), el [ariete](../units/battering-ram.md), la [torre de asedio](../units/siege-tower.md), el [mangonel](../units/mangonel.md), el [trabuquete](../units/trebuchet.md), la [bombarda](../units/bombard.md), el [lanzacohetes](../units/rocket-launcher.md) y los barcos: la [coca](../units/cog.md), el [corsario](../units/arrow-boat.md), el [brulote](../units/fire-boat.md), la [carraca](../units/mangonel-boat.md) y la [galeaza](../units/bombard-boat.md).
+- **Alcance:** el trabajador se acerca hasta 5 m y se pone a martillar.
+- **Efecto:** cada martillazo devuelve 3 puntos de vida y cuesta 1 de madera.
+- **Final:** cuando la máquina está completa o cuando se te acaba la madera.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -41,4 +41,4 @@ Mends a damaged machine or ship with timber: carts, siege engines, artillery and
 
 ## Consejos <!-- #tips -->
 
-- Send several workers to a badly damaged ram or ship: each one repairs at the same time and pays its own wood.
+- Envía a varios trabajadores a un ariete o un barco muy dañados: todos reparan a la vez y cada uno paga su propia madera.

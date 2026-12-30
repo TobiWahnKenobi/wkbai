@@ -21,7 +21,7 @@ translation-of: 8303075dab36
 
 ## Función <!-- #role -->
 
-The last step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Stirrups](stirrup.md)), offered once your Manor has grown into a Castle. It costs 800 food and 150 gold.
+El último paso de la línea de armas de la caballería pesada en la herrería (después de [Estribos](stirrup.md)), disponible cuando tu casa señorial se ha convertido en castillo. Cuesta 800 de comida y 150 de oro.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The last step of the heavy cavalry's weapon line at the Blacksmith (after the [H
 
 ## Consejos <!-- #tips -->
 
-- Expensive, so worth it only for a large cavalry army.
+- Es cara, así que solo merece la pena para un gran ejército de caballería.

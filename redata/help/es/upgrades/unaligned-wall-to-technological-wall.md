@@ -16,7 +16,7 @@ translation-of: f2102362c54a
 
 ## Función <!-- #role -->
 
-The second wall research at the Guildhall: your stone walls, towers and gates are rebuilt as stronger [Renaissance walls](../buildings/technological-wall.md). It needs a Monastery or an Observatory.
+La segunda investigación de murallas de la casa de los gremios: tus muros, torres y puertas de piedra se reconstruyen como [muros almenados](../buildings/technological-wall.md) renacentistas, más fuertes. Necesita un monasterio o un observatorio.
 
 ## Se investiga en <!-- #researched-at -->
 

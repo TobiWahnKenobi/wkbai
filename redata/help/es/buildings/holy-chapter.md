@@ -21,19 +21,19 @@ blueprint: Holy Chapter
 
 ## Función <!-- #role -->
 
-The Holy Chapter is the Monastery after [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md). It trains monastic knights as well as monks.
+El santo capítulo es el monasterio después de la [mejora a santo capítulo](../upgrades/upgrade-holy-chapter.md). Además de monjes, entrena guerreros santos.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** monastic knights as well as monks.
-- Selected, it shows a 50 m healing ring, as the Monastery does.
+- **Entrena** guerreros santos además de monjes.
+- Al seleccionarlo muestra un círculo de curación de 50 m, igual que el monasterio.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 2,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -64,4 +64,4 @@ The Holy Chapter is the Monastery after [Holy Chapter Upgrade](../upgrades/upgra
 
 ## Consejos <!-- #tips -->
 
-- Monastic knights heal and fight: a strong core for an Imperial army.
+- Los guerreros santos curan y luchan: un núcleo sólido para un ejército imperial.

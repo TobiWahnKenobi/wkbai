@@ -27,19 +27,19 @@ blueprint: Hall of Warriors
 
 ## Función <!-- #role -->
 
-The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and later the undead legion. It needs a Temple of the Moon and is not offered on the Imperial path.
+El salón de los guerreros entrena la infantería pagana: guerreras del alba, cazadoras del alba y guerreros del sol, y más adelante la legión de no muertos. Necesita un templo de la Luna y no se ofrece en la senda imperial.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** the Pagan foot soldiers (see the list below).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new warriors start training at once.
+- **Entrena** a los soldados de a pie paganos (consulta la lista de abajo).
+- **Punto de reunión:** ponlo en un [muñeco de entrenamiento](training-dummy.md) y los nuevos guerreros empezarán a entrenarse al momento.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 600.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -69,4 +69,4 @@ The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and
 
 ## Consejos <!-- #tips -->
 
-- It needs the Temple of the Moon: protect that too, it also makes your Castle.
+- Necesita el templo de la Luna: protégelo también, pues es el que te da el castillo.

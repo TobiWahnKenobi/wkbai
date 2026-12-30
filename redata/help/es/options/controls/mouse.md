@@ -1,31 +1,31 @@
 ---
-title: Mouse
+title: Ratón
 order: 20
 translation-of: 36f962fa89ec
 ---
 
-# Mouse <!-- #mouse -->
+# Ratón <!-- #mouse -->
 
-![Controls > Mouse](shot:options-mouse)
+![Controles > Ratón](shot:options-mouse)
 
-## Camera rotation speed (middle button) <!-- #camera-rotation-speed-middle-button -->
+## Velocidad de giro de la cámara (botón central) <!-- #camera-rotation-speed-middle-button -->
 
-How fast the camera turns while you hold the middle mouse button and move the mouse: 0.001 to 0.050, default 0.010 (in radians per pixel the mouse moves, so 0.010 turns the camera about half a degree per pixel).
+La rapidez con que gira la cámara mientras mantienes pulsado el botón central y mueves el ratón: de 0,001 a 0,050; valor predeterminado, 0,010 (en radianes por píxel que se mueve el ratón, así que 0,010 gira la cámara alrededor de medio grado por píxel).
 
-## Invert mouse wheel <!-- #invert-mouse-wheel -->
+## Invertir la rueda del ratón <!-- #invert-mouse-wheel -->
 
-Off by default. On: the mouse wheel zooms the other way round.
+Desactivado de forma predeterminada. Activado: la rueda del ratón acerca y aleja la vista al revés.
 
-## Scroll at the window's edge <!-- #scroll-at-the-windows-edge -->
+## Mover la cámara en el borde de la ventana <!-- #scroll-at-the-windows-edge -->
 
-Off by default. On: the view scrolls while the mouse rests at an edge of the window, at the [movement speed](camera.md#movement-speed).
+Desactivado de forma predeterminada. Activado: la vista se desplaza mientras el ratón está en un borde de la ventana, a la [velocidad de movimiento](camera.md#movement-speed).
 
-## Single click selects all units <!-- #single-click-selects-all-units -->
+## Un solo clic selecciona todas las unidades <!-- #single-click-selects-all-units -->
 
-On by default, as in the original. On: for the units the game marks for it (soldiers, mostly), a single click selects every unit of that type nearby and a double click selects just the one; for all other units it is the other way round. Off: a single click always selects one unit, and a double click all of its type nearby.
+Activado de forma predeterminada, como en el original. Activado: con las unidades que el juego marca para ello (soldados, sobre todo), un clic selecciona todas las unidades cercanas de ese tipo y un doble clic, solo esa; con todas las demás unidades es al revés. Desactivado: un clic selecciona siempre una unidad, y un doble clic, todas las cercanas de su tipo.
 
-> wkbai: Single click selects all units is the original's setting. The others are wkbai's own.
+> wkbai: Un solo clic selecciona todas las unidades es un ajuste del original. Los demás son propios de wkbai.
 
-## Improved mixed formations <!-- #improved-mixed-formations -->
+## Formaciones mixtas mejoradas <!-- #improved-mixed-formations -->
 
-On (the default): a formation of mixed units is spaced for its widest member, with horsemen on the wings, hand-to-hand troops in front and archers behind, and its archers shoot when it fights ([mixed formations](../../mechanics/formations.md#mixed-formations)). Off: as in the original. A change counts from the next game; a saved game keeps the choice it was played with. In multiplayer the host's choice counts for everyone.
+Activado (predeterminado): en una formación con distintos tipos de unidades, la separación se ajusta al miembro más ancho, con los jinetes en las alas, las tropas cuerpo a cuerpo delante y los arqueros detrás, y sus arqueros disparan cuando la formación combate ([formaciones mixtas](../../mechanics/formations.md#mixed-formations)). Desactivado: como en el original. Un cambio cuenta a partir de la próxima partida; una partida guardada conserva la opción con la que se jugó. En multijugador, la opción del anfitrión vale para todos.

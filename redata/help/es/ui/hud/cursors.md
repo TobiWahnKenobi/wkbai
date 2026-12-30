@@ -1,69 +1,69 @@
 ---
-title: Cursors
+title: Cursores
 order: 110
 translation-of: 8c542a385e99
 ---
 
-# Cursors <!-- #cursors -->
+# Cursores <!-- #cursors -->
 
-With something selected, the mouse pointer shows **what a right-click would do** at that spot. Over a tree a peasant's pointer becomes an axe, over an enemy a soldier's becomes a sword. With nothing selected, or nothing to do there, it is the plain arrow.
+Con algo seleccionado, el puntero del ratón muestra **lo que haría un clic derecho** en ese punto. Sobre un árbol, el puntero de un campesino se convierte en un hacha; sobre un enemigo, el de un soldado se convierte en una espada. Sin nada seleccionado, o si ahí no hay nada que hacer, es la flecha normal.
 
-The cursor and the right-click always agree: what the cursor shows is the order the right-click gives.
+El cursor y el clic derecho siempre coinciden: lo que muestra el cursor es la orden que da el clic derecho.
 
-## The common cursors <!-- #the-common-cursors -->
+## Los cursores habituales <!-- #the-common-cursors -->
 
-The pictures are the game's own; the files are in `Interface\` of your install.
+Las imágenes son las del propio juego; los archivos están en `Interface\`, en tu instalación.
 
-| Cursor | File | Order | Shows when |
+| Cursor | Archivo | Orden | Aparece |
 |---|---|---|---|
-| ![](game:Interface/C_DEFAULT.TGA) | C_Default | – | Nothing to do here |
-| ![](game:Interface/C_Move.tga) | C_Move | Move | Over open ground |
-| ![](game:Interface/c_attack_normal.tga) | c_attack_… | Attack | Over an enemy: see [below](#attack-cursors) |
-| ![](game:Interface/c_chop_wood.tga) | c_chop_wood | Chop tree | A peasant over a tree with wood, fewer than 5 choppers there |
-| ![](game:Interface/c_minerock.tga) | c_minerock | Mine (stone or gold) | A peasant over a rock or gold deposit |
-| ![](game:Interface/C_Food.tga) | C_Food | Farm | A peasant over your farm that nobody works |
-| ![](game:Interface/C_Deliver.tga) | C_Deliver | Deliver | Someone carrying a load, over a building that takes it |
-| ![](game:Interface/c_repair.tga) | c_repair | Finish building, Repair | A builder over an unfinished or damaged building that isn't burning |
-| ![](game:Interface/c_entre.tga) | c_entre | Garrison, Enter | Over a building or cart with room |
-| ![](game:Interface/C_Defend.tga) | C_Defend | Guard | Over any of your own or allied units or buildings |
-| ![](game:Interface/C_Train.tga) | C_Train | Train | A soldier still learning, over a training dummy with room |
-| ![](game:Interface/c_heal.tga) | c_heal | Heal, Resupply | A healer over a wounded unit or formation |
-| ![](game:Interface/c_shop.tga) | c_shop | Shop, Convert goods to gold | A shopper or merchant over a shop or market |
-| ![](game:Interface/c_board.tga) | c_board | Board | Over a boat with room |
-| ![](game:Interface/c_follow.tga) | c_follow | Follow | Over a unit (hold **F**) |
-| ![](game:Interface/c_join_formation.tga) | c_join_formation | Join formation | A soldier over a formation |
-| ![](game:Interface/c_arson.tga) | c_arson | Arson | Over an enemy building |
+| ![](game:Interface/C_DEFAULT.TGA) | C_Default | – | Nada que hacer aquí |
+| ![](game:Interface/C_Move.tga) | C_Move | Mover | Sobre terreno abierto |
+| ![](game:Interface/c_attack_normal.tga) | c_attack_… | Atacar | Sobre un enemigo: consulta [más abajo](#attack-cursors) |
+| ![](game:Interface/c_chop_wood.tga) | c_chop_wood | Recoger materiales | Un campesino sobre un árbol con madera y menos de 5 leñadores |
+| ![](game:Interface/c_minerock.tga) | c_minerock | Extraer (piedra u oro) | Un campesino sobre una roca o un yacimiento de oro |
+| ![](game:Interface/C_Food.tga) | C_Food | Granja | Un campesino sobre una granja tuya en la que no trabaja nadie |
+| ![](game:Interface/C_Deliver.tga) | C_Deliver | Entregar recursos | Alguien con una carga sobre un edificio que la admite |
+| ![](game:Interface/c_repair.tga) | c_repair | Terminar el edificio, Reparar | Un constructor sobre un edificio sin terminar o dañado que no esté ardiendo |
+| ![](game:Interface/c_entre.tga) | c_entre | Guarnecer, Entrar | Sobre un edificio o una carreta con sitio |
+| ![](game:Interface/C_Defend.tga) | C_Defend | Proteger | Sobre cualquier unidad o edificio tuyo o aliado |
+| ![](game:Interface/C_Train.tga) | C_Train | Entrenarse | Un soldado que aún aprende sobre un muñeco de entrenamiento con sitio |
+| ![](game:Interface/c_heal.tga) | c_heal | Curar, Reponer munición | Un sanador sobre una unidad o formación herida |
+| ![](game:Interface/c_shop.tga) | c_shop | Comerciar en la tienda, Cambiar mercancías por oro | Un tendero o mercader sobre una tienda o un mercado |
+| ![](game:Interface/c_board.tga) | c_board | Subir a bordo | Sobre un barco con sitio |
+| ![](game:Interface/c_follow.tga) | c_follow | Seguir | Sobre una unidad (mantén **F**) |
+| ![](game:Interface/c_join_formation.tga) | c_join_formation | Unirse a la formación | Un soldado sobre una formación |
+| ![](game:Interface/c_arson.tga) | c_arson | Incendiar | Sobre un edificio enemigo |
 
-**Guard is the fallback over your own things.** Over a farm already worked, a training dummy with five soldiers on it, or with a soldier already half trained, the cursor is Guard: that is right, the other orders don't fit there.
+**Proteger es la orden de reserva sobre lo tuyo.** Sobre una granja en la que ya se trabaja, sobre un muñeco de entrenamiento con cinco soldados o con un soldado ya a medio entrenar, el cursor es Proteger: es correcto, las demás órdenes no encajan ahí.
 
-Every command in the game set can bring its own cursor: spells, acts of God, capturing buildings, blowing gates open, priests' and druids' work. A mod's commands bring theirs.
+Cualquier orden de los datos del juego puede traer su propio cursor: los hechizos, los actos de Dios, la captura de edificios, la voladura de puertas, el trabajo de sacerdotes y druidas. Las órdenes de un mod traen los suyos.
 
-## Attack cursors <!-- #attack-cursors -->
+## Cursores de ataque <!-- #attack-cursors -->
 
-Over an enemy unit, a fighter shows one of three swords:
+Sobre una unidad enemiga, un combatiente muestra una de tres espadas:
 
-- **green:** this match-up favours your unit (by the game set's values for which unit types do well against which);
-- **red:** it favours the enemy;
-- **plain:** neither by much, or the target is a building.
+- **verde:** este enfrentamiento favorece a tu unidad (según los valores de los datos del juego sobre qué tipos de unidad rinden bien contra cuáles);
+- **roja:** favorece al enemigo;
+- **normal:** no favorece mucho a ninguno, o el objetivo es un edificio.
 
-## Missiles and siege engines <!-- #missiles-and-siege-engines -->
+## Proyectiles y máquinas de asedio <!-- #missiles-and-siege-engines -->
 
-Archers, gunners and siege engines show:
+Los arqueros, los mosqueteros y las máquinas de asedio muestran:
 
-- **an arrow** where they can shoot;
-- **a flaming arrow** against a building when they shoot fire;
-- **"too close"** inside a siege engine's least range;
-- **"out of range"** beyond its reach.
+- **una flecha** donde pueden disparar;
+- **una flecha en llamas** contra un edificio cuando disparan fuego;
+- **«demasiado cerca»** por debajo del alcance mínimo de una máquina de asedio;
+- **«fuera de alcance»** más allá de su alcance.
 
-## More than one order <!-- #more-than-one-order -->
+## Más de una orden <!-- #more-than-one-order -->
 
-Often several orders fit the same spot: a soldier over an allied building could guard it or garrison it. The cursor shows the first that fits, in the order the game set lists them, with Move always last.
+A menudo encajan varias órdenes en el mismo punto: un soldado sobre un edificio aliado podría protegerlo o guarnecerlo. El cursor muestra la primera que encaja, en el orden en que las enumeran los datos del juego, con Mover siempre en último lugar.
 
-- **E** steps to the next order that fits there ([Next command at the cursor](../../controls/keys.md#selection-and-orders)); after the last it goes back to the first. The choice holds until your next left-click.
-- **F** held: the Follow order where it fits; **G** held: Guard.
+- **E** pasa a la siguiente orden que encaja ahí ([Siguiente orden en el cursor](../../controls/keys.md#selection-and-orders)); después de la última vuelve a la primera. La elección vale hasta tu próximo clic izquierdo.
+- **F** pulsada: la orden Seguir, donde encaje; **G** pulsada: Proteger.
 
-## Patrol cursors <!-- #patrol-cursors -->
+## Cursores de patrulla <!-- #patrol-cursors -->
 
-With **R** held (and something selected), the cursor turns into the patrol cursor; with **Shift+R**, the waypoint cursor. A right-click then patrols. See [Orders](../../controls/orders.md#patrol).
+Con **R** pulsada (y algo seleccionado), el cursor se convierte en el de patrulla; con **Mayús+R**, en el de punto de ruta. Un clic derecho ordena entonces patrullar. Consulta [Órdenes](../../controls/orders.md#patrol).
 
-> wkbai: the cursor is chosen as in the original: the commands with a cursor, spells and acts of God left out, Move last. A formation offers only what its members offer, plus its own formation attacks.
+> wkbai: el cursor se elige como en el original: las órdenes que tienen cursor, sin contar los hechizos ni los actos de Dios, y Mover al final. Una formación ofrece solo lo que ofrecen sus miembros, más sus propios ataques en formación.

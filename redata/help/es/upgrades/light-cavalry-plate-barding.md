@@ -21,7 +21,7 @@ translation-of: 67893c0818c6
 
 ## Función <!-- #role -->
 
-A Blacksmith research that gives your light cavalry ([javelineers](../units/javelineer.md), [mounted bowwomen](../units/pagan-mounted-bowoman.md), [mounted hand gunners](../units/mounted-hand-gunner.md)) better armour. This is the last of three steps; it is offered once your Manor has grown into a Castle, and needs the second step.
+Investigación de la herrería que da mejores armaduras a tu caballería ligera ([lanzadores de jabalina](../units/javelineer.md), [cazadoras a caballo](../units/pagan-mounted-bowoman.md), [dragones a caballo](../units/mounted-hand-gunner.md)). Es el último de tres pasos; está disponible cuando tu casa señorial se ha convertido en castillo, y necesita el segundo paso.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your light cavalry ([javelineers](../units/jave
 
 ## Consejos <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Cada paso cuesta más que el anterior: investiga la línea en la que se basa tu ejército.
+- La investigación vale tanto para las unidades que ya están en el campo de batalla como para las nuevas.

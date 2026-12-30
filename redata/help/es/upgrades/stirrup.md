@@ -21,7 +21,7 @@ translation-of: a22306f4efd4
 
 ## Función <!-- #role -->
 
-The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
+El segundo paso de la línea de armas de la caballería pesada en la herrería (después de [Herraduras](horse-shoe.md)): tu caballería pesada ([escuderos](../units/mounted-spearman.md), [caballeros](../units/knight.md), [jinetes de batalla](../units/heavy-horseman.md), [guerreros santos](../units/monastic-knight.md)) golpea aún más fuerte. Está disponible cuando tu casa señorial se ha convertido en torreón.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The second step of the heavy cavalry's weapon line at the Blacksmith (after the 
 
 ## Consejos <!-- #tips -->
 
-- Stirrups make the most of a cavalry charge: research them before a big push.
+- Los estribos sacan el máximo partido a una carga de caballería: investígalos antes de una gran ofensiva.

@@ -27,19 +27,19 @@ blueprint: Scriptorium
 
 ## Función <!-- #role -->
 
-The scriptorium researches [Greek Fire](../upgrades/greek-fire.md), [Gunpowder](../upgrades/celestial-gunpowder.md), [Witch Hunt](../upgrades/malleus-maleficarum.md) and the bayonet. It needs a Cathedral and an Observatory, and it turns your Castle into a Palace.
+El Scriptorium investiga el [fuego griego](../upgrades/greek-fire.md), la [pólvora](../upgrades/celestial-gunpowder.md), la [caza de brujas](../upgrades/malleus-maleficarum.md) y la bayoneta. Necesita una catedral y un observatorio, y convierte tu castillo en un palacio.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Research:** Greek Fire, Gunpowder, Witch Hunt and the bayonet (see the list below).
-- **Palace:** finishing it turns your Castle into a Palace: Imperial if your Castle is Imperial, else Renaissance ([the five paths](../mechanics/alignment.md#the-five-paths)).
+- **Investigación:** fuego griego, pólvora, caza de brujas y bayoneta (consulta la lista de abajo).
+- **Palacio:** al terminarlo, tu castillo se convierte en un palacio: imperial si tu castillo es imperial; si no, renacentista ([las cinco sendas](../mechanics/alignment.md#the-five-paths)).
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 2,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -69,4 +69,4 @@ The scriptorium researches [Greek Fire](../upgrades/greek-fire.md), [Gunpowder](
 
 ## Consejos <!-- #tips -->
 
-- [Greek Fire](../upgrades/greek-fire.md) makes your trebuchets set buildings alight.
+- Con el [fuego griego](../upgrades/greek-fire.md), tus trabuquetes incendian los edificios.

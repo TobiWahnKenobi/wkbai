@@ -31,26 +31,26 @@ blueprint: Rock Thrower
 
 ## Función <!-- #role -->
 
-The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../buildings/henge.md) for 400 food. It needs the [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) or a [University](../buildings/university.md). It has 500 hit points, armour 15 at the front (11.75 on the sides, 1.5 behind) and throws 35-point rocks (50 to buildings) about every 3 seconds, from 15 m out to 95 m. It is a demon, and can't enter forest or rocky ground.
+La bestia fomoriana es un gigante pagano que lanza rocas y sale del [círculo de piedras](../buildings/henge.md) por 400 de comida. Requiere [Invocar a los fomorianos](../upgrades/sacrifice-for-the-formorians.md) o una [universidad](../buildings/university.md). Tiene 500 puntos de vida, armadura 15 en el frente (11,75 en los costados, 1,5 en la retaguardia) y lanza rocas de 35 de daño (50 contra edificios) cada 3 segundos más o menos, con un alcance de 15 a 95 m. Es un demonio y no puede entrar en bosques ni en terreno rocoso.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Throw Rock](../commands/throw-rock.md):** out of range, it walks closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
-- **Ammunition:** a full charge bar holds three rocks; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after a quick burst of three it throws about one rock every 28 seconds.
-- It has no melee attack at all.
-- Arrows do it only a quarter of their damage.
+- **[Lanzar una roca](../commands/throw-rock.md):** si el objetivo está fuera de alcance, se acerca por sí sola. Cada piedra hiere además a todas las unidades a menos de 8 m del punto de impacto, también a las tuyas y a las de tus aliados: les hace una décima parte de su daño, menos la armadura de cada una.
+- **Munición:** con la barra de carga llena tiene tres rocas; la barra recupera alrededor de 1 punto por segundo, y mucho más deprisa cerca de un [carro de suministros](supply-wagon.md). Por eso, tras una rápida ráfaga de tres, lanza más o menos una roca cada 28 segundos.
+- No tiene ningún ataque cuerpo a cuerpo.
+- Las flechas solo le hacen una cuarta parte de su daño.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Buildings and other siege engines**, as for every siege weapon.
-- **Packed infantry**: 27 a rock through a [Spearman](spearman.md)'s front, with splash.
-- **Archers**, whose arrows barely hurt it.
+- **Edificios y otras máquinas de asedio**, como toda arma de asedio.
+- **Infantería apiñada:** 27 por roca a un [lancero](spearman.md) de frente, con daño en área.
+- **Arqueros**, cuyas flechas apenas le hacen daño.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Exorcism**: as a demon it takes 100 from a [Priest](priest.md)'s exorcism.
-- **Cavalry from behind** (armour 1.5): a [Knight](knight.md) does 28 a blow, and the beast can't strike back.
-- **Gunners**: bullets do 5 a shot from the front, 18 from behind.
+- **Exorcismo:** al ser un demonio, recibe 100 del exorcismo de un [sacerdote](priest.md).
+- **Caballería por la espalda** (armadura 1,5): un [caballero](knight.md) le hace 28 por golpe, y la bestia no puede devolvérselo.
+- **Mosqueteros:** las balas le hacen 5 por disparo de frente, 18 por la espalda.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -89,6 +89,6 @@ The Fomorian Beast is a Pagan giant that throws rocks, from the [Henge](../build
 
 ## Consejos <!-- #tips -->
 
-- Its first three rocks come fast: open on the most important target.
-- Keep a [Supply Wagon](supply-wagon.md) near it to keep the rocks coming.
-- It can't defend itself: always leave troops with it.
+- Sus tres primeras rocas salen muy seguidas: empieza por el objetivo más importante.
+- Ten cerca un [carro de suministros](supply-wagon.md) para que no dejen de llover rocas.
+- No sabe defenderse: deja siempre tropas con ella.

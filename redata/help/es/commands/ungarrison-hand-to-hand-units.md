@@ -12,13 +12,13 @@ translation-of: 40bd3a5d1e9f
 
 ## Función <!-- #role -->
 
-Sends out everyone but the archers and gunners, who stay inside and keep shooting. Use it to throw the hand-to-hand troops at enemies below the walls.
+Hace salir a todos menos a los arqueros y los mosqueteros, que se quedan dentro y siguen disparando. Úsala para lanzar a las tropas de cuerpo a cuerpo contra los enemigos que están al pie de los muros.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Who leaves:** every unit that isn't light infantry: spearmen, pikemen, cavalry, javelineers, peasants.
-- **Order:** one every 0.3 s, set down in a ring 10 m around the building.
-- **Limits:** the button shows only while such units are inside. [Ungarrison](ungarrison.md) empties the building.
+- **Quién sale:** todas las unidades que no son infantería ligera: lanceros, piqueros, caballería, lanzadores de jabalina y campesinos.
+- **Orden de salida:** una cada 0,3 s, en un círculo a 10 m alrededor del edificio.
+- **Límites:** el botón solo aparece mientras hay unidades de ese tipo dentro. [Sacar la guarnición](ungarrison.md) vacía el edificio.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -31,4 +31,3 @@ Sends out everyone but the archers and gunners, who stay inside and keep shootin
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

@@ -1,51 +1,51 @@
 ---
-title: Replay controls
+title: Controles de la grabación
 order: 100
 translation-of: 6096666dc6a9
 ---
 
-# Replay controls <!-- #replay-controls -->
+# Controles de la grabación <!-- #replay-controls -->
 
-![The replay controls under the top bar](shot:hud-replay-controls)
+![Los controles de la grabación bajo la barra superior](shot:hud-replay-controls)
 
-A recorded game plays back in the normal game screen, with a bar of controls under the top bar, in the middle. You can move the camera, select units to look at them, and open the [statistics and timeline](chronicle.md), which show every player. You can't give orders: there are no command buttons. Load a recording from **Load Game > Replays** (see [Load Game](help:ui/frontend/load)).
+Una partida grabada se reproduce en la pantalla de juego normal, con una barra de controles bajo la barra superior, en el centro. Puedes mover la cámara, seleccionar unidades para examinarlas y abrir las [estadísticas y la cronología](chronicle.md), que muestran a todos los jugadores. No puedes dar órdenes: no hay botones de órdenes. Carga una grabación desde **Cargar partida > Grabaciones** (consulta [Cargar partida](help:ui/frontend/load)).
 
-## The controls <!-- #the-controls -->
+## Los controles <!-- #the-controls -->
 
-From left to right:
+De izquierda a derecha:
 
-- **Play / pause** (**P**).
-- **The speeds** 0.5x, 1x, 2x, 4x, 8x and 16x; the one in use is lit. **Keypad +** and **Keypad −** step through them.
-- **">> 1:00"** jumps a minute ahead.
-- **Log** opens the [event log](#the-event-log) (**L**).
-- **The time played / the whole length**, for example "12:40 / 25:03".
+- **Reproducir / pausa** (**P**).
+- **Las velocidades** 0,5x, 1x, 2x, 4x, 8x y 16x; la que se usa está iluminada. Las teclas **+** y **−** del teclado numérico las recorren.
+- **«>> 1:00»** salta un minuto hacia delante.
+- **Registro** abre el [registro de sucesos](#the-event-log) (**L**).
+- **El tiempo reproducido / la duración total**, por ejemplo «12:40 / 25:03».
 
-Under them, a line says what is going on: "Paused", "Jumping ahead to 15:00...", "The end of the recording", or "Speed 16x (reached 6.2x)" when the computer can't play that fast.
+Debajo, una línea dice qué está pasando: «En pausa», «Avanzando hasta 15:00…», «Fin de la grabación» o «Velocidad 16x (alcanzada: 6,2x)» cuando el equipo no puede reproducir tan deprisa.
 
-## The bar <!-- #the-bar -->
+## La barra <!-- #the-bar -->
 
-Under the buttons, a bar fills as the recording plays. Ticks on it mark events: **red** for fights, **white** for settlements and players. Point at a tick to read the event; click it to look at its place.
+Bajo los botones, una barra se va llenando a medida que se reproduce la grabación. Unas marcas señalan en ella los sucesos: **rojas** para los combates, **blancas** para los asentamientos y los jugadores. Pasa el ratón por una marca para leer el suceso; haz clic en ella para ver el lugar.
 
-## Jumping ahead <!-- #jumping-ahead -->
+## Saltar hacia delante <!-- #jumping-ahead -->
 
-Click the bar **ahead** of the played part to jump there, or press ">> 1:00". The game runs to that point as fast as it can while you watch, the target shown lighter on the bar. A replay can't go back.
+Haz clic en la barra **por delante** de la parte reproducida para saltar hasta ahí, o pulsa «>> 1:00». La partida corre hasta ese punto tan deprisa como puede mientras miras, con el destino marcado más claro en la barra. Una grabación no puede retroceder.
 
-## The event log <!-- #the-event-log -->
+## El registro de sucesos <!-- #the-event-log -->
 
-![The replay's event log with all filters on](shot:hud-replay-log)
+![El registro de sucesos de la grabación con todos los filtros activados](shot:hud-replay-log)
 
-**L** or **Log** opens a window listing every event announced so far, newest first, with its time and icon. The switches at its top filter it: **Fights**, **Settlements**, **Buildings**, **Units**. Click a row to look at the place.
+**L** o **Registro** abre una ventana con todos los sucesos anunciados hasta ahora, del más reciente al más antiguo, con su hora y su icono. Los interruptores de arriba la filtran: **Combates**, **Asentamientos**, **Edificios**, **Unidades**. Haz clic en una fila para ver el lugar.
 
-The lines are in the [language](help:option/language) you chose. After a change of language, the lines already in the log stay as they were; new ones follow it.
+Las líneas están en el [idioma](help:option/language) que elegiste. Si cambias de idioma, las líneas que ya están en el registro se quedan como estaban; las nuevas usan el idioma nuevo.
 
-## Events <!-- #events -->
+## Sucesos <!-- #events -->
 
-As the replay goes, each event is announced in a line at the top of the screen (fading after 6 seconds) and marked on the minimap for a while:
+A medida que avanza la grabación, cada suceso se anuncia en una línea en la parte superior de la pantalla (que se desvanece a los 6 segundos) y queda marcado un rato en el minimapa:
 
-- battles (crossed swords; a boat for a sea battle), sieges, raids, and when a battle ends who lost how many;
-- settlements founded, buildings finished, destroyed or captured;
-- units trained (summed per player every 15 game seconds);
-- players defeated (a red cross);
-- heroes risen and fallen.
+- batallas (espadas cruzadas; un barco si es una batalla naval), asedios, incursiones y, cuando termina una batalla, quién perdió a cuántos;
+- asentamientos fundados, edificios terminados, destruidos o capturados;
+- unidades entrenadas (sumadas por jugador cada 15 segundos de juego);
+- jugadores derrotados (una cruz roja);
+- héroes que surgen y héroes que caen.
 
-> wkbai: recordings and replays are wkbai's own. "Record game" in the lobby's settings switches recording on.
+> wkbai: las grabaciones y su reproducción son propias de wkbai. «Grabar la partida», en los ajustes de la sala, activa la grabación.

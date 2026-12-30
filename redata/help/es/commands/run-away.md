@@ -12,15 +12,15 @@ translation-of: ab4439e5fb1d
 
 ## Función <!-- #role -->
 
-The selected units break off and run back towards your base.
+Las unidades seleccionadas abandonan el combate y corren de vuelta hacia tu base.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Where to:** towards your nearest Manor, keep, castle, palace or [Warehouse](../buildings/warehouse-stone.md) they can reach. Within 100 m of it they stop 20 m short of it; farther away they run to a point 100 m out from it, on their side.
-- **Speed:** they run 10% faster than their normal pace while they flee.
-- **Orders:** fleeing cancels what they were doing, and they leave any attack group.
-- **Formations:** the formation breaks up, and every member flees on its own.
-- **Recharge:** the button is gone for 10 s after use. Experienced units get it back sooner: 3 s sooner per point of experience, so about 6.5 s for the most experienced ([Experience](../mechanics/experience.md)).
+- **Hacia dónde:** hacia tu casa señorial, torreón, castillo, palacio o [almacén](../buildings/warehouse-stone.md) más cercano al que puedan llegar. Si están a menos de 100 m de él, se detienen 20 m antes; si están más lejos, corren hasta un punto a 100 m de él, por el lado del que vienen.
+- **Velocidad:** mientras huyen, corren un 10 % más deprisa que a su paso normal.
+- **Órdenes:** al huir dejan lo que estaban haciendo y abandonan cualquier grupo de ataque.
+- **Formaciones:** la formación se deshace y cada miembro huye por su cuenta.
+- **Recarga:** el botón desaparece durante 10 s después de usarlo. Las unidades con experiencia lo recuperan antes: 3 s antes por cada punto de experiencia, es decir, en unos 6,5 s las más experimentadas ([Experiencia](../mechanics/experience.md)).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -33,4 +33,3 @@ The selected units break off and run back towards your base.
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

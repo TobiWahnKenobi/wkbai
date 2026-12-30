@@ -23,18 +23,18 @@ blueprint: Unaligned Gatehouse Closed
 
 ## Función <!-- #role -->
 
-The Fortified Gatehouse is the gate in a Fortified Wall. It opens for your own units and blocks the way when closed.
+La puerta del muro fortificado es la entrada de un muro fortificado. Se abre para tus propias unidades y, cerrada, corta el paso.
 
 ## Efecto <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open](../commands/open-unaligned-gatehouse.md)) your troops walk through; closed ([Close](../commands/close-unaligned-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Una puerta en el muro.** Abierta ([Abrir](../commands/open-unaligned-gatehouse.md)), tus tropas la cruzan; cerrada ([Cerrar](../commands/close-unaligned-gatehouse.md)), corta el paso igual que el muro.
+- **No dispara** ni admite guarnición. Convierte en torres los tramos de muro contiguos para cubrirla.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 400. Weaker than the wall (500).
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 400. Es más débil que el muro (500).
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -64,4 +64,4 @@ The Fortified Gatehouse is the gate in a Fortified Wall. It opens for your own u
 
 ## Consejos <!-- #tips -->
 
-- Keep it closed when the enemy is near.
+- Mantenla cerrada cuando el enemigo ande cerca.

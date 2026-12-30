@@ -20,7 +20,7 @@ translation-of: 85b4d17955c8
 
 ## Función <!-- #role -->
 
-A Scriptorium research, offered after the Crusade, that gives the bishop the heavier acts of God: fimblewinter, firestorm and earthquake.
+Investigación del scriptorium, disponible después de la Cruzada, que da al obispo los Actos de Dios más duros: el Fimbulvetr, la Ira del Cielo y el terremoto.
 
 ## Se investiga en <!-- #researched-at -->
 

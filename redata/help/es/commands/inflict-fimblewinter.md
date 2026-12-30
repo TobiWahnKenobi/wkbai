@@ -12,19 +12,19 @@ translation-of: 71071591ba7d
 
 ## Función <!-- #role -->
 
-An Act of God called down by the [Bishop](../units/bishop.md): a freezing fog settles on a place for a minute, and everyone inside it is frozen nearly still. It does no damage, but a frozen village does no work and a frozen army stands waiting for your blows.
+Un Acto de Dios que invoca el [obispo](../units/bishop.md): una niebla helada cubre un lugar durante un minuto y deja casi inmóviles a todos los que están dentro. No causa daño, pero una aldea congelada no trabaja y un ejército congelado espera tus golpes sin moverse.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** press the button, then click an enemy unit or building (the cursor changes over a target once there is enough piety). A right-click never casts it.
-- **Target:** any enemy unit, building or formation. The fog settles where the target stands.
-- **Range:** the bishop walks to within 100 m. One second after he gets there, the fog falls.
-- **Area:** every unit within 30 m of that spot, whoever it belongs to: your own and your allies' too.
-- **Effect:** each unit in the fog drops what it is doing and stands still for 10 s, and its speed falls to 1 (a priest walks at 4). Every 5 s the fog catches anyone who has walked in, and anyone still inside is stopped again. A unit that gets out of the fog moves at its normal speed again.
-- **Duration:** 60 s, then everyone left inside thaws.
-- **Cost:** 300 piety, paid by your Cathedrals and your allies' (see [Piety](pray-for-righteousness.md#piety)). The button stays grey until they hold that much together.
-- **A look at the target:** the fog of war opens over the target for about 6 s, so you see what you hit.
-- **Gives you away:** the target's owner sees your bishop for 10 s after he casts.
+- **Cómo darla:** pulsa el botón y luego haz clic en una unidad o un edificio enemigos (el cursor cambia sobre un objetivo cuando hay suficiente devoción). Con el clic derecho nunca se lanza.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo. La niebla cae donde está el objetivo.
+- **Alcance:** el obispo se acerca hasta 100 m. Un segundo después de llegar, cae la niebla.
+- **Zona:** todas las unidades a menos de 30 m de ese punto, sean de quien sean: también las tuyas y las de tus aliados.
+- **Efecto:** cada unidad que está en la niebla deja lo que hace y se queda quieta 10 s, y su velocidad baja a 1 (un sacerdote camina a 4). Cada 5 s, la niebla atrapa a quien haya entrado y vuelve a detener a quien siga dentro. Una unidad que sale de la niebla recupera su velocidad normal.
+- **Duración:** 60 s; después se descongelan todos los que queden dentro.
+- **Coste:** 300 de devoción, que pagan tus catedrales y las de tus aliados (véase [Devoción](pray-for-righteousness.md#piety)). El botón sigue en gris hasta que reúnen esa cantidad entre todas.
+- **Un vistazo al objetivo:** la niebla de guerra se abre sobre el objetivo durante unos 6 s para que veas el resultado.
+- **Te delata:** el dueño del objetivo ve a tu obispo durante 10 s después del lanzamiento.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -40,5 +40,5 @@ An Act of God called down by the [Bishop](../units/bishop.md): a freezing fog se
 
 ## Consejos <!-- #tips -->
 
-- Freeze an enemy army as it marches in, then strike it with arrows and artillery from outside the fog. Keep your own troops out of the fog, or they freeze too.
-- On a busy village it stops the peasants' work for a whole minute.
+- Congela a un ejército enemigo cuando avance y atácalo con flechas y artillería desde fuera de la niebla. No dejes que entren tus tropas: también se congelan.
+- En una aldea con mucha actividad, detiene el trabajo de los campesinos durante un minuto entero.

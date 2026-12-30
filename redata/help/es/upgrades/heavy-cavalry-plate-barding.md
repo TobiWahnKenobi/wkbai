@@ -21,7 +21,7 @@ translation-of: 3e531ff5f787
 
 ## Función <!-- #role -->
 
-A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) better armour. This is the last of three steps; it is offered once your Manor has grown into a Castle, and needs the second step.
+Investigación de la herrería que da mejores armaduras a tu caballería pesada ([escuderos](../units/mounted-spearman.md), [caballeros](../units/knight.md), [jinetes de batalla](../units/heavy-horseman.md), [guerreros santos](../units/monastic-knight.md)). Es el último de tres pasos; está disponible cuando tu casa señorial se ha convertido en castillo, y necesita el segundo paso.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -50,5 +50,5 @@ A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units
 
 ## Consejos <!-- #tips -->
 
-- Each step costs more than the one before: research the line your army is built on.
-- The research works for units already in the field as well as new ones.
+- Cada paso cuesta más que el anterior: investiga la línea en la que se basa tu ejército.
+- La investigación vale tanto para las unidades que ya están en el campo de batalla como para las nuevas.

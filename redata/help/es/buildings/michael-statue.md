@@ -27,20 +27,20 @@ blueprint: Michael Statue
 
 ## Función <!-- #role -->
 
-The Statue of the Archangel is the crown of the pure Imperial path. Building it unlocks men at arms, celestial knights and archers and war elephants, turns your pikemen and knights into their elite forms, and lets you make the [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) that brings the archangel himself.
+La estatua del Arcángel es la culminación de la senda imperial pura. Al construirla obtienes acceso a los piqueros imperiales, los caballeros imperiales, los arqueros imperiales y los elefantes de guerra, tus hombres de armas y caballeros adoptan su forma de élite, y puedes [invocar al Arcángel](../upgrades/sacrifice-for-michael.md) con un sacrificio que lo trae en persona.
 
 ## Efecto <!-- #what-it-does -->
 
-- **When it is finished:** pikemen and knights become Imperial Pikemen and Imperial Knights (those you have and those you train), Imperial archers and war elephants open up, the Inquisitor and the acts [Inflict Wormwood](../commands/inflict-wormwood.md) and [Inflict Lightning](../commands/inflict-lightning.md) become possible, and each Cathedral holds up to 1200 piety.
-- **The Archangel:** [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) (600 seconds) brings the [Archangel](../units/michael.md).
-- **Imperial Palace:** finishing it turns your Castle into the Imperial Palace.
+- **Cuando está terminada:** los hombres de armas y los caballeros se convierten en piqueros imperiales y caballeros imperiales (los que tienes y los que entrenes), obtienes acceso a los arqueros imperiales y los elefantes de guerra, se hacen posibles el inquisidor y los actos [Invocar el Ajenjo](../commands/inflict-wormwood.md) y [Lanzar rayo](../commands/inflict-lightning.md), y cada catedral guarda hasta 1200 de devoción.
+- **El Arcángel:** [Invocar al Arcángel](../upgrades/sacrifice-for-michael.md) (600 segundos) trae al [Arcángel](../units/michael.md).
+- **Palacio imperial:** al terminarla, tu castillo se convierte en el palacio imperial.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 1000.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 1000.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -71,5 +71,5 @@ The Statue of the Archangel is the crown of the pure Imperial path. Building it 
 
 ## Consejos <!-- #tips -->
 
-- It costs 1000 food and 300 gold: save up first.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Cuesta 1000 de comida y 300 de oro: ahorra antes.
+- Una vez terminado el edificio, dejan de ofrecerse los mosqueteros, las bombardas, el banco y la universidad.

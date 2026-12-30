@@ -20,7 +20,7 @@ translation-of: 443943abe166
 
 ## Función <!-- #role -->
 
-Turns a [wooden fort](../buildings/fort-wood.md) into a [stone fort](../buildings/fort-stone.md). Researched at the fort itself; it needs [Shield of God](masonry.md).
+Convierte un [fuerte de madera](../buildings/fort-wood.md) en una [fortaleza santa](../buildings/fort-stone.md). Se investiga en el propio fuerte; necesita [Escudo de Dios](masonry.md).
 
 ## Se investiga en <!-- #researched-at -->
 

@@ -26,18 +26,18 @@ blueprint: Stockade Gatehouse Closed
 
 ## Función <!-- #role -->
 
-The stockade gatehouse is the gate in a wooden stockade. Your units pass when it is open; close it to keep the enemy out.
+La puerta de la empalizada es la entrada de una empalizada de madera. Tus unidades pasan cuando está abierta; ciérrala para dejar fuera al enemigo.
 
 ## Efecto <!-- #what-it-does -->
 
-- **A door in the wall.** Open ([Open (Stockade Gatehouse)](../commands/open-stockade-gatehouse.md)) your troops walk through; closed ([Close (Stockade Gatehouse)](../commands/close-stockade-gatehouse.md)) it blocks the way like the wall.
-- **It doesn't shoot** and holds no garrison. Raise the wall sections next to it into towers to cover it.
+- **Una puerta en el muro.** Abierta ([Abrir (puerta de la empalizada)](../commands/open-stockade-gatehouse.md)), tus tropas la cruzan; cerrada ([Cerrar (puerta de la empalizada)](../commands/close-stockade-gatehouse.md)), corta el paso igual que el muro.
+- **No dispara** ni admite guarnición. Convierte en torres los tramos de muro contiguos para cubrirla.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 50. Weaker than the fence around it: it is the first thing attackers go for.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 50. Es más débil que la valla que la rodea: es lo primero a por lo que van los atacantes.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -66,4 +66,4 @@ The stockade gatehouse is the gate in a wooden stockade. Your units pass when it
 
 ## Consejos <!-- #tips -->
 
-- [Open (Stockade Gatehouse)](../commands/open-stockade-gatehouse.md) and [Close (Stockade Gatehouse)](../commands/close-stockade-gatehouse.md) switch it.
+- Se maneja con [Abrir (puerta de la empalizada)](../commands/open-stockade-gatehouse.md) y [Cerrar (puerta de la empalizada)](../commands/close-stockade-gatehouse.md).

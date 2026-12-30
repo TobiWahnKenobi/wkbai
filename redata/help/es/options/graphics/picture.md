@@ -1,79 +1,79 @@
 ---
-title: Picture
+title: Imagen
 order: 70
 translation-of: e0ecfa935d24
 ---
 
-# Picture <!-- #picture -->
+# Imagen <!-- #picture -->
 
-The colours of the 3D scene, as on a television. The interface (menus, panels, text) isn't changed by them. **Cost:** none, but for the HDR look's small one.
+Los colores de la escena 3D, como en un televisor. No cambian la interfaz (menús, paneles, textos). **Coste:** ninguno, salvo el pequeño del aspecto HDR.
 
-![Graphics > Picture](shot:options-picture)
+![Gráficos > Imagen](shot:options-picture)
 
-## Exposure <!-- #exposure -->
+## Exposición <!-- #exposure -->
 
-How much light the picture takes in, as with a camera: 0.25 to 4, default 1. Values below 1 darken the scene, values above 1 brighten it.
+Cuánta luz recoge la imagen, como en una cámara: de 0,25 a 4; predeterminado, 1. Los valores inferiores a 1 oscurecen la escena y los superiores a 1 la aclaran.
 
-## Brightness <!-- #brightness -->
+## Brillo <!-- #brightness -->
 
-Lifts or lowers every colour by the same amount: -0.5 to 0.5, default 0.
+Sube o baja todos los colores en la misma medida: de -0,5 a 0,5; predeterminado, 0.
 
-## Contrast <!-- #contrast -->
+## Contraste <!-- #contrast -->
 
-Spreads the colours apart from the middle grey, or draws them together: 0.25 to 2, default 1.
+Aleja los colores del gris medio o los acerca a él: de 0,25 a 2; predeterminado, 1.
 
-## Saturation <!-- #saturation -->
+## Saturación <!-- #saturation -->
 
-How strong the colours are: 0 (black and white) to 2 (twice as strong), default 1.
+La intensidad de los colores: de 0 (blanco y negro) a 2 (el doble de intensos); predeterminado, 1.
 
-## HDR look <!-- #hdr-look -->
+## Aspecto HDR <!-- #hdr-look -->
 
-On (the default): by day the picture gets a little more contrast (Filmic contrast) and colour (Vibrance), and its brightness follows what you look at (Eye adaptation). At night it changes nothing. Off: none of the three, whatever their own settings say. **Cost:** very small.
+Activado (predeterminado): de día, la imagen gana un poco de contraste (Contraste de cine) y de color (Viveza), y su luminosidad se adapta a lo que miras (Adaptación del ojo). De noche no cambia nada. Desactivado: ninguna de las tres cosas, digan lo que digan sus propios ajustes. **Coste:** muy pequeño.
 
-On or off, bright colours keep their colour as they near white instead of washing out, and the highlights fade to white softly.
+Activado o no, los colores luminosos conservan su tono al acercarse al blanco en vez de desteñirse, y las zonas más claras pasan al blanco con suavidad.
 
-## Vibrance <!-- #vibrance -->
+## Viveza <!-- #vibrance -->
 
-With the HDR look on: raises weak colours more than strong ones, 0 to 1, default 0.35.
+Con el aspecto HDR activado: realza los colores apagados más que los intensos, de 0 a 1; predeterminado, 0,35.
 
-## Filmic contrast <!-- #filmic-contrast -->
+## Contraste de cine <!-- #filmic-contrast -->
 
-With the HDR look on: the contrast of the picture in bright daylight, 0 (none) to 2, default 1. Under cloud and in the rain it is less, at night none, so dim scenes aren't crushed to black; when much of the view is near white (a cloudy sky, the sun) it eases off too.
+Con el aspecto HDR activado: el contraste de la imagen a plena luz del día, de 0 (nada) a 2; predeterminado, 1. Bajo las nubes y con lluvia es menor, y de noche nulo, para que las escenas oscuras no se pierdan en el negro; también se suaviza cuando gran parte de la vista es casi blanca (un cielo nublado, el sol).
 
-## Eye adaptation <!-- #eye-adaptation -->
+## Adaptación del ojo <!-- #eye-adaptation -->
 
-With the HDR look on (on at first): as the eye does, the picture brightens a little when you look at something dark (a forest) and darkens when you look at something bright, over a second or two, by day only. It holds back when much of the view is near white, so the sky doesn't burn out.
+Con el aspecto HDR activado (de entrada está activada): como hace el ojo, la imagen se aclara un poco cuando miras algo oscuro (un bosque) y se oscurece cuando miras algo luminoso, a lo largo de uno o dos segundos y solo de día. Se contiene cuando gran parte de la vista es casi blanca, para que el cielo no se queme.
 
-## Colour temperature and tint <!-- #colour-temperature-and-tint -->
+## Temperatura de color y tinte <!-- #colour-temperature-and-tint -->
 
-The white balance, as on a camera, with the picture's brightness kept. **Colour temperature (cool - warm):** -1 bluer to 1 warmer (more red and yellow), default 0. **Tint (green - magenta):** -1 greener to 1 more magenta, default 0.
+El balance de blancos, como en una cámara, sin cambiar la luminosidad de la imagen. **Temperatura de color (fría – cálida):** de -1, más azul, a 1, más cálida (más rojo y amarillo); predeterminado, 0. **Tinte (verde – magenta):** de -1, más verde, a 1, más magenta; predeterminado, 0.
 
-## Shadows, midtones and highlights <!-- #shadows-midtones-and-highlights -->
+## Sombras, tonos medios y luces altas <!-- #shadows-midtones-and-highlights -->
 
-Each -1 to 1, default 0. **Shadows:** above 0 the darkest parts are lifted, below 0 they are deepened. **Midtones:** the middle of the picture brighter or darker, the black and the white kept. **Highlights:** the brightest parts brighter or dimmer.
+Cada uno de -1 a 1; predeterminado, 0. **Sombras:** por encima de 0 las partes más oscuras se aclaran, por debajo de 0 se vuelven más profundas. **Tonos medios:** la zona intermedia de la imagen, más clara o más oscura, sin tocar el negro ni el blanco. **Luces altas:** las partes más luminosas, más brillantes o más tenues.
 
-## Vignette <!-- #vignette -->
+## Viñeteado <!-- #vignette -->
 
-The corners of the picture darker, as through an old lens: 0 (none, the default) to 1.
+Oscurece las esquinas de la imagen, como a través de un objetivo antiguo: de 0 (nada, el valor predeterminado) a 1.
 
-## Film grain <!-- #film-grain -->
+## Grano de película <!-- #film-grain -->
 
-A fine grain moving over the picture, most in its middle tones, as on film: 0 (none, the default) to 1.
+Un grano fino que se mueve sobre la imagen, sobre todo en los tonos medios, como en el cine: de 0 (nada, el valor predeterminado) a 1.
 
-## Light shafts <!-- #light-shafts -->
+## Rayos de luz <!-- #light-shafts -->
 
-How bright the shafts of sunlight between the cloud shadows are, with [Clouds](sky-weather.md#clouds) at Light shafts or Volumetric: 0 (none) to 4, default 1.
+La intensidad de los rayos de sol entre las sombras de las nubes, con [Nubes](sky-weather.md#clouds) en Rayos de luz o Volumétricas: de 0 (nada) a 4; predeterminado, 1.
 
-## Reset picture <!-- #reset-picture -->
+## Restablecer la imagen <!-- #reset-picture -->
 
-Puts the picture's tuning back to its defaults: Exposure, Brightness, Contrast, Saturation, Vibrance, Filmic contrast, Colour temperature and tint, Shadows, midtones and highlights, Vignette, Film grain and Light shafts, and the [Bloom threshold and intensity](effects.md#bloom-threshold). The switches (HDR look, Eye adaptation, HDR output) stay as they are; the page's [Default](../index.md#default) button puts those back too. Cancel undoes it, as any change.
+Devuelve los ajustes de la imagen a sus valores predeterminados: Exposición, Brillo, Contraste, Saturación, Viveza, Contraste de cine, Temperatura de color y Tinte, Sombras, Tonos medios y Luces altas, Viñeteado, Grano de película y Rayos de luz, además del [umbral y la intensidad del resplandor](effects.md#bloom-threshold). Los interruptores (Aspecto HDR, Adaptación del ojo, Salida HDR) se quedan como están; el botón [Predeterminado](../index.md#default) de la página también los restablece. Cancelar lo deshace, como cualquier cambio.
 
-## HDR output (HDR10) <!-- #hdr-output-hdr10 -->
+## Salida HDR (HDR10) <!-- #hdr-output-hdr10 -->
 
-Off (the default). On: the picture goes to the screen as HDR10, and the sun on water, fires and the sky's brightest parts shine brighter than the white of the interface, up to the screen's peak. It needs the [Direct3D 12 renderer](../system.md#renderer) and a screen Windows runs in HDR (Windows' display settings: **Use HDR**); otherwise it stays off, and the [log](../../troubleshooting.md#the-log) says why. Takes effect after a restart.
+Desactivado (predeterminado). Activado: la imagen llega a la pantalla en HDR10, y el sol en el agua, los fuegos y las partes más luminosas del cielo brillan más que el blanco de la interfaz, hasta el pico de la pantalla. Necesita el [motor gráfico Direct3D 12](../system.md#renderer) y una pantalla que Windows use en HDR (configuración de pantalla de Windows: **Usar HDR**); si no, sigue desactivada, y el [archivo de registro](../../troubleshooting.md#the-log) dice por qué. Se aplica tras reiniciar.
 
-## HDR paper white and HDR peak <!-- #hdr-paper-white-and-hdr-peak -->
+## Blanco de papel HDR y pico HDR <!-- #hdr-paper-white-and-hdr-peak -->
 
-With the HDR output on. **HDR paper white (nits):** how bright white is, the interface's and the scene's ordinary white: 80 to 500, default 200. Raise it in a bright room. **HDR peak (nits, 0: the screen's):** the brightest the highlights may get, up to 4000; 0 (the default) takes the peak the screen reports, 1000 if it reports none.
+Con la salida HDR activada. **Blanco de papel HDR (nits):** la luminosidad del blanco, el de la interfaz y el blanco normal de la escena: de 80 a 500; predeterminado, 200. Súbelo en una habitación muy iluminada. **Pico HDR (nits, 0: el de la pantalla):** la luminosidad máxima que pueden alcanzar las zonas más claras, hasta 4000; 0 (predeterminado) toma el pico que indica la pantalla, o 1000 si no indica ninguno.
 
-> wkbai: the original has no picture controls; these are wkbai's own. Even with the HDR look off, very bright places are softer than in the original, which cuts them off at white.
+> wkbai: el original no tiene controles de imagen; son propios de wkbai. Incluso con el aspecto HDR desactivado, las zonas muy luminosas son más suaves que en el original, que las corta en el blanco.

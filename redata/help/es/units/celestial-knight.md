@@ -30,7 +30,7 @@ blueprint: Celestial Knight
 
 ## Función <!-- #role -->
 
-The Imperial Knight is the knight of the pure Imperial path. When you finish a [Statue of the Archangel](../buildings/michael-statue.md), every [Knight](knight.md) you have, garrisoned and on board ships too, becomes an Imperial Knight, and knights trained later arrive as Imperial Knights. Compared with the knight it has 160 hit points instead of 180, but armour 16 at the front instead of 12, a 34-point blow instead of 29, and it costs 10 gold instead of 15.
+El caballero imperial es el caballero de la senda imperial pura. Cuando terminas una [Estatua del Arcángel](../buildings/michael-statue.md), todos tus [caballeros](knight.md), también los de las guarniciones y los que van a bordo de barcos, se convierten en caballeros imperiales, y los que entrenes después llegan ya como caballeros imperiales. Comparado con el caballero tiene 160 puntos de vida en vez de 180, pero armadura 16 en el frente en vez de 12, un golpe de 34 en vez de 29, y cuesta 10 de oro en vez de 15.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -76,25 +76,25 @@ The Imperial Knight is the knight of the pure Imperial path. When you finish a [
 
 ## Habilidades <!-- #abilities -->
 
-- **Wedge.** In a [Wedge](../mechanics/formations.md) each rider's first blow does three times the damage.
-- **Breaking off.** A rider that strikes formed heavy infantry from the front, when not in a Wedge, breaks off after the blow and rides 25-35 m away.
-- No special abilities beyond that.
+- **Cuña.** En una [cuña](../mechanics/formations.md), el primer golpe de cada jinete hace el triple de daño.
+- **Retirada tras el golpe.** Un jinete que golpea de frente a infantería pesada en formación, sin ir en cuña, se aparta después del golpe y se aleja 25–35 m.
+- Aparte de eso, ninguna habilidad especial.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Missile troops.** 32 a blow to an archer or a gunner: two blows each. Arrows do it only 1 from the front, bullets 4.
-- **Siege engines**: 29 a blow to a mangonel, and every engine is rated poorly against heavy cavalry.
-- **Flanks and rears of infantry.** 28 into a [Man-at-Arms](pikeman.md)'s flank, 33 into his rear.
+- **Tropas de tiro.** 32 por golpe a un arquero o a un mosquetero: dos golpes para cada uno. De frente, las flechas solo le hacen 1 y las balas 4.
+- **Máquinas de asedio**: 29 por golpe a un mangonel, y el juego considera poco eficaces contra la caballería pesada a todas las máquinas.
+- **Flancos y retaguardia de la infantería.** 28 en el flanco de un [hombre de armas](pikeman.md), 33 en su retaguardia.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Pikes and spears from the front.** A [Man-at-Arms](pikeman.md) does it 19, a [Warrior of the Sun](pagan-pikeman.md) 24, and from the front it breaks off after one blow unless it attacks in a Wedge. The game rates pikes, spears and militia well against heavy cavalry.
-- **Light cavalry**: javelin riders and mounted archers are rated well against it, and it cannot catch them.
-- **Being stuck in a melee**: its rear armour is 3.
+- **Picas y lanzas de frente.** Un [hombre de armas](pikeman.md) le hace 19 y un [guerrero del sol](pagan-pikeman.md) 24, y de frente se aparta después de un golpe si no ataca en cuña. El juego considera eficaces contra la caballería pesada a las picas, las lanzas y la milicia.
+- **Caballería ligera**: el juego considera eficaces contra él a los lanzadores de jabalina y a los arqueros a caballo, y no puede alcanzarlos.
+- **Quedarse atascado en un cuerpo a cuerpo**: su armadura en la retaguardia es de 3.
 
 ## Consejos <!-- #tips -->
 
-- Use it like a knight: charge flanks and missile troops, and use the Wedge for the first blow.
-- Pull it out of a long melee and charge again.
+- Úsalo como a un caballero: carga contra los flancos y las tropas de tiro, y aprovecha la cuña para el primer golpe.
+- Sácalo de un cuerpo a cuerpo largo y vuelve a cargar.

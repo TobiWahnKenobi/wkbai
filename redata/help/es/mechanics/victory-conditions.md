@@ -1,40 +1,40 @@
 ---
-title: Victory and defeat
+title: Victoria y derrota
 order: 190
 translation-of: a5177036a651
 ---
 
-# Victory and defeat <!-- #victory-and-defeat -->
+# Victoria y derrota <!-- #victory-and-defeat -->
 
-## Standard mode <!-- #standard-mode -->
+## Modo estándar <!-- #standard-mode -->
 
-- **You lose** when your last Manor, Keep, Castle or Palace is destroyed. Everything else you own then falls: your units are gone and your buildings collapse. You also lose if you have nothing left at all.
-- **You win** when you are the last player standing, or when everyone left is your ally: allies win together.
-- Losing players are told with a message; you may stay and watch the rest of the game, with the fog lifted ([fog of war](fog-of-war.md#settings)), or leave.
+- **Pierdes** cuando es destruida tu última casa señorial, torreón, castillo o palacio. Entonces cae todo lo demás que tienes: tus unidades desaparecen y tus edificios se derrumban. También pierdes si no te queda nada en absoluto.
+- **Ganas** cuando eres el último jugador en pie, o cuando todos los que quedan son aliados tuyos: los aliados ganan juntos.
+- A los jugadores derrotados se les avisa con un mensaje; puedes quedarte a ver el resto de la partida, sin la niebla ([niebla de guerra](fog-of-war.md#settings)), o salir.
 
-### King Piece <!-- #king-piece -->
+### Pieza del rey <!-- #king-piece -->
 
-With **King Piece** on in the lobby, each player also gets a **king**, who stands before the Manor at the start. He looks like his side's lord and changes with your [alignment](alignment.md).
+Con **Pieza del rey** activada en la sala, cada jugador tiene además un **rey**, que al empezar está delante de la casa señorial. Tiene el aspecto del señor de su bando y cambia con tu [alineamiento](alignment.md).
 
-- **You lose** when your king is killed, or when the Manor-type building he has made his seat is destroyed. He changes his seat by going into another of your headquarters.
-- Keep him safe: garrison him, guard him, don't send him to war.
+- **Pierdes** cuando matan a tu rey o cuando es destruida la residencia que él ha elegido como sede. Cambia de sede al entrar en otra de tus residencias.
+- Mantenlo a salvo: ponlo de guarnición, protégelo y no lo mandes a la guerra.
 
-## Valhalla mode <!-- #valhalla-mode -->
+## Modo Valhalla <!-- #valhalla-mode -->
 
-A battle without an economy: armies bought before the game fight for flags.
+Una batalla sin economía: ejércitos comprados antes de la partida luchan por banderas.
 
-- **The army:** in the lobby's *Army Enlistment* tab each player spends **Resource Points** (2500 by default) on companies of his alignment ([Army Enlistment](help:ui/frontend/skirmish/army)). At the start everything but your Manor is removed and your companies muster round it and form up in column.
-- **Food:** you start with *Valhalla Mode Food* (20,000 by default) for your army's upkeep; there are no farms to make more.
-- **Lives:** with *Unit Lives* set, a slain soldier comes back as a reinforcement at your Manor's muster points while he has lives left. *Infinite* (the default) brings everyone back.
-- **Flags:** the map has capturable flags (4 by default). [Capture](../commands/capture.md) one by bringing a unit next to it. Each flag you hold adds its victory points to your score every second.
-- **You win** by reaching the **Victory Point Limit** (10,000 by default), or by being the last army standing (with your allies).
+- **El ejército:** en la pestaña *Alistar ejércitos* de la sala, cada jugador gasta **Puntos de recursos** (2500 de forma predeterminada) en compañías de su alineamiento ([Alistar ejércitos](help:ui/frontend/skirmish/army)). Al empezar se retira todo menos tu casa señorial, y tus compañías se reúnen alrededor y forman en columna.
+- **Comida:** empiezas con la *Comida del modo Valhalla* (20 000 de forma predeterminada) para el consumo de tu ejército; no hay granjas que produzcan más.
+- **Vidas:** si se fija *Vidas por unidad*, un soldado caído vuelve como refuerzo en los puntos de reunión de tu casa señorial mientras le queden vidas. Con *Infinitas* (lo predeterminado) vuelven todos.
+- **Banderas:** el mapa tiene banderas que se pueden capturar (4 de forma predeterminada). [Captura](../commands/capture.md) una acercándole una unidad. Cada bandera que tienes suma cada segundo sus puntos de victoria a tu marcador.
+- **Ganas** al alcanzar el **Límite de puntos de victoria** (10 000 de forma predeterminada), o si el tuyo es el último ejército en pie (junto con tus aliados).
 
-The flag rules are the game set's "King of the Hill" scripts.
+Las reglas de las banderas son los scripts «King of the Hill» de los datos del juego.
 
-> **wkbai.** The shipped script told the player who reached the Victory Point Limit that it had lost, and the loser that it had won. wkbai's patch to it gives the win to the right player.
+> **wkbai.** El script original le decía al jugador que alcanzaba el límite de puntos de victoria que había perdido, y al perdedor que había ganado. El parche de wkbai da la victoria al jugador correcto.
 
-## The campaign <!-- #the-campaign -->
+## La campaña <!-- #the-campaign -->
 
-Each province of the [Kingmaker campaign](campaign.md) has its own goals, given at the start and in the mission objectives (O). Winning conquers the province; losing sends you back to the main menu with nothing gained.
+Cada provincia de la [campaña Kingmaker](campaign.md) tiene sus propios objetivos, que se dan al principio y en los objetivos de la misión (O). Si ganas, conquistas la provincia; si pierdes, vuelves al menú principal sin haber ganado nada.
 
-![The victory message after the last enemy Manor fell](shot:mech-victory-message)
+![El mensaje de victoria tras caer la última casa señorial enemiga](shot:mech-victory-message)

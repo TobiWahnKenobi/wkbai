@@ -8,14 +8,14 @@ translation-of: b3cc2400533e
 
 ## Función <!-- #role -->
 
-The second half of a [Merchant](../units/merchant.md)'s trade: he brings the trade goods he bought at a [Trading Post](../buildings/trading-post.md) home and turns them into gold. He does it by himself after trading; you can also right-click one of your stores while he carries goods (the cursor shows the shop cursor).
+La segunda mitad del negocio de un [mercader](../units/merchant.md): lleva a casa las mercancías que compró en un [puesto comercial](../buildings/trading-post.md) y las convierte en oro. Lo hace por sí solo después de comerciar; también puedes hacer clic derecho en uno de tus depósitos mientras lleva mercancías (el cursor muestra el símbolo de la tienda).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Where to:** your nearest Manor-type building or [Warehouse](../buildings/warehouse-stone.md), or a [Village](../buildings/village-wood.md) of yours on the way.
-- **Load:** at the Trading Post the merchant takes 1 trade good every 2 seconds, up to 10.
-- **Gold:** the further the store from the Trading Post, the more he gets: the goods times the distance in metres / 400, plus the distance / 50. A full load carried 400 m gives 18 gold, 800 m 36 gold. A Trading Post of an enemy adds 50 gold to each trip.
-- **At a Village** the gold goes into the village's store, for a [Cart](../units/cart.md) to take on.
+- **Adónde:** a tu residencia o tu [almacén](../buildings/warehouse-stone.md) más cercanos, o a una [aldea](../buildings/village-wood.md) tuya que quede de camino.
+- **Carga:** en el puesto comercial, el mercader toma 1 mercancía cada 2 segundos, hasta 10.
+- **Oro:** cuanto más lejos está el depósito del puesto comercial, más gana: las mercancías por la distancia en metros / 400, más la distancia / 50. Una carga completa llevada a 400 m da 18 de oro; a 800 m, 36 de oro. Un puesto comercial de un enemigo añade 50 de oro a cada viaje.
+- **En una aldea,** el oro queda en las reservas de la aldea hasta que se lo lleve una [carreta](../units/cart.md).
 
 ## Disponible en <!-- #offered-by -->
 

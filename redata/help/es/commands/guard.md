@@ -8,19 +8,19 @@ translation-of: 694c6b421000
 
 ## Función <!-- #role -->
 
-Your units stay close to a unit, building or formation and fight the enemy soldiers that come near it. Hold **G** and right-click the one to guard; the cursor shows the guard sign over something you may guard.
+Tus unidades se quedan cerca de una unidad, un edificio o una formación y combaten a los soldados enemigos que se acercan. Mantén pulsada **G** y haz clic derecho en lo que deban proteger; el cursor muestra el símbolo de protección sobre lo que se puede proteger.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a unit, building or formation of yours or of an ally.
-- **Staying close:** each guard follows the guarded at its own spot, up to 10 m to its side and front, so they don't all crowd onto it.
-- **Range:** about every 3 seconds the guards look for enemy soldiers within 120 m of the one they guard and attack them. Guards that chase too far (beyond 180 m) are called back.
-- **Soldiers only:** they go after enemy units, not enemy buildings.
-- **Helpers in the group:** a [Supply Wagon](../units/supply-wagon.md) heals the guarded and allied soldiers within 15 m of it when they are hurt; the [Bishop](../units/bishop.md) and Artos heal them too. A [Priest](../units/priest.md) casts [Bless](bless.md) and an [Arch Druid](../units/arch-druid.md) casts [Barkskin](barkskin.md) on the guarded when they have the charge for it.
-- **Joining:** units sent to guard what one of your guard groups already guards join that group.
-- **Formations:** a formation sent to guard forms a Column and follows the guarded.
-- **Mark:** the guarded, and the allied soldiers within 15 m of it, show a guard sign when you give the order.
-- **End:** the guard ends when the guarded is destroyed.
+- **Objetivo:** una unidad, un edificio o una formación tuyos o de un aliado.
+- **Siempre cerca:** cada guardián sigue al protegido en su propio sitio, hasta 10 m al lado y por delante de él, para que no se amontonen todos encima.
+- **Alcance:** cada 3 segundos, más o menos, los guardianes buscan soldados enemigos a menos de 120 m del protegido y los atacan. A los que persiguen demasiado lejos (a más de 180 m) se los hace volver.
+- **Solo soldados:** van a por las unidades enemigas, no a por los edificios enemigos.
+- **Ayudantes en el grupo:** un [carro de suministros](../units/supply-wagon.md) cura al protegido y a los soldados aliados a menos de 15 m de él cuando están heridos; el [obispo](../units/bishop.md) y Artos también los curan. Un [sacerdote](../units/priest.md) lanza [Bendecir](bless.md) y un [archidruida](../units/arch-druid.md), [Piel de corteza](barkskin.md) sobre el protegido cuando tienen carga suficiente.
+- **Unirse:** las unidades que envías a proteger lo que ya protege uno de tus grupos se unen a él.
+- **Formaciones:** una formación enviada a proteger se pone en Columna y sigue al protegido.
+- **Marca:** el protegido y los soldados aliados a menos de 15 m de él muestran un símbolo de protección cuando das la orden.
+- **Final:** la protección acaba cuando el protegido es destruido.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ Your units stay close to a unit, building or formation and fight the enemy soldi
 
 ## Consejos <!-- #tips -->
 
-- Guard siege engines and supply wagons on the march.
-- Put a Supply Wagon into the guard group: it heals the guarded on the way.
+- Protege las máquinas de asedio y los carros de suministros en marcha.
+- Incluye un carro de suministros en el grupo: cura al protegido por el camino.

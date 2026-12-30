@@ -30,7 +30,7 @@ blueprint: Horde Spewer
 
 ## Función <!-- #role -->
 
-The Spider Demon is a fast Pagan monster from the [Henge](../buildings/henge.md): speed 10, 500 hit points, and an acid spray that burns everything in front of it. It has almost no armour (2 at the front, 0 elsewhere) and no hand-to-hand attack.
+El demonio araña es un monstruo pagano rápido del [círculo de piedras](../buildings/henge.md): velocidad 10, 500 puntos de vida y un chorro de ácido que quema todo lo que tiene delante. Apenas tiene armadura (2 en el frente, 0 en los demás lados) y carece de ataque cuerpo a cuerpo.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -68,26 +68,26 @@ The Spider Demon is a fast Pagan monster from the [Henge](../buildings/henge.md)
 
 ## Habilidades <!-- #abilities -->
 
-- **[Acid Spray](../commands/spew-acid.md):** every enemy unit and building in a cone 45° wide and 35 m long in front of it takes 30 hit points and 50 structure damage. Armour does not count. It sprays from about 30 m.
-- **Acid supply:** a charge bar of 150 that starts full. Each spray costs 25, so 6 sprays from full. It refills by itself at about 1 point a second, and a [Supply Wagon](supply-wagon.md) speeds that up.
-- **[Hold Fire](../commands/hold-fire.md) / [Fire at Will](../commands/fire-at-will.md)** switch automatic spraying off and on.
-- **Demonic:** holy fire does it double damage and [Exorcise Demons](../commands/exorcism.md) works on it. It cannot be turned into a tree by Greengrow.
+- **[Chorro de ácido](../commands/spew-acid.md):** todas las unidades y los edificios enemigos en un cono de 45° de ancho y 35 m de largo delante de él reciben 30 puntos de vida de daño y 50 de daño estructural. La armadura no cuenta. Lanza el chorro desde unos 30 m.
+- **Reserva de ácido:** una barra de carga de 150 que empieza llena. Cada chorro cuesta 25, así que con la barra llena tiene para 6. Se rellena sola a razón de alrededor de 1 punto por segundo, y un [carro de suministros](supply-wagon.md) lo acelera.
+- **[No disparar](../commands/hold-fire.md) / [Disparar a discreción](../commands/fire-at-will.md)** desactivan y activan el chorro automático.
+- **Naturaleza demoníaca:** el fuego sagrado le hace el doble de daño y [Exorcizar demonios](../commands/exorcism.md) funciona contra él. Brote verde no puede convertirlo en árbol.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Packed troops.** 30 to every man in the cone, through any armour: two sprays kill a block of archers or gunners (50 hit points).
-- **Heavy infantry, siege engines and buildings.** Its flat damage ignores their armour, and 50 structure a spray hurts houses and walls. The game rates it well against heavy infantry, cavalry and siege engines.
+- **Tropas apiñadas.** 30 a cada hombre dentro del cono, a través de cualquier armadura: dos chorros matan a un bloque de arqueros o mosqueteros (50 puntos de vida).
+- **Infantería pesada, máquinas de asedio y edificios.** Su daño fijo ignora la armadura, y 50 de daño estructural por chorro se notan en casas y muros. El juego lo considera eficaz contra la infantería pesada, la caballería y las máquinas de asedio.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Elementals**: the game rates them well against it, and they shrug off the rest of your army.
-- **Anything that reaches it.** With armour 2, an arrow does it 13 and a knight 27. Once its acid is spent, it cannot fight back.
-- **[Inquisitors](inquisitor.md)**: 58 a holy flame and up to 200 for an exorcism.
+- **Elementales**: el juego los considera eficaces contra él, y el resto de tu ejército apenas los inmuta.
+- **Todo lo que llegue hasta él.** Con armadura 2, una flecha le hace 13 y un caballero 27. Cuando se le acaba el ácido, no puede defenderse.
+- **[Inquisidores](inquisitor.md)**: 58 por llama sagrada y hasta 200 por exorcismo.
 
 ## Consejos <!-- #tips -->
 
-- Use its speed: run in, spray a dense formation or a block of archers, and run out.
-- Watch the charge bar; with less than 25 it is helpless.
-- Against it, spread your troops and send cavalry while it is out of acid.
+- Aprovecha su velocidad: entra corriendo, rocía una formación densa o un bloque de arqueros y sal corriendo.
+- Vigila la barra de carga; con menos de 25 está indefenso.
+- Contra él, dispersa a tus tropas y manda a la caballería cuando se haya quedado sin ácido.

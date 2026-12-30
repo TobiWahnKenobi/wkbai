@@ -31,7 +31,7 @@ blueprint: Gunner Bayonet
 
 ## Función <!-- #role -->
 
-After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scriptorium](../buildings/scriptorium.md) or the [University](../buildings/university.md), 180 s), every [Gunner](gunner.md) becomes a gunner with a bayonet. It shoots like a gunner but has 80 hit points instead of 50 and armour 5 at the front. With the bayonet fixed it becomes heavy infantry: it cannot shoot, but fights hand to hand with a 35-point blow every 3 seconds and armour 10 at the front.
+Tras la investigación [Bayoneta](../upgrades/upgrade-to-bayonet.md) (en el [scriptorium](../buildings/scriptorium.md) o en la [universidad](../buildings/university.md), 180 s), todos los [mosqueteros](gunner.md) pasan a ser mosqueteros con bayoneta. Dispara como un mosquetero, pero tiene 80 puntos de vida en vez de 50 y armadura 5 en el frente. Con la bayoneta calada se convierte en infantería pesada: no puede disparar, pero lucha cuerpo a cuerpo con un golpe de 35 cada 3 segundos y armadura 10 en el frente.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -85,25 +85,25 @@ After the [Bayonet](../upgrades/upgrade-to-bayonet.md) research (at the [Scripto
 
 ## Habilidades <!-- #abilities -->
 
-- **Musket (bayonet off):** [Fire (Bullet)](../commands/fire-bullet.md), 20 damage about every 4 s, range 70 m, 16 shots, a clear line of sight needed. Bullets go through arrow armour.
-- **[Convert to Bayonet](../commands/convert-to-bayonet.md):** fixes the bayonet. It now fights as heavy infantry and can no longer fire.
-- **[Convert to Gunner](../commands/convert-to-gunner.md):** takes the bayonet off again to shoot.
-- Each change takes as long as the soldier's loading animation.
+- **Mosquete (sin bayoneta):** [Fuego (bala)](../commands/fire-bullet.md), 20 de daño más o menos cada 4 s, alcance 70 m, 16 disparos; necesita una línea de visión despejada. Las balas atraviesan la armadura contra flechas.
+- **[Calar la bayoneta](../commands/convert-to-bayonet.md):** desde ese momento lucha como infantería pesada y ya no puede disparar.
+- **[Quitar la bayoneta](../commands/convert-to-gunner.md):** la retira para volver a disparar.
+- Cada cambio dura lo mismo que la animación de carga del soldado.
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Heavy cavalry, with the bayonet fixed.** 23 a blow to a knight's front, and a knight does it only 19 back. The game rates it well against heavy cavalry, and heavy cavalry that hits it in formation from the front breaks off.
-- **Siege engines and clerics, with the musket**, as the plain gunner: 15 a bullet where arrows do nothing.
+- **Caballería pesada, con la bayoneta calada.** 23 por golpe al frente de un caballero, y el caballero solo le devuelve 19. El juego lo considera eficaz contra la caballería pesada, y la caballería pesada que lo golpea de frente cuando está en formación se aparta.
+- **Máquinas de asedio y clérigos, con el mosquete**, como el mosquetero normal: 15 por bala donde las flechas no hacen nada.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Missiles, with the bayonet fixed.** It can no longer shoot back; the game rates archers and mounted archers well against it.
-- **Light cavalry**: javelin riders and mounted archers keep their distance.
-- **Real heavy infantry in a long melee**: a [Man-at-Arms](pikeman.md) does it 25 a blow.
+- **Proyectiles, con la bayoneta calada.** Ya no puede devolver los disparos; el juego considera eficaces contra él a los arqueros y a los arqueros a caballo.
+- **Caballería ligera**: los lanzadores de jabalina y los arqueros a caballo guardan la distancia.
+- **Verdadera infantería pesada en un cuerpo a cuerpo largo**: un [hombre de armas](pikeman.md) le hace 25 por golpe.
 
 ## Consejos <!-- #tips -->
 
-- Shoot while the enemy approaches, and fix bayonets when cavalry closes in instead of letting the gunners be ridden down.
-- Take bayonets off again once the cavalry is gone: a gunner's bullets are worth more than its blade.
+- Dispara mientras el enemigo se acerca y cala las bayonetas cuando la caballería se eche encima, en vez de dejar que arrolle a los mosqueteros.
+- Quita las bayonetas en cuanto se vaya la caballería: las balas de un mosquetero valen más que su hoja.

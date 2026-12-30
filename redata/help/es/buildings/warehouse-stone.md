@@ -27,19 +27,19 @@ blueprint: Warehouse Stone
 
 ## Función <!-- #role -->
 
-The warehouse stores goods and trains merchants and supply wagons. It needs a Guildhall.
+El almacén guarda mercancías y entrena mercaderes y carros de suministros. Necesita una casa de los gremios.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Store:** peasants and carts deliver here, straight into your stock, as at the Manor. A warehouse near distant work saves long walks.
-- **Trains** merchants and supply wagons.
-- **Losses:** if an enemy destroys it, they take a share of your stock, as with a Manor ([sacks and losses](../mechanics/resources.md#sacks-and-losses)).
+- **Almacén:** los campesinos y las carretas entregan aquí, directamente en tus reservas, como en la casa señorial. Un almacén cerca de un trabajo lejano ahorra largas caminatas.
+- **Entrena** mercaderes y carros de suministros.
+- **Pérdidas:** si un enemigo lo destruye, se lleva una parte de tus reservas, como con una casa señorial ([sacos y pérdidas](../mechanics/resources.md#sacks-and-losses)).
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 800.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 800.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -68,6 +68,6 @@ The warehouse stores goods and trains merchants and supply wagons. It needs a Gu
 
 ## Consejos <!-- #tips -->
 
-- Supply wagons from here keep an army in the field fed and supplied.
-- Research [Logistics](../upgrades/logistics.md) here.
-- Merchants coming back from a Trading Post can deliver here.
+- Los carros de suministros que salen de aquí mantienen alimentado y abastecido a un ejército en campaña.
+- Investiga aquí la [logística](../upgrades/logistics.md).
+- Los mercaderes que vuelven de un puesto comercial pueden entregar aquí.

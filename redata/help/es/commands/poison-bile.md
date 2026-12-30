@@ -12,17 +12,17 @@ translation-of: a4545faf2c13
 
 ## Función <!-- #role -->
 
-One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a ball of bile that leaves a poison cloud, wearing down every unit around where it lands. Press the button and click a target, or right-click the target.
+Uno de los tres ataques a distancia del [gusano de la muerte](../units/infernal-engine.md): una bola de bilis que deja una nube de veneno y va consumiendo a todas las unidades que rodean el lugar donde cae. Pulsa el botón y haz clic en un objetivo, o haz clic derecho sobre él.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** any enemy unit, building or formation.
-- **Range:** 60 m (sight range × 5 m), a little more from high ground. A target further away: the DeathWyrm moves closer first.
-- **Effect:** where the bile lands, every unit within 15 m loses 10 hit points every 3 s. Armour doesn't help, and your own and allied units are hurt too.
-- **Duration:** 8 ticks, about 24 s: up to 80 hit points for a unit that stays in the cloud.
-- **Cost:** 30 mana. The DeathWyrm's mana bar holds 60 and starts empty. It fills by itself, 2 points about every 2 s, and by 10 every 5 s within 25 m of a [Supply Wagon](../units/supply-wagon.md) or a barracks, armoury, fort, Watch Tower, keep, castle or palace (50 m with [Logistics](../upgrades/logistics.md)). The button is greyed out while there is too little.
-- **One shot per order:** the DeathWyrm spits once, then waits for the next order.
-- Giving this order switches [Hold Fire](hold-fire.md) off.
+- **Objetivo:** cualquier unidad, edificio o formación del enemigo.
+- **Alcance:** 60 m (campo de visión × 5 m), un poco más desde terreno elevado. Si el objetivo está más lejos, el gusano de la muerte se acerca primero.
+- **Efecto:** donde cae la bilis, todas las unidades a menos de 15 m pierden 10 puntos de vida cada 3 s. La armadura no sirve de nada, y también daña a tus unidades y a las de tus aliados.
+- **Duración:** 8 pulsos, unos 24 s: hasta 80 puntos de vida para una unidad que se quede en la nube.
+- **Coste:** 30 de maná. La barra de maná del gusano de la muerte es de 60 y empieza vacía. Se recarga sola, 2 puntos cada 2 s aproximadamente, y 10 cada 5 s a menos de 25 m de un [carro de suministros](../units/supply-wagon.md) o de un cuartel, una armería, un fuerte, una torre de vigilancia, un torreón, un castillo o un palacio (50 m con [Logística](../upgrades/logistics.md)). El botón está en gris mientras no hay suficiente.
+- **Un disparo por orden:** el gusano de la muerte escupe una vez y espera la siguiente orden.
+- Dar esta orden desactiva [No disparar](hold-fire.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -35,4 +35,3 @@ One of the [DeathWyrm](../units/infernal-engine.md)'s three ranged attacks: a ba
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

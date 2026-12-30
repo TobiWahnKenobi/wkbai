@@ -31,7 +31,7 @@ blueprint: Archer
 
 ## Función <!-- #role -->
 
-The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](../buildings/barracks-stone.md), no research needed. It shoots 15-point arrows every 3.2 seconds out to 70 m, but has only 50 hit points and armour 2 at the front, 0 at the rear.
+El arquero es el soldado de tiro básico: 60 de comida y 20 de madera en el [cuartel](../buildings/barracks-stone.md), sin investigación previa. Dispara flechas de 15 cada 3,2 segundos hasta 70 m, pero solo tiene 50 puntos de vida y armadura 2 en el frente y 0 en la retaguardia.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -80,29 +80,29 @@ The archer is the basic missile soldier: 60 food and 20 wood at the [Barracks](.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Fire Arrow](../commands/fire-arrow.md):** 15 damage, about one arrow every 3.2 s, range 70 m. When it cannot see its target directly it lobs the arrow over walls and hills, less accurately.
-- **Ammunition:** 6 arrows. Ammunition comes back by itself at about 1 point a second, and faster within 25 m of a [Supply Wagon](supply-wagon.md) (50 m after [Logistics](../upgrades/logistics.md)). One arrow takes about 14 s to come back on its own.
-- **Flaming arrows.** After [Flaming Arrow](../upgrades/flaming-arrow.md) (at the [Guildhall](../buildings/guildhall-stone.md)), archers shoot burning arrows by themselves at buildings, ships and explosive carts. A burning arrow uses two arrows' worth of ammunition. A building it hits may catch fire, depending on its fire proofing, and fire spreads to buildings within 25 m.
-- **[Skirmish](../commands/skirmish-mode.md):** steps back to 30 m from approaching enemies, shooting as it goes.
-- **[Take Cart](../commands/take-cart.md)** and **[Eat Carrion](../commands/eat-carrion.md)** (a hurt archer can eat mutton).
+- **[Disparar una flecha](../commands/fire-arrow.md):** 15 de daño, más o menos una flecha cada 3,2 s, alcance 70 m. Cuando no ve directamente a su objetivo, lanza la flecha en parábola por encima de muros y colinas, con menos puntería.
+- **Munición:** 6 flechas. La munición se repone sola a razón de alrededor de 1 punto por segundo, y más deprisa a menos de 25 m de un [carro de suministros](supply-wagon.md) (50 m con [Logística](../upgrades/logistics.md)). Una flecha tarda unos 14 s en reponerse sola.
+- **Flechas incendiarias.** Tras investigar [Flechas incendiarias](../upgrades/flaming-arrow.md) (en la [casa de los gremios](../buildings/guildhall-stone.md)), los arqueros disparan por sí solos flechas encendidas a los edificios, los barcos y las carretas explosivas. Una flecha encendida gasta la munición de dos. El edificio alcanzado puede arder, según su protección contra el fuego, y el fuego se propaga a los edificios a menos de 25 m.
+- **[Hostigar](../commands/skirmish-mode.md):** retrocede hasta 30 m de los enemigos que se acercan, sin dejar de disparar.
+- **[Tomar la carreta](../commands/take-cart.md)** y **[Comer carroña](../commands/eat-carrion.md)** (un arquero herido puede comer carne de oveja).
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Unarmoured troops.** An arrow does 14 to a peasant or a javelin rider, 13 to an archer or a gunner, 13 to a mounted huntress.
-- **Gunners**: the game rates archers better against gunners than the other way round, and archers can shoot over cover, which gunners cannot.
-- **Cavalry from the side or behind**: 10 into a knight's flank, 14 into its rear, against 3 at the front.
+- **Tropas sin armadura.** Una flecha hace 14 a un campesino o a un lanzador de jabalina, 13 a un arquero o a un mosquetero y 13 a una cazadora a caballo.
+- **Mosqueteros**: el juego considera más eficaces a los arqueros contra los mosqueteros que al revés, y los arqueros pueden disparar por encima de los obstáculos; los mosqueteros, no.
+- **Caballería por el costado o por detrás**: 10 en el flanco de un caballero y 14 en su retaguardia, frente a 3 en el frente.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Armour from the front.** A knight's front takes 3, a [Man-at-Arms](pikeman.md) 3, an [Imperial Pikeman](man-at-arms.md) 1.
-- **Anything with arrow armour.** Siege engines, clerics, supply wagons, elementals, the Behemoth, Abaddon and the Archangel take only a quarter of an arrow's damage: against a mangonel's front that is nothing.
-- **Heavy cavalry.** A knight kills an archer in two blows (27 each); every kind of heavy cavalry is rated well against archers.
+- **La armadura frontal.** El frente de un caballero recibe 3, el de un [hombre de armas](pikeman.md) 3 y el de un [piquero imperial](man-at-arms.md) 1.
+- **Todo lo que tenga armadura contra flechas.** Las máquinas de asedio, los clérigos, los carros de suministros, los elementales, el Behemot, Abadón y el Arcángel solo reciben una cuarta parte del daño de una flecha: contra el frente de un mangonel eso es nada.
+- **Caballería pesada.** Un caballero mata a un arquero en dos golpes (27 cada uno); el juego considera eficaz contra los arqueros a toda la caballería pesada.
 
 ## Consejos <!-- #tips -->
 
-- Put archers behind spearmen or pikemen and let them shoot over the line.
-- Aim at flanks and rears; from the front, armoured troops barely notice arrows.
-- Keep a Supply Wagon near them in long fights; 6 arrows run out fast.
-- Use gunners or engines, not archers, against siege weapons.
+- Coloca a los arqueros detrás de lanceros o piqueros y deja que disparen por encima de la línea.
+- Apunta a los flancos y a la retaguardia; de frente, las tropas con armadura apenas notan las flechas.
+- En los combates largos, ten cerca un carro de suministros: 6 flechas se acaban pronto.
+- Contra las armas de asedio usa mosqueteros o máquinas, no arqueros.

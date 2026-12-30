@@ -12,16 +12,16 @@ translation-of: 59730dc58a64
 
 ## Función <!-- #role -->
 
-Sets the selected soldiers to go after enemies that shoot at them. Most soldiers start without it, on [Stand your Ground](passivity.md); the [Barbarian](../units/barbarian.md), the [Gibbering Horde](../units/gibbering-horde.md) and the [Vandavar Barbarian](../units/vandavar.md) start with it on. The button shows while a unit stands its ground; pressed, it swaps to the Stand your Ground button.
+Hace que los soldados seleccionados vayan a por los enemigos que les disparan. La mayoría de los soldados empiezan sin esta actitud, en [Mantener la posición](passivity.md); el [bárbaro](../units/barbarian.md), la [horda aullante](../units/gibbering-horde.md) y el [bárbaro vandavar](../units/vandavar.md) empiezan con ella activada. El botón aparece mientras la unidad mantiene la posición; al pulsarlo, lo sustituye el botón Mantener la posición.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Effect:** a hand-to-hand unit hit by an arrow, a bullet, a thrown stone or a spew attack charges whoever shot it.
-- **Enemies passing by:** an idle hand-to-hand unit set to Attack at Will, not in a formation or an army, goes for the nearest enemy soldier it can reach within its sight (10 to 30 m). wkbai's rule: in the original, only enemies within a few metres set it off.
-- **The button's hint** says the setting: "Attack at will: off - click to turn on" on the red fist, "on - click to turn off" on the Stand your Ground button.
-- **Friends join in:** your other soldiers set to Attack at Will within 20 m, not in a formation or a group, join the charge. The charge also takes on the enemy soldiers within 20 m of the shooter.
-- **In a formation:** the formation is told it is under attack and deals with the shooter as a body.
-- **Close combat:** units fight back when struck hand to hand whatever the setting; this one only decides what they do about missile fire.
+- **Efecto:** una unidad cuerpo a cuerpo alcanzada por una flecha, una bala, una piedra o un escupitajo carga contra quien le ha disparado.
+- **Enemigos que pasan cerca:** una unidad cuerpo a cuerpo ociosa con Atacar a discreción, que no esté en una formación ni en un ejército, va a por el soldado enemigo más cercano al que pueda llegar dentro de su campo de visión (de 10 a 30 m). Es una regla de wkbai: en el original, solo reaccionaba ante enemigos a unos pocos metros.
+- **La descripción emergente del botón** indica el ajuste: «Atacar a discreción: desactivado – haz clic para activarlo» en el puño rojo, «activado – haz clic para desactivarlo» en el botón Mantener la posición.
+- **Los compañeros se suman:** tus demás soldados con Atacar a discreción a menos de 20 m, si no están en una formación ni en un grupo, se unen a la carga. La carga también se enfrenta a los soldados enemigos a menos de 20 m del tirador.
+- **En una formación:** la formación recibe el aviso de que la atacan y se ocupa del tirador en bloque.
+- **Cuerpo a cuerpo:** las unidades siempre se defienden cuando las golpean cuerpo a cuerpo, sea cual sea el ajuste; este solo decide qué hacen ante los disparos.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,5 +37,5 @@ Sets the selected soldiers to go after enemies that shoot at them. Most soldiers
 
 ## Consejos <!-- #tips -->
 
-- Good for a defending army that should react without being told.
-- Leave it off for a line that must hold: enemy archers could lure your infantry out of it.
+- Va bien para un ejército defensor que deba reaccionar sin que se lo digas.
+- Déjalo desactivado en una línea que tenga que aguantar: los arqueros enemigos podrían sacar de ella a tu infantería.

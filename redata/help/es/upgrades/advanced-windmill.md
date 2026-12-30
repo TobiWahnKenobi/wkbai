@@ -21,7 +21,7 @@ translation-of: 34701c5b3e18
 
 ## Función <!-- #role -->
 
-A University research that improves the [Windmill](../buildings/windmill.md).
+Investigación de la universidad que mejora el [molino de viento](../buildings/windmill.md).
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ A University research that improves the [Windmill](../buildings/windmill.md).
 
 ## Consejos <!-- #tips -->
 
-- Worth it when food is what holds you back.
+- Merece la pena cuando lo que te frena es la comida.

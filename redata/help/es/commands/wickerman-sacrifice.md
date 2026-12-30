@@ -8,13 +8,13 @@ translation-of: 632f4828f886
 
 ## Función <!-- #role -->
 
-A peasant gives its life to speed up one of the rites: [Summon the Fomorians](../upgrades/sacrifice-for-the-formorians.md) at the Temple of the Moon, [Blessings of the Goddess](../upgrades/sacrifice-for-fertility.md) at the Sacred Grove or [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) at the Wickerman. The [Witch Hunt](../upgrades/malleus-maleficarum.md) research takes sacrifices too.
+Un campesino da su vida para acelerar uno de los ritos: [Invocar a los fomorianos](../upgrades/sacrifice-for-the-formorians.md) en el Templo de la Luna, [Bendiciones de la Diosa](../upgrades/sacrifice-for-fertility.md) en la arboleda sagrada o [Invocar a Abadón](../upgrades/sacrifice-for-abaddon.md) en el Hombre de mimbre. La investigación [Caza de brujas](../upgrades/malleus-maleficarum.md) también admite sacrificios.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** your building while it performs one of these rites. Right-click it with peasants selected; the cursor changes only over a building that asks for a sacrifice.
-- **Effect:** each peasant walks to a spot 8 to 12 m in front of the building and dances. Each dance cuts 10 s off the rite (a rite otherwise advances one second at a time), and the peasant goes up in flames and dies 3 s later.
-- **Limits:** peasants who arrive after the rite is complete simply stop. Possessed peasants can be sacrificed too.
+- **Objetivo:** un edificio tuyo mientras celebra uno de estos ritos. Haz clic derecho en él con campesinos seleccionados; el cursor solo cambia sobre un edificio que pide un sacrificio.
+- **Efecto:** cada campesino va a un punto entre 8 y 12 m por delante del edificio y baila. Cada baile acorta el rito 10 s (que, si no, avanza segundo a segundo); el campesino arde en llamas y muere 3 s después.
+- **Límites:** los campesinos que llegan cuando el rito ya ha terminado simplemente se detienen. Los campesinos poseídos también se pueden sacrificar.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -28,4 +28,3 @@ A peasant gives its life to speed up one of the rites: [Summon the Fomorians](..
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

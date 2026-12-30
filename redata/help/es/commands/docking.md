@@ -20,14 +20,14 @@ translation-of: c42f73c4af70
 
 ## Función <!-- #role -->
 
-Sends a damaged ship to a [Dock](../buildings/dock-wood.md), where it is repaired. Right-click the Dock; the cursor shows the repair sign while the ship is damaged.
+Envía un barco dañado a un [puerto](../buildings/dock-wood.md), donde lo reparan. Haz clic derecho en el puerto; el cursor muestra el símbolo de reparación mientras el barco esté dañado.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a Dock of yours or of an ally.
-- **Range:** the ship sails to within 25 m of the Dock.
-- **Repair:** 10 hit points every second, for 1 wood each, until the ship is whole. Without wood it waits.
-- **Who:** every ship: the [Cog](../units/cog.md), [Corsair](../units/arrow-boat.md), [Fire Boat](../units/fire-boat.md), [Carrack](../units/mangonel-boat.md) and [Galleass](../units/bombard-boat.md).
+- **Objetivo:** un puerto tuyo o de un aliado.
+- **Alcance:** el barco navega hasta menos de 25 m del puerto.
+- **Reparación:** 10 puntos de vida por segundo, a 1 de madera cada uno, hasta que el barco está entero. Sin madera, espera.
+- **Quién:** todos los barcos: la [coca](../units/cog.md), el [corsario](../units/arrow-boat.md), el [brulote](../units/fire-boat.md), la [carraca](../units/mangonel-boat.md) y la [galeaza](../units/bombard-boat.md).
 
 ## Disponible en <!-- #offered-by -->
 

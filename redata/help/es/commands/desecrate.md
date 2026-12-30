@@ -8,14 +8,14 @@ translation-of: 749ad1bda5ce
 
 ## Función <!-- #role -->
 
-The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/cathedral-stone.md) and empties its store of piety, which the [Bishop](../units/bishop.md) needs for his acts of God (such as [Inflict Lightning](inflict-lightning.md)).
+El [súcubo](../units/succubus.md) profana una [catedral](../buildings/cathedral-stone.md) enemiga y vacía su reserva de devoción, que el [obispo](../units/bishop.md) necesita para sus Actos de Dios (como [Lanzar rayo](inflict-lightning.md)).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy Cathedral. Right-click it with a succubus selected; the cursor changes over an enemy Cathedral.
-- **Range:** she walks up to it (within 5 m).
-- **Effect:** when her spell ends, the Cathedral's piety bar drops to zero. A Cathedral only gathers piety after the [Crusade](../upgrades/crusade.md) research.
-- **Cost:** free: it uses no mana.
+- **Objetivo:** una catedral enemiga. Haz clic derecho en ella con un súcubo seleccionado; el cursor cambia sobre una catedral enemiga.
+- **Alcance:** se acerca hasta ella (a menos de 5 m).
+- **Efecto:** cuando termina el hechizo, la barra de devoción de la catedral cae a cero. Una catedral solo acumula devoción una vez investigada la [Cruzada](../upgrades/crusade.md).
+- **Coste:** ninguno: no gasta maná.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ The [Succubus](../units/succubus.md) defiles an enemy [Cathedral](../buildings/c
 
 ## Consejos <!-- #tips -->
 
-- Do it just before you attack: the bishop then has nothing to strike back with until the bar fills again.
+- Hazlo justo antes de atacar: así el obispo no tiene con qué responder hasta que la barra se vuelva a llenar.

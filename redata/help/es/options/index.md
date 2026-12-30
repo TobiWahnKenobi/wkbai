@@ -1,59 +1,59 @@
 ---
-title: Options
+title: Opciones
 order: 30
 translation-of: 67ac7608e9a7
 ---
 
-# Options <!-- #options -->
+# Opciones <!-- #options -->
 
-wkbai's settings: graphics, controls and keys, the interface, sound, the display, online play and agent control. Every setting has its own entry in these pages, with what it does, its range and its default, and for graphics what it costs.
+Los ajustes de wkbai: gráficos, controles y teclas, interfaz, sonido, pantalla, juego en línea y control por agente. Cada ajuste tiene su propia entrada en estas páginas: qué hace, entre qué valores se mueve, cuál es el predeterminado y, en los gráficos, cuánto cuesta.
 
-![The Options screen, Graphics > View and fog](shot:options-view)
+![La pantalla Opciones, Gráficos > Visión y niebla](shot:options-view)
 
-> wkbai: wkbai's other windows (Statistics, Timeline, the map editor's panels, the environment panel and the developer windows) are drawn in Warrior Kings' colours: dark brown windows, bronze title bars, tabs and buttons, gold check marks and sliders, and parchment text.
+> wkbai: las demás ventanas de wkbai (Estadísticas, Cronología, los paneles del editor de mapas, el panel del entorno y las ventanas de desarrollo) usan los colores de Warrior Kings: ventanas marrón oscuro, barras de título, pestañas y botones de bronce, marcas de verificación y controles deslizantes dorados y texto color pergamino.
 
-## Opening the options <!-- #opening-the-options -->
+## Abrir las opciones <!-- #opening-the-options -->
 
-- **From the main menu:** Options.
-- **In a game:** Esc, then Options, or **F10** at any time (the key [`openOptions`](help:key/openOptions) can be changed). The game stays open behind, and most changes show at once.
+- **Desde el menú principal:** Opciones.
+- **En una partida:** Esc y luego Opciones, o **F10** en cualquier momento (la tecla [`openOptions`](help:key/openOptions) se puede cambiar). La partida sigue abierta detrás y la mayoría de los cambios se ven al momento.
 
-## The tabs <!-- #the-tabs -->
+## Las pestañas <!-- #the-tabs -->
 
-The top row of tabs holds the groups; Graphics, Controls and Sound have a second row with their pages.
+La fila superior de pestañas contiene los grupos; Gráficos, Controles y Sonido tienen una segunda fila con sus páginas.
 
-| Tab | Pages |
+| Pestaña | Páginas |
 |---|---|
-| **Graphics** | [Quality](graphics/quality.md), [View and fog](graphics/view-fog.md), [Sky and weather](graphics/sky-weather.md), [Shadows and light](graphics/shadows-light.md), [Water](graphics/water.md), [Terrain and grass](graphics/terrain-grass.md), [Models](graphics/models.md), [Picture](graphics/picture.md), [Anti-aliasing](graphics/anti-aliasing.md), [Effects](graphics/effects.md) |
-| **Controls** | [Keyboard](controls/keyboard.md), [Mouse](controls/mouse.md), [Camera](controls/camera.md) |
-| **Interface** | [Interface](interface.md) |
-| **Sound** | [General](sound.md), [Ambience](ambience.md) |
-| **System** | [System](system.md) |
-| **Online** | [Online](online.md) |
-| **Agent control** | [Agent control](agent-control.md) |
+| **Gráficos** | [Calidad](graphics/quality.md), [Visión y niebla](graphics/view-fog.md), [Cielo y tiempo](graphics/sky-weather.md), [Sombras y luz](graphics/shadows-light.md), [Agua](graphics/water.md), [Terreno y hierba](graphics/terrain-grass.md), [Modelos](graphics/models.md), [Imagen](graphics/picture.md), [Suavizado de bordes](graphics/anti-aliasing.md), [Efectos](graphics/effects.md) |
+| **Controles** | [Teclado](controls/keyboard.md), [Ratón](controls/mouse.md), [Cámara](controls/camera.md) |
+| **Interfaz** | [Interfaz](interface.md) |
+| **Sonido** | [General](sound.md), [Ambiente](ambience.md) |
+| **Sistema** | [Sistema](system.md) |
+| **En línea** | [En línea](online.md) |
+| **Control por agente** | [Control por agente](agent-control.md) |
 
-Each group remembers the page you had open in it. Some settings have no place in the menus at all; they are listed in [settings without a menu](config-file.md).
+Cada grupo recuerda la página que tenías abierta en él. Algunos ajustes no tienen sitio en los menús; están en [ajustes sin menú](config-file.md).
 
-## The kinds of setting <!-- #the-kinds-of-setting -->
+## Los tipos de ajuste <!-- #the-kinds-of-setting -->
 
-- **On / Off:** a button that switches the setting.
-- **Choice:** a button showing the current choice; each click takes the next one, and after the last comes the first again.
-- **Slider:** drag the knob; the value is shown after it.
-- **Text:** a field to type in; a grey hint shows while it is empty, and the default applies then.
-- **Greyed out:** a setting that has no effect with the others as they are (its entry says what it needs).
-- **(after a restart):** the setting is saved with OK, but takes effect the next time wkbai starts.
-- **More than fits:** a scrollbar along the page's right edge: drag it, click the track to jump there, or use the mouse wheel.
+- **Activado / Desactivado:** un botón que activa o desactiva el ajuste.
+- **Selección:** un botón que muestra la opción actual; cada clic pasa a la siguiente, y tras la última vuelve la primera.
+- **Control deslizante:** arrastra el tirador; el valor se muestra a continuación.
+- **Texto:** un campo para escribir; mientras está vacío muestra una indicación en gris y se aplica el valor predeterminado.
+- **En gris:** un ajuste que no tiene efecto con los demás tal como están (su entrada dice qué necesita).
+- **(tras reiniciar):** el ajuste se guarda con Aceptar, pero surte efecto la próxima vez que se inicia wkbai.
+- **Más de lo que cabe:** una barra de desplazamiento en el borde derecho de la página: arrástrala, haz clic en ella para saltar a ese punto o usa la rueda del ratón.
 
-## OK and Cancel <!-- #ok-and-cancel -->
+## Aceptar y Cancelar <!-- #ok-and-cancel -->
 
-- **OK** saves every change to the settings file `wkconfig.json` and applies those that need it, such as the sound volumes, the Extend map and the online settings.
-- **Cancel** (or Esc) puts every setting back as it was when you opened the Options, keys included.
+- **Aceptar** guarda todos los cambios en el archivo de ajustes `wkconfig.json` y aplica los que lo necesitan, como los volúmenes de sonido, Ampliar el mapa y los ajustes en línea.
+- **Cancelar** (o Esc) deja todos los ajustes como estaban cuando abriste las Opciones, teclas incluidas.
 
-## Default <!-- #default -->
+## Predeterminado <!-- #default -->
 
-On every Graphics page except Quality, the **Default** button at the bottom left puts that page's settings back to wkbai's defaults. Those are not the settings of your [graphics quality](graphics/quality.md): to get these back, choose the quality again. The other pages are left as they are. OK keeps the change; Cancel undoes it with the rest.
+En todas las páginas de Gráficos salvo Calidad, el botón **Predeterminado**, abajo a la izquierda, devuelve los ajustes de esa página a los valores predeterminados de wkbai. No son los ajustes de tu [calidad gráfica](graphics/quality.md): para recuperar estos, vuelve a elegir la calidad. Las demás páginas se quedan como están. Aceptar conserva el cambio; Cancelar lo deshace junto con el resto.
 
-## Where to start with graphics <!-- #where-to-start-with-graphics -->
+## Por dónde empezar con los gráficos <!-- #where-to-start-with-graphics -->
 
-See [Graphics](graphics/index.md) for what each page does, which settings cost the most, and what to turn down on a slower computer.
+En [Gráficos](graphics/index.md) verás qué hace cada página, qué ajustes cuestan más y qué reducir en un equipo más lento.
 
-> wkbai: the original's Options have a handful of settings on a few pages. wkbai's are its own, many times more, drawn with the original's sliders and buttons. The original's own switches that still matter (Camera Snapping, Single click selects all units, 3D Sound) are here too.
+> wkbai: las Opciones del original tienen un puñado de ajustes en unas pocas páginas. Las de wkbai son propias y tienen muchísimos más, dibujadas con los controles deslizantes y los botones del original. Los interruptores del original que siguen teniendo sentido (Ajuste automático de la cámara, Un solo clic selecciona todas las unidades, Sonido 3D) también están aquí.

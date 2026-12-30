@@ -12,14 +12,14 @@ translation-of: a0153a7f849f
 
 ## Función <!-- #role -->
 
-The sapper's way of speeding up a line of [Palings](../buildings/palings.md) that is still being put up. Despite the name, it doesn't mend damaged siege engines.
+Así acelera el zapador una [cerca de estacas](../buildings/palings.md) que aún se está levantando. A pesar del nombre, no arregla máquinas de asedio dañadas.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an unfinished line of Palings of yours or an ally's. The cursor shows the repair cursor only over one.
-- **Speed:** a fixed share each second; one sapper alone finishes a piece in 5 s.
-- **Cost:** none.
-- **When it ends:** when the piece is whole, the sapper stops.
+- **Objetivo:** una cerca de estacas sin terminar, tuya o de un aliado. El cursor muestra el símbolo de reparar solo sobre ellas.
+- **Velocidad:** una parte fija cada segundo; un zapador solo termina un tramo en 5 s.
+- **Coste:** ninguno.
+- **Final:** cuando el tramo está completo, el zapador se detiene.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,3 @@ The sapper's way of speeding up a line of [Palings](../buildings/palings.md) tha
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

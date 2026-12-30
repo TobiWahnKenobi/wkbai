@@ -1,42 +1,42 @@
 ---
-title: Tutorials
+title: Tutoriales
 order: 60
 translation-of: f4464bd81b9e
 ---
 
-# Tutorials <!-- #tutorials -->
+# Tutoriales <!-- #tutorials -->
 
-Five guided games that teach Warrior Kings step by step. Each button starts its level at once; text windows in the game explain what to do next.
+Cinco partidas guiadas que enseñan Warrior Kings paso a paso. Cada botón empieza su nivel enseguida; durante la partida, unas ventanas de texto explican qué hacer a continuación.
 
-![The Tutorials screen](shot:frontend-tutorial)
+![La pantalla Tutoriales](shot:frontend-tutorial)
 
-## Interactive Tutorial <!-- #interactive-tutorial -->
+## Tutorial interactivo <!-- #interactive-tutorial -->
 
-The place to begin: the controls, from the camera to selecting units and giving orders.
+El mejor sitio para empezar: los controles, desde la cámara hasta la selección de unidades y las órdenes.
 
-## Basic Economy <!-- #basic-economy -->
+## Economía básica <!-- #basic-economy -->
 
-The first steps of running a town: peasants gathering food, wood and gold.
+Los primeros pasos para llevar una ciudad: campesinos que recogen comida, madera y oro.
 
-## Advanced Economy <!-- #advanced-economy -->
+## Economía avanzada <!-- #advanced-economy -->
 
-More of the town's buildings, and how to make it grow.
+Más edificios de la ciudad y cómo hacerla crecer.
 
-## Basic Military <!-- #basic-military -->
+## Combate básico <!-- #basic-military -->
 
-Training soldiers and leading them into a fight.
+Entrenar soldados y llevarlos al combate.
 
-## Advanced Military <!-- #advanced-military -->
+## Combate avanzado <!-- #advanced-military -->
 
-More of warfare: larger armies and how to use them.
+Más sobre el arte de la guerra: ejércitos más grandes y cómo usarlos.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Returns to the [main menu](main.md).
+Vuelve al [menú principal](main.md).
 
 ## Consejos <!-- #tips -->
 
-- In a tutorial, the in-game menu's Restart Level starts the lesson from the beginning.
-- A lesson's last page can take you straight to the next lesson, or back to the main menu.
+- En un tutorial, Reiniciar nivel, en el menú de la partida, vuelve a empezar la lección desde el principio.
+- La última página de una lección puede llevarte directamente a la lección siguiente o de vuelta al menú principal.
 
-> wkbai: the lessons are the original game's own levels and scripts, run as the original runs them.
+> wkbai: las lecciones son los niveles y scripts del propio juego original, y se ejecutan como en él.

@@ -27,19 +27,19 @@ blueprint: University
 
 ## Función <!-- #role -->
 
-The university is the Renaissance centre of research: bombards, rocketry, espionage, the bayonet and the advanced mills. It is expensive (1000 wood, 400 gold) and is hidden on the pure paths.
+La universidad es el centro de investigación renacentista: bombardas, cohetes de guerra, espionaje, la bayoneta y los molinos avanzados. Es cara (1000 de madera, 400 de oro) y no aparece en las sendas puras.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Research:** the Bombard Upgrade, rocketry, espionage, the bayonet and the advanced mills (see the list below).
-- **Renaissance Palace:** finishing it turns your Castle into the Renaissance Palace.
+- **Investigación:** la bombarda, los cohetes de guerra, el espionaje, la bayoneta y los molinos avanzados (consulta la lista de abajo).
+- **Palacio renacentista:** al terminarla, tu castillo se convierte en el palacio renacentista.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -69,5 +69,5 @@ The university is the Renaissance centre of research: bombards, rocketry, espion
 
 ## Consejos <!-- #tips -->
 
-- Building it unlocks [gunners](../units/gunner.md) at once. Bombards and Galleasses need the [Bombard Upgrade](../upgrades/gunpowder.md).
-- Finishing it also turns your Castle into the Renaissance Palace.
+- Al construirla obtienes acceso inmediato a los [mosqueteros](../units/gunner.md). Las bombardas y las galeazas necesitan la [investigación de la bombarda](../upgrades/gunpowder.md).
+- Al terminarla, además, tu castillo se convierte en el palacio renacentista.

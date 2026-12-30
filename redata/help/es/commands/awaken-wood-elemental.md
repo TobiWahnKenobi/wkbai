@@ -8,16 +8,16 @@ translation-of: 57748c290cc0
 
 ## Función <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) wakes a tree and turns it into a [Wood Elemental](../units/wood-elemental.md) that fights for you.
+El [archidruida](../units/arch-druid.md) despierta un árbol y lo convierte en un [elemental de madera](../units/wood-elemental.md) que combate para ti.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a standing tree (pine or broadleaf). Right-click it; the cursor changes over a tree when he has enough mana.
-- **Range:** he walks up to it (within 5 m).
-- **Effect:** the tree shrinks away over about 15 s, and the elemental rises in its place.
-- **Cost:** 75 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see Upkeep below). Supply wagons don't refill it.
-- **Upkeep:** while it lives, his bar refills a quarter slower (1.5 instead of 2 every 1.9 s). The full rate comes back when it dies. A stone elemental slows the refill by 0.66 and a gold one by 1, so with enough elementals his bar stops filling.
-- **Limits:** if the arch druid dies, his wood elementals turn back into trees.
+- **Objetivo:** un árbol en pie (pino o frondosa). Haz clic derecho en él; el cursor cambia al pasar por encima de un árbol si el archidruida tiene maná suficiente.
+- **Alcance:** se acerca hasta él (a menos de 5 m).
+- **Efecto:** el árbol se encoge hasta desaparecer en unos 15 s y en su lugar se alza el elemental.
+- **Coste:** 75 de maná. La barra de maná del archidruida es de 200. Se recarga 2 cada 1,9 s (unos 3 minutos de vacía a llena), menos mientras vivan sus elementales (véase Mantenimiento más abajo). Los carros de suministros no la recargan.
+- **Mantenimiento:** mientras vive el elemental, la barra del archidruida se recarga una cuarta parte más despacio (1,5 en vez de 2 cada 1,9 s). Cuando muere, vuelve al ritmo normal. Un elemental de piedra resta 0,66 a la recarga y uno de oro, 1, así que con suficientes elementales la barra deja de llenarse.
+- **Límites:** si el archidruida muere, sus elementales de madera vuelven a ser árboles.
 
 ## Disponible en <!-- #offered-by -->
 

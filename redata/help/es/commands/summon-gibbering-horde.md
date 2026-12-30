@@ -12,16 +12,16 @@ translation-of: e5b17946ad0f
 
 ## Función <!-- #role -->
 
-The [High Priestess](../units/high-priestess.md) turns an enemy unit into a pack of [Gibbering Horde](../units/gibbering-horde.md) creatures that fight for you.
+La [suma sacerdotisa](../units/high-priestess.md) convierte a una unidad enemiga en una manada de criaturas de la [horda aullante](../units/gibbering-horde.md) que luchan por ti.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy unit that can be turned: peasants, militia, merchants, monks, spies, scouts, sappers, mercenaries, barbarians, and the lighter soldiers of the three paths (such as the Spearman, Archer, Knight or Warrioress of the Dawn). The cursor changes only over these.
-- **Range:** 60 m.
-- **Effect:** the target is held still for a moment, then dies, and one Gibbering Horde creature appears for every 10 hit points it had left (8 from a healthy peasant), one every half second, around the spot.
-- **Cost:** 60 mana, the whole bar. The high priestess's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.
-- **Limits:** you need room for more than 2 units under your population limit (see [the population limit](../mechanics/population-and-food.md#the-population-limit)); without it nothing happens. The creatures count towards your population.
-- **Counter:** if an enemy [Monk](../units/monk.md), [Inquisitor](../units/inquisitor.md), [Arch Druid](../units/arch-druid.md) or [High Priestess](../units/high-priestess.md) stands within 50 m of the target, the spell fizzles and the 60 mana are lost.
+- **Objetivo:** una unidad enemiga que se pueda transformar: campesinos, milicia, mercaderes, monjes, espías, exploradores, zapadores, mercenarios, bárbaros y los soldados más ligeros de las tres sendas (como el lancero, el arquero, el caballero o la guerrera del alba). El cursor solo cambia sobre ellos.
+- **Alcance:** 60 m.
+- **Efecto:** el objetivo queda inmóvil un momento y muere; alrededor del lugar aparece una criatura de la horda aullante por cada 10 puntos de vida que le quedaban (8 si era un campesino sano), una cada medio segundo.
+- **Coste:** 60 de maná, la barra entera. La barra de maná de la suma sacerdotisa es de 60 y se recarga 2 cada 1,9 s (cerca de un minuto de vacía a llena). Los carros de suministros no la recargan.
+- **Límites:** necesitas sitio para más de 2 unidades por debajo de tu límite de población (véase [el límite de población](../mechanics/population-and-food.md#the-population-limit)); sin él, no ocurre nada. Las criaturas cuentan para tu población.
+- **Contramedida:** si hay un [monje](../units/monk.md), un [inquisidor](../units/inquisitor.md), un [archidruida](../units/arch-druid.md) o una [suma sacerdotisa](../units/high-priestess.md) del enemigo a menos de 50 m del objetivo, el hechizo fracasa y se pierden los 60 de maná.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -37,4 +37,4 @@ The [High Priestess](../units/high-priestess.md) turns an enemy unit into a pack
 
 ## Consejos <!-- #tips -->
 
-- Pick a healthy target: the more hit points it has, the bigger the horde.
+- Elige un objetivo sano: cuantos más puntos de vida tenga, mayor será la horda.

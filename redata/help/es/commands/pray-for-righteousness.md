@@ -12,23 +12,23 @@ translation-of: 9b8a5f1dd505
 
 ## Función <!-- #role -->
 
-A holy man prays at a [Cathedral](../buildings/cathedral-stone.md) to fill its piety faster, the store that pays for the [Bishop](../units/bishop.md)'s Acts of God. At a [Statue of the Archangel](../buildings/michael-statue.md) that is making its [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md), the prayers bring the Archangel sooner.
+Un clérigo reza en una [catedral](../buildings/cathedral-stone.md) para llenar más deprisa su devoción, la reserva con la que se pagan los Actos de Dios del [obispo](../units/bishop.md). En una [estatua del Arcángel](../buildings/michael-statue.md) que está realizando su sacrificio para [Invocar al Arcángel](../upgrades/sacrifice-for-michael.md), las oraciones hacen que el Arcángel llegue antes.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** right-click a Cathedral of yours or an ally's, or a Statue of the Archangel during its sacrifice, with a [Priest](../units/priest.md), [Bishop](../units/bishop.md) or [Inquisitor](../units/inquisitor.md) selected (the prayer cursor shows). On a building that trains holy men, the button sends each new one there (see [A building's new units](../controls/orders.md#a-buildings-new-units)).
-- **Range:** he stands right beside the building.
-- **Effect:** every 1.1 s he adds piety: a priest 0.3, a bishop 0.6, an inquisitor 1. At the statue the same amount goes into the sacrifice's progress.
-- **Limits:** any number of holy men can pray at one building. Prayers stop counting while the bar is full; the holy man stays until you give him another order.
-- **Cost:** none.
+- **Cómo darla:** haz clic derecho en una catedral tuya o de un aliado, o en una estatua del Arcángel durante su sacrificio, con un [sacerdote](../units/priest.md), un [obispo](../units/bishop.md) o un [inquisidor](../units/inquisitor.md) seleccionado (el cursor muestra el símbolo de rezar). En un edificio que entrena clérigos, el botón envía allí a cada uno nuevo (véase [Las unidades nuevas de un edificio](../controls/orders.md#a-buildings-new-units)).
+- **Alcance:** se coloca justo al lado del edificio.
+- **Efecto:** cada 1,1 s añade devoción: un sacerdote, 0,3; un obispo, 0,6; un inquisidor, 1. En la estatua, la misma cantidad hace avanzar el sacrificio.
+- **Límites:** en un mismo edificio puede rezar cualquier número de clérigos. Las oraciones dejan de contar mientras la barra está llena; el clérigo se queda hasta que le das otra orden.
+- **Coste:** ninguno.
 
-## Piety <!-- #piety -->
+## Devoción <!-- #piety -->
 
-The Acts of God (the bishop's [Visions](inflict-vision.md), [Blindness](inflict-blindness.md), [Plague](inflict-plague.md), [Fimbulwinter](inflict-fimblewinter.md), [Earthquake](inflict-earthquake.md), [Lightning](inflict-lightning.md), [Wrath of Heaven](inflict-firestorm.md) and [Wormwood](inflict-wormwood.md)) are paid from the piety of all the Cathedrals of you and your allies together. Each Cathedral pays its share of the cost, in proportion to what it holds.
+Los Actos de Dios (los del obispo: [Visiones](inflict-vision.md), [Ceguera](inflict-blindness.md), [Peste](inflict-plague.md), [Fimbulvetr](inflict-fimblewinter.md), [Terremoto](inflict-earthquake.md), [Rayo](inflict-lightning.md), [Ira del Cielo](inflict-firestorm.md) y [Ajenjo](inflict-wormwood.md)) se pagan con la devoción de todas tus catedrales y las de tus aliados juntas. Cada catedral paga su parte del coste, en proporción a lo que guarda.
 
-- **On its own:** a Cathedral gains no piety until you have researched the [Crusade](../upgrades/crusade.md). From then on each one gains 1.4 every 1.9 s (about 44 a minute).
-- **How much it holds:** 100 at first, 400 after the Crusade, 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md), 1200 once a [Statue of the Archangel](../buildings/michael-statue.md) is built.
-- **Praying:** holy men add piety on top, and they can fill a Cathedral even before the Crusade, up to its first 100.
+- **Por sí sola:** una catedral no gana devoción hasta que has investigado la [Cruzada](../upgrades/crusade.md). A partir de entonces, cada una gana 1,4 cada 1,9 s (unos 44 por minuto).
+- **Cuánta guarda:** 100 al principio, 400 después de la Cruzada, 1000 después de la [Caza de brujas](../upgrades/malleus-maleficarum.md) y 1200 cuando se construye una [estatua del Arcángel](../buildings/michael-statue.md).
+- **Rezar:** los clérigos añaden más devoción, y pueden llenar una catedral incluso antes de la Cruzada, hasta sus primeros 100.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -44,5 +44,5 @@ The Acts of God (the bishop's [Visions](inflict-vision.md), [Blindness](inflict-
 
 ## Consejos <!-- #tips -->
 
-- Three praying priests add about as much as the Cathedral gains on its own.
-- Before the Crusade, prayer is the only way to fill a Cathedral, and 100 piety is exactly what [Visions](inflict-vision.md) costs.
+- Tres sacerdotes rezando añaden más o menos lo mismo que gana la catedral por sí sola.
+- Antes de la Cruzada, rezar es la única forma de llenar una catedral, y 100 de devoción es justo lo que cuestan las [Visiones](inflict-vision.md).

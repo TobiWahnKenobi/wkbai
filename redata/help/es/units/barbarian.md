@@ -30,7 +30,7 @@ blueprint: Barbarian
 
 ## Función <!-- #role -->
 
-The barbarian is a cheap hired raider from the [Trading Post](../buildings/trading-post.md): 50 food for a 27-point blow every 1.5 seconds, but only 50 hit points and armour 5 at the front, 0 at the rear. It needs a [Maypole](../buildings/maypole.md), is not offered with Imperial buildings and cannot form up. Hostile barbarians can also come out of barbarian huts on the map when barbarians are switched on.
+El bárbaro es un saqueador a sueldo barato que sale del [puesto comercial](../buildings/trading-post.md): 50 de comida por un golpe de 27 cada 1,5 segundos, pero solo 50 puntos de vida y armadura 5 en el frente y 0 en la retaguardia. Necesita un [árbol de mayo](../buildings/maypole.md), no se ofrece con edificios imperiales y no puede formar. Si los bárbaros están activados, también pueden salir bárbaros hostiles de las chozas bárbaras del mapa.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -73,25 +73,25 @@ The barbarian is a cheap hired raider from the [Trading Post](../buildings/tradi
 
 ## Habilidades <!-- #abilities -->
 
-- **[Arson Attack](../commands/arson.md):** the barbarian stands at an enemy building for 15 s, then sets it on fire; fire proofing does not help. An attack order on a building becomes arson by itself.
-- **[Take Cart](../commands/take-cart.md):** it can take over a cart whose driver was killed.
-- It runs away from [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) when idle.
+- **[Incendiar](../commands/arson.md):** el bárbaro pasa 15 s junto a un edificio enemigo y luego le prende fuego; la protección contra el fuego no sirve de nada. La orden de atacar un edificio se convierte por sí sola en incendio.
+- **[Tomar la carreta](../commands/take-cart.md):** puede apoderarse de una carreta cuyo conductor haya muerto.
+- Cuando no tiene nada que hacer, huye de [Abadón](abaddon.md) y del [Behemot](behemoth.md).
 
 ## Fuerte contra <!-- #strong-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Damage for its price.** 27 every 1.5 s for 50 food: 25 against an archer, 15 against a knight's front and 26 against its rear.
-- **Siege engines and buildings**: the game rates it very well against siege engines, and arson burns down undefended towns.
+- **Daño por su precio.** 27 cada 1,5 s por 50 de comida: 25 contra un arquero, 15 contra el frente de un caballero y 26 contra su retaguardia.
+- **Máquinas de asedio y edificios**: el juego lo considera muy eficaz contra las máquinas de asedio, y sus incendios arrasan las ciudades sin defensa.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Missiles.** An arrow does it 10, a bullet 15: a few volleys kill it before it arrives.
-- **Heavy cavalry and heavy infantry.** A knight does 24 a blow and kills it in three, a [Man-at-Arms](pikeman.md) 30 and needs two.
-- **Light cavalry**: the game rates javelin riders and mounted archers well against it.
+- **Proyectiles.** Una flecha le hace 10 y una bala 15: unas pocas andanadas lo matan antes de que llegue.
+- **Caballería e infantería pesadas.** Un caballero le hace 24 por golpe y lo mata en tres; un [hombre de armas](pikeman.md) le hace 30 y necesita dos.
+- **Caballería ligera**: el juego considera eficaces contra él a los lanzadores de jabalina y a los arqueros a caballo.
 
 ## Consejos <!-- #tips -->
 
-- Use barbarians in numbers, quickly, against enemy engines, archers' flanks and outlying buildings.
-- Send a few to burn farms and villages while your army keeps the enemy busy.
-- Against barbarians, shoot them on the way in; they have no armour to speak of.
+- Usa a los bárbaros en gran número y con rapidez contra las máquinas enemigas, los flancos de los arqueros y los edificios apartados.
+- Manda a unos cuantos a quemar granjas y aldeas mientras tu ejército entretiene al enemigo.
+- Contra los bárbaros, dispárales mientras se acercan; apenas tienen armadura.

@@ -1,46 +1,46 @@
 ---
-title: Text windows and objectives
+title: Ventanas de texto y objetivos
 order: 70
 translation-of: ae7a4cffa6d2
 ---
 
-# Text windows and objectives <!-- #text-windows-and-objectives -->
+# Ventanas de texto y objetivos <!-- #text-windows-and-objectives -->
 
-## Text windows <!-- #text-windows -->
+## Ventanas de texto <!-- #text-windows -->
 
-![A tutorial's text window with its Back and Next buttons](shot:hud-text-window)
+![La ventana de texto de un tutorial con sus botones Atrás y Siguiente](shot:hud-text-window)
 
-Levels talk to you in framed windows with a gold rim: campaign briefings, the tutorials' steps, quests and warnings. Each level places its own windows. One placed at the bottom of the screen sits between the two bottom panels, or above them when there is no room.
+Los niveles te hablan en ventanas con marco dorado: instrucciones de la campaña, pasos de los tutoriales, encargos y advertencias. Cada nivel coloca sus propias ventanas. Si una va en la parte inferior de la pantalla, se sitúa entre los dos paneles inferiores, o encima de ellos cuando no hay sitio.
 
-### Pages and buttons <!-- #pages-and-buttons -->
+### Páginas y botones <!-- #pages-and-buttons -->
 
-- A window with several pages shows **"2/7"** at its lower right.
-- Its buttons are the level's own, usually **Back**, **Next** and **OK** or **Close**.
-- A button is greyed where it would do nothing: Back on the first page, Next on the last.
-- Some windows must be read to the end: their Close works only on the last page.
-- Some buttons also make something happen in the level, such as starting the next step of a tutorial.
+- Una ventana con varias páginas muestra **«2/7»** abajo a la derecha.
+- Los botones son los del propio nivel, normalmente **Atrás**, **Siguiente** y **Aceptar** o **Cerrar**.
+- Un botón está en gris donde no haría nada: Atrás en la primera página, Siguiente en la última.
+- Algunas ventanas hay que leerlas hasta el final: su botón Cerrar solo funciona en la última página.
+- Algunos botones, además, hacen que ocurra algo en el nivel, como empezar el paso siguiente de un tutorial.
 
-### Windows and the mouse <!-- #windows-and-the-mouse -->
+### Las ventanas y el ratón <!-- #windows-and-the-mouse -->
 
-- A window under the mouse takes the clicks; the battlefield under it gets none.
-- With several windows, the newest is on top and gets the click first.
-- Some windows hold the game's mouse until they are closed (a briefing, for example). The keys still work.
-- While the game menu is open, the windows take no clicks.
+- Una ventana bajo el ratón recibe los clics; el campo de batalla que hay debajo no recibe ninguno.
+- Si hay varias ventanas, la más reciente está encima y recibe el clic primero.
+- Algunas ventanas retienen el ratón del juego hasta que se cierran (por ejemplo, unas instrucciones). Las teclas siguen funcionando.
+- Mientras el menú de la partida está abierto, las ventanas no admiten clics.
 
-## Mission objectives <!-- #mission-objectives -->
+## Objetivos de la misión <!-- #mission-objectives -->
 
-![The objectives window of the Interactive Tutorial](shot:hud-objectives)
+![La ventana de objetivos del Tutorial interactivo](shot:hud-objectives)
 
-Levels with objectives (the tutorials) list them in a window at the upper right, under the top bar. Open and close it with the top bar's [Mission Objectives](top-bar.md#mission-objectives) button or **O**.
+Los niveles con objetivos (los tutoriales) los enumeran en una ventana arriba a la derecha, bajo la barra superior. Ábrela y ciérrala con el botón [Objetivos de la misión](top-bar.md#mission-objectives) de la barra superior o con **O**.
 
-- Each objective has a bullet. A **greyed** one, with a grey bullet, is done or no longer counts.
-- New objectives make the top-bar button flash until you open the window.
-- **OK** closes it.
+- Cada objetivo tiene una viñeta. Uno **en gris**, con la viñeta gris, está cumplido o ya no cuenta.
+- Los objetivos nuevos hacen parpadear el botón de la barra superior hasta que abres la ventana.
+- **Aceptar** la cierra.
 
-## AI Generals' messages <!-- #ai-generals-messages -->
+## Mensajes de los generales IA <!-- #ai-generals-messages -->
 
-![An AI General's message with its portrait](shot:hud-ai-message)
+![El mensaje de un general IA con su retrato](shot:hud-ai-message)
 
-A computer General's message shows in the same frame, with its portrait at the left and its name as the title in the General's colour. The messages queue up: **OK** shows the next.
+El mensaje de un general IA aparece en el mismo marco, con su retrato a la izquierda y su nombre como título en el color del general. Los mensajes hacen cola: **Aceptar** muestra el siguiente.
 
-> wkbai: the original drew these windows the same way; wkbai draws them at a whole-number scale of the original's pixels, so the text stays sharp at any window size. Text windows and objectives aren't kept in a saved game.
+> wkbai: el original dibujaba estas ventanas del mismo modo; wkbai las dibuja a una escala entera de los píxeles del original, así que el texto se ve nítido con cualquier tamaño de ventana. Las ventanas de texto y los objetivos no se conservan en una partida guardada.

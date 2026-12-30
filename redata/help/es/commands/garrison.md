@@ -12,18 +12,18 @@ translation-of: cbd8273e3b58
 
 ## Función <!-- #role -->
 
-Sends units into one of your buildings: inside they are safe, and archers and gunners shoot from it. There is no button: right-click the building; the cursor shows the entry sign while it has room.
+Mete unidades en uno de tus edificios: dentro están a salvo, y los arqueros y los mosqueteros disparan desde él. No hay botón: haz clic derecho en el edificio; el cursor muestra el símbolo de entrada mientras quede sitio.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a building of your own with room: [Fort](../buildings/fort-wood.md) 10, [Holy Fortress](../buildings/fort-stone.md) 20, [Church](../buildings/church-stone.md) 20, and 5 in a tower ([Watch Tower](../buildings/watch-tower.md), [Battlement Tower](../buildings/technological-tower-stone.md), [Fortified Tower](../buildings/unaligned-tower-stone.md), [Ramparts Tower](../buildings/celestial-tower.md)). The building shows how many are inside.
-- **Manor, keeps, castles and palaces:** the right-click takes only your king there, in a King Piece game; going into one makes it his new seat ([King Piece](../mechanics/victory-conditions.md#king-piece)).
-- **Shooting:** when a fort, tower, Manor, keep, castle or palace shoots, every archer inside adds an arrow and every gunner a bullet. Javelineers and hand-to-hand troops add nothing, until you research the [Crossbow](../upgrades/crossbow.md): then everyone inside shoots an arrow.
-- **Full:** a unit that arrives when the building is full waits outside.
-- **Danger:** when the building falls below a tenth of its strength under attack, everyone inside runs out, 10 to 20 m away. If you delete the building yourself, the units inside are lost with it.
-- **Changing sides:** when a Fort, Holy Fortress or Watch Tower changes owner, the units inside change sides with it.
-- **Formations** break up, and every member goes in.
-- **Getting out:** [Ungarrison](ungarrison.md), or [Ungarrison Hand to Hand Defenders](ungarrison-hand-to-hand-units.md).
+- **Objetivo:** un edificio propio con sitio: [fuerte](../buildings/fort-wood.md) 10, [fortaleza santa](../buildings/fort-stone.md) 20, [iglesia](../buildings/church-stone.md) 20 y 5 en una torre ([torre de vigilancia](../buildings/watch-tower.md), [torre del muro almenado](../buildings/technological-tower-stone.md), [torre fortificada](../buildings/unaligned-tower-stone.md), [torre de la muralla](../buildings/celestial-tower.md)). El edificio muestra cuántos hay dentro.
+- **Casa señorial, torreones, castillos y palacios:** el clic derecho solo hace entrar allí a tu rey, en una partida con Pieza del rey; al entrar en uno, lo convierte en su nueva sede ([Pieza del rey](../mechanics/victory-conditions.md#king-piece)).
+- **Disparos:** cuando dispara un fuerte, una torre, una casa señorial, un torreón, un castillo o un palacio, cada arquero de dentro añade una flecha y cada mosquetero, una bala. Los lanzadores de jabalina y las tropas cuerpo a cuerpo no añaden nada hasta que investigas la [ballesta](../upgrades/crossbow.md): entonces todos los de dentro disparan una flecha.
+- **Lleno:** la unidad que llega cuando el edificio está lleno espera fuera.
+- **Peligro:** cuando, bajo un ataque, al edificio le queda menos de una décima parte de su solidez, todos los de dentro salen corriendo, a una distancia de 10 a 20 m. Si eliminas tú el edificio, pierdes con él las unidades que haya dentro.
+- **Cambio de bando:** cuando un fuerte, una fortaleza santa o una torre de vigilancia cambia de dueño, las unidades de dentro cambian de bando con él.
+- **Las formaciones** se deshacen y todos sus miembros entran.
+- **Salir:** [Sacar la guarnición](ungarrison.md) o [Sacar a los defensores cuerpo a cuerpo](ungarrison-hand-to-hand-units.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -39,4 +39,4 @@ Sends units into one of your buildings: inside they are safe, and archers and gu
 
 ## Consejos <!-- #tips -->
 
-- A garrisoned building shoots harder, but only archers and gunners add shots: put them in towers, and keep spearmen and cavalry outside.
+- Un edificio con guarnición dispara más fuerte, pero solo los arqueros y los mosqueteros añaden disparos: mételos en las torres y deja fuera a los lanceros y a la caballería.

@@ -1,56 +1,56 @@
 ---
-title: Menus
+title: Menús
 order: 20
 translation-of: 1fc7ffee463d
 ---
 
-# Menus <!-- #menus -->
+# Menús <!-- #menus -->
 
-The menus are everything you see before a game starts and when you press Esc during one. They use the original game's art, fonts and sounds, laid out for today's wide screens.
+Los menús son todo lo que ves antes de empezar una partida y cuando pulsas Esc durante ella. Usan las ilustraciones, los tipos de letra y los sonidos del juego original, dispuestos para las pantallas anchas de hoy.
 
-![The main menu over the scrolling sunset](shot:frontend-main)
+![El menú principal sobre el atardecer en movimiento](shot:frontend-main)
 
-## The screens <!-- #the-screens -->
+## Las pantallas <!-- #the-screens -->
 
-| Screen | What it is for | Page |
+| Pantalla | Para qué sirve | Página |
 |---|---|---|
-| Main menu | The start of everything | [Main menu](main.md) |
-| Load Game | Saved games and recorded replays | [Load Game](load.md) |
-| Campaign | Your Kingmaker campaigns | [Campaign](campaign.md) |
-| Campaign map | The provinces of one campaign | [Campaign map](campaign-map.md) |
-| Skirmish | A game against AI Generals on any map | [Skirmish lobby](skirmish/index.md) |
-| Multiplayer | Host, join or find games over a network | [Multiplayer](multiplayer/index.md) |
-| Tutorial | The interactive tutorial and four lessons | [Tutorials](tutorial.md) |
-| Options | Graphics, controls, sound and more | [Options](../../options/index.md) |
-| Mods | Switch mods on and off, set their order | [Mods](mods.md) |
-| Map Editor | Open a map to change it | [Map Editor](map-editor.md) |
-| AI General Editor | Make AI Generals of your own | [AI General Editor](general-editor.md) |
-| Credits | The people behind the game and wkbai | [Credits](credits.md) |
-| In-game menu | Pause, save, load, restart, leave | [In-game menu](ingame-menu.md) |
-| Save Game As | Name a save during a game | [Save Game As](save.md) |
+| Menú principal | El comienzo de todo | [Menú principal](main.md) |
+| Cargar partida | Partidas guardadas y grabaciones | [Cargar partida](load.md) |
+| Campaña | Tus campañas Kingmaker | [Campaña](campaign.md) |
+| Mapa de campaña | Las provincias de una campaña | [Mapa de campaña](campaign-map.md) |
+| Escaramuza | Una partida contra generales IA en cualquier mapa | [Sala de escaramuza](skirmish/index.md) |
+| Multijugador | Crear partidas, unirte a ellas o buscarlas en red | [Multijugador](multiplayer/index.md) |
+| Tutorial | El tutorial interactivo y cuatro lecciones | [Tutoriales](tutorial.md) |
+| Opciones | Gráficos, controles, sonido y más | [Opciones](../../options/index.md) |
+| Mods | Activar y desactivar mods y fijar su orden | [Mods](mods.md) |
+| Editor de mapas | Abrir un mapa para cambiarlo | [Editor de mapas](map-editor.md) |
+| Editor de generales IA | Crear tus propios generales IA | [Editor de generales IA](general-editor.md) |
+| Créditos | Quiénes están detrás del juego y de wkbai | [Créditos](credits.md) |
+| Menú de la partida | Pausar, guardar, cargar, reiniciar, salir | [Menú de la partida](ingame-menu.md) |
+| Guardar como | Dar nombre a una partida guardada mientras juegas | [Guardar como](save.md) |
 
-## How the menus work <!-- #how-the-menus-work -->
+## Cómo funcionan los menús <!-- #how-the-menus-work -->
 
-- **Buttons:** a click on a lit button acts. A grey button can't be used yet; its page says what it is waiting for (a map to be chosen, a name to be typed and so on).
-- **Lists:** a click selects a row, a double click is the same as the screen's main button (Load, Edit, Join). The mouse wheel scrolls. A list with more rows than fit shows a scrollbar on its right edge: drag it, or click the track above or below it.
-- **Text fields:** click one to type in it; the blinking bar shows which field gets your typing. Backspace deletes, Enter confirms where the screen has a confirm button. Characters a file name can't hold (`\ / : * ? " < > |`) are ignored in name fields.
-- **Tabs:** the row of tabs at the top of a screen switches between its pages. A grey tab isn't available yet.
-- **Esc** goes back one screen (on the main menu it does nothing). On Options, Esc is the same as Cancel.
-- **Size:** the menus are drawn for a 1920 x 1080 window and scale with the window's height, so they look the same at any resolution. Wide windows show more of the background at the sides.
+- **Botones:** un clic en un botón iluminado lo acciona. Un botón gris aún no se puede usar; su página dice a qué espera (a que elijas un mapa, a que escribas un nombre, etcétera).
+- **Listas:** un clic selecciona una fila; un doble clic equivale al botón principal de la pantalla (Cargar, Editar, Unirse). La rueda del ratón desplaza la lista. Si hay más filas de las que caben, aparece una barra de desplazamiento en el borde derecho: arrástrala o haz clic en el carril por encima o por debajo de ella.
+- **Campos de texto:** haz clic en uno para escribir en él; la barra que parpadea indica qué campo recibe lo que escribes. Retroceso borra; Intro confirma donde la pantalla tiene un botón de confirmar. Los campos de nombre ignoran los caracteres que un nombre de archivo no admite (`\ / : * ? " < > |`).
+- **Pestañas:** la fila de pestañas de la parte superior cambia entre las páginas de la pantalla. Una pestaña gris aún no está disponible.
+- **Esc** vuelve a la pantalla anterior (en el menú principal no hace nada). En Opciones, Esc equivale a Cancelar.
+- **Tamaño:** los menús están dibujados para una ventana de 1920 x 1080 y se ajustan a la altura de la ventana, así que se ven igual con cualquier resolución. Las ventanas anchas muestran más fondo a los lados.
 
-## Questions and messages <!-- #questions-and-messages -->
+## Preguntas y mensajes <!-- #questions-and-messages -->
 
-- **Questions:** before something that can't be undone (exiting, deleting, overwriting, restarting) a gold-framed box asks **Yes** or **No**. Esc is the same as No. Closing the window asks the same way: in the main menu with its Exit question, in a game by opening the [in-game menu](ingame-menu.md#exit-to-windows).
-- **Messages:** a short note such as "Game saved successfully" appears near the bottom of the screen for a few seconds and goes away by itself.
+- **Preguntas:** antes de algo que no se puede deshacer (salir, eliminar, sobrescribir, reiniciar), un recuadro con marco dorado te pide un **Sí** o un **No**. Esc equivale a No. Cerrar la ventana hace la misma pregunta: en el menú principal, con la de Salir; en una partida, abriendo el [menú de la partida](ingame-menu.md#exit-to-windows).
+- **Mensajes:** un aviso breve como «Partida guardada» aparece unos segundos cerca del borde inferior de la pantalla y desaparece solo.
 
-## The background and music <!-- #the-background-and-music -->
+## El fondo y la música <!-- #the-background-and-music -->
 
-- The sunset sky and the map behind the army scroll slowly; the campaign map has the sea instead.
-- Whenever no music is playing in the menus, one of the original's four title tracks starts, picked at random. The music switch and volume in [Sound](../../options/sound.md) apply here too.
-- Before the first menu, the original's intro video plays if it is in the game folder. Esc, Space, Enter or a click skips it.
+- El cielo del atardecer y el mapa que hay detrás del ejército se desplazan despacio; el mapa de campaña tiene en su lugar el mar.
+- Siempre que no suena música en los menús, empieza una de las cuatro melodías de presentación del original, elegida al azar. El interruptor y el volumen de la música de [Sonido](../../options/sound.md) también valen aquí.
+- Antes del primer menú se reproduce el vídeo de introducción del original, si está en la carpeta del juego. Esc, Espacio, Intro o un clic lo saltan.
 
-> wkbai: the original game has no Mods, Map Editor or Replays screens and no Seasons & Weather tab; they are wkbai's own. The Options screen is wkbai's own as well, with far more settings than the original's.
+> wkbai: el juego original no tiene pantallas de Mods, Editor de mapas ni Grabaciones, ni la pestaña Estaciones y tiempo; son propias de wkbai. La pantalla Opciones también es propia de wkbai, con muchos más ajustes que la del original.
 
-## For modders <!-- #for-modders -->
+## Para creadores de mods <!-- #for-modders -->
 
-A mod can add its own screens and main-menu entries: scripts in a mod's `Lua\FrontEnd` folder run after the game's menus and reach them through the `UI` table (`UI.Screens`, `UI.push`, `MainMenuItems`).
+Un mod puede añadir sus propias pantallas y entradas del menú principal: los scripts de la carpeta `Lua\FrontEnd` de un mod se ejecutan después de los menús del juego y acceden a ellos mediante la tabla `UI` (`UI.Screens`, `UI.push`, `MainMenuItems`).

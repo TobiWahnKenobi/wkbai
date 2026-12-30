@@ -30,7 +30,7 @@ blueprint: Explosive Cart
 
 ## Función <!-- #role -->
 
-The explosive cart is a moving bomb: drive it next to a target and [Detonate](../commands/trigger-explosives.md) it. It costs 200 food and 50 gold at the [Armoury](../buildings/armoury-stone.md) and needs an [Observatory](../buildings/observatory.md). It has 200 hit points and arrow armour, but no attack.
+La carreta explosiva es una bomba con ruedas: llévala junto a un objetivo y [detónala](../commands/trigger-explosives.md). Cuesta 200 de comida y 50 de oro en la [armería](../buildings/armoury-stone.md) y necesita un [observatorio](../buildings/observatory.md). Tiene 200 puntos de vida y armadura contra flechas, pero ningún ataque.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -63,26 +63,26 @@ The explosive cart is a moving bomb: drive it next to a target and [Detonate](..
 
 ## Habilidades <!-- #abilities -->
 
-- **[Detonate](../commands/trigger-explosives.md):** lights a 30-second fuse; the charge bar counts it down. While the fuse burns the cart speeds up from 5 to 8. Then it explodes and is gone.
-- **The blast** hits every unit and building within 30 m, yours included, through any armour: up to 480 hit points and 300 structure right next to it, falling to nothing at 30 m. The ring shown when you select it is only 20 m.
-- **Flaming arrows** from archers or Fire Boats set it off at once, two times in three, lit or not.
-- **On a ship:** if it explodes aboard a [Cog](cog.md), the cog is destroyed too.
-- **Arrow armour:** arrows and javelins do only a quarter of their damage.
+- **[Detonar](../commands/trigger-explosives.md):** enciende una mecha de 30 segundos; la barra de carga lleva la cuenta atrás. Mientras arde la mecha, la carreta acelera de 5 a 8. Después explota y desaparece.
+- **La explosión** alcanza a todas las unidades y todos los edificios a menos de 30 m, incluidos los tuyos, a través de cualquier armadura: hasta 480 puntos de vida y 300 de solidez justo al lado, y cada vez menos hasta llegar a nada a los 30 m. El círculo que aparece al seleccionarla es de solo 20 m.
+- **Las flechas incendiarias** de arqueros o brulotes la hacen explotar al instante, dos de cada tres veces, esté encendida o no.
+- **En un barco:** si explota a bordo de una [coca](cog.md), la coca también queda destruida.
+- **Armadura contra flechas:** las flechas y las jabalinas solo le hacen una cuarta parte de su daño.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Gatehouses, walls and buildings**: 300 structure at the centre.
-- **Packed formations**: 480 at the centre kills anything except the biggest monsters.
+- **Puertas fortificadas, muros y edificios**: 300 de solidez en el centro.
+- **Formaciones apiñadas**: 480 en el centro matan a cualquiera, salvo a los monstruos más grandes.
 
 ## Débil contra <!-- #weak-against -->
 
-Damage numbers below are per blow or per shot, before research, experience, height and formation bonuses: the attack minus the armour on the side that is hit (see [Combat](../mechanics/combat.md)).
+Las cifras de daño de abajo son por golpe o por disparo, antes de las bonificaciones por investigación, experiencia, altura y formación: el ataque menos la armadura del lado alcanzado (consulta [Combate](../mechanics/combat.md)).
 
-- **Being caught on the way.** A knight does 24 a blow, and it cannot fight back.
-- **Flaming arrows**, which can blow it up among your own troops.
+- **Que la alcancen por el camino.** Un caballero le hace 24 por golpe, y no puede defenderse.
+- **Las flechas incendiarias**, que pueden hacerla volar en medio de tus propias tropas.
 
 ## Consejos <!-- #tips -->
 
-- Light the fuse about 30 s before it reaches the target, and keep your own troops more than 30 m away.
-- Use it on gatehouses and packed formations.
-- Keep it away from enemy archers with flaming arrows.
+- Enciende la mecha unos 30 s antes de que llegue al objetivo, y mantén a tus tropas a más de 30 m.
+- Úsala contra puertas fortificadas y formaciones apiñadas.
+- Mantenla lejos de los arqueros enemigos que tengan flechas incendiarias.

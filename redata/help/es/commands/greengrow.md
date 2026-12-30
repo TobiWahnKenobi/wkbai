@@ -12,15 +12,15 @@ translation-of: fea20d1ba679
 
 ## Función <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can use it once you have built [The Wickerman](../buildings/wickerman.md).
+El [archidruida](../units/arch-druid.md) convierte unidades enemigas en árboles. Puedes usarlo una vez construido [el Hombre de mimbre](../buildings/wickerman.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** an enemy unit that has hit points. Priests, monks, bishops, the Pagan casters, carts and wagons, siege engines, ships, big demons, the Imperial War Elephant and the stone and gold elementals can't be turned; the cursor doesn't change over them.
-- **Range:** 35 m.
-- **Effect:** the target and up to three more of its side's units within 7 m of it (picked at random, and not checked against that list) vanish and a young pine grows in each place. The new trees belong to nobody and hold 200 wood each, so anyone can chop them.
-- **Cost:** 100 mana. The arch druid's mana bar holds 200. It refills by 2 every 1.9 s (about 3 minutes from empty to full), less while his elementals live (see [Awaken Wood Elemental](awaken-wood-elemental.md)). Supply wagons don't refill it.
-- **Limits:** the button appears once a Wickerman of yours is finished, and stays even if the Wickerman is later lost.
+- **Objetivo:** una unidad enemiga que tenga puntos de vida. No se puede convertir a los sacerdotes, los monjes, los obispos, los hechiceros paganos, las carretas y los carros, las máquinas de asedio, los barcos, los demonios grandes, el elefante de guerra imperial ni los elementales de piedra y de oro; el cursor no cambia sobre ellos.
+- **Alcance:** 35 m.
+- **Efecto:** el objetivo y hasta tres unidades más de su bando a menos de 7 m de él (elegidas al azar y sin comprobar esa lista) desaparecen, y en el lugar de cada una crece un pino joven. Los árboles nuevos no son de nadie y tienen 200 de madera cada uno, así que cualquiera puede talarlos.
+- **Coste:** 100 de maná. La barra de maná del archidruida es de 200. Se recarga 2 cada 1,9 s (unos 3 minutos de vacía a llena), menos mientras vivan sus elementales (véase [Despertar al elemental de madera](awaken-wood-elemental.md)). Los carros de suministros no la recargan.
+- **Límites:** el botón aparece cuando terminas un Hombre de mimbre y se queda aunque después lo pierdas.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -36,4 +36,4 @@ The [Arch Druid](../units/arch-druid.md) turns enemy units into trees. You can u
 
 ## Consejos <!-- #tips -->
 
-- Aim at a tight group: each cast can take up to four units at once.
+- Apunta a un grupo apretado: cada lanzamiento puede llevarse hasta cuatro unidades de golpe.

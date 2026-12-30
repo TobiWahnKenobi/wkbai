@@ -27,22 +27,22 @@ blueprint: Standard Farm
 
 ## Función <!-- #role -->
 
-The farm is where your food comes from. Peasants work its fields; every soldier eats food, so the number of farmers decides how big an army you can keep. Fertile land gives more, barren land less.
+De la granja sale tu comida. Los campesinos trabajan sus campos; todos los soldados comen, así que el número de campesinos en las granjas decide lo grande que puede ser tu ejército. La tierra fértil da más; la árida, menos.
 
 ## Efecto <!-- #what-it-does -->
 
-- **One farmer.** Only one peasant works a farm at a time; a second goes to the nearest free farm.
-- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground a Barren Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
-- **Food support.** Each working farmer feeds 4 of your army's upkeep, more after the farming research ([food support](../mechanics/population-and-food.md#the-food-support)).
-- **Mills.** A [Windmill](windmill.md) within 40 m of the farmer's way home doubles his load. Selecting a farm shows your windmills' reach.
-- **Arrows pass over it**: it doesn't stop missiles.
+- **Un solo campesino.** En cada granja trabaja un único campesino a la vez; el segundo se va a la granja libre más cercana.
+- **Decide el suelo.** En suelo fértil se convierte en una granja fértil (1,5 de comida por golpe de azada); en suelo árido, en una granja árida (0,5) ([las granjas y el suelo](../mechanics/resources.md#farms-and-the-ground)).
+- **Suministro de comida.** Cada campesino que trabaja en una granja cubre 4 del consumo de comida de tu ejército, y más con las investigaciones agrícolas ([suministro de comida](../mechanics/population-and-food.md#the-food-support)).
+- **Molinos.** Un [molino de viento](windmill.md) a menos de 40 m del camino a casa del campesino duplica su carga. Al seleccionar una granja se ve el radio de tus molinos de viento.
+- **Las flechas le pasan por encima**: no detiene los proyectiles.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 100. Fields are easy to burn and easy to replace.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 20% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 100. Los campos son fáciles de quemar y fáciles de reponer.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 20 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -70,5 +70,5 @@ The farm is where your food comes from. Peasants work its fields; every soldier 
 
 ## Consejos <!-- #tips -->
 
-- Watch your food upkeep: a new unit that would put food in the red is refused or warned about.
-- The Guildhall's farming research ([Heavy Plough](../upgrades/heavy-plough.md), [Horse Harness](../upgrades/horse-harness.md), [Crop Rotation](../upgrades/crop-rotation.md)) makes each farmer feed more.
+- Vigila tu consumo de comida: si una unidad nueva te fuera a dejar en números rojos, el juego la rechaza o te avisa.
+- Con las investigaciones agrícolas de la casa de los gremios ([arado pesado](../upgrades/heavy-plough.md), [arnés de caballo](../upgrades/horse-harness.md), [rotación de cultivos](../upgrades/crop-rotation.md)), cada campesino en la granja alimenta a más soldados.

@@ -21,7 +21,7 @@ translation-of: 72b07f47b80e
 
 ## Función <!-- #role -->
 
-A research at the University or Scriptorium that gives your gunners a plug bayonet, so they can fight hand to hand as well as shoot. Existing gunners get it too.
+Investigación de la universidad o del scriptorium que da a tus mosqueteros una bayoneta de taco, para que puedan luchar cuerpo a cuerpo además de disparar. Los mosqueteros que ya tienes también la reciben.
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -50,4 +50,4 @@ A research at the University or Scriptorium that gives your gunners a plug bayon
 
 ## Consejos <!-- #tips -->
 
-- See the [Gunner (with Bayonet)](../units/gunner-bayonet.md) page for switching between the two.
+- En la página del [mosquetero con bayoneta](../units/gunner-bayonet.md) se explica cómo cambiar entre las dos armas.

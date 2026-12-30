@@ -30,24 +30,24 @@ blueprint: Scout
 
 ## Función <!-- #role -->
 
-The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest of any foot or horse unit, but has only 50 hit points and a 4-point blow. Train it at the [Trading Post](../buildings/trading-post.md) for 60 food. It can climb mountain slopes that other units can't.
+El explorador explora. Es rápido (velocidad 8) y ve a 100 m (campo de visión 20), más que ninguna otra unidad a pie o a caballo, pero solo tiene 50 puntos de vida y un golpe de 4. Entrénalo en el [puesto comercial](../buildings/trading-post.md) por 60 de comida. Puede subir laderas de montaña que otras unidades no pueden.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Reconnoitre](../commands/recon.md):** the scout explores on its own, heading for the enemy's least explored base. When an enemy tower, fort, gatehouse, Manor-type building, archer or light horseman first sees it, it backs off 100 m and tries another way, and it avoids places where it was scared. Below half health it goes home to heal if you have a Supply Wagon or Monastery.
-- **[Stop Exploring](../commands/stop-recon.md)** hands it back to you.
-- **Warnings:** when it is not exploring on its own, it sounds the alarm whenever it sees an enemy soldier. It can't see through a spy's disguise.
-- **[Telescope](../upgrades/telescope.md):** after this research (100 gold at the [Observatory](../buildings/observatory.md)) a scout that stands still raises its telescope and sees twice as far, 200 m.
+- **[Reconocer el terreno](../commands/recon.md):** el explorador explora por su cuenta y se dirige a la base enemiga menos explorada. En cuanto lo ve una torre, un fuerte, una puerta fortificada, una residencia, un arquero o un jinete ligero del enemigo, retrocede 100 m y prueba otro camino, y evita los lugares donde se llevó un susto. Con menos de la mitad de la vida, vuelve a casa a curarse si tienes un carro de suministros o un monasterio.
+- **[Dejar de explorar](../commands/stop-recon.md)** te devuelve el control.
+- **Avisos:** cuando no está explorando por su cuenta, da la alarma cada vez que ve a un soldado enemigo. No descubre el disfraz de los espías.
+- **[Catalejo](../upgrades/telescope.md):** tras esta investigación (100 de oro en el [observatorio](../buildings/observatory.md)), un explorador que se queda quieto saca el catalejo y ve el doble de lejos, a 200 m.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- Nothing in a fight.
+- Nada en combate.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Everything.** Light cavalry rates scouts as an ideal target and is faster.
-- **Towers:** with 50 hit points it doesn't last long near one.
-- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle scouts flee.
+- **Todo.** El explorador es un objetivo ideal para la caballería ligera, que además es más rápida.
+- **Torres:** con 50 puntos de vida no dura mucho cerca de una.
+- El [Arcángel](michael.md), [Abadón](abaddon.md) y el [behemot](behemoth.md) ponen en fuga a los exploradores inactivos.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -91,6 +91,6 @@ The scout explores. It is fast (speed 8) and sees 100 m (sight 20), the farthest
 
 ## Consejos <!-- #tips -->
 
-- Send it off with [Reconnoitre](../commands/recon.md) early on to find where the enemy builds.
-- With the Telescope, park scouts on hilltops near the enemy's approach as a cheap watch post.
-- Leave one standing near your border to warn you of attacks.
+- Envíalo pronto a [reconocer el terreno](../commands/recon.md) para averiguar dónde construye el enemigo.
+- Con el catalejo, aposta exploradores en las cimas junto al camino del enemigo: son un puesto de vigilancia barato.
+- Deja uno quieto cerca de tu frontera para que te avise de los ataques.

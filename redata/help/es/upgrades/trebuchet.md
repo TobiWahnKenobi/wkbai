@@ -21,7 +21,7 @@ translation-of: faad7a133d7b
 
 ## Función <!-- #role -->
 
-An Observatory research that lets sappers build the [trebuchet](../units/trebuchet.md).
+Investigación del observatorio que permite a los zapadores construir el [trabuquete](../units/trebuchet.md).
 
 ## Se investiga en <!-- #researched-at -->
 

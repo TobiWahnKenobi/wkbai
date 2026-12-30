@@ -27,16 +27,16 @@ blueprint: Palings
 
 ## Función <!-- #role -->
 
-Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to block the way and break up charges.
+La cerca de estacas es una hilera de palos afilados que un zapador clava en el suelo, a 20 de madera cada uno, para cortar el paso y frenar las cargas.
 
 ## Efecto <!-- #what-it-does -->
 
-- **A barrier.** Each paling blocks its piece of ground. A sapper lays them in a line like a wall; each takes about 5 seconds to put up.
-- **Can't be attacked.** Enemy units can't hit palings; they have to go around them.
+- **Una barrera.** Cada estaca bloquea su trozo de terreno. El zapador las coloca en línea, como un muro; cada una tarda unos 5 segundos.
+- **No se puede atacar.** Las unidades enemigas no pueden golpear las estacas: tienen que rodearlas.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 20.
+- **Solidez:** 20.
 
 ## Lo construye <!-- #built-by -->
 
@@ -64,5 +64,5 @@ Palings are sharpened stakes that a sapper sets in the ground, 20 wood each, to 
 
 ## Consejos <!-- #tips -->
 
-- Plant them in front of your archers where cavalry will come.
-- Leave a gap for your own troops: palings block them too.
+- Clávalas delante de tus arqueros, por donde vaya a llegar la caballería.
+- Deja un hueco para tus propias tropas: las estacas también les cortan el paso.

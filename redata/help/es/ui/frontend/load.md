@@ -1,57 +1,57 @@
 ---
-title: Load Game
+title: Cargar partida
 order: 30
 translation-of: d4066010c7a5
 ---
 
-# Load Game <!-- #load-game -->
+# Cargar partida <!-- #load-game -->
 
-Opens a saved game, or plays back a recorded one. You reach it from the [main menu](main.md) and from the [in-game menu](ingame-menu.md).
+Abre una partida guardada o reproduce una grabada. Se llega desde el [menú principal](main.md) y desde el [menú de la partida](ingame-menu.md).
 
-![Load Game with the saved games listed](shot:frontend-load)
+![Cargar partida con la lista de partidas guardadas](shot:frontend-load)
 
-## The tabs <!-- #the-tabs -->
+## Las pestañas <!-- #the-tabs -->
 
-- **Skirmish:** every saved game: the ones you saved, and the scenario saves that come with the game (such as "Marjoria's Keep").
-- **Campaign** and **Multiplayer:** greyed out for now. Saved games aren't sorted by mode yet, so all of them are under Skirmish.
-- **Replays:** the recorded games, see below.
+- **Escaramuza:** todas las partidas guardadas: las que has guardado tú y los escenarios guardados que trae el juego (como «Torreón de Marjoria»).
+- **Campaña** y **Multijugador:** de momento en gris. Las partidas guardadas aún no se clasifican por modos, así que están todas en Escaramuza.
+- **Grabaciones:** las partidas grabadas, más abajo.
 
-## The list <!-- #the-list -->
+## La lista <!-- #the-list -->
 
-One row per saved game, by name. Click one to select it; a double click loads it at once. The mouse wheel scrolls; with more games than fit, so does the scrollbar on the right.
+Una fila por partida guardada, por nombre. Haz clic en una para seleccionarla; un doble clic la carga enseguida. La rueda del ratón desplaza la lista; si hay más partidas de las que caben, también lo hace la barra de desplazamiento de la derecha.
 
-## Replays <!-- #replays -->
+## Grabaciones <!-- #replays -->
 
-The games recorded with **Record game** on the skirmish lobby's [Settings tab](skirmish/settings.md#record-game), newest first, with four columns:
+Las partidas grabadas con **Grabar la partida** en la [pestaña Ajustes](skirmish/settings.md#record-game) de la sala de escaramuza, de la más reciente a la más antigua, en cuatro columnas:
 
-- **Name:** the recording's name (at first the map, the date and the time).
-- **Map:** the map it was played on.
-- **Recorded:** when.
-- **Length:** how long the game ran.
+- **Nombre:** el nombre de la grabación (al principio, el mapa, la fecha y la hora).
+- **Mapa:** el mapa en el que se jugó.
+- **Fecha:** cuándo.
+- **Duración:** cuánto duró la partida.
 
-A replay plays the whole game again in the game itself, as it happened, with no fog of war. While it plays you can pause it, change its speed and jump forward; see [watching a replay](help:ui/hud/replay).
+Una grabación vuelve a jugar toda la partida dentro del propio juego, tal como ocurrió, sin niebla de guerra. Mientras se reproduce puedes pausarla, cambiar su velocidad y saltar hacia delante; consulta [ver una grabación](help:ui/hud/replay).
 
-![The Replays tab](shot:frontend-load-replays)
+![La pestaña Grabaciones](shot:frontend-load-replays)
 
-## Load <!-- #load -->
+## Cargar <!-- #load -->
 
-Loads the selected saved game, or starts the selected replay. A double click on a row does the same.
+Carga la partida guardada seleccionada o inicia la grabación seleccionada. Un doble clic en una fila hace lo mismo.
 
-## Rename <!-- #rename -->
+## Renombrar <!-- #rename -->
 
-On the Replays tab only: gives the selected recording a new name. A box opens with the name to change; **OK** (or Enter) keeps the new name, **Cancel** (or Esc) leaves it as it was. Only the shown name changes, not the recording's folder.
+Solo en la pestaña Grabaciones: da un nombre nuevo a la grabación seleccionada. Se abre un recuadro con el nombre para que lo cambies; **Aceptar** (o Intro) guarda el nombre nuevo, **Cancelar** (o Esc) lo deja como estaba. Solo cambia el nombre que se muestra, no la carpeta de la grabación.
 
-## Delete <!-- #delete -->
+## Eliminar <!-- #delete -->
 
-Deletes the selected saved game after asking you. Only saves you made yourself can be deleted; the game's own saves and levels can't, and the button stays grey for them. The save's side files go with it.
+Elimina la partida guardada seleccionada, después de preguntarte. Solo puedes eliminar las que has guardado tú; las partidas y los niveles del propio juego no se pueden eliminar, y para ellos el botón sigue en gris. Los archivos que acompañan a la partida guardada se borran con ella.
 
-## Back <!-- #back -->
+## Atrás <!-- #back -->
 
-Returns to the screen you came from. Esc does the same.
+Vuelve a la pantalla de la que venías. Esc hace lo mismo.
 
 ## Consejos <!-- #tips -->
 
-- Your saves are in your user folder, `%APPDATA%\wkbai\saved\Save_Games`, never in the game folder.
-- A saved multiplayer game is continued from [Multiplayer > Load Game](multiplayer/index.md#load-game), not from here, so that the other players can take their places again.
+- Tus partidas guardadas están en tu carpeta de usuario, `%APPDATA%\wkbai\saved\Save_Games`, nunca en la carpeta del juego.
+- Una partida multijugador guardada se continúa desde [Multijugador > Cargar partida](multiplayer/index.md#load-game), no desde aquí, para que los demás jugadores puedan volver a ocupar sus puestos.
 
-> wkbai: replays are wkbai's own. Saves are written in the original game's own text format.
+> wkbai: las grabaciones son propias de wkbai. Las partidas se guardan en el formato de texto del juego original.

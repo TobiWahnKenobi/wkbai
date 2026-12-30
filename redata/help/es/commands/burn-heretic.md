@@ -8,14 +8,14 @@ translation-of: 760f9cb2928d
 
 ## Función <!-- #role -->
 
-Your holy man puts an end to a heretic: a peasant possessed by a [Succubus](../units/succubus.md) (see [Possess](possess.md)) who is preaching [heresy](become-heretic.md) to your peasants. The heretic burns, and the peasants who were listening go back to work.
+Tu clérigo acaba con un hereje: un campesino poseído por un [súcubo](../units/succubus.md) (véase [Poseer](possess.md)) que predica la [herejía](become-heretic.md) a tus campesinos. El hereje arde y los campesinos que lo escuchaban vuelven al trabajo.
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Give it:** right-click the heretic with a [Priest](../units/priest.md) or [Inquisitor](../units/inquisitor.md) selected. The burn cursor shows only over a peasant who is preaching.
-- **Target:** any unit that is preaching heresy at that moment.
-- **Effect:** the holy man walks up to the heretic and sets a fire at its feet. At once, every peasant listening to the sermon is set free: it can be selected again and goes back to normal. Two seconds after he reaches the heretic, it is gone.
-- **Cost:** none.
+- **Cómo darla:** haz clic derecho en el hereje con un [sacerdote](../units/priest.md) o un [inquisidor](../units/inquisitor.md) seleccionado. El cursor de quemar solo aparece sobre un campesino que esté predicando.
+- **Objetivo:** cualquier unidad que esté predicando la herejía en ese momento.
+- **Efecto:** el clérigo se acerca al hereje y prende fuego a sus pies. Al instante, todos los campesinos que escuchaban el sermón quedan libres: se pueden volver a seleccionar y recuperan la normalidad. Dos segundos después de que el clérigo llegue hasta él, el hereje ha desaparecido.
+- **Coste:** ninguno.
 
 ## Disponible en <!-- #offered-by -->
 
@@ -32,4 +32,4 @@ Your holy man puts an end to a heretic: a peasant possessed by a [Succubus](../u
 
 ## Consejos <!-- #tips -->
 
-- Every 5 s a heretic draws in more of your peasants within 50 m, so burn it quickly: each one listening is a worker lost.
+- Cada 5 s, un hereje atrae a más campesinos tuyos a menos de 50 m, así que quémalo cuanto antes: cada uno que escucha es un trabajador perdido.

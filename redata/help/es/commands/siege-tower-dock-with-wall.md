@@ -8,13 +8,13 @@ translation-of: a00e0c8566e3
 
 ## Función <!-- #role -->
 
-Pushes a [Siege Tower](../units/siege-tower.md) up against a wall and lowers its ramp, so your foot soldiers can climb over with [Scale Siege Tower](scale-siege-tower.md). Right-click a wall section with the tower selected (the cursor shows a tower against a wall).
+Arrima una [torre de asedio](../units/siege-tower.md) a un muro y baja su rampa para que tus soldados de a pie puedan pasar por encima con [Subir por la torre de asedio](scale-siege-tower.md). Haz clic derecho en un tramo de muro con la torre seleccionada (el cursor muestra una torre contra un muro).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** a section of [Stockade](../buildings/stockade.md), [Fortified Wall](../buildings/unaligned-wall.md), [Battlements](../buildings/technological-wall.md) or [Ramparts](../buildings/celestial-wall.md). Gatehouses and towers don't count.
-- **One tower per section:** the cursor only offers sections with no tower against them. If the section is taken, or another tower is already heading there, the tower goes to the nearest free section within 25 m of the one you clicked.
-- **Effect:** the tower drives right up to the wall, lowers its ramp and turns to face the wall. It is then an open tower, which can't move until you press [Close Siege Tower](close-siege-tower.md).
+- **Objetivo:** un tramo de [empalizada](../buildings/stockade.md), [muro fortificado](../buildings/unaligned-wall.md), [muro almenado](../buildings/technological-wall.md) o [muralla](../buildings/celestial-wall.md). Las puertas fortificadas y las torres no valen.
+- **Una torre por tramo:** el cursor solo ofrece tramos sin ninguna torre arrimada. Si el tramo está ocupado, o ya va hacia él otra torre, la tuya va al tramo libre más cercano en un radio de 25 m alrededor de aquel en el que hiciste clic.
+- **Efecto:** la torre avanza hasta tocar el muro, baja la rampa y se gira hacia él. Desde entonces es una torre abierta, que no puede moverse hasta que pulses [Cerrar la torre de asedio](close-siege-tower.md).
 
 ## Disponible en <!-- #offered-by -->
 
@@ -28,4 +28,3 @@ Pushes a [Siege Tower](../units/siege-tower.md) up against a wall and lowers its
 <!-- gen:needs -->
 - Nada: está disponible siempre que lo esté la unidad o el edificio.
 <!-- /gen:needs -->
-

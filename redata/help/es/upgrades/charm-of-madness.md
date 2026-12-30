@@ -21,7 +21,7 @@ translation-of: 02bbb8a1f08f
 
 ## Función <!-- #role -->
 
-A Temple of the Moon research that allows the [Charm of Madness](../commands/charm-of-madness.md), cast from the Temple of the Moon itself.
+Investigación del Templo de la Luna que permite el [Hechizo de locura](../commands/charm-of-madness.md), que se lanza desde el propio Templo de la Luna.
 
 ## Se investiga en <!-- #researched-at -->
 

@@ -12,15 +12,15 @@ translation-of: b79ccfaf240a
 
 ## Función <!-- #role -->
 
-Puts peasants or sappers to work on your unfinished walls. With the button, they look for the nearest wall piece or gatehouse still under construction and keep going from piece to piece until none are left nearby. (You lay out the wall itself with the wall's own build button, such as [Stockade](../buildings/stockade.md).)
+Pone a campesinos o zapadores a trabajar en tus muros sin terminar. Con el botón, buscan el tramo de muro o la puerta en construcción más cercanos y siguen tramo a tramo hasta que no queda ninguno cerca. (El muro en sí lo trazas con su propio botón de construcción, como el de la [empalizada](../buildings/stockade.md)).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** the nearest unfinished wall piece, corner or gatehouse within 50 m that has fewer than two builders. They check again after every piece, so they may move on to a nearer piece first.
-- **Speed:** each builder adds a fixed share every second. One builder finishes a piece of [Stockade](../buildings/stockade.md) or [Palings](../buildings/palings.md) in 5 s, of [Fortified Wall](../buildings/unaligned-wall.md) or [Battlements](../buildings/technological-wall.md) in 10 s, of [Ramparts](../buildings/celestial-wall.md) in 15 s, and any gatehouse in 20 s. Two builders take half as long.
-- **Limits:** at most two builders on one piece; the others pick the next piece.
-- **Cost:** nothing more; the wall is paid when you place it.
-- **When it ends:** when no unfinished piece is left within 50 m, the order ends and the workers stand idle.
+- **Objetivo:** el tramo de muro, la esquina o la puerta sin terminar más cercanos a menos de 50 m que tengan menos de dos constructores. Vuelven a mirar después de cada tramo, así que puede que pasen antes a uno más cercano.
+- **Velocidad:** cada constructor añade una parte fija por segundo. Un constructor termina un tramo de [empalizada](../buildings/stockade.md) o de [cerca de estacas](../buildings/palings.md) en 5 s, uno de [muro fortificado](../buildings/unaligned-wall.md) o de [muro almenado](../buildings/technological-wall.md) en 10 s, uno de [muralla](../buildings/celestial-wall.md) en 15 s y cualquier puerta en 20 s. Dos constructores tardan la mitad.
+- **Límites:** como máximo dos constructores por tramo; los demás eligen el siguiente.
+- **Coste:** nada más; el muro se paga al colocarlo.
+- **Final:** cuando no queda ningún tramo sin terminar a menos de 50 m, la orden acaba y los trabajadores se quedan ociosos.
 
 ## Disponible en <!-- #offered-by -->
 

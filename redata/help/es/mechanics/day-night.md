@@ -1,44 +1,44 @@
 ---
-title: Day and night
+title: Día y noche
 order: 130
 translation-of: 9f27cdafb18e
 ---
 
-# Day and night <!-- #day-and-night -->
+# Día y noche <!-- #day-and-night -->
 
-> **wkbai.** Day and night are wkbai's own. The original game is always at noon. They are off unless the lobby's *Seasons & Weather* tab turns them on ([the weather tab](../ui/frontend/skirmish/weather.md)), and the campaign never has them.
+> **wkbai.** El día y la noche son propios de wkbai. En el juego original siempre es mediodía. Están desactivados a menos que los actives en la pestaña *Estaciones y tiempo* de la sala ([la pestaña del tiempo](../ui/frontend/skirmish/weather.md)), y la campaña nunca los tiene.
 
-![A day and night: sight range and the peasants' day](../../img/mechanics/day-night.svg)
+![Un día y una noche: el campo de visión y la jornada de los campesinos](../../img/mechanics/day-night.svg)
 
-## The clock <!-- #the-clock -->
+## El reloj <!-- #the-clock -->
 
-- **Day length:** a whole day and night lasts 2 to 240 minutes of game time (20 by default).
-- **Start hour:** 0 to 23 (8 in the morning by default). The clock stands until the map has fully loaded on your screen, however long that takes, so a new game begins at its start hour on day 1; a pause asked for while it loads is kept. A loaded save goes on at its saved time.
-- **The sun** rises in the east and sets in the west, at the height of the map's latitude: the map's own ([Sun and latitude](../ui/editor/latitude.md)), an original map's from wkbai's table ([the original maps](climate.md#the-original-maps)), else 47° north; the lobby can set another ([Latitude](../ui/frontend/skirmish/weather.md#latitude)). Without seasons it stands as at the equinox (12 hours of daylight). With seasons, a summer day is longer (about 16 hours of 24) and a winter day shorter (about 8): with a 20-minute day, about 13 and 7 minutes of daylight.
-- **Shadows** follow the sun all day. After dark, lit windows glow in the houses near the camera.
-- The HUD shows the time of day ([the top bar](../ui/hud/top-bar.md)).
+- **Duración del día:** un día completo con su noche dura de 2 a 240 minutos de tiempo de juego (20 de forma predeterminada).
+- **Hora de inicio:** de 0 a 23 (las 8 de la mañana de forma predeterminada). El reloj está parado hasta que el mapa se ha cargado por completo en tu pantalla, tarde lo que tarde, así que una partida nueva empieza a su hora de inicio del día 1; si pides una pausa durante la carga, se mantiene. Una partida guardada continúa a la hora en que se guardó.
+- **El sol** sale por el este y se pone por el oeste, a la altura que corresponde a la latitud del mapa: la propia del mapa ([Sol y latitud](../ui/editor/latitude.md)), la de la tabla de wkbai si es un mapa original ([los mapas originales](climate.md#the-original-maps)) y, si no, 47° norte; en la sala puedes fijar otra ([Latitud](../ui/frontend/skirmish/weather.md#latitude)). Sin estaciones, está como en el equinoccio (12 horas de luz). Con estaciones, un día de verano es más largo (unas 16 de las 24 horas) y uno de invierno más corto (unas 8): con un día de 20 minutos, unos 13 y 7 minutos de luz.
+- **Las sombras** siguen al sol todo el día. Al oscurecer, brillan ventanas iluminadas en las casas cercanas a la cámara.
+- La interfaz muestra la hora del día ([la barra superior](../ui/hud/top-bar.md)).
 
-## Night sight <!-- #night-sight -->
+## Visión nocturna <!-- #night-sight -->
 
-At night units see less, unless the place they look at is lit. The rule is the same for every player, the AI included.
+De noche, las unidades ven menos, salvo que el lugar que miran esté iluminado. La regla es la misma para todos los jugadores, incluida la IA.
 
-- **Away from light** a sight range shrinks at dusk and grows back at dawn. How far depends on [the moon](#the-moon): to **0.40** of its daytime length on a night without moonlight, and up to **0.70** under a full moon high in a clear sky.
-- **Clouds** hide the moon: with a full moon it is about 0.55 on a cloudy night, and less under a closed sky.
-- **Fog, rain and snow** cut it further, by night as by day ([sight in bad weather](seasons-weather.md#sight-in-bad-weather)), and so do morning fog, sea fog and cloud on the hills where they lie, with the lobby's [kinds of fog](seasons-weather.md#the-kinds-of-fog) on. It never goes below 0.3, or 0.25 in a fog with the kinds of fog on. With them off, a foggy night is down to 0.3 without a moon, and about 0.35 with a full one.
-- **Light:** a target within 20 m of any built building, or within 40 m of a burning one, is seen at the full range.
-- **Missile range** isn't shortened: an archer can shoot as far at night, but only at what it sees.
-- The fog of war on your screen follows the same rule ([fog of war](fog-of-war.md)).
+- **Lejos de la luz**, el campo de visión se reduce al anochecer y vuelve a crecer al amanecer. Hasta dónde baja depende de [la luna](#the-moon): a **0,40** del que tiene de día en una noche sin luz de luna, y hasta **0,70** con luna llena, alta y en un cielo despejado.
+- **Las nubes** tapan la luna: con luna llena queda en torno a 0,55 en una noche nublada, y en menos con el cielo cubierto.
+- **La niebla, la lluvia y la nieve** lo recortan aún más, tanto de noche como de día ([la visión con mal tiempo](seasons-weather.md#sight-in-bad-weather)), igual que la niebla matinal, la niebla marina y las nubes en las colinas allí donde se posan, si en la sala están activados los [tipos de niebla](seasons-weather.md#the-kinds-of-fog). Nunca baja de 0,3, o de 0,25 dentro de una niebla con los tipos de niebla activados. Si están desactivados, una noche de niebla queda en 0,3 sin luna y en torno a 0,35 con luna llena.
+- **Luz:** un objetivo a menos de 20 m de cualquier edificio terminado, o a menos de 40 m de uno en llamas, se ve a la distancia completa.
+- **El alcance de los proyectiles** no se acorta: un arquero dispara igual de lejos de noche, pero solo a lo que ve.
+- La niebla de guerra de tu pantalla sigue la misma regla ([niebla de guerra](fog-of-war.md)).
 
-## The moon <!-- #the-moon -->
+## La luna <!-- #the-moon -->
 
-- **Natural** (the default): the moon goes through its phases over a month of 29.5 game days, starting from the phase it had on the first day of the starting season.
-- **A fixed phase:** one of the eight phases all game.
-- **Its light** falls on the land and lengthens [night sight](#night-sight): the more of its disc is lit and the higher it stands, the further everyone sees. A new moon, a moon that has not risen or has set, and a moon behind thick cloud give next to nothing.
+- **Natural** (lo predeterminado): la luna pasa por sus fases en un mes de 29,5 días de juego, a partir de la fase que tenía el primer día de la estación inicial.
+- **Una fase fija:** una de las ocho fases durante toda la partida.
+- **Su luz** cae sobre el terreno y amplía la [visión nocturna](#night-sight): cuanto más iluminado está su disco y más alta está, más lejos ven todos. Una luna nueva, una luna que no ha salido o ya se ha puesto y una luna tras nubes espesas no dan casi nada.
 
-## What night does to play <!-- #what-night-does-to-play -->
+## Cómo influye la noche en la partida <!-- #what-night-does-to-play -->
 
-- **Peasants sleep** indoors at night if that switch is on, and bring nothing in until dawn: see [peasants at night and in winter](peasant-lodging.md).
-- **Raids** are easier: enemies see less of what comes, most of all on a moonless or foggy night, and a sleeping town's fields stand empty.
-- **The AI** knows the night: wkbai's AI can hold its waves for the dark or send them then.
+- **Los campesinos duermen** bajo techo por la noche si esa opción está activada, y no traen nada hasta el amanecer: consulta [los campesinos de noche y en invierno](peasant-lodging.md).
+- **Las incursiones** son más fáciles: los enemigos ven menos lo que se les viene encima, sobre todo en una noche sin luna o con niebla, y los campos de una ciudad dormida están vacíos.
+- **La IA** conoce la noche: la IA de wkbai puede reservar sus oleadas para la oscuridad o lanzarlas entonces.
 
-![The same town at noon and at midnight under a full moon](shot:mech-night-town)
+![La misma ciudad a mediodía y a medianoche con luna llena](shot:mech-night-town)

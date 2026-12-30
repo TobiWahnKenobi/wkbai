@@ -21,7 +21,7 @@ translation-of: b387327124dd
 
 ## Función <!-- #role -->
 
-The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [mounted hand gunners](../units/mounted-hand-gunner.md).
+La vía imperial hacia la pólvora, que se investiga en el scriptorium: desbloquea los [mosqueteros](../units/gunner.md) y los [dragones a caballo](../units/mounted-hand-gunner.md).
 
 ## Se investiga en <!-- #researched-at -->
 
@@ -49,4 +49,4 @@ The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunner
 
 ## Consejos <!-- #tips -->
 
-- Mounted hand gunners come only from this research.
+- Los dragones a caballo solo se consiguen con esta investigación.

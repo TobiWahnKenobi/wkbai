@@ -25,22 +25,22 @@ blueprint: Militia
 
 ## Función <!-- #role -->
 
-Militia are peasants with weapons. You get them by [converting a peasant](../commands/convert-to-militia.md): it walks to your nearest Manor or [Village](../buildings/village-wood.md) and takes up arms there, at no cost. Militia eat no food. With 80 hit points, a 20-point blow every 2 seconds and armour 7 from the front (2 on the sides, none behind) they count as heavy infantry, but they hold off raiders, not a real army. They don't go back to work on their own.
+La milicia son campesinos armados. La consigues [reclutando a un campesino](../commands/convert-to-militia.md): va a tu casa señorial o [aldea](../buildings/village-wood.md) más cercana y allí toma las armas, sin coste alguno. La milicia no consume comida. Con 80 puntos de vida, un golpe de 20 cada 2 segundos y armadura 7 en el frente (2 en los costados, nada en la retaguardia), cuenta como infantería pesada, pero sirve para contener a saqueadores, no a un ejército de verdad. No vuelve al trabajo por sí sola.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Convert to Peasant](../commands/convert-to-peasant.md):** point at your own Manor or Village. The militiaman walks there, waits 2 seconds and becomes a peasant again.
+- **[Convertir en campesino](../commands/convert-to-peasant.md):** señala tu casa señorial o una aldea tuya. El miliciano va hasta allí, espera 2 segundos y vuelve a ser campesino.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Raiders and light foot**: 18 a blow to an [Archer](archer.md), 15 to a [Vandavar Barbarian](vandavar.md).
-- **Peasants and other civilians**, which have almost no armour.
+- **Saqueadores e infantería ligera:** 18 por golpe a un [arquero](archer.md), 15 a un [bárbaro vandavar](vandavar.md).
+- **Campesinos y demás civiles**, que casi no tienen armadura.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Real soldiers.** A [Spearman](spearman.md) hits militia for 23 and takes 12; a [Knight](knight.md) kills one in four blows.
-- **Their back**, armour 0.
-- The [Archangel](michael.md), [Abaddon](abaddon.md) and the [Behemoth](behemoth.md) make idle militia flee.
+- **Soldados de verdad.** Un [lancero](spearman.md) golpea a la milicia con 23 y recibe 12; un [caballero](knight.md) mata a un miliciano en cuatro golpes.
+- **La espalda**, con armadura 0.
+- El [Arcángel](michael.md), [Abadón](abaddon.md) y el [behemot](behemoth.md) ponen en fuga a los milicianos inactivos.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -83,6 +83,6 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 
 ## Consejos <!-- #tips -->
 
-- Call them up when the town is attacked and send them back to work with [Convert to Peasant](../commands/convert-to-peasant.md) afterwards.
-- Every peasant under arms is a peasant not gathering, so keep it short.
-- They can [form up](../commands/formation.md) like other heavy infantry; a Line makes them a little sturdier.
+- Llámala a filas cuando ataquen la ciudad y devuélvela después al trabajo con [Convertir en campesino](../commands/convert-to-peasant.md).
+- Cada campesino en armas es un campesino que no recolecta, así que hazlo durar poco.
+- Puede [formar](../commands/formation.md) como cualquier infantería pesada; en línea aguanta un poco más.

@@ -30,29 +30,29 @@ blueprint: Priest
 
 ## Función <!-- #role -->
 
-The priest is the Imperial holy man from the [Church](../buildings/church-stone.md), for 150 food and 150 wood. He doubles the damage of your troops, burns demons, unmasks spies and succubi, and makes your peasants work harder. He has only 80 hit points and a 15-point blow, but arrows hardly hurt him: he takes a quarter of an arrow's damage.
+El sacerdote es el hombre santo imperial de la [iglesia](../buildings/church-stone.md), por 150 de comida y 150 de madera. Duplica el daño de tus tropas, abrasa a los demonios, desenmascara a espías y súcubos y hace que tus campesinos trabajen más. Solo tiene 80 puntos de vida y un golpe de 15, pero las flechas apenas le afectan: recibe una cuarta parte de su daño.
 
 ## Habilidades <!-- #abilities -->
 
-- **Charge:** his spells use a charge bar of 60, which refills by about 1 a second.
-- **[Bless](../commands/bless.md)** (60 charge, range 50 m): the target and up to 7 of its nearest allies within 20 m deal **double damage**, hand to hand and with missiles, for 30 seconds. A blessing also lifts a curse. A priest set to [guard](../commands/guard.md) a unit blesses it by himself when he has the charge.
-- **[Exorcise Demons](../commands/exorcism.md)** (15 charge, range 70 m): 100 damage to a demonic unit, shared out with that player's demonic units within 10 m of it. Demonic units are the [Succubus](succubus.md), [High Priestess](high-priestess.md), [Arch Druid](arch-druid.md), the elementals, the [Fomorian Beast](rock-thrower.md), [DeathWyrm](infernal-engine.md), [Spider Demon](horde-spewer.md), [Gibbering Horde](gibbering-horde.md), [Behemoth](behemoth.md) and [Abaddon](abaddon.md).
-- **[Burn a Heretic](../commands/burn-heretic.md):** burns a preaching heretic (a peasant possessed by a succubus) and frees the peasants who were listening to it. No charge needed.
-- **Unmasking:** enemy spies, succubi and possessed peasants that come within his sight (25 m) lose their disguise.
-- **Holy protection:** enemy spells (Charm, Possess, Berserker Rage) fail on your units within 50 m of him.
-- **[Pray](../commands/pray-at-church.md):** point him at a Church nobody else is using. While he prays there, your peasants stop to pray at that Church after every seventh delivery and come back able to carry 1 more unit of goods.
-- **[Pray for Righteousness](../commands/pray-for-righteousness.md):** at your Cathedral or a building making the Sacrifice for the Archangel, he speeds it up (0.3 every 1.1 seconds).
+- **Carga:** sus hechizos usan una barra de carga de 60, que recupera alrededor de 1 punto por segundo.
+- **[Bendecir](../commands/bless.md)** (60 de carga, alcance 50 m): el objetivo y hasta 7 de sus aliados más cercanos a menos de 20 m hacen **el doble de daño**, cuerpo a cuerpo y con proyectiles, durante 30 segundos. La bendición también levanta una maldición. Un sacerdote con la orden de [proteger](../commands/guard.md) a una unidad la bendice por sí solo cuando tiene carga suficiente.
+- **[Exorcizar demonios](../commands/exorcism.md)** (15 de carga, alcance 70 m): 100 de daño a una unidad demoníaca, repartido con las unidades demoníacas de ese jugador que estén a menos de 10 m de ella. Son unidades demoníacas la [súcubo](succubus.md), la [suma sacerdotisa](high-priestess.md), el [archidruida](arch-druid.md), los elementales, la [bestia fomoriana](rock-thrower.md), el [gusano de la muerte](infernal-engine.md), el [demonio araña](horde-spewer.md), la [horda aullante](gibbering-horde.md), el [behemot](behemoth.md) y [Abadón](abaddon.md).
+- **[Quemar a un hereje](../commands/burn-heretic.md):** quema a un hereje que predica (un campesino poseído por un súcubo) y libera a los campesinos que lo escuchaban. No necesita carga.
+- **Desenmascarar:** los espías, súcubos y campesinos poseídos del enemigo que entran en su campo de visión (25 m) pierden el disfraz.
+- **Protección sagrada:** los hechizos enemigos (Hechizar, Poseer, Furia berserker) fallan con tus unidades a menos de 50 m de él.
+- **[Rezar](../commands/pray-at-church.md):** señala una iglesia que nadie más esté usando. Mientras reza en ella, tus campesinos paran a rezar en esa iglesia cada siete entregas y vuelven pudiendo cargar 1 unidad más de bienes.
+- **[Rezar por la virtud](../commands/pray-for-righteousness.md):** en tu catedral, o en un edificio donde se haga el sacrificio para invocar al Arcángel, lo acelera (0,3 cada 1,1 segundos).
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Demons and Pagan casters**: one exorcism takes 100 hit points off a lone [Succubus](succubus.md) (who has 100).
-- **Spies and possessed peasants**, which he unmasks.
-- **Archers**: their arrows barely scratch him.
+- **Demonios y hechiceros paganos:** un exorcismo quita 100 puntos de vida a una [súcubo](succubus.md) solitaria (que tiene 100).
+- **Espías y campesinos poseídos**, a los que desenmascara.
+- **Arqueros:** sus flechas apenas lo arañan.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Any soldier that reaches him**, especially cavalry and gunners (bullets do their full damage less his armour 5).
-- A demon standing in a group shares the exorcism with the others, so each takes less.
+- **Cualquier soldado que llegue hasta él**, sobre todo la caballería y los mosqueteros (las balas hacen su daño completo menos su armadura de 5).
+- Un demonio que está en grupo comparte el exorcismo con los demás, así que cada uno recibe menos.
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -95,7 +95,7 @@ The priest is the Imperial holy man from the [Church](../buildings/church-stone.
 
 ## Consejos <!-- #tips -->
 
-- [Bless](../commands/bless.md) your front line just before it meets the enemy; 30 seconds of double damage wins most fights.
-- Keep a priest with every army facing Pagans: he unmasks succubi and makes their spells fail.
-- Exorcise lone demons; against a crowd the damage is spread thin.
-- Put an idle priest to [Pray](../commands/pray-at-church.md) at home.
+- [Bendice](../commands/bless.md) tu primera línea justo antes del choque con el enemigo; 30 segundos de daño doble deciden casi todos los combates.
+- Lleva un sacerdote en cada ejército que se enfrente a paganos: desenmascara a los súcubos y hace fallar sus hechizos.
+- Exorciza a los demonios solitarios; contra una multitud, el daño se reparte demasiado.
+- Pon a [rezar](../commands/pray-at-church.md) en casa a los sacerdotes inactivos.

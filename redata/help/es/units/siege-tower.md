@@ -31,24 +31,24 @@ blueprint: Siege Tower
 
 ## Función <!-- #role -->
 
-The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds it in 30 seconds. It has 600 hit points, armour 15 on every side while closed, and takes only a quarter of an arrow's damage.
+La torre de asedio lleva soldados de a pie al otro lado de un muro. Un [zapador](sapper.md) la construye en 30 segundos. Tiene 600 puntos de vida, armadura 15 por todos lados mientras está cerrada y solo recibe una cuarta parte del daño de las flechas.
 
 ## Habilidades <!-- #abilities -->
 
-- **[Siege Tower Dock With Wall](../commands/siege-tower-dock-with-wall.md):** point at a Stockade or stone wall section. The tower drives up to it, opens and faces the wall. If another tower already uses that section, it picks the nearest free one within 25 m.
-- **While open** it can't move and its armour drops to 5 on every side.
-- **[Scale Siege Tower](../commands/scale-siege-tower.md):** your foot soldiers climb the open tower one after another and come down about 10 m beyond it, on the far side of the wall. Archers, gunners, spearmen, pikemen and spearwomen, mercenaries, barbarians, sappers and scouts can climb; horsemen can't. Only the tower's owner's troops can use it.
-- **[Close Siege Tower](../commands/close-siege-tower.md)** shuts it so it can move again.
+- **[Arrimar la torre de asedio al muro](../commands/siege-tower-dock-with-wall.md):** señala un tramo de empalizada o de muro de piedra. La torre avanza hasta él, se abre y queda de cara al muro. Si otra torre ya ocupa ese tramo, elige el tramo libre más cercano a menos de 25 m.
+- **Mientras está abierta** no puede moverse y su armadura baja a 5 por todos lados.
+- **[Subir por la torre de asedio](../commands/scale-siege-tower.md):** tus soldados de a pie suben uno tras otro por la torre abierta y bajan unos 10 m más allá, al otro lado del muro. Pueden subir arqueros, mosqueteros, lanceros, piqueros y guerreras del alba, mercenarios, bárbaros, zapadores y exploradores; los jinetes, no. Solo pueden usarla las tropas de su dueño.
+- **[Cerrar la torre de asedio](../commands/close-siege-tower.md)** la cierra para que pueda volver a moverse.
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Walls**: it gets troops past a wall without breaking it.
+- **Muros:** hace pasar a las tropas al otro lado sin derribarlos.
 
 ## Débil contra <!-- #weak-against -->
 
-- **Any attack while it is open** (armour 5).
-- **Heavy siege**: trebuchet stones, rockets and mines.
-- It has no real attack of its own (5 a blow).
+- **Cualquier ataque mientras está abierta** (armadura 5).
+- **Armas de asedio pesadas:** piedras de trabuquete, cohetes y minas.
+- No tiene un ataque propio digno de ese nombre (5 por golpe).
 
 ## Se entrena en / lo construye <!-- #trained-at--built-by -->
 
@@ -85,6 +85,6 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 
 ## Consejos <!-- #tips -->
 
-- Clear the wall's defenders with missile troops before you send men over.
-- Send the climbers in a stream and have them meet up beyond the wall before they fight.
-- [Close Siege Tower](../commands/close-siege-tower.md) as soon as the troops are across, to restore its armour.
+- Limpia el muro de defensores con tropas de tiro antes de enviar a tus hombres.
+- Manda a los que suben en un flujo continuo y haz que se reúnan al otro lado del muro antes de luchar.
+- Usa [Cerrar la torre de asedio](../commands/close-siege-tower.md) en cuanto hayan pasado las tropas, para que recupere su armadura.

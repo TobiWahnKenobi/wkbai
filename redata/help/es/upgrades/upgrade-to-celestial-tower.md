@@ -8,7 +8,7 @@ translation-of: a09ffab45296
 
 ## Función <!-- #role -->
 
-Raises one section of [Imperial wall](../buildings/celestial-wall.md) into an [Imperial tower](../buildings/celestial-tower.md).
+Convierte un tramo de [muralla](../buildings/celestial-wall.md) en una [torre de la muralla](../buildings/celestial-tower.md).
 
 ## Se investiga en <!-- #researched-at -->
 

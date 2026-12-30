@@ -27,21 +27,21 @@ blueprint: Wickerman
 
 ## Función <!-- #role -->
 
-The Wickerman is the crown of the pure Pagan path. Building it strengthens your heavy horsemen and Pagan archers, unlocks Pagan pikemen, and lets you make the [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) that brings the demon lord.
+El Hombre de mimbre es la culminación de la senda pagana pura. Al construirlo se refuerzan tus jinetes de batalla y tus cazadoras del alba, obtienes acceso a los guerreros del sol y puedes [invocar a Abadón](../upgrades/sacrifice-for-abaddon.md), que trae al señor de los demonios.
 
 ## Efecto <!-- #what-it-does -->
 
-- **When it is finished:** heavy horsemen and Pagan archers grow stronger and Pagan pikemen open up.
-- **Abaddon:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 seconds) brings the demon lord [Abaddon](../units/abaddon.md).
-- **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
-- **Pagan Palace:** finishing it turns your Castle into the Pagan Palace.
+- **Cuando está terminado:** los jinetes de batalla y las cazadoras del alba se hacen más fuertes y obtienes acceso a los guerreros del sol.
+- **Abadón:** [Invocar a Abadón](../upgrades/sacrifice-for-abaddon.md) (600 segundos) trae al señor de los demonios, [Abadón](../units/abaddon.md).
+- **Sacrificios:** mientras haya en curso uno de sus sacrificios, selecciona campesinos y haz clic derecho en el edificio ([Sacrificio al Hombre de mimbre](../commands/wickerman-sacrifice.md)). Cada campesino quemado resta 10 segundos.
+- **Palacio pagano:** al terminarlo, tu castillo se convierte en el palacio pagano.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 500. A straw giant: weak, and it burns easily.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 30% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 500. Un gigante de paja: es débil y arde con facilidad.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 30 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -73,5 +73,5 @@ The Wickerman is the crown of the pure Pagan path. Building it strengthens your 
 
 ## Consejos <!-- #tips -->
 
-- It costs 1000 wood and 100 gold and takes 200 seconds to build: defend it while it goes up.
-- Gunners, bombards, the Bank and the University are no longer offered after it.
+- Cuesta 1000 de madera y 100 de oro y tarda 200 segundos en construirse: defiéndelo mientras se levanta.
+- Una vez terminado el edificio, dejan de ofrecerse los mosqueteros, las bombardas, el banco y la universidad.

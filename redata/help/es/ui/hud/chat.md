@@ -1,38 +1,38 @@
 ---
-title: Chat and notices
+title: Chat y avisos
 order: 60
 translation-of: b284559e6567
 ---
 
-# Chat and notices <!-- #chat-and-notices -->
+# Chat y avisos <!-- #chat-and-notices -->
 
-![Chat lines at the left, the typing line open](shot:hud-chat)
+![Líneas de chat a la izquierda, con la línea de escritura abierta](shot:hud-chat)
 
 ## Chat <!-- #chat -->
 
-In a multiplayer game the last messages show at the left of the screen, under the game speed, in pale gold on a dim band: up to eight lines, each with the sender's name in front ("Anna: ready?"). The host puts that name there itself, so nobody can write in another player's name: a line typed as "Anna: I give up" by Ben reads "Ben: Anna: I give up". A line fades away 15 seconds after it came. In single player there is no chat.
+En una partida multijugador, los últimos mensajes aparecen a la izquierda de la pantalla, bajo la velocidad del juego, en dorado claro sobre una franja tenue: hasta ocho líneas, cada una con el nombre del remitente delante («Anna: ¿listos?»). Ese nombre lo pone el propio anfitrión, así que nadie puede escribir en nombre de otro jugador: si Ben escribe «Anna: me rindo», se lee «Ben: Anna: me rindo». Una línea se desvanece 15 segundos después de llegar. En un jugador no hay chat.
 
-### Typing a message <!-- #typing-a-message -->
+### Escribir un mensaje <!-- #typing-a-message -->
 
-1. Press **Tab** or **Enter** (key action [Chat](../../controls/keys.md#game)). A "Say:" line opens under the messages, and every recent message shows again while it is open.
-2. Type the message.
-3. **Tab** switches who it goes to: "Say:" is every player, "To allies:" (in blue) only the players allied with you. The choice stays for your next message.
-4. **Enter** sends it; **Esc** closes the line without sending.
+1. Pulsa **Tab** o **Intro** (acción de teclado [Chat](../../controls/keys.md#game)). Se abre una línea «Decir:» bajo los mensajes, y todos los mensajes recientes vuelven a verse mientras está abierta.
+2. Escribe el mensaje.
+3. **Tab** cambia a quién va dirigido: «Decir:» es para todos los jugadores; «A los aliados:» (en azul), solo para los jugadores aliados contigo. La elección se conserva para tu próximo mensaje.
+4. **Intro** lo envía; **Esc** cierra la línea sin enviar nada.
 
-While the line is open the game takes no keys: W and the other letters go into the text.
+Mientras la línea está abierta, el juego no atiende a ninguna tecla: la W y las demás letras van al texto.
 
-A message holds up to about 200 letters (fewer with accents and other scripts). Five can go at once, then one a second: the host drops any more and tells you "(Too many lines at once: wait a moment.)".
+Un mensaje admite unas 200 letras (menos con acentos y otros alfabetos). Puedes enviar cinco seguidos y después uno por segundo: el anfitrión descarta los que pasen de ahí y te dice «(Demasiadas líneas a la vez: espera un momento.)».
 
-A message to the allies shows in pale blue, with "(to allies)" after the sender's name, and only on the screens of the sender and the players allied with the sender at that moment. Spectators don't see it, nor do beaten players who stay to watch (while others still play, a watcher's own chat reaches only other watchers).
+Un mensaje a los aliados aparece en azul claro, con «(a los aliados)» tras el nombre del remitente, y solo en las pantallas del remitente y de los jugadores que son sus aliados en ese momento. No lo ven los espectadores, ni tampoco los jugadores derrotados que se quedan a mirar (mientras los demás siguen jugando, lo que escribe quien mira llega solo a los demás que miran).
 
-### Spectators' chat <!-- #spectators-chat -->
+### El chat de los espectadores <!-- #spectators-chat -->
 
-Spectators read the messages to every player (not those to allies), but what a spectator writes goes to the other spectators only. Their line reads "To spectators:" (Tab doesn't change it), and their messages show in pale grey with "(spectators)" after the name. The host passes them from one spectator's computer to the others: they never reach a player's computer and aren't kept in recordings. Spectators who watch through a [spectator relay](../../multiplayer/spectator-relay.md) write to the relay's other spectators only.
+Los espectadores leen los mensajes para todos los jugadores (no los dirigidos a los aliados), pero lo que escribe un espectador llega solo a los demás espectadores. Su línea pone «A los espectadores:» (Tab no la cambia) y sus mensajes aparecen en gris claro con «(espectadores)» tras el nombre. El anfitrión los pasa del equipo de un espectador a los de los demás: nunca llegan al equipo de un jugador ni se guardan en las grabaciones. Los espectadores que miran por un [servidor de retransmisión](../../multiplayer/spectator-relay.md) escriben solo a los demás espectadores de ese servidor.
 
-## Notices <!-- #notices -->
+## Avisos <!-- #notices -->
 
-Diplomacy news shows in the middle of the screen, under the top bar, in the colour of the player it is about: an offer received or withdrawn, a change of status, a tribute received. Each notice stays 8 seconds and fades over two more.
+Las noticias diplomáticas aparecen en el centro de la pantalla, bajo la barra superior, en el color del jugador al que se refieren: una oferta recibida o retirada, un cambio de relación, un tributo recibido. Cada aviso dura 8 segundos y se desvanece en otros dos.
 
-## Messages from AI Generals <!-- #messages-from-ai-generals -->
+## Mensajes de los generales IA <!-- #messages-from-ai-generals -->
 
-The computer's Generals write to you: threats, demands, offers. Their messages come in a framed window with the General's portrait and name in its colour. One shows at a time; press **OK** for the next. See [Text windows](text-windows.md#ai-generals-messages).
+Los generales IA te escriben: amenazas, exigencias, ofertas. Sus mensajes llegan en una ventana con marco, con el retrato del general y su nombre en su color. Se muestran de uno en uno; pulsa **Aceptar** para ver el siguiente. Consulta [Ventanas de texto](text-windows.md#ai-generals-messages).

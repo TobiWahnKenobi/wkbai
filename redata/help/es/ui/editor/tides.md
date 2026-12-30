@@ -1,39 +1,39 @@
 ---
-title: Tides
+title: Mareas
 order: 87
 translation-of: 78214bfd01bc
 ---
 
-# Tides <!-- #tides -->
+# Mareas <!-- #tides -->
 
-The **Tides** section sets how far the open sea falls at low tide on your map, in games with the lobby's [Ebb and tide](../frontend/skirmish/wind.md#ebb-and-tide). It is shown in every mode of the [map editor](index.md), under [Climate](climate.md); click its title to open it.
+La sección **Mareas** fija cuánto baja el mar abierto en la bajamar en tu mapa, en las partidas con la opción [Mareas](../frontend/skirmish/wind.md#ebb-and-tide) de la sala. Aparece en todos los modos del [editor de mapas](index.md), debajo de [Clima](climate.md); haz clic en su título para abrirla.
 
-The map's water line is the spring high water: the tide only lowers the sea from there, by the range at springs and by 37 % of it at neaps ([Ebb and tide](../../mechanics/tides.md)). Lakes and rivers have no tide.
+La línea de agua del mapa es la pleamar de marea viva: la marea solo baja el mar desde ahí, toda la amplitud en marea viva y un 37 % de ella en marea muerta ([Mareas](../../mechanics/tides.md)). Los lagos y los ríos no tienen mareas.
 
-## The range <!-- #the-range -->
+## La amplitud <!-- #the-range -->
 
-- **Automatic range** (on at first): the game works the range out from the map: 1.5 m on an open coast, less in a sea mostly closed in by land, more over shallow shelves and in bays (at most 3 m).
-- **Open coast's spring range:** with the automatic range off, the range of an open coast at springs, 0 to 3 m. Shelves and bays still get more than it.
+- **Amplitud automática** (activada al principio): el juego calcula la amplitud a partir del mapa: 1,5 m en una costa abierta, menos en un mar casi cerrado por tierra y más sobre fondos poco profundos y en las bahías (3 m como máximo).
+- **Amplitud de marea viva en costa abierta:** con la amplitud automática desactivada, la que tiene una costa abierta en marea viva, de 0 a 3 m. Los fondos poco profundos y las bahías siguen recibiendo más.
 
-## Time of high water <!-- #time-of-high-water -->
+## Hora de la pleamar <!-- #time-of-high-water -->
 
-When in the day the high waters come, as a share of a half day (0 to 0.99). The tide's two highs a day move by this much.
+En qué momento del día llegan las pleamares, como fracción de medio día (de 0 a 0,99). Las dos pleamares del día se desplazan lo mismo.
 
-## Each region's own range <!-- #each-regions-own-range -->
+## La amplitud propia de cada región <!-- #each-regions-own-range -->
 
-When the map has more than one sea region ([sea regions](water.md#sea-regions-wind)), each has a line with its letter (A to H) and name: tick **own range** to give that region a range of its own with the slider beside it. Unticked, it takes the map's.
+Cuando el mapa tiene más de una región marina ([regiones marinas](water.md#sea-regions-wind)), cada una tiene una línea con su letra (de la A a la H) y su nombre: marca **amplitud propia** para dar a esa región la suya con el control deslizante de al lado. Sin marcar, toma la del mapa.
 
-## Preview high and low water <!-- #preview-high-and-low-water -->
+## Previsualizar la pleamar y la bajamar <!-- #preview-high-and-low-water -->
 
-- **Preview high water** and **Preview low water** switch the tides on in the editor, at springs, and set the hour to that high or low water, so you see where the flats open and which water boats lose.
-- **Tides off** puts the sea back at the map's line.
+- **Previsualizar la pleamar** y **Previsualizar la bajamar** activan las mareas en el editor, en marea viva, y ponen la hora en esa pleamar o bajamar, para que veas dónde quedan al descubierto los bajíos y qué aguas dejan de ser navegables.
+- **Sin mareas** devuelve el mar a la línea del mapa.
 
-## The report <!-- #the-report -->
+## El informe <!-- #the-report -->
 
-Under the buttons, for each sea region: its spring and neap range (and "(enclosed)" for a sea closed in by land), and what spring low water does on the map: how many tiles of flats it opens (too deep to wade at high water, wadeable at low), how much sea bed it leaves dry and where boats lose their water. A map without open sea says it has no tides.
+Debajo de los botones, para cada región marina: su amplitud en marea viva y en marea muerta (y «(cerrado)» si es un mar rodeado de tierra), y lo que hace en el mapa la bajamar de marea viva: cuántas casillas de bajío deja al descubierto (demasiado profundas para vadearlas en la pleamar, vadeables en la bajamar), cuánto fondo marino deja en seco y dónde se quedan sin agua los barcos. En un mapa sin mar abierto dice que no hay mareas.
 
-## Saving <!-- #saving -->
+## Guardar <!-- #saving -->
 
-[Save](saving.md#save-map) writes the tides into the map's `map.json`, as `environment.tides` ([wkbai's map format](map-format.md)), once you have changed them.
+[Guardar](saving.md#save-map) escribe las mareas en el archivo `map.json` del mapa, como `environment.tides` ([el formato de mapas de wkbai](map-format.md)), en cuanto las hayas cambiado.
 
-> wkbai: the original game has no tides.
+> wkbai: el juego original no tiene mareas.

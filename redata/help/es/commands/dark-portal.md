@@ -12,15 +12,15 @@ translation-of: 84620abf83d6
 
 ## Función <!-- #role -->
 
-The [Arch Druid](../units/arch-druid.md) or the [High Priestess](../units/high-priestess.md) turns one of your possessed peasants into a doorway: a portal opens beside the caster and another where the peasant stood, and your units can step from one to the other. It needs an [Arcanum](../buildings/arcanum.md).
+El [archidruida](../units/arch-druid.md) o la [suma sacerdotisa](../units/high-priestess.md) convierte a uno de tus campesinos poseídos en una puerta: se abre un portal junto al hechicero y otro donde estaba el campesino, y tus unidades pueden pasar de uno a otro. Necesita un [Arcanum](../buildings/arcanum.md).
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Target:** one of your possessed peasants (see [Possess](possess.md)). Click the button, then the peasant. There is no range limit: the peasant can be deep in enemy land.
-- **Effect:** the peasant is used up. One portal opens 10 m in front of the caster, the other where the peasant was. Units you send into the first ([Enter Dark Portal](enter-dark-portal.md)) come out at the second.
-- **Duration:** the portals stay open for about two minutes, or until they have carried their fill of units.
-- **Cost:** 60 mana. The high priestess's mana bar holds 60, the arch druid's 200; both refill by 2 every 1.9 s (about a minute and about 3 minutes from empty to full), the druid's less while his elementals live. Supply wagons don't refill them.
-- **Limits:** one pair of portals per caster at a time.
+- **Objetivo:** uno de tus campesinos poseídos (véase [Poseer](possess.md)). Haz clic en el botón y después en el campesino. No hay límite de alcance: el campesino puede estar en lo más profundo del territorio enemigo.
+- **Efecto:** el campesino se consume. Un portal se abre 10 m por delante del hechicero y el otro, donde estaba el campesino. Las unidades que envías al primero ([Entrar en el Portal oscuro](enter-dark-portal.md)) salen por el segundo.
+- **Duración:** los portales siguen abiertos unos dos minutos o hasta que hayan transportado todas las unidades que admiten.
+- **Coste:** 60 de maná. La barra de maná de la suma sacerdotisa es de 60 y la del archidruida, de 200; ambas se recargan 2 cada 1,9 s (cerca de un minuto y unos 3 minutos de vacía a llena), la del archidruida menos mientras vivan sus elementales. Los carros de suministros no las recargan.
+- **Límites:** una sola pareja de portales por hechicero a la vez.
 
 ## Disponible en <!-- #offered-by -->
 

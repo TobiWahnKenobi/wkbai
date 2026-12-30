@@ -1,69 +1,69 @@
 ---
-title: Minimap
+title: Minimapa
 order: 50
 translation-of: a2500c757276
 ---
 
-# Minimap <!-- #minimap -->
+# Minimapa <!-- #minimap -->
 
-![The minimap panel, with its four arc buttons and a red alert dot](shot:hud-minimap)
+![El panel del minimapa, con sus cuatro botones en arco y un punto rojo de alerta](shot:hud-minimap)
 
-The round panel in the lower right corner holds a map of the whole playable area, north at the top.
+El panel redondo de la esquina inferior derecha contiene un mapa de toda la zona jugable, con el norte arriba.
 
-## What it shows <!-- #what-it-shows -->
+## Qué muestra <!-- #what-it-shows -->
 
-- **The land:** the map's own picture. With weather on, snow and ice show on it too.
-- **Fog of war:** where none of your units see, the map is darker (with fog of war on; see [Fog of war](help:mechanic/fog-of-war)).
-- **Units and buildings** as small squares in their player's colour; buildings are larger. Trees and other neutral resources are dark green; a forest shows as a dark-green patch, one dot per point of the minimap, white when the trees are under snow.
-- **Enemies in the fog:** enemy units you can't see aren't shown; enemy buildings show where you last saw them.
-- **A disguised enemy** shows in your own colour, as it looks to you.
+- **El terreno:** la imagen propia del mapa. Con el tiempo activado, también se ven en él la nieve y el hielo.
+- **La niebla de guerra:** donde no ve ninguna de tus unidades, el mapa está más oscuro (con la niebla de guerra activada; consulta [Niebla de guerra](help:mechanic/fog-of-war)).
+- **Las unidades y los edificios,** como cuadraditos del color de su jugador; los edificios son más grandes. Los árboles y otros recursos neutrales son de color verde oscuro; un bosque se ve como una mancha verde oscura, un punto por cada punto del minimapa, blanca cuando los árboles están nevados.
+- **Los enemigos en la niebla:** las unidades enemigas que no puedes ver no se muestran; los edificios enemigos aparecen donde los viste por última vez.
+- **Un enemigo disfrazado** aparece en tu propio color, tal como lo ves tú.
 
-A map that isn't square sits in the middle of the square with dark bars at its sides, as in the original.
+Un mapa que no es cuadrado se coloca en el centro del cuadrado, con franjas oscuras a los lados, como en el original.
 
-## The camera marker <!-- #the-camera-marker -->
+## El marcador de la cámara <!-- #the-camera-marker -->
 
-A white arrow stands where the camera is and points the way it looks.
+Una flecha blanca está donde está la cámara y señala hacia donde mira.
 
-## Moving the camera <!-- #moving-the-camera -->
+## Mover la cámara <!-- #moving-the-camera -->
 
-- **Click** the minimap: the camera goes to look at that point. It glides there in about a third of a second; with **Camera Snapping** on ([option](help:option/cameraSnapping)) it jumps there at once.
-- **Hold and drag** on the minimap: the camera follows the mouse.
-- A click on the dark bars of a non-square map goes to the nearest edge.
+- **Haz clic** en el minimapa: la cámara va a mirar ese punto. Se desliza hasta allí en un tercio de segundo, más o menos; con **Ajuste automático de cámara** activado ([opción](help:option/cameraSnapping)) salta al instante.
+- **Mantén pulsado y arrastra** en el minimapa: la cámara sigue al ratón.
+- Un clic en las franjas oscuras de un mapa no cuadrado va al borde más cercano.
 
-A click on the minimap never selects or orders anything.
+Un clic en el minimapa nunca selecciona ni ordena nada.
 
-## The four buttons <!-- #the-four-buttons -->
+## Los cuatro botones <!-- #the-four-buttons -->
 
-Four arcs round the map are buttons. An arc with a **green rim** is switched on.
+Los cuatro arcos que rodean el mapa son botones. Un arco con el **borde verde** está activado.
 
-| Arc | Button | What it does |
+| Arco | Botón | Qué hace |
 |---|---|---|
-| Left | **Military units** | Shows or hides soldiers on the map. |
-| Bottom | **Civilian units** | Shows or hides peasants and other civilians. |
-| Right | **Resources** | Shows or hides trees, mines and other resources. |
-| Top | **Peasant activity** | Opens the [peasant activity](peasant-activity.md) tubes above the minimap. Each click goes on: closed, the idle peasants' tube, all five tubes, closed. |
+| Izquierdo | **Unidades militares** | Muestra u oculta los soldados en el mapa. |
+| Inferior | **Unidades civiles** | Muestra u oculta los campesinos y otros civiles. |
+| Derecho | **Recursos** | Muestra u oculta los árboles, las minas y otros recursos. |
+| Superior | **Actividad de los campesinos** | Abre los tubos de [actividad de los campesinos](peasant-activity.md) sobre el minimapa. Cada clic avanza un paso: cerrado, el tubo de los campesinos ociosos, los cinco tubos, cerrado. |
 
-Which group a thing belongs to is set by the game set. Hiding a group only tidies the map; nothing changes in the game.
+Los datos del juego determinan a qué grupo pertenece cada cosa. Ocultar un grupo solo despeja el mapa; en la partida no cambia nada.
 
-## Pings <!-- #pings -->
+## Señales <!-- #pings -->
 
-A **white ring shrinking** onto a place for a second and a half shows where a key just took you: a [selection key](../../controls/selection.md#selection-keys) (V, I, B, ...) or **Home** (the last warning).
+Un **anillo blanco que se encoge** sobre un lugar durante un segundo y medio muestra adónde te acaba de llevar una tecla: una [tecla de selección](../../controls/selection.md#selection-keys) (V, I, B...) o **Inicio** (la última alerta).
 
-## Alerts <!-- #alerts -->
+## Alertas <!-- #alerts -->
 
-The game set warns you on the minimap:
+Los datos del juego te avisan en el minimapa:
 
-- **a blinking square:** something going on at that place for some seconds, for example one of your units under attack (red);
-- **collapsing circles:** rings shrinking onto a place one after another, for example a building on fire (orange), a scout's or tower's sighting (green).
+- **un cuadrado que parpadea:** algo que ocurre en ese lugar durante unos segundos, por ejemplo, una de tus unidades atacada (rojo);
+- **círculos que se cierran:** anillos que se encogen uno tras otro sobre un lugar, por ejemplo, un edificio en llamas (naranja) o algo avistado por un explorador o una torre (verde).
 
-The colour is the script's choice: red, orange, green, yellow, white, blue, or a player's colour. **Home** takes the camera to the last four warning places in turn, the latest first.
+El color lo elige el script: rojo, naranja, verde, amarillo, blanco, azul o el color de un jugador. **Inicio** lleva la cámara por turno a los cuatro últimos lugares de alerta, empezando por el más reciente.
 
-> wkbai: the original's two script alerts are kept; their exact size and speed on the original's minimap weren't measured.
+> wkbai: se conservan las dos alertas por script del original; no se midieron su tamaño y su velocidad exactos en el minimapa del original.
 
-## Objective markers <!-- #objective-markers -->
+## Marcadores de objetivos <!-- #objective-markers -->
 
-In the tutorials and some campaign levels, a **gold ring breathing** in and out marks the place an objective is about, or follows the unit it is about.
+En los tutoriales y algunos niveles de la campaña, un **anillo dorado que palpita** marca el lugar al que se refiere un objetivo, o sigue a la unidad de la que trata.
 
-## In a replay <!-- #in-a-replay -->
+## En una grabación <!-- #in-a-replay -->
 
-A replay marks its events on the minimap for a while with the game's own icons: crossed swords for a battle, a siege engine, a sword for a raid, a building for a new settlement, a flickering fire for a building destroyed, a blinking red cross for a player defeated. A fight's icon beats for as long as it lasts. See [Replay controls](replay-controls.md).
+Una grabación marca sus sucesos en el minimapa durante un rato con los iconos del propio juego: espadas cruzadas para una batalla, una máquina de asedio, una espada para una incursión, un edificio para un asentamiento nuevo, un fuego que titila para un edificio destruido, una cruz roja que parpadea para un jugador derrotado. El icono de un combate palpita mientras este dura. Consulta [Controles de la grabación](replay-controls.md).

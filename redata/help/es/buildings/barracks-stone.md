@@ -27,20 +27,20 @@ blueprint: Barracks Stone
 
 ## Función <!-- #role -->
 
-The barracks trains foot soldiers: archers and spearmen from the start, then pikemen, men at arms, Imperial archers and gunners as you research them. It also unlocks the Armoury, the Training Dummy, the Watch Tower and the Fort.
+El cuartel entrena soldados de a pie: arqueros y lanceros desde el principio, y después hombres de armas, piqueros imperiales, arqueros imperiales y mosqueteros a medida que los investigas. También da acceso a la armería, el muñeco de entrenamiento, la torre de vigilancia y el fuerte.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Trains** foot soldiers, one after another from its queue (see the list below).
-- **Resupply:** your and your allies' archers, gunners, siege engines and other troops that use ammunition get 10 back every 5 seconds or so while within 25 m of it; 50 m after [Logistics](../upgrades/logistics.md).
-- **Rally point:** set it on a [Training Dummy](training-dummy.md) and new recruits start training at once.
+- **Entrena** soldados de a pie, uno tras otro según su cola (consulta la lista de abajo).
+- **Munición:** tus arqueros, mosqueteros, máquinas de asedio y demás tropas que gastan munición, y también los de tus aliados, recuperan 10 cada 5 segundos más o menos mientras estén a menos de 25 m del edificio; a menos de 50 m con la [logística](../upgrades/logistics.md).
+- **Punto de reunión:** ponlo en un [muñeco de entrenamiento](training-dummy.md) y los nuevos reclutas empezarán a entrenarse al momento.
 
 ## Defensa <!-- #defence -->
 
-- **Strength:** 600.
-- **What hurts it:** soldiers barely scratch it (0.1 a blow). Siege engines, sappers and fire do the work ([siege](../mechanics/siege.md#structural-damage)).
-- **Fire:** each flaming arrow that hits it has a 2.5% chance to set it alight. Left alone, a fire grows until the building burns down, and it can leap to buildings within 25 m. Send peasants to [Extinguish Fire](../commands/extinguish.md).
-- **Repair:** peasants [repair](../commands/repair.md) it, paying as they go ([strength and repair](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
+- **Solidez:** 600.
+- **Qué le hace daño:** los soldados apenas le hacen mella (0,1 por golpe). Del trabajo se encargan las máquinas de asedio, los zapadores y el fuego ([asedio](../mechanics/siege.md#structural-damage)).
+- **Fuego:** cada flecha incendiaria que acierta tiene un 2,5 % de probabilidad de prenderle fuego. Si nadie hace nada, el fuego crece hasta que el edificio queda reducido a cenizas, y puede saltar a otros edificios a menos de 25 m. Envía campesinos a [apagar el fuego](../commands/extinguish.md).
+- **Reparación:** los campesinos pueden [reparar](../commands/repair.md) el edificio y van pagando a medida que avanzan ([solidez y reparación](../mechanics/buildings-and-construction.md#strength-damage-and-repair)).
 
 ## Lo construye <!-- #built-by -->
 
@@ -69,6 +69,6 @@ The barracks trains foot soldiers: archers and spearmen from the start, then pik
 
 ## Consejos <!-- #tips -->
 
-- Build it early; a few archers and spearmen deter the first raids.
-- Put it where your archers fight from: it refills their arrows.
-- Two or three Training Dummies next to it give every recruit some experience.
+- Constrúyelo pronto: unos pocos arqueros y lanceros disuaden a los primeros saqueadores.
+- Ponlo donde combatan tus arqueros: les repone las flechas.
+- Con dos o tres muñecos de entrenamiento al lado, todos los reclutas adquieren algo de experiencia.
