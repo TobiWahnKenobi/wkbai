@@ -1991,6 +1991,18 @@ msgstr "Près (64 cases au-delà du bord)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.next-weather"
+msgid "Next weather"
+msgstr "Temps suivant"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.next-weather-open"
+msgid "Not drawn yet"
+msgstr "Pas encore tiré"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.night-light-distance"
 msgid "Night light distance"
 msgstr "Portée des lumières nocturnes"
@@ -2845,6 +2857,18 @@ msgstr "Paramètres du mode Valhalla"
 msgctxt "dev.veers"
 msgid "Veers"
 msgstr "Tourne"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-held"
+msgid "Veils ahead (held)"
+msgstr "Voiles en avance (fixés)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-weather"
+msgid "Veils ahead (by the next weather)"
+msgstr "Voiles en avance (selon le temps suivant)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -9426,6 +9450,12 @@ msgstr "Reflets des nuages dans l'eau"
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Ombres des nuages"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudsFromAbove"
+msgid "Clouds from above"
+msgstr "Nuages vus d'en haut"
 
 #: the options and keys
 #, machine

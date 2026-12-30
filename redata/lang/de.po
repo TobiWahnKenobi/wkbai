@@ -1991,6 +1991,18 @@ msgstr "Nah (64 Felder über den Rand hinaus)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.next-weather"
+msgid "Next weather"
+msgstr "Nächstes Wetter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.next-weather-open"
+msgid "Not drawn yet"
+msgstr "Noch nicht gezogen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.night-light-distance"
 msgid "Night light distance"
 msgstr "Reichweite der Nachtlichter"
@@ -2842,6 +2854,18 @@ msgstr "Walhalla-Einstellungen"
 msgctxt "dev.veers"
 msgid "Veers"
 msgstr "Dreht sich"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-held"
+msgid "Veils ahead (held)"
+msgstr "Schleier voraus (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-weather"
+msgid "Veils ahead (by the next weather)"
+msgstr "Schleier voraus (nach dem nächsten Wetter)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -9412,6 +9436,12 @@ msgstr "Wolken im Wasser"
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Wolkenschatten"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudsFromAbove"
+msgid "Clouds from above"
+msgstr "Wolken von oben"
 
 #: the options and keys
 #, machine
