@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: f60555e0d531
+translation-of: d793afb11c72
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -35,6 +35,8 @@ Comment les nuages sont faits. Demande « Ombres des nuages ».
 - **Ombres mouvantes :** un champ de nuages qui dérive avec le vent ; ses ombres tombent là où le soleil les place.
 - **Rayons de lumière :** la même chose, avec des rayons de soleil dans l'air entre les ombres.
 - **Volumétriques** (par défaut) : aussi de vrais nuages dans le ciel, éclairés dans toute leur épaisseur, avec des bords lumineux du côté du soleil. Leurs bords sont doux de près et plus fermes au loin. Le ciel porte plusieurs sortes de nuages selon les régions : de longues rues de nuages couchées dans le sens du vent (tel qu'il soufflait au début de la partie), des troupeaux de petits flocons, des cumulus ronds et d'énormes amas de plus d'un kilomètre de large. Ils se forment, dérivent et changent avec le temps. Leur dessous est plus ou moins gris selon l'épaisseur de nuage au-dessus : une mince couche reste blanche jusqu'à sa base, un haut amas grisonne par-dessous, et un profond nuage de pluie est sombre. Dans l'air humide, les nuages montent plus haut ; dans l'air sec, ils restent plus plats.
+
+**Bancs et trouées :** les trois dernières sortes ne répartissent pas les nuages également jusqu'à l'horizon. Des bancs plus fournis et des trouées plus ouvertes, larges de quelques kilomètres, dérivent avec les nuages, et les ombres au sol les suivent. L'effet est plus ou moins marqué d'un épisode de temps à l'autre : une journée nuageuse est presque uniforme, la suivante se morcelle en bancs. Par temps d'averses ou de tempête, le ciel est toujours morcelé. La pluie, la neige et la neige fondue gardent un ciel fermé, avec tout au plus de faibles trouées quand les nuages sont au plus mince, le brouillard garde sa nappe uniforme et l'orage ses propres tours. Ce n'est qu'une question d'aspect : le temps lui-même n'en est pas changé.
 
 **Au coucher du soleil et à l'aube :** avec le [modèle de ciel Physique](#sky-model), tant que le soleil est à quelques degrés au-dessus de l'horizon ou juste au-dessous, les crêtes des nuages et leurs flancs tournés vers lui s'embrasent d'or, d'orange puis de rouge à mesure qu'il descend, sur des corps gris violacé ; les nuages à l'opposé du soleil prennent une teinte rose, les voiles d'altitude rougeoient en dernier, et le bas du ciel devient orange tout autour. Sous l'orage, la pluie ou la neige, ou sous un ciel tout à fait couvert, il n'en reste que peu ou rien : le crépuscule garde un gris-bleu ardoise.
 

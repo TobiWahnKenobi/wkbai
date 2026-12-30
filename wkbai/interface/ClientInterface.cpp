@@ -3335,7 +3335,7 @@ void ClientInterface::drawEnvironmentDebug()
 	if (!environmentDebugOpen || !client || !client->getLevel())
 		return;
 	ImGui::SetNextWindowPos(ImVec2(40, 110), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(380, 0), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(520, 0), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin(TrId("dev.environment-debug-f9", "Environment debug (F9)").c_str(), &environmentDebugOpen)) {
 		ImGui::End();
 		return;
