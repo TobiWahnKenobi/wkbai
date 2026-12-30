@@ -18,6 +18,10 @@ ENGLISH = set("the a and or of to on is are it its you your that this with for f
 OWN_WORDS = {"fr": set("a or on as".split())}
 
 
+# Original maps whose names begin with a number, which a translation may spell out ("Vier Gipfel")
+MAP_NAMES = re.compile(r"\b(?:4 Peaks|3 Isles)\b")
+
+
 def read(path):
     text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
     m = re.match(r"---\n(.*?)\n---\n?", text, re.S)
@@ -31,7 +35,7 @@ def own(text):
 
 def prose(line):
     line = re.sub(r"`[^`]*`|<!--.*?-->|\]\([^)]*\)|https?://\S+", " ", line)
-    return line
+    return MAP_NAMES.sub(" ", line)
 
 
 def facts(text):
