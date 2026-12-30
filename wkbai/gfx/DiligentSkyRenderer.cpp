@@ -2651,7 +2651,8 @@ struct DiligentSkyRenderer::Impl {
 		}
 		return true;
 	}
-	// The sunlight under the clouds (cloudShadowMap): a strip of both squares a frame, all of it when
+	// The sunlight under the clouds (cloudShadowMap): a strip of both squares a frame, two while the
+	// camera goes fast (a pass of its own even where no ground is in sight: kept small), all of it when
 	// there was none the frame before, or the camera, the sun or the quality jumped. The strips
 	// reach the camera's whole move within a round: what isn't redrawn yet lies in the outer part,
 	// which CloudShadow doesn't read.
@@ -2668,7 +2669,9 @@ struct DiligentSkyRenderer::Impl {
 		const bool whole = !env.cloudMapWhole || frame > env.cloudMapFrame + 1 || mode != env.cloudMapMode
 			|| move > 55.0f || env.sunDirection.dot(env.cloudMapSun) < 0.99995f;
 		const int size = Env::CLOUD_MAP_SIZE, strip = size / Env::CLOUD_MAP_STRIPS;
-		Viewport vp(0.0f, whole ? 0.0f : (float)(env.cloudMapStrip * strip), (float)size, (float)(whole ? size : strip));
+		// (the near square's outer part is 490 units wide: 16 strips at up to 27 units each, or 8 pairs at 55)
+		const int strips = std::min(move > 27.0f ? 2 : 1, Env::CLOUD_MAP_STRIPS - env.cloudMapStrip);
+		Viewport vp(0.0f, whole ? 0.0f : (float)(env.cloudMapStrip * strip), (float)size, (float)(whole ? size : strips * strip));
 		ITextureView* rtvs[2] = { env.cloudShadowRtv[0], env.cloudShadowRtv[1] };
 		ctx->SetRenderTargets(2, rtvs, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		ctx->SetViewports(1, &vp, size, size);
@@ -2676,7 +2679,7 @@ struct DiligentSkyRenderer::Impl {
 		ctx->CommitShaderResources(cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 		ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
 		dgfx->RestoreRenderTargets();
-		env.cloudMapStrip = whole ? 0 : (env.cloudMapStrip + 1) % Env::CLOUD_MAP_STRIPS;
+		env.cloudMapStrip = whole ? 0 : (env.cloudMapStrip + strips) % Env::CLOUD_MAP_STRIPS;
 		env.cloudMapWhole = true;
 		env.cloudMapFrame = frame;
 		env.cloudMapMode = mode;
