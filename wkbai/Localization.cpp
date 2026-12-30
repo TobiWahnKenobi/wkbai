@@ -301,6 +301,32 @@ static bool scriptedRun()
 	return false;
 }
 
+// The language of a first start, "" when the player is to be asked; `system` gets the system's
+static std::string firstStartLanguage(std::string& system)
+{
+	const auto simulated = g_settings.find("testSystemLanguage");
+	int count = 0;
+	if (simulated != g_settings.end())
+		system = simulated->is_string() ? LanguageForLocale(simulated->get<std::string>(), "") : "";
+	else if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
+		if (count > 0)
+			system = LanguageForLocale(locales[0]->language, locales[0]->country ? locales[0]->country : "");
+		SDL_free(locales);
+	}
+	std::vector<std::string> available;
+	for (const Loc::LanguageInfo* l : Loc::AvailableLanguages())
+		available.push_back(l->code);
+	return Loc::FirstLanguage(system, available, completeLanguages());
+}
+
+void Loc::InitForMessage()
+{
+	std::string code, system;
+	if (auto it = g_settings.find("language"); it != g_settings.end() && it->is_string())
+		code = it->get<std::string>();
+	SetLanguage(code.empty() || code == "auto" ? firstStartLanguage(system) : code);
+}
+
 void Loc::Init()
 {
 	g_questionDue = false;
@@ -313,18 +339,7 @@ void Loc::Init()
 	else if (code == "auto") {
 		// (the first of the system's list is its own language, the others are second choices)
 		std::string system;
-		int count = 0;
-		if (simulated != g_settings.end())
-			system = simulated->is_string() ? LanguageForLocale(simulated->get<std::string>(), "") : "";
-		else if (SDL_Locale** locales = SDL_GetPreferredLocales(&count)) {
-			if (count > 0)
-				system = LanguageForLocale(locales[0]->language, locales[0]->country ? locales[0]->country : "");
-			SDL_free(locales);
-		}
-		std::vector<std::string> available;
-		for (const LanguageInfo* l : AvailableLanguages())
-			available.push_back(l->code);
-		code = FirstLanguage(system, available, completeLanguages());
+		code = firstStartLanguage(system);
 		g_questionDue = code.empty();
 		printf("Localization: first start, the system's language \"%s\": %s\n", system.c_str(), g_questionDue ? "the player is asked" : code.c_str());
 		if (!g_questionDue) {

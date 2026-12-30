@@ -1,0 +1,53 @@
+---
+title: Infanterie lourde : Acier de Damas
+order: 10
+translation-of: 0a82df650587
+---
+
+# Infanterie lourde : Acier de Damas
+
+<!-- gen:icon -->
+![Infanterie lourde : Acier de Damas](game:interface/icons/upgrades/Damascene_Blade.tga)
+<!-- /gen:icon -->
+
+<!-- gen:facts -->
+<!-- facts:static -->
+| | |
+|---|---|
+| Coût | 200 nourriture, 200 bois |
+| Durée de recherche | 120 s |
+<!-- /facts:static -->
+<!-- /gen:facts -->
+
+## Rôle <!-- #role -->
+
+Une recherche de la forge qui donne à vos fantassins lourds ([lanciers](../units/spearman.md), [hommes d'armes](../units/pikeman.md), [piquiers impériaux](../units/man-at-arms.md), guerrières de l'aube et guerriers du soleil païens, barbares, mercenaires et miliciens) de meilleures armes. C'est la première de trois étapes ; elle est proposée dès le début.
+
+## Recherché à <!-- #researched-at -->
+
+<!-- gen:trained -->
+- **Recherché à :** [Forge](../buildings/blacksmith.md)
+<!-- /gen:trained -->
+
+## Conditions <!-- #needs -->
+
+<!-- gen:needs -->
+- Rien d'autre que le bâtiment et le coût.
+<!-- /gen:needs -->
+
+## Mène à <!-- #leads-to -->
+
+<!-- gen:leads -->
+- Pas de nouveau bouton : la recherche améliore ce que vous avez déjà.
+<!-- /gen:leads -->
+
+## Ordres <!-- #commands -->
+
+<!-- gen:commands -->
+- La recherche a son propre bouton : `Research Heavy Infantry Damascene Blade`.
+<!-- /gen:commands -->
+
+## Conseils <!-- #tips -->
+
+- Chaque étape coûte plus cher que la précédente : recherchez la série sur laquelle repose votre armée.
+- La recherche profite aussi bien aux unités déjà en campagne qu'aux nouvelles.

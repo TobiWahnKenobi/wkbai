@@ -3,10 +3,10 @@
 // Licensed under the GNU General Public License 3
 
 #include "settings.h"
+#include "Localization.h"
+#include "util/util.h"
 #include <nlohmann/json.hpp>
 #include <fstream>
-#include <codecvt>
-#include <locale>
 #include <filesystem>
 #include "platform.h"
 
@@ -58,16 +58,12 @@ void LoadSettings() {
 			file >> g_settings;
 		}
 		catch (const nlohmann::json::exception &exc) {
-#ifdef _WIN32
-			std::wstring_convert<std::codecvt_utf8<wchar_t>, wchar_t> cvt;
-			std::wstring wstr = cvt.from_bytes(exc.what());
-			MessageBoxW(nullptr, wstr.c_str(), L"wkconfig.json Parsing Error", 16);
-#endif
+			Loc::InitForMessage();
+			ShowErrorBox("wkbai", Tr("box.settings-parse", "The settings file wkconfig.json can't be read:") + "\n\n" + exc.what());
 		}
 	}
 	else {
-#ifdef _WIN32
-		MessageBoxA(nullptr, "The configuration file wkconfig.json could not be opened.", "wkbai", 16);
-#endif
+		Loc::InitForMessage();
+		ShowErrorBox("wkbai", Tr("box.settings-open", "The settings file wkconfig.json could not be opened."));
 	}
 }

@@ -116,6 +116,84 @@ msgctxt "bench.yes"
 msgid "yes"
 msgstr "ja"
 
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.crash"
+msgid "wkbai has crashed. A crash report was saved to"
+msgstr "wkbai ist abgestürzt. Ein Absturzbericht wurde hier gespeichert:"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.crash-report"
+msgid "Please attach it (and wkbai's log) when you report the problem."
+msgstr "Bitte hänge ihn (und das Protokoll von wkbai) an, wenn du das Problem meldest."
+
+#: wkbai/util/util.cpp
+#, machine
+msgctxt "box.fatal"
+msgid "Error: {error}\n\nPlace in the program: {file}, line {line}"
+msgstr "Fehler: {error}\n\nStelle im Programm: {file}, Zeile {line}"
+
+#: wkbai/util/util.cpp
+#, machine
+msgctxt "box.fatal-title"
+msgid "Fatal Error"
+msgstr "Schwerer Fehler"
+
+#: wkbai/gfx/renderer_diligent.cpp
+#, machine
+msgctxt "box.gpu-lost"
+msgid "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\nIf this happens again, try lower graphics settings or update the graphics driver."
+msgstr "Die Grafikkarte hat angehalten (ein Neustart des Treibers oder ein Hänger der Grafikkarte), deshalb muss wkbai beendet werden.\nWenn das wieder passiert, versuche es mit niedrigeren Grafikeinstellungen oder aktualisiere den Grafiktreiber."
+
+#: wkbai/gfx/renderer_diligent.cpp
+#, machine
+msgctxt "box.gpu-lost-title"
+msgid "GPU device lost"
+msgstr "Grafikkarte ausgefallen"
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files"
+msgid "These game set files are linked but missing, and were skipped:"
+msgstr "Diese Spieldaten sind verknüpft, fehlen aber und wurden ausgelassen:"
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files-advice"
+msgid "The game may not work correctly. This usually means the active mods don't fit together in the current load order. Try \"Use original order\" or disabling a mod in the Mods menu."
+msgstr "Das Spiel läuft vielleicht nicht richtig. Meist heißt das, dass die aktiven Mods in dieser Ladereihenfolge nicht zusammenpassen. Versuche es im Mod-Menü mit der Schaltfläche „Originalreihenfolge verwenden“ oder schalte einen Mod aus."
+
+#: wkbai/gameset/gameset.cpp
+#, machine
+msgctxt "box.missing-files-title"
+msgid "Missing game set files"
+msgstr "Fehlende Spieldaten"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.no-data"
+msgid "Could not find the file \"data.bcp\".\n\nYou need to copy \"data.bcp\" from Warrior Kings (Battles) game to the following path:"
+msgstr "Die Datei „data.bcp“ wurde nicht gefunden.\n\nKopiere „data.bcp“ aus dem Spiel Warrior Kings (Battles) in diesen Ordner:"
+
+#: wkbai/wkbre2.cpp
+#, machine
+msgctxt "box.no-data-config"
+msgid "You can also change the entire path in the configuration file \"wkconfig.json\"."
+msgstr "Du kannst auch den ganzen Pfad in der Einstellungsdatei „wkconfig.json“ ändern."
+
+#: wkbai/settings.cpp
+#, machine
+msgctxt "box.settings-open"
+msgid "The settings file wkconfig.json could not be opened."
+msgstr "Die Einstellungsdatei wkconfig.json konnte nicht geöffnet werden."
+
+#: wkbai/settings.cpp
+#, machine
+msgctxt "box.settings-parse"
+msgid "The settings file wkconfig.json can't be read:"
+msgstr "Die Einstellungsdatei wkconfig.json ist nicht lesbar:"
+
 #: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "chat.mark.allies"
@@ -345,6 +423,2587 @@ msgstr "Entwickelt mit KI und Reverse Engineering"
 msgctxt "credits.wkbai-is-an-independent-fan-project-in-no"
 msgid "wkbai is an independent fan project, in no way affiliated with or endorsed by Black Cactus or the rights holders of Warrior Kings, nor by wkbre2 or AdrienTD."
 msgstr "wkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus oder den Rechteinhabern von Warrior Kings, zu wkbre2 oder zu AdrienTD und wird von ihnen nicht unterstützt."
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.add"
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.additional-windows"
+msgid "Additional windows"
+msgstr "Weitere Fenster"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.aggressive-ai"
+msgid "Aggressive AI"
+msgstr "Aggressive KI"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.allow-diplomacy"
+msgid "Allow Diplomacy"
+msgstr "Diplomatie erlauben"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.around"
+msgid "heard round {metres} m (no regions):"
+msgstr "gehört im Umkreis von {metres} m (ohne Regionen):"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.around-regions"
+msgid "heard round {metres} m (with regions):"
+msgstr "gehört im Umkreis von {metres} m (mit Regionen):"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.beds"
+msgid "beds:"
+msgstr "Klangteppiche:"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.cicadas"
+msgid "cicadas"
+msgstr "Zikaden"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.country"
+msgid "country"
+msgstr "Land"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.crickets"
+msgid "crickets"
+msgstr "Grillen"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.desert"
+msgid "desert"
+msgstr "Wüste"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.fields"
+msgid "fields"
+msgstr "Felder"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.forest"
+msgid "forest"
+msgstr "Wald"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.forest-birds"
+msgid "forest birds"
+msgstr "Waldvögel"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.frogs"
+msgid "frogs"
+msgstr "Frösche"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.insects"
+msgid "insects"
+msgstr "Insekten"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.lake"
+msgid "lake"
+msgstr "See"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.lake-shore"
+msgid "lake shore"
+msgstr "Seeufer"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.marsh"
+msgid "marsh"
+msgstr "Sumpf"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.mountains"
+msgid "mountains"
+msgstr "Berge"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.none"
+msgid "none"
+msgstr "keine"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.open-sea"
+msgid "open sea"
+msgstr "offenes Meer"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.rain-heavy"
+msgid "rain heavy"
+msgstr "starker Regen"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.rain-light"
+msgid "rain light"
+msgstr "leichter Regen"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.river"
+msgid "river"
+msgstr "Fluss"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.sand"
+msgid "sand"
+msgstr "Sand"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.sea-lap"
+msgid "sea lap"
+msgstr "Meeresplätschern"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.sea-shore"
+msgid "sea shore"
+msgstr "Meeresküste"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.sea-state"
+msgid "sea state {state}"
+msgstr "Seegang {state}"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.sea-waves"
+msgid "sea waves"
+msgstr "Meereswellen"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.skylarks"
+msgid "skylarks"
+msgstr "Feldlerchen"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.storm-surf"
+msgid "storm surf"
+msgstr "Sturmbrandung"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.surf"
+msgid "surf"
+msgstr "Brandung"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.village"
+msgid "village"
+msgstr "Dorf"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.voices"
+msgid "waterfalls {falls}, rapids {rapids} of {all}, fires {fires} ({patches} patches), buildings' own {own} of {buildings}, wildlife {wildlife}, thunder waiting {thunder}"
+msgstr "Wasserfälle {falls}, Stromschnellen {rapids} von {all}, Feuer {fires} ({patches} Brandstellen), eigene Klänge der Gebäude {own} von {buildings}, Tiere {wildlife}, wartender Donner {thunder}"
+
+#: wkbai/interface/AmbientAudio.cpp
+#, machine
+msgctxt "dev.amb.wind"
+msgid "wind {speed} m/s (gust {gust}): low {low} med {medium} high {high} howl {howl} eerie {eerie}"
+msgstr "Wind {speed} m/s (Böe {gust}): tief {low}, mittel {medium}, hoch {high}, Heulen {howl}, unheimlich {eerie}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ambience-tests"
+msgid "Ambience tests"
+msgstr "Umgebungsklänge testen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ambient-occlusion"
+msgid "Ambient occlusion"
+msgstr "Umgebungsverdeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.anisotropic-filtering-next-map"
+msgid "Anisotropic filtering (next map)"
+msgstr "Anisotrope Filterung (nächste Karte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.anti-aliasing"
+msgid "Anti-aliasing"
+msgstr "Kantenglättung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.anti-aliasing-and-post-effects"
+msgid "Anti-aliasing and post effects"
+msgstr "Kantenglättung und Nachbearbeitung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ao-radius"
+msgid "AO radius"
+msgstr "Radius der Umgebungsverdeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ao-strength"
+msgid "AO strength"
+msgstr "Stärke der Umgebungsverdeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.applies-to-the-3d-scene-not-the-hud"
+msgid "Applies to the 3D scene, not the HUD"
+msgstr "Gilt für die 3D-Szene, nicht für das HUD"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.apply-extend-map"
+msgid "Apply Extend map"
+msgstr "Kartenerweiterung anwenden"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.as-the-weather"
+msgid "as the weather"
+msgstr "nach dem Wetter"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.associates"
+msgid "Associates"
+msgstr "Zugeordnete"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.associators"
+msgid "Associators"
+msgstr "Zugeordnet von"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.backend"
+msgid "Backend"
+msgstr "Grafikschnittstelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.band-from-the-playable-areas-edge-0-to-the-map"
+msgid "Band from the playable area's edge (0) to the map mesh's edge (1); below 0 is inside the playable area"
+msgstr "Streifen vom Rand des Spielfelds (0) bis zum Rand des Kartennetzes (1); unter 0 liegt im Spielfeld"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.banks-held"
+msgid "Cloud banks (held)"
+msgstr "Wolkenbänke (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.banks-random"
+msgid "Cloud banks (random)"
+msgstr "Wolkenbänke (zufällig)"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.barbarian-tribes"
+msgid "Barbarian Tribes"
+msgstr "Barbarenstämme"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.big-wildfire-roars"
+msgid "Big wildfire (roars)"
+msgstr "Großer Waldbrand (tosend)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.blizzard"
+msgid "Blizzard"
+msgstr "Schneesturm"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bloom"
+msgid "Bloom"
+msgstr "Bloom"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bloom-intensity"
+msgid "Bloom intensity"
+msgstr "Bloom-Stärke"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bloom-threshold"
+msgid "Bloom threshold"
+msgstr "Bloom-Schwelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bounced-light-dynamic-gi"
+msgid "Bounced light (dynamic GI)"
+msgstr "Indirektes Licht (dynamische GI)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bounced-light-strength"
+msgid "Bounced light strength"
+msgstr "Stärke des indirekten Lichts"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.break-there"
+msgid "Break there"
+msgstr "Dort anhalten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.brightness"
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.buildings"
+msgid "Buildings"
+msgstr "Gebäude"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.bump"
+msgid "Bump"
+msgstr "Bump-Mapping"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.by-the-cloud-cover"
+msgid "By the cloud cover"
+msgstr "Nach der Bedeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.by-the-weather"
+msgid "By the weather"
+msgstr "Nach dem Wetter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.bell"
+msgid "Church bell"
+msgstr "Kirchenglocke"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.chop"
+msgid "Chopping"
+msgstr "Holzhacken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.crackle"
+msgid "Fire crackle"
+msgstr "Feuerknistern"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.crash"
+msgid "Wave crash"
+msgstr "Wellenbrechen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.duck"
+msgid "Duck"
+msgstr "Ente"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.gull"
+msgid "Gull"
+msgstr "Möwe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.owl"
+msgid "Owl"
+msgstr "Eule"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.sheep"
+msgid "Sheep"
+msgstr "Schaf"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.wolf"
+msgid "Wolf (far)"
+msgstr "Wolf (fern)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.call.woodpecker"
+msgid "Woodpecker"
+msgstr "Specht"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.calls"
+msgid "Calls"
+msgstr "Aufrufe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.calls-near-the-cameras-focus"
+msgid "Calls near the camera's focus:"
+msgstr "Rufe nahe der Bildmitte:"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.camera"
+msgid "Camera"
+msgstr "Kamera"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.camera-motion-blur"
+msgid "Camera motion blur"
+msgstr "Bewegungsunschärfe der Kamera"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.campaign-mode"
+msgid "Campaign mode"
+msgstr "Kampagnenmodus"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.campaign-path"
+msgid "Campaign Path"
+msgstr "Weg der Kampagne"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.capturable-flags"
+msgid "Capturable Flags"
+msgstr "Eroberbare Flaggen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.changes-are-recorded-and-replay-the-same"
+msgid "Changes are recorded and replay the same."
+msgstr "Änderungen werden aufgezeichnet und laufen in der Aufzeichnung genauso ab."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.character-shadows"
+msgid "Character shadows"
+msgstr "Figurenschatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.clear"
+msgid "Clear"
+msgstr "Klar"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.clear-fog-of-war"
+msgid "Clear Fog of War"
+msgstr "Ohne Kriegsnebel"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.click-me-to-select-a-player"
+msgid "Click me to select a player."
+msgstr "Hier klicken, um einen Spieler auszuwählen."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.click-on-the-map-right-click-or-esc-stop"
+msgid "Click on the map (right click or Esc: stop):"
+msgstr "Klicke auf die Karte (Rechtsklick oder Esc beendet):"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.click-the-map"
+msgid "{tool}: click the map"
+msgstr "{tool}: Klicke auf die Karte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.client-interface-debug"
+msgid "Client Interface Debug"
+msgstr "Client-Oberfläche: Fehlersuche"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.client-messages"
+msgid "Client messages"
+msgstr "Client-Nachrichten"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.client-object-properties"
+msgid "Client Object Properties"
+msgstr "Objekteigenschaften (Client)"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.client-object-tree"
+msgid "Client Object Tree"
+msgstr "Objektbaum (Client)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-cover"
+msgid "Cloud cover"
+msgstr "Bedeckung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-detail"
+msgid "Cloud detail"
+msgstr "Wolkendetails"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-on-the-hills"
+msgid "Cloud on the hills"
+msgstr "Wolken an den Hügeln"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-shadows"
+msgid "Cloud shadows"
+msgstr "Wolkenschatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-weather"
+msgid "Cloud weather"
+msgstr "Wolkenwetter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.clouds"
+msgid "Clouds"
+msgstr "Wolken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.clouds-in-the-water-volumetric-clouds-water-low"
+msgid "Clouds in the water (volumetric clouds, water Low or better)"
+msgstr "Wolken im Wasser (volumetrische Wolken, Wasser ab Niedrig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloudy"
+msgid "Cloudy"
+msgstr "Bewölkt"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.colour-temperature-cool-warm"
+msgid "Colour temperature (cool - warm)"
+msgstr "Farbtemperatur (kühl – warm)"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.commands"
+msgid "Commands"
+msgstr "Befehle"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.commands-2"
+msgid "Commands:"
+msgstr "Befehle:"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.contact-shadows-where-feet-fences-and-walls"
+msgid "Contact shadows (where feet, fences and walls meet the ground)"
+msgstr "Kontaktschatten (wo Füße, Zäune und Mauern den Boden berühren)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.contrast"
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cover-held"
+msgid "Cloud cover (held)"
+msgstr "Bedeckung (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cover-random"
+msgid "Cloud cover (random)"
+msgstr "Bedeckung (zufällig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cpu-ms"
+msgid "CPU ms"
+msgstr "CPU ms"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cpu-times"
+msgid "CPU times"
+msgstr "CPU-Zeiten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.custom"
+msgid "Custom"
+msgstr "Eigene"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.dawn"
+msgid "Dawn"
+msgstr "Morgen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.day-and-night"
+msgid "Day and night"
+msgstr "Tag und Nacht"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.day-and-night-and-the-seasons-are-off-the-maps"
+msgid "Day and night and the seasons are off: the map's own look."
+msgstr "Tag und Nacht und die Jahreszeiten sind aus: Die Karte sieht aus wie im Original."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.day-length-min"
+msgid "Day length (min)"
+msgstr "Tageslänge (min)"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.debug"
+msgid "Debug"
+msgstr "Fehlersuche"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.destroy-all-enemy-units"
+msgid "Destroy All Enemy Units"
+msgstr "Alle feindlichen Einheiten vernichten"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.destroy-manor"
+msgid "Destroy Manor"
+msgstr "Gutshof zerstören"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.dev-mode"
+msgid "Dev mode"
+msgstr "Entwicklermodus"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.diagnostics"
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.drought"
+msgid "Drought"
+msgstr "Dürre"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.dusk"
+msgid "Dusk"
+msgstr "Abend"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.edge-fog-opaque-at-of-edge-band"
+msgid "Edge fog opaque at (of edge band)"
+msgstr "Randnebel undurchsichtig bei (Anteil des Randstreifens)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.edge-fog-starts-of-edge-band"
+msgid "Edge fog starts (of edge band)"
+msgstr "Randnebel beginnt bei (Anteil des Randstreifens)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.effects-on-the-game"
+msgid "Effects on the game"
+msgstr "Wirkung auf das Spiel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.enhanced-graphics"
+msgid "Enhanced graphics"
+msgstr "Verbesserte Grafik"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.allowed"
+msgid "allowed: {weathers}"
+msgstr "erlaubt: {weathers}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.by-season"
+msgid "(by the season's length)"
+msgstr "(nach der Länge der Jahreszeit)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.falling"
+msgid "falling"
+msgstr "fallend"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.fogs"
+msgid "morning fog {morning}  sea fog {sea} ({reach} m inland)  hills {hills} (from {base} m)  fog's depth {depth} m"
+msgstr "Morgennebel {morning}  Seenebel {sea} ({reach} m landeinwärts)  Hügel {hills} (ab {base} m)  Tiefe des Nebels {depth} m"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.ground"
+msgid "wet {wet}  snow cover {snow}  ice {ice}  water {water} m"
+msgstr "Nässe {wet}  Schneedecke {snow}  Eis {ice}  Wasser {water} m"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.held"
+msgid "changes: {how}  next: never (held)"
+msgstr "Wechsel: {how}  nächster: nie (festgehalten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.humidity"
+msgid "humidity {percent}% (the light shafts' strength)"
+msgstr "Luftfeuchte {percent} % (Stärke der Lichtstrahlen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.minutes"
+msgid "({from}-{to} min)"
+msgstr "({from}–{to} min)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.moon"
+msgid "moon: {phase}, day {day} of {month}, lit {lit}%, light {light}"
+msgstr "Mond: {phase}, Tag {day} von {month}, zu {lit} % beleuchtet, Licht {light}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.next"
+msgid "changes: {how}  next in {time}"
+msgstr "Wechsel: {how}  nächster in {time}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.no-sea"
+msgid "tides on, but no open sea on this map"
+msgstr "Gezeiten an, aber kein offenes Meer auf dieser Karte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.no-seasons"
+msgid "changes: {how}  next: never (no seasons)"
+msgstr "Wechsel: {how}  nächster: nie (keine Jahreszeiten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.none-allowed"
+msgid "allowed: none (clear)"
+msgstr "erlaubt: keines (klar)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.rising"
+msgid "rising"
+msgstr "steigend"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.sight"
+msgid "sight {sight}  ground speed {speed}  daylight {daylight}"
+msgstr "Sichtweite {sight}  Lauftempo {speed}  Tageslicht {daylight}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.sky"
+msgid "clouds {clouds} (drawn {drawn})  rain {rain}  snowfall {snowfall}  fog {fog}"
+msgstr "Wolken {clouds} (gezeichnet {drawn})  Regen {rain}  Schneefall {snowfall}  Nebel {fog}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.tide"
+msgid "tide {level} m ({way}), springs {springs}; high in {high} h, low in {low} h"
+msgstr "Gezeiten {level} m ({way}), Springtide {springs}; Hochwasser in {high} h, Niedrigwasser in {low} h"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.tides-off"
+msgid "tides off (the sea at the map's level)"
+msgstr "Gezeiten aus (Meer auf der Höhe der Karte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.walkable"
+msgid "(walkable)"
+msgstr "(begehbar)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.env.wind"
+msgid "wind from {from} at {speed} m/s ({name}), gusts {gusts}; drawn {drawn} m/s"
+msgstr "Wind aus {from} mit {speed} m/s ({name}), Böen {gusts}; gezeichnet {drawn} m/s"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.environment-debug-f9"
+msgid "Environment debug (F9)"
+msgstr "Umwelt testen (F9)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.exposure"
+msgid "Exposure"
+msgstr "Belichtung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.extend-map-detail-far-land"
+msgid "Extend map detail (far land)"
+msgstr "Details der Erweiterung (fernes Land)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.extend-map-not-in-the-editor"
+msgid "Extend map (not in the editor)"
+msgstr "Karte erweitern (nicht im Editor)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.eye-adaptation"
+msgid "Eye adaptation"
+msgstr "Augenanpassung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.far-land-shadows-soft-terrain-shadows-a-little"
+msgid "Far land shadows (soft terrain shadows, a little longer to build)"
+msgstr "Schatten im fernen Land (weiche Geländeschatten, etwas längerer Aufbau)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.far-land-textures-the-grounds-pictures-ever"
+msgid "Far land textures (the ground's pictures, ever coarser into the distance)"
+msgstr "Texturen im fernen Land (die Bilder des Bodens, in der Ferne immer gröber)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.far-land-tree-shadows-soft-patches-at-their"
+msgid "Far land tree shadows (soft patches at their feet and away from the sun)"
+msgstr "Baumschatten im fernen Land (weiche Flecken am Fuß und auf der Schattenseite)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.far-land-trees-the-far-woods-as-pictures-of-the"
+msgid "Far land trees (the far woods as pictures of the level's trees)"
+msgstr "Bäume im fernen Land (ferne Wälder als Bilder der Bäume des Levels)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.far-to-about-3-6-km"
+msgid "Far (to about 3.6 km)"
+msgstr "Fern (bis etwa 3,6 km)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.field-of-view-vertical"
+msgid "Field of view (vertical)"
+msgstr "Sichtfeld (senkrecht)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.field-shelter-gust-cells-swirl"
+msgid "Field (shelter, gust cells, swirl)"
+msgstr "Feld (Windschatten, Böen, Wirbel)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.film-grain"
+msgid "Film grain"
+msgstr "Filmkorn"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.filmic-contrast"
+msgid "Filmic contrast"
+msgstr "Filmischer Kontrast"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fire"
+msgid "Fire"
+msgstr "Feuer"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fires-light-their-surroundings"
+msgid "Fires light their surroundings"
+msgstr "Feuer beleuchten ihre Umgebung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog"
+msgid "Fog"
+msgstr "Nebel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-banks-kinds-of-fog"
+msgid "Fog banks (kinds of fog)"
+msgstr "Nebelbänke (Nebelarten)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-colour"
+msgid "Fog colour"
+msgstr "Nebelfarbe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-far-capped"
+msgid "Fog far is capped at the view distance ({metres})"
+msgstr "Das Nebelende ist durch die Sichtweite begrenzt ({metres})"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-far-opaque"
+msgid "Fog far (opaque)"
+msgstr "Nebel endet (undurchsichtig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-near"
+msgid "Fog near"
+msgstr "Nebel beginnt"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-off"
+msgid "Fog off"
+msgstr "Ohne Nebel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-start-of-fog-end"
+msgid "Fog start (of fog end)"
+msgstr "Nebelbeginn (Anteil des Endes)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.fog-weathers-strength"
+msgid "Fog weather's strength"
+msgstr "Stärke des Nebelwetters"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.frame-ms"
+msgid "Frame ms (last {count}): avg {average}  p50 {p50}  p99 {p99}  max {max}"
+msgstr "Bildzeit in ms (letzte {count}): Mittel {average}  p50 {p50}  p99 {p99}  max. {max}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.frame-timings-ctrl-f12"
+msgid "Frame timings (Ctrl+F12)"
+msgstr "Bildzeiten (Strg+F12)"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.free-peasants-for-the-ai"
+msgid "Free peasants for the AI"
+msgstr "Gratis-Bauern für die KI"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.frequent"
+msgid "Frequent"
+msgstr "Häufig"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.from"
+msgid "From"
+msgstr "Richtung"
+
+#: wkbai/interface/GameSetDebugger.cpp
+#, machine
+msgctxt "dev.game-set"
+msgid "Game set"
+msgstr "Spieldaten"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.gameplay-mode"
+msgid "Gameplay mode"
+msgstr "Spielmodus"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.gentle"
+msgid "gentle"
+msgstr "mild"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.gpu-ms"
+msgid "GPU ms"
+msgstr "GPU ms"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.gpu-no-timestamp-queries-on-this-renderer"
+msgid "GPU: no timestamp queries on this renderer"
+msgstr "GPU: Diese Grafikschnittstelle liefert keine Zeitmessung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.gpu-peak"
+msgid "GPU peak"
+msgstr "GPU-Spitze"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.graphics-validation-debug"
+msgid "Graphics validation (debug)"
+msgstr "Grafikprüfung (Fehlersuche)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.grass"
+msgid "Grass"
+msgstr "Gras"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.grass-density-blades-per-m"
+msgid "Grass density (blades per m²)"
+msgstr "Grasdichte (Halme pro m²)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.grass-distance"
+msgid "Grass distance"
+msgstr "Grasentfernung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.grass-height"
+msgid "Grass height"
+msgstr "Grashöhe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.grass-in-the-wind"
+msgid "Grass in the wind"
+msgstr "Gras im Wind"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ground-fresnel-sky-sheen-at-grazing-angles-0-off"
+msgid "Ground Fresnel (sky sheen at grazing angles; 0 off)"
+msgstr "Boden-Fresnel (Himmelsglanz bei flachem Blick; 0 = aus)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.harsh"
+msgid "harsh"
+msgstr "rau"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.hdr-look"
+msgid "HDR look"
+msgstr "HDR-Look"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.heatwave"
+msgid "Heatwave"
+msgstr "Hitzewelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.heavy-rain"
+msgid "Heavy rain"
+msgstr "Starkregen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.hide-passes-not-drawn"
+msgid "Hide passes not drawn"
+msgstr "Nicht gezeichnete Durchgänge ausblenden"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.high"
+msgid "High"
+msgstr "Hoch"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-16"
+msgid "High (16)"
+msgstr "Hoch (16)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-8-x-8"
+msgid "High (8 x 8)"
+msgstr "Hoch (8 x 8)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-billows-cumulonimbus"
+msgid "High (+ billows, cumulonimbus)"
+msgstr "Hoch (+ Quellungen, Gewitterwolken)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-finer-flames-glow-flicker-smoke-shimmer"
+msgid "High (finer flames, glow, flicker, smoke, shimmer)"
+msgstr "Hoch (feinere Flammen, Glut, Flackern, Rauch, Flimmern)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-footprints"
+msgid "High (footprints)"
+msgstr "Hoch (Fußspuren)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-full-size"
+msgid "High (full size)"
+msgstr "Hoch (volle Größe)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-glossy-puddles"
+msgid "High (glossy, puddles)"
+msgstr "Hoch (glänzend, Pfützen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-screen-space"
+msgid "High (screen-space)"
+msgstr "Hoch (Screen-Space)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-tessellated-waves"
+msgid "High (tessellated waves)"
+msgstr "Hoch (tessellierte Wellen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.high-units-too-two-bounces"
+msgid "High (units too, two bounces)"
+msgstr "Hoch (auch Einheiten, zwei Reflexionen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.highest-camera-height"
+msgid "Highest camera height"
+msgstr "Größte Kamerahöhe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.highlights"
+msgid "Highlights"
+msgstr "Lichter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.horizon-to-about-30-km"
+msgid "Horizon (to about 30 km)"
+msgstr "Horizont (bis etwa 30 km)"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.imperial"
+msgid "Imperial"
+msgstr "Imperial"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.imperial-tech-level"
+msgid "Imperial Tech Level"
+msgstr "Imperiale Technologiestufe"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.items"
+msgid "Items:"
+msgstr "Eigenschaften:"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.items-2"
+msgid "Items"
+msgstr "Eigenschaften"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.kinds-of-fog"
+msgid "Kinds of fog"
+msgstr "Nebelarten"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.king-piece"
+msgid "King Piece"
+msgstr "Königsfigur"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light"
+msgid "Light"
+msgstr "Licht"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light-from-the-sky-sky-occlusion-bounce"
+msgid "Light from the sky (sky occlusion, bounce)"
+msgstr "Licht vom Himmel (Himmelsverdeckung, Reflexion)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light-in-static-shadows"
+msgid "Light in static shadows"
+msgstr "Licht in statischen Schatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light-shafts"
+msgid "+ light shafts"
+msgstr "+ Lichtstrahlen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light-shafts-2"
+msgid "Light shafts"
+msgstr "Lichtstrahlen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.light-through-leaves-and-skin-subsurface"
+msgid "Light through leaves and skin (subsurface scattering)"
+msgstr "Licht durch Blätter und Haut (Volumenstreuung)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.lightning-strike"
+msgid "Lightning strike"
+msgstr "Blitzschlag"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.lights-and-shadows"
+msgid "Lights and shadows"
+msgstr "Licht und Schatten"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.load-save"
+msgid "Load save"
+msgstr "Spielstand laden"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.low"
+msgid "Low"
+msgstr "Niedrig"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-4-per-tile-edge"
+msgid "Low (4 per tile edge)"
+msgstr "Niedrig (4 pro Feldkante)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-buildings-one-bounce"
+msgid "Low (buildings, one bounce)"
+msgstr "Niedrig (Gebäude, eine Reflexion)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-glossy"
+msgid "Low (glossy)"
+msgstr "Niedrig (glänzend)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-one-density"
+msgid "Low (one density)"
+msgstr "Niedrig (einheitliche Dichte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-procedural-flames"
+msgid "Low (procedural flames)"
+msgstr "Niedrig (berechnete Flammen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-quarter-size"
+msgid "Low (quarter size)"
+msgstr "Niedrig (Viertelgröße)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.low-sky-and-ground"
+msgid "Low (sky and ground)"
+msgstr "Niedrig (Himmel und Boden)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.lowest-height-above-ground"
+msgid "Lowest height above ground"
+msgstr "Niedrigste Höhe über dem Boden"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.map-edge-fog"
+msgid "Map-edge fog"
+msgstr "Nebel am Kartenrand"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.medium-8"
+msgid "Medium (8)"
+msgstr "Mittel (8)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.medium-half-size"
+msgid "Medium (half size)"
+msgstr "Mittel (halbe Größe)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.medium-snow-on-roofs-and-models"
+msgid "Medium (snow on roofs and models)"
+msgstr "Mittel (Schnee auf Dächern und Modellen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.medium-varying-density"
+msgid "Medium (varying density)"
+msgstr "Mittel (wechselnde Dichte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.midnight"
+msgid "Midnight"
+msgstr "Mitternacht"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.midtones"
+msgid "Midtones"
+msgstr "Mitteltöne"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.model-ambient"
+msgid "Model ambient"
+msgstr "Grundlicht der Modelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.model-detail-from-textures"
+msgid "Model detail from textures"
+msgstr "Modelldetails aus Texturen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.model-highlight-strength"
+msgid "Model highlight strength"
+msgstr "Stärke der Glanzlichter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.model-sun-factor"
+msgid "Model sun factor"
+msgstr "Sonnenlicht der Modelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.models"
+msgid "Models"
+msgstr "Modelle"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.models-lit-per-pixel-with-highlights"
+msgid "Models lit per pixel, with highlights"
+msgstr "Modelle pro Pixel beleuchtet, mit Glanzlichtern"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.moon-phase"
+msgid "Moon phase"
+msgstr "Mondphase"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.morning-fog"
+msgid "Morning fog"
+msgstr "Morgennebel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.mouse-look-sensitivity"
+msgid "Mouse look sensitivity"
+msgstr "Mausempfindlichkeit beim Umsehen"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.move-to-center"
+msgid "Move to center"
+msgstr "Zur Mitte bewegen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.movement-speed"
+msgid "Movement speed"
+msgstr "Bewegungstempo"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.moving-cloud-shadows"
+msgid "Moving cloud shadows"
+msgstr "Ziehende Wolkenschatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.near-64-tiles-beyond-the-edge"
+msgid "Near (64 tiles beyond the edge)"
+msgstr "Nah (64 Felder über den Rand hinaus)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.night-light-distance"
+msgid "Night light distance"
+msgstr "Reichweite der Nachtlichter"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.no-level-loaded"
+msgid "No level loaded"
+msgstr "Kein Level geladen"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.no-object-selected"
+msgid "No object selected."
+msgstr "Kein Objekt ausgewählt."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.noon"
+msgid "Noon"
+msgstr "Mittag"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.normal"
+msgid "Normal"
+msgstr "Normal"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.normal-2"
+msgid "normal"
+msgstr "normal"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.object"
+msgid "Object"
+msgstr "Objekt"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.objects-drawn"
+msgid "Objects drawn: {count}"
+msgstr "Gezeichnete Objekte: {count}"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.off"
+msgid "Off"
+msgstr "Aus"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.off-only-darker"
+msgid "Off (only darker)"
+msgstr "Aus (nur dunkler)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.off-plain-colour"
+msgid "Off (plain colour)"
+msgstr "Aus (einfarbig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.open-coasts-range"
+msgid "Open coast's range"
+msgstr "Tidenhub der offenen Küste"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.orders"
+msgid "Orders"
+msgstr "Aufträge"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.original-4-x-4-per-tile"
+msgid "Original (4 x 4 per tile)"
+msgstr "Original (4 x 4 pro Feld)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.original-scrolling-map"
+msgid "Original (scrolling map)"
+msgstr "Original (ziehendes Bild)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.original-the-sprites"
+msgid "Original (the sprites)"
+msgstr "Original (Sprites)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.original-two-drifting-texture-layers"
+msgid "Original (two drifting texture layers)"
+msgstr "Original (zwei treibende Texturebenen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.original-values"
+msgid "Original values"
+msgstr "Ursprüngliche Werte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.own-fog-colour"
+msgid "Own fog colour"
+msgstr "Eigene Nebelfarbe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.own-fog-distances"
+msgid "Own fog distances"
+msgstr "Eigene Nebelentfernungen"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.pagan"
+msgid "Pagan"
+msgstr "Heidnisch"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.pagan-tech-level"
+msgid "Pagan Tech Level"
+msgstr "Heidnische Technologiestufe"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.parallax-depth-models"
+msgid "Parallax depth (models)"
+msgstr "Parallaxentiefe (Modelle)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.parallax-depth-terrain"
+msgid "Parallax depth (terrain)"
+msgstr "Parallaxentiefe (Gelände)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.parallax-occlusion-mapping-models"
+msgid "Parallax occlusion mapping (models)"
+msgstr "Parallax Occlusion Mapping (Modelle)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.parallax-occlusion-mapping-terrain"
+msgid "Parallax occlusion mapping (terrain)"
+msgstr "Parallax Occlusion Mapping (Gelände)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.pass"
+msgid "Pass"
+msgstr "Durchgang"
+
+#: wkbai/TimeManager.cpp
+#, machine
+msgctxt "dev.paused"
+msgid "Paused"
+msgstr "Angehalten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.peapos"
+msgid "peapos"
+msgstr "peapos"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.physical-earths-shadow-ozone-sunset-haze"
+msgid "Physical (earth's shadow, ozone, sunset haze)"
+msgstr "Physikalisch (Erdschatten, Ozon, Dunst bei Sonnenuntergang)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.picture"
+msgid "Picture"
+msgstr "Bild"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.playing-now"
+msgid "Playing now:"
+msgstr "Gerade zu hören:"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.population-limit"
+msgid "Population Limit"
+msgstr "Bevölkerungsgrenze"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.position"
+msgid "Position"
+msgstr "Position"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.rain"
+msgid "Rain"
+msgstr "Regen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.random"
+msgid "Random"
+msgstr "Zufällig"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.randomise-resources"
+msgid "Randomise Resources"
+msgstr "Rohstoffe zufällig verteilen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ray-traced-shadows-buildings-trees-units-needs"
+msgid "Ray-traced shadows (buildings, trees, units; needs DXR 1.1)"
+msgstr "Raytracing-Schatten (Gebäude, Bäume, Einheiten; braucht DXR 1.1)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ray-traced-water-reflections-needs-dxr-1-1"
+msgid "Ray-traced water reflections (needs DXR 1.1, water Low or better)"
+msgstr "Raytracing-Spiegelungen im Wasser (braucht DXR 1.1, Wasser ab Niedrig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.real-character-shadows-shadow-map"
+msgid "Real character shadows (shadow map)"
+msgstr "Echte Figurenschatten (Shadow-Map)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.reflections-on-buildings-and-units"
+msgid "Reflections on buildings and units"
+msgstr "Spiegelungen auf Gebäuden und Einheiten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.reload-saved"
+msgid "Reload saved"
+msgstr "Gespeicherte Werte laden"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.renaissance-tech-level"
+msgid "Renaissance Tech Level"
+msgstr "Technologiestufe der Renaissance"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.renderer-after-a-restart"
+msgid "Renderer (after a restart)"
+msgstr "Grafikausgabe (nach einem Neustart)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.reset-picture"
+msgid "Reset picture"
+msgstr "Bild zurücksetzen"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.resource-points"
+msgid "Resource Points"
+msgstr "Rohstoffpunkte"
+
+#: wkbai/interface/GameSetDebugger.cpp
+#, machine
+msgctxt "dev.resume"
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.rivers-flow-downstream"
+msgid "Rivers flow downstream"
+msgstr "Flüsse fließen talwärts"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.saturation"
+msgid "Saturation"
+msgstr "Sättigung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.save-to-wkconfig-json"
+msgid "Save to wkconfig.json"
+msgstr "In wkconfig.json speichern"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.screen-space-water-reflections-water-low-or"
+msgid "Screen-space water reflections (water Low or better)"
+msgstr "Screen-Space-Spiegelungen im Wasser (Wasser ab Niedrig)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sea-fog"
+msgid "Sea fog"
+msgstr "Seenebel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.season-0-spring-4"
+msgid "Season (0 spring - 4)"
+msgstr "Jahreszeit (0 = Frühling, bis 4)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.season-length-min"
+msgid "Season length (min)"
+msgstr "Länge der Jahreszeit (min)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.seasons-and-weather"
+msgid "Seasons and weather"
+msgstr "Jahreszeiten und Wetter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.seldom"
+msgid "Seldom"
+msgstr "Selten"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.send"
+msgid "Send"
+msgstr "Senden"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.send-number"
+msgid "Send number"
+msgstr "Zahl senden"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.send-stampdown-event"
+msgid "Send Stampdown Event"
+msgstr "Platzierungsereignis senden"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.server-messages"
+msgid "Server messages"
+msgstr "Server-Nachrichten"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.server-object-properties"
+msgid "Server Object Properties"
+msgstr "Objekteigenschaften (Server)"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.server-object-tree"
+msgid "Server Object Tree"
+msgstr "Objektbaum (Server)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.settings-temporary-f10"
+msgid "Settings (temporary, F10)"
+msgstr "Einstellungen (vorübergehend, F10)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.severity-random"
+msgid "random"
+msgstr "zufällig"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.shadows"
+msgid "Shadows"
+msgstr "Schatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.share"
+msgid "Share"
+msgstr "Anteil"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.shift-scroll-factor"
+msgid "Shift scroll factor"
+msgstr "Scrollfaktor mit Umschalttaste"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.show-fps-counter"
+msgid "Show FPS counter"
+msgstr "Bildrate anzeigen"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.side-alignment-for-renaissance-missions"
+msgid "Side alignment for Renaissance missions:"
+msgstr "Seite in den Renaissance-Missionen:"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#: wkbai/interface/QuickStartMenu.cpp
+#, machine
+msgctxt "dev.skirmish-settings"
+msgid "Skirmish settings"
+msgstr "Gefechtseinstellungen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sky"
+msgid "Sky"
+msgstr "Himmel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sky-and-clouds"
+msgid "Sky and clouds"
+msgstr "Himmel und Wolken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sky-light-on-models"
+msgid "Sky light on models"
+msgstr "Himmelslicht auf Modellen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sky-model-volumetric-clouds-sky"
+msgid "Sky model (volumetric clouds' sky)"
+msgstr "Himmelsmodell (bei volumetrischen Wolken)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.small-wildfire"
+msgid "Small wildfire"
+msgstr "Kleiner Waldbrand"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.snow"
+msgid "Snow"
+msgstr "Schnee"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.spawn-units"
+msgid "Spawn units"
+msgstr "Einheiten erzeugen"
+
+#: wkbai/TimeManager.cpp
+#, machine
+msgctxt "dev.speed"
+msgid "Speed"
+msgstr "Tempo"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.stampdown"
+msgid "Stampdown"
+msgstr "Platzieren"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.standard-mode"
+msgid "Standard mode"
+msgstr "Standardmodus"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.start-food"
+msgid "Start Food"
+msgstr "Nahrung zu Beginn"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.start-gold"
+msgid "Start Gold"
+msgstr "Gold zu Beginn"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.start-level"
+msgid "Start level"
+msgstr "Level starten"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.start-wood"
+msgid "Start Wood"
+msgstr "Holz zu Beginn"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.static-shadow-detail"
+msgid "Static shadow detail"
+msgstr "Details der statischen Schatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.static-shadows-buildings-trees"
+msgid "Static shadows (buildings, trees)"
+msgstr "Statische Schatten (Gebäude, Bäume)"
+
+#: wkbai/interface/GameSetDebugger.cpp
+#, machine
+msgctxt "dev.step-into"
+msgid "Step into"
+msgstr "Einzelschritt"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.stop-movement"
+msgid "Stop movement"
+msgstr "Bewegung anhalten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.strength"
+msgid "Strength"
+msgstr "Stärke"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.stress"
+msgid "Stress"
+msgstr "Belastungstest"
+
+#: wkbai/interface/ClientDebugger.cpp
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.subtype"
+msgid "Subtype: {subtype}, appearance: {appearance}"
+msgstr "Unterart: {subtype}, Aussehen: {appearance}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sun"
+msgid "Sun"
+msgstr "Sonne"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sway"
+msgid "Sway"
+msgstr "Schwanken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.sway-and-leaves"
+msgid "Sway and leaves"
+msgstr "Schwanken und Blätter"
+
+#: wkbai/interface/ClientDebugger.cpp
+#, machine
+msgctxt "dev.target-id"
+msgid "Target ID"
+msgstr "Ziel-ID"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.team-reconnaissance"
+msgid "Team Reconnaissance"
+msgstr "Teamaufklärung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.temperature"
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.terrain"
+msgid "Terrain"
+msgstr "Gelände"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.terrain-and-grass"
+msgid "Terrain and grass"
+msgstr "Gelände und Gras"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.terrain-bump-mapping"
+msgid "Terrain bump mapping"
+msgstr "Bump-Mapping (Gelände)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.terrain-lit-as-the-original-light-kept-at-least"
+msgid "Terrain lit as the original (light kept at least 1/3 up)"
+msgstr "Gelände wie im Original beleuchtet (Licht mindestens 1/3 von oben)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.terrain-tessellation"
+msgid "Terrain tessellation"
+msgstr "Gelände-Tessellation"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.the-originals-far-clip-350-options-slider-280"
+msgid "The original's far_clip: 350 (options slider 280-1000)"
+msgstr "far_clip des Originals: 350 (Regler in den Optionen 280–1000)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.the-sliders-apply-to-long-views-fog-off-own-fog"
+msgid "The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains"
+msgstr "Die Regler gelten für weite Sicht (ohne Nebel, eigener Nebel, ganze Karte, Sichtweite > 525);\nbeim Originalnebel ist der Randnebel sanft (0 bis 0,95), damit die fernen Berge sichtbar bleiben"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.thunder-ahead-of-the-camera-no-strike"
+msgid "Thunder ahead of the camera (no strike):"
+msgstr "Donner vor der Kamera (ohne Einschlag):"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.thunder.near"
+msgid "{km} km (near)"
+msgstr "{km} km (nah)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.thunder.rolling"
+msgid "{km} km (rolling)"
+msgstr "{km} km (rollend)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.thunder.rumble"
+msgid "{km} km (rumble)"
+msgstr "{km} km (Grollen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.thunderstorm"
+msgid "Thunderstorm"
+msgstr "Gewitter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.tides"
+msgid "Tides"
+msgstr "Gezeiten"
+
+#: wkbai/interface/ServerDebugger.cpp
+#, machine
+msgctxt "dev.tiles"
+msgid "Tiles"
+msgstr "Felder"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.tilt-shift"
+msgid "Tilt-shift"
+msgstr "Tilt-Shift"
+
+#: wkbai/TimeManager.cpp
+#, machine
+msgctxt "dev.time-manager"
+msgid "Time Manager"
+msgstr "Zeitsteuerung"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.time-of-day-h"
+msgid "Time of day (h)"
+msgstr "Tageszeit (Uhr)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.behind"
+msgid "GPU times {n} frame behind"
+msgid_plural "GPU times {n} frames behind"
+msgstr[0] "GPU-Zeiten {n} Bild im Rückstand"
+msgstr[1] "GPU-Zeiten {n} Bilder im Rückstand"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.cpu-graph"
+msgid "CPU frame"
+msgstr "CPU-Bildzeit"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.frame"
+msgid "Frame (CPU): {average} ms avg ({fps} fps), p99 {p99}, max {max}"
+msgstr "Bild (CPU): im Mittel {average} ms ({fps} FPS), p99 {p99}, max. {max}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.gap"
+msgid "No new GPU times for {n} frame"
+msgid_plural "No new GPU times for {n} frames"
+msgstr[0] "Seit {n} Bild keine neuen GPU-Zeiten"
+msgstr[1] "Seit {n} Bildern keine neuen GPU-Zeiten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.gpu"
+msgid "GPU (the passes): {average} ms avg, p99 {p99}, max {max}; whole frame {frame} ms"
+msgstr "GPU (Durchgänge): im Mittel {average} ms, p99 {p99}, max. {max}; ganzes Bild {frame} ms"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.gpu-graph"
+msgid "GPU passes"
+msgstr "GPU-Durchgänge"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.graphs"
+msgid "Graphs from 0 to {ms} ms ({sixty} ms: 60 fps)"
+msgstr "Kurven von 0 bis {ms} ms ({sixty} ms: 60 FPS)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.over-limit"
+msgid "passes over the limit: {count}"
+msgstr "Durchgänge über der Grenze: {count}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.skipped"
+msgid "skipped, the GPU too far behind: {count}"
+msgstr "ausgelassen, GPU zu weit im Rückstand: {count}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.timed"
+msgid "{timed} of {n} frame timed"
+msgid_plural "{timed} of {n} frames timed"
+msgstr[0] "{timed} von {n} Bild gemessen"
+msgstr[1] "{timed} von {n} Bildern gemessen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.timings.unreadable"
+msgid "unreadable: {count}"
+msgstr "nicht lesbar: {count}"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.tint-green-magenta"
+msgid "Tint (green - magenta)"
+msgstr "Farbton (grün – magenta)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.tree-ground-shadows-the-trees-beyond-the-shadow"
+msgid "Tree ground shadows (the trees beyond the shadow map: soft patches at their feet and away from the sun)"
+msgstr "Baumschatten am Boden (Bäume jenseits der Shadow-Map: weiche Flecken am Fuß und auf der Schattenseite)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.trees-in-the-wind"
+msgid "Trees in the wind"
+msgstr "Bäume im Wind"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra"
+msgid "Ultra"
+msgstr "Ultra"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra-full-size-finer"
+msgid "Ultra (full size, finer)"
+msgstr "Ultra (volle Größe, feiner)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra-high-light-from-the-glowing-texels"
+msgid "Ultra (High, light from the glowing texels)"
+msgstr "Ultra (Hoch, mit Licht von leuchtenden Texturstellen)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra-multiple-scattering-by-density"
+msgid "Ultra (+ multiple scattering by density)"
+msgstr "Ultra (+ Mehrfachstreuung nach Dichte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra-screen-space-ray-traced-needs-dxr-1-1"
+msgid "Ultra (screen-space + ray-traced, needs DXR 1.1)"
+msgstr "Ultra (Screen-Space + Raytracing, braucht DXR 1.1)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.ultra-slower-to-build"
+msgid "Ultra (slower to build)"
+msgstr "Ultra (langsamerer Aufbau)"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.unit-lives"
+msgid "Unit Lives"
+msgstr "Leben der Einheiten"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.user-progress"
+msgid "User progress"
+msgstr "Fortschritt des Spielers"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.valhalla-mode"
+msgid "Valhalla mode"
+msgstr "Walhalla-Modus"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.valhalla-mode-food"
+msgid "Valhalla Mode Food"
+msgstr "Nahrung im Walhalla-Modus"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.valhalla-settings"
+msgid "Valhalla settings"
+msgstr "Walhalla-Einstellungen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veers"
+msgid "Veers"
+msgstr "Dreht sich"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.very-high"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.very-high-16-x-16"
+msgid "Very high (16 x 16)"
+msgstr "Sehr hoch (16 x 16)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.very-high-self-shadowed-billows-more-steps"
+msgid "Very high (+ self-shadowed billows, more steps)"
+msgstr "Sehr hoch (+ Quellungen mit eigenem Schatten, mehr Schritte)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.very-low-bump-mapped-ripples"
+msgid "Very low (bump-mapped ripples)"
+msgstr "Sehr niedrig (Kräuselung per Bump-Mapping)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.vibrance"
+msgid "Vibrance"
+msgstr "Lebendigkeit"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.victory-condition"
+msgid "Victory Condition"
+msgstr "Siegbedingung"
+
+#: wkbai/interface/QuickSkirmishMenu.cpp
+#, machine
+msgctxt "dev.victory-point-limit"
+msgid "Victory Point Limit"
+msgstr "Grenze der Siegpunkte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.view-and-fog"
+msgid "View and fog"
+msgstr "Sicht und Nebel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.view-distance-sets-the-fog"
+msgid "View distance (sets the fog)"
+msgstr "Sichtweite (bestimmt den Nebel)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.view-distance-whole-map"
+msgid "View distance: whole map"
+msgstr "Sichtweite: ganze Karte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.vignette"
+msgid "Vignette"
+msgstr "Vignette"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.volumetric-cloud-quality"
+msgid "Volumetric cloud quality"
+msgstr "Qualität der volumetrischen Wolken"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.volumetric-clouds-in-the-sky"
+msgid "+ volumetric clouds in the sky"
+msgstr "+ volumetrische Wolken am Himmel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.vsync"
+msgid "VSync"
+msgstr "VSync"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wall-shadows"
+msgid "Wall shadows"
+msgstr "Mauerschatten"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.water"
+msgid "Water"
+msgstr "Wasser"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.waves"
+msgid "Waves"
+msgstr "Wellen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.weather"
+msgid "Weather"
+msgstr "Wetter"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.weather-and-season-effects"
+msgid "Weather and season effects"
+msgstr "Wetter- und Jahreszeiteneffekte"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.weather-auto"
+msgid "Auto (as the season brings it)"
+msgstr "Automatisch (nach der Jahreszeit)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.weather-changes"
+msgid "Weather changes"
+msgstr "Wetterwechsel"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.weather-haze-air-fog"
+msgid "Weather haze (air fog)"
+msgstr "Wetterdunst (Luftnebel)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wet-surfaces-in-rain"
+msgid "Wet surfaces in rain"
+msgstr "Nasse Flächen bei Regen"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wheel-speed"
+msgid "Wheel speed"
+msgstr "Zoomtempo (Mausrad)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind"
+msgid "Wind"
+msgstr "Wind"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-breeze"
+msgid "Breeze"
+msgstr "Brise"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-calm"
+msgid "Calm"
+msgstr "Windstill"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-gale"
+msgid "Gale"
+msgstr "Sturm"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-light"
+msgid "Light"
+msgstr "Leicht"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-off-the-fixed-look-from-before"
+msgid "wind off (the fixed look from before)"
+msgstr "Wind aus (feste Bewegung wie früher)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.wind-strong"
+msgid "Strong"
+msgstr "Stark"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.window-light-strength-ultra"
+msgid "Window light strength (Ultra)"
+msgstr "Stärke des Fensterlichts (Ultra)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.window-size"
+msgid "Window size"
+msgstr "Fenstergröße"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -1476,7 +4135,7 @@ msgstr "Regionen"
 #, machine
 msgctxt "editor.regions-about"
 msgid "The timeline (F7) names its events after the region they happen in (\"Battle of Ergor\"). A region is cells of {n} x {n} tiles; paint cells into the chosen region, or pick one by clicking it. Saved regions are kept when the map is edited, as long as it keeps its size; Save map keeps them under the new name."
-msgstr "Die Zeitleiste (F7) benennt ihre Ereignisse nach der Region, in der sie geschehen („Schlacht von Ergor“). Eine Region besteht aus Zellen von {n} x {n} Feldern; male Zellen zur gewählten Region hinzu oder wähle eine Region mit einem Klick. Gespeicherte Regionen bleiben beim Bearbeiten der Karte erhalten, solange sie ihre Größe behält; „Karte speichern“ übernimmt sie unter dem neuen Namen."
+msgstr "Die Zeitleiste (F7) benennt ihre Ereignisse nach der Region, in der sie geschehen („Schlacht bei Ergor“). Eine Region besteht aus Zellen von {n} x {n} Feldern; male Zellen zur gewählten Region hinzu oder wähle eine Region mit einem Klick. Gespeicherte Regionen bleiben beim Bearbeiten der Karte erhalten, solange sie ihre Größe behält; „Karte speichern“ übernimmt sie unter dem neuen Namen."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -2016,6 +4675,132 @@ msgctxt "editor.zones"
 msgid "Zones"
 msgstr "Zonen"
 
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.d3d12"
+msgid "Diligent: could not create the Direct3D 12 device."
+msgstr "Die Grafik konnte nicht starten: Das Direct3D-12-Gerät ließ sich nicht anlegen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.d3d12-dll"
+msgid "Diligent: could not load d3d12.dll."
+msgstr "Die Grafik konnte nicht starten: d3d12.dll ließ sich nicht laden."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.data-bcp"
+msgid "Cannot load BCP file."
+msgstr "Die BCP-Datei kann nicht geladen werden."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.exception"
+msgid "Unhandled exception: {detail}"
+msgstr "Unerwarteter Fehler: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.file-missing"
+msgid "The file \"{file}\" is missing. It is neither in the game (data.bcp) nor in a mod.\n\nIf you use mods, one of them may need a file it doesn't bring: take the mods out of the game folder and try again. Without mods, let Steam check the game's files, and check \"gamePath\" in wkconfig.json."
+msgstr "Die Datei „{file}“ fehlt. Sie ist weder im Spiel (data.bcp) noch in einer Mod.\n\nWenn du Mods benutzt, braucht vielleicht eine davon eine Datei, die sie nicht mitbringt: Nimm die Mods aus dem Spielordner und versuche es noch einmal. Ohne Mods lass Steam die Spieldateien überprüfen, und sieh in wkconfig.json bei \"gamePath\" nach."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.graphics-compile"
+msgid "Diligent: failed to compile {detail}"
+msgstr "Die Grafik konnte etwas nicht kompilieren: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.graphics-create"
+msgid "Diligent: could not create {detail}"
+msgstr "Die Grafik konnte etwas nicht anlegen: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.image"
+msgid "Could not read an image: {detail}"
+msgstr "Ein Bild konnte nicht gelesen werden: {detail}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.image-short"
+msgid "{file}: the file is too short."
+msgstr "{file}: Die Datei ist zu kurz."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.map-folder"
+msgid "The map folder \"{file}\" could not be found or compiled (its build\\report.json says why)."
+msgstr "Der Kartenordner „{file}“ wurde nicht gefunden oder ließ sich nicht kompilieren (der Grund steht in seiner build\\report.json)."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.model-vertices"
+msgid "glTF model {file} has {n} vertices; at most 65535 are supported."
+msgstr "Das glTF-Modell {file} hat {n} Eckpunkte; höchstens 65535 sind möglich."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.no-memory"
+msgid "No mem. left for reading the file \"{file}\"."
+msgstr "Zu wenig Speicher, um die Datei „{file}“ zu lesen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.save-no-game-set"
+msgid "The save game \"{file}\" is damaged or not a save game: it has no game set."
+msgstr "Der Spielstand „{file}“ ist beschädigt oder kein Spielstand: Die Spieldaten fehlen darin."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.save-no-level"
+msgid "The save game \"{file}\" is damaged or not a save game: it has no level."
+msgstr "Der Spielstand „{file}“ ist beschädigt oder kein Spielstand: Das Level fehlt darin."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-kinds"
+msgid "The terrain file \"{file}\" is damaged: {n} tile kinds listed after its tiles."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Nach ihren Feldern sind {n} Feldarten aufgeführt."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-short"
+msgid "The terrain file \"{file}\" is damaged: it ends too soon."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Sie endet zu früh."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-size"
+msgid "The terrain file \"{file}\" is damaged: a size of {size} tiles with an edge of {edge}."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: eine Größe von {size} Feldern mit einem Rand von {edge}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-step"
+msgid "The terrain file \"{file}\" is damaged: a height step of {step}."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: eine Höhenstufe von {step}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-texture"
+msgid "The terrain file \"{file}\" uses a texture its group \"{group}\" doesn't have ({id})."
+msgstr "Die Geländedatei „{file}“ benutzt eine Textur, die ihre Gruppe „{group}“ nicht hat ({id})."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.terrain-tiles"
+msgid "The terrain file \"{file}\" is damaged: its tiles don't match its texture tables."
+msgstr "Die Geländedatei „{file}“ ist beschädigt: Ihre Felder passen nicht zu ihren Texturtabellen."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "err.vulkan"
+msgid "Diligent: could not create the Vulkan device."
+msgstr "Die Grafik konnte nicht starten: Das Vulkan-Gerät ließ sich nicht anlegen."
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "fe.a-quality-sets-the-settings-of-the-other"
@@ -2315,6 +5100,12 @@ msgstr "Spiele suchen"
 msgctxt "fe.first-season"
 msgid "First season"
 msgstr "Beginn"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "fe.fog-kinds"
+msgid "Kinds of fog"
+msgstr "Nebelarten"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -2687,12 +5478,6 @@ msgstr "Alle zurücksetzen"
 msgctxt "fe.river-currents"
 msgid "River currents"
 msgstr "Flussströmung"
-
-#: redata/FrontEndUI.lua
-#, machine
-msgctxt "fe.fog-kinds"
-msgid "Kinds of fog"
-msgstr "Nebelarten"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -3186,7 +5971,7 @@ msgstr "[AGENT] {name}: Agentensteuerung EIN"
 #, machine
 msgctxt "host.ai-took-over"
 msgid "{name}: an AI General took over"
-msgstr "{name}: Ein Computergeneral hat übernommen"
+msgstr "{name}: Ein KI-General hat übernommen"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3240,7 +6025,7 @@ msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat
 #, machine
 msgctxt "host.desync-left-ai"
 msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
-msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein Computergeneral spielt für ihn weiter"
+msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein KI-General spielt für ihn weiter"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3286,15 +6071,225 @@ msgstr "{name} ist während der Pause gegangen: Das Spiel geht weiter"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.map-cant-move"
+msgid "can't move the map into {file}: {why}"
+msgstr "die Karte kann nicht nach {file} verschoben werden: {why}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-cant-take"
+msgid "the host sent a map this computer can't take"
+msgstr "der Host hat eine Karte geschickt, die dieser Computer nicht annehmen kann"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-cant-use"
+msgid "The map that came can't be used."
+msgstr "Die empfangene Karte ist nicht verwendbar."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-cant-write"
+msgid "can't write {file}"
+msgstr "{file} kann nicht geschrieben werden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-cant-write-to"
+msgid "can't write to {file}"
+msgstr "in {file} kann nicht geschrieben werden"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.map-compiling"
 msgid "The map is still being compiled for the guests"
 msgstr "Die Karte wird noch für die Gäste vorbereitet"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.map-differs"
+msgid "the map that came isn't the one the host offered (its files differ)"
+msgstr "die empfangene Karte ist nicht die angebotene (ihre Dateien weichen ab)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-folder-name"
+msgid "the host's map has a name that can't be a folder here"
+msgstr "der Name der Karte des Hosts ist hier als Ordnername nicht möglich"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-foreign-file"
+msgid "the host's map has a file a map doesn't ({file})"
+msgstr "die Karte des Hosts enthält eine Datei, die nicht zu einer Karte gehört ({file})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-not-compiled"
+msgid "the host's map lacks its compiled files"
+msgstr "der Karte des Hosts fehlen die kompilierten Dateien"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-parts"
+msgid "the host's map came in parts that don't fit"
+msgstr "die Teile der Karte des Hosts passen nicht zusammen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.map-too-large"
+msgid "The host's map is too large to download ({n} MB)."
+msgstr "Die Karte des Hosts ist zu groß zum Herunterladen ({n} MB)."
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.map-waiting"
 msgid "Waiting for the map at {names}"
 msgstr "Die Karte fehlt noch bei {names}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-bad-address"
+msgid "bad address"
+msgstr "ungültige Adresse"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-bad-address-of"
+msgid "bad address {server}"
+msgstr "ungültige Adresse {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-host-gone"
+msgid "the host isn't there"
+msgstr "der Host ist nicht da"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-host-left"
+msgid "the host left"
+msgstr "der Host ist gegangen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-lost"
+msgid "the connection to the server was lost"
+msgstr "die Verbindung zum Server ist abgebrochen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-match-gone"
+msgid "the game's match is gone"
+msgstr "die Partie auf dem Server gibt es nicht mehr"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-answer"
+msgid "no answer from {server}"
+msgstr "keine Antwort von {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-answer-why"
+msgid "no answer from {server}: {why}"
+msgstr "keine Antwort von {server}: {why}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-no-server"
+msgid "no server set (wkconfig.json: \"matchmaking\": { \"nakama\": { \"server\": \"http://host:7350\" } })"
+msgstr "kein Server eingestellt (wkconfig.json: \"matchmaking\": { \"nakama\": { \"server\": \"http://host:7350\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-not-understood"
+msgid "the server's answer to the sign-in wasn't understood"
+msgstr "die Antwort des Servers auf die Anmeldung war nicht verständlich"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-refused"
+msgid "the server refused the sign-in ({status})"
+msgstr "der Server hat die Anmeldung abgelehnt ({status})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-relay-off"
+msgid "no direct connection, and the relay is off (\"relay\": \"never\")"
+msgstr "keine direkte Verbindung, und das Relay ist aus (\"relay\": \"never\")"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-relay-silent"
+msgid "the host didn't answer through the relay"
+msgstr "der Host hat über das Relay nicht geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-server-silent"
+msgid "the server didn't answer"
+msgstr "der Server hat nicht geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-signing-in"
+msgid "signing in to {server}"
+msgstr "Anmeldung bei {server}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-socket"
+msgid "the realtime socket: {why}"
+msgstr "die Echtzeitverbindung: {why}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-status"
+msgid "the server answered {status}"
+msgstr "der Server hat {status} geantwortet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-connecting"
+msgid "connecting"
+msgstr "Verbinden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-failed"
+msgid "{step} failed ({code})"
+msgstr "{step} fehlgeschlagen ({code})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-reading"
+msgid "reading the answer"
+msgstr "Lesen der Antwort"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-request"
+msgid "the request"
+msgstr "Anfrage"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-socket"
+msgid "the WebSocket"
+msgstr "WebSocket"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-step-upgrade"
+msgid "the WebSocket upgrade"
+msgstr "Umstellung auf WebSocket"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.mm-too-large"
+msgid "the answer is too large"
+msgstr "die Antwort ist zu groß"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3490,6 +6485,30 @@ msgstr "Das Relay ist voll"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.relay-game-ended"
+msgid "The game ended: {reason}."
+msgstr "Das Spiel ist zu Ende: {reason}."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-game-host-left"
+msgid "the game's host left"
+msgstr "der Host des Spiels ist gegangen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-game-too-large"
+msgid "The game sent more than this relay keeps of a game ({n} MB)"
+msgstr "Das Spiel hat mehr gesendet, als dieses Relay von einem Spiel aufbewahrt ({n} MB)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-games-too-large"
+msgid "The game sent more than this relay keeps (it holds {n} MB of all games)"
+msgstr "Das Spiel hat mehr gesendet, als dieses Relay aufbewahrt ({n} MB für alle Spiele zusammen)"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.relay-host-away"
 msgid "The game's host is away for a moment: try again in a minute"
 msgstr "Der Host des Spiels ist kurz weg: Versuch es in einer Minute noch einmal"
@@ -3505,6 +6524,12 @@ msgstr "Diese Spielkennung wird auf dem Relay schon verwendet"
 msgctxt "host.relay-lost"
 msgid "lost the spectator relay"
 msgstr "Verbindung zum Zuschauer-Relay verloren"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-lost-host"
+msgid "the spectator relay lost the host for a moment: join it again from the Multiplayer menu"
+msgstr "das Zuschauer-Relay hat den Host kurz verloren: Tritt im Mehrspielermenü noch einmal bei"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3586,6 +6611,12 @@ msgstr "Zu viele falsche Passwörter: Warte eine Minute"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.relay-play-too-large"
+msgid "the game sent more than the spectator relay keeps"
+msgstr "das Spiel hat mehr gesendet, als das Zuschauer-Relay aufbewahrt"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.relay-protocol"
 msgid "This relay speaks {version}, the game another version"
 msgstr "Dieses Relay spricht {version}, das Spiel eine andere Version"
@@ -3607,6 +6638,12 @@ msgstr "Das Zuschauer-Relay {address} hat das Spiel vorerst abgelehnt: {reason}"
 msgctxt "host.relay-retry"
 msgid "{reason}; trying again in {seconds} s"
 msgstr "{reason}; neuer Versuch in {seconds} s"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-shown-later"
+msgid "(The game is shown {seconds} s late: it appears here once that long has passed.)"
+msgstr "(Das Spiel wird {seconds} s später gezeigt: Es erscheint hier, sobald diese Zeit um ist.)"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3637,6 +6674,12 @@ msgstr "Die Version deines Spiels ({yours}) ist nicht die des Hosts ({hosts})"
 msgctxt "host.relay-wrong-key"
 msgid "Wrong relay key"
 msgstr "Falscher Relay-Schlüssel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.relay-you-too-slow"
+msgid "your connection to the spectator relay was too slow for this game"
+msgstr "deine Verbindung zum Zuschauer-Relay war für dieses Spiel zu langsam"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -3672,7 +6715,7 @@ msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Sch
 #, machine
 msgctxt "host.slow-left-ai"
 msgid "this computer held the game back too long ({seconds} s, at step {step}): it left the game, an AI General plays its side"
-msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen, ein Computergeneral spielt für ihn weiter"
+msgstr "dieser Computer hat das Spiel zu lange aufgehalten ({seconds} s, bei Schritt {step}): Er hat es verlassen, ein KI-General spielt für ihn weiter"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -4410,7 +7453,7 @@ msgstr "Karteneditor (F8)"
 #, machine
 msgctxt "keygroup.Replays"
 msgid "Replays"
-msgstr "Wiederholungen"
+msgstr "Aufzeichnungen"
 
 #: the options and keys
 #, machine
@@ -4904,6 +7947,750 @@ msgctxt "lobby.mods-the-host-sends-its-own"
 msgid "Mods: the host sends its own"
 msgstr "Mods: Der Host schickt seine"
 
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "map.preparing"
+msgid "Preparing the map"
+msgstr "Karte wird vorbereitet"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "map.preparing-text"
+msgid "Compiling \"{map}\". A large map takes a minute or so; this happens once, until the map changes."
+msgstr "„{map}“ wird kompiliert. Bei einer großen Karte dauert das etwa eine Minute und geschieht nur einmal, bis sich die Karte ändert."
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.along"
+msgid "{rule}: along: a \"line\" of two points or more"
+msgstr "{rule}: along: eine „line“ braucht mindestens zwei Punkte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.by-higher"
+msgid "higher water"
+msgstr "höherem Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.by-lake"
+msgid "lake {lake}"
+msgstr "See {lake}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.drowned"
+msgid "water: lake {lake} at {place} (level {level}) is drowned by {by} at level {height}: the higher lake leaks into its basin"
+msgstr "Wasser: See {lake} bei {place} (Höhe {level}) wird von {by} auf Höhe {height} überflutet: Das höhere Wasser läuft in sein Becken"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.east"
+msgid "east"
+msgstr "nach Osten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.ends-dry"
+msgid "{what} ends on dry land at {place}: no lake, sea or river at its mouth"
+msgstr "{what} endet bei {place} auf dem Trockenen: An der Mündung liegt kein See, Meer oder Fluss"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.ends-short"
+msgid "{what} ends on dry land at {place}, {metres} m short of the water ahead: run its line on into it"
+msgstr "{what} endet bei {place} auf dem Trockenen, {metres} m vor dem nächsten Wasser: Führe die Linie bis hinein"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.fairness"
+msgid "fairness: {what} within {metres} m of the bases runs from {least} to {most} (ratio {ratio})"
+msgstr "Ausgewogenheit: {what} im Umkreis von {metres} m um die Basen reicht von {least} bis {most} (Verhältnis {ratio})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.file-not-json"
+msgid "{file} is not JSON: left out"
+msgstr "{file} ist kein JSON: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.fill-no-group"
+msgid "ground.fill: no texture group {group} in {file}"
+msgstr "ground.fill: keine Texturgruppe {group} in {file}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.floods-beyond"
+msgid "{what} floods {n} tiles beyond the lake the design paints, first at {place}: it leaks into the next valley there"
+msgstr "{what} überflutet {n} Felder außerhalb des gemalten Sees, zuerst bei {place}: Dort läuft er ins nächste Tal"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.floods-share"
+msgid "{what} floods {percent}% of the map: its basin leaks (or it is meant as the sea: paint it as one)"
+msgstr "{what} überflutet {percent} % der Karte: Sein Becken ist undicht (oder es soll das Meer sein: dann als Meer malen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.ground-region"
+msgid "ground rule {rule}: {key}: {reason} (left out)"
+msgstr "Bodenregel {rule}: {key}: {reason} (ausgelassen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.ground-unknown-key"
+msgid "ground rule {rule}: unknown key {key} (left out)"
+msgstr "Bodenregel {rule}: unbekannter Schlüssel {key} (ausgelassen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hand-heights"
+msgid "heights.hand.png can't be read or isn't {w} x {h}: left out"
+msgstr "heights.hand.png ist nicht lesbar oder nicht {w} x {h} groß: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hand-tile"
+msgid "hand tile {place}: no texture {texture}"
+msgstr "von Hand gesetztes Feld {place}: keine Textur {texture}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hand-tiles-error"
+msgid "tiles.hand.json: {reason}: left out"
+msgstr "tiles.hand.json: {reason}: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hand-tiles-format"
+msgid "tiles.hand.json is not a wkbai hand tiles file: left out"
+msgstr "tiles.hand.json ist keine wkbai-Datei für von Hand gesetzte Felder: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hand-tiles-texture"
+msgid "tiles.hand.json row {row}: texture {texture} isn't listed"
+msgstr "tiles.hand.json, Zeile {row}: Textur {texture} ist nicht aufgeführt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.heights-resampled"
+msgid "heights.png is {w} x {h}, resampled to the {gw} x {gh} vertices"
+msgstr "heights.png ist {w} x {h} groß und wurde auf {gw} x {gh} Punkte umgerechnet"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.heights-unreadable"
+msgid "heights.png can't be read"
+msgstr "heights.png ist nicht lesbar"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hint"
+msgid "water: far-land hint {hint} (a river {direction}) finds no river leaving the map there"
+msgstr "Wasser: Fernland-Hinweis {hint} (ein Fluss {direction}) findet dort keinen Fluss, der die Karte verlässt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.hint-from"
+msgid "water: far-land hint {hint} (a river {direction} from {place}) finds no river leaving the map there"
+msgstr "Wasser: Fernland-Hinweis {hint} (ein Fluss {direction} von {place} aus) findet dort keinen Fluss, der die Karte verlässt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.json-type"
+msgid "the map's JSON has a value of the wrong type: {reason}"
+msgstr "ein Wert im JSON der Karte hat den falschen Typ: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.lake"
+msgid "water: lake {lake} at {place} (level {level})"
+msgstr "Wasser: See {lake} bei {place} (Höhe {level})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.lake-floods-nothing"
+msgid "lake {lake} at {place} floods nothing: the ground there is above its level"
+msgstr "See {lake} bei {place} überflutet nichts: Der Boden dort liegt über seinem Wasserspiegel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.lake-off"
+msgid "lake {lake} is off the map"
+msgstr "See {lake} liegt außerhalb der Karte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.leaks-edge"
+msgid "{what} leaks off the map's edge at {place}: its rim is lower there (or make it the sea)"
+msgstr "{what} läuft bei {place} über den Kartenrand aus: Dort ist sein Ufer niedriger (oder mache ihn zum Meer)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.level-error"
+msgid "level.txt: {reason}"
+msgstr "level.txt: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.level-no-map"
+msgid "level.txt has no MAP line"
+msgstr "level.txt hat keine MAP-Zeile"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.level-no-world"
+msgid "level.txt has no world section"
+msgstr "level.txt hat keinen Weltabschnitt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.map-format"
+msgid "map.json: not a wkbai map (\"format\": \"wkbai map\")"
+msgstr "map.json: keine wkbai-Karte (\"format\": \"wkbai map\")"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.map-no-textures"
+msgid "map.json: textures.database is missing"
+msgstr "map.json: textures.database fehlt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.map-not-json"
+msgid "map.json is not JSON"
+msgstr "map.json ist kein JSON"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.map-size"
+msgid "map.json: size.tiles must be 16-1024 playable tiles a side plus the edge on both sides"
+msgstr "map.json: size.tiles muss 16 bis 1024 bespielbare Felder je Seite plus den Rand auf beiden Seiten angeben"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.map-version"
+msgid "map.json is version {version}, this build reads {own}"
+msgstr "map.json hat Version {version}, dieses wkbai liest {own}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.material-no-group"
+msgid "material {material}: no texture group {group} in {file} (a transition or a group with no pictures can't be a material's)"
+msgstr "Material {material}: keine Texturgruppe {group} in {file} (ein Übergang oder eine Gruppe ohne Bilder kann nicht zu einem Material gehören)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-building"
+msgid "{rule}: the game set has no building \"{object}\""
+msgstr "{rule}: In den Spieldaten gibt es kein Gebäude „{object}“"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-cache"
+msgid "the cache can't be written"
+msgstr "die kompilierten Dateien können nicht geschrieben werden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-container"
+msgid "{rule}: the game set has no container, prop or building \"{object}\" (written as a container)"
+msgstr "{rule}: In den Spieldaten gibt es keinen Behälter, keine Requisite und kein Gebäude „{object}“ (als Behälter geschrieben)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-edge-rules"
+msgid "ground: {file} has no edge rules: tiles are chosen by their corners only"
+msgstr "Boden: {file} hat keine Randregeln: Felder werden nur nach ihren Ecken gewählt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-folder"
+msgid "no map folder {file}"
+msgstr "kein Kartenordner {file}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-game-set"
+msgid "objects: the game set \"{file}\" can't be loaded: bases placed without the server's rules, no placement checks"
+msgstr "Objekte: Die Spieldaten „{file}“ können nicht geladen werden: Basen ohne die Regeln des Servers gesetzt, Platzierung nicht geprüft"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-group-room"
+msgid "{rule}: base {base} has no room for group {group} ({metres} m out)"
+msgstr "{rule}: Basis {base} hat keinen Platz für Gruppe {group} (Abstand {metres} m)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-level"
+msgid "no level {file}"
+msgstr "kein Level {file}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-map-json"
+msgid "no map.json"
+msgstr "keine map.json"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-mask"
+msgid "{rule}: no mask layers/{mask}.png (left out)"
+msgstr "{rule}: keine Maske layers/{mask}.png (ausgelassen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-mask-height"
+msgid "{rule}: no mask layers/{mask}.png (the height decides)"
+msgstr "{rule}: keine Maske layers/{mask}.png (die Höhe entscheidet)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-mask-never"
+msgid "ground rule {rule}: no mask layers/{mask}.png (the rule never holds)"
+msgstr "Bodenregel {rule}: keine Maske layers/{mask}.png (die Regel gilt nie)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-material"
+msgid "{rule}: no material {material}"
+msgstr "{rule}: kein Material {material}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-neutral"
+msgid "scatter: the level has no Neutral Player"
+msgstr "scatter: Das Level hat keinen neutralen Spieler"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-objects"
+msgid "{rule}: no objects"
+msgstr "{rule}: keine Objekte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-peasant"
+msgid "{rule}: the game set has no character \"Peasant\""
+msgstr "{rule}: In den Spieldaten gibt es keine Figur „Peasant“"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-peasant-ground"
+msgid "{rule}: no free ground for peasant {peasant} before the {base}"
+msgstr "{rule}: kein freier Boden für Bauer {peasant} vor {base}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-player"
+msgid "{rule}: player {player} isn't in the level"
+msgstr "{rule}: Spieler {player} ist nicht im Level"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-preset"
+msgid "ground.preset: no preset {preset} ({n} in {file})"
+msgstr "ground.preset: keine Vorlage {preset} ({n} in {file})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-site"
+msgid "{rule}: no site for {object} {distance} m from the {base} passes the server's rules (the first refusal: {status}, {tried} tried)"
+msgstr "{rule}: Kein Bauplatz für {object}, {distance} m von {base}, erfüllt die Regeln des Servers (erste Ablehnung: {status}, {tried} geprüft)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-site-start"
+msgid "{rule}: no site for the {object} within {metres} m of the start {place} passes the server's rules ({status}); put at the start, the placement check reports it"
+msgstr "{rule}: Kein Bauplatz für {object} im Umkreis von {metres} m um den Start {place} erfüllt die Regeln des Servers ({status}); an den Start gesetzt, die Platzierungsprüfung meldet es"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-start-site"
+msgid "bases: no site left for a start (flat, {edge} m from the edge, {water} m from water, room {room})"
+msgstr "Basen: kein Platz mehr für einen Start (eben, {edge} m vom Rand, {water} m vom Wasser, Raum {room})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.no-terrain"
+msgid "no terrain"
+msgstr "kein Gelände"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.north"
+msgid "north"
+msgstr "nach Norden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.north-east"
+msgid "north-east"
+msgstr "nach Nordosten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.north-west"
+msgid "north-west"
+msgstr "nach Nordwesten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.not-original"
+msgid "the level's map {file} isn't an original map that is there"
+msgstr "die Karte {file} des Levels ist keine vorhandene Originalkarte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.placed-fall"
+msgid "water: placed fall {fall} at {place} draws nothing: no lower ground beside its lip"
+msgstr "Wasser: Der gesetzte Wasserfall {fall} bei {place} zeichnet nichts: Neben seiner Kante liegt kein tieferer Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.placement-fails"
+msgid "placement: {object} at {place} fails the server's rules: {status}"
+msgstr "Platzierung: {object} bei {place} verstößt gegen die Regeln des Servers: {status}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.puddle"
+msgid "{what} is a puddle on flat ground: {n} tiles, {mean} m deep on the mean, {most} m at most (dig a basin, or lower its level)"
+msgstr "{what} ist eine Pfütze auf ebenem Boden: {n} Felder, im Mittel {mean} m und höchstens {most} m tief (grabe ein Becken oder senke den Wasserspiegel)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused"
+msgid "InvalidNoExplanation"
+msgstr "ohne Angabe von Gründen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-gatehouse"
+msgid "InvalidGatehouseOverlap"
+msgstr "überschneidet sich mit einem Torhaus"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-neighbour"
+msgid "InvalidNeighbour"
+msgstr "unzulässiger Nachbar"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-not-connected"
+msgid "InvalidNotConnected"
+msgstr "nicht angeschlossen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-not-detached"
+msgid "InvalidNotDetached"
+msgstr "nicht frei stehend"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-not-in-city"
+msgid "InvalidNotInCity"
+msgstr "nicht in der Stadt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-occupied"
+msgid "InvalidOccupied"
+msgstr "belegt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-rural"
+msgid "InvalidRuralInside"
+msgstr "ländliches Gebäude in der Stadt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-terrain"
+msgid "InvalidTerrain (off the map)"
+msgstr "außerhalb der Karte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-terrain-type"
+msgid "InvalidTerrainType"
+msgstr "ungeeigneter Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.refused-too-steep"
+msgid "InvalidTooSteep"
+msgstr "zu steil"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.region-left-out"
+msgid "{rule}: {key}: {reason} (left out)"
+msgstr "{rule}: {key}: {reason} (ausgelassen)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.region-object"
+msgid "a region is an object"
+msgstr "eine Region ist ein Objekt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.rises"
+msgid "{what} rises {metres} m downstream at {place}: its bed climbs there (a dam across it, or it runs the wrong way)"
+msgstr "{what} steigt flussabwärts bei {place} um {metres} m an: Dort klettert das Flussbett (ein Damm quert es, oder der Fluss läuft falsch herum)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.river-tiles-dry"
+msgid "water: {dry} of the {n} tiles the design paints as river stay dry, between {from} and {to}"
+msgstr "Wasser: {dry} der {n} als Fluss gemalten Felder bleiben trocken, zwischen {from} und {to}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.runs-dry"
+msgid "{what} runs dry for {n} tiles from {place}"
+msgstr "{what} liegt ab {place} über {n} Felder trocken"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.saving-failed"
+msgid "saving into {file} failed"
+msgstr "Speichern in {file} fehlgeschlagen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.south"
+msgid "south"
+msgstr "nach Süden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.south-east"
+msgid "south-east"
+msgstr "nach Südosten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.south-west"
+msgid "south-west"
+msgstr "nach Südwesten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-cache"
+msgid "writing the cache"
+msgstr "Kompilierte Dateien werden geschrieben"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-done"
+msgid "done"
+msgstr "Fertig"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-edges"
+msgid "the ground: fitting the edges"
+msgstr "Boden: Ränder werden angepasst"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-ground"
+msgid "the ground"
+msgstr "Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-heights"
+msgid "the heights"
+msgstr "Höhen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-land"
+msgid "the ground: the land"
+msgstr "Boden: Landformen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-materials"
+msgid "the ground: materials and corners"
+msgstr "Boden: Materialien und Ecken"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-mending"
+msgid "the ground: mending where three grounds meet"
+msgstr "Boden: Stellen mit drei Böden werden ausgebessert"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-objects"
+msgid "the objects"
+msgstr "Objekte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-placing"
+msgid "the ground: placing tiles"
+msgstr "Boden: Felder werden gesetzt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-reading"
+msgid "reading the map"
+msgstr "Karte wird gelesen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-report"
+msgid "the ground: the report"
+msgstr "Boden: Bericht"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stage-water"
+msgid "the water"
+msgstr "Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stands-in"
+msgid "placement: {object} at {place} stands in {building}"
+msgstr "Platzierung: {object} bei {place} steht in {building}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stands-in-water"
+msgid "placement: {object} at {place} stands in water"
+msgstr "Platzierung: {object} bei {place} steht im Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stands-on"
+msgid "placement: {object} at {place} stands on {building}"
+msgstr "Platzierung: {object} bei {place} steht auf {building}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.start-off"
+msgid "{rule}: the start {place} is off the map"
+msgstr "{rule}: Der Start {place} liegt außerhalb der Karte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.start-too-near"
+msgid "bases: a chosen start {place} is {metres} m from the next, under minApartM {least}"
+msgstr "Basen: Der gewählte Start {place} ist {metres} m vom nächsten entfernt, weniger als minApartM {least}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.start-water"
+msgid "{rule}: the start {place} is under water"
+msgstr "{rule}: Der Start {place} liegt unter Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stays-dry"
+msgid "{what} stays dry over {percent}% of its course: a painted river with no water (give it water: a sloped course, a lake, or \"water\": true in the terrain plan)"
+msgstr "{what} bleibt auf {percent} % des Laufs trocken: ein gemalter Fluss ohne Wasser (gib ihm Wasser: einen Lauf mit Gefälle, einen See oder \"water\": true im Geländeplan)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.stays-dry-longest"
+msgid "{what} stays dry over {percent}% of its course, the longest dry stretch from {place}: a painted river with no water (give it water: a sloped course, a lake, or \"water\": true in the terrain plan)"
+msgstr "{what} bleibt auf {percent} % des Laufs trocken, die längste trockene Strecke beginnt bei {place}: ein gemalter Fluss ohne Wasser (gib ihm Wasser: einen Lauf mit Gefälle, einen See oder \"water\": true im Geländeplan)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.textures-empty"
+msgid "the texture database {file} has no textures"
+msgstr "die Texturdatenbank {file} hat keine Texturen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.textures-no-groups"
+msgid "the texture database {file} has no groups to paint with"
+msgstr "die Texturdatenbank {file} hat keine Gruppen zum Malen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.textures-not-there"
+msgid "the texture database {file} isn't there"
+msgstr "die Texturdatenbank {file} ist nicht vorhanden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.tiles-unset"
+msgid "{n} tiles have no hand tile and no material (ground.fill): {texture}"
+msgstr "{n} Felder sind weder von Hand gesetzt noch haben sie ein Material (ground.fill): {texture}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.unmatched"
+msgid "ground: {n} unmatched tile(s) ({corners} corners, {edges} edges); report.json materials.unmatched has their places"
+msgstr "Boden: {n} Felder ohne passende Textur ({corners} Ecken, {edges} Ränder); ihre Stellen stehen in report.json unter materials.unmatched"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.water-design"
+msgid "water.json design: {reason}: left out"
+msgstr "water.json, Entwurf: {reason}: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.water-format"
+msgid "not a wkbai water file"
+msgstr "keine wkbai-Wasserdatei"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.water-lakes"
+msgid "water.json lakes: {reason}"
+msgstr "water.json, Seen: {reason}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.water-not-json"
+msgid "not JSON"
+msgstr "kein JSON"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.water-size"
+msgid "water.json design is for {w} x {h} tiles: left out"
+msgstr "Der Entwurf in water.json ist für {w} x {h} Felder: ausgelassen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.waterway"
+msgid "water: waterway {way}"
+msgstr "Wasser: Wasserlauf {way}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.waterway-by"
+msgid "water: waterway {way} ({name})"
+msgstr "Wasser: Wasserlauf {way} ({name})"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.west"
+msgid "west"
+msgstr "nach Westen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "mapc.writing-failed"
+msgid "writing {file} failed"
+msgstr "Schreiben von {file} fehlgeschlagen"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "menu.editors"
@@ -4951,6 +8738,36 @@ msgstr "Übersicht der Bauern anzeigen"
 msgctxt "minimap.resources"
 msgid "Resources on the minimap"
 msgstr "Rohstoffe auf der Minikarte"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.failed"
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.local-network"
+msgid "Local network"
+msgstr "Lokales Netzwerk"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.off"
+msgid "off"
+msgstr "aus"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.ready"
+msgid "ready"
+msgstr "bereit"
+
+#: wkbai/interface/FrontEnd.cpp
+#, machine
+msgctxt "mm.signing-in"
+msgid "signing in"
+msgstr "Anmeldung läuft"
 
 #: wkbai/interface/ModMenu.cpp
 #, machine
@@ -5061,16 +8878,24 @@ msgid "Use original order"
 msgstr "Originalreihenfolge verwenden"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.first-quarter"
 msgid "First quarter"
 msgstr "Erstes Viertel"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.full-moon"
 msgid "Full moon"
 msgstr "Vollmond"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "moon.natural"
+msgid "Natural"
+msgstr "Natürlich"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5079,36 +8904,42 @@ msgid "Natural (AD 1000's, on by the days)"
 msgstr "Natürlich (wie im Jahr 1000, Tag für Tag weiter)"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.new-moon"
 msgid "New moon"
 msgstr "Neumond"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.third-quarter"
 msgid "Third quarter"
 msgstr "Letztes Viertel"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.waning-crescent"
 msgid "Waning crescent"
 msgstr "Abnehmende Sichel"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.waning-gibbous"
 msgid "Waning gibbous"
 msgstr "Abnehmender Mond"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.waxing-crescent"
 msgid "Waxing crescent"
 msgstr "Zunehmende Sichel"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/EnvironmentView.cpp
 #, machine
 msgctxt "moon.waxing-gibbous"
 msgid "Waxing gibbous"
@@ -5172,7 +9003,7 @@ msgstr "Das offene Meer fällt und steigt zweimal am Tag, am stärksten bei Neu-
 #, machine
 msgctxt "note.the-sun-moves-over-the-day-its-shadows"
 msgid "The sun moves over the day; its shadows follow it. At night sight ranges and the fog of war are shorter, except near lit buildings and fires."
-msgstr "Die Sonne wandert über den Tag, ihre Schatten wandern mit. Nachts sind Sichtweite und Nebel des Krieges kürzer, außer bei beleuchteten Gebäuden und Feuern."
+msgstr "Die Sonne wandert über den Tag, ihre Schatten wandern mit. Nachts reicht die Sicht weniger weit, auch im Kriegsnebel, außer bei beleuchteten Gebäuden und Feuern."
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5233,12 +9064,6 @@ msgstr "z. B. 200"
 msgctxt "option.airFog"
 msgid "Weather haze (air fog)"
 msgstr "Wetterdunst (Luftnebel)"
-
-#: the options and keys
-#, machine
-msgctxt "option.fogMap"
-msgid "Fog banks (kinds of fog)"
-msgstr "Nebelbänke (Nebelarten)"
 
 #: the options and keys
 #, machine
@@ -7195,6 +11020,258 @@ msgctxt "panel.timeline"
 msgid "Timeline: the battles, sieges and raids of this game, told as a chronicle"
 msgstr "Zeitleiste: die Schlachten, Belagerungen und Überfälle dieses Spiels, als Chronik erzählt"
 
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.ambient-occlusion"
+msgid "Ambient occlusion"
+msgstr "Umgebungsverdeckung"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.clouds"
+msgid "Clouds"
+msgstr "Wolken"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.contact-shadows"
+msgid "Contact shadows"
+msgstr "Kontaktschatten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.depth-pre-pass"
+msgid "Depth pre-pass"
+msgstr "Tiefenvorlauf"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.dynamic-gi"
+msgid "Dynamic GI"
+msgstr "Dynamische GI"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.emissive-lights"
+msgid "Emissive lights"
+msgstr "Leuchtende Flächen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.far-rings"
+msgid "Far rings"
+msgstr "Ferne Ringe"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.far-trees"
+msgid "Far trees"
+msgstr "Ferne Bäume"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.fire"
+msgid "Fire"
+msgstr "Feuer"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.forest"
+msgid "Forest"
+msgstr "Wald"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.grass"
+msgid "Grass"
+msgstr "Gras"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.ground"
+msgid "Ground"
+msgstr "Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.ground-depth"
+msgid "Ground depth"
+msgstr "Bodentiefe"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.ground-weather"
+msgid "Ground weather"
+msgstr "Wetter am Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.instances"
+msgid "Instances"
+msgstr "Instanzen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.models"
+msgid "Models"
+msgstr "Modelle"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.models-depth"
+msgid "Models' depth"
+msgstr "Tiefe der Modelle"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.motion-vectors"
+msgid "Motion vectors"
+msgstr "Bewegungsvektoren"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.near-water"
+msgid "Near water"
+msgstr "Nahes Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.objects"
+msgid "Objects"
+msgstr "Objekte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.particles-and-weather"
+msgid "Particles and weather"
+msgstr "Partikel und Wetter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.post-processing"
+msgid "Post-processing"
+msgstr "Nachbearbeitung"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.rt-model-reflections"
+msgid "RT model reflections"
+msgstr "RT-Spiegelungen der Modelle"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.rt-shadow-mask"
+msgid "RT shadow mask"
+msgstr "RT-Schattenmaske"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.rt-structures"
+msgid "RT structures"
+msgstr "RT-Strukturen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.scene"
+msgid "Scene"
+msgstr "Szene"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.shadow-map"
+msgid "Shadow map"
+msgstr "Shadow-Map"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.shimmer-copy"
+msgid "Shimmer copy"
+msgstr "Flimmerkopie"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.sky"
+msgid "Sky"
+msgstr "Himmel"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.sky-and-clouds"
+msgid "Sky and clouds"
+msgstr "Himmel und Wolken"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.sky-light-map"
+msgid "Sky light map"
+msgstr "Himmelslichtkarte"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.terrain"
+msgid "Terrain"
+msgstr "Gelände"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.terrain-sprites"
+msgid "Terrain sprites"
+msgstr "Gelände-Sprites"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.top-level"
+msgid "Top level"
+msgstr "Oberste Ebene"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.tree-ground-shadows"
+msgid "Tree ground shadows"
+msgstr "Baumschatten am Boden"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.ui"
+msgid "UI"
+msgstr "Oberfläche"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.unit-portrait"
+msgid "Unit portrait"
+msgstr "Einheitenporträt"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.water"
+msgid "Water"
+msgstr "Wasser"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.water-depth"
+msgid "Water depth"
+msgstr "Wassertiefe"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.water-reflections"
+msgid "Water reflections"
+msgstr "Wasserspiegelungen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.waterfalls"
+msgid "Waterfalls"
+msgstr "Wasserfälle"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.wind"
+msgid "Wind"
+msgstr "Wind"
+
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "path.imperial"
@@ -8043,24 +12120,6 @@ msgctxt "weather.gale"
 msgid "Gale"
 msgstr "Sturm"
 
-#: wkbai/interface/EnvironmentView.cpp
-#, machine
-msgctxt "weather.with-morning-fog"
-msgid "{weather}, morning fog"
-msgstr "{weather}, Morgennebel"
-
-#: wkbai/interface/EnvironmentView.cpp
-#, machine
-msgctxt "weather.with-sea-fog"
-msgid "{weather}, sea fog"
-msgstr "{weather}, Seenebel"
-
-#: wkbai/interface/EnvironmentView.cpp
-#, machine
-msgctxt "weather.with-hill-cloud"
-msgid "{weather}, cloud on the hills"
-msgstr "{weather}, Wolken auf den Bergen"
-
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp
 #, machine
@@ -8107,6 +12166,24 @@ msgstr "Schnee"
 msgctxt "weather.thunderstorm"
 msgid "Thunderstorm"
 msgstr "Gewitter"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-hill-cloud"
+msgid "{weather}, cloud on the hills"
+msgstr "{weather}, Wolken auf den Bergen"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-morning-fog"
+msgid "{weather}, morning fog"
+msgstr "{weather}, Morgennebel"
+
+#: wkbai/interface/EnvironmentView.cpp
+#, machine
+msgctxt "weather.with-sea-fog"
+msgid "{weather}, sea fog"
+msgstr "{weather}, Seenebel"
 
 #: wkbai/interface/EnvironmentView.cpp
 #, machine

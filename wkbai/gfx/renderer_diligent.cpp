@@ -12,6 +12,7 @@
 #include "renderer_diligent.h"
 #include "ShaderCache.h"
 #include "../util/LoadingProgress.h"
+#include "../Localization.h"
 #include "DiligentPostProcess.h"
 #include "DiligentFsr3.h"
 #include "UpscalerPlugin.h"
@@ -147,7 +148,10 @@ void CloseIfGpuDeviceLost()
 	if (!GpuDeviceLost())
 		return;
 	ShowWarningDialog("GPU device lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
-		"If this happens again, try lower graphics settings or update the graphics driver.");
+		"If this happens again, try lower graphics settings or update the graphics driver.",
+		Tr("box.gpu-lost-title", "GPU device lost"),
+		Tr("box.gpu-lost", "The graphics card stopped (a driver reset or a GPU hang), so wkbai has to close.\n"
+			"If this happens again, try lower graphics settings or update the graphics driver."));
 	puts("wkbai: exiting after the GPU device was lost");
 	fflush(stdout);
 	_Exit(3);

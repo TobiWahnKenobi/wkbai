@@ -996,6 +996,14 @@ struct FrontEnd::Impl {
 		lua.set_function("isCampaignTest", []() { return g_settings.contains("campaignTest"); });
 		lua.set_function("getJoinAddress", []() { return g_settings.value("joinAddress", std::string("localhost")); });
 
+		// a matchmaking service's name and state in the player's language (Nakama's name is the server's own)
+		static const auto serviceTitle = [](const MatchmakingService& s) {
+			return s.id() == "local" ? Tr("mm.local-network", "Local network") : s.title();
+		};
+		static const auto serviceState = [](const std::string& state) {
+			return state == "off" ? Tr("mm.off", "off") : state == "signing in" ? Tr("mm.signing-in", "signing in")
+				: state == "failed" ? Tr("mm.failed", "failed") : Tr("mm.ready", "ready");
+		};
 		// Matchmaking: the games every service found, a group per service (the local network
 		// first): { id, title, state ("ready", "off", "signing in", "failed"), text, games = {
 		// { id, name, host, map, players, places, spectators, maxSpectators, allowSpectators,
@@ -1050,8 +1058,8 @@ struct FrontEnd::Impl {
 					t["ping"] = MatchmakingPing(l);
 					games[i++] = t;
 				}
-				groups[g++] = lua.create_table_with("id", s->id(), "title", s->title(), "state", states[(int)s->state()],
-					"text", s->stateText(), "icon", s->icon(), "games", games);
+				groups[g++] = lua.create_table_with("id", s->id(), "title", serviceTitle(*s), "state", states[(int)s->state()],
+					"stateLabel", serviceState(states[(int)s->state()]), "text", HostReasonText(s->stateText()), "icon", s->icon(), "games", games);
 			}
 			return groups;
 		});
@@ -1070,8 +1078,8 @@ struct FrontEnd::Impl {
 			int i = 1;
 			static const char* states[] = { "off", "signing in", "ready", "failed" };
 			for (const auto& s : Matchmaking::get().services())
-				list[i++] = lua.create_table_with("id", s->id(), "title", s->title(), "state", states[(int)s->state()],
-					"text", s->stateText(), "offered", Matchmaking::get().hostedOn().count(s->id()) > 0,
+				list[i++] = lua.create_table_with("id", s->id(), "title", serviceTitle(*s), "state", states[(int)s->state()],
+					"stateLabel", serviceState(states[(int)s->state()]), "text", HostReasonText(s->stateText()), "offered", Matchmaking::get().hostedOn().count(s->id()) > 0,
 					"chosen", Matchmaking::get().offerOn.count(s->id()) > 0);
 			return list;
 		});
@@ -1226,10 +1234,10 @@ struct FrontEnd::Impl {
 		});
 
 		// the interface's language: its own name, how many there are, the share of its texts that no
-		// person has checked, whether every text is translated (Localization.h)
+		// person has checked, whether every text is translated, its code (Localization.h)
 		lua.set_function("getLanguage", []() {
 			const Loc::LanguageInfo* l = Loc::FindLanguage(Loc::CurrentLanguage());
-			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare(), !l || Loc::IsComplete(l->code));
+			return std::make_tuple(std::string(l ? l->nativeName : "?"), (int)Loc::AvailableLanguages().size(), Loc::MachineTranslatedShare(), !l || Loc::IsComplete(l->code), Loc::CurrentLanguage());
 		});
 		// the first start in a system language without a complete translation: the languages to
 		// choose from { code, name, complete }, else nil
@@ -1491,15 +1499,15 @@ void FrontEnd::frame(Place place)
 		const float w = std::min(520.0f, vp->Size.x - 40.0f);
 		ImGui::SetNextWindowPos(ImVec2(vp->Pos.x + vp->Size.x * 0.5f, vp->Pos.y + vp->Size.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 		ImGui::SetNextWindowSize(ImVec2(w, 0));
-		ImGui::Begin("Preparing the map##mapcompile", nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
+		ImGui::Begin((Tr("map.preparing", "Preparing the map") + "###mapcompile").c_str(), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
 			| ImGuiWindowFlags_NoSavedSettings);
 		ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
-		ImGui::TextWrapped("Compiling \"%s\". A large map takes a minute or so; this happens once, until the map changes.", progress.map.c_str());
+		ImGui::TextWrapped("%s", Tr("map.preparing-text", "Compiling \"{map}\". A large map takes a minute or so; this happens once, until the map changes.", { { "map", progress.map } }).c_str());
 		ImGui::Spacing();
 		char label[32];
 		snprintf(label, sizeof(label), "%d %%", (int)(progress.fraction * 100 + 0.5f));
 		ImGui::ProgressBar(progress.fraction, ImVec2(-1, 0), label);
-		ImGui::TextDisabled("%s", progress.stage.c_str());
+		ImGui::TextDisabled("%s", MapCompilerText(progress.stage).c_str());
 		ImGui::End();
 	}
 	impl->windowAreas = std::move(impl->nextWindowAreas);
@@ -1672,7 +1680,7 @@ void FrontEnd::setMapDownload(const std::string& state, const std::string& title
 	impl->mapDownloadTitle = title;
 	impl->mapDownloadBytes = bytes;
 	impl->mapDownloadDone = done;
-	impl->mapDownloadError = error;
+	impl->mapDownloadError = HostReasonText(error);
 }
 
 void FrontEnd::setMapWaiting(const std::string& text) { impl->mapWaiting = HostReasonText(text); }

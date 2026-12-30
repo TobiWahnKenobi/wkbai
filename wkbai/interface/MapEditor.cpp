@@ -13,6 +13,7 @@
 #include "../MovementController.h"
 #include "../client.h"
 #include "../Localization.h"
+#include "../HostText.h"
 #include "../Climate.h"
 #include "EnvironmentView.h"
 #include "../server.h"
@@ -2742,9 +2743,9 @@ bool ClientInterface::editorSave(const std::string& name)
 		if (const nlohmann::json tides = EditorTidesJson(); r.ok && !tides.is_null() && !MapFolder::SetTides(folder, tides))
 			r.warnings.push_back(Tr("editor.tides-unwritten", "the tides could not be written into map.json"));
 		savedOk = r.ok;
-		ed.status = r.ok ? Tr("editor.saved-in-skirmish", "Saved {file} (in Skirmish)", { { "file", "Maps\\" + name + ".wkbai" } }) : Tr("editor.saving-failed-why", "Saving failed: {reason}", { { "reason", r.error } });
+		ed.status = r.ok ? Tr("editor.saved-in-skirmish", "Saved {file} (in Skirmish)", { { "file", "Maps\\" + name + ".wkbai" } }) : Tr("editor.saving-failed-why", "Saving failed: {reason}", { { "reason", MapCompilerText(r.error) } });
 		for (const std::string& w : r.warnings)
-			ed.warnings.push_back(w);
+			ed.warnings.push_back(MapCompilerText(w));
 		printf("Map editor: %s %s\n", PathToUtf8(folder).c_str(), r.ok ? "saved" : ("failed: " + r.error).c_str());
 	});
 	return savedOk;

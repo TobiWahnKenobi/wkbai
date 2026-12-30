@@ -36,7 +36,9 @@ Other languages (see redata/help/TRANSLATING.md): --lang <code> works on redata/
 It never creates pages there (a translator starts them with translation.py start); it refreshes
 the generated parts of the pages that exist, in that language: the names from --language (that
 language's Language.txt) and the fixed phrases from tools/help/strings/<code>.json. A phrase without
-a translation stays English. --phrases writes the list of phrases (tools/help/strings/template.json).
+a translation stays English. Its "titles" ({"commands/repair-wall": "..."}) name pages the game has no
+plain name for, and "title-drop" is a pattern taken off upgrade names (the "Research" of "Research
+Chivalry"). --phrases writes the list of phrases (tools/help/strings/template.json).
 
 Standard library only.
 """
@@ -1336,10 +1338,10 @@ SENTENCES = [
 LABELS = [
     "Cost", "Build time", "Train time", "Food upkeep", "Hit points", "Armour", "Melee attack",
     "Missile attack", "Damage to buildings", "Speed", "Sight", "Strength (structural integrity)",
-    "Repair cost", "Research time", "Name", "Trained at / built by", "Built by", "Research", "Where",
+    "Repair cost", "Research time", "Offered by", "Orders", "Name", "Trained at / built by", "Built by", "Research", "Where",
     "Command", "Button",
 ]
-WORDS = ["food", "wood", "gold", "stone", "every", "s", "per missile", "per blow", "range", "front",
+WORDS = ["food", "wood", "gold", "stone", "every", "s", "per missile", "per blow", "per arrow", "range", "front",
          "sides", "rear", "yes", "no", "units", "buildings", "and", "or", "none"]
 
 LANG = {"code": "en", "phrases": {}}   # set by --lang
@@ -1389,6 +1391,8 @@ def _translate_text(text, table):
     text = rx.sub(lambda m: table[m.group(1)], text)
     if LANG.get("decimal", ".") != ".":          # 2.5 -> 2,5
         text = re.sub(r"(?<=\d)\.(?=\d)", LANG["decimal"], text)
+    # (the one page the notes link to that is no page of ours: its title is a phrase)
+    links = [re.sub(r"^\[Orders\]", lambda m: "[" + table.get("Orders", "Orders") + "]", link) for link in links]
     it = iter(links)
     return re.sub(r"\{0\}", lambda m: next(it, "{0}"), text)
 
@@ -1716,6 +1720,8 @@ def main():
             strings = json.load(open(sp, encoding="utf-8"))
             LANG["phrases"] = strings.get("phrases", {})
             LANG["decimal"] = strings.get("decimal", ".") or "."
+            LANG["titles"] = strings.get("titles", {})
+            LANG["title-drop"] = strings.get("title-drop", "")
     gs = GameSet(a.gameset)
     data = Data(gs)
     cat = Catalogue(data)
@@ -1733,6 +1739,13 @@ def main():
         cat._fill()
     if a.language:
         renamed = apply_game_titles(cat, data, load_language(a.language))
+        titles, drop = LANG.get("titles", {}), LANG.get("title-drop", "")
+        for ps in folders.values():
+            for p in ps.values():
+                if p.path in titles:           # the translator's own title for it
+                    p.title, p.game_title = titles[p.path], True
+                elif drop and p.folder == "upgrades":
+                    p.title = re.sub(drop, "", p.title)
         cat._fill()   # the generated sections link by title: fill them again with the new ones
         print(f"{sum(len(v) for v in renamed.values())} titles taken from the game's names")
         if a.renames:

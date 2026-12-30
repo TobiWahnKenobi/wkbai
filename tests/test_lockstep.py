@@ -50,7 +50,7 @@ class LockstepTest(unittest.TestCase):
 
     def test_play(self):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
@@ -90,7 +90,7 @@ class LockstepTest(unittest.TestCase):
     # options menu, two of the config's); the host puts a mixed formation together ("gameFormation")
     def own_options(self, keep):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'gameFormation': True}))
         time.sleep(2)
@@ -120,7 +120,7 @@ class LockstepTest(unittest.TestCase):
         """a German host and an English guest, with AI Generals: the same game on both (the host
         compares the guest's state hashes), whatever the language"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, language='de', lockstepMultiplayer=True, lobbyTest={
             'host': '6 Player Tribes Unite.lvl', 'guestSlot': 2, 'startAfter': 3000, 'aiGeneral': 'Kingmaker Player'}))
         time.sleep(2)
@@ -156,7 +156,7 @@ class LockstepTest(unittest.TestCase):
             del os.environ['WKB_LS_MAKESAVE']
         self.assertIn('LSGUEST save made:', maker.text())
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, userPath=user, lobbyTest={'load': 'wkbai lockstep start.sav', 'loadGuests': 1}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
@@ -171,7 +171,7 @@ class LockstepTest(unittest.TestCase):
 
     def test_leave_and_rejoin(self):
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
@@ -203,7 +203,7 @@ class LockstepTest(unittest.TestCase):
         """the guest's computer stops (suspended) longer than "lockstepDropStalledAfter": the host
         drops it, an AI General plays its side; the guest's "Join again" gets it back in the game"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lockstepDropStalledAfter=3, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
@@ -234,7 +234,7 @@ class LockstepTest(unittest.TestCase):
         # the host's computer goes: the guest saves the game ("lockstepSaveOnHostLeft"); that player
         # hosts the save, another joins, and they play on
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
@@ -251,7 +251,7 @@ class LockstepTest(unittest.TestCase):
         guest.stop()
         # the guest's player hosts the save (its user folder), a new guest joins
         port2 = tm.free_port()
-        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}}
         user = str(Path(self.tmp) / 'Guest' / 'user')
         # (the same players: the save's lobby gives each their place by name)
         resumed = self.start('Resumer', dict(common2, userPath=user, playerName='Guest', lobbyTest={'load': name + '.sav', 'loadGuests': 1}))
@@ -270,7 +270,7 @@ class LockstepTest(unittest.TestCase):
         "lockstepDropStalledAfter" 0, so not dropped as too slow first): the host plays on with an
         AI General, the guest sees the host gone (saves the game) and "Join again" gets it back"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lockstepDropStalledAfter=0, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000}))
         time.sleep(2)
@@ -302,7 +302,7 @@ class LockstepTest(unittest.TestCase):
         so it is let go after 15 s of silence): only it leaves, the other guest, which had no turn to
         play all that time, stays in the game"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000}))
         time.sleep(2)
@@ -328,7 +328,7 @@ class LockstepTest(unittest.TestCase):
         every computer), then the host leaves: the guest says the game is over, saves nothing and
         offers no "Join again\""""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'gameCommand': '!REMOVE_MULTIPLAYER_PLAYER FINDER_SELF'}))
         time.sleep(2)
@@ -353,7 +353,7 @@ class LockstepTest(unittest.TestCase):
         import struct
         import subprocess
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': '6 Player Tribes Unite.lvl', 'guestSlot': 2, 'startAfter': 3000,
             'aiGeneral': 'Siz the Dead Kingmaker', 'settings': ['recordGame=1']}))
@@ -404,7 +404,7 @@ class LockstepTest(unittest.TestCase):
         """the host records nothing; a guest and a late spectator with "recordJoinedGames" record the
         game on their own computers (the spectator from where it joined); both replay to their end"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'settings': ['allowSpectators=1']}))
         time.sleep(2)
@@ -452,7 +452,7 @@ class LockstepTest(unittest.TestCase):
         """a spectator joins the running game ("allowSpectators"): it catches up, its state is
         checked as a guest's, it plays nobody; it leaves and the game goes on (no AI takes over)"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000, 'settings': ['allowSpectators=1']}))
         time.sleep(2)
@@ -499,7 +499,7 @@ class LockstepTest(unittest.TestCase):
         the guest that set the game up and a spectator joining the running game both get the held
         value (the environment message's byte after the cover's), and the game stays in step"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
             'settings': ['allowSpectators=1', 'dayNight=1', 'seasons=1', 'weatherBanks=200']}))
@@ -550,7 +550,7 @@ class LockstepTest(unittest.TestCase):
         """a host and two guests (and 3 AI Generals) through the menus: in step for a minute; one
         guest's computer goes, an AI General takes its place, the other guest plays on"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': '6 Player Tribes Unite.lvl', 'guestSlots': [2, 3], 'startAfter': 3000,
             'aiGeneral': 'Siz the Dead Kingmaker'}))
@@ -596,7 +596,7 @@ class LockstepTest(unittest.TestCase):
         guest gets the host's AI General files for the game; the save keeps them, so another
         computer without that file hosts the save, a third joins, and they play on"""
         port = tm.free_port()
-        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}}
         user = Path(self.tmp) / 'HostUser'
         folder = user / 'saved' / 'Warrior Kings Game Set' / 'AI Generals'
         folder.mkdir(parents=True)
@@ -634,7 +634,7 @@ class LockstepTest(unittest.TestCase):
                          'the host\'s general was written to the guest\'s folder')
         # the guest's player (no Testy.gsf) hosts the save, another (none either) joins
         port2 = tm.free_port()
-        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common2 = {'hostPort': port2, 'matchmaking': {'local': {'targets': []}}}
         resumed = self.start('Resumer', dict(common2, userPath=str(guest_user), playerName='Guest', lobbyTest={'load': name + '.sav', 'loadGuests': 1}))
         time.sleep(2)
         other = self.start('Other', dict(common2, playerName='Host', lobbyTest={'join': '127.0.0.1:%d' % port2}))
@@ -652,7 +652,7 @@ class LockstepTest(unittest.TestCase):
         # a host (no Testy.gsf) with a guest in its lobby picks that save instead of a map: the
         # guest gets the save's AI General files instead of the ones it had
         port3 = tm.free_port()
-        common3 = {'hostPort': port3, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
+        common3 = {'hostPort': port3, 'matchmaking': {'local': {'targets': []}}}
         switch_user = Path(self.tmp) / 'SwitchUser'
         (switch_user / 'saved' / 'Save_Games').mkdir(parents=True)
         (switch_user / 'saved' / 'Save_Games' / (name + '.sav')).write_bytes(saved)

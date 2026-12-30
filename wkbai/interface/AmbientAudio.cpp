@@ -1,6 +1,7 @@
 // wkbai - the ambience (AmbientAudio.h; docs/engine/ambient-audio.md)
 
 #include "AmbientAudio.h"
+#include "../Localization.h"
 #include "EnvironmentView.h"
 #include "../client.h"
 #include "../terrain.h"
@@ -1433,31 +1434,31 @@ void AmbientCloudThunder(const Vector3& flash)
 
 std::string AmbientDebugText()
 {
-	std::string s;
-	char line[512];
-	auto add = [&](const char* fmt, auto... args) { snprintf(line, sizeof(line), fmt, args...); s += line; };
-	add("wind %.1f m/s (gust %.2f): low %.2f med %.2f high %.2f howl %.2f eerie %.2f\n", g_wind.speed, g_wind.gust,
-		g_windLow.gain, g_windMed.gain, g_windHigh.gain, g_windHowl.gain, g_windEerie.gain);
-	add("heard round %.0f m (regions %s):", g_survey.radius, g_survey.regions ? "yes" : "no");
+	auto num = [](double v, int digits = 2) { return LocalNumber(v, digits); };
+	const std::string places[BED_COUNT] = { Tr("dev.amb.sea-shore", "sea shore"), Tr("dev.amb.lake-shore", "lake shore"), Tr("dev.amb.river", "river"), Tr("dev.amb.open-sea", "open sea"),
+		Tr("dev.amb.forest", "forest"), Tr("dev.amb.fields", "fields"), Tr("dev.amb.mountains", "mountains"), Tr("dev.amb.marsh", "marsh"), Tr("dev.amb.desert", "desert") };
+	const std::string names[] = { Tr("dev.amb.sea-lap", "sea lap"), Tr("dev.amb.sea-waves", "sea waves"), Tr("dev.amb.surf", "surf"), Tr("dev.amb.open-sea", "open sea"), Tr("dev.amb.lake", "lake"),
+		Tr("dev.amb.river", "river"), Tr("dev.amb.forest-birds", "forest birds"), Tr("dev.amb.country", "country"), Tr("dev.amb.crickets", "crickets"), Tr("dev.amb.insects", "insects"),
+		Tr("dev.amb.cicadas", "cicadas"), Tr("dev.amb.sand", "sand"), Tr("dev.amb.rain-light", "rain light"), Tr("dev.amb.rain-heavy", "rain heavy"), Tr("dev.amb.village", "village"),
+		Tr("dev.amb.skylarks", "skylarks"), Tr("dev.amb.frogs", "frogs"), Tr("dev.amb.storm-surf", "storm surf") };
+	static_assert(std::size(names) == std::size(g_worldLayers), "a name for each bed");
+	std::string around, beds;
 	for (int b = 0; b < BED_COUNT; b++)
 		if (g_survey.share[b] > 0.005f)
-			add(" %s %.2f", BED_NAMES[b], g_survey.share[b]);
-	add("; sea state %.2f\nbeds:", g_mix.seaS);
-	static const char* const names[] = { "sea lap", "sea waves", "surf", "open sea", "lake", "river", "forest birds", "country", "crickets", "insects", "cicadas", "sand", "rain light", "rain heavy", "village", "skylarks", "frogs", "storm surf" };
-	static_assert(std::size(names) == std::size(g_worldLayers), "a name for each bed");
-	bool any = false;
+			around += " " + places[b] + " " + num(g_survey.share[b]);
 	for (size_t i = 0; i < std::size(g_worldLayers); i++)
-		if (g_worldLayers[i]->gain > 0.005f) {
-			add(" %s %.2f", names[i], g_worldLayers[i]->gain);
-			any = true;
-		}
-	if (!any)
-		s += " none";
-	add("\nwaterfalls %d, rapids %d of %zu, fires %d (%zu patches), buildings' own %d of %zu, wildlife %.2f, thunder waiting %d",
-		(int)std::count_if(std::begin(g_falls), std::end(g_falls), [](const FallVoice& f) { return f.roar > 0.0f || f.light > 0.0f; }),
-		g_rapidVoices.heard(), g_rapids.size(), g_fireVoices.heard(), g_scan.fires.size(), g_idleVoices.heard(), g_scan.idle.size(), g_wildlife,
-		(int)g_thunder.size());
-	return s;
+		if (g_worldLayers[i]->gain > 0.005f)
+			beds += " " + names[i] + " " + num(g_worldLayers[i]->gain);
+	const int falls = (int)std::count_if(std::begin(g_falls), std::end(g_falls), [](const FallVoice& f) { return f.roar > 0.0f || f.light > 0.0f; });
+	return Tr("dev.amb.wind", "wind {speed} m/s (gust {gust}): low {low} med {medium} high {high} howl {howl} eerie {eerie}", { { "speed", num(g_wind.speed, 1) }, { "gust", num(g_wind.gust) },
+			{ "low", num(g_windLow.gain) }, { "medium", num(g_windMed.gain) }, { "high", num(g_windHigh.gain) }, { "howl", num(g_windHowl.gain) }, { "eerie", num(g_windEerie.gain) } }) + "\n"
+		+ (g_survey.regions ? Tr("dev.amb.around-regions", "heard round {metres} m (with regions):", { { "metres", num(g_survey.radius, 0) } })
+			: Tr("dev.amb.around", "heard round {metres} m (no regions):", { { "metres", num(g_survey.radius, 0) } })) + around + "; " + Tr("dev.amb.sea-state", "sea state {state}", { { "state", num(g_mix.seaS) } }) + "\n"
+		+ Tr("dev.amb.beds", "beds:") + (beds.empty() ? " " + Tr("dev.amb.none", "none") : beds) + "\n"
+		+ Tr("dev.amb.voices", "waterfalls {falls}, rapids {rapids} of {all}, fires {fires} ({patches} patches), buildings' own {own} of {buildings}, wildlife {wildlife}, thunder waiting {thunder}",
+			{ { "falls", std::to_string(falls) }, { "rapids", std::to_string(g_rapidVoices.heard()) }, { "all", std::to_string(g_rapids.size()) }, { "fires", std::to_string(g_fireVoices.heard()) },
+			{ "patches", std::to_string(g_scan.fires.size()) }, { "own", std::to_string(g_idleVoices.heard()) }, { "buildings", std::to_string(g_scan.idle.size()) }, { "wildlife", num(g_wildlife) },
+			{ "thunder", std::to_string(g_thunder.size()) } });
 }
 
 void AmbientDebugThunder(float distance)

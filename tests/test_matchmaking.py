@@ -73,10 +73,14 @@ class Instance:
             'renderer': renderer, 'hostBind': '127.0.0.1', 'playerName': name, 'windowWidth': 1280, 'windowHeight': 720,
             'language': 'en',  # (else the system's)
         }
+        # the null renderer draws nothing: its window isn't shown (a key or a click meant for another
+        # program could land in it: Esc leaves a guest's lobby)
+        if renderer == 'null':
+            base['hiddenWindow'] = True
         base.update(config)
-        # no STUN server (the default is a public one): the tests stay off the internet
-        if isinstance(base.get('matchmaking'), dict):
-            base['matchmaking'].setdefault('stun', '')
+        # the tests stay off the internet: no STUN server (the default is a public one) and no
+        # matchmaking plugins (Epic's signs in as the program starts, once it has the product's ids)
+        base['matchmaking'] = {'stun': '', 'plugins': False, **base.get('matchmaking', {})}
         (self.dir / 'wkconfig.json').write_text(json.dumps(base, indent=1))
         shutil.copytree(REDATA, self.dir / 'redata')
         self.log = open(self.dir / 'log.txt', 'w+', encoding='utf-8', errors='replace')
@@ -273,7 +277,7 @@ class Matchmaking(unittest.TestCase):
         plugins = EXE.parent / 'plugins'
         if not (plugins / 'wkbai_eos.dll').exists():
             self.skipTest('no plugins/wkbai_eos.dll beside the exe')
-        p = self.start('Lister', {'matchmaking': {'local': {'targets': []}}, 'lobbyTest': {'find': 'eos', 'findOnly': True}})
+        p = self.start('Lister', {'matchmaking': {'local': {'targets': []}, 'plugins': True}, 'lobbyTest': {'find': 'eos', 'findOnly': True}})
         ok = wait_for(lambda: 'Matchmaking: plugin Epic Online Services' in p.text(), 30)
         self.assertTrue(ok, p.text()[-2000:])
 
@@ -304,7 +308,7 @@ class Matchmaking(unittest.TestCase):
                                'lobbyTest': {'host': LEVEL, 'startAfter': 600000, 'offer': ['nakama']}})
         time.sleep(6)
         shot = os.environ['WKB_SCREENSHOT']
-        viewer = self.start('Viewer', {'matchmaking': {'local': targets, 'nakama': nakama},
+        viewer = self.start('Viewer', {'matchmaking': {'local': targets, 'nakama': nakama, 'plugins': True},
                                        'menuTest': {'open': ['multiplayer.games'], 'frames': 900, 'screenshot': shot}},
                             renderer='diligent')
         ok = wait_for(lambda: viewer.proc.poll() is not None or Path(shot).exists(), 120)
