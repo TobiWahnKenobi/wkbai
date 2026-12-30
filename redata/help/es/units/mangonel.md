@@ -1,0 +1,95 @@
+---
+title: Mangonel
+order: 10
+translation-of: 092c78d3f829
+---
+
+# Mangonel
+
+<!-- gen:icon -->
+![Mangonel](game:interface/icons/characters/tech_mangonel.tga)
+<!-- /gen:icon -->
+
+<!-- gen:facts -->
+```facts
+blueprint: Mangonel
+```
+
+<!-- facts:static -->
+| | |
+|---|---|
+| Coste | 200 comida, 200 madera |
+| Consumo de comida | 2 |
+| Puntos de vida | 200 |
+| Armadura | 5 (frente 5, costados 3,75, retaguardia 0,5) |
+| Ataque cuerpo a cuerpo | 30 cada 2 s |
+| Ataque a distancia | 30 cada 7 s, alcance 90 m |
+| Daño a edificios | 40 por proyectil |
+| Velocidad | 3,7 |
+| Campo de visión | 12 (60 m) |
+<!-- /facts:static -->
+<!-- /gen:facts -->
+
+## Función <!-- #role -->
+
+The mangonel is the first siege catapult you can train, with no research: 200 hit points and a 30-point stone (40 to buildings) about every 7 seconds, from 15 m out to 90 m. It costs 200 food and 200 wood at the [Armoury](../buildings/armoury-stone.md). It can't enter forest or rocky ground.
+
+## Habilidades <!-- #abilities -->
+
+- **[Fire (Mangonel)](../commands/fire-mangonel.md):** a target out of range makes it walk closer by itself. Every stone also hurts all units within 8 m of where it lands, yours and your allies' included, by a tenth of its damage less each one's armour.
+- **Ammunition:** a full charge bar holds three stones; the bar refills by about 1 a second, and much faster near a [Supply Wagon](supply-wagon.md), so after the first three it throws about one stone every 19 seconds.
+- **Arrows** do it only a quarter of their damage; it even swings a 30-point blow at anyone who closes in.
+
+## Fuerte contra <!-- #strong-against -->
+
+- **Other siege engines**, which the game rates as a siege weapon's best targets: rams, trebuchets, rocket launchers, siege towers.
+- **Towers and walls**: 40 structure a stone from beyond most towers' reach.
+- **Packed infantry**: 22 a stone through a [Spearman](spearman.md)'s front, plus the splash on his neighbours.
+- **Archers**, whose arrows hardly hurt it.
+
+## Débil contra <!-- #weak-against -->
+
+- **Cavalry**: a [Knight](knight.md) does 24 a blow (armour 5 at the front, almost none behind), and it can't shoot anything closer than 15 m.
+- **Gunners and Dragoons**: bullets do 15 a shot.
+- **Its own side**: the splash hits your troops fighting near the target.
+
+## Se entrena en / lo construye <!-- #trained-at--built-by -->
+
+<!-- gen:trained -->
+- **Se entrena en:** [Armería](../buildings/armoury-stone.md)
+<!-- /gen:trained -->
+
+## Requisitos <!-- #needs -->
+
+<!-- gen:needs -->
+- Nada más que el edificio que la entrena y el coste.
+<!-- /gen:needs -->
+
+## Lleva a <!-- #leads-to -->
+
+<!-- gen:leads -->
+- Nada: no desbloquea ningún edificio, unidad ni investigación.
+<!-- /gen:leads -->
+
+## Órdenes <!-- #commands -->
+
+<!-- gen:commands -->
+- [Capturar](../commands/capture.md)
+- [Alto](../commands/halt.md)
+- [No disparar](../commands/hold-fire.md)
+- [Interrogar](../commands/interrogate.md)
+- [Disparar a discreción](../commands/fire-at-will.md)
+- [Fuego (mangonel)](../commands/fire-mangonel.md)
+- [Atacar](../commands/attack.md)
+- [Subir a bordo](../commands/board-vessel.md)
+- [Reponer munición](../commands/resupply.md)
+- [Proteger a la siguiente unidad seleccionada](../commands/guard.md)
+- [Huir](../commands/run-away.md)
+- [Mover](../commands/move.md)
+<!-- /gen:commands -->
+
+## Consejos <!-- #tips -->
+
+- Keep it behind your troops: it cannot hit anything closer than 15 m.
+- Fire the first three stones at what matters most; then it slows down until a Supply Wagon refills it.
+- Guard it with spearmen against horsemen.
