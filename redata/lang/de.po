@@ -2961,7 +2961,7 @@ msgstr "Wetter- und Jahreszeiteneffekte"
 #, machine
 msgctxt "dev.weather-auto"
 msgid "Auto (as the season brings it)"
-msgstr "Automatisch (nach der Jahreszeit)"
+msgstr "Auto (je nach Jahreszeit)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -6062,6 +6062,54 @@ msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat
 msgctxt "host.desync-left-ai"
 msgid "out of sync with the host at step {step}: this computer left the game, an AI General plays its side"
 msgstr "nicht mehr synchron mit dem Host bei Schritt {step}: Dieser Computer hat das Spiel verlassen, ein KI-General spielt für ihn weiter"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-needs-ids"
+msgid "needs the product's ids from Epic's Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+msgstr "braucht die IDs des Produkts aus Epics Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-device"
+msgid "no device id: {code}"
+msgstr "keine Geräte-ID: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-platform"
+msgid "the platform wasn't created (are the product's ids right?)"
+msgstr "die Plattform wurde nicht angelegt (stimmen die IDs des Produkts?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-sdk"
+msgid "built without the Epic Online Services SDK (see docs/engine/matchmaking.md)"
+msgstr "ohne das SDK der Epic Online Services gebaut (siehe docs/engine/matchmaking.md)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-user"
+msgid "creating the user failed: {code}"
+msgstr "der Benutzer konnte nicht angelegt werden: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sdk-start"
+msgid "the SDK didn't start: {code}"
+msgstr "das SDK ist nicht gestartet: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sign-in-failed"
+msgid "sign-in failed: {code}"
+msgstr "die Anmeldung ist fehlgeschlagen: {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-signing-in"
+msgid "signing in"
+msgstr "Anmeldung läuft"
 
 #: wkbai/HostText.cpp
 #, machine

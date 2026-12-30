@@ -7,8 +7,10 @@ says why). The AMD FSR 4 upscaler plugin (plugins/fsr4/wkbai_fsr4.dll, wkbai's o
 but never an AMD DLL: players add AMD's signed DLLs themselves (plugins/fsr4/README.md). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
 packaging/make_installer.py builds the Windows installer from the same files (collect()).
 
-Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo]
+Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo] [--no-shaders]
+It stops without the compiled shaders of this very exe (tools/ship_shaders.py); --no-shaders: a trial without them.
 """
+import argparse
 import datetime
 import hashlib
 import re
@@ -49,6 +51,17 @@ DXC_FORBIDDEN = ('dxil.dll', 'dxc.exe', 'dxv.exe')
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def shaders_stamp(exe):
+    """shaders/built-from.txt: what the compiled shaders beside `exe` were made with, and themselves.
+    Written by tools/ship_shaders.py once its checks passed; another text now: they aren't this release's."""
+    files = sorted((exe.parent / 'shaders').glob('*.wks'))
+    all_files = hashlib.sha256()
+    for path in files:
+        all_files.update(f'{path.name} {sha256(path)}\n'.encode())
+    return (f'wkbai.exe {sha256(exe)}\ndxcompiler.dll {sha256(exe.parent / "dxcompiler.dll")}\n'
+            f'{len(files)} shaders {all_files.hexdigest()}\n')
 
 
 def cmake_cache(build_root):
@@ -151,13 +164,13 @@ def collect(build, tag=None, trial_languages=None):
     if fsr4.exists():
         files.append((fsr4, 'plugins/fsr4/wkbai_fsr4.dll'))
         files.append((ROOT / 'plugins' / 'fsr4' / 'README.md', 'plugins/fsr4/README.md'))
-    # the compiled shaders of this very exe (filled by tools/ship_shaders.py, which writes the exe's
-    # SHA-256 to built-from.txt once its checks passed), which spare a new player's first start
+    # the compiled shaders of this very exe (filled by tools/ship_shaders.py, which writes
+    # built-from.txt once its checks passed: shaders_stamp), which spare a new player's first start
     # minutes of compiling; without them the game compiles its own
     shaders = sorted((build / 'shaders').glob('*.wks'))
     stamp = build / 'shaders' / 'built-from.txt'
-    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8').strip() != sha256(exe)):
-        print(f'warning: {build / "shaders"} is unchecked or from another wkbai.exe: left out')
+    if shaders and (not stamp.exists() or stamp.read_text(encoding='utf-8') != shaders_stamp(exe)):
+        print(f'warning: {build / "shaders"} is unchecked, changed since, or from another wkbai.exe or dxcompiler.dll: left out')
         shaders = []
     files += [(path, 'shaders/' + path.name) for path in shaders]
     if not shaders:
@@ -219,8 +232,13 @@ def collect(build, tag=None, trial_languages=None):
 
 
 def main():
-    build = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'build' / 'wkbai' / 'RelWithDebInfo'
-    release = collect(build)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('build', nargs='?', type=Path, default=ROOT / 'build' / 'wkbai' / 'RelWithDebInfo')
+    ap.add_argument('--no-shaders', action='store_true', help='a trial without the compiled shaders')
+    args = ap.parse_args()
+    release = collect(args.build.resolve())
+    if not release['shaders'] and not args.no_shaders:
+        sys.exit('no checked shaders of this exe beside it: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
     name, files = release['name'], release['files']
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)

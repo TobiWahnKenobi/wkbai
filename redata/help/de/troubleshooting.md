@@ -1,7 +1,7 @@
 ---
 title: Fehlerbehebung
 order: 910
-translation-of: 846dac490bd0
+translation-of: ecdfc1ca4ff0
 ---
 
 # Fehlerbehebung <!-- #troubleshooting -->
@@ -62,4 +62,5 @@ Das Protokoll landet dann in `wkbai-log.txt` statt im Fenster, bis hin zu einem 
 - **Tasten tun nicht, was sie sollen:** [Alle zurücksetzen](options/controls/keyboard.md#reset-all-to-defaults) auf der Seite „Tastatur“.
 - **Du kannst während einer Szene in der Kampagne nicht klicken oder die Kamera bewegen:** Das Level hat die Oberfläche für seine Szene gesperrt ([wenn die Oberfläche gesperrt ist](ui/hud/index.md#when-the-interface-is-locked)). Die Schaltfläche in ihrem Fenster gibt sie wieder frei; Esc öffnet weiterhin das Menü.
 - **Gäste können deinem Spiel nicht beitreten:** Ein eröffnetes Spiel benutzt den Netzwerkport 1234, UDP ([hostPort](options/config-file.md#hostport)). Deine Firewall muss wkbai durchlassen. Über das Internet ohne Vermittlungsdienst muss der Port deinen Computer erreichen; dafür musst du ihn vielleicht in deinem Router weiterleiten. Siehe [Mehrspieler](ui/frontend/multiplayer/index.md) und die Optionen unter [Online](options/online.md).
+- **Ein Gast verschwindet aus der Lobby:** Der Host sieht nur, dass die Verbindung des Gastes endet. Warum, steht im [Protokoll](#the-log) auf dem Computer des Gastes, in einer Zeile, die mit `Lobby: left it:` beginnt (die Schaltfläche „Zurück“, die Karte des Hosts nicht heruntergeladen, abgewiesen).
 - **Die Hilfe zeigt Rahmen statt Bilder:** Sie sind auf deinem Computer noch nicht aufgenommen worden ([die Hilfe benutzen](using-help.md#the-help-window)).

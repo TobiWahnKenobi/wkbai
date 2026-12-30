@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <title>Las cinco sendas: qué edificio convierte tu casa señorial en torreón, castillo y palacio</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4d4535"/>
+    </marker>
+    <style>
+      .imp { fill: #e8eef8; stroke: #5470a8; stroke-width: 1.5; }
+      .ren { fill: #f3efe2; stroke: #8f7b45; stroke-width: 1.5; }
+      .pag { fill: #eaf3e4; stroke: #5d8a44; stroke-width: 1.5; }
+      .mix { fill: #f4eaf3; stroke: #8a5a85; stroke-width: 1.5; }
+      .row { fill: #f7f5f0; stroke: none; }
+      .l { stroke: #4d4535; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .h { font-weight: bold; fill: #2b261c; }
+      .s { fill: #5f5747; font-size: 12px; }
+      .tier { font-weight: bold; fill: #5f5747; font-size: 13px; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="560" fill="#ffffff"/>
+
+  <!-- row bands and the headquarters ladder -->
+  <rect class="row" x="0" y="30" width="960" height="80"/>
+  <rect class="row" x="0" y="250" width="960" height="80"/>
+  <text class="tier" x="12" y="66">Casa señorial</text>
+  <text class="s" x="12" y="84">(inicio)</text>
+  <text class="tier" x="12" y="176">Torreón</text>
+  <text class="tier" x="12" y="286">Castillo</text>
+  <text class="tier" x="12" y="406">Palacio</text>
+
+  <!-- column heads -->
+  <text class="h" x="175" y="20">Imperial</text>
+  <text class="h" x="480" y="20">Renacimiento</text>
+  <text class="h" x="790" y="20">Pagano</text>
+
+  <!-- tier 0: from the Village -->
+  <rect class="imp" x="140" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="67">Iglesia</text>
+  <text class="s" x="155" y="85">requiere: aldea</text>
+  <rect class="ren" x="445" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="67" font-size="13">Casa de los gremios</text>
+  <text class="s" x="460" y="85">requiere: aldea</text>
+  <rect class="pag" x="755" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="67">Árbol de mayo</text>
+  <text class="s" x="770" y="85">requiere: aldea</text>
+
+  <!-- tier 1 -->
+  <rect class="imp" x="140" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="172">Monasterio</text>
+  <text class="s" x="155" y="190">Casa → torreón</text>
+  <rect class="ren" x="445" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="172">Molino/aserradero</text>
+  <text class="s" x="460" y="190">Casa → torreón</text>
+  <rect class="pag" x="755" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="172">Arboleda sagrada</text>
+  <text class="s" x="770" y="190">Casa → torreón</text>
+  <line class="l" x1="215" y1="95" x2="215" y2="148"/>
+  <line class="l" x1="520" y1="95" x2="520" y2="148"/>
+  <line class="l" x1="830" y1="95" x2="830" y2="148"/>
+
+  <!-- tier 2 -->
+  <rect class="imp" x="140" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="287">Catedral</text>
+  <text class="s" x="155" y="305">Torreón → castillo</text>
+  <rect class="ren" x="445" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="287">Observatorio</text>
+  <text class="s" x="460" y="305">requiere uno de los dos</text>
+  <rect class="pag" x="755" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="287" font-size="13">Templo de la Luna</text>
+  <text class="s" x="770" y="305">Torreón → castillo</text>
+  <line class="l" x1="215" y1="200" x2="215" y2="263"/>
+  <line class="l" x1="520" y1="200" x2="520" y2="263"/>
+  <line class="l" x1="830" y1="200" x2="830" y2="263"/>
+  <text class="s" x="600" y="330">Torreón → castillo</text>
+
+  <!-- tier 3 -->
+  <rect class="imp" x="90" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="104" y="407" font-size="13">Estatua del Arcángel</text>
+  <text class="s" x="104" y="425">tras investigar</text>
+  <text class="s" x="104" y="439">Cruzada</text>
+  <rect class="mix" x="265" y="385" width="160" height="58" rx="6"/>
+  <text class="h" x="279" y="407">Scriptorium</text>
+  <text class="s" x="279" y="425">Catedral y</text>
+  <text class="s" x="279" y="439">Observatorio</text>
+  <rect class="ren" x="445" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="460" y="407">Universidad</text>
+  <text class="s" x="460" y="425">Observatorio</text>
+  <rect class="mix" x="615" y="385" width="160" height="58" rx="6"/>
+  <text class="h" x="629" y="407">Arcanum</text>
+  <text class="s" x="629" y="425">Templo de la Luna y</text>
+  <text class="s" x="629" y="439">Observatorio</text>
+  <rect class="pag" x="795" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="809" y="407">Hombre de mimbre</text>
+  <text class="s" x="809" y="425">Templo de la Luna</text>
+
+  <line class="l" x1="190" y1="315" x2="165" y2="383"/>
+  <line class="l" x1="250" y1="315" x2="320" y2="383"/>
+  <line class="l" x1="470" y1="315" x2="370" y2="383"/>
+  <line class="l" x1="520" y1="315" x2="520" y2="383"/>
+  <line class="l" x1="570" y1="315" x2="660" y2="383"/>
+  <line class="l" x1="790" y1="315" x2="720" y2="383"/>
+  <line class="l" x1="860" y1="315" x2="870" y2="383"/>
+
+  <!-- the five paths -->
+  <text class="h" x="104" y="475">Imperial</text>
+  <text class="h" x="279" y="475">Renacimiento</text>
+  <text class="h" x="279" y="492">imperial</text>
+  <text class="h" x="460" y="475">Renacimiento</text>
+  <text class="h" x="629" y="475">Renacimiento</text>
+  <text class="h" x="629" y="492">pagano</text>
+  <text class="h" x="809" y="475">Pagano</text>
+  <text class="s" x="12" y="530">El primer edificio terminado de cada etapa decide el tipo de torreón o castillo. El tipo de palacio sigue al edificio de la tercera etapa</text>
+  <text class="s" x="12" y="547">(scriptorium y arcanum: como tu castillo si coincide; si no, Renacimiento). Las etapas siguientes cierran para siempre algunas de las otras sendas.</text>
+</svg>

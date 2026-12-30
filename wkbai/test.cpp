@@ -10079,6 +10079,10 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::title(events[0]) == "Bataille devant Nen Hithoel", "French: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanciers", "French: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
+	if (ChronicleNarrator::load("es")) {
+		check(ChronicleNarrator::title(events[0]) == "Batalla de Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }
@@ -10097,7 +10101,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false;
+	bool english = true, french = false, spanish = false, italian = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10227,7 +10231,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos && !(french && (!strcmp(word, " a ") || !strcmp(word, "illage")))) // (its own words)
+				if (rest.find(word) != std::string::npos && !((french || spanish || italian) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10250,7 +10254,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr";
+	french = code == "fr", spanish = code == "es", italian = code == "it";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;
@@ -16886,6 +16890,26 @@ void Test_Localization()
 	check("french lines", HostChatText("Ann joined the game") == "Ann a rejoint la partie" && WeatherText(4) == "Orage"
 		&& HostReasonText("the host's map lacks its compiled files").find("il manque") == 0
 		&& MapCompilerText("reading the map") == "lecture de la carte" && PassText("Depth pre-pass") == "Pr\xC3\xA9passe de profondeur"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("es");
+	check("spanish", Loc::CurrentLanguage() == "es" && Tr("menu.help", "Help") == "Ayuda" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Cancelar"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Conectado como Ann");
+	check("spanish plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 plaza de espectador libre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 plazas de espectador libres"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 plazas de espectador libres");
+	check("spanish lines", HostChatText("Ann joined the game") == "Ann se ha unido a la partida" && WeatherText(4) == "Tormenta"
+		&& HostReasonText("the host's map lacks its compiled files") == "al mapa del anfitri\xC3\xB3n le faltan los archivos compilados"
+		&& MapCompilerText("reading the map") == "leyendo el mapa" && PassText("Depth pre-pass") == "Pasada previa de profundidad"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("it");
+	check("italian", Loc::CurrentLanguage() == "it" && Tr("menu.help", "Help") == "Guida" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Annulla"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Connesso come Ann");
+	check("italian plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 posto da spettatore libero"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 posti da spettatore liberi"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 posti da spettatore liberi");
+	check("italian lines", HostChatText("Ann joined the game") == "Ann entra in partita" && WeatherText(4) == "Temporale"
+		&& HostReasonText("the host's map lacks its compiled files") == "alla mappa dell'ospitante mancano i file compilati"
+		&& MapCompilerText("reading the map") == "lettura della mappa" && PassText("Depth pre-pass") == "Prepassata di profondit\xC3\xA0"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");

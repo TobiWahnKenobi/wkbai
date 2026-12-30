@@ -6079,6 +6079,54 @@ msgstr "désynchronisé de l'hôte à l'étape {step} : cet ordinateur a quitt�
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "host.eos-needs-ids"
+msgid "needs the product's ids from Epic's Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+msgstr "il faut les identifiants du produit, à prendre dans le Developer Portal d'Epic (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-device"
+msgid "no device id: {code}"
+msgstr "pas d'identifiant d'appareil : {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-platform"
+msgid "the platform wasn't created (are the product's ids right?)"
+msgstr "la plateforme n'a pas été créée (les identifiants du produit sont-ils justes ?)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-sdk"
+msgid "built without the Epic Online Services SDK (see docs/engine/matchmaking.md)"
+msgstr "compilé sans le SDK d'Epic Online Services (voir docs/engine/matchmaking.md)"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-no-user"
+msgid "creating the user failed: {code}"
+msgstr "la création de l'utilisateur a échoué : {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sdk-start"
+msgid "the SDK didn't start: {code}"
+msgstr "le SDK n'a pas démarré : {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-sign-in-failed"
+msgid "sign-in failed: {code}"
+msgstr "la connexion a échoué : {code}"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "host.eos-signing-in"
+msgid "signing in"
+msgstr "connexion en cours"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "host.fingerprint"
 msgid "guest {guest}'s {part} differs from the host's"
 msgstr "invité {guest} : {part} ne correspond pas à l'hôte"

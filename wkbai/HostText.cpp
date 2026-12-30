@@ -167,6 +167,15 @@ namespace {
 		TrLine("host.mm-step-reading", "reading the answer"),
 		TrLine("host.mm-step-socket", "the WebSocket"),
 		TrLine("host.mm-step-upgrade", "the WebSocket upgrade"),
+		// (Epic Online Services, plugins/eos)
+		TrLine("host.eos-no-sdk", "built without the Epic Online Services SDK (see docs/engine/matchmaking.md)"),
+		TrLine("host.eos-needs-ids", "needs the product's ids from Epic's Developer Portal (wkconfig.json \"matchmaking\": { \"eos\": { \"productId\", \"sandboxId\", \"deploymentId\", \"clientId\", \"clientSecret\" } })"),
+		TrLine("host.eos-sdk-start", "the SDK didn't start: {code}"),
+		TrLine("host.eos-no-platform", "the platform wasn't created (are the product's ids right?)"),
+		TrLine("host.eos-signing-in", "signing in"),
+		TrLine("host.eos-no-device", "no device id: {code}"),
+		TrLine("host.eos-no-user", "creating the user failed: {code}"),
+		TrLine("host.eos-sign-in-failed", "sign-in failed: {code}"),
 	};
 
 	// what the map compiler (MapFolder, MapMaterials, MapObjects, MapWater) says of a map: English in
