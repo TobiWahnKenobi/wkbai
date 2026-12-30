@@ -12,7 +12,7 @@ These windows are for mod makers, testers and the curious. They show, and can ch
 - not in a replay,
 - with **cheat mode** on in the skirmish settings, or on a level opened for editing.
 
-Elsewhere the keys do nothing. The windows are plain tool windows (you can move them and change their size), in English only. The [map editor](#map-editor) is in the [language](help:option/language) you chose, where that language has its texts.
+Elsewhere the keys do nothing. The windows are plain tool windows: you can move them and change their size. Like the [map editor](#map-editor), they are in the [language](help:option/language) you chose, where that language has their texts. The names from the game's own files (objects, items, orders) stay as the files have them.
 
 ## Server window (Ctrl+F1)
 
@@ -38,7 +38,7 @@ Key action [Debugger](keys.md#cheat-keys-cheat-mode-only). The game as your scre
 
 ## Environment panel (F9)
 
-Key action [Environment panel](keys.md#cheat-keys-cheat-mode-only). wkbai's day and night, seasons and weather, as they are now (time, season, weather, temperature, clouds, rain, snow, wetness, ice, water level, the moon) with controls to change them on the spot. A season's severity set here (for example a harsh winter) applies to the current year at once, not only from the next. **Kinds of fog** switches the [kinds of fog](../mechanics/seasons-weather.md#the-kinds-of-fog) on or off (with the seasons on), and four sliders under it hold the fog weather's strength, the morning fog, the sea fog and the cloud on the hills at a strength; all the way to the left the weather decides again. The wind can come from any of the 16 compass points. At the bottom, the [tide](../mechanics/tides.md): its level now, whether it rises or falls, how near springs it is and the hours to the next high and low water; **Tides** switches it on or off, and **Open coast's range** sets an open coast's spring range for the game.
+Key action [Environment panel](keys.md#cheat-keys-cheat-mode-only). wkbai's day and night, seasons and weather, as they are now (time, season, weather, temperature, clouds, rain, snow, wetness, ice, water level, the moon) with controls to change them on the spot. A season's severity set here (for example a harsh winter) applies to the current year at once, not only from the next. **Kinds of fog** switches the [kinds of fog](../mechanics/seasons-weather.md#the-kinds-of-fog) on or off (with the seasons on), and four sliders under it hold the fog weather's strength, the morning fog, the sea fog and the cloud on the hills at a strength; all the way to the left the weather decides again. With the seasons on, **Cloud cover** holds how much cloud there is, and **Cloud banks** how unevenly it is spread ([banks and gaps](../options/graphics/sky-weather.md#clouds)): 0% an even sky, 100% the usual strength, 200% the strongest. Moving a slider holds its value for everyone in the game, and it is saved with the game; **Random** beside it gives it back to the weather. The wind can come from any of the 16 compass points. At the bottom, the [tide](../mechanics/tides.md): its level now, whether it rises or falls, how near springs it is and the hours to the next high and low water; **Tides** switches it on or off, and **Open coast's range** sets an open coast's spring range for the game.
 
 ## Frame timings
 
