@@ -49,7 +49,7 @@ GAME = Path(__file__).resolve().parent / 'game-texts.tsv'
 # instead: tools/package.py checks it with tools/help/translation.py and check_translation.py)
 WITHOUT_KEYS = {}
 # What writes the sentences HostText.cpp knows
-HOST_SOURCES = ['wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
+HOST_SOURCES = ['plugins/eos/eos_plugin.cpp', 'wkbai/server.cpp', 'wkbai/ServerLockstep.cpp', 'wkbai/ServerRelay.cpp', 'wkbai/BuildIdentity.cpp', 'wkbai/file.cpp',
                 'wkbai/client.cpp', 'wkbai/interface/QuickStartMenu.cpp', 'wkbai/interface/FrontEnd.cpp', 'relay/RelayServer.cpp', 'wkbai/NetMaps.cpp',
                 'wkbai/matchmaking/NakamaService.cpp', 'wkbai/matchmaking/HttpClient.cpp']
 # and those of its other sentences: the map compiler's, the frame's passes
