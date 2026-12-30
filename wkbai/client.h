@@ -175,6 +175,8 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	EnvironmentState environment;
 	int environmentWeatherHeld = -1; // the debug panel's weather held on the server (-1: none)
 	float environmentWeatherEnds = 0.0f; // the game time the weather changes next (1e30: never)
+	int environmentCloudsAbove = -1; // a script's clouds from above (-1: this client's own setting, 0 off, 1 on)
+	int environmentWeatherNext = -1; // the weather that comes then (-1: not known), for the veils ahead of it
 	// the lobby's Clear Fog Of War (Server::clearFogOfWar, with NETCLIMSG_ENVIRONMENT): on, no fog
 	// of war (everything on the map shown); off until the server says
 	bool clearFogOfWar = false;

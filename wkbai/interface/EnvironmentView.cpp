@@ -392,6 +392,17 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 		v.cloudBase += (base - v.cloudBase) * k;
 		v.cloudGrowth += (growth - v.cloudGrowth) * k;
 	}
+	g_renderSettings.cloudsFromAboveScript = client->environmentCloudsAbove; // (a script's hold on the setting)
+	// the high veils ahead of the next weather: over the spell's last minutes (the clouds ease them
+	// in, UpdateCloudBuffer), or held
+	if (v.weather < 0)
+		v.veils = 0.0f;
+	else if (es.weatherVeils >= 0)
+		v.veils = es.weatherVeils / 100.0f;
+	else {
+		const float left = client->environmentWeatherEnds - t;
+		v.veils = WeatherVeilsFor(client->environmentWeatherNext, v.weather) * std::clamp(1.0f - left / WEATHER_VEILS_LEAD_S, 0.0f, 1.0f);
+	}
 	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
 	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
 	{

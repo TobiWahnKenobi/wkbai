@@ -419,6 +419,7 @@ float2 CloudWarp(float2 xz, float h, float lod)
 }
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
+static float cLift = 0; // and how far the cloud there is lifted off the layer's base (a share of the layer; CloudDensity)
 static bool cLight = false; // (a light's step asks)
 // (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
 // front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
@@ -448,8 +449,17 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		xz += cWarp * (lerp(110, 260, storm) * smoothstep(0.05, 0.9, h));
 	float cover = CloudCover(xz, lod + 1);
 	const float top0 = cTop;
-	if (!cLight)
+	// Two levels of cloud in the layer (the user, 2026-12-26: every cloud at one height): the kinds with
+	// low tops, the flocks of small puffs (a quarter to half the layer), stand lifted off the common base
+	// by CloudLayers.x of the layer, over the cumulus' flat bases and under the heaps' tops; h from here on
+	// is the height over the cloud's own base. Not in a sheet or a storm, which are one deck. The layer is
+	// no taller for it: no more sky to march through.
+	const float lift = CloudLayers.x * smoothstep(0.52, 0.34, top0) * (1 - saturate(stratus * 3)) * (1 - saturate(storm * 2));
+	h -= lift;
+	if (!cLight) {
 		cCoverAt = cover;
+		cLift = lift;
+	}
 	// a sheet closes up: a stratus deck is one layer of varying thickness, not broken cloud
 	cover = lerp(cover, saturate(cover * 1.3 + 0.12), stratus * smoothstep(0.5, 0.8, cShape.x));
 	float stormCore = 0, deck = 0, towers = 0, towerBase = 0, dissolve = 0;
@@ -1029,7 +1039,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// orange, as the photos: now it dies twice as fast there)
 		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
 		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
-		float h = saturate((p.y - cShape.z) / cShape.w);
+		float h = saturate((p.y - cShape.z) / cShape.w - cLift); // (over the cloud's own base: a lifted flock's)
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
@@ -1320,7 +1330,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 //   bands (spissatus): broad, denser bands along the wind with feathered edges;
 //   ripples (cirrocumulus, undulatus, billows): waves across the wind broken into small cells
 //   along their crests.
-// - Altocumulus at 800: rounded cells (the shape noise's Worley) with soft edges, smaller and
+// - Altocumulus at 800 (CloudLayers.y; lower as it closes ahead of rain): rounded cells (the shape noise's Worley) with soft edges, smaller and
 //   thinner towards the region's edge, shaded by their own thickness; the sheet (stratiformis)
 //   closes them into rows across the wind, the patches (floccus) leave them apart. Lenticular
 //   clouds now and then: smooth stacked lenses lying across the wind, standing still (they stand
@@ -1644,7 +1654,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		}
 	}
 	{
-		float t = (800 - ro.y) / rd.y;
+		float t = (CloudLayers.y - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
 		float2 still = ro.xz + rd.xz * t; // (where the lenticulars stand)
 		float2 p = still - aloft8;
@@ -1681,6 +1691,16 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			float3 shadowed = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.5) * 1.05;
 			float3 sunlit = Unlin(Lin(sunLight * (0.62 + 0.4 * (1 - d) * forward)) + Lin(ambient * 0.45));
 			float3 c = lerp(Lin(shadowed), Lin(sunlit), lit);
+			colour = lerp(colour, c, a);
+		}
+		// Altostratus ahead of rain (CloudLayers.z, the weather's course: UpdateCloudBuffer): a grey sheet
+		// without cells over the middle layer, in broad streaks along the wind, thicker upwind first (it
+		// comes from there); thin, the sun is a pale disc through it, then it closes. Two samples.
+		if (CloudLayers.z > 0.001) {
+			float coming = saturate(CloudLayers.z * 1.8 - 0.4 - dot(rd.xz * t, wind) / 14000) * saturate(CloudLayers.z * 4);
+			float n = HighNoise(float2(dot(p, wind) * 0.35, dot(p, across)), 7000, fp) * 0.6 + HighNoise(p + 3100, 2100, fp) * 0.4;
+			float a = saturate(coming * (0.5 + 0.9 * n) * edgeOn) * 0.9 * exp(-t / 14000);
+			float3 c = Lin(sunLight * (0.3 + 0.22 * min(forward, 3) * (1 - a))) + Lin(ambient * 0.62);
 			colour = lerp(colour, c, a);
 		}
 	}

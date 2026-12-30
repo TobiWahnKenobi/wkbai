@@ -1383,6 +1383,21 @@ void Client::tick()
 					es.weatherBase = base == 65535 ? -1 : base;
 					const uint8_t growth = br.readUint8();
 					es.weatherGrowth = growth == 255 ? -1 : growth;
+					const uint8_t next = br.readUint8();
+					environmentWeatherNext = next == 255 ? -1 : next;
+					const uint8_t veils = br.readUint8();
+					es.weatherVeils = veils == 255 ? -1 : veils;
+					// a script's clouds from above (ServerEnvironment::scriptCloudsFromAbove): over this
+					// client's own setting while it holds
+					const uint8_t above = br.readUint8();
+					environmentCloudsAbove = above == 255 ? -1 : above != 0 ? 1 : 0;
+					// (and test_veils_held these two)
+					static int saidNext = -2, saidVeils = -2;
+					if (environmentWeatherNext != saidNext || es.weatherVeils != saidVeils) {
+						saidNext = environmentWeatherNext;
+						saidVeils = es.weatherVeils;
+						printf("Client: next weather %d, veils %d (-1: not known, not held)\n", saidNext, saidVeils);
+					}
 					// (tests/test_lockstep.py's test_banks_held reads this: the held value as a guest got it)
 					static int saidBanks = -2;
 					if (es.weatherBanks != saidBanks) {

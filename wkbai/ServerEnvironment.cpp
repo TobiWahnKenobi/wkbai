@@ -2046,7 +2046,11 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 	for (int w = 0; w < WEATHER_COUNT; w++)
 		stationary[ClimateChainState(w)] += weights[w];
 	const int from = ClimateChainState(state.weather);
-	int chosen = total <= 0.0f ? WEATHER_CLEAR : ClimateDrawWeather(started ? P[from] : stationary, Rand01());
+	// (the weather drawn for now when the last spell began, nextWeather, while the season still has it
+	// and the lobby allows it; else, and for the game's first, drawn here)
+	const bool foreseen = started && nextWeather >= 0 && nextWeather < WEATHER_COUNT && stationary[nextWeather] > 0.0f;
+	int chosen = total <= 0.0f ? WEATHER_CLEAR : foreseen ? nextWeather : ClimateDrawWeather(started ? P[from] : stationary, Rand01());
+	const int chainNow = chosen; // (before the temperature's and the debug panel's say)
 	// what falls by the temperature now (rain, sleet, snow)
 	chosen = ClimatePrecipitation(chosen, state.temperatureC, state.weather);
 	if (forceWeather >= 0 && forceWeather < WEATHER_COUNT)
@@ -2081,11 +2085,14 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 		length = std::clamp(base * climate.pace[std::clamp(season, 0, 3)] * STABILITY[std::clamp(settings.weatherStability, 0, 4)], 20.0f, 1800.0f);
 	}
 	weatherEnds = now + length;
+	// the weather after this one, drawn now from this one's row (the chain goes by what the chain drew,
+	// not by a weather the debug panel holds): known a spell ahead, so its high cloud can come first
+	nextWeather = total <= 0.0f ? -1 : ClimateDrawWeather(P[ClimateChainState(chainNow)], Rand01());
 	if (chosen == WEATHER_THUNDERSTORM)
 		nextLightning = now + 4.0f + 6.0f * Rand01();
 	if (trace)
-		printf("ENVIRONMENT t=%.0f weather %s until %.0f (%s, %.1f C, from %s)\n", now, WeatherName(chosen), weatherEnds, SeasonName(season),
-			state.temperatureC, WeatherName(before));
+		printf("ENVIRONMENT t=%.0f weather %s until %.0f (%s, %.1f C, from %s; then %s)\n", now, WeatherName(chosen), weatherEnds, SeasonName(season),
+			state.temperatureC, WeatherName(before), nextWeather >= 0 ? WeatherName(nextWeather) : "-");
 }
 
 void ServerEnvironment::scriptWeather(Server& server, int weather, float seconds)
@@ -2134,6 +2141,15 @@ void ServerEnvironment::scriptRelease(Server& server, bool weather, bool windToo
 		scriptWindUntil = scriptWindFrom = scriptWindSpeed = -1.0f;
 		nextWindUpdate = now;
 	}
+}
+
+void ServerEnvironment::scriptCloudsFromAbove(Server& server, int view, float seconds)
+{
+	const float now = server.timeManager.currentTime;
+	scriptCloudsAbove = view < 0 ? -1 : view != 0 ? 1 : 0;
+	scriptCloudsAboveUntil = view < 0 ? -1.0f : seconds > 0.0f ? now + seconds : 1e30f;
+	printf("ENVIRONMENT script t=%.0f: clouds from above %s\n", now, scriptCloudsAbove < 0 ? "as each client has it" : scriptCloudsAbove ? "on" : "off");
+	send(server);
 }
 
 bool ServerEnvironment::scriptSetting(Server& server, const std::string& name, float value)
@@ -2344,6 +2360,7 @@ void ServerEnvironment::pickWeather(Server& server, float now)
 	if (forceWeather >= 0 && forceWeather < WEATHER_COUNT)
 		chosen = forceWeather;
 	state.weather = chosen;
+	nextWeather = -1; // (the classic weather is drawn when its time comes: no veils ahead of it)
 	float lo, hi;
 	if (settings.changeRange(lo, hi))
 		weatherEnds = now + lo + (hi - lo) * Rand01();
@@ -2846,6 +2863,8 @@ void ServerEnvironment::update(Server& server)
 		scriptWeatherUntil = -1.0f, scriptWeatherKind = -1;
 	if (scriptWindUntil >= 0.0f && now >= scriptWindUntil)
 		scriptWindUntil = scriptWindFrom = scriptWindSpeed = -1.0f;
+	if (scriptCloudsAboveUntil >= 0.0f && now >= scriptCloudsAboveUntil)
+		scriptCloudsAboveUntil = -1.0f, scriptCloudsAbove = -1;
 	if ((!started || now >= weatherEnds || outOfSeason) && !weatherScripted(now)) {
 		if (settings.seasons)
 			pickWeather(server, now);
@@ -3099,6 +3118,11 @@ void ServerEnvironment::send(Server& server, NetLink* only)
 	msg.writeUint8(settings.weatherBanks < 0 ? 255 : (uint8_t)settings.weatherBanks);
 	msg.writeUint16(settings.weatherBase < 0 ? 65535 : (uint16_t)settings.weatherBase);
 	msg.writeUint8(settings.weatherGrowth < 0 ? 255 : (uint8_t)settings.weatherGrowth);
+	// the weather after this spell (255: not known; a held weather comes again), for the veils ahead of
+	// it, and how much of them the debug panel holds (255: by the weather)
+	msg.writeUint8(forceWeather >= 0 && forceWeather < WEATHER_COUNT ? (uint8_t)forceWeather : weatherScripted(server.timeManager.currentTime) || nextWeather < 0 ? 255 : (uint8_t)nextWeather);
+	msg.writeUint8(settings.weatherVeils < 0 ? 255 : (uint8_t)settings.weatherVeils);
+	msg.writeUint8(scriptCloudsAbove < 0 ? 255 : (uint8_t)scriptCloudsAbove); // (a script's clouds from above)
 	// the climate's calendar (classic: 0 and the even year)
 	msg.writeUint8((uint8_t)settings.climateClass);
 	for (int s = 0; s < 4; s++)
@@ -3215,6 +3239,8 @@ std::string ServerEnvironment::saveText() const
 		o << "wind " << wind.dirX << ' ' << wind.dirZ << ' ' << wind.speed << ' ' << wind.gustiness << ' ' << nextWindUpdate << '\n';
 	o << "timers " << nextUpdate << ' ' << weatherEnds << ' ' << nextLightning << ' ' << resolvedYear << ' ' << resolvedSeverity[0] << ' '
 		<< resolvedSeverity[1] << ' ' << resolvedSeverity[2] << ' ' << resolvedSeverity[3] << ' ' << (int)started << '\n';
+	if (nextWeather >= 0)
+		o << "nextweather " << nextWeather << '\n';
 	for (const auto& [id, e] : exposure)
 		o << "exposure " << id << ' ' << e.cold << ' ' << e.heat << '\n';
 	// the shelters as the last update found them, in its order, and the day and the year it was for:
@@ -3270,6 +3296,8 @@ std::string ServerEnvironment::saveText() const
 		o << "spellwind " << spellFrom << '\n';
 	if (scriptWeatherUntil >= 0.0f || scriptWindUntil >= 0.0f)
 		o << "scripted " << scriptWeatherKind << ' ' << scriptWeatherUntil << ' ' << scriptWindFrom << ' ' << scriptWindSpeed << ' ' << scriptWindUntil << '\n';
+	if (scriptCloudsAboveUntil >= 0.0f)
+		o << "scriptedview " << scriptCloudsAbove << ' ' << scriptCloudsAboveUntil << '\n';
 	// the tide's swimmers and the boats aground (a save from before the tides: none)
 	if (!tideSwimmers.empty()) {
 		o << "tideswim";
@@ -3321,6 +3349,10 @@ void ServerEnvironment::loadText(const std::string& text)
 			int s = 0;
 			l >> nextUpdate >> weatherEnds >> nextLightning >> resolvedYear >> resolvedSeverity[0] >> resolvedSeverity[1] >> resolvedSeverity[2] >> resolvedSeverity[3] >> s;
 			started = s != 0;
+		}
+		else if (tag == "nextweather") {
+			if (!(l >> nextWeather) || nextWeather >= WEATHER_COUNT)
+				nextWeather = -1;
 		}
 		else if (tag == "wind")
 			l >> wind.dirX >> wind.dirZ >> wind.speed >> wind.gustiness >> nextWindUpdate;
@@ -3424,6 +3456,8 @@ void ServerEnvironment::loadText(const std::string& text)
 				restore.currents = currents != 0;
 			}
 		}
+		else if (tag == "scriptedview")
+			l >> scriptCloudsAbove >> scriptCloudsAboveUntil;
 		else if (tag == "scripted")
 			l >> scriptWeatherKind >> scriptWeatherUntil >> scriptWindFrom >> scriptWindSpeed >> scriptWindUntil;
 
@@ -3513,6 +3547,8 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		forceWeather = value >= 0.0f && value < WEATHER_COUNT ? (int)value : -1;
 		weatherEnds = 0.0f; // chosen again at the next update: the held one, or a new one
 	}
+	else if (name == "weatherNext") // (the debug panel's: the weather after this spell; below 0 drawn when it ends)
+		nextWeather = value >= 0.0f && value < WEATHER_COUNT ? ClimateChainState((int)value) : -1;
 	else if (name == "waterRise") { // (shots and tests: the rivers' level set at once, metres; below -999 back to the weather's)
 		forceWaterRise = value;
 		forceWaterRiseNow = value > -999.0f;

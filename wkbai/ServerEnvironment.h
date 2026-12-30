@@ -319,11 +319,18 @@ struct ServerEnvironment {
 	void scriptWeather(Server& server, int weather, float seconds);
 	void scriptWind(Server& server, float fromDeg, float speed, float seconds);
 	void scriptRelease(Server& server, bool weather, bool wind);
+	//  - scriptCloudsFromAbove: the clients draw the clouds for a camera above them too (1) or not (0),
+	//    whatever their graphics setting "Clouds from above" says, for `seconds` (0 or less: until
+	//    released); view -1: back to each client's own setting. For a cinematic's or a campaign's
+	//    high shots (the user, 2026-12-26: "an option for scripts/events/campaigns to modify that
+	//    setting temporarily"). The picture only: nothing of the game changes with it.
+	void scriptCloudsFromAbove(Server& server, int view, float seconds);
 	bool scriptSetting(Server& server, const std::string& name, float value);
 	bool scriptClimate(Server& server, const std::string& field, int season, float value);
 	bool weatherScripted(float now) const { return scriptWeatherUntil > now; }
 	// when the spell of weather now ends (game time; the tests' log of spells)
 	float weatherEndsAt() const { return weatherEnds; }
+	int weatherNext() const { return nextWeather; } // (the weather after it, -1 not drawn yet)
 	bool windScripted(float now) const { return scriptWindUntil > now; }
 	// the wind's climate now (the prevailing way this season, the windiness, a front's turn and
 	// gusts easing out, a script's wind): what updateWind passes WindTarget (tests)
@@ -399,6 +406,10 @@ private:
 	bool environmentSent = false; // sendPending sent the environment once (a game paused from its start)
 	void updateWind(Server& server);
 	float weatherEnds = 0.0f, nextLightning = 0.0f;
+	// the climate's weather after this spell, drawn when the spell began (a ClimateChainState; -1: none
+	// yet, drawn when this one ends, as the classic weather is). The clients are sent it, for the high
+	// veils that come ahead of rain (the user, 2026-12-30: "that's ok"). Saved ("nextweather").
+	int nextWeather = -1;
 	int resolvedYear = -1;
 	// the climate's weights for a season (classic: the game's own table)
 	const float* weightsFor(int season) const;
@@ -544,6 +555,8 @@ private:
 	// the scripts' weather and wind (below 0: none; 1e30: until released)
 	int scriptWeatherKind = -1;
 	float scriptWeatherUntil = -1.0f, scriptWindFrom = -1.0f, scriptWindSpeed = -1.0f, scriptWindUntil = -1.0f;
+	int scriptCloudsAbove = -1; // (scriptCloudsFromAbove: -1 the clients' own setting, 0 off, 1 on)
+	float scriptCloudsAboveUntil = -1.0f;
 	// a thunderstorm's strike (near: the building nearest that spot, the tests' hook)
 	void strikeLightning(Server& server, const Vector3* near = nullptr);
 	void applyExposure(Server& server);

@@ -270,6 +270,8 @@ namespace {
 		// the clouds' own shapes in the water's mirror (the volumetric clouds; WaterCloudsAlong)
 		list.push_back(withEnabled(toggle("cloudReflections", "water", "Clouds in the water", rs.cloudReflections),
 			[&rs]() { return rs.waterQuality >= RenderSettings::WATER_LOW && rs.dynamicClouds >= 3; }));
+		// the volumetric clouds seen from above them too (off: they fade as the camera rises through them)
+		list.push_back(withEnabled(toggle("cloudsFromAbove", "sky", "Clouds from above", rs.cloudsFromAbove), [&rs]() { return rs.dynamicClouds >= 3; }));
 		list.push_back(slider("terrainFresnel", "terrain", "Ground Fresnel (sky sheen)", rs.terrainFresnel, 0.0f, 1.0f));
 		{
 			MenuOption o;

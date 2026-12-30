@@ -528,7 +528,7 @@ class LockstepTest(unittest.TestCase):
         common = {'hostPort': port, 'matchmaking': {'local': {'targets': []}}, 'plugins': False}
         host = self.start('Host', dict(common, lockstepMultiplayer=True, lobbyTest={
             'host': tm.LEVEL, 'guestSlot': 2, 'startAfter': 3000,
-            'settings': ['allowSpectators=1', 'dayNight=1', 'seasons=1', 'weatherBase=333', 'weatherGrowth=170']}))
+            'settings': ['allowSpectators=1', 'dayNight=1', 'seasons=1', 'weatherBase=333', 'weatherGrowth=170', 'weatherVeils=60']}))
         time.sleep(2)
         guest = self.start('Guest', dict(common, lobbyTest={'join': '127.0.0.1:%d' % port}))
         ok = tm.wait_for(lambda: 'LOCKSTEP host at step 1500' in host.text(), 240)
@@ -544,6 +544,9 @@ class LockstepTest(unittest.TestCase):
         for name, text in (('host', h), ('guest', g), ('watcher', w)):
             said = re.findall(r'Client: cloud base (.*)', text)
             self.assertTrue(said and said[-1].strip() == '333, growth 170 (-1: not held)', '%s: %s%s' % (name, said, tail))
+            # (and the veils ahead of the next weather, the two bytes after them: the next weather, the veils held)
+            said = re.findall(r'Client: next weather -?\d+, veils (-?\d+)', text)
+            self.assertTrue(said and said[-1] == '60', '%s: veils %s%s' % (name, said, tail))
         print('\n  cloud base held at 333, growth at 170 %%: host, guest and a spectator joining at step %d' % at)
 
     def test_three_humans(self):

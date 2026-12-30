@@ -334,6 +334,14 @@ struct RenderSettings {
 	// better): the cloud cover where the mirror ray meets the cloud layer, shaped as the clouds
 	// drawn in the sky; off, the water mirrors the sky's colours with the clouds' mean grey
 	bool cloudReflections = true;
+	// the volumetric clouds drawn for a camera above them too, over the land ("cloudsFromAbove"; off:
+	// they fade as the camera rises through their layer, and the land below stays clear to play on. The
+	// user, 2026-12-26: "Mostly during play you do not want to see them but for screenshots or
+	// cinematics it could be important"); a script may hold it for a time (cloudsFromAboveScript:
+	// -1 the setting's, 0 off, 1 on)
+	bool cloudsFromAbove = false;
+	int cloudsFromAboveScript = -1;
+	bool cloudsAbove() const { return cloudsFromAboveScript >= 0 ? cloudsFromAboveScript != 0 : cloudsFromAbove; }
 	// the reflections on buildings and units (models lit per pixel, enhanced renderers on
 	// Diligent): 0 Low, the sky and the ground along the reflected view; 1 High, with
 	// screen-space reflections (the frame before seen along the mirror ray; needs the

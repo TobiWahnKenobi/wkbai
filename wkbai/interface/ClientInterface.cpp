@@ -3554,6 +3554,31 @@ void ClientInterface::drawEnvironmentDebug()
 	if (ImGui::Button((Tr("dev.by-the-hour", "By the hour") + "###growth-hour").c_str()))
 		send("weatherGrowth", -1.0f);
 	ImGui::EndDisabled();
+	// the weather after this spell (the climate's draw, known a spell ahead; picked here: that one
+	// comes next), and the high veils that come ahead of it: by the weather to come, or held
+	{
+		int next = client->environmentWeatherNext + 1;
+		std::vector<std::string> nexts = { Tr("dev.next-weather-open", "Not drawn yet") };
+		for (int w = 0; w < WEATHER_COUNT; w++)
+			nexts.push_back(WeatherText(w));
+		ImGui::BeginDisabled(client->environmentWeatherHeld >= 0);
+		ImGui::SetNextItemWidth(220);
+		if (TrCombo(TrId("dev.next-weather", "Next weather").c_str(), &next, nexts.data(), (int)nexts.size()))
+			send("weatherNext", (float)(next - 1));
+		ImGui::EndDisabled();
+		static int veils = 0;
+		if (!ImGui::IsAnyItemActive())
+			veils = (int)std::lround(g_environment.veils * 100.0f);
+		ImGui::SetNextItemWidth(200);
+		ImGui::SliderInt(((es.weatherVeils < 0 ? Tr("dev.veils-weather", "Veils ahead (by the next weather)") : Tr("dev.veils-held", "Veils ahead (held)")) + "###veils").c_str(), &veils, 0, 100, "%d%%");
+		if (ImGui::IsItemDeactivatedAfterEdit())
+			send("weatherVeils", (float)veils);
+		ImGui::SameLine();
+		ImGui::BeginDisabled(es.weatherVeils < 0);
+		if (ImGui::Button((Tr("dev.by-the-weather", "By the weather") + "###veils-weather").c_str()))
+			send("weatherVeils", -1.0f);
+		ImGui::EndDisabled();
+	}
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	// how often it changes (custom's limits and weathers: the lobby's)

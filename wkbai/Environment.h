@@ -50,6 +50,10 @@ struct EnvironmentSettings {
 	// else held at that height (world units, 100-400); and their growth ("weatherGrowth"): below 0 by
 	// the day's heating (CloudGrowthFor), else held at that share of their weather's thickness (25-200 %)
 	int weatherBase = -1, weatherGrowth = -1;
+	// the high veils ahead of the next weather ("weatherVeils", the debug panel's): below 0 by the
+	// weather to come (WeatherVeilsFor, over the spell's last minutes), else held at that share (0-100 %:
+	// cirrus up to 50, then the middle sheet closing and lowering)
+	int weatherVeils = -1;
 	// how often the seasons' weather changes ("weatherStability"): 0 frequent (1-4 min between
 	// changes), 1 normal (3-10 min), 2 seldom (8-20 min), 3 random (the default: as before, 10-35%
 	// of a season, from 45 s to 10 min), 4 custom: between weatherMinChange and weatherMaxChange
@@ -182,6 +186,12 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre = nullptr);
 // strength, below it more even, above it stronger banks; by the kind of weather (showers and gales
 // broken, a cloudy day anything from even to banked) and random per spell, from the same seed
 float WeatherBanksFor(int weather, float spellSeed);
+// The high cloud that comes ahead of a weather (the clouds' look only): 1 before rain, snow and their
+// heavy kinds (a warm front's course: cirrus thickening, then a grey middle sheet that closes and
+// lowers), 0.5 before a gale or a thunderstorm (the cirrus alone), 0 before the rest; none while
+// `now` is itself a weather of low cloud. And the game seconds before the change they take.
+float WeatherVeilsFor(int next, int now);
+constexpr float WEATHER_VEILS_LEAD_S = 150.0f;
 // The low clouds' base over the ground from the air: where rising air has cooled to its dew point (the
 // lifting condensation level, 125 m a degree between temperature and dew point). meanC and humidity
 // (relative, 0-1) give the day's dew point, temperatureC the air's now: low on a damp morning,
@@ -393,6 +403,8 @@ struct EnvironmentView {
 	// the hour or as the debug panel holds them (cloudBaseHeld, cloudGrowthHeld)
 	float cloudBase = 230.0f, cloudGrowth = 1.0f;
 	bool cloudBaseHeld = false, cloudGrowthHeld = false;
+	// the veils ahead of the next weather now (0-1; WeatherVeilsFor by the time left, or held)
+	float veils = 0.0f;
 	// the air's humidity (0-1) from the weather, the season, the time of day (dew in the
 	// morning) and the wet ground: the light shafts of the sun and the moon are stronger in moist
 	// air (1 without the seasons' weather: the plain strength)
