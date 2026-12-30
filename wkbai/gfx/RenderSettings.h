@@ -311,6 +311,9 @@ struct RenderSettings {
 	// finer billows on the tops, the sides bulging with the height, and the cumulonimbus as towers on
 	// a flat base under wide anvils); Medium and High round the tops (no spikes while clouds form)
 	int cloudDetail = 1;
+	// High and Ultra cloud quality: a quarter of the clouds' pixels marched a frame, the others from the
+	// frames before, moved with the camera and the wind (off: every pixel every frame, as before 2026-12-30)
+	bool cloudReuse = true;
 	// the clouds' weather (enhanced renderers on Diligent): 0 cumulus by the cloud cover below,
 	// 1-10 a weather's clouds (clear, cloudy, rain, heavy rain, thunderstorm, fog, snow, blizzard,
 	// heatwave, drought); the seasons' weather, when on, sets it itself

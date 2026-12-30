@@ -1067,6 +1067,11 @@ static Vector3 s_frontDir(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
 // the clouds' offsets with the lobby's wind (base layer xy, detail zw, in noise UV): its way and
 // mean speed integrated, so a change of the wind never jumps them
 static double s_cloudUV[4] = {}, s_cloudDrift[2] = {}, s_aloftDrift[2] = {}; // (the high clouds': CloudAloft)
+void CloudDriftNow(double out[2])
+{
+	out[0] = s_cloudDrift[0];
+	out[1] = s_cloudDrift[1];
+}
 static float s_cloudTime = -1.0f;
 constexpr float ALOFT_TURN = 0.4363f; // (25 degrees, as HighClouds' wind)
 // the cover map's streets lie along the wind as it was when the game began (kept: turning it with the
