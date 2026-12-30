@@ -1,7 +1,7 @@
 ---
 title: Dépannage
 order: 910
-translation-of: 846dac490bd0
+translation-of: ecdfc1ca4ff0
 ---
 
 # Dépannage <!-- #troubleshooting -->
@@ -62,4 +62,5 @@ Le journal va alors dans `wkbai-log.txt` au lieu de la fenêtre, jusqu'au moment
 - **Les touches ne font pas ce qu'elles devraient :** [Tout remettre par défaut](options/controls/keyboard.md#reset-all-to-defaults), dans la page Clavier.
 - **Vous ne pouvez ni cliquer ni déplacer la caméra pendant une scène de campagne :** le niveau a verrouillé l'interface pour sa scène ([quand l'interface est verrouillée](ui/hud/index.md#when-the-interface-is-locked)). Le bouton de sa fenêtre vous la rend ; Échap ouvre toujours le menu.
 - **Les invités ne peuvent pas rejoindre votre partie :** une partie hébergée utilise le port réseau 1234, en UDP ([hostPort](options/config-file.md#hostport)). Votre pare-feu doit laisser passer wkbai. Par Internet et sans service de mise en relation, le port doit atteindre votre ordinateur, ce qui peut obliger à le rediriger sur votre routeur. Voir [Multijoueur](ui/frontend/multiplayer/index.md) et les options [En ligne](options/online.md).
+- **Un invité disparaît du salon :** l'hôte voit seulement que la connexion de l'invité a pris fin. Le [journal](#the-log) sur l'ordinateur de l'invité dit pourquoi, dans une ligne qui commence par `Lobby: left it:` (le bouton Retour, la carte de l'hôte non téléchargée, invité refusé).
 - **L'aide montre des cadres au lieu des captures d'écran :** elles n'ont pas encore été prises sur votre ordinateur ([utiliser l'aide](using-help.md#the-help-window)).
