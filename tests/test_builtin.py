@@ -45,6 +45,7 @@ TESTS = [
     'Hostile guest JSON',
     'Frame rate limit',
     'Localization',
+    'Update check',
 ]
 
 

@@ -275,6 +275,7 @@ option.showFps	Show FPS
 option.dpiAware	Full display resolution (high DPI)
 option.uiScale	Interface size
 option.uiScale=Automatic	Automatic
+option.updateCheck	Look for new versions once a day
 option.showHeroNames	Show hero names
 option.showUnitNamesOnHover	Show unit names on hover
 option.timelineChronicle	Timeline (F7) told as a chronicle

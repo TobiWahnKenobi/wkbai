@@ -2,6 +2,7 @@
 // (C) 2021 AdrienTD
 // Licensed under the GNU General Public License 3
 
+#include "../UpdateCheck.h"
 #include "../help/Help.h"
 #include "../AgentUi.h"
 #include "../client.h"
@@ -1251,6 +1252,20 @@ struct FrontEnd::Impl {
 			return list;
 		});
 		lua.set_function("chooseLanguage", [](const std::string& code) { Loc::Choose(code); });
+
+		// the update check (UpdateCheck.h): whether to ask the player, and the newer version there
+		// is { version, nexus, github, otherNet }, else nil
+		lua.set_function("updateQuestion", []() { return UpdateCheck::QuestionDue(); });
+		lua.set_function("answerUpdateQuestion", [](bool yes) { UpdateCheck::Answer(yes); });
+		lua.set_function("updateNews", [this]() -> sol::object {
+			const auto news = UpdateCheck::Tick();
+			if (!news)
+				return sol::lua_nil;
+			return lua.create_table_with("version", UpdateCheck::VersionText(news->version), "nexus", news->nexus, "github", news->github,
+				"otherNet", !news->net.empty() && news->net != MatchmakingGameVersion());
+		});
+		lua.set_function("skipUpdate", []() { if (const auto news = UpdateCheck::Tick()) UpdateCheck::Skip(*news); });
+		lua.set_function("openUpdatePage", [](bool nexus) { UpdateCheck::OpenPage(nexus); });
 
 		// Options (MenuOptions.h)
 		lua.set_function("getOptionPages", [this]() {

@@ -6935,6 +6935,12 @@ msgstr "Auch Einstellungen, Spielstände und Mods löschen"
 
 #: packaging/installer-texts.tsv
 #, machine
+msgctxt "installer.running"
+msgid "wkbai or its relay is still running. Close it, then choose Retry."
+msgstr "wkbai oder sein Relay läuft noch. Beende es und wähle dann „Wiederholen“."
+
+#: packaging/installer-texts.tsv
+#, machine
 msgctxt "installer.show-readme"
 msgid "Show the README"
 msgstr "README anzeigen (Englisch)"
@@ -6950,6 +6956,36 @@ msgstr "Quellcode von wkbai (GitHub)"
 msgctxt "installer.start-menu"
 msgid "Start menu shortcuts"
 msgstr "Verknüpfungen im Startmenü"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-newer"
+msgid "The installed wkbai is newer than this update. Nothing was changed."
+msgstr "Das installierte wkbai ist neuer als dieses Update. Es wurde nichts geändert."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-none"
+msgid "No installed wkbai was found. This update needs one from wkbai's installer.\n\nUse the full download instead: the installer (setup) or the zip."
+msgstr "Es wurde kein installiertes wkbai gefunden. Dieses Update braucht eines, das mit dem Installer von wkbai installiert wurde.\n\nNimm stattdessen den vollständigen Download: den Installer (setup) oder das Zip."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-not-writable"
+msgid "wkbai's folder can't be written:\n{installdir}\n\nNothing was changed."
+msgstr "In den Ordner von wkbai kann nicht geschrieben werden:\n{installdir}\n\nEs wurde nichts geändert."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-sounds"
+msgid "Some of wkbai's sound files are missing or changed in\n{installdir}\n\nThis update doesn't include them. Use the full installer (setup) instead: it keeps your settings, saves and mods. Nothing was changed."
+msgstr "Einige Sounddateien von wkbai fehlen oder sind verändert in\n{installdir}\n\nDieses Update enthält sie nicht. Nimm stattdessen den vollständigen Installer (setup): Er behält Einstellungen, Spielstände und Mods. Es wurde nichts geändert."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-welcome"
+msgid "This brings your installed wkbai to this version:\n{installdir}\n\nYour settings, saves and mods stay as they are. Please close wkbai first.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about. Games between different versions may not be possible: everyone should update.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
+msgstr "Dieses Update bringt dein installiertes wkbai auf diese Version:\n{installdir}\n\nEinstellungen, Spielstände und Mods bleiben, wie sie sind. Bitte beende wkbai vorher.\n\nDIES IST EINE VORABVERSION, also eine Testversion. Rechne mit Fehlern und sichere wichtige Spielstände. Spiele zwischen verschiedenen Versionen sind eventuell nicht möglich: Alle sollten das Update installieren.\n\nwkbai ist ein unabhängiges Fanprojekt. Es steht in keiner Verbindung zu Black Cactus, zu den Machern, Herausgebern oder Rechteinhabern von Warrior Kings und Warrior Kings: Battles oder zum Autor von wkbre2 und wird von ihnen nicht unterstützt."
 
 #: packaging/installer-texts.tsv
 #, machine
@@ -10483,6 +10519,12 @@ msgstr "Automatisch"
 
 #: the options and keys
 #, machine
+msgctxt "option.updateCheck"
+msgid "Look for new versions once a day"
+msgstr "Einmal am Tag nach neuen Versionen sehen"
+
+#: the options and keys
+#, machine
 msgctxt "option.upscaler"
 msgid "Upscaler"
 msgstr "Upscaler"
@@ -12072,6 +12114,60 @@ msgstr "{player}: {unit} ({n})"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "Fruchtbarkeit {percent} %"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.available"
+msgid "wkbai {version} is available"
+msgstr "wkbai {version} ist da"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.no"
+msgid "No"
+msgstr "Nein"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-github"
+msgid "Open the GitHub page"
+msgstr "GitHub-Seite öffnen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-nexus"
+msgid "Open the Nexus page"
+msgstr "Nexus-Seite öffnen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.other-net"
+msgid "It can't play online with older versions: everyone in a game needs it."
+msgstr "Online geht sie nicht mit älteren Versionen zusammen: Alle in einem Spiel brauchen sie."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.question"
+msgid "Should wkbai look for new versions once a day?\n\nIt then reads one small file from GitHub, which sees your IP address, as with any web page. Nothing else about you is sent, and nothing is downloaded or installed: when a new version is out, the main menu tells you.\n\nYou can change this at any time in the options, under System."
+msgstr "Soll wkbai einmal am Tag nach neuen Versionen sehen?\n\nEs liest dann eine kleine Datei von GitHub, das dabei deine IP-Adresse sieht, wie bei jeder Webseite. Sonst wird nichts über dich gesendet, und es wird nichts heruntergeladen oder installiert: Gibt es eine neue Version, steht das im Hauptmenü.\n\nÄndern kannst du das jederzeit in den Optionen unter System."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.skip"
+msgid "Skip this version"
+msgstr "Version überspringen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.title"
+msgid "New versions"
+msgstr "Neue Versionen"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.yes"
+msgid "Yes, once a day"
+msgstr "Ja, einmal am Tag"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp

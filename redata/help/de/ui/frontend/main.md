@@ -1,7 +1,7 @@
 ---
 title: Hauptmenü
 order: 10
-translation-of: a2475eeb98ea
+translation-of: 99e866f1945e
 ---
 
 # Hauptmenü <!-- #main-menu -->
@@ -61,6 +61,18 @@ Schließt du hier das Fenster von wkbai (mit seinem Schließkreuz, mit Alt+F4 od
 Ist wkbai in mehr als einer Sprache dabei, zeigt eine Schaltfläche unten links die aktuelle mit ihrem eigenen Namen. Sie öffnet [Optionen > System](../../options/system.md#language), wo du die Sprache ändern kannst.
 
 Bei einer neuen Installation kann vor diesem Menü **Sprache wählen** erscheinen: wkbai fragt, wenn es für die Sprache von Windows keine vollständige Übersetzung hat. Klicke auf eine Sprache, um weiterzukommen; Esc schließt die Frage nicht.
+
+## Neue Versionen <!-- #new-versions -->
+
+Vor dem ersten Hauptmenü fragt wkbai vielleicht, ob es einmal am Tag nach neuen Versionen sehen soll. **Ja, einmal am Tag** und **Nein** werden beide gespeichert; Esc verschiebt die Frage auf den nächsten Start. Ändern kannst du die Antwort unter [Optionen > System](../../options/system.md#look-for-new-versions-once-a-day). Dort steht auch, was gesendet wird.
+
+Gibt es eine neuere Version, nennt sie ein Kasten rechts neben den Schaltflächen:
+
+- **Nexus-Seite öffnen** und **GitHub-Seite öffnen** öffnen die Download-Seite der Version in deinem Webbrowser. Es erscheinen nur die Seiten, auf denen es sie gibt.
+- **Version überspringen** blendet den Kasten aus, bis es eine noch neuere gibt.
+- **„Online geht sie nicht mit älteren Versionen zusammen“:** Du kannst nur mit anderen spielen, die auch aktualisiert haben.
+
+So aktualisierst du: [wkbai aktualisieren](../../install.md#updating-wkbai).
 
 ## Das wkbai-Zeichen <!-- #the-wkbai-mark -->
 

@@ -1,7 +1,7 @@
 ---
 title: Menu principal
 order: 10
-translation-of: a2475eeb98ea
+translation-of: 99e866f1945e
 ---
 
 # Menu principal <!-- #main-menu -->
@@ -61,6 +61,18 @@ Fermer la fenêtre de wkbai (par son bouton de fermeture, Alt+F4 ou la commande 
 Quand wkbai a été livré avec plusieurs langues, un bouton en bas à gauche montre la langue actuelle, sous son propre nom. Il ouvre [Options > Système](../../options/system.md#language), où vous pouvez en changer.
 
 Sur une nouvelle installation, **Choisissez la langue** peut apparaître avant ce menu : wkbai pose la question quand il n'a pas de traduction complète pour la langue de Windows. Cliquez sur une langue pour continuer ; Échap ne ferme pas la question.
+
+## Nouvelles versions <!-- #new-versions -->
+
+Avant le premier menu principal, wkbai peut demander s'il doit chercher les nouvelles versions une fois par jour. **Oui, chaque jour** et **Non** sont tous deux gardés ; Échap remet la question au démarrage suivant. Vous pouvez changer de réponse dans [Options > Système](../../options/system.md#look-for-new-versions-once-a-day), où il est aussi écrit ce qui est envoyé.
+
+Quand une version plus récente est sortie, un cadre à droite des boutons l'indique :
+
+- **Ouvrir la page Nexus** et **Ouvrir la page GitHub** ouvrent la page de téléchargement de la version dans votre navigateur. Seules les pages qui la proposent apparaissent.
+- **Ignorer cette version** masque le cadre jusqu'à la sortie d'une version encore plus récente.
+- **« Elle ne peut pas jouer en ligne avec les versions plus anciennes » :** vous ne pouvez jouer qu'avec ceux qui ont aussi fait la mise à jour.
+
+Pour mettre à jour : [Mettre wkbai à jour](../../install.md#updating-wkbai).
 
 ## La marque wkbai <!-- #the-wkbai-mark -->
 
