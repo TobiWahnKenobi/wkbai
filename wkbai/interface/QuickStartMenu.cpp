@@ -809,6 +809,7 @@ void QuickStartMenu::launchGame()
 			fe->open("mpguest");
 		}
 		bool inLobby = true, leave = false;
+		std::string leaveWhy; // (logged: the host sees only its connection end)
 		// (its load starts when the game set comes: Client, LoadingBegin); the loading frames also
 		// keep the connection served (this guest's progress out, the others' in), its events
 		// kept for the loop below
@@ -895,6 +896,7 @@ void QuickStartMenu::launchGame()
 			// the game set's Exit to Main Menu, clicked by this guest (EXIT_TO_MAIN_MENU): it leaves
 			if (client->exitToMenu) {
 				cliui.leaveAction = "exit_to_menu";
+				leaveWhy = "the host's Exit to Main Menu";
 				break;
 			}
 
@@ -975,6 +977,7 @@ void QuickStartMenu::launchGame()
 						watchInstead = line;
 						std::replace(watchInstead.begin(), watchInstead.end(), '|', '\t');
 						leave = true;
+						leaveWhy = "to watch through the spectator relay";
 					}
 				}
 			// test runs: "lobbyTest": { ..., "takeSeat": n } takes the n-th place offered (0: watches),
@@ -1018,6 +1021,7 @@ void QuickStartMenu::launchGame()
 						if (client->serverLink && !client->mapOffer.hash.empty())
 							client->sendMapState(NetMaps::STATE_DECLINED, client->mapOffer.hash);
 						leave = true;
+						leaveWhy = "the host's map not downloaded";
 					}
 					else if ((r.action == "lobby_request" && r.arg.rfind("ready 1", 0) == 0 || r.action == "take_seat") && mapMissing)
 						printf("Lobby: %s waits for the host's map\n", r.action.c_str());
@@ -1027,11 +1031,14 @@ void QuickStartMenu::launchGame()
 						client->sendTakeSeat((uint32_t)atoi(r.arg.c_str()));
 						client->awaitingSeat = false;
 					}
-					else if (r.action == "leave_lobby")
+					else if (r.action == "leave_lobby") {
 						leave = true;
+						leaveWhy = r.arg == "Back" ? "the Back button" : "Esc";
+					}
 					else if (r.action == "watch_relay") {
 						watchInstead = r.arg;
 						leave = true;
+						leaveWhy = "to watch through the spectator relay";
 					}
 					else if (r.action == "quit")
 						g_windowQuit = true;
@@ -1055,6 +1062,9 @@ void QuickStartMenu::launchGame()
 				cliui.iter();
 			runDiscordCallbacks();
 		}
+		if (inLobby && (leave || g_windowQuit || cliui.wantsToLeave()))
+			printf("Lobby: left it: %s (%s)\n", g_windowQuit ? "the program quits" : leaveWhy.empty() ? "no reason known" : leaveWhy.c_str(),
+				client->refusedReason.empty() ? status.c_str() : "turned away");
 		LoadingSetPump(nullptr);
 		LoadingAbort();
 		if ((!client->lockstepBegin.empty() || !client->lockstepPrepare.empty()) && connection && !g_windowQuit) {
