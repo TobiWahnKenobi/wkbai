@@ -1,0 +1,56 @@
+---
+title: In-game menu
+order: 120
+translation-of: cc437b3f359b
+---
+
+# In-game menu <!-- #in-game-menu -->
+
+Press **Esc** during a game (the key is [`openMenu`](help:key/openMenu), and can be changed). A gold-framed column of buttons opens over the darkened battlefield. Press Esc again, or Return To Game, to close it.
+
+![The in-game menu over a running game](shot:frontend-ingame)
+
+## Game paused <!-- #game-paused -->
+
+In single player the game stops while the menu is open, and the menu says so at the top. In multiplayer the game goes on for everyone.
+
+## Return To Game <!-- #return-to-game -->
+
+Closes the menu and goes back to the game.
+
+## Save Game <!-- #save-game -->
+
+Saves the game. The first time it asks for a name ([Save Game As](save.md)); after that it saves over the same name at once. Grey when you can't save: as a guest in another player's game.
+
+## Save Game As <!-- #save-game-as -->
+
+Saves under a new name, see [Save Game As](save.md).
+
+## Load Game <!-- #load-game -->
+
+Opens [Load Game](load.md) to load a saved game or a replay instead.
+
+## Restart Level <!-- #restart-level -->
+
+Asks first, then starts the same map again from its beginning, with the same setup.
+
+## Options <!-- #options -->
+
+Opens the [Options](../../options/index.md). Most settings take effect as soon as you press OK, while the game stays open behind.
+
+## Exit To Main Menu <!-- #exit-to-main-menu -->
+
+Asks first, then ends the game and returns to the [main menu](main.md). In a campaign province, leaving like this doesn't conquer it.
+
+## Exit To Windows <!-- #exit-to-windows -->
+
+Asks first, then closes wkbai.
+
+Closing wkbai's window (its close button, Alt+F4 or the taskbar's Close) during a game opens this menu with the same question, as Esc would (a single-player game pauses): **Yes** quits, **No** (or Esc) closes the menu and the game goes on.
+
+## Consigli <!-- #tips -->
+
+- Esc closes whatever is open first: a question, then a screen opened from this menu, then the menu itself.
+- The briefing and objective windows of a level stay under the menu while it is open and can't be clicked until it closes; see [the in-game screen](help:ui/hud).
+
+> wkbai: the menu has the original's entries and look. Restart Level, Exit To Main Menu and Exit To Windows ask before acting, as the original does.
