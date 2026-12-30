@@ -1,7 +1,7 @@
 ---
 title: Solución de problemas
 order: 910
-translation-of: 846dac490bd0
+translation-of: ecdfc1ca4ff0
 ---
 
 # Solución de problemas <!-- #troubleshooting -->
@@ -62,4 +62,5 @@ El registro va entonces a `wkbai-log.txt` en lugar de a la ventana, hasta el mis
 - **Las teclas no hacen lo que deberían:** usa [Restablecer todo](options/controls/keyboard.md#reset-all-to-defaults) en la página Teclado.
 - **No puedes hacer clic ni mover la cámara durante una escena de la campaña:** el nivel ha bloqueado la interfaz para su escena ([cuando la interfaz está bloqueada](ui/hud/index.md#when-the-interface-is-locked)). El botón de su ventana te la devuelve; Esc sigue abriendo el menú.
 - **Los invitados no pueden unirse a tu partida:** una partida que creas usa el puerto de red 1234, UDP ([hostPort](options/config-file.md#hostport)). Tu cortafuegos debe dejar pasar a wkbai. Por Internet y sin un servicio de búsqueda de partidas, el puerto tiene que llegar hasta tu equipo, para lo que quizá debas redirigirlo en tu rúter. Consulta [Multijugador](ui/frontend/multiplayer/index.md) y las opciones [En línea](options/online.md).
+- **Un invitado desaparece de la sala:** el anfitrión solo ve que la conexión del invitado ha terminado. El [registro](#the-log) del equipo del invitado dice por qué, en una línea que empieza por `Lobby: left it:` (el botón Atrás, el mapa del anfitrión sin descargar, invitado rechazado).
 - **La ayuda muestra marcos en lugar de capturas de pantalla:** todavía no se han tomado en tu equipo ([usar la ayuda](using-help.md#the-help-window)).

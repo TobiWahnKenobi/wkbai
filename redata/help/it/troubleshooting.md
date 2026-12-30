@@ -1,7 +1,7 @@
 ---
 title: Risoluzione dei problemi
 order: 910
-translation-of: 846dac490bd0
+translation-of: ecdfc1ca4ff0
 ---
 
 # Risoluzione dei problemi <!-- #troubleshooting -->
@@ -62,4 +62,5 @@ Il log va allora in `wkbai-log.txt` invece che nella finestra, fino all'istante 
 - **I tasti non fanno quello che dovrebbero:** [Ripristina tutti](options/controls/keyboard.md#reset-all-to-defaults) nella pagina Tastiera.
 - **Durante una scena della campagna non puoi fare clic né spostare la visuale:** il livello ha bloccato l'interfaccia per la sua scena ([quando l'interfaccia è bloccata](ui/hud/index.md#when-the-interface-is-locked)). Il pulsante della sua finestra la sblocca; Esc apre comunque il menu.
 - **Gli invitati non riescono a unirsi alla tua partita:** una partita ospitata usa la porta di rete 1234, UDP ([hostPort](options/config-file.md#hostport)). Il tuo firewall deve lasciar passare wkbai. Via Internet, senza un servizio per trovare le partite, la porta deve raggiungere il tuo computer: può essere necessario inoltrarla nel router. Vedi [Multigiocatore](ui/frontend/multiplayer/index.md) e le opzioni [Online](options/online.md).
+- **Un invitato sparisce dalla sala:** l'ospitante vede solo che la connessione dell'invitato è finita. Il [log](#the-log) sul computer dell'invitato dice perché, in una riga che comincia con `Lobby: left it:` (il pulsante Indietro, la mappa dell'ospitante non scaricata, invitato respinto).
 - **La guida mostra riquadri invece delle immagini:** non sono ancora state catturate sul tuo computer ([usare la guida](using-help.md#the-help-window)).
