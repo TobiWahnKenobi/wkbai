@@ -1,7 +1,7 @@
 ---
 title: Mapa da campanha
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # Mapa da campanha <!-- #campaign-map -->
@@ -25,7 +25,7 @@ O mapa das 22 províncias da campanha Fazedor de reis, com um painel ao lado. Es
 
 ## Começar em pausa <!-- #start-paused -->
 
-A opção acima de Iniciar, desligada de início. Ligada: a província espera depois de carregar até você pressionar a tecla de pausa (P); assim, você pode olhar em volta e dar as primeiras ordens com calma. O curto nível cinematográfico de uma província não fica em pausa. É a mesma opção da sala de escaramuça; veja [Começar em pausa](skirmish/settings.md#start-paused).
+A opção acima de Iniciar, desligada de início. Ligada: a província espera depois de carregar até você pressionar a tecla de pausa (P); assim, você pode olhar em volta e dar as primeiras ordens com calma. Se a província abrir com uma janela de texto, clique primeiro no OK dela: até lá, P não faz nada. O curto nível cinematográfico de uma província não fica em pausa. É a mesma opção da sala de escaramuça; veja [Começar em pausa](skirmish/settings.md#start-paused).
 
 ## Iniciar <!-- #start -->
 
