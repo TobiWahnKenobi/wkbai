@@ -278,6 +278,17 @@ void SpaceChinese(Pieces& pieces)
 	}
 }
 
+// a title, a date, a type or a cause: told without finish()
+std::string Spaced(std::string s)
+{
+	if (!HasRules("chinese"))
+		return s;
+	Pieces one;
+	one.push_back({ std::move(s) });
+	SpaceChinese(one);
+	return one[0].text;
+}
+
 // ---- telling one event
 
 struct Teller {
@@ -474,7 +485,8 @@ void Append(Pieces& out, Pieces sentence)
 {
 	if (sentence.empty())
 		return;
-	if (!out.empty() && !LineBreak::Wide(LineBreak::Last(out.back().text))) // (no space behind the Chinese full stop)
+	const uint32_t last = out.empty() ? 0 : LineBreak::Last(out.back().text);
+	if (!out.empty() && !LineBreak::Wide(last) && !(last == 0x201D && HasRules("chinese"))) // (no space behind the Chinese full stop)
 		out.push_back({ " " });
 	out.insert(out.end(), sentence.begin(), sentence.end());
 }
@@ -861,7 +873,7 @@ std::string ChronicleNarrator::title(const GameChronicle::Event& e, bool atSea)
 	v["PLACE"] = PlaceFact(e.place);
 	// (a hero's name, or a settlement)
 	v["WHAT"] = e.kind == GC::Kind::Fallen ? UnitName(e.what) : Fact(Text(e.what), "WHAT", { SettlementWord(e.what) });
-	return t.word("TITLE", v, { kind });
+	return Spaced(t.word("TITLE", v, { kind }));
 }
 
 std::string ChronicleNarrator::playerName(const std::string& name)
@@ -871,7 +883,7 @@ std::string ChronicleNarrator::playerName(const std::string& name)
 		return name;
 	static const GC::Event none{};
 	Teller t(none);
-	return Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0)));
+	return Spaced(Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0))));
 }
 
 std::string ChronicleNarrator::unitName(const std::string& name)
@@ -881,7 +893,7 @@ std::string ChronicleNarrator::unitName(const std::string& name)
 		return name;
 	static const GC::Event none{};
 	Teller t(none);
-	return plain(t.tell(UnitName(name), std::string(), 0));
+	return Spaced(plain(t.tell(UnitName(name), std::string(), 0)));
 }
 
 std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string& kind, const News& n)
@@ -965,7 +977,7 @@ std::string ChronicleNarrator::typeName(const std::string& type, int count)
 	Fact f = Type(type);
 	if (count != 1 && g_book->has("TYPES." + type))
 		f.lemma = "TYPES";
-	return plain(t.tell(f, std::string(), 0));
+	return Spaced(plain(t.tell(f, std::string(), 0)));
 }
 
 std::string ChronicleNarrator::causeName(const std::string& extra)
@@ -977,7 +989,7 @@ std::string ChronicleNarrator::causeName(const std::string& extra)
 	const std::string tag = CauseTag(extra, killer);
 	Fact f = Extra(extra, tag);
 	f.with = std::make_shared<Vars>(Vars{ { "KILLER", Killer(t, killer) } });
-	return plain(t.tell(f, std::string(), 0));
+	return Spaced(plain(t.tell(f, std::string(), 0)));
 }
 
 void ChronicleNarrator::Context::fromSettings(const EnvironmentSettings& env, bool active)
@@ -1008,7 +1020,7 @@ std::string ChronicleNarrator::dateLine(float time, const Context& c)
 		v["TOD"] = Fact(Text(t.word("CAL_TOD", {}, { TodTag(cal.hour) })));
 		s = t.word("DATELINE", v, { c.seasons ? (c.dayNight ? "season-tod" : "season") : "day-tod" });
 	}
-	return s.empty() ? std::string(clock) : s + "  (" + clock + ")";
+	return s.empty() ? std::string(clock) : Spaced(s) + "  (" + clock + ")";
 }
 
 std::string ChronicleNarrator::plain(const std::vector<Piece>& pieces)

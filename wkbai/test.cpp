@@ -10084,6 +10084,12 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::title(events[0]) == "Batalla de Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
+	if (ChronicleNarrator::load("zh-CN")) {
+		check(ChronicleNarrator::title(events[0]) == "Nen Hithoel \xE4\xB9\x8B\xE6\x88\x98", "Chinese: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "\xE9\x95\xBF\xE7\x9F\x9B\xE5\x85\xB5", "Chinese: " + ChronicleNarrator::typeName("Spearman", 3));
+		check(ChronicleNarrator::causeName("drowned in the tide") == "\xE8\xA2\xAB\xE6\xBD\xAE\xE6\xB0\xB4\xE6\xB7\xB9\xE6\xAD\xBB", "Chinese: " + ChronicleNarrator::causeName("drowned in the tide"));
+		check(ChronicleNarrator::dateLine(1900.0f, ctx).rfind("1000 \xE5\xB9\xB4\xE5\x86\xAC", 0) == 0, "Chinese: " + ChronicleNarrator::dateLine(1900.0f, ctx));
+	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
 }

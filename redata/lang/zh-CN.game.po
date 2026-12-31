@@ -7442,7 +7442,7 @@ msgstr "初始黄金"
 #, machine
 msgctxt "e978a503476c34b0"
 msgid "FRONT_END_SETTINGS_START_WOOD"
-msgstr "初始木材"
+msgstr "初始材料"
 
 #, machine
 msgctxt "126efc4e8707a543"

@@ -1,0 +1,1568 @@
+# wkbai - 时间线编年史，简体中文 (interface/ChronicleNarrator). 为 wkbai 而写，与本项目其余部分一样采用 GPL-3 许可。
+# 由机器撰写，尚未经人审阅：欢迎指正。
+# 游戏启动时读取本文件；格式说明见 english.txt 开头。
+#
+# 句子是自己写的，不是逐句翻译。修改之前要知道的：
+# - “@RULES = chinese”：汉字与拉丁字母、数字之间的空格由游戏自动加上，句号之后也不加空格。因此书中 {PLACE}、
+#   {UNIT}、{SIDE} 和数字两边一律不写空格。例外：一个链接内部的文字（玩家名、英雄名）游戏不会去碰，
+#   空格要自己写，见 @NUMBERED_PLAYER、@BARBARIANS、@BYNAME.daughter-of、@NAMED.nth。
+# - 标点一律全角，引号用“ ”，人名之间用·。每句以。结尾，不要以 ” 结尾（游戏会在 ” 后面加空格）。
+# - {DATE} 是句首的时间短语，后面总跟着逗号（“{DATE}，……”）。date.* 中的每一种写法都必须能放在任何一句之前：
+#   不写“当……时”，末尾不加标点。
+# - 词没有单复数、性、格。只有三种词形：
+#     {N:两}      数字后面跟量词时用（两名、两人；其余与原数相同）。十二以内用汉字，更大的仍是数字。
+#     {PLACE:在}  “在 Ergor”；地方没有名字时是“在荒野之中”之类。{PLACE} 单用时，没有名字的是“无名之地”。
+#     {PLACE:题} {PLACE:海}  只用于标题。
+# - 量词：战士用“名”，折损的人数用“人”（攻城器械也可能算在内，所以不写“名士兵”）。只知道兵种的单位，
+#   量词由 @GENDER.<兵种> 的拉丁标记决定：ming 名、wei 位、jia 架、liang 辆、men 门、zuo 座、mei 枚、sou 艘、
+#   tou 头、zhi 只、tiao 条、zun 尊、dui 支，对应 @UNIT.unnamed-<标记>。
+# - {UNIT} 可能是英雄（“勇者”Sigurd）、战船（“海鹰”号）或器械（一架重力抛石机）：动词要三者都说得通，不用“他”“她”。
+# - 英雄：绰号加引号放在名字前面，名字保留拉丁字母。法语、瑞典语、丹麦语的姓氏绰号原样不动。
+# - 一方可能是一位将领（阿托斯国王）、一支军队（速攻军）、一名玩家（Tobi）或一群百姓：不写“{SIDE}军中”，写“{SIDE}麾下”
+#   “{SIDE}一方”。{SIDES} 可能是一方、两方或更多：不写“双方”。
+# - {TYPE_CLAUSE}、{CAUSE_CLAUSE} 自带前面的逗号，也可能什么都没有。
+
+# ---------------------------------------------------------------- 语法
+
+@RULES = chinese
+
+@NUM.0 = 零
+@NUM.1 = 一
+@NUM.2 = 二
+@NUM:两.2 = 两
+@NUM.3 = 三
+@NUM.4 = 四
+@NUM.5 = 五
+@NUM.6 = 六
+@NUM.7 = 七
+@NUM.8 = 八
+@NUM.9 = 九
+@NUM.10 = 十
+@NUM.11 = 十一
+@NUM.12 = 十二
+
+# (开战第三日，开战第 21 日)
+@ORD.1 = 第一
+@ORD.2 = 第二
+@ORD.3 = 第三
+@ORD.4 = 第四
+@ORD.5 = 第五
+@ORD.6 = 第六
+@ORD.7 = 第七
+@ORD.8 = 第八
+@ORD.9 = 第九
+@ORD.10 = 第十
+@ORD.11 = 第十一
+@ORD.12 = 第十二
+@ORD = 第{IT}
+
+@LIST_MORE = {A}、{B}
+@LIST_LAST = {A}和{B}
+
+@PLAYER.none = 当地百姓
+@PLAYER.settlers = 一支拓荒队
+@PLAYER.sides = 交战各方
+# (蛮族的玩家在地图里叫 Baresark Player)
+@BARBARIANS = {NAME} 部落
+@PLAYER.first-baresark-部落 = 狂战士部落
+@NUMBERED_PLAYER = 玩家 {N}
+
+@UNIT.late = 已故的{IT}
+@UNIT.lost = 一位佚名勇士
+@UNIT.unnamed-ming = 一名{IT}
+@UNIT.unnamed-wei = 一位{IT}
+@UNIT.unnamed-jia = 一架{IT}
+@UNIT.unnamed-liang = 一辆{IT}
+@UNIT.unnamed-men = 一门{IT}
+@UNIT.unnamed-zuo = 一座{IT}
+@UNIT.unnamed-mei = 一枚{IT}
+@UNIT.unnamed-sou = 一艘{IT}
+@UNIT.unnamed-tou = 一头{IT}
+@UNIT.unnamed-zhi = 一只{IT}
+@UNIT.unnamed-tiao = 一条{IT}
+@UNIT.unnamed-zun = 一尊{IT}
+@UNIT.unnamed-dui = 一支{IT}
+@UNIT.unnamed = 一个“{IT}”
+# (“被阿托斯麾下一架攻城锤和 Tobi 麾下‘勇者’Sigurd 夷为平地”)
+@RAZER = {SIDE}麾下{UNIT}
+@KILLER.owned = {SIDE}麾下{UNIT}
+@KILLER.type = {UNIT}
+@NAMED = {EPITHET}{GIVEN}
+@NAMED.nth = {EPITHET}{GIVEN} {N}
+
+# 英雄的绰号 (redata/names)；f-：女子的。法语绰号原样不动
+@EPITHET.the-Valiant = “勇者”
+@EPITHET.the-Bold = “大胆”
+@EPITHET.the-Brave = “勇敢者”
+@EPITHET.the-Steadfast = “坚定者”
+@EPITHET.the-Unbowed = “不屈者”
+@EPITHET.the-Fearless = “无畏者”
+@EPITHET.the-Stalwart = “磐石”
+@EPITHET.the-Hardy = “硬骨头”
+@EPITHET.the-Doughty = “骁勇者”
+@EPITHET.the-Unyielding = “寸步不让”
+@EPITHET.the-Dauntless = “无惧者”
+@EPITHET.the-Grim = “冷面”
+@EPITHET.the-Red = “赤红”
+@EPITHET.the-Strong = “大力士”
+@EPITHET.the-Swift = “飞毛腿”
+@EPITHET.the-Wise = “智者”
+@EPITHET.the-Just = “公正者”
+@EPITHET.the-Proud = “骄傲者”
+@EPITHET.the-Iron-Handed = “铁腕”
+@EPITHET.the-Victorious = “常胜者”
+@EPITHET.the-Undaunted = “不惧者”
+@EPITHET.the-Resolute = “果决者”
+@EPITHET.the-Stout = “壮汉”
+@EPITHET.f-the-Stout = “健妇”
+@EPITHET.the-Keen = “明眼人”
+@EPITHET.the-Stern = “严厉者”
+@EPITHET.the-Indomitable = “不可征服者”
+@EPITHET.the-Unshaken = “不动如山”
+@EPITHET.the-Tireless = “不知疲倦”
+@EPITHET.the-Hardened = “百炼者”
+@EPITHET.the-Relentless = “穷追不舍”
+@EPITHET.the-Unbending = “宁折不弯”
+@EPITHET.the-Watchful = “警醒者”
+@EPITHET.the-Iron = “铁人”
+@EPITHET.f-the-Iron = “铁娘子”
+@EPITHET.the-Defiant = “不服管”
+@EPITHET.the-Undefeated = “不败者”
+@EPITHET.the-Unflinching = “面不改色”
+@EPITHET.the-Mighty = “强者”
+@EPITHET.the-Unbroken = “百折不挠”
+@EPITHET.the-Shieldbearer = “持盾者”
+@EPITHET.the-Wolf = “狼”
+@EPITHET.f-the-Wolf = “母狼”
+@EPITHET.the-Avenger = “复仇者”
+@EPITHET.the-Berserk = “狂战士”
+@EPITHET.the-Hammer = “铁锤”
+@EPITHET.the-Lion-of-the-North = “北方雄狮”
+@EPITHET.f-the-Lion-of-the-North = “北方母狮”
+@EPITHET.Oakheart = “橡树之心”
+@EPITHET.Oak-Heart = “橡树之心”
+@EPITHET.Ironhand = “铁手”
+@EPITHET.Iron-Shield = “铁盾”
+@EPITHET.Frost-Heart = “霜心”
+@EPITHET.Stone-Fist = “石拳”
+@EPITHET.Bear-Slayer = “屠熊者”
+@EPITHET.Wolf-Bane = “狼之克星”
+@EPITHET.Pike-Wall = “枪墙”
+@EPITHET.Storm-Shield = “风暴之盾”
+@EPITHET.Spear-Breaker = “断矛者”
+@EPITHET.Winter-Born = “凛冬之子”
+@EPITHET.f-Winter-Born = “凛冬之女”
+@EPITHET.Snow-Wolf = “雪狼”
+@EPITHET.Battle-Wolf = “战狼”
+@EPITHET.Shield-Breaker = “破盾者”
+@EPITHET.Sword-Storm = “剑之风暴”
+@EPITHET.Raven-Feeder = “喂鸦者”
+@EPITHET.Bone-Crusher = “碎骨者”
+@EPITHET.Helm-Splitter = “劈盔者”
+@EPITHET.Wolf-Heart = “狼心”
+@EPITHET.Iron-Fist = “铁拳”
+@EPITHET.Storm-Bringer = “唤风暴者”
+@EPITHET.Bear-Hand = “熊掌”
+@EPITHET.Axe-Bearer = “持斧者”
+@EPITHET.Byrnie-Breaker = “裂甲者”
+@EPITHET.Doom-Bringer = “末日使者”
+@EPITHET.Oak-Shield = “橡木盾”
+@EPITHET.Steel-Heart = “钢铁之心”
+@EPITHET.Spear-Storm = “矛之风暴”
+
+# 与生俱来的姓氏绰号 (redata/names)；瑞典语、丹麦语、法语的原样不动。籍贯写成“肯特人”，不写“肯特的”
+@BYNAME.daughter-of = “{REST} 之女”
+@BYNAME.the-Icelander = “冰岛人”
+@BYNAME.of-Mercia = “麦西亚人”
+@BYNAME.of-Wessex = “威塞克斯人”
+@BYNAME.of-Kent = “肯特人”
+@BYNAME.of-York = “约克人”
+@BYNAME.of-Lincoln = “林肯人”
+@BYNAME.of-Winchester = “温彻斯特人”
+@BYNAME.of-Durham = “达勒姆人”
+@BYNAME.of-Ely = “伊利人”
+@BYNAME.of-Sussex = “苏塞克斯人”
+@BYNAME.of-Northumbria = “诺森布里亚人”
+@BYNAME.of-Chester = “切斯特人”
+@BYNAME.of-Wareham = “韦勒姆人”
+@BYNAME.of-Dorchester = “多切斯特人”
+@BYNAME.of-Hereford = “赫里福德人”
+@BYNAME.of-Bamburgh = “班堡人”
+@BYNAME.atte-Wood = “林边人”
+@BYNAME.atte-Brook = “溪边人”
+@BYNAME.atte-Hill = “山坡人”
+@BYNAME.atte-Well = “井边人”
+@BYNAME.atte-Ford = “渡口人”
+@BYNAME.Smith = “铁匠”
+@BYNAME.Fletcher = “箭匠”
+@BYNAME.Bowyer = “弓匠”
+@BYNAME.Archer = “弓箭手”
+@BYNAME.Ward = “看守”
+@BYNAME.Fowler = “捕鸟人”
+@BYNAME.Hunter = “猎人”
+@BYNAME.Mason = “石匠”
+@BYNAME.Carter = “车夫”
+@BYNAME.Thatcher = “茅屋匠”
+@BYNAME.Reeve = “庄头”
+@BYNAME.Miller = “磨坊主”
+@BYNAME.Baker = “面包师”
+@BYNAME.Turner = “旋木匠”
+@BYNAME.Wainwright = “造车匠”
+@BYNAME.Underwood = “矮林”
+@BYNAME.Blackwood = “黑林”
+@BYNAME.Strongarm = “壮臂”
+@BYNAME.Whitehead = “白头”
+@BYNAME.Crookback = “驼背”
+@BYNAME.Grey = “灰发”
+@BYNAME.Brown = “褐发”
+@BYNAME.White = “白脸”
+@BYNAME.Little = “小个子”
+@BYNAME.Long = “高个子”
+@BYNAME.Strong = “壮实”
+@BYNAME.Swift = “快腿”
+@BYNAME.Ironside = “铁肋”
+@BYNAME.Flatnose = “塌鼻子”
+@BYNAME.Broadshoulder = “宽肩膀”
+@BYNAME.Longbeard = “长胡子”
+@BYNAME.f-Longbeard = “长辫子”
+@BYNAME.Redbeard = “红胡子”
+@BYNAME.f-Redbeard = “红头发”
+@BYNAME.Silkbeard = “丝须”
+@BYNAME.f-Silkbeard = “丝发”
+@BYNAME.Crow-Bone = “鸦骨”
+@BYNAME.Hawk-Eye = “鹰眼”
+@BYNAME.Wry-Neck = “歪脖子”
+@BYNAME.Woodcarver = “木雕匠”
+@BYNAME.Sea-Farer = “航海者”
+@BYNAME.Stone-Arm = “石臂”
+@BYNAME.Grey-Cloak = “灰斗篷”
+@BYNAME.Fair-Cheek = “俏脸颊”
+@BYNAME.of-Hladir = “赫拉迪尔人”
+@BYNAME.of-Jæren = “耶伦人”
+@BYNAME.of-Hördaland = “霍达兰人”
+@BYNAME.of-Orkney = “奥克尼人”
+@BYNAME.of-the-Faroes = “法罗人”
+@BYNAME.of-Borg = “博尔格人”
+@BYNAME.of-Vík = “维克人”
+@BYNAME.of-Hedeby = “海泽比人”
+@BYNAME.of-Birka = “比尔卡人”
+@BYNAME.of-Uppsala = “乌普萨拉人”
+@BYNAME.of-Nidaros = “尼达罗斯人”
+@BYNAME.of-Sogn = “松恩人”
+@BYNAME.of-Halogaland = “哈洛加兰人”
+@BYNAME.of-Breidafjord = “布雷达峡湾人”
+@BYNAME.of-Skåne = “斯科讷人”
+@BYNAME.of-Uppland = “乌普兰人”
+@BYNAME.of-Gotland = “哥得兰人”
+@BYNAME.of-Själland = “西兰人”
+@BYNAME.of-Fyn = “菲英人”
+@BYNAME.of-Jylland = “日德兰人”
+@BYNAME.of-Småland = “斯莫兰人”
+@BYNAME.of-Värmland = “韦姆兰人”
+@BYNAME.of-Bergen = “卑尔根人”
+@BYNAME.of-Ribe = “里伯人”
+@BYNAME.of-Roskilde = “罗斯基勒人”
+@BYNAME.of-Lund = “隆德人”
+@BYNAME.of-Visby = “维斯比人”
+@BYNAME.of-Turku = “图尔库人”
+@BYNAME.of-Häme = “海梅人”
+@BYNAME.of-Karelia = “卡累利阿人”
+@BYNAME.of-Viborg = “维堡人”
+@BYNAME.of-Kalmar = “卡尔马人”
+@BYNAME.of-Oslo = “奥斯陆人”
+
+# 船名 (redata/names)；法语和北欧语言的原样不动
+@NAMED.ship-nth = {NAME} {N}
+@SHIP.Sea-Hawk = “海鹰”号
+@SHIP.Wavecutter = “破浪”号
+@SHIP.Gull = “海鸥”号
+@SHIP.Swan = “天鹅”号
+@SHIP.Saint-Edmund = “圣埃德蒙”号
+@SHIP.Mary = “玛丽”号
+@SHIP.Saint-George = “圣乔治”号
+@SHIP.Falcon = “猎鹰”号
+@SHIP.Swallow = “燕子”号
+@SHIP.Rose = “玫瑰”号
+@SHIP.Unicorn = “独角兽”号
+@SHIP.Lion = “雄狮”号
+@SHIP.Lady-of-Kent = “肯特夫人”号
+@SHIP.Merlin = “灰背隼”号
+@SHIP.Kestrel = “红隼”号
+@SHIP.Seahorse = “海马”号
+@SHIP.Tern = “燕鸥”号
+@SHIP.Cormorant = “鸬鹚”号
+@SHIP.Heron = “苍鹭”号
+@SHIP.Saint-Cuthbert = “圣卡思伯特”号
+@SHIP.Saint-Nicholas = “圣尼古拉”号
+@SHIP.Trinity = “三一”号
+@SHIP.Good-Hope = “好望”号
+@SHIP.Fortune = “幸运”号
+@SHIP.Thunderer = “雷霆”号
+@SHIP.Godspeed = “一路顺风”号
+@SHIP.Seaflower = “海花”号
+@SHIP.Whitewing = “白翼”号
+@SHIP.Storm-Petrel = “暴风海燕”号
+@SHIP.Saint-Michael = “圣米迦勒”号
+@SHIP.Long-Serpent = “长蛇”号
+@SHIP.Sea-Stallion = “海上骏马”号
+@SHIP.Wave-Wolf = “浪中之狼”号
+@SHIP.Raven = “渡鸦”号
+@SHIP.Crane = “白鹤”号
+@SHIP.Sea-Bear = “海熊”号
+@SHIP.Storm-Wing = “风暴之翼”号
+@SHIP.Grey-Goose = “灰雁”号
+@SHIP.Surf-Strider = “踏浪”号
+@SHIP.Fjord-Hart = “峡湾雄鹿”号
+@SHIP.Whale-Road = “鲸之路”号
+@SHIP.Gold-Mane = “金鬃”号
+@SHIP.Iron-Beard = “铁胡子”号
+@SHIP.Sea-Eagle = “海雕”号
+@SHIP.Ice-Wolf = “冰狼”号
+@SHIP.Mist-Rider = “雾中骑手”号
+@SHIP.Foam-Biter = “噬沫”号
+@SHIP.Wind-Steed = “风之骏马”号
+@SHIP.Elk = “驼鹿”号
+@SHIP.Black-Swan = “黑天鹅”号
+@SHIP.Sea-Snake = “海蛇”号
+@SHIP.Red-Serpent = “赤蛇”号
+@SHIP.Spray-Hawk = “浪花之鹰”号
+@SHIP.Oar-Lord = “桨之王”号
+@SHIP.Skerry-Wolf = “礁石之狼”号
+@SHIP.Tide-Hound = “逐潮猎犬”号
+
+@PLACE.none = 无名之地
+@PLACE:在 = 在{IT}
+@PLACE:在.none = 在荒野之中 | 在一处无名之地 | 在人迹罕至之处
+@PLACE:题 = {IT}
+@PLACE:题.none = 荒野
+@PLACE:海 = {IT}附近
+@PLACE:海.none = 近岸
+@DATE.none = 某日
+
+# (接在英雄后面，单独成一小句)
+@KILLS_PHRASE.0 = 还没来得及放倒一个敌人 | 手上还没有一条敌人的性命
+@KILLS_PHRASE.1 = 生前只斩获一名敌人 | 平生战绩仅止一人
+@KILLS_PHRASE = 生前击倒{IT:两}名敌人 | 账上记着{IT:两}条敌人的性命 | 生前送走了{IT:两}名敌人
+@N_FOES = {IT:两}名{FOE_WORD}
+@FOE = 敌人 | 对手
+@FOES = 敌人 | 对手
+@CAUSE_CLAUSE = ，{IT}
+@TYPE_CLAUSE = ，{IT}
+@LOSS = {SIDE}一方{N:两}人
+
+# 屏幕公告与录像事件记录，每条一句。建筑没有量词：“建成农场、弓箭手 12”这样一律可用
+@NEWS.fight = {TITLE}
+@NEWS.fight-sides = {TITLE}：{SIDES}投入战斗{SIZE}
+@NEWS.over = {TITLE}结束。{LOSSES}
+@NEWS.founded = {SIDE}{PLACE:在}建立了{A_SETTLEMENT}
+@NEWS.settlement-lost = {SIDE}{PLACE:在}失去了{A_SETTLEMENT}
+@NEWS.built = {SIDE}{PLACE:在}建成：{THINGS}
+@NEWS.lost = {SIDE}{PLACE:在}失去：{THINGS}
+@NEWS.captured = {SIDE}{PLACE:在}占领了{OTHER}的{THING}
+@NEWS.trained = {SIDE}训练完成：{THINGS}
+@NEWS.trained-more = {SIDE}训练完成：{THINGS}等
+@NEWS.defeated = {SIDE}已被击败
+@NEWS.hero = {UNIT}已击杀{N}名敌人，从此人称{NEW_NAME}
+@NEWS.fallen = {UNIT}{KILLS}{PLACE:在}倒下了{CAUSE_CLAUSE}
+@NEWS_SIZE = （参战{N}人）
+@NEWS_LOSS = {SIDE}损失{N}人
+@NEWS_KILLS = （击杀{N}）
+@THING.one = {TYPE}
+@THING = {TYPES}{N}
+
+@TITLE.battle = {PLACE:题}之战
+@TITLE.seabattle = {PLACE:海}海战
+@TITLE.siege = {PLACE:题}围城战
+@TITLE.raid = {PLACE:题}遭袭
+@TITLE.founded = {PLACE:题}{WHAT}建立
+@TITLE.destroyed = {PLACE:题}{WHAT}覆灭
+@TITLE.fallen = {WHAT}殒命{PLACE:题}
+@DATELINE.season-tod = {YEAR}年{SEASON}，{TOD}
+@DATELINE.season = {YEAR}年{SEASON}
+@DATELINE.day-tod = 第{DAY}日，{TOD}
+@CAL_SEASON.spring = 春
+@CAL_SEASON.summer = 夏
+@CAL_SEASON.autumn = 秋
+@CAL_SEASON.winter = 冬
+@CAL_TOD.dawn = 黎明
+@CAL_TOD.morning = 上午
+@CAL_TOD.noon = 正午
+@CAL_TOD.afternoon = 下午
+@CAL_TOD.dusk = 黄昏
+@CAL_TOD.night = 夜晚
+
+# ---------------------------------------------------------------- 聚落
+
+@SETTLEMENT.village = 村庄
+@A_SETTLEMENT.village = 一座村庄
+@WHAT.village = 村庄
+@SETTLEMENT.fortified village = 设防村庄
+@A_SETTLEMENT.fortified village = 一座设防村庄
+@WHAT.fortified village = 设防村庄
+@SETTLEMENT.manor = 庄园
+@A_SETTLEMENT.manor = 一座庄园
+@WHAT.manor = 庄园
+@SETTLEMENT.keep = 城堡主楼
+@A_SETTLEMENT.keep = 一座城堡主楼
+@WHAT.keep = 城堡主楼
+@SETTLEMENT.castle = 城堡
+@A_SETTLEMENT.castle = 一座城堡
+@WHAT.castle = 城堡
+@SETTLEMENT.palace = 宫殿
+@A_SETTLEMENT.palace = 一座宫殿
+@WHAT.palace = 宫殿
+@SETTLEMENT.abbey = 修道院
+@A_SETTLEMENT.abbey = 一座修道院
+@WHAT.abbey = 修道院
+@SETTLEMENT.settlement = 聚落
+@A_SETTLEMENT.settlement = 一处聚落
+@WHAT.settlement = 聚落
+@SETTLEMENT.barbarian settlement = 蛮族聚落
+@A_SETTLEMENT.barbarian settlement = 一处蛮族聚落
+@WHAT.barbarian settlement = 蛮族聚落
+@SETTLEMENT.new city = 新城
+@A_SETTLEMENT.new city = 一座新城
+@WHAT.new city = 新城
+# (书中没有的)
+@SETTLEMENT = “{IT}”聚落
+@A_SETTLEMENT = 一处“{IT}”聚落
+
+# ---------------------------------------------------------------- 单位：量词与名称（TYPES 与 TYPE 相同，但两者都要有）
+
+@TYPE.none = 战士
+@GENDER.Arch Druid = ming
+@TYPE.Arch Druid = 大德鲁伊
+@TYPES.Arch Druid = 大德鲁伊
+@GENDER.Archer = ming
+@TYPE.Archer = 弓箭手
+@TYPES.Archer = 弓箭手
+@GENDER.Arrow Boat = sou
+@TYPE.Arrow Boat = 海盗船
+@TYPES.Arrow Boat = 海盗船
+@GENDER.Barbarian = ming
+@TYPE.Barbarian = 蛮族战士
+@TYPES.Barbarian = 蛮族战士
+@GENDER.Battering Ram = jia
+@TYPE.Battering Ram = 攻城锤
+@TYPES.Battering Ram = 攻城锤
+@GENDER.Behemoth = tou
+@TYPE.Behemoth = 贝希摩斯巨兽
+@TYPES.Behemoth = 贝希摩斯巨兽
+@GENDER.Bishop = ming
+@TYPE.Bishop = 主教
+@TYPES.Bishop = 主教
+@GENDER.Bombard = men
+@TYPE.Bombard = 射石炮
+@TYPES.Bombard = 射石炮
+@GENDER.Bombard Boat = sou
+@TYPE.Bombard Boat = 加莱塞战船
+@TYPES.Bombard Boat = 加莱塞战船
+@GENDER.Captive = ming
+@TYPE.Captive = 俘虏
+@TYPES.Captive = 俘虏
+@GENDER.Cart = liang
+@TYPE.Cart = 马车
+@TYPES.Cart = 马车
+@GENDER.Cart sans Rider = liang
+@TYPE.Cart sans Rider = 马车
+@TYPES.Cart sans Rider = 马车
+@GENDER.Celestial Archer = ming
+@TYPE.Celestial Archer = 帝国弓箭手
+@TYPES.Celestial Archer = 帝国弓箭手
+@GENDER.Celestial Hero = wei
+@TYPE.Celestial Hero = 帝国英雄
+@TYPES.Celestial Hero = 帝国英雄
+@GENDER.Celestial Knight = ming
+@TYPE.Celestial Knight = 帝国骑士
+@TYPES.Celestial Knight = 帝国骑士
+@GENDER.Cog = sou
+@TYPE.Cog = 柯克船
+@TYPES.Cog = 柯克船
+@GENDER.Explosive Cart = liang
+@TYPE.Explosive Cart = 炸药车
+@TYPES.Explosive Cart = 炸药车
+@GENDER.Explosive Mine = mei
+@TYPE.Explosive Mine = 炸药地雷
+@TYPES.Explosive Mine = 炸药地雷
+@GENDER.Fire Boat = sou
+@TYPE.Fire Boat = 火船
+@TYPES.Fire Boat = 火船
+@GENDER.Gibbering Horde = dui
+@TYPE.Gibbering Horde = 呓语魔群
+@TYPES.Gibbering Horde = 呓语魔群
+@GENDER.Gold Elemental Large = zun
+@TYPE.Gold Elemental Large = 金元素
+@TYPES.Gold Elemental Large = 金元素
+@GENDER.Gunner = ming
+@TYPE.Gunner = 火枪手
+@TYPES.Gunner = 火枪手
+@GENDER.Gunner Bayonet = ming
+@TYPE.Gunner Bayonet = 刺刀火枪手
+@TYPES.Gunner Bayonet = 刺刀火枪手
+@GENDER.Gunner Bayonet Without Bayonet = ming
+@TYPE.Gunner Bayonet Without Bayonet = 火枪手
+@TYPES.Gunner Bayonet Without Bayonet = 火枪手
+@GENDER.Heavy Horseman = ming
+@TYPE.Heavy Horseman = 战斗骑手
+@TYPES.Heavy Horseman = 战斗骑手
+@GENDER.Heavy Horseman Upgrade = ming
+@TYPE.Heavy Horseman Upgrade = 战争骑手
+@TYPES.Heavy Horseman Upgrade = 战争骑手
+@GENDER.Hero Pagan = wei
+@TYPE.Hero Pagan = 异教英雄
+@TYPES.Hero Pagan = 异教英雄
+@GENDER.Hero Technological = wei
+@TYPE.Hero Technological = 文艺复兴英雄
+@TYPES.Hero Technological = 文艺复兴英雄
+@GENDER.High Priestess = ming
+@TYPE.High Priestess = 大女祭司
+@TYPES.High Priestess = 大女祭司
+@GENDER.Horde Spewer = zhi
+@TYPE.Horde Spewer = 蜘蛛恶魔
+@TYPES.Horde Spewer = 蜘蛛恶魔
+@GENDER.Infernal Engine = tiao
+@TYPE.Infernal Engine = 死亡蠕龙
+@TYPES.Infernal Engine = 死亡蠕龙
+@GENDER.Inquisitor = ming
+@TYPE.Inquisitor = 审判官
+@TYPES.Inquisitor = 审判官
+@GENDER.Javelineer = ming
+@TYPE.Javelineer = 标枪手
+@TYPES.Javelineer = 标枪手
+@GENDER.Knight = ming
+@TYPE.Knight = 骑士
+@TYPES.Knight = 骑士
+@GENDER.Man at Arms = ming
+@TYPE.Man at Arms = 帝国长枪兵
+@TYPES.Man at Arms = 帝国长枪兵
+@GENDER.Mangonel = jia
+@TYPE.Mangonel = 投石车
+@TYPES.Mangonel = 投石车
+@GENDER.Mangonel Boat = sou
+@TYPE.Mangonel Boat = 卡拉克帆船
+@TYPES.Mangonel Boat = 卡拉克帆船
+@GENDER.Mercenary = ming
+@TYPE.Mercenary = 雇佣兵
+@TYPES.Mercenary = 雇佣兵
+@GENDER.Merchant = ming
+@TYPE.Merchant = 商人
+@TYPES.Merchant = 商人
+@GENDER.Militia = ming
+@TYPE.Militia = 民兵
+@TYPES.Militia = 民兵
+@GENDER.Monastic Knight = ming
+@TYPE.Monastic Knight = 圣战士
+@TYPES.Monastic Knight = 圣战士
+@GENDER.Monk = ming
+@TYPE.Monk = 修士
+@TYPES.Monk = 修士
+@GENDER.Mounted Hand Gunner = ming
+@TYPE.Mounted Hand Gunner = 龙骑兵
+@TYPES.Mounted Hand Gunner = 龙骑兵
+@GENDER.Mounted Spearman = ming
+@TYPE.Mounted Spearman = 侍从骑兵
+@TYPES.Mounted Spearman = 侍从骑兵
+@GENDER.Multiplayer Trebuchet = jia
+@TYPE.Multiplayer Trebuchet = 重力抛石机
+@TYPES.Multiplayer Trebuchet = 重力抛石机
+@GENDER.Pagan Archer = ming
+@TYPE.Pagan Archer = 黎明女猎手
+@TYPES.Pagan Archer = 黎明女猎手
+@GENDER.Pagan Archer Upgrade = ming
+@TYPE.Pagan Archer Upgrade = 太阳女猎手
+@TYPES.Pagan Archer Upgrade = 太阳女猎手
+@GENDER.Pagan Mounted Bowoman = ming
+@TYPE.Pagan Mounted Bowoman = 骑马女猎手
+@TYPES.Pagan Mounted Bowoman = 骑马女猎手
+@GENDER.Pagan Pikeman = ming
+@TYPE.Pagan Pikeman = 太阳战士
+@TYPES.Pagan Pikeman = 太阳战士
+@GENDER.Pagan Spearwoman = ming
+@TYPE.Pagan Spearwoman = 黎明女战士
+@TYPES.Pagan Spearwoman = 黎明女战士
+@GENDER.Peasant = ming
+@TYPE.Peasant = 农民
+@TYPES.Peasant = 农民
+@GENDER.Peasant Farmer = ming
+@TYPE.Peasant Farmer = 农民
+@TYPES.Peasant Farmer = 农民
+@GENDER.Pikeman = ming
+@TYPE.Pikeman = 甲士
+@TYPES.Pikeman = 甲士
+@GENDER.Pos Peasant = ming
+@TYPE.Pos Peasant = 被附身的农民
+@TYPES.Pos Peasant = 被附身的农民
+@GENDER.Possessed Peasant = ming
+@TYPE.Possessed Peasant = 被附身的农民
+@TYPES.Possessed Peasant = 被附身的农民
+@GENDER.Priest = ming
+@TYPE.Priest = 教士
+@TYPES.Priest = 教士
+@GENDER.Resource Wagon = liang
+@TYPE.Resource Wagon = 资源车
+@TYPES.Resource Wagon = 资源车
+@GENDER.Rock Thrower = tou
+@TYPE.Rock Thrower = 弗摩尔巨怪
+@TYPES.Rock Thrower = 弗摩尔巨怪
+@GENDER.Sapper = ming
+@TYPE.Sapper = 工兵
+@TYPES.Sapper = 工兵
+@GENDER.Scout = ming
+@TYPE.Scout = 侦察骑兵
+@TYPES.Scout = 侦察骑兵
+@GENDER.Siege Tower = zuo
+@TYPE.Siege Tower = 攻城塔
+@TYPES.Siege Tower = 攻城塔
+@GENDER.Siege Tower Open = zuo
+@TYPE.Siege Tower Open = 攻城塔
+@TYPES.Siege Tower Open = 攻城塔
+@GENDER.Spearman = ming
+@TYPE.Spearman = 长矛兵
+@TYPES.Spearman = 长矛兵
+@GENDER.Spy = ming
+@TYPE.Spy = 间谍
+@TYPES.Spy = 间谍
+@GENDER.Stone Elemental Large = zun
+@TYPE.Stone Elemental Large = 石元素
+@TYPES.Stone Elemental Large = 石元素
+@GENDER.Succubus = ming
+@TYPE.Succubus = 魅魔
+@TYPES.Succubus = 魅魔
+@GENDER.Supply Wagon = liang
+@TYPE.Supply Wagon = 补给车
+@TYPES.Supply Wagon = 补给车
+@GENDER.Trebuchet = jia
+@TYPE.Trebuchet = 重力抛石机
+@TYPES.Trebuchet = 重力抛石机
+@GENDER.Trebuchet Limbered = jia
+@TYPE.Trebuchet Limbered = 重力抛石机
+@TYPES.Trebuchet Limbered = 重力抛石机
+@GENDER.Trebuchet Constructing = jia
+@TYPE.Trebuchet Constructing = 重力抛石机
+@TYPES.Trebuchet Constructing = 重力抛石机
+@GENDER.Rocket Launcher = liang
+@TYPE.Rocket Launcher = 火箭发射车
+@TYPES.Rocket Launcher = 火箭发射车
+@GENDER.Rocket Launcher Limbered = liang
+@TYPE.Rocket Launcher Limbered = 火箭发射车
+@TYPES.Rocket Launcher Limbered = 火箭发射车
+@GENDER.Undead Legion = dui
+@TYPE.Undead Legion = 亡灵军团
+@TYPES.Undead Legion = 亡灵军团
+@GENDER.Risen Undead Legion = dui
+@TYPE.Risen Undead Legion = 亡灵军团
+@TYPES.Risen Undead Legion = 亡灵军团
+@GENDER.Vandavar = ming
+@TYPE.Vandavar = 万达瓦蛮族战士
+@TYPES.Vandavar = 万达瓦蛮族战士
+@GENDER.War Elephant = tou
+@TYPE.War Elephant = 帝国战象
+@TYPES.War Elephant = 帝国战象
+@GENDER.Wood Elemental = zun
+@TYPE.Wood Elemental = 木元素
+@TYPES.Wood Elemental = 木元素
+# (建筑，只用于公告)
+@TYPE.Arcanum = 秘术院
+@TYPES.Arcanum = 秘术院
+@TYPE.Armoury = 军械库
+@TYPES.Armoury = 军械库
+@TYPE.Bank = 银行
+@TYPES.Bank = 银行
+@TYPE.Barbarian Generator = 蛮族营地
+@TYPES.Barbarian Generator = 蛮族营地
+@TYPE.Barbarian Hut = 蛮族棚屋
+@TYPES.Barbarian Hut = 蛮族棚屋
+@TYPE.Barbarian Settlement = 蛮族聚落
+@TYPES.Barbarian Settlement = 蛮族聚落
+@TYPE.Barbarian Spawning Post = 蛮族营地
+@TYPES.Barbarian Spawning Post = 蛮族营地
+@TYPE.Barracks Stone = 兵营
+@TYPES.Barracks Stone = 兵营
+@TYPE.Barren Farm = 贫瘠农场
+@TYPES.Barren Farm = 贫瘠农场
+@TYPE.Blacksmith = 铁匠铺
+@TYPES.Blacksmith = 铁匠铺
+@TYPE.Broken Supply Wagon = 损毁的补给车
+@TYPES.Broken Supply Wagon = 损毁的补给车
+@TYPE.Cathedral Stone = 大教堂
+@TYPES.Cathedral Stone = 大教堂
+@TYPE.Celestial Gatehouse Open = 壁垒城门
+@TYPES.Celestial Gatehouse Open = 壁垒城门
+@TYPE.Celestial Tower = 壁垒塔楼
+@TYPES.Celestial Tower = 壁垒塔楼
+@TYPE.Celestial Tower Corner In = 壁垒转角塔楼
+@TYPES.Celestial Tower Corner In = 壁垒转角塔楼
+@TYPE.Celestial Tower Corner Out = 壁垒转角塔楼
+@TYPES.Celestial Tower Corner Out = 壁垒转角塔楼
+@TYPE.Church Stone = 教堂
+@TYPES.Church Stone = 教堂
+@TYPE.City Houses = 城中民居
+@TYPES.City Houses = 城中民居
+@TYPE.Dock Wood = 码头
+@TYPES.Dock Wood = 码头
+@TYPE.Farm Wood = 农场
+@TYPES.Farm Wood = 农场
+@TYPE.Fertile Farm = 肥沃农场
+@TYPES.Fertile Farm = 肥沃农场
+@TYPE.Fortified Village = 设防村庄
+@TYPES.Fortified Village = 设防村庄
+@TYPE.Fountain = 喷泉
+@TYPES.Fountain = 喷泉
+@TYPE.Guildhall Stone = 行会大厅
+@TYPES.Guildhall Stone = 行会大厅
+@TYPE.Hall Of Warriors = 战士大厅
+@TYPES.Hall Of Warriors = 战士大厅
+@TYPE.Hall of Warriors = 战士大厅
+@TYPES.Hall of Warriors = 战士大厅
+@TYPE.Henge Archblock = 巨石阵
+@TYPES.Henge Archblock = 巨石阵
+@TYPE.Henge Destroyed = 被毁的巨石阵
+@TYPES.Henge Destroyed = 被毁的巨石阵
+@TYPE.Market Stall1 = 集市摊位
+@TYPES.Market Stall1 = 集市摊位
+@TYPE.Market Stall2 = 集市摊位
+@TYPES.Market Stall2 = 集市摊位
+@TYPE.Market Stall3 = 集市摊位
+@TYPES.Market Stall3 = 集市摊位
+@TYPE.Maypole = 五月柱
+@TYPES.Maypole = 五月柱
+@TYPE.Michael Statue = 大天使雕像
+@TYPES.Michael Statue = 大天使雕像
+@TYPE.Monastery = 修道院
+@TYPES.Monastery = 修道院
+@TYPE.New City = 新城
+@TYPES.New City = 新城
+@TYPE.Observation Point = 观察点
+@TYPES.Observation Point = 观察点
+@TYPE.Observatory = 天文台
+@TYPES.Observatory = 天文台
+@TYPE.Ruins = 废墟
+@TYPES.Ruins = 废墟
+@TYPE.Rural Tavern = 乡村酒馆
+@TYPES.Rural Tavern = 乡村酒馆
+@TYPE.Sawmill = 锯木厂
+@TYPES.Sawmill = 锯木厂
+@TYPE.Scriptorium = 抄写室
+@TYPES.Scriptorium = 抄写室
+@TYPE.Shop Stone = 商店
+@TYPES.Shop Stone = 商店
+@TYPE.Signpost = 路标
+@TYPES.Signpost = 路标
+@TYPE.Stables = 马厩
+@TYPES.Stables = 马厩
+@TYPE.Standard Farm = 普通农场
+@TYPES.Standard Farm = 普通农场
+@TYPE.Stockade Gatehouse = 木栅栏大门
+@TYPES.Stockade Gatehouse = 木栅栏大门
+@TYPE.Stockade Gatehouse Closed = 木栅栏大门
+@TYPES.Stockade Gatehouse Closed = 木栅栏大门
+@TYPE.Stone Blocks = 石块
+@TYPES.Stone Blocks = 石块
+@TYPE.Tavern Wood = 酒馆
+@TYPES.Tavern Wood = 酒馆
+@TYPE.Technological Gatehouse Closed = 城垛城门
+@TYPES.Technological Gatehouse Closed = 城垛城门
+@TYPE.Technological Gatehouse Open = 城垛城门
+@TYPES.Technological Gatehouse Open = 城垛城门
+@TYPE.Technological Tower Stone = 城垛塔楼
+@TYPES.Technological Tower Stone = 城垛塔楼
+@TYPE.Technological Tower Stone Corner In = 城垛转角塔楼
+@TYPES.Technological Tower Stone Corner In = 城垛转角塔楼
+@TYPE.Technological Tower Stone Corner Out = 城垛转角塔楼
+@TYPES.Technological Tower Stone Corner Out = 城垛转角塔楼
+@TYPE.Training Dummy = 训练假人
+@TYPES.Training Dummy = 训练假人
+@TYPE.Unaligned Gatehouse Closed = 加固城门
+@TYPES.Unaligned Gatehouse Closed = 加固城门
+@TYPE.Unaligned Gatehouse Open = 加固城门
+@TYPES.Unaligned Gatehouse Open = 加固城门
+@TYPE.Unaligned Tower Stone = 加固塔楼
+@TYPES.Unaligned Tower Stone = 加固塔楼
+@TYPE.Unaligned Tower Stone Corner In = 加固转角塔楼
+@TYPES.Unaligned Tower Stone Corner In = 加固转角塔楼
+@TYPE.Unaligned Tower Stone Corner Out = 加固转角塔楼
+@TYPES.Unaligned Tower Stone Corner Out = 加固转角塔楼
+@TYPE.University = 大学
+@TYPES.University = 大学
+@TYPE.Warehouse Stone = 仓库
+@TYPES.Warehouse Stone = 仓库
+@TYPE.Watch Tower = 瞭望塔
+@TYPES.Watch Tower = 瞭望塔
+@TYPE.Wickerman = 柳条人
+@TYPES.Wickerman = 柳条人
+@TYPE.Windmill = 风车磨坊
+@TYPES.Windmill = 风车磨坊
+
+# ---------------------------------------------------------------- 历法
+
+# (接在“1001年”后面)
+@SEASON.spring = 春 | 早春 | 仲春 | 暮春
+@SEASON.summer = 夏 | 初夏 | 盛夏 | 夏末
+@SEASON.autumn = 秋 | 初秋 | 深秋 | 秋收时节
+@SEASON.winter = 冬 | 初冬 | 隆冬 | 冬末
+@SEASON = 间
+@SEASON_DAY.spring = 春日
+@SEASON_DAY.summer = 夏日
+@SEASON_DAY.autumn = 秋日
+@SEASON_DAY.winter = 冬日
+@SEASON_DAY = 平常
+
+# (一个……的清晨)
+@TOD_NOUN.dawn = 清晨 | 黎明 | 拂晓
+@TOD_NOUN.morning = 上午 | 早晨
+@TOD_NOUN.noon = 正午 | 中午
+@TOD_NOUN.afternoon = 午后 | 下午
+@TOD_NOUN.dusk = 黄昏 | 傍晚
+@TOD_NOUN.night = 夜晚 | 深夜
+@TOD_NOUN = 日子
+
+@TOD_WHEN.dawn = 天刚破晓 | 晨光初露 | 鸡鸣时分 | 日出之前 | 东方发白之际 | 晨祷的钟声刚过
+@TOD_WHEN.morning = 上午时分 | 日上三竿之际 | 早饭过后不久 | 离正午还早 | 露水未干之时
+@TOD_WHEN.noon = 正午时分 | 日当正中 | 午祷钟响之际 | 午饭时分 | 一天过半之际
+@TOD_WHEN.afternoon = 午后时分 | 日头偏西之际 | 影子渐长之时 | 下午过半 | 漫长的午后
+@TOD_WHEN.dusk = 黄昏时分 | 日落之际 | 暮色渐浓之时 | 晚祷钟响前后 | 天光将尽之际 | 掌灯时分
+@TOD_WHEN.night = 夜深人静之际 | 三更半夜 | 趁着夜色 | 午夜过后 | 伸手不见五指之时 | 夜半时分
+@TOD_WHEN.clearnight = 夜深人静之际 | 三更半夜 | 趁着夜色 | 午夜过后 | 夜半时分
+@TOD_WHEN = 这一日
+
+# (在“清晨”“日子”之前，都带“的”)
+@WEATHER_ADJ.hotnight = 闷热的 | 憋闷的 | 热得睡不着的 | 一丝风也没有的
+@WEATHER_ADJ.clearnight = 清朗的 | 星光满天的 | 月色如水的 | 静谧的
+@WEATHER_ADJ.clear = 晴朗的 | 明净的 | 万里无云的 | 天朗气清的 | 平静的
+@WEATHER_ADJ.cloudy = 灰蒙蒙的 | 阴沉的 | 云层低垂的 | 浓云密布的 | 阴郁的
+@WEATHER_ADJ.showers = 时晴时雨的 | 阵雨频频的 | 湿漉漉的 | 说下雨就下雨的
+@WEATHER_ADJ.sleet = 雨雪交加的 | 湿冷的 | 满地泥雪的 | 冷雨夹雪的
+@WEATHER_ADJ.rain = 阴雨绵绵的 | 湿漉漉的 | 细雨霏霏的 | 雨声淅沥的 | 雨下个不停的
+@WEATHER_ADJ.heavyrain = 大雨如注的 | 暴雨倾盆的 | 水漫四野的 | 人人湿透的
+@WEATHER_ADJ.gale = 狂风呼啸的 | 大风撼树的 | 飞沙走石的 | 风声如吼的
+@WEATHER_ADJ.storm = 雷雨交加的 | 电闪雷鸣的 | 风狂雨骤的 | 雷声滚滚的 | 天公发怒的
+@WEATHER_ADJ.fog = 雾蒙蒙的 | 大雾弥漫的 | 雾气沉沉的 | 十步之外不见人影的 | 鬼气森森的
+@WEATHER_ADJ.snow = 飘雪的 | 银装素裹的 | 雪花纷飞的 | 天寒地冻的 | 白茫茫的
+@WEATHER_ADJ.blizzard = 暴风雪肆虐的 | 风雪漫天的 | 滴水成冰的 | 冷酷无情的 | 连狼都不出门的
+@WEATHER_ADJ.heat = 酷热的 | 热浪滚滚的 | 闷热难当的 | 燥热的 | 热得发昏的
+@WEATHER_ADJ.drought = 干旱的 | 尘土飞扬的 | 干得冒烟的 | 久旱无雨的 | 赤地千里的
+@WEATHER_ADJ = 平平常常的 | 无事可记的
+
+# (单独成一小句)
+@UNDER.clearnight = 满天星斗 | 月明星稀 | 月光洒满大地 | 皓月当空 | 夜空澄澈
+@UNDER.hotnight = 夜里也不见凉意 | 热气久久不散 | 没有一丝风 | 空气又闷又重 | 星月都蒙着热气
+@UNDER.clear = 晴空万里 | 天高云淡 | 天气好得出奇 | 碧空如洗 | 四野明朗
+@UNDER.cloudy = 天色灰暗 | 乌云低垂 | 浓云蔽空 | 阴云密布 | 天空沉得像块铅
+@UNDER.showers = 阵雨时下时停 | 雨一阵晴一阵 | 云开云合 | 一阵急雨刚过
+@UNDER.sleet = 雨雪齐下 | 冷雨夹着雪粒 | 路上又是冰又是泥 | 湿雪扑面
+@UNDER.rain = 细雨蒙蒙 | 阴雨连绵 | 雨丝如织 | 天上不住地落雨 | 道路泥泞
+@UNDER.heavyrain = 大雨倾盆 | 雨幕遮天 | 暴雨如注 | 雨水没过脚踝 | 天像漏了一般
+@UNDER.gale = 狂风大作 | 风声盖过人声 | 大风卷地 | 树木被风吹弯了腰
+@UNDER.storm = 雷声隆隆 | 电光撕裂天空 | 风雨大作 | 雷电交加 | 暴风雨正猛
+@UNDER.fog = 浓雾弥漫 | 四野迷蒙 | 雾浓得能用剑切开 | 大雾锁住了原野 | 几步之外不辨人影
+@UNDER.snow = 雪花纷飞 | 大雪静静地落着 | 天地一片白 | 积雪没过脚踝 | 鹅毛大雪漫天
+@UNDER.blizzard = 暴风雪怒号 | 风雪迷眼 | 狂风卷着大雪 | 寒风刺骨 | 冷得石头都要开裂
+@UNDER.heat = 热浪逼人 | 空气仿佛着了火 | 暑气蒸人 | 天热得像个炉膛 | 四下热得不起一丝风
+@UNDER.drought = 大地龟裂 | 尘土漫天 | 田野一片枯黄 | 久旱无雨 | 河床见了底
+@UNDER = 天气平平 | 天色不好不坏
+
+@WAR_STAGE.outset = 战争刚刚打响 | 战端初开之际 | 宣战的墨迹未干 | 开战不过数日 | 战争才迈出头几步 | 第一批剑刚刚出鞘 | 战火初燃之时 | 人人还说仗很快就会打完的时候 | 战争尚在襁褓之中 | 号角刚刚吹响
+@WAR_STAGE.early = 战争初期 | 开战后不久 | 这场争端还新鲜的时候 | 头一轮征战之中 | 战争尚且年轻 | 战事渐起之时 | 仗还没打成僵局的时候 | 各方尚有余粮的时候 | 战火刚刚蔓延开来 | 胜负还远未见分晓的时候
+@WAR_STAGE.mid = 战事正酣之际 | 战争进行到一半 | 仗越打越久之时 | 战火烧得最旺的时候 | 战争的艰难岁月里 | 仇怨越结越深之时 | 战争把人们拖得疲惫之际 | 战争中期 | 烽烟四起的日子里 | 谁也说不清为何而战的时候
+@WAR_STAGE.late = 战争后期 | 漫长的战争临近尾声 | 战争已经老去 | 人人都打厌了仗的时候 | 仗打了许多年之后 | 战争拖着脚步前行的日子里 | 战火将熄未熄之时 | 战争的暮年 | 最后几场征战之中 | 新兵比战争还年轻的时候
+
+# ---------------------------------------------------------------- 战斗
+
+# (没有名字的一方，全篇用同一个说法)
+@UNKNOWN_SIDE = 本地百姓 | 山中居民 | 河边人家 | 林中居民 | 沼泽居民 | 谷地居民 | 旷野居民 | 四乡百姓
+
+@TROOPS = 人马 | 兵马 | 部队 | 部众
+# (十二名……)
+@WARRIORS = 战士 | 士兵 | 士卒 | 兵丁
+@FIGHT = 战斗 | 厮杀 | 交锋
+# (一场……的战斗)
+@FIERCE = 惨烈 | 激烈 | 血腥 | 凶险 | 毫不留情 | 难分难解
+@CLASHED = 刀兵相见 | 杀作一团 | 短兵相接 | 大打出手 | 拔刀相向 | 拼个你死我活
+@SLEW = 放倒了 | 击毙了 | 撂倒了 | 除掉了 | 解决了
+@WON = 占了上风 | 赢得了胜利 | 守住了战场 | 得胜而归 | 笑到了最后
+@YIELDED = 败退而去 | 落荒而逃 | 弃阵而走 | 掉头撤退 | 被迫收兵
+@SUFFERED = 吃了败仗 | 惨遭败绩 | 栽了个大跟头 | 没能顶住 | 败下阵来
+@LONG = 许久 | 好几个钟头 | 一个钟头又一个钟头 | 小半天 | 大半天
+@SOON = 转眼之间 | 片刻之间 | 念一遍主祷文的工夫 | 眨眼之间 | 几口气的工夫 | 还没等人回过神来
+@VICTORY = 响当当 | 来之不易 | 沾满鲜血 | 干脆利落 | 决定性 | 得来惊险 | 光荣 | 苦涩
+
+# (一位……)
+@LEGEND = 传奇人物 | 英豪 | 沙场名将 | 风云人物
+@KNOWN = 威名远扬的 | 令敌人闻风丧胆的 | 吟游诗人争相传唱的 | 举国皆知的
+@FELL = 倒下了 | 殒命 | 送了性命 | 走完了一生 | 与世长辞
+
+# ---------------------------------------------------------------- 聚落与劫掠
+
+@RAIDERS = 掠袭者 | 劫匪 | 强盗 | 匪徒 | 亡命之徒
+@PEASANTS = 农夫 | 庄稼人 | 村民 | 佃户
+@SETTLERS = 拓荒者 | 移民 | 工匠 | 开荒人 | 石匠和木匠
+@RAISED = 建起 | 筑起 | 立起 | 修起
+@WALLS = 城墙 | 工事 | 防线
+# (被……；被某某……)
+@RAZED = 夷为平地 | 付之一炬 | 烧成白地 | 捣成瓦砾 | 烧成灰烬 | 毁得一干二净 | 拆得片瓦不留
+
+# ---------------------------------------------------------------- 死者
+
+@SONGS = 歌谣 | 吟游诗人 | 说书人 | 古老的故事 | 编年史 | 叙事诗
+@REMEMBER = 至今记得 | 至今传颂着 | 从未忘记 | 仍不时提起
+@NEWS_CAME = 消息传来 | 信使带来噩耗 | 朝圣者捎来消息 | 一名骑手带来不幸的消息
+
+# (单独成一小句，接在逗号后面)
+@CAUSE.cold = 死于严寒 | 寒霜做了裹尸布 | 是寒冬下的手 | 凶手是无情的寒气 | 再厚的斗篷也挡不住那场寒冷 | 冻僵在了路上
+@CAUSE.heat = 死于干渴 | 凶手是头顶的烈日 | 倒在了酷热之下 | 最后一只水囊早已空了 | 死前唯一的心愿是一口水 | 没能熬过那场暑热
+@CAUSE.drowned = 溺水身亡 | 流水成了坟墓 | 被激流卷走 | 盔甲在水里可不会游泳 | 葬身水底 | 是大水收走了这条性命
+@CAUSE.ice = 冰面碎了，人也没了 | 冰层比看上去要薄 | 葬身冰下 | 信错了一片冰面 | 被冰下的黑水吞没 | 冰窟窿成了坟墓
+@CAUSE.fire = 葬身火海 | 被烈焰吞没 | 死于大火 | 火焰权当了火葬堆 | 没能逃出那场火 | 四周的草都着了火
+@CAUSE.lightning = 死于雷击 | 天火落在了头上 | 老天亲自动了手 | 一道闪电了结了一切 | 正好站在了闪电要去的地方 | 被上天的怒火击中
+@CAUSE.slain = 死于{KILLER}之手 | 倒在了{KILLER}面前 | 夺命的是{KILLER} | 致命一击来自{KILLER} | 最后遇上的对手是{KILLER} | 没能闯过{KILLER}这一关
+@CAUSE.other = {EXTRA}
+
+# (死因的简短说法，用于列表和公告)
+@EXTRA.fell = 战死沙场
+@EXTRA.cold = 冻死
+@EXTRA.heat = 渴死
+@EXTRA.drowned = 溺水身亡
+@EXTRA.ice = 踏破冰面落水而死
+@EXTRA.fire = 葬身火海
+@EXTRA.lightning = 遭雷击而死
+@EXTRA.slain = 死于{KILLER}之手
+@EXTRA.drowned-under-the-ice = 溺死冰下
+@EXTRA.drowned-in-the-tide = 被潮水淹死
+@EXTRA.swept-away-by-the-river = 被河水冲走
+@EXTRA.other = 死因不明
+
+@ALL_OF_THEM = 清一色是{TYPES} | 全是{TYPES} | 无一不是{TYPES} | 个个都是{TYPES}
+@MOST_OF_THEM = 大多是{TYPES} | 多半是{TYPES} | 主要是{TYPES} | 其中{TYPES}居多 | {TYPES}占了大半
+
+# ================================================================ 句子
+
+# ---- 句首的时间 ({DATE})：后面跟逗号
+
+[date.season.tod.weather]
+{YEAR}年{SEASON}，一个{WEATHER_ADJ}{TOD_NOUN}
+{YEAR}年{SEASON}，{TOD_WHEN}，{UNDER}
+{YEAR}年，一个{WEATHER_ADJ}{SEASON_DAY}{TOD_NOUN}
+主历{YEAR}年{SEASON}，{TOD_WHEN}，{UNDER}
+{YEAR}年{SEASON}，{UNDER}，{TOD_WHEN}
+{YEAR}年的一个{SEASON_DAY}，{TOD_WHEN}，{UNDER}
+时值{YEAR}年{SEASON}，一个{WEATHER_ADJ}{TOD_NOUN}
+主历{YEAR}年，一个{WEATHER_ADJ}{SEASON_DAY}{TOD_NOUN}
+{YEAR}年{SEASON}，某日{UNDER}，{TOD_WHEN}
+一个{WEATHER_ADJ}{TOD_NOUN}，时在{YEAR}年{SEASON}
+{UNDER}的一个{SEASON_DAY}{TOD_NOUN}，时在{YEAR}年
+
+[date.season.tod]
+{YEAR}年{SEASON}，{TOD_WHEN}
+{YEAR}年{SEASON}的一个{TOD_NOUN}
+{YEAR}年，一个{SEASON_DAY}的{TOD_NOUN}
+主历{YEAR}年{SEASON}，{TOD_WHEN}
+时值{YEAR}年{SEASON}，{TOD_WHEN}
+{YEAR}年{SEASON}某日，{TOD_WHEN}
+{YEAR}年的一个{SEASON_DAY}，{TOD_WHEN}
+主历{YEAR}年，一个{SEASON_DAY}的{TOD_NOUN}
+一个{SEASON_DAY}的{TOD_NOUN}，时在{YEAR}年
+据编年史所载，{YEAR}年{SEASON}，{TOD_WHEN}
+
+[date.season.weather]
+{YEAR}年{SEASON}，{UNDER}
+{YEAR}年{SEASON}，一个{WEATHER_ADJ}日子
+{YEAR}年，一个{WEATHER_ADJ}{SEASON_DAY}
+主历{YEAR}年{SEASON}，{UNDER}
+{YEAR}年{SEASON}，某日{UNDER}
+时值{YEAR}年{SEASON}，一个{WEATHER_ADJ}日子
+{YEAR}年的一个{SEASON_DAY}，{UNDER}
+一个{WEATHER_ADJ}{SEASON_DAY}，时在{YEAR}年
+主历{YEAR}年，一个{WEATHER_ADJ}{SEASON_DAY}
+一个{WEATHER_ADJ}日子，时在{YEAR}年{SEASON}
+
+[date.season]
+{YEAR}年{SEASON}
+{YEAR}年{SEASON}某日
+主历{YEAR}年{SEASON}
+{YEAR}年的一个{SEASON_DAY}
+时值{YEAR}年{SEASON}
+主历{YEAR}年{SEASON}某日
+据编年史所载，{YEAR}年{SEASON}
+一个{SEASON_DAY}，时在{YEAR}年
+{YEAR}年，一个{SEASON_DAY}
+{YEAR}年{SEASON}，具体哪一日已不可考
+
+[date.day.tod.weather]
+开战{DAY}日，{TOD_WHEN}，{UNDER}
+开战{DAY}日，一个{WEATHER_ADJ}{TOD_NOUN}
+战争的{DAY}日，{UNDER}，{TOD_WHEN}
+到了{DAY}日，{TOD_WHEN}，{UNDER}
+一个{WEATHER_ADJ}{TOD_NOUN}，那是开战{DAY}日
+战事{DAY}日，{TOD_WHEN}，{UNDER}
+据编年史所载，开战{DAY}日，一个{WEATHER_ADJ}{TOD_NOUN}
+战争来到{DAY}日，{UNDER}，{TOD_WHEN}
+到了战争的{DAY}日，一个{WEATHER_ADJ}{TOD_NOUN}
+{DAY}日，{UNDER}，{TOD_WHEN}
+
+[date.day.tod]
+开战{DAY}日，{TOD_WHEN}
+战争的{DAY}日，{TOD_WHEN}
+到了{DAY}日，{TOD_WHEN}
+战事{DAY}日，{TOD_WHEN}
+据编年史所载，开战{DAY}日，{TOD_WHEN}
+战争来到{DAY}日，{TOD_WHEN}
+{DAY}日，仗还在打，{TOD_WHEN}
+开战{DAY}日的{TOD_NOUN}
+{DAY}日，{TOD_WHEN}
+按编年史家的推算，战争的{DAY}日，{TOD_WHEN}
+
+[date.weather]
+{WAR_STAGE}，{UNDER}
+{WAR_STAGE}，一个{WEATHER_ADJ}日子
+一个{WEATHER_ADJ}日子，{WAR_STAGE}
+{WAR_STAGE}，某日{UNDER}
+{WAR_STAGE}，有一天{UNDER}
+{WAR_STAGE}，又是一个{WEATHER_ADJ}日子
+那是一个{WEATHER_ADJ}日子，{WAR_STAGE}
+{UNDER}的一天，{WAR_STAGE}
+{WAR_STAGE}，天公作证，{UNDER}
+据编年史所载，{WAR_STAGE}，{UNDER}
+
+[date.war]
+{WAR_STAGE}
+
+# ---- 战斗、围城、劫掠
+
+# (都带“一场”)
+@A_BATTLE.skirmish = 一场小冲突 | 一场短促的混战 | 一场小规模遭遇战 | 一场前哨战 | 一场不大却见血的打斗
+@A_BATTLE.battle = 一场恶战 | 一场苦战 | 一场像模像样的会战 | 一场血战 | 一场生死搏杀
+@A_BATTLE.great = 一场大战 | 一场声势浩大的会战 | 一场令人难忘的大战 | 一场可怕的厮杀 | 一场刀剑的盛会
+@A_BATTLE.huge = 一场世所罕见的大战 | 一场足以写进史诗的大战 | 一场前所未见的会战 | 一场空前惨烈的厮杀 | 一场撼动大地的鏖战
+@A_BATTLE = 一场战斗
+
+[battle.open]
+{DATE}，{SIDES}的{TROOPS}{PLACE:在}相遇，随即爆发了{A_BATTLE}。
+{DATE}，{SIDES}{PLACE:在}{CLASHED}。
+{DATE}，{PLACE}响起了刀剑声：{SIDES}的{TROOPS}{CLASHED}。
+{DATE}，{A_BATTLE}把{SIDES}带到了{PLACE}。
+{DATE}，{SIDES}{PLACE:在}打了{A_BATTLE}。
+{DATE}，{PLACE}成了战场，{SIDES}的{TROOPS}在那里{CLASHED}。
+{DATE}，命运让{SIDES}{PLACE:在}狭路相逢，谁也没有让路。
+{DATE}，{SIDES}的{TROOPS}彼此寻觅已久，终于{PLACE:在}找到了对方。
+{DATE}，大地在{SIDES}的{TROOPS}脚下震颤，{PLACE}很快迎来了{A_BATTLE}。
+{DATE}，{SIDES}的旧怨{PLACE:在}用刀剑作了一番清算。
+{DATE}，{SIDES}的旗帜{PLACE:在}迎面而立，没有一面肯先转身。
+{DATE}，{SIDES}{PLACE:在}话不投机，于是便有了{A_BATTLE}。
+
+[battle.open.one]
+{DATE}，{SIDES}{PLACE:在}打了{A_BATTLE}。
+{DATE}，{SIDES}的{TROOPS}{PLACE:在}投入战斗。
+{DATE}，{SIDES}{PLACE:在}卷入了{A_BATTLE}。
+{DATE}，{SIDES}的{WARRIORS}{PLACE:在}拔剑出鞘。
+{DATE}，{PLACE}有仗可打，{SIDES}的{WARRIORS}自然没有缺席。
+{DATE}，{PLACE}回荡着{SIDES}的{WARRIORS}的喊杀声。
+{DATE}，{SIDES}{PLACE:在}碰上了硬钉子。
+{DATE}，{SIDES}的{TROOPS}{PLACE:在}奋勇作战。
+{DATE}，{SIDES}的{TROOPS}{PLACE:在}撞见了敌人，于是便有了{A_BATTLE}。
+{DATE}，{SIDES}{PLACE:在}拿起了武器。
+
+[siege.open]
+{DATE}，{PLACE}被围，{SIDES}的{TROOPS}在{WALLS}下鏖战。
+{DATE}，{PLACE}的围城战打响，{SIDES}的{TROOPS}反复争夺{WALLS}。
+{DATE}，战火烧到了{PLACE}的{WALLS}之下，{SIDES}的{WARRIORS}在那里一较高下。
+{DATE}，{PLACE}的{WALLS}回荡着{SIDES}的刀剑声。
+{DATE}，云梯搭上了{PLACE}的墙头，{SIDES}的{WARRIORS}为每一块石头拼命。
+{DATE}，{SIDES}的{TROOPS}{PLACE:在}几番冲杀，{WALLS}几度易手。
+{DATE}，{PLACE}的街巷成了战场，{SIDES}的{TROOPS}逐屋争夺。
+{DATE}，铁桶般的包围圈在{PLACE}四周合拢，{SIDES}的{TROOPS}寸土不让。
+{DATE}，{PLACE}的{WALLS}经受了一场严酷的考验：{SIDES}的{WARRIORS}下手都不轻。
+{DATE}，{PLACE}屏住了呼吸，门外就是{SIDES}的{TROOPS}在厮杀。
+{DATE}，攻城的号角{PLACE:在}吹响，{SIDES}的{WARRIORS}在{WALLS}下一批批倒下。
+
+[raid.open]
+{DATE}，一伙{RAIDERS}扑向{PLACE}，{VICTIM}的田地和{PEASANTS}遭了殃。
+{DATE}，{PLACE}遭到袭击，付出代价的是{VICTIM}的{PEASANTS}。
+{DATE}，一伙{RAIDERS}{PLACE:在}袭击了{VICTIM}的{PEASANTS}。
+{DATE}，一伙{RAIDERS}{PLACE:在}把{VICTIM}的田庄洗劫了一番。
+{DATE}，{PLACE}来了一伙{RAIDERS}，{VICTIM}的{PEASANTS}四散奔逃。
+{DATE}，恐惧降临{PLACE}：一伙{RAIDERS}盯上了{VICTIM}的{PEASANTS}。
+{DATE}，{VICTIM}的{PEASANTS}{PLACE:在}正忙着干活，冷不防来了一伙{RAIDERS}。
+{DATE}，{PLACE}火光四起，一伙{RAIDERS}把{VICTIM}的家当当成了自己的。
+{DATE}，{VICTIM}{PLACE:在}遭了一场洗劫。
+{DATE}，一伙{RAIDERS}{PLACE:在}替{VICTIM}的{PEASANTS}减轻了行囊。
+
+[raid.open.plain]
+{DATE}，一伙{RAIDERS}袭击了{PLACE}。
+{DATE}，一场劫掠落到了{PLACE}头上。
+{DATE}，{PLACE}遭人洗劫。
+{DATE}，有人{PLACE:在}看见一伙{RAIDERS}。
+{DATE}，一伙{RAIDERS}{PLACE:在}糟蹋了田地。
+{DATE}，一伙{RAIDERS}{PLACE:在}四处转悠，显然不是来赶集的。
+{DATE}，一伙{RAIDERS}搅乱了{PLACE}的安宁。
+{DATE}，{PLACE}一带的{PEASANTS}望见一伙{RAIDERS}，丢下农具就跑。
+{DATE}，{PLACE}来了不速之客，走时行李比来时多。
+{DATE}，一伙{RAIDERS}把{PLACE}吓得不轻。
+
+# ---- 规模（至少三人）
+
+[size.skirmish]
+不过是场小打小闹：大约{COUNT:两}名{WARRIORS}。
+参战的{WARRIORS}只有{COUNT:两}名上下。
+场面不大，总共{COUNT:两}名{WARRIORS}。
+打仗的人不多，至多{COUNT:两}名{WARRIORS}。
+前后加起来，不过{COUNT:两}名{WARRIORS}。
+交手的{WARRIORS}约有{COUNT:两}名，再多就没有了。
+这只是一次小小的{FIGHT}，{COUNT:两}名{WARRIORS}，屈指可数。
+编年史家数来数去，也只数出{COUNT:两}名{WARRIORS}。
+到场的寥寥无几，大约{COUNT:两}人。
+那是几个人之间的事，{WARRIORS}也许有{COUNT:两}名。
+
+[size.battle]
+约有{COUNT:两}名{WARRIORS}上了场。
+将近{COUNT:两}名{WARRIORS}被卷进了这场{FIGHT}。
+打得最凶的时候，场上有{COUNT:两}名{WARRIORS}。
+这场{FIGHT}引来了大约{COUNT:两}名{WARRIORS}。
+大约{COUNT:两}名{WARRIORS}在那里拼杀。
+这是一场{FIERCE}的{FIGHT}，参战的{WARRIORS}约有{COUNT:两}名。
+列阵的{WARRIORS}约有{COUNT:两}名。
+算在一起，大约{COUNT:两}人。
+据编年史家清点，参战的{WARRIORS}共{COUNT:两}名。
+前后有{COUNT:两}名左右的{WARRIORS}参战。
+
+[size.great]
+这是一场大战：最激烈的时候有{COUNT:两}名{WARRIORS}在场上。
+最吃紧的关头，{COUNT:两}名{WARRIORS}同时在拼杀。
+这场{FIGHT}规模浩大，{COUNT:两}名{WARRIORS}一齐上阵。
+一支大军聚集在那里，共有{COUNT:两}名{WARRIORS}。
+战场上人头攒动，足有{COUNT:两}名{WARRIORS}。
+{COUNT:两}名{WARRIORS}铺满了战场，从这头到那头。
+这可不是小事：{COUNT:两}名{WARRIORS}同时动了刀兵。
+{FIGHT}越滚越大，最后卷进了{COUNT:两}名{WARRIORS}。
+厮杀最惨的时候，场上数得出{COUNT:两}名{WARRIORS}。
+那个年代比这更大的仗不多：{COUNT:两}名{WARRIORS}。
+
+[size.huge]
+没有几个人见过这等场面：{COUNT:两}名{WARRIORS}同时缠斗在一起。
+这场{FIGHT}大得惊人，{COUNT:两}名{WARRIORS}一同上阵。
+{COUNT:两}名{WARRIORS}在那里厮杀，谁也不记得见过这么多人。
+那片土地很少承受过这样一支大军：{COUNT:两}名{WARRIORS}。
+最激烈的时候，{COUNT:两}名{WARRIORS}在{FIGHT}中互相冲撞。
+这是传说中才有的大战，战场上有{COUNT:两}名{WARRIORS}。
+{COUNT:两}名{WARRIORS}踏过战场，大地也为之颤抖。
+从来没有这么多人聚在一起互相残杀：{COUNT:两}名{WARRIORS}。
+这场{FIGHT}吞下了{COUNT:两}名{WARRIORS}。
+这是当时最大的一场{FIGHT}，{COUNT:两}名{WARRIORS}，连乌鸦都嫌挤。
+
+[strength]
+{MORE}人多势众：{MORE_N:两}人对{FEWER_N:两}人。
+{MORE}派出了{MORE_N:两}人，{FEWER}只有{FEWER_N:两}人。
+{FEWER}要以{FEWER_N:两}人对付{MORE_N:两}人。
+{MORE}占了人数的便宜，{MORE_N:两}人对{FEWER_N:两}人。
+{FEWER}凭着{FEWER_N:两}人，硬是迎战{MORE}的{MORE_N:两}人。
+胜算在{MORE}一边：{MORE_N:两}人对{FEWER_N:两}人。
+{MORE}带来{MORE_N:两}人，{FEWER}能拿出来的只有{FEWER_N:两}人。
+{FEWER}的{TROOPS}少得可怜，以{FEWER_N:两}人敌{MORE_N:两}人。
+{MORE}带着{MORE_N:两}人压了上来，{FEWER}手里只有{FEWER_N:两}人。
+论人数，{MORE}远远胜过{FEWER}：{MORE_N:两}人对{FEWER_N:两}人。
+
+# ---- 当时的天气
+
+[weather.fight.clear]
+太阳照样明晃晃地照着这场{FIGHT}，好像什么事也没有。
+死者的上方，天空始终明净如洗。
+这么好的天气，却用来干这样的勾当。
+头盔和刀剑在日光下闪闪发亮。
+空气清透，喊声传出很远。
+天上没有一片云肯替这场屠杀遮一遮。
+光线很好，没有哪一刀是因为看不清才砍偏的。
+天色明亮，每一刀都看得清清楚楚，惨也惨得清清楚楚。
+老兵们说，这是个适合去死的好日子。
+天色很美，{FIGHT}很丑。
+
+[weather.fight.clearnight]
+满天的星星看着这场{FIGHT}。
+月光下，刀剑先是银亮，随后便暗了下去。
+夜色清朗，每一道影子里都可能藏着敌人。
+星空之下，喊声传遍了四野。
+月光照着地上的死者，一张张脸白得吓人。
+清朗的夜里，火把聚在哪里，哪里就打得最凶。
+冷冷的星星是唯一的见证。
+月光静静地躺在头盔和长矛上。
+要不是刀剑叮当作响，这本是个宁静的夜晚。
+夜色这样美，活计却那样难看。
+
+[weather.fight.hotnight]
+到了夜里，暑热也不肯放过任何人。
+温热的黑暗里满是尘土和血腥气。
+夜晚没有带来半点凉意。
+黑暗中的{WARRIORS}汗流浃背，与正午无异。
+干渴折磨了他们整整一夜。
+夜里的空气又热又重，沉沉地压在战场上。
+石头里还存着白天的热气。
+闷热的黑暗中，人人都在两次挥刀之间拼命喘气。
+这一夜和白天一样狠心。
+星星隔着一层热气和尘土，昏昏欲睡地眨着眼。
+
+[weather.fight.cloudy]
+灰暗的天空沉沉地压在战场上。
+乌云低垂，仿佛提前戴上了孝。
+铅灰色的天空下，这场{FIGHT}越发凄惨。
+厚厚的云层自始至终没有裂开一道缝。
+光线昏暗，是敌是友不大分得清。
+从头到尾，云都压在原野上，一动不动。
+惨淡的光落在死者身上。
+天空灰着脸，一声不吭。
+云层压得很低，喊杀声听起来格外响。
+天是灰的，那天的活计也是灰的。
+
+[weather.fight.rain]
+雨水把脚下的土地变成了烂泥。
+雨水顺着头盔往下淌，和血混在一起。
+地面湿滑，许多人先失了脚，后丢了命。
+弓弦被雨水泡得发软。
+雨水冲走了沟垄里的血。
+人人湿到了骨头里，仗还是照打不误。
+每走一步，烂泥都拽着靴子不放。
+仗打了多久，雨就下了多久。
+盾牌吸饱了水，重了一倍。
+雨水落在活人身上，也落在死人身上，一视同仁。
+
+[weather.fight.heavyrain]
+雨大得几乎只能摸黑厮杀。
+雨幕一道接一道扫过原野。
+大雨倾泻之下，战场成了沼泽。
+雨声盖住了伤者的叫喊。
+天像是要把水倒空，人们在没膝的泥浆里厮杀。
+暴雨之中，每一步都可能滑倒。
+每个马蹄印里都积满了水，每道伤口也是。
+仗还没打完，溪水已经涨了起来。
+旗帜在大雨里耷拉着，活像一块块抹布。
+暴雨抽打着所有人，绝不偏袒哪一方。
+
+[weather.fight.storm]
+雷声盖过了刀剑声。
+闪电一亮，战场便白得像一堆枯骨。
+风暴怒吼，仿佛上天自己也在打仗。
+每一道闪电都照出新的惨状。
+战马被雷声吓得发了狂。
+风雨雷电一齐砸在{WARRIORS}头上。
+有人说这风暴是个预兆，至于预兆什么，说法不一。
+狂风扯走了旗帜和斗篷。
+一道闪电落在近处，一时间人人都愣了神。
+天空在{FIGHT}的上方咆哮。
+
+[weather.fight.fog]
+雾里几乎分不清敌友。
+雾中冒出人影，二话不说便砍。
+浓雾闷住了垂死者的喊声。
+许多刀剑都砍在了雾上。
+弓箭手只能朝影子放箭。
+大雾遮住了战场，看热闹的人什么也没看着。
+这样的雾里，没有人看清过整场仗。
+一小队一小队的人迷失在雾中，各打各的仗。
+过了很久，雾还赖在原野上不走。
+敌人从灰雾里来，死者往灰雾里去。
+
+[weather.fight.snow]
+雪落在战场上，白色的地面渐渐变红。
+呼出的热气在冷风里化成白烟。
+积雪让刀剑声也轻了几分。
+白茫茫的原野上，满是脚印和血迹。
+死者还没凉透，雪已经盖了上去。
+{WARRIORS}的手冻得几乎握不住兵器。
+雪花轻轻飘落，好像不知道下面在做什么。
+雪地里，每一具倒下的身躯老远就看得见。
+白色的原野用红色记下了这件事。
+寒气咬起人来，不比钢铁客气。
+
+[weather.fight.blizzard]
+暴风雪迷住了每个人的眼睛。
+狂风的吼声比{WARRIORS}的还大。
+雪粒抽打着脸，仗还得接着打。
+{FIGHT}还没结束，有些死者已经被雪埋了。
+白茫茫一片混乱，谁也不知道是谁占了上风。
+风雪杀起人来，和敌人一样可靠。
+冻僵的手几乎抓不住长矛。
+暴风雪把一整排一整排的人吞了进去。
+一半力气用来打敌人，另一半用来抵御寒冷。
+这种天气还要打仗，简直是发疯，可他们偏偏打了。
+
+[weather.fight.heat]
+天热得可怕，许多人在盔甲里昏了过去。
+天空烧得毫不留情。
+汗水流进眼里，{WARRIORS}几乎看不见对手。
+干渴折磨着每一个人。
+原野上的空气都在颤抖。
+盔甲烫得碰不得。
+每挥一刀，都要歇一口气。
+所有敌人当中，数暑热最狠。
+尘土和热气呛得活人喘不过气来。
+战场上没有一丝凉风。
+
+[weather.fight.drought]
+干裂的地面上，尘土成团地扬起。
+脚下的土地又干又裂。
+尘土把这场{FIGHT}遮去了大半。
+伤者想喝口水，却没有水。
+干渴的土地一转眼就把血喝光了。
+旱灾早已把人逼急，动起手来便看得出来。
+每走一步，都扬起一阵尘土。
+战场干得像块骨头，尘土落在死者身上。
+驱使他们厮杀的，一半是仇恨，一半是口渴。
+焦干的土地好像早就等着死者了。
+
+[weather.fight.cold]
+刺骨的寒气冻僵了双手。
+呼出的气像烟一样浮在冰冷的空中。
+霜冻把地面变得硬如铁板。
+伤者在寒气里撑不了多久。
+地冻得梆硬，每摔一跤都够受的。
+人们厮杀，既为取胜，也为取暖。
+这天的寒冷和刀剑一样不留情面。
+冻硬的大地在脚下咚咚作响。
+胡须和头盔上都结了白霜。
+天太冷，死者没多久便硬了。
+
+[duration.short]
+{SOON}，一切便结束了。
+{SOON}，这场{FIGHT}就到了头。
+{SOON}，事情已经了结。
+{SOON}，胜负已定。
+这场仗没打多久。
+来得快，下手狠，去得也快。
+这场{FIGHT}刚开头就收了尾。
+没用几个回合便见了分晓。
+{SOON}，该倒下的都倒下了。
+这场{FIGHT}像干草着火，烧得快，灭得也快。
+
+[duration.long]
+这场{FIGHT}打了{LONG}。
+{FIGHT}持续了{LONG}，才渐渐看出分晓。
+刀剑声响了{LONG}。
+人们打了{LONG}，才想起停手。
+谁也不肯退让，于是打了{LONG}。
+这场{FIGHT}拖了{LONG}，直到人人筋疲力尽。
+这是一场漫长而{FIERCE}的{FIGHT}。
+胜利在各方之间来回摇摆了{LONG}。
+打了{LONG}之后，地上已经躺满了死者。
+仗打了{LONG}，不到最后谁也说不准结果。
+
+# ---- 谁守住了战场
+
+[outcome.win]
+{WINNER}{WON}，{LOSER}在战场上丢下{LOST_HI:两}人{TYPE_CLAUSE}，胜方只折了{LOST_LO:两}人。
+这一天属于{WINNER}：{LOSER}折损{LOST_HI:两}人{TYPE_CLAUSE}，胜方仅损失{LOST_LO:两}人。
+{LOSER}的下场不妙：阵亡{LOST_HI:两}人{TYPE_CLAUSE}，而{WINNER}一方只有{LOST_LO:两}人。
+{WINNER}以{LOST_LO:两}条性命为代价{WON}，{LOSER}则赔上了{LOST_HI:两}人{TYPE_CLAUSE}。
+{LOSER}{SUFFERED}，阵亡{LOST_HI:两}人{TYPE_CLAUSE}；{WINNER}埋葬了{LOST_LO:两}人。
+胜利对{WINNER}露出了笑脸。{LOSER}一方抬走{LOST_HI:两}具尸首{TYPE_CLAUSE}，得胜的一方只抬走{LOST_LO:两}具。
+尘埃落定，{LOSER}少了{LOST_HI:两}人{TYPE_CLAUSE}，{WINNER}只少了{LOST_LO:两}人。
+{WINNER}用{LOST_LO:两}条性命换来胜利，{LOSER}的{LOST_HI:两}人却是白白送命{TYPE_CLAUSE}。
+{LOSER}{YIELDED}，身后留下{LOST_HI:两}名死者{TYPE_CLAUSE}；{WINNER}清点下来，死了{LOST_LO:两}人。
+对{WINNER}来说，这是一场{VICTORY}的胜利：{LOSER}死了{LOST_HI:两}人{TYPE_CLAUSE}，自己死了{LOST_LO:两}人。
+
+[outcome.win.noloss]
+{WINNER}{WON}，一人未失；{LOSER}在战场上丢下{LOST_HI:两}人{TYPE_CLAUSE}。
+{WINNER}毫发无损，{LOSER}却折了{LOST_HI:两}人{TYPE_CLAUSE}。
+{WINNER}一方无人倒下，{LOSER}一方阵亡{LOST_HI:两}人{TYPE_CLAUSE}。
+对{WINNER}来说，这是一场完满的胜利：{LOSER}死了{LOST_HI:两}人{TYPE_CLAUSE}，自己一个没死。
+{LOSER}在这里折损{LOST_HI:两}人{TYPE_CLAUSE}，{WINNER}连一个也没赔上。
+{WINNER}{WON}，掘墓人无事可做；{LOSER}那边倒要埋{LOST_HI:两}人{TYPE_CLAUSE}。
+{LOSER}{SUFFERED}，死了{LOST_HI:两}人{TYPE_CLAUSE}，连一条命也没换回来。
+对{LOSER}来说，这是一场灾难：阵亡{LOST_HI:两}人{TYPE_CLAUSE}，而{WINNER}连皮都没擦破。
+{WINNER}全身而退；{LOSER}{YIELDED}，身后留下{LOST_HI:两}名死者{TYPE_CLAUSE}。
+死者全在{LOSER}一方：{LOST_HI:两}人{TYPE_CLAUSE}。
+
+[outcome.even]
+没有哪一方敢自称胜者，只好清点死者：{LOSSES}。
+这场{FIERCE}的{FIGHT}没有赢家。阵亡的有{LOSSES}。
+谁也没赢，代价却人人有份：{LOSSES}。
+{FIGHT}结束时没有胜者，死者倒是不少：{LOSSES}。
+各方流的血差不多一样多。倒下的有{LOSSES}。
+尘埃落定，面对死者，没人好意思提“胜利”二字：{LOSSES}。
+这一天不分胜负，账却是用血付的：{LOSSES}。
+荣誉平分，坟墓也平分：{LOSSES}。
+谁也没退，各自埋葬各自的死者：{LOSSES}。
+人人都说自己赢了，人人都有死者要哭：{LOSSES}。
+
+[outcome.none]
+没有一个人丧命。
+事后清点，竟没有一名死者。
+也不知是哪位圣徒显灵，无人送命。
+各方就此散去，一个人也没少。
+闹出这么大动静，却没有一个人倒下。
+难得一回，这场仗没有要走一条命。
+这场{FIGHT}收场时，掘墓人空手而归。
+那一天，上天对谁都发了慈悲。
+没有坟墓要挖，教士也省了悼词。
+走进这场{FIGHT}的人，全都活着走了出来。
+
+[outcome.single]
+{SIDE}在这里折损了{LOST_HI:两}人{TYPE_CLAUSE}。
+{SIDE}事后清点，死了{LOST_HI:两}人{TYPE_CLAUSE}。
+这一仗要了{SIDE}{LOST_HI:两}条性命。
+归队点名时，{SIDE}一方少了{LOST_HI:两}人{TYPE_CLAUSE}。
+{SIDE}埋葬了{LOST_HI:两}人{TYPE_CLAUSE}。
+{SIDE}为此付出了{LOST_HI:两}条性命。
+{SIDE}的损失：阵亡{LOST_HI:两}人{TYPE_CLAUSE}。
+{SIDE}一方有{LOST_HI:两}人再没有回家{TYPE_CLAUSE}。
+{SIDE}为{LOST_HI:两}名死者哀悼{TYPE_CLAUSE}。
+{SIDE}不得不挖了{LOST_HI:两}座坟。
+
+# ---- 功绩（{KILLS} 至少是二）
+
+[top]
+{SIDE}麾下无人胜过{UNIT}，倒在其面前的敌人有{KILLS:两}名。
+{UNIT}{SLEW}{KILLS:两}名敌人，在{SIDE}一方数第一。
+冲在{SIDE}的{WARRIORS}最前面的是{UNIT}，战果是{KILLS:两}名敌人。
+{UNIT}为{SIDE}{SLEW}{KILLS:两}名敌人，当天没有谁杀得更多。
+{SIDE}的{WARRIORS}当中，谁也比不上{UNIT}：{KILLS:两}名敌人，一个不少。
+若论当天谁杀敌最多，{SIDE}一方要数{UNIT}，共{KILLS:两}名。
+{SIDE}的{TROOPS}里，{UNIT}最为出众，{SLEW}{KILLS:两}名敌人。
+{KILLS:两}名敌人倒在{UNIT}面前，功劳记在{SIDE}的账上。
+在{SIDE}一方，{UNIT}带头大开杀戒，{SLEW}{KILLS:两}名敌人。
+{UNIT}成了战场上的噩梦，替{SIDE}{SLEW}{KILLS:两}名敌人。
+
+[top.one]
+{SIDE}能庆祝的战果只有一桩，归功于{UNIT}。
+{UNIT}替{SIDE}{SLEW}一名敌人，仅此而已。
+{SIDE}能拿来夸口的只有一名敌人，那是{UNIT}的功劳。
+倒在{SIDE}手下的敌人只有一名：{UNIT}得的手。
+那天{SIDE}只取了一条性命，出手的是{UNIT}。
+替{SIDE}打出唯一致命一击的，是{UNIT}。
+{SIDE}的唯一战果，署的是{UNIT}的名。
+{UNIT}{SLEW}一名敌人，{SIDE}一方谁也没做得更多。
+一名敌人倒在{UNIT}面前，{SIDE}那天的收获也就到此为止。
+{UNIT}{SLEW}一名对手，此外{SIDE}便没什么可庆祝的了。
+
+[hero.one]
+{UNIT}也在那里作战，那是一位{KNOWN}{LEGEND}。
+{UNIT}也参加了战斗，当时已是一位{LEGEND}。
+荣耀也来赴约了：{UNIT}就在那里。
+{WARRIORS}当中站着{UNIT}，一位{KNOWN}{LEGEND}。
+{UNIT}，这位{KNOWN}{LEGEND}，当天也在阵中。
+人们在最密集的人堆里望见了{UNIT}，一位{KNOWN}{LEGEND}。
+{UNIT}也在场，那时歌谣里已经有了这个名字。
+{UNIT}也打了这一仗，并且活下来去打下一仗。
+有人在那里见到了{UNIT}，一位名字传遍全国的{LEGEND}。
+一位{LEGEND}也来助了一臂之力：{UNIT}。
+
+[hero.one.dead]
+{UNIT}也在那里作战，却没能看到战争结束。
+{UNIT}也打了这一仗；死神在别处等着。
+参战的人里就有{UNIT}，死神要改日才来登门。
+{UNIT}也在那里，这位{LEGEND}终究没有熬过这场战争。
+{UNIT}在那里拼杀，浑然不知时日已经不多。
+人们在那里也见到了{UNIT}，那时大限还未到。
+{UNIT}参加了这一仗，如今已长眠地下。
+{UNIT}在那里打过仗，那还是意气风发的日子。
+{UNIT}也在阵中，这位{LEGEND}的结局已经不远。
+{UNIT}与{WARRIORS}并肩作战，战争暂且放过了这条性命。
+
+[hero.many]
+阵中可以看到{HEROES}，个个都是{LEGEND}。
+响当当的名字都到了：{HEROES}。
+荣耀也来赴约了：人们在那里看到了{HEROES}。
+{WARRIORS}当中，有人认出了{HEROES}，全是举国皆知的{LEGEND}。
+{HEROES}在那里的作为，吟游诗人至今还在唱。
+那片战场见识了{HEROES}的本领，都是当时的{LEGEND}。
+人们在最密集的人堆里望见了{HEROES}。
+{HEROES}的名字响彻战场，后来又进了歌谣。
+那天不缺{LEGEND}：编年史提到了{HEROES}。
+在那里作战的{LEGEND}不止一位，有人认出了{HEROES}。
+
+[fallen.here]
+{UNIT}在这里{FELL}，{KILLS_PHRASE}{CAUSE_CLAUSE}。
+{SIDE}在这里失去了{UNIT}，这位{LEGEND}{KILLS_PHRASE}{CAUSE_CLAUSE}。
+死者之中有{UNIT}，这位{LEGEND}{KILLS_PHRASE}{CAUSE_CLAUSE}。
+{UNIT}再也没有从那里回来{CAUSE_CLAUSE}。
+{UNIT}在那一天{FELL}{CAUSE_CLAUSE}。
+一位{LEGEND}在这里为{SIDE}捐躯，那就是{UNIT}{CAUSE_CLAUSE}。
+{SIDE}为{UNIT}举哀，这位{LEGEND}{KILLS_PHRASE}{CAUSE_CLAUSE}。
+{UNIT}，一位{KNOWN}{LEGEND}，就在这场{FIGHT}中{FELL}{CAUSE_CLAUSE}。
+这场{FIGHT}要了{UNIT}的命，{SIDE}一方少了一位{LEGEND}{CAUSE_CLAUSE}。
+{UNIT}没能活着离开那片战场{CAUSE_CLAUSE}。
+
+# ---- 聚落
+
+[founded]
+{DATE}，{SIDE}{PLACE:在}{RAISED}{A_SETTLEMENT}。
+{DATE}，{SIDE}的一群{SETTLERS}{PLACE:在}{RAISED}{A_SETTLEMENT}。
+{DATE}，{PLACE}平地冒出{A_SETTLEMENT}，主人是{SIDE}。
+{DATE}，{SIDE}的一群{SETTLERS}来到{PLACE}，不久便{RAISED}{A_SETTLEMENT}。
+{DATE}，{SIDE}{PLACE:在}圈下一块地，{RAISED}{A_SETTLEMENT}。
+{DATE}，{SIDE}的一群{SETTLERS}{PLACE:在}安了家，{RAISED}{A_SETTLEMENT}。
+{DATE}，{SIDE}{PLACE:在}为{A_SETTLEMENT}放下了第一块石头。
+{DATE}，{SIDE}{PLACE:在}扎下了根，{RAISED}{A_SETTLEMENT}。
+{DATE}，一群{SETTLERS}奉{SIDE}之名而来，{PLACE:在}{RAISED}{A_SETTLEMENT}。
+{DATE}，{PLACE}第一次升起炊烟：{SIDE}在那里{RAISED}了{A_SETTLEMENT}。
+
+[destroyed]
+{DATE}，{OWNER}{PLACE:在}的{SETTLEMENT}被{RAZED}。
+{DATE}，{OWNER}的{SETTLEMENT}{PLACE:在}毁于敌手。
+{DATE}，{OWNER}{PLACE:在}丢了{SETTLEMENT}，能搬走的都被搬走了。
+{DATE}，{PLACE}升起了浓烟，{OWNER}的{SETTLEMENT}刚刚被{RAZED}。
+{DATE}，{PLACE}迎来了末日：{OWNER}的{SETTLEMENT}从此不复存在。
+{DATE}，{PLACE}的{SETTLEMENT}被{RAZED}，{OWNER}痛心不已。
+{DATE}，大火{PLACE:在}吞没了{OWNER}的{SETTLEMENT}。
+{DATE}，{OWNER}{PLACE:在}的好日子到了头：{SETTLEMENT}被{RAZED}。
+{DATE}，{OWNER}{PLACE:在}的{SETTLEMENT}只剩下一片废墟。
+{DATE}，{OWNER}{PLACE:在}眼看着{SETTLEMENT}轰然倒塌，多年心血付诸东流。
+
+[destroyed.by]
+{DATE}，{OWNER}{PLACE:在}的{SETTLEMENT}被{RAZERS}{RAZED}。
+{DATE}，{OWNER}{PLACE:在}丢了{SETTLEMENT}，它被{RAZERS}{RAZED}。
+{DATE}，{PLACE}升起了浓烟：{OWNER}的{SETTLEMENT}被{RAZERS}{RAZED}。
+{DATE}，{PLACE}的{SETTLEMENT}被{RAZERS}{RAZED}，{OWNER}痛心不已。
+{DATE}，{OWNER}{PLACE:在}的好日子到了头：{SETTLEMENT}被{RAZERS}{RAZED}。
+{DATE}，{PLACE}火光冲天，{OWNER}的{SETTLEMENT}被{RAZERS}{RAZED}。
+{DATE}，{OWNER}的{SETTLEMENT}从{PLACE}消失了，它被{RAZERS}{RAZED}。
+{DATE}，{OWNER}{PLACE:在}的{SETTLEMENT}成了废墟，这是{RAZERS}干的。
+{DATE}，{OWNER}{PLACE:在}眼睁睁看着{SETTLEMENT}被{RAZERS}{RAZED}。
+{DATE}，厄运{PLACE:在}找上了{OWNER}：{SETTLEMENT}被{RAZERS}{RAZED}。
+
+[destroyed.fight]
+当然，事先少不了一场较量。
+四周流了不少血。
+守卫者没有让自己的性命贱卖。
+人们一直打到最后一口气。
+许多人在四周战斗，也在四周死去。
+为此打了一场{FIERCE}的{FIGHT}。
+结局到来之前，每条小巷都打过一遍。
+这次陷落是用血换来的。
+那场{FIGHT}可谓{FIERCE}。
+经过一番{FIERCE}的{FIGHT}，才有了这个结局。
+
+# ---- 英雄之死，不在战场上
+
+[fallen.away]
+{DATE}，死神{PLACE:在}找到了{UNIT}，那里离战场很远，{SIDE}从此少了一位{LEGEND}{CAUSE_CLAUSE}。
+{DATE}，{SIDE}{PLACE:在}失去了{UNIT}，这位{LEGEND}{KILLS_PHRASE}{CAUSE_CLAUSE}。
+{DATE}，{NEWS_CAME}：{UNIT}已不在人世{CAUSE_CLAUSE}。
+{DATE}，{SIDE}麾下的{LEGEND}{UNIT}{PLACE:在}{FELL}{CAUSE_CLAUSE}。
+{DATE}，{UNIT}{PLACE:在}{FELL}{CAUSE_CLAUSE}。
+{DATE}，{SIDE}{PLACE:在}送别了{UNIT}，一位{KNOWN}{LEGEND}{CAUSE_CLAUSE}。
+{DATE}，{UNIT}{PLACE:在}{FELL}，身边没有{SIDE}的一兵一卒{CAUSE_CLAUSE}。
+{DATE}，{SIDE}降了半旗：{UNIT}已不在人世{CAUSE_CLAUSE}。
+{DATE}，一位{LEGEND}{PLACE:在}{FELL}，那就是{UNIT}{CAUSE_CLAUSE}。
+{DATE}，死神{PLACE:在}带走了{UNIT}，没有鼓号，也没有见证人{CAUSE_CLAUSE}。
+{DATE}，{NEWS_CAME}，{SIDE}听罢默然：{UNIT}{PLACE:在}{FELL}{CAUSE_CLAUSE}。
+
+[fallen.songs]
+{SONGS}{REMEMBER}{UNIT}，这位{LEGEND}{KILLS_PHRASE}。
+后人记得{UNIT}是一位{LEGEND}，{KILLS_PHRASE}。
+{SONGS}{REMEMBER}{UNIT}。
+{SIDE}不会忘记{UNIT}。
+{UNIT}给世人留下一个名字，给地下留下{N_FOES}。
+{UNIT}倒下之前，已经打败了{N_FOES}。
+{UNIT}早已先把{N_FOES}送进了黑暗。
+很长一段日子里，人们围着炉火讲述{UNIT}的事迹。
+{UNIT}的名字，在{SIDE}那里流传了很久。
+战争过去多年以后，{SONGS}{REMEMBER}{UNIT}。
+
+[fallen.unknown]
+{DATE}，一位{LEGEND}{PLACE:在}{FELL}。
+{DATE}，世间{PLACE:在}失去了一位{LEGEND}。
+{DATE}，一位{LEGEND}的生命之火{PLACE:在}熄灭了。
+{DATE}，死神来到{PLACE}，带走了一位{LEGEND}。
+{DATE}，一位{KNOWN}{LEGEND}{PLACE:在}{FELL}。
+{DATE}，一位{LEGEND}{PLACE:在}咽下了最后一口气。
+{DATE}，{NEWS_CAME}：一位{LEGEND}已不在人世。
+{DATE}，人们{PLACE:在}安葬了一位{LEGEND}。
+{DATE}，命运{PLACE:在}收走了一位{LEGEND}。
+{DATE}，一位{LEGEND}{PLACE:在}找到了自己的坟墓。
