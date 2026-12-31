@@ -1,6 +1,6 @@
 ---
 title: Load Game
-ids: [ui/frontend/load, ui/frontend/load/tabs#the-tabs, ui/frontend/load/skirmish#the-tabs, ui/frontend/load/campaign#the-tabs, ui/frontend/load/multiplayer#the-tabs, ui/frontend/load/replays#replays, ui/frontend/load/list#the-list, ui/frontend/load/load#load, ui/frontend/load/rename#rename, ui/frontend/load/rename-dialog#rename, ui/frontend/load/delete#delete, ui/frontend/load/back#back, FRONT_END_LOAD_GAME_TITLE]
+ids: [ui/frontend/load, ui/frontend/load/tabs#the-tabs, ui/frontend/load/skirmish#the-tabs, ui/frontend/load/campaign#the-tabs, ui/frontend/load/multiplayer#the-tabs, ui/frontend/load/replays#replays, ui/frontend/load/list#the-list, ui/frontend/load/load#load, ui/frontend/load/rename#rename, ui/frontend/load/rename-dialog#rename, ui/frontend/load/delete#delete, ui/frontend/load/startPaused#start-paused, ui/frontend/load/back#back, FRONT_END_LOAD_GAME_TITLE]
 order: 30
 ---
 
@@ -44,6 +44,10 @@ On the Replays tab only: gives the selected recording a new name. A box opens wi
 ## Delete
 
 Deletes the selected saved game after asking you. Only saves you made yourself can be deleted; the game's own saves and levels can't, and the button stays grey for them. The save's side files go with it.
+
+## Start paused
+
+The switch to the right of Back, off at first. On: a saved game or a replay waits once it has loaded. A saved game shows the weather, wind and tide it was saved with, and goes on when you press the pause key (P). A replay starts with its own [pause key](../../controls/keys.md#replays) (P too, at first), the play button or a jump ahead. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
 
 ## Back
 

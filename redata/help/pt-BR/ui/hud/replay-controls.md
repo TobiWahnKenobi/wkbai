@@ -1,7 +1,7 @@
 ---
 title: Controles da gravação
 order: 100
-translation-of: 6096666dc6a9
+translation-of: 457ac40b6cd2
 ---
 
 # Controles da gravação <!-- #replay-controls -->
@@ -14,7 +14,7 @@ Uma partida gravada é reproduzida na tela normal do jogo, com uma barra de cont
 
 Da esquerda para a direita:
 
-- **Reproduzir / pausar** (**P**).
+- **Reproduzir / pausar** (**P**). Também inicia uma gravação que [começou em pausa](../frontend/load.md#start-paused).
 - **As velocidades** 0,5x, 1x, 2x, 4x, 8x e 16x; a que está em uso fica acesa. **+** e **−** do teclado numérico as percorrem.
 - **“>> 1:00”** avança um minuto.
 - **Registro** abre o [registro de eventos](#the-event-log) (**L**).

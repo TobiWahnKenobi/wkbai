@@ -557,7 +557,9 @@ void Client::tick()
 				timeManager.psCurrentTime = br.readUint32();
 				timeManager.currentTime = (float)timeManager.psCurrentTime / 1000.0f;
 				timeManager.paused = br.readUint8();
-				timeManager.scriptLocks = br.readUint8();
+				const uint8_t locks = br.readUint8();
+				timeManager.scriptLocks = locks & 1;
+				startHeld = (locks & 2) != 0;
 				// the pause allowance (a multiplayer game's; absent from older hosts')
 				pauseInfo = PauseInfo();
 				if (packet.data.size() >= (size_t)(br.pnt - packet.data.c_str()) + 14) {

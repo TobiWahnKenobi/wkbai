@@ -1,7 +1,7 @@
 ---
 title: 设置标签页
 order: 20
-translation-of: a39cbfdce336
+translation-of: cb2c864ecf49
 ---
 
 # 设置标签页 <!-- #settings-tab -->
@@ -66,6 +66,12 @@ translation-of: a39cbfdce336
 ## 队友相邻 <!-- #team-placement -->
 
 在玩家标签页选了队伍时，队友从地图上相邻的位置开局，而不是列表中安排的位置。每名玩家的颜色不变。默认关闭。
+
+## 开局暂停 <!-- #start-paused -->
+
+wkbai 自己的设置，默认关闭，仅限单人游戏。开启：对局载入后先等待，屏幕上显示“游戏已暂停。按 P 开始。”（如果你改过[暂停键](../../../controls/keys.md#game)，则显示你自己的按键）。在你按下该键之前，AI、单位、天气和时钟都静止不动。这时你可以四处察看并下达命令；对局一开始，你的单位就会出发。
+
+所有单人游戏共用这一个开关：遭遇战、[战役](../campaign-map.md#start-paused)、[教程](../tutorial.md#start-paused)、[存档和录像](../load.md#start-paused)，以及重新开始的关卡。上述每个界面上都有它，更改后立即保存，对以后的每一局都有效。多人游戏、战役的过场短关卡和地图编辑器从不等待。
 
 ## 国王棋子 <!-- #king-piece -->
 

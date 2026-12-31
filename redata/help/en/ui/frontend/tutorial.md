@@ -1,6 +1,6 @@
 ---
 title: Tutorials
-ids: [ui/frontend/tutorial, ui/frontend/tutorial/interactive#interactive-tutorial, ui/frontend/tutorial/basic-economy#basic-economy, ui/frontend/tutorial/advanced-economy#advanced-economy, ui/frontend/tutorial/basic-military#basic-military, ui/frontend/tutorial/advanced-military#advanced-military, ui/frontend/tutorial/back#back, FRONT_END_TUTORIAL_INTERACTIVE#interactive-tutorial, FRONT_END_TUTORIAL_1#basic-economy, FRONT_END_TUTORIAL_2#advanced-economy, FRONT_END_TUTORIAL_3#basic-military, FRONT_END_TUTORIAL_4#advanced-military]
+ids: [ui/frontend/tutorial, ui/frontend/tutorial/interactive#interactive-tutorial, ui/frontend/tutorial/basic-economy#basic-economy, ui/frontend/tutorial/advanced-economy#advanced-economy, ui/frontend/tutorial/basic-military#basic-military, ui/frontend/tutorial/advanced-military#advanced-military, ui/frontend/tutorial/startPaused#start-paused, ui/frontend/tutorial/back#back, FRONT_END_TUTORIAL_INTERACTIVE#interactive-tutorial, FRONT_END_TUTORIAL_1#basic-economy, FRONT_END_TUTORIAL_2#advanced-economy, FRONT_END_TUTORIAL_3#basic-military, FRONT_END_TUTORIAL_4#advanced-military]
 order: 60
 ---
 
@@ -29,6 +29,10 @@ Training soldiers and leading them into a fight.
 ## Advanced Military
 
 More of warfare: larger armies and how to use them.
+
+## Start paused
+
+The switch above Back, off at first. On: a lesson waits once it has loaded, until you press the pause key (P). It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
 
 ## Back
 

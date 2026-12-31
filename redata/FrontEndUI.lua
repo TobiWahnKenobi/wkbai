@@ -675,6 +675,7 @@ Screens.tutorial = {
 		title(T("FRONT_END_TUTORIAL_TITLE"))
 		-- the original's places (of 640 x 480): the buttons from 130 to 290, Back at 370
 		buttonColumn(TutorialItems, Y(292), Y(652))
+		FE_StartPausedSwitch(X(960 - 101.5), Y(735), L(44))
 		if button(T("FRONT_END_BUTTON_BACK"), X(960 - 101.5), Y(832), L(203), L(38)) then pop() end
 	end,
 }
@@ -926,6 +927,7 @@ Screens.load = {
 			end)
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(1045), Y(1022), L(141), L(24)) then pop() end
+		FE_StartPausedSwitch(X(1240), Y(1014), L(40))
 		mouse.blocked = blocked
 
 		-- the rename dialog: the recording's own name (its folder stays as it is)
@@ -1555,6 +1557,15 @@ local function roundButton(x, y, size, on, enabled, help, label)
 	return hot and mouse.released
 end
 
+-- "Start paused", in the skirmish lobby, on the campaign map, the Tutorial and the Load Game
+-- screen: one switch for every single-player game, a save game and a replay too. The game waits,
+-- once loaded, until the player unpauses it (global: this file is at Lua's 200 locals)
+function FE_StartPausedSwitch(x, y, size)
+	local on, label = getStartPaused(), tr("fe.start-paused", "Start paused")
+	if roundButton(x, y, size, on, true, FE_Help.idsFor(nil, "startPaused"), label) then setStartPaused(not on) end
+	drawText(FONT_LIST, x + size + L(12), y + (size - fontHeight(FONT_LIST, S)) / 2, label, WHITE, S)
+end
+
 -- A - or + button that steps on the press and again while held: after 0.4 s, then faster and
 -- faster (from 6 to 30 steps a second over 2 s). Returns how many steps to take this frame.
 local stepperHold = {} -- the button held: its key, when the press began, when it steps next
@@ -1671,6 +1682,8 @@ local function settingsTab()
 			request("skirmish_setting", "lockServer=" .. (skirmish.lockServer and 1 or 0))
 		end
 		drawText(FONT_LIST, X(1022), Y(760), T("FRONT_END_CHAT_LOCK_SERVER"), WHITE, S)
+	else
+		FE_StartPausedSwitch(X(958), Y(742), L(52))
 	end
 	local switches = {
 		{ "clearFogOfWar", "FRONT_END_SETTINGS_FOG_OF_WAR", Y(590) },
@@ -3141,7 +3154,7 @@ Screens.campaignmap = {
 		local y = Y(84)
 		local function line(font, text, colour)
 			for _, l in ipairs(wrapText(font, text, pw - L(32))) do
-				if y + fontHeight(font, S) > H - L(112) then return end
+				if y + fontHeight(font, S) > H - L(164) then return end
 				drawText(font, px + L(16), y, l, colour or WHITE, S)
 				y = y + fontHeight(font, S)
 			end
@@ -3184,6 +3197,7 @@ Screens.campaignmap = {
 			end
 			line(FONT_LIST, campaign.nodeText(prov, "description"), 0xFFE6E6E6)
 		end
+		FE_StartPausedSwitch(px + L(16), H - L(156), L(44))
 		-- what Start plays, so it is clear while the panel shows another province
 		if sel then
 			drawText(FONT_LIST, px + L(20), H - L(102), T("FRONT_END_CAMPAIGN_START") .. ": " .. campaign.nodeText(sel, "name"), 0xFF9CE6F0, S)

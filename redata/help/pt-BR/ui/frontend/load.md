@@ -1,7 +1,7 @@
 ---
 title: Carregar jogo
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # Carregar jogo <!-- #load-game -->
@@ -44,6 +44,10 @@ Só na aba Gravações: dá um novo nome à gravação selecionada. Abre-se uma 
 ## Excluir <!-- #delete -->
 
 Exclui o jogo salvo selecionado, depois de perguntar. Só dá para excluir jogos que você mesmo salvou; os jogos salvos e os níveis que vêm com o jogo, não, e para eles o botão fica cinza. Os arquivos que acompanham o jogo salvo são excluídos junto.
+
+## Começar em pausa <!-- #start-paused -->
+
+A opção à direita de Voltar, desligada de início. Ligada: um jogo salvo ou uma gravação espera depois de carregar. Um jogo salvo mostra o tempo, o vento e a maré com que foi salvo e continua quando você pressiona a tecla de pausa (P). Uma gravação começa com a sua própria [tecla de pausa](../../controls/keys.md#replays) (de início, também P), com o botão de reproduzir ou com um avanço. É a mesma opção da sala de escaramuça; veja [Começar em pausa](skirmish/settings.md#start-paused).
 
 ## Voltar <!-- #back -->
 

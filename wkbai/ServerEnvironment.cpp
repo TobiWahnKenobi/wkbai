@@ -1249,6 +1249,37 @@ void ServerEnvironment::sendTideOff(Server& server)
 	tideSent = false;
 }
 
+void ServerEnvironment::sendStart(Server& server)
+{
+	// a save game: its own day, weather, wind and tide
+	if (started)
+		sendPending(server);
+	if (!enabled())
+		send(server); // (the game's sky)
+	if (started || !enabled())
+		return;
+	const EnvironmentSettings settingsBefore = settings;
+	const EnvironmentState stateBefore = state;
+	const float now = server.timeManager.currentTime;
+	// (as startClock will set it at the first step)
+	if (!clockStarted && now > 0.0f) {
+		auto frac = [](float x) { return x - std::floor(x); };
+		settings.dayShift = frac(settings.dayShift - now / settings.dayLengthS() + 1e-5f);
+		settings.yearShift = frac(settings.yearShift - now / (4.0f * settings.seasonLengthS()) + 1e-5f);
+	}
+	state.time = now;
+	state.dayFraction = EnvDayFraction(settings, now);
+	state.yearFraction = EnvYearFraction(settings, now);
+	if (settings.seasons) {
+		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
+		state.season = settings.startSeason;
+		state.temperatureC = means[std::clamp(state.season, 0, 3)];
+	}
+	send(server);
+	settings = settingsBefore;
+	state = stateBefore;
+}
+
 void ServerEnvironment::sendPending(Server& server)
 {
 	if (tidesOn() && !tideSent) {
