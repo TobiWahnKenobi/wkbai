@@ -79,6 +79,8 @@ struct Client : SpecificGameState<ClientGameObject, ProgramType::CLIENT>
 	//GameSet *gameSet;
 
 	TimeManager timeManager;
+	// the game started paused and hasn't begun (Server::holdStart): the hint on the screen
+	bool startHeld = false;
 	// a multiplayer game's pause allowance (NETCLIMSG_TIME_SYNC, Server::pauseMinutes): on, the
 	// player who paused (0 none), the minutes in each window as ms, the window's length, the times
 	// used by player id; the speed is fixed

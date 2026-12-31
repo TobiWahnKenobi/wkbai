@@ -26,6 +26,12 @@ public:
 
 	void imguiWindow();
 	void changeSettingsForLevel(std::string_view levelName);
+	// A tutorial's level: played in campaign mode, but no mission
+	static bool IsTutorial(std::string_view levelName);
+	// "startPaused" (wkconfig.json, the switch in the lobby, on the campaign map, the Tutorial and the
+	// Load Game screen; off at first): whether this game waits for the player to unpause
+	// (Server::holdStart). Every single-player game, a save game and a replay too; never multiplayer
+	static bool StartsPaused(bool singlePlayer);
 	void applySettings(Server& server);
 
 	// Who plays at each start position of the map (the level's players in the order of their

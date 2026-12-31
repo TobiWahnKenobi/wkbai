@@ -1,7 +1,7 @@
 ---
 title: Mapa de campaña
 order: 45
-translation-of: 08dcd4922331
+translation-of: d4f9b96c63b4
 ---
 
 # Mapa de campaña <!-- #campaign-map -->
@@ -22,6 +22,10 @@ El mapa de las 22 provincias de la campaña Kingmaker, con un panel al lado. Eli
 - **El progreso:** cuántas provincias de la campaña tienes (22 en Kingmaker) y la comida, los materiales y el oro que llevas a la provincia siguiente.
 - **La provincia** bajo el ratón, o la elegida: su nombre, si la has conquistado, cuántos generales IA la defienden y de qué niveles, qué recibes si la conquistas y su historia.
 - **El final:** en una campaña con ramificaciones, cuando la forma en que ganaste la última provincia ya no lleva a ninguna parte, el panel dice que la campaña ha llegado a su fin ([campañas con ramificaciones](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+
+## Empezar en pausa <!-- #start-paused -->
+
+El ajuste encima de Empezar, desactivado al principio. Activado: la provincia espera después de cargarse hasta que pulses la tecla de pausa (P), así que puedes mirar a tu alrededor y dar las primeras órdenes con calma. El breve nivel cinemático de una provincia no se detiene. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
 
 ## Empezar <!-- #start -->
 

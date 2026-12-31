@@ -1,7 +1,7 @@
 ---
 title: Carica partita
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # Carica partita <!-- #load-game -->
@@ -44,6 +44,10 @@ Solo nella scheda Registrazioni: dà un nuovo nome alla registrazione selezionat
 ## Elimina <!-- #delete -->
 
 Elimina il salvataggio selezionato, dopo averti chiesto conferma. Si possono eliminare solo i salvataggi fatti da te; per i salvataggi e i livelli del gioco non è possibile, e il pulsante resta grigio. Insieme al salvataggio spariscono anche i file che lo accompagnano.
+
+## Inizia in pausa <!-- #start-paused -->
+
+L'impostazione a destra di «Indietro», disattivata all'inizio. Attivata: un salvataggio o una registrazione aspetta appena caricato. Il salvataggio mostra il tempo atmosferico, il vento e la marea con cui è stato salvato, e riprende quando premi il tasto di pausa (P). La registrazione parte con il suo [tasto di pausa](../../controls/keys.md#replays) (all'inizio anch'esso P), con il pulsante di riproduzione o con un salto in avanti. È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
 
 ## Indietro <!-- #back -->
 
