@@ -276,8 +276,8 @@ struct ServerEnvironment {
 	// a paused game (a loaded save, a benchmark paused from the start: no update runs): the tide's
 	// and the wind's settings to the clients once, so they draw them (no game state changes)
 	void sendPending(Server& server);
-	// a game that starts paused (Server::holdStart): the clients get the start hour's and season's
-	// light, before the first step works out the weather; changes nothing here, draws no random number
+	// a game that starts paused (Server::holdStart): the clients get a save game's own weather, or a
+	// new one's start hour's and season's light, before the first step works out the weather; changes nothing here, draws no random number
 	void sendStart(Server& server);
 	struct TideStats { int drowned = 0, swimSeconds = 0, swamOut = 0, agroundSeconds = 0, agroundMost = 0, wadeSeconds = 0, tilesChanged = 0, sent = 0, sentOn = 0; float lowest = 0.0f; float sentRange = 0.0f; } tideStats;
 

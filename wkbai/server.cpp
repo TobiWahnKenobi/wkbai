@@ -971,11 +971,14 @@ void Server::waitForLoads()
 
 bool Server::holdStart()
 {
-	if (replay || multiplayerGame() || clientLinks.size() > 1)
+	// (a recorded multiplayer game too: its replay has one viewer)
+	if ((!replay && multiplayerGame()) || clientLinks.size() > 1)
 		return false;
 	startHeld = true;
 	startShown = false;
-	if (waitingForLoads)
+	if (replay)
+		replayPaused = true;
+	else if (waitingForLoads)
 		pauseAfterLoads = true;
 	else
 		timeManager.pause();
@@ -4806,6 +4809,17 @@ void Server::tick()
 {
 	ZoneScoped;
 	if (replay) {
+		// started paused (holdStart): until the viewer plays it or jumps ahead
+		if (startHeld) {
+			if (!startShown) {
+				startShown = true;
+				environment.sendStart(*this);
+			}
+			if (!replayPaused || replaySeekMs) {
+				startHeld = false;
+				syncTime();
+			}
+		}
 		// the recorded calls at the viewer's speed: as many stepped ones as the time since the
 		// last frame (times the game speed) holds; the paused ones and the messages as they come
 		const uint32_t now = SDL_GetTicks();

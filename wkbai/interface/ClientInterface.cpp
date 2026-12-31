@@ -6601,7 +6601,7 @@ void ClientInterface::iter()
 	if (client->startHeld && client->getLevel() && client->gameInterfaceEnabled && client->cameraMode != 1 && !(frontEnd && frontEnd->isOpen())) {
 		std::string key;
 		for (int s = 0; s < KEY_SLOTS && key.empty(); s++)
-			key = GetKeyBinding(KeyAction::Pause, s).text();
+			key = GetKeyBinding(replayServer ? KeyAction::ReplayPause : KeyAction::Pause, s).text();
 		const std::string text = key.empty() ? Tr("pause.start-no-key", "The game is paused. Set a pause key in the options to start.")
 			: Tr("pause.start", "The game is paused. Press {key} to start.", { { "key", key } });
 		ImDrawList* fg = HudLayer();
