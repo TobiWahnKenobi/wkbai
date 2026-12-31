@@ -1,7 +1,7 @@
 ---
 title: Qualità
 order: 5
-translation-of: 7bdd60d4c161
+translation-of: 0b266d7eb5c8
 ---
 
 # Qualità <!-- #quality -->
@@ -24,6 +24,7 @@ Sei livelli. Ognuno regola in modo coerente le impostazioni delle altre pagine d
 | [Cascate](water.md) | Disattivato | Basso | Medio | Alto | Alto | Ultra |
 | [Nuvole](sky-weather.md) | Originale | Ombre in movimento | Volumetriche | Volumetriche | Volumetriche | Volumetriche |
 | Qualità / dettaglio delle nuvole | - | - | Basso / Medio | Medio / Alto | Alto / Molto alto | Ultra / Ultra |
+| [Nubi su due livelli](sky-weather.md#two-levels-of-cloud) | - | - | Disattivato | Disattivato | Attivo | Attivo |
 | Fuoco | Originale | Basso | Basso | Alto | Alto | Alto |
 | Effetti del tempo e delle stagioni | Basso | Basso | Medio | Alto | Alto | Ultra |
 | Qualità della neve / del ghiaccio | Basso / Basso | Basso / Basso | Medio / Medio | Medio / Medio | Alto / Alto | Ultra / Alto |

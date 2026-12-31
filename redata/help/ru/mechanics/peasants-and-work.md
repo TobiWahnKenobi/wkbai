@@ -1,7 +1,7 @@
 ---
 title: Крестьяне и их работа
 order: 20
-translation-of: 945875f645de
+translation-of: c2d60bfb41f4
 ---
 
 # Крестьяне и их работа <!-- #peasants-and-their-work -->

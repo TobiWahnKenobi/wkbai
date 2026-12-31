@@ -1,7 +1,7 @@
 ---
 title: Улучшения и исследования
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # Улучшения и исследования <!-- #upgrades-and-research -->
@@ -17,6 +17,7 @@ translation-of: 33528cce24e5
 
 | Исследование | Цена | Где |
 |---|---|---|
+| [Конская упряжь](horse-harness.md) | 800 еды, 800 дерева | [Дом гильдий](../buildings/guildhall-stone.md) |
 | [Севооборот](crop-rotation.md) | 1000 дерева, 200 золота | [Дом гильдий](../buildings/guildhall-stone.md) |
 | [Тяжёлый плуг](heavy-plough.md) | 300 еды, 300 дерева | [Дом гильдий](../buildings/guildhall-stone.md) |
 | [Улучшенная лесопилка](advanced-sawmill.md) | 200 дерева, 100 золота | [Университет](../buildings/university.md) |
@@ -43,7 +44,6 @@ translation-of: 33528cce24e5
 
 | Исследование | Цена | Где |
 |---|---|---|
-| [Конская упряжь](horse-harness.md) | 800 еды, 800 дерева | [Дом гильдий](../buildings/guildhall-stone.md) |
 | [Лёгкая конница: бронебойное оружие](light-cavalry-armour-piercing-weapon.md) | 350 еды, 350 дерева, 50 золота | [Кузница](../buildings/blacksmith.md) |
 | [Лёгкая конница: железные наконечники](light-cavalry-iron-tipped-weapon.md) | 200 еды, 200 дерева | [Кузница](../buildings/blacksmith.md) |
 | [Лёгкая конница: кольчужный конский доспех](light-cavalry-mail-barding.md) | 200 еды, 250 дерева, 50 золота | [Кузница](../buildings/blacksmith.md) |

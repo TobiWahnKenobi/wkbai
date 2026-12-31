@@ -1,7 +1,7 @@
 ---
 title: 从攻城塔登墙
 order: 10
-translation-of: 2728c6d578e7
+translation-of: ac6a8bb95502
 ---
 
 # 从攻城塔登墙

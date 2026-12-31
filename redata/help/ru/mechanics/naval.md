@@ -1,7 +1,7 @@
 ---
 title: Корабли
 order: 115
-translation-of: 771b0a871874
+translation-of: 2d65ccaad1b8
 ---
 
 # Корабли <!-- #ships -->

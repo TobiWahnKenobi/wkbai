@@ -1,7 +1,7 @@
 ---
 title: 建立海上补给线
 order: 10
-translation-of: b61601326bef
+translation-of: 620f90e99a54
 ---
 
 # 建立海上补给线

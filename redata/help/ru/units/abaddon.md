@@ -1,7 +1,7 @@
 ---
 title: Абаддон
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # Абаддон
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Цена | 500 еды, 250 золота |
 | Расход еды | 20 |
 | Здоровье | 800 |
 | Броня | 50 (спереди 25, с боков 15, сзади 15) |
@@ -38,7 +38,7 @@ blueprint: Abaddon
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Лёгкая пехота: кольчатый доспех
 order: 10
-translation-of: 8331afb2e262
+translation-of: 23d328a6bdb8
 ---
 
 # Лёгкая пехота: кольчатый доспех

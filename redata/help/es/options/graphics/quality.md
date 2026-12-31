@@ -1,7 +1,7 @@
 ---
 title: Calidad
 order: 5
-translation-of: 7bdd60d4c161
+translation-of: 0b266d7eb5c8
 ---
 
 # Calidad <!-- #quality -->
@@ -24,6 +24,7 @@ Seis niveles. Cada uno fija los ajustes de las demás páginas de gráficos (la 
 | [Cascadas](water.md) | Desactivado | Bajo | Medio | Alto | Alto | Ultra |
 | [Nubes](sky-weather.md) | Original | Sombras móviles | Volumétricas | Volumétricas | Volumétricas | Volumétricas |
 | Calidad / detalle de las nubes | - | - | Bajo / Medio | Medio / Alto | Alto / Muy alto | Ultra / Ultra |
+| [Nubes en dos niveles](sky-weather.md#two-levels-of-cloud) | - | - | Desactivado | Desactivado | Activado | Activado |
 | Fuego | Original | Bajo | Bajo | Alto | Alto | Alto |
 | Efectos del tiempo y las estaciones | Bajo | Bajo | Medio | Alto | Alto | Ultra |
 | Calidad de la nieve / del hielo | Bajo / Bajo | Bajo / Bajo | Medio / Medio | Medio / Medio | Alto / Alto | Ultra / Alto |

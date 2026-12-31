@@ -1,7 +1,7 @@
 ---
 title: 单位
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # 单位 <!-- #units -->
@@ -49,7 +49,7 @@ translation-of: f654fdd3a917
 | [刺刀火枪手](gunner-bayonet.md) | 100 食物、15 黄金 | [兵营](../buildings/barracks-stone.md) |
 | [太阳战士](pagan-pikeman.md) | 70 食物、20 黄金 | [战士大厅](../buildings/hall-of-warriors.md) |
 | [帝国长枪兵](man-at-arms.md) | 60 食物、30 木材 | [兵营](../buildings/barracks-stone.md) |
-| [民兵](militia.md) | 75 食物 | [征召农民为民兵](../commands/convert-to-militia.md) |
+| [民兵](militia.md) |  | [征召农民为民兵](../commands/convert-to-militia.md) |
 | [甲士](pikeman.md) | 60 食物、30 木材 | [兵营](../buildings/barracks-stone.md) |
 | [蛮族战士](barbarian.md) | 50 食物 | [贸易站](../buildings/trading-post.md) |
 | [长矛兵](spearman.md) | 60 食物 | [兵营](../buildings/barracks-stone.md) |
@@ -109,11 +109,11 @@ translation-of: f654fdd3a917
 
 | 名称 | 费用 | 训练 / 建造地点 |
 |---|---|---|
-| [亚巴顿](abaddon.md) | 500 食物、250 黄金 | 建造[柳条人](../buildings/wickerman.md) |
+| [亚巴顿](abaddon.md) |  | 建造[柳条人](../buildings/wickerman.md) |
 | [亡灵军团](undead-legion.md) | 120 食物 | [战士大厅](../buildings/hall-of-warriors.md) |
 | [呓语魔群](gibbering-horde.md) | 30 食物 | [巨石阵](../buildings/henge.md) |
-| [大天使，上帝之剑](michael.md) | 500 食物、250 黄金 | 建造[大天使雕像](../buildings/michael-statue.md) |
-| [木元素](wood-elemental.md) | 100 食物、50 黄金 | [唤醒木元素](../commands/awaken-wood-elemental.md) |
+| [大天使，上帝之剑](michael.md) |  | 建造[大天使雕像](../buildings/michael-statue.md) |
+| [木元素](wood-elemental.md) |  | [唤醒木元素](../commands/awaken-wood-elemental.md) |
 | [石元素](stone-elemental-large.md) |  | [唤醒石元素](../commands/awaken-stone-elemental.md) |
 | [蜘蛛恶魔](horde-spewer.md) | 300 食物、25 黄金 | [巨石阵](../buildings/henge.md) |
 | [贝希摩斯巨兽](behemoth.md) | 1000 食物、50 黄金 | [巨石阵](../buildings/henge.md) |
@@ -124,8 +124,8 @@ translation-of: f654fdd3a917
 | 名称 | 费用 | 训练 / 建造地点 |
 |---|---|---|
 | [万达瓦蛮族战士](vandavar.md) | 80 食物 | [贸易站](../buildings/trading-post.md) |
-| [军阀阿托斯](hero-pagan.md) | 75 食物、10 黄金 | 普通对局中无法训练：由关卡或战役提供。 |
-| [阿托斯国王](hero-technological.md) | 75 食物、10 黄金 | 普通对局中无法训练：由关卡或战役提供。 |
-| [阿托斯大公](celestial-hero.md) | 75 食物、10 黄金 | 普通对局中无法训练：由关卡或战役提供。 |
-| [阿托斯男爵](artos.md) | 75 食物、10 黄金 | 普通对局中无法训练：由关卡或战役提供。 |
+| [军阀阿托斯](hero-pagan.md) |  | 普通对局中无法训练：由关卡或战役提供。 |
+| [阿托斯国王](hero-technological.md) |  | 普通对局中无法训练：由关卡或战役提供。 |
+| [阿托斯大公](celestial-hero.md) |  | 普通对局中无法训练：由关卡或战役提供。 |
+| [阿托斯男爵](artos.md) |  | 普通对局中无法训练：由关卡或战役提供。 |
 <!-- /gen:index -->

@@ -1,7 +1,7 @@
 ---
 title: 质量
 order: 5
-translation-of: 7bdd60d4c161
+translation-of: 0b266d7eb5c8
 ---
 
 # 质量 <!-- #quality -->
@@ -24,6 +24,7 @@ translation-of: 7bdd60d4c161
 | [瀑布](water.md) | 关闭 | 低 | 中 | 高 | 高 | 极高 |
 | [云层](sky-weather.md) | 原版 | 移动阴影 | 体积云 | 体积云 | 体积云 | 体积云 |
 | 云层质量 / 细节 | - | - | 低 / 中 | 中 / 高 | 高 / 非常高 | 极高 / 极高 |
+| [两层高度的云](sky-weather.md#two-levels-of-cloud) | - | - | 关 | 关 | 开 | 开 |
 | 火焰 | 原版 | 低 | 低 | 高 | 高 | 高 |
 | 天气与季节效果 | 低 | 低 | 中 | 高 | 高 | 极高 |
 | 雪地 / 冰面质量 | 低 / 低 | 低 / 低 | 中 / 中 | 中 / 中 | 高 / 高 | 极高 / 高 |

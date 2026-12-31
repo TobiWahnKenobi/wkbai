@@ -1,7 +1,7 @@
 ---
 title: Das Klima der Karte
 order: 141
-translation-of: 6cb4e5915a35
+translation-of: 479e6f8bd754
 ---
 
 # Das Klima der Karte <!-- #the-maps-climate -->
@@ -66,7 +66,7 @@ Mit einem Klima dauert eine Wetterlage so lang wie eine klassische (10–35 % ei
 
 Mit einem Klima folgt das nächste Wetter aus dem jetzigen. Wetterlagen, die einander ähneln, folgen am häufigsten aufeinander: Wolken kommen vor und nach fast allem, Regen, Starkregen und Schauer lösen einander ab, eine Hitzewelle weicht einem Gewitter oder einer Dürre; aus Nebel wird selten Sturm. Über eine Jahreszeit kommt jedes Wetter trotzdem so oft vor, wie die Mischung des Klimas es vorsieht.
 
-Dazu läuft das Wetter in **Fronten** ab: klar, zuziehend, Regen, Schauer, wieder klar, öfter so als umgekehrt. Eine Hitzewelle entlädt sich in einem Gewitter, dann klart es auf. Wie streng sich das Wetter daran hält, hängt vom Klima ab (Tabelle oben): am stärksten im maritim subarktischen Klima und am Ozean, schwach in Wüsten und Tropen. Zieht eine Front durch, dreht der [Wind](seasons-weather.md#wind) und wird böig.
+Dazu läuft das Wetter in **Fronten** ab: klar, zuziehend, Regen, Schauer, wieder klar, öfter so als umgekehrt. Eine Hitzewelle entlädt sich in einem Gewitter, dann klart es auf. Wie streng sich das Wetter daran hält, hängt vom Klima ab (Tabelle oben): am stärksten im maritim subarktischen Klima und am Ozean, schwach in Wüsten und Tropen. Zieht eine Front durch, dreht der [Wind](seasons-weather.md#wind) und wird böig. Regen und Schnee kündigen sich einige Minuten vorher am Himmel an ([vor dem Regen](../options/graphics/sky-weather.md#clouds)).
 
 ## Trockenzeit und Regenzeit <!-- #the-dry-and-the-wet-season -->
 

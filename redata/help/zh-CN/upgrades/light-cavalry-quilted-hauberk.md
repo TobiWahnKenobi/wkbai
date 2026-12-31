@@ -1,7 +1,7 @@
 ---
 title: 轻骑兵：绗缝软甲
 order: 10
-translation-of: 78f4a93d1ff6
+translation-of: 16c2f36676dd
 ---
 
 # 轻骑兵：绗缝软甲

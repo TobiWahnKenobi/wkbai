@@ -1,7 +1,7 @@
 ---
 title: Каменный элементаль
 order: 10
-translation-of: e2a8ae3a8ee8
+translation-of: 891e3292511f
 ---
 
 # Каменный элементаль
@@ -9,6 +9,7 @@ translation-of: e2a8ae3a8ee8
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ blueprint: Stone Elemental Large
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

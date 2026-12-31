@@ -1,7 +1,7 @@
 ---
 title: Рыцарство
 order: 10
-translation-of: a81ee7e31d6d
+translation-of: 0c9502600a5a
 ---
 
 # Рыцарство

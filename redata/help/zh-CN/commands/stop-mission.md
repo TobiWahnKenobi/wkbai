@@ -1,7 +1,7 @@
 ---
 title: 停止感化敌方农民
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # 停止感化敌方农民

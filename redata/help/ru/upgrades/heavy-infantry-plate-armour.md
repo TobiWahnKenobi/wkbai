@@ -1,7 +1,7 @@
 ---
 title: Тяжёлая пехота: латы
 order: 10
-translation-of: bff1ddef5c02
+translation-of: 5d4c0a8456e1
 ---
 
 # Тяжёлая пехота: латы
