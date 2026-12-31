@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: d793afb11c72
+translation-of: 32a1991ad7ee
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -40,7 +40,7 @@ Wie die Wolken gemacht sind. Braucht „Wolkenschatten“.
 
 **Sonnenuntergang und Morgendämmerung:** Mit dem [Himmelsmodell „Physikalisch“](#sky-model) glühen die Kämme der Wolken und ihre der Sonne zugewandten Flanken, solange die Sonne ein paar Grad über oder knapp unter dem Horizont steht: golden, orange und dann rot, je tiefer sie sinkt, vor violettgrauen Wolkenkörpern. Die Wolken abseits der Sonne bekommen einen rosa Hauch, die hohen Schleier glühen als letzte, und der tiefe Himmel wird ringsum orange. Bei Gewitter, Regen oder Schnee oder unter geschlossener Wolkendecke gibt es davon wenig oder nichts: Die Dämmerung bleibt schiefrig blaugrau.
 
-**Kosten:** Die ersten drei kosten fast nichts (etwa 0,1 ms). Volumetrisch in mittlerer Qualität kostet etwa 0,4 ms mehr.
+**Kosten:** Die ersten drei kosten fast nichts (etwa 0,1 ms). Was Volumetrisch kostet, hängt von der [Wolkenqualität](#cloud-quality) ab.
 
 ## Wolkenqualität <!-- #cloud-quality -->
 
@@ -53,7 +53,9 @@ Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzig
 - **Hoch:** in voller Größe, mehr Schritte.
 - **Ultra:** in voller Größe, die meisten Schritte und feineres Licht.
 
-**Kosten:** die aufwendigste Grafikeinstellung. Gegenüber Mittel spart Niedrig ein wenig; Hoch und Ultra kosten ein Mehrfaches von Mittel, wenn viel Himmel zu sehen ist. Himmel hinter dem Land oder unter dem Horizont kostet keine Zeit. Ultra kostet etwa ein Drittel weniger als in früheren Versionen.
+Hoch und Ultra berechnen in jedem Bild ein Viertel der Wolkenpixel neu und übernehmen die übrigen aus den Bildern davor, mit der Kamera und dem Wind verschoben. Das braucht etwa ein Drittel der Zeit, die alle Pixel zusammen kosten würden. Bei einer sehr schnellen Drehung kann an den weichen Rändern kleiner Wolken kurz ein schwaches Muster zu sehen sein.
+
+**Kosten:** eine der aufwendigsten Grafikeinstellungen. Mit vielen Wolken im Blick brauchen der Himmel und seine Wolken etwa 1 ms pro Bild auf Niedrig, 3 ms auf Hoch und 4 ms auf Ultra (bis zu 6,5 ms, wenn der Himmel das Bild füllt), gemessen bei 1280 x 720 auf einer Radeon RX 6900 XT; Mittel liegt zwischen Niedrig und Hoch. Ein größeres Bild kostet mehr. Himmel hinter dem Land oder unter dem Horizont kostet keine Zeit.
 
 ## Wolkendetails <!-- #cloud-detail -->
 
@@ -67,7 +69,7 @@ Auf jeder Stufe wölben Ballen die Oberfläche der Wolken nach außen und innen,
 - **Sehr hoch:** auch Ballen, die einander beschatten, mehr Schritte durch die Wolke und Licht, das der Boden von unten zurückwirft.
 - **Ultra:** auch das Licht, das in der Wolke vielfach gestreut wird, je nachdem, wie dicht sie dort ist: Die dicken Mitten der Wolken sind etwas heller und weicher.
 
-**Kosten:** gering neben der Wolkenqualität; die höheren Stufen brauchen einige Texturzugriffe mehr pro Pixel Himmel. Ultra kostet kaum mehr als Sehr hoch.
+**Kosten:** Die höheren Stufen brauchen mehr Texturzugriffe für jedes Pixel Himmel, und Sehr hoch und Ultra gehen in einem Viertel mehr Schritten durch die Wolken. Ultra kostet kaum mehr als Sehr hoch.
 
 Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Schultern abfällt, mit Kuppen und Überhängen an den Seiten und einem Amboss aus Fasern, die der Wind auskämmt, mit Beuteln an der Unterseite. Ihre Wolkentürme haben ein eigenes Leben: Kommt das Gewitter, schießt eine niedrige Haufenwolke in etwa 12 Sekunden empor, ihr Kopf schwillt breiter an als ihr Stamm, und oben breitet sich ein Amboss aus. Ist es vorüber, lösen sich die Türme in etwa 15 Sekunden auf: Der Amboss wird dünner, der Turm sinkt ein und geht in die Breite, Löcher tun sich auf, und seine Ränder fransen zu Schleiern aus. Ihre Schatten am Boden machen das mit.
 

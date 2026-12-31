@@ -61,9 +61,6 @@ namespace {
 		}
 		return out;
 	}
-	// the thunderstorm's cloud base (DiligentClouds.cpp's g_cloudPresets), absolute height
-	constexpr float STORM_CLOUD_BASE = 170.0f;
-
 	float Hash(uint32_t n) {
 		n = (n << 13) ^ n;
 		n = n * (n * n * 15731u + 789221u) + 1376312589u;
@@ -381,6 +378,20 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	static const char* testMoon = getenv("WKB_TEST_MOONAGE"); // (a test hook: the moon's phase, 0-1)
 	const float moonAge = testMoon ? (float)atof(testMoon) : es.moonAge(t);
 	v.sun = ComputeSun(v.dayFraction, v.yearFraction, es.seasons, v.cloudCover, moonAge, es.latitude);
+	// the low clouds' base and growth (the look only): by the air and the day's heating, eased as the
+	// humidity; or held
+	{
+		const float hour = v.dayFraction * 24.0f;
+		const float amplitude = DiurnalAmplitude(v.yearFraction, es.seasons, v.cloudCover, v.fog);
+		const float mean = v.temperatureC - amplitude * DiurnalShape(hour, v.sun.sunrise);
+		v.cloudBaseHeld = es.weatherBase >= 0;
+		v.cloudGrowthHeld = es.weatherGrowth >= 0;
+		const float base = v.cloudBaseHeld ? (float)es.weatherBase : CloudBaseFor(v.temperatureC, mean, std::clamp(0.30f + 0.68f * v.humidity, 0.2f, 0.985f));
+		const float growth = v.cloudGrowthHeld ? es.weatherGrowth / 100.0f : CloudGrowthFor(hour, v.sun.sunrise, amplitude);
+		const float k = g_lightningKnown ? 0.02f : 1.0f; // (at once on a new map)
+		v.cloudBase += (base - v.cloudBase) * k;
+		v.cloudGrowth += (growth - v.cloudGrowth) * k;
+	}
 	// a lightning flash's light in the night's air: the haze, the fog, the water's sky and the sky's
 	// light on the land blue-white with it (the flash of the frame before: this frame's comes below)
 	{
@@ -469,10 +480,14 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 	// lightning never reaches the ground): every 3 to 11 seconds somewhere in the clouds around,
 	// mostly where the player looks. The look only: no strike, nothing the simulation knows of
 	{
+		// (when the next one comes by the game's time, none while it is paused; its flicker by real time)
 		static float glowStart = -10.0f, glowNext = 0.0f, glowPower = 0.0f;
+		const float game = CloudOld(13) ? t : client->timeManager.currentTime;
+		if (glowNext > game + 12.0f) // (an earlier game's: loaded again)
+			glowNext = game;
 		static uint32_t glowSeed = 1;
 		const float t = SDL_GetTicks() / 1000.0f;
-		if (v.active && v.weather == WEATHER_THUNDERSTORM && t >= glowNext) {
+		if (v.active && v.weather == WEATHER_THUNDERSTORM && game >= glowNext) {
 			glowSeed = glowSeed * 2654435761u + 77u;
 			const float looking = std::atan2(client->camera.direction.z, client->camera.direction.x);
 			const float a = looking + (Hash(glowSeed) - 0.5f) * (Hash(glowSeed + 1u) < 0.7f ? 2.0f : 6.2831853f);
@@ -480,9 +495,9 @@ void UpdateEnvironmentView(Client* client, Scene* scene)
 			v.cloudGlowPos = client->camera.position + Vector3(std::cos(a), 0.0f, std::sin(a)) * d;
 			glowPower = 0.45f + 0.55f * Hash(glowSeed + 3u);
 			glowStart = t;
-			glowNext = t + 3.0f + 8.0f * Hash(glowSeed + 4u);
+			glowNext = game + 3.0f + 8.0f * Hash(glowSeed + 4u);
 			if (shown > 0.5f && Hash(glowSeed + 5u) < 0.35f)
-				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, STORM_CLOUD_BASE + 200.0f, 0.0f)); // (its rumble)
+				AmbientCloudThunder(v.cloudGlowPos + Vector3(0.0f, g_cloudBaseDrawn + 200.0f, 0.0f)); // (its rumble)
 		}
 		const float age = t - glowStart;
 		v.cloudGlow = age < 1.2f ? glowPower * StrikeLight(glowSeed, age) * shown : 0.0f;
@@ -1171,8 +1186,8 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		}
 	}
 	if (bolt) {
-		// A jagged bolt from inside the storm's cloud base (DiligentClouds' thunderstorm preset: its
-		// base at 170, absolute) to the strike: its path by midpoint displacement (each half's
+		// A jagged bolt from inside the storm's cloud base (as drawn: g_cloudBaseDrawn,
+		// absolute) to the strike: its path by midpoint displacement (each half's
 		// middle moved aside by a share of its length: big bends and small kinks), its light by the
 		// bolt's own shader (BeginBolt). Most strikes fork: a few branches off the channel, reaching
 		// down and out and ending in the air, thinner and fainter, some forking again. All from the
@@ -1182,7 +1197,7 @@ void DrawWeather(IRenderer* gfx, Client* client, const Camera& camera)
 		batch->flush();
 		gfx->BeginBolt();
 		const Vector3 ground = v.lightningPos;
-		const float top = std::max(STORM_CLOUD_BASE + 25.0f, ground.y + 80.0f);
+		const float top = std::max(g_cloudBaseDrawn + 25.0f, ground.y + 80.0f);
 		// (beyond the camera's far plane it was cut away, thunder without a bolt: drawn nearer and as
 		// much smaller, just inside it, the same on the screen; what stands nearer still hides it)
 		const float reach = std::max((ground - camera.position).len3(), (Vector3(ground.x, top, ground.z) - camera.position).len3()) + 60.0f;

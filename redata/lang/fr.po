@@ -810,9 +810,21 @@ msgstr "Relief"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.by-the-air"
+msgid "By the air"
+msgstr "Selon l'air"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.by-the-cloud-cover"
 msgid "By the cloud cover"
 msgstr "Selon la couverture nuageuse"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.by-the-hour"
+msgid "By the hour"
+msgstr "Selon l'heure"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -991,6 +1003,18 @@ msgstr "Arbre des objets (client)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.cloud-base-air"
+msgid "Cloud base (by the air)"
+msgstr "Base des nuages (air)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-base-held"
+msgid "Cloud base (held)"
+msgstr "Base des nuages (fixe)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.cloud-cover"
 msgid "Cloud cover"
 msgstr "Nébulosité"
@@ -1000,6 +1024,24 @@ msgstr "Nébulosité"
 msgctxt "dev.cloud-detail"
 msgid "Cloud detail"
 msgstr "Détail des nuages"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-growth-held"
+msgid "Cloud growth (held)"
+msgstr "Essor des nuages (fixe)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-reuse"
+msgid "Reuse clouds between frames (High, Ultra)"
+msgstr "Réutiliser les nuages entre les images (Élevé, Ultra)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-growth-hour"
+msgid "Cloud growth (by the hour)"
+msgstr "Essor des nuages (heure)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

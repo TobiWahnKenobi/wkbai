@@ -2632,6 +2632,7 @@ void DiligentEnhancedSceneRenderer::init()
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "CloudBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "cloudNoise", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "cloudCoverMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
+		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "cloudShadowMap", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "skyOccTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "giTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
 		{ SHADER_TYPE_VERTEX | SHADER_TYPE_PIXEL, "giEmitTexture", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE },
@@ -3006,7 +3007,7 @@ void DiligentEnhancedSceneRenderer::render()
 	// wkbai's seasons and weather, when on, drive the clouds: their preset (EnvWeather in the
 	// presets' order) and the flashes, at the strikes
 	if (g_environment.active && g_environment.weather >= 0) {
-		shadows.cloudWeatherKind = WeatherLookAlike(g_environment.weather); // (the clouds' presets: the ten)
+		shadows.cloudWeatherKind = CloudOld(15) ? WeatherLookAlike(g_environment.weather) : g_environment.weather; // (a preset each)
 		// (a glow round the bolt, stronger at night: at full strength the clouds went white and hid
 		// it; a flash without a bolt as strong as it is)
 		const bool inside = g_environment.cloudGlow > g_environment.lightningFlash;
@@ -3015,7 +3016,7 @@ void DiligentEnhancedSceneRenderer::render()
 		shadows.cloudFlash[0] = flashAt.x;
 		// (a strike's light low in the cloud, where its bolt comes out (EnvironmentView.cpp's bolt:
 		// from 25 above the base): the base lit round it from inside, brightest there)
-		shadows.cloudFlash[1] = shadows.cloudPreset.base + 30.0f;
+		shadows.cloudFlash[1] = g_cloudBaseDrawn + 30.0f;
 		shadows.cloudFlash[2] = flashAt.z;
 	}
 	else {
@@ -3119,6 +3120,7 @@ void DiligentEnhancedSceneRenderer::render()
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "CloudBuffer")) v->Set(shadows.cloudBuffer);
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "cloudNoise")) v->Set(shadows.cloudNoise->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "cloudCoverMap")) v->Set(shadows.cloudCoverMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
+			if (auto* v = _impl->envBinding->GetVariableByName(stage, "cloudShadowMap")) v->Set(shadows.cloudShadowMap->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "skyOccTexture")) v->Set(shadows.skyOcc->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "giTexture")) v->Set(shadows.giRadiance->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));
 			if (auto* v = _impl->envBinding->GetVariableByName(stage, "giEmitTexture")) v->Set(shadows.giEmission->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE));

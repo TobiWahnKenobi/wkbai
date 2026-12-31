@@ -1890,6 +1890,9 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			TrCombo(TrId("dev.volumetric-cloud-quality", "Volumetric cloud quality").c_str(), &s.cloudQuality, cloudQualities, 4);
 			const std::string cloudDetails[] = { Tr("dev.low-one-density", "Low (one density)"), Tr("dev.medium-varying-density", "Medium (varying density)"), Tr("dev.high-billows-cumulonimbus", "High (+ billows, cumulonimbus)"), Tr("dev.very-high-self-shadowed-billows-more-steps", "Very high (+ self-shadowed billows, more steps)"), Tr("dev.ultra-multiple-scattering-by-density", "Ultra (+ multiple scattering by density)") };
 			TrCombo(TrId("dev.cloud-detail", "Cloud detail").c_str(), &s.cloudDetail, cloudDetails, 5);
+			ImGui::BeginDisabled(s.cloudQuality < 2);
+			ImGui::Checkbox(TrId("dev.cloud-reuse", "Reuse clouds between frames (High, Ultra)").c_str(), &s.cloudReuse);
+			ImGui::EndDisabled();
 		}
 		ImGui::Checkbox(TrId("dev.cloud-shadows", "Cloud shadows").c_str(), &s.cloudShadows);
 		ImGui::SliderFloat(TrId("dev.light-shafts-2", "Light shafts").c_str(), &s.lightShaftStrength, 0.0f, 4.0f, "%.2f");
@@ -3529,6 +3532,30 @@ void ClientInterface::drawEnvironmentDebug()
 	ImGui::BeginDisabled(es.weatherBanks < 0);
 	if (ImGui::Button((Tr("dev.random", "Random") + "###banks-random").c_str()))
 		send("weatherBanks", -1.0f);
+	ImGui::EndDisabled();
+	// the low clouds' base and growth: by the air and the hour, or held
+	static int cloudBase = 230, cloudGrowth = 100;
+	if (!ImGui::IsAnyItemActive()) {
+		cloudBase = (int)std::lround(g_environment.cloudBase);
+		cloudGrowth = (int)std::lround(g_environment.cloudGrowth * 100.0f);
+	}
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt(((es.weatherBase < 0 ? Tr("dev.cloud-base-air", "Cloud base (by the air)") : Tr("dev.cloud-base-held", "Cloud base (held)")) + "###base").c_str(), &cloudBase, 100, 400, "%d m");
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		send("weatherBase", (float)cloudBase);
+	ImGui::SameLine();
+	ImGui::BeginDisabled(es.weatherBase < 0);
+	if (ImGui::Button((Tr("dev.by-the-air", "By the air") + "###base-air").c_str()))
+		send("weatherBase", -1.0f);
+	ImGui::EndDisabled();
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt(((es.weatherGrowth < 0 ? Tr("dev.cloud-growth-hour", "Cloud growth (by the hour)") : Tr("dev.cloud-growth-held", "Cloud growth (held)")) + "###growth").c_str(), &cloudGrowth, 25, 200, "%d%%");
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		send("weatherGrowth", (float)cloudGrowth);
+	ImGui::SameLine();
+	ImGui::BeginDisabled(es.weatherGrowth < 0);
+	if (ImGui::Button((Tr("dev.by-the-hour", "By the hour") + "###growth-hour").c_str()))
+		send("weatherGrowth", -1.0f);
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();
 	ImGui::EndDisabled();

@@ -1379,12 +1379,23 @@ void Client::tick()
 					es.weatherCover = cover == 255 ? -1 : cover;
 					const uint8_t banks = br.readUint8();
 					es.weatherBanks = banks == 255 ? -1 : banks;
+					const uint16_t base = br.readUint16();
+					es.weatherBase = base == 65535 ? -1 : base;
+					const uint8_t growth = br.readUint8();
+					es.weatherGrowth = growth == 255 ? -1 : growth;
 					// (tests/test_lockstep.py's test_banks_held reads this: the held value as a guest got it)
 					static int saidBanks = -2;
 					if (es.weatherBanks != saidBanks) {
 						saidBanks = es.weatherBanks;
 						if (saidBanks >= 0) printf("Client: cloud banks held at %d %%\n", saidBanks);
 						else printf("Client: cloud banks by the weather\n");
+					}
+					// (and test_clouds_held this)
+					static int saidBase = -2, saidGrowth = -2;
+					if (es.weatherBase != saidBase || es.weatherGrowth != saidGrowth) {
+						saidBase = es.weatherBase;
+						saidGrowth = es.weatherGrowth;
+						printf("Client: cloud base %d, growth %d (-1: not held)\n", saidBase, saidGrowth);
 					}
 				}
 				// the climate's calendar (ServerEnvironment::send)

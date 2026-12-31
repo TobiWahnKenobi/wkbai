@@ -37,6 +37,16 @@ Vector3 g_cloudSunDirection(0, 1, 0);
 uint32_t g_cloudSunColor = 0xFFFFFFFF;
 bool g_cloudSunValid = false;
 uint64_t g_cloudFrontArrivalTicks = 0;
+float g_cloudBaseDrawn = 170.0f;
+
+bool CloudOld(int item)
+{
+	static const std::string items = [] {
+		const char* e = std::getenv("WKBAI_CLOUD_OLD");
+		return e ? "," + std::string(e) + "," : std::string();
+	}();
+	return !items.empty() && items.find("," + std::to_string(item) + ",") != std::string::npos;
+}
 
 float EnvironmentSettings::seasonLengthS() const
 {
@@ -74,6 +84,14 @@ std::string EnvironmentSettings::text() const
 	}
 	if (weatherBanks >= 0) {
 		snprintf(buf, sizeof(buf), "weatherBanks=%d\n", weatherBanks);
+		out += buf;
+	}
+	if (weatherBase >= 0) {
+		snprintf(buf, sizeof(buf), "weatherBase=%d\n", weatherBase);
+		out += buf;
+	}
+	if (weatherGrowth >= 0) {
+		snprintf(buf, sizeof(buf), "weatherGrowth=%d\n", weatherGrowth);
 		out += buf;
 	}
 	// (only off 47: the text of a game without a latitude stays as it was)
@@ -199,6 +217,22 @@ float WeatherBanksFor(int weather, float spellSeed)
 	return range[weather][0] + (range[weather][1] - range[weather][0]) * r;
 }
 
+float CloudBaseFor(float temperatureC, float meanC, float humidity)
+{
+	// (Magnus' formula, its constants over water: Alduchov and Eskridge 1996)
+	const float g = dm::log(std::clamp(humidity, 0.05f, 1.0f)) + 17.625f * meanC / (243.04f + meanC);
+	const float dew = 243.04f * g / (17.625f - g);
+	const float metres = std::max(125.0f * (temperatureC - dew), 0.0f);
+	// (the look only: the heights pressed together, a real sky's 100 m to 3 km into what stands over the
+	// game's hills and under its camera's highest)
+	return std::clamp(230.0f * dm::pow(metres / 760.0f, 0.5f), 150.0f, 350.0f);
+}
+
+float CloudGrowthFor(float hour, float sunrise, float amplitude)
+{
+	return std::clamp(1.0f + 0.4f * DiurnalShape(hour, sunrise) * amplitude / 6.0f, 0.5f, 1.5f);
+}
+
 bool EnvironmentSettings::apply(const std::string& name, float v)
 {
 	const int i = (int)v;
@@ -217,6 +251,8 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "cloudCover") skyCover = std::clamp(i, 0, 100);
 	else if (name == "weatherCover") weatherCover = v < 0.0f ? -1 : std::clamp(i, 0, 100);
 	else if (name == "weatherBanks") weatherBanks = v < 0.0f ? -1 : std::clamp(i, 0, 200);
+	else if (name == "weatherBase") weatherBase = v < 0.0f ? -1 : std::clamp(i, 100, 400);
+	else if (name == "weatherGrowth") weatherGrowth = v < 0.0f ? -1 : std::clamp(i, 25, 200);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);

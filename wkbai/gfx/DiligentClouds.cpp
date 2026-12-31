@@ -78,6 +78,14 @@ cbuffer CloudBuffer
 	// point the camera looks at (x, z), where the lights begin to fade (z) and are gone (w)
 	float4 LightRegion;
 	float4 LightFade;
+	// the sunlight under the clouds as a map (cloudShadowMap, CloudShadow): the point it lies around
+	// (xy, less the clouds' drift), z: 1 to be read, 0 not drawn (worked out at every point instead),
+	// -1 no cloud anywhere; w: 1 through the clouds as drawn, 0 by the cover alone (Cloud quality Low, Medium)
+	float4 CloudMap;
+	// the wind with height: how far the high clouds have drifted (xy, world units), by their own wind,
+	// 25 degrees to the right of the low one and faster; how far a low cloud leans downwind (zw,
+	// units a unit of height over its base)
+	float4 CloudAloft;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -222,13 +230,32 @@ float StormRegion(float storm)
 	return CloudStorm.y > 0.5 && CloudStorm.y < 1.5 ? saturate(storm * 2.5) : 1; // (y 2: steady, or the test hook's: anywhere)
 }
 
-// The light the clouds leave at a point: the sun's ray through it crosses the cloud layer's
-// middle, a little blurred (the clouds' depth softens their shadows' edges)
-float CloudShadow(float3 p)
+// The sunlight under the clouds, where the sun's rays cross the cloud layer (CloudPlane): one map for
+// all that the clouds shade (terrain, models, water, waterfalls, the bounce map, the light shafts),
+// drawn by the sky renderer (PS_CloudShadowMap). x: the light left, y: how broken the sky is there
+// (the light shafts'). Two squares around the camera, 4 km at 4 units a texel and 16 km at 16. It
+// moves with the clouds' drift and wraps round (a place's texel stays the same as the camera moves),
+// so it is drawn a strip a frame: the outer part, where strips may not have come round yet, is not read.
+Texture2DArray<float2> cloudShadowMap;
+static const float CLOUD_MAP_NEAR = 4096, CLOUD_MAP_FAR = 16384;
+
+// Where the sun's ray through a point crosses the cloud layer's middle
+float2 CloudPlane(float3 p)
 {
 	float h = CloudShape.z + CloudShape.w * 0.35;
-	float t = max(h - p.y, 0) / max(CloudSun.y, 0.2);
-	float2 xz = p.xz + CloudSun.xz * t;
+	return p.xz + CloudSun.xz * (max(h - p.y, 0) / max(CloudSun.y, 0.2));
+}
+
+// How broken the sky is under the weather at hand (CloudAt first)
+float CloudsBroken()
+{
+	return smoothstep(0.08, 0.35, cShape.x) * (1 - smoothstep(0.8, 0.97, cShape.x));
+}
+
+// The light left there by the cover alone, a little blurred (the clouds' depth softens their
+// shadows' edges)
+float CloudCoverLight(float2 xz)
+{
 	CloudAt(xz);
 	// the clouds form only where the cover is well over half (the 3D shape cuts the rest): as
 	// much shadow, so the sun reaches the ground between broken clouds (an overcast's cover is
@@ -243,6 +270,33 @@ float CloudShadow(float3 p)
 		c = max(c, max(cb.x, cb.y * 0.75 * st.z) * st.y * StormRegion(cWeather.y));
 	}
 	return 1 - cShadow * c;
+}
+
+// The sunlight under the clouds at a point of their layer (CloudPlane): the map's, or worked out here
+// where there is none
+float2 CloudShadowAt(float2 xz)
+{
+	if (CloudMap.z < 0)
+		return float2(1, 0);
+	const float2 at = xz - CloudDrift(), d = abs(at - CloudMap.xy);
+	const float away = max(d.x, d.y);
+	[branch] if (CloudMap.z == 0 || away > CLOUD_MAP_FAR * 0.46) {
+		const float light = CloudCoverLight(xz);
+		return float2(light, CloudsBroken());
+	}
+	float2 r = 0;
+	const float toFar = smoothstep(CLOUD_MAP_NEAR * 0.32, CLOUD_MAP_NEAR * 0.38, away);
+	if (toFar < 1)
+		r = cloudShadowMap.SampleLevel(cloudNoiseSampler, float3(at / CLOUD_MAP_NEAR, 0), 0);
+	if (toFar > 0)
+		r = lerp(r, cloudShadowMap.SampleLevel(cloudNoiseSampler, float3(at / CLOUD_MAP_FAR, 1), 0), toFar);
+	return r;
+}
+
+// The light the clouds leave at a point
+float CloudShadow(float3 p)
+{
+	return CloudShadowAt(CloudPlane(p)).x;
 }
 
 // How much of the sky a point sees (0-1). Ground: the map's value. Models (model true): from
@@ -864,7 +918,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 416;
+	cb.Size = 448;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -872,6 +926,30 @@ void CreateCloudResources(DiligentGfx* gfx)
 	device->CreateBuffer(cb, &cbData, &env.cloudBuffer);
 	if (!env.cloudBuffer)
 		ferr("Diligent: could not create the cloud buffer.");
+
+	// the sunlight under the clouds (CloudShadow), drawn by the sky renderer
+	TextureDesc sm;
+	sm.Name = "Cloud shadows";
+	sm.Type = RESOURCE_DIM_TEX_2D_ARRAY;
+	sm.Width = sm.Height = DiligentGfx::ShadowEnvironment::CLOUD_MAP_SIZE;
+	sm.ArraySize = 2;
+	sm.MipLevels = 1;
+	sm.Format = TEX_FORMAT_RG16_UNORM;
+	sm.BindFlags = BIND_SHADER_RESOURCE | BIND_RENDER_TARGET;
+	device->CreateTexture(sm, nullptr, &env.cloudShadowMap);
+	if (!env.cloudShadowMap)
+		ferr("Diligent: could not create the clouds' shadow map.");
+	for (Uint32 i = 0; i < 2; i++) {
+		TextureViewDesc vd;
+		vd.Name = "Cloud shadows' square";
+		vd.ViewType = TEXTURE_VIEW_RENDER_TARGET;
+		vd.TextureDim = RESOURCE_DIM_TEX_2D_ARRAY;
+		vd.FirstArraySlice = i;
+		vd.NumArraySlices = 1;
+		env.cloudShadowMap->CreateView(vd, &env.cloudShadowRtv[i]);
+		if (!env.cloudShadowRtv[i])
+			ferr("Diligent: could not create the clouds' shadow map's views.");
+	}
 
 	// the sky light's map, and the casters from above
 	TextureDesc occ;
@@ -960,7 +1038,8 @@ void CreateCloudResources(DiligentGfx* gfx)
 }
 
 // The cloud presets per weather (in the order of the seasons' weather, EnvWeather: clear,
-// cloudy, rain, heavy rain, thunderstorm, fog, snow, blizzard, heatwave, drought)
+// cloudy, rain, heavy rain, thunderstorm, fog, snow, blizzard, heatwave, drought, and the climates'
+// own: showers, sleet, a gale, which had borrowed the rain's, the snow's and the cloudy day's)
 const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 	//  cover  base  thick  stratus storm density shadow light  cirrus alto  alto's sheet
 	{ 0.00f, 245, 120, 0.0f, 0.0f, 1.0f, 0.55f, 1.00f, 0.0f, 0.0f, 0.0f }, // clear: none at all
@@ -975,6 +1054,9 @@ const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 	{ 0.93f, 190, 240, 0.70f, 0.30f, 1.1f, 0.82f, 0.78f, 0.0f, 0.0f, 0.0f }, // blizzard
 	{ 0.00f, 265, 100, 0.0f, 0.0f, 0.8f, 0.50f, 1.05f, 0.48f, 0.28f, 0.0f }, // heatwave: cirrus, altocumulus floccus
 	{ 0.00f, 260, 110, 0.0f, 0.0f, 0.8f, 0.50f, 1.05f, 0.45f, 0.70f, 1.0f }, // drought: altocumulus stratiformis, some cirrus
+	{ 0.55f, 215, 260, 0.10f, 0.0f, 1.25f, 0.74f, 0.92f, 0.35f, 0.15f, 0.0f }, // showers: tall heaps with dark bases, blue between
+	{ 0.87f, 190, 210, 0.65f, 0.10f, 1.2f, 0.78f, 0.95f, 0.0f, 0.0f, 0.0f }, // sleet: a low wet deck, darker than the snow's
+	{ 0.55f, 190, 125, 0.25f, 0.0f, 1.15f, 0.68f, 0.88f, 0.45f, 0.10f, 0.0f }, // gale: low torn cloud under streaks of cirrus
 };
 
 static float s_cloudBanks = 1.0f; // the cover's unevenness now (LightRegion.w)
@@ -984,8 +1066,14 @@ static bool stormTestAnywhere = false; // (WKBAI_STORM_LIFE's growing 2)
 static Vector3 s_frontDir(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
 // the clouds' offsets with the lobby's wind (base layer xy, detail zw, in noise UV): its way and
 // mean speed integrated, so a change of the wind never jumps them
-static double s_cloudUV[4] = {}, s_cloudDrift[2] = {};
+static double s_cloudUV[4] = {}, s_cloudDrift[2] = {}, s_aloftDrift[2] = {}; // (the high clouds': CloudAloft)
+void CloudDriftNow(double out[2])
+{
+	out[0] = s_cloudDrift[0];
+	out[1] = s_cloudDrift[1];
+}
 static float s_cloudTime = -1.0f;
+constexpr float ALOFT_TURN = 0.4363f; // (25 degrees, as HighClouds' wind)
 // the cover map's streets lie along the wind as it was when the game began (kept: turning it with the
 // wind would swing the whole sky round)
 static float s_streetAngle = 0.0f;
@@ -1010,7 +1098,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 	// The weather's preset (RenderSettings::cloudWeather: 0 the cover slider's own cumulus, else a
 	// weather; with the seasons' weather, its current kind). A change of the kind comes as a front
 	// moving in downwind: it starts FRONT_START units upwind of where the camera looks and moves at
-	// FRONT_SPEED units a second of real time; behind it the new weather (cloudTo), ahead of it the
+	// FRONT_SPEED units a second of game time; behind it the new weather (cloudTo), ahead of it the
 	// old (cloudFrom, the weather at the camera when the change came). Its edge is ragged by
 	// noise in the shaders (CloudFrontBlend). The weather at the camera (cloudPreset: the sky
 	// light, the haze, the lightning) follows the front's passing. Other changes (the cover
@@ -1041,6 +1129,16 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		const uint64_t now = SDL_GetTicksNS();
 		const float dt = env.cloudPresetTicks != 0 ? std::min((now - env.cloudPresetTicks) / 1e9f, 1.0f) : 0.0f;
 		env.cloudPresetTicks = now;
+		// what the weather does by itself (a front's way, a storm's growing and melting, the clouds' own
+		// flashes) goes by the game's time: it waits while the game is paused and keeps up with a
+		// faster game. Real time where there is no game (the menus, the editor); the debug panel's
+		// values are eased by real time, seen while paused too
+		static float gameTimeWas = -1.0f;
+		const bool inGame = env.cloudWeatherKind >= 0 || env.cloudGameWeather >= 0;
+		const float gameDt = !inGame || CloudOld(13) ? dt : gameTimeWas >= 0.0f ? std::clamp(time - gameTimeWas, 0.0f, 1.0f) : 0.0f;
+		gameTimeWas = time;
+		static double weatherClock = 0.0; // (seconds of it)
+		weatherClock += gameDt;
 		static_assert(sizeof(CloudPreset) == 11 * sizeof(float) && sizeof(env.cloudPreset) == sizeof(CloudPreset), "the presets' fields");
 		float* to = &env.cloudTo.cover;
 		float* from = &env.cloudFrom.cover;
@@ -1085,7 +1183,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		}
 		float tCam = 1;
 		if (env.frontActive) {
-			env.frontPos += frontSpeed * dt;
+			env.frontPos += frontSpeed * gameDt;
 			const float d = env.frontPos - lookAlong;
 			const float x = std::clamp((d + FRONT_HALF_WIDTH) / (2 * FRONT_HALF_WIDTH), 0.0f, 1.0f);
 			tCam = x * x * (3 - 2 * x);
@@ -1101,7 +1199,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		g_cloudFrontArrivalTicks = now;
 		// The cumulonimbus' life (the play test of 2026-11-17: a storm's coming and going was a
 		// spiky mess, its towers fading in and out at their full height with the front's blend):
-		// it follows the storm at the camera over real time, growing in about 12 seconds (a low
+		// it follows the storm at the camera over the game's time, growing in about 12 seconds (a low
 		// heap shooting up, its head swelling, the anvil spreading last) and decaying in about 15
 		// (sinking and spreading flat, the anvil thinning out); at once on the first frame (the
 		// play test's next round: 70 and 120 seconds held up quick weather changes)
@@ -1118,12 +1216,12 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			else if (target > env.stormLife + 1e-4f) {
 				env.stormGrowing = true;
 				env.stormSteady = false;
-				env.stormLife = std::min(target, env.stormLife + dt / 12.0f);
+				env.stormLife = std::min(target, env.stormLife + gameDt / 12.0f);
 			}
 			else if (target < env.stormLife - 1e-4f) {
 				env.stormGrowing = false;
 				env.stormSteady = false;
-				env.stormLife = std::max(target, env.stormLife - dt / 15.0f);
+				env.stormLife = std::max(target, env.stormLife - gameDt / 15.0f);
 			}
 			if (const char* hold = getenv("WKBAI_STORM_LIFE")) {
 				float life = 1, growing = 1;
@@ -1146,13 +1244,13 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		if (env.cloudFlashOverride >= 0)
 			env.cloudFlash[3] = env.cloudFlashOverride;
 		else if (stormNow > 0.5f) {
-			const float t = now / 1e9f;
+			const float t = (float)weatherClock;
 			if (t >= env.cloudFlashNext) {
 				const uint32_t r = (uint32_t)(now >> 10) * 2654435761u;
 				const float a = (r & 1023) / 1023.0f * 6.2831853f, d = 150.0f + ((r >> 10) & 1023) / 1023.0f * 650.0f;
 				const Vector3 at = camera.position + camera.direction.normal() * 400.0f;
 				env.cloudFlash[0] = at.x + std::cos(a) * d;
-				env.cloudFlash[1] = env.cloudPreset.base + std::min(env.cloudPreset.thickness * 0.35f, 150.0f); // in the low deck
+				env.cloudFlash[1] = g_cloudBaseDrawn + 30.0f; // (as the weather's strikes)
 				env.cloudFlash[2] = at.z + std::sin(a) * d;
 				env.cloudFlashStart = t;
 				env.cloudFlashNext = t + 4.0f + ((r >> 20) & 1023) / 1023.0f * 10.0f;
@@ -1176,13 +1274,26 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		const float hs = std::clamp(g_environment.humidityShift, -0.3f, 0.3f);
 		for (auto* p : { &preset, &old }) {
 			p->density *= 1.0f + 0.8f * hs;
-			if (p->storm < 0.5f)
+			// the heaps' base and height by the air and the hour (EnvironmentView::cloudBase, cloudGrowth):
+			// cumulus wholly, a rain's or a snow's sheet hardly (its base is the rain's own; by the
+			// humidity a little), a storm's not; held in the debug panel: every low cloud's
+			const float heaps = std::clamp((0.5f - p->stratus) / 0.35f, 0.0f, 1.0f) * (1.0f - std::clamp(p->storm * 2.0f, 0.0f, 1.0f)) * (CloudOld(16) ? 0.0f : 1.0f);
+			const float byAir = g_environment.weather < 0 ? 0.0f : g_environment.cloudBaseHeld ? 1.0f : heaps;
+			const float byHour = g_environment.weather < 0 ? 0.0f : g_environment.cloudGrowthHeld ? 1.0f : heaps;
+			if (p->storm < 0.5f) {
 				p->thickness *= 1.0f + 0.8f * hs;
+				p->thickness *= 1.0f + (g_environment.cloudGrowth - 1.0f) * byHour;
+			}
 			p->base -= 80.0f * hs;
+			p->base += (g_environment.cloudBase - p->base) * byAir;
 			if (p->cover > 0.0f)
 				p->cover = std::clamp(p->cover + 0.35f * hs, 0.0f, 1.0f);
 		}
 	}
+	// the storm's towers on the same base as their weather's low deck (the humidity moved the deck
+	// alone, up to 24 units off its towers), and the base overhead for the lightning
+	const float stormBase = env.stormBase + (CloudOld(14) ? 0.0f : preset.storm > 0.01f ? preset.base - env.cloudTo.base : old.storm > 0.01f ? old.base - env.cloudFrom.base : 0.0f);
+	g_cloudBaseDrawn = CloudOld(14) ? 170.0f : env.stormLife > 0.05f ? stormBase : old.base + (preset.base - old.base) * g_cloudFrontArrival;
 	// the sky light's map: around the point the camera looks at, snapped to its texels
 	const float size = 2.0f * DiligentGfx::ShadowEnvironment::SKY_OCC_RADIUS;
 	const float texel = size / DiligentGfx::ShadowEnvironment::SKY_OCC_SIZE;
@@ -1246,7 +1357,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
 			return (x & 0xffffff) / 16777215.0f;
 		};
-		const bool variable = env.cloudKindNow == 1 || env.cloudKindNow < 0;
+		const bool variable = env.cloudKindNow == WEATHER_CLOUDY || env.cloudKindNow == WEATHER_SHOWERS || env.cloudKindNow == WEATHER_GALE || env.cloudKindNow < 0;
 		auto sky = [&](uint32_t s, float* c, float* a, float* st) {
 			if (variable) {
 				*c = hash01(s * 4 + 1) < 0.45f ? 0.0f : 0.55f + 0.65f * hash01(s * 4 + 2);
@@ -1303,10 +1414,33 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		s_cloudDrift[0] = time * 6.0;
 		s_cloudDrift[1] = time * 2.0;
 	}
+	// the wind with height (CloudAloft): stronger up there and turned to the right of the wind below
+	// (the ground's drag turns that to the left, north of the equator); the low clouds lean with it,
+	// a gale's half over, a calm's upright
+	const Vector3 windWay = g_wind.on ? g_wind.dir : Vector3(WIND_DEFAULT_X, 0.0f, WIND_DEFAULT_Z);
+	const float windSpeed = g_wind.on ? std::min(g_wind.speed, 30.0f) : WIND_REFERENCE_SPEED;
+	const float lean = CloudOld(17) ? 0.0f : 0.5f * std::clamp(windSpeed / 20.0f, 0.0f, 1.0f);
+	{
+		const float dtc = s_cloudTime >= 0.0f ? std::clamp(time - s_cloudTime, 0.0f, 0.5f) : 0.0f;
+		const float cs = std::cos(ALOFT_TURN), sn = std::sin(ALOFT_TURN);
+		const float speed = 6.3246f * (0.5f + 0.5f * windSpeed / WIND_REFERENCE_SPEED); // (never quite still up there)
+		s_aloftDrift[0] += (windWay.x * cs + windWay.z * sn) * speed * dtc;
+		s_aloftDrift[1] += (windWay.z * cs - windWay.x * sn) * speed * dtc;
+	}
 	s_cloudTime = time;
 	// (test hook WKBAI_CLOUD_REFLECT_TEST: WaterCloudsAlong draws the clouds' cover it finds in false colours)
 	static const bool cloudReflectTest = getenv("WKBAI_CLOUD_REFLECT_TEST") != nullptr;
-	const float data[104] = {
+	// the map of the sunlight under the clouds: around what the camera looks at, moved to where the
+	// sun's rays to it cross the clouds; read while the sky renderer keeps drawing it
+	const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
+	env.cloudsNone = noCover(preset) && (!env.frontActive || noCover(old)) && env.stormLife <= 0.0f;
+	{
+		const float reach = 0.5f * (preset.base + preset.thickness * 0.35f) / std::max(sun.y, 0.2f);
+		env.cloudMapCentre[0] = camera.position.x + camera.direction.normal().x * 400.0f + sun.x * reach - (float)s_cloudDrift[0];
+		env.cloudMapCentre[1] = camera.position.z + camera.direction.normal().z * 400.0f + sun.z * reach - (float)s_cloudDrift[1];
+	}
+	const float cloudMapOn = CloudOld(7) ? 0.0f : env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
+	const float data[112] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1328,13 +1462,15 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		std::clamp(rs.dynamicGIStrength, 0.0f, 3.0f), (float)s_cloudDrift[0], (float)s_cloudDrift[1], s_streetAngle,
 		lightDir.x, lightDir.y, lightDir.z, 1.0f,
 		lightCol[0], lightCol[1], lightCol[2], g_cloudReflectOn && rs.cloudReflections ? (cloudReflectTest ? 2.0f : 1.0f) : 0.0f,
-		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, env.stormBase, env.stormThickness,
+		env.stormLife, env.stormGrowing ? (stormTestAnywhere || env.stormSteady ? 2.0f : 1.0f) : 0.0f, stormBase, env.stormThickness,
 		g_cloudReflect[0], g_cloudReflect[1], g_cloudReflect[2], g_cloudReflect[3],
 		g_cloudReflect[4], g_cloudReflect[5], g_cloudReflect[6], g_cloudReflect[7],
 		env.lightOrigin[0], env.lightOrigin[1], env.giMode >= 3 ? 1.0f / env.lightExtent : 0.0f, std::clamp(s_cloudBanks, 0.0f, 2.0f),
 		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
+		env.cloudMapCentre[0], env.cloudMapCentre[1], cloudMapOn, rs.cloudQuality >= 2 ? 1.0f : 0.0f,
+		(float)s_aloftDrift[0], (float)s_aloftDrift[1], windWay.x * lean, windWay.z * lean,
 	};
-	static_assert(sizeof(data) <= 416, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 448, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }
