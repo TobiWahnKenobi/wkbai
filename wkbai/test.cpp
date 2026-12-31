@@ -21682,7 +21682,7 @@ void Test_StartPaused()
 		printf("STARTPAUSED %s: %s\n", what.c_str(), ok ? "ok" : "FAILED");
 		all &= ok;
 	};
-	auto start = [](Server& server, const std::string& level, bool campaign) {
+	auto start = [](Server& server, const std::string& level, bool campaign, bool human) {
 		server.loadSaveGame(("Save_Games\\" + level).c_str());
 		g_settings["simSeed"] = 99;
 		QuickSkirmishMenu skirmish;
@@ -21692,7 +21692,7 @@ void Test_StartPaused()
 		std::vector<QuickSkirmishMenu::Slot> slots(2);
 		const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
 		for (int i = 0; i < 2; i++) { slots[i].type = QuickSkirmishMenu::Slot::AI; slots[i].general = generals[i]; }
-		if (campaign)
+		if (human)
 			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
 		skirmish.setSlots(slots);
 		for (const char* name : { "dayNight", "seasons", "wind", "tides" })
@@ -21712,14 +21712,14 @@ void Test_StartPaused()
 		uint32_t timeAtOnce = 0;
 		{
 			Server server;
-			start(server, level, campaign);
+			start(server, level, campaign, campaign);
 			server.timeManager.unpause();
 			StepServer(server, STEPS);
 			atOnce = server.stateHash();
 			timeAtOnce = server.timeManager.psCurrentTime;
 		}
 		Server server;
-		start(server, level, campaign);
+		start(server, level, campaign, campaign);
 		if (!server.getLevel()) {
 			check(name + "the level loads", false);
 			continue;
@@ -21761,6 +21761,44 @@ void Test_StartPaused()
 			server.clientPlayerObjects.emplace_back(guest);
 			check("multiplayer: not held", guest && server.multiplayerGame() && !server.holdStart() && !server.startHeld && !server.timeManager.paused);
 		}
+	}
+	{
+		// an order given before the start: the unit stands until the player unpauses, then walks
+		Server server;
+		start(server, "2 Player 4 Peaks.lvl", false, true);
+		ServerGameObject* player = server.findObject(1027);
+		ServerGameObject* unit = nullptr;
+		for (CommonGameObject* c : server.idArray)
+			if (!unit && c && c->blueprint->bpClass == Tags::GAMEOBJCLASS_CHARACTER && ((ServerGameObject*)c)->getPlayer() == player)
+				unit = (ServerGameObject*)c;
+		const int move = server.gameSet->commands.names.getIndex("Move");
+		server.waitForLoads();
+		server.holdStart();
+		server.tick();
+		if (unit && move >= 0 && server.startHeld) {
+			const Vector3 from = unit->position, to = from + Vector3(20.0f, 0.0f, 20.0f);
+			NetPacketWriter msg(NETSRVMSG_COMMAND);
+			msg.writeUint32((uint32_t)move);
+			msg.writeUint32(unit->id);
+			msg.writeUint8((uint8_t)Tags::ORDERASSIGNMODE_FORGET_EVERYTHING_ELSE);
+			msg.writeUint32(0);
+			msg.writeVector3(to);
+			msg.writeVector3(to);
+			server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+			for (int i = 0; i < 100; i++) {
+				server.tick();
+				SDL_Delay(2);
+			}
+			check("an order before the start: the unit stands", server.startHeld && (unit->position - from).len3() < 0.01f);
+			pause(server, false);
+			server.tick();
+			StepServer(server, 250);
+			const float left = (to - unit->position).len2xz(), whole = (to - from).len2xz();
+			printf("STARTPAUSED unit %u: %.1f m to go of %.1f after 5 s\n", unit->id, left, whole);
+			check("an order before the start: carried out once unpaused", left < whole - 3.0f);
+		}
+		else
+			check("an order before the start: set up", false);
 	}
 	const nlohmann::json before = g_settings.value("startPaused", nlohmann::json());
 	g_settings.erase("startPaused");

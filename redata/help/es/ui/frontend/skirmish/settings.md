@@ -1,7 +1,7 @@
 ---
 title: Pestaña Ajustes
 order: 20
-translation-of: 45b08a32f763
+translation-of: 4de1e44b4c17
 ---
 
 # Pestaña Ajustes <!-- #settings-tab -->
@@ -69,7 +69,7 @@ Si has elegido equipos en la pestaña Jugadores, los compañeros de equipo empie
 
 ## Empezar en pausa <!-- #start-paused -->
 
-Propio de wkbai, desactivado al principio, solo en un jugador. Activado: una partida nueva espera una vez cargada, y en la pantalla se lee «La partida está en pausa. Pulsa P para empezar.» (con tu propia [tecla de pausa](../../../controls/keys.md#game), si la has cambiado). Hasta que pulses la tecla no ocurre nada: la IA, las unidades, los recursos, el tiempo y el reloj están parados. Mientras tanto puedes mirar a tu alrededor, y las órdenes que des se cumplen en cuanto empieza la partida.
+Propio de wkbai, desactivado al principio, solo en un jugador. Activado: una partida nueva espera una vez cargada, y en la pantalla se lee «La partida está en pausa. Pulsa P para empezar.» (con tu propia [tecla de pausa](../../../controls/keys.md#game), si la has cambiado). Hasta que pulses la tecla, la IA, las unidades, el tiempo y el reloj están parados. Mientras tanto puedes mirar a tu alrededor y dar órdenes; tus unidades se ponen en marcha en cuanto empieza la partida.
 
 Es un solo ajuste para las escaramuzas y la [campaña](../campaign-map.md#start-paused), se guarda al momento para todas las partidas siguientes, y un nivel reiniciado también vuelve a esperar. Las partidas guardadas, las grabaciones y los tutoriales empiezan como siempre.
 
