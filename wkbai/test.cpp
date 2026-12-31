@@ -9726,7 +9726,9 @@ void Test_ChronicleStory()
 			// (in the grammar's words)
 			"IT", "N", "A", "B", "REST", "TAIL", "NAME", "WHAT", "TOD", "FOE_WORD", "UNIT_BARE", "SELF", "GIVEN", "EPITHET",
 			// (in the announcements)
-			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME" };
+			"TITLE", "SIZE", "LOSSES", "THINGS", "THING", "TYPE", "OTHER", "OTHER_S", "NEW_NAME",
+			// (in the date line)
+			"SEASON" };
 		std::set<std::string> forms_; // the forms some word has: "dat"
 		std::set<std::string> bases;
 		for (const auto& [w, list] : words)
