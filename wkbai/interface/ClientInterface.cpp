@@ -3563,7 +3563,8 @@ void ClientInterface::drawEnvironmentDebug()
 		std::vector<std::string> nexts = { Tr("dev.next-weather-open", "Not drawn yet") };
 		for (int w = 0; w < WEATHER_COUNT; w++)
 			nexts.push_back(WeatherText(w));
-		ImGui::BeginDisabled(client->environmentWeatherHeld >= 0);
+		// (not with the classic weather, climateClass 0: it draws its weather when the time comes and takes no pick)
+		ImGui::BeginDisabled(client->environmentWeatherHeld >= 0 || es.climateClass == 0);
 		ImGui::SetNextItemWidth(220);
 		if (TrCombo(TrId("dev.next-weather", "Next weather").c_str(), &next, nexts.data(), (int)nexts.size()))
 			send("weatherNext", (float)(next - 1));
