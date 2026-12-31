@@ -1,7 +1,7 @@
 ---
 title: 载入游戏
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # 载入游戏 <!-- #load-game -->
@@ -44,6 +44,10 @@ translation-of: d4066010c7a5
 ## 删除 <!-- #delete -->
 
 询问后删除所选存档。只能删除你自己保存的存档；游戏自带的存档和关卡不能删除，选中它们时按钮为灰色。存档的附属文件会一并删除。
+
+## 开局暂停 <!-- #start-paused -->
+
+“返回”右侧的开关，默认关闭。开启：存档或录像载入后先等待。存档会显示保存时的天气、风和潮汐，按下暂停键（P）后继续。录像则用它自己的[暂停键](../../controls/keys.md#replays)（默认也是 P）、播放按钮或向前跳转来开始。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
 
 ## 返回 <!-- #back -->
 

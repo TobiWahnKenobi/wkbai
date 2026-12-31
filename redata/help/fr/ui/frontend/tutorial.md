@@ -1,7 +1,7 @@
 ---
 title: Didacticiels
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # Didacticiels <!-- #tutorials -->
@@ -29,6 +29,10 @@ Former des soldats et les mener au combat.
 ## Armée : niveau avancé <!-- #advanced-military -->
 
 La guerre plus en détail : de plus grandes armées et la façon de les employer.
+
+## Commencer en pause <!-- #start-paused -->
+
+Le réglage au-dessus de Retour, désactivé au départ. Activé : une leçon attend après le chargement que vous appuyiez sur la touche de pause (P). C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
 
 ## Retour <!-- #back -->
 

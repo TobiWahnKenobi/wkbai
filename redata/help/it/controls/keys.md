@@ -1,7 +1,7 @@
 ---
 title: Tasti
 order: 70
-translation-of: 95f8787ff9d4
+translation-of: 3519353677ce
 ---
 
 # Tasti <!-- #keys -->
@@ -72,7 +72,7 @@ Ogni numero di gruppo è un'azione a sé (20 in tutto). Vedi [Gruppi](selection.
 | Menu di gioco | Esc | sempre | Apre il menu di gioco; mette in pausa una partita in giocatore singolo |
 | Opzioni | F10 | sempre | Apre le Opzioni sopra la partita; Indietro porta al menu di gioco. Mette in pausa una partita in giocatore singolo |
 | Chat | Tab, Invio | sempre | Apre la riga della chat in multigiocatore ([Chat](../ui/hud/chat.md)) |
-| Pausa | P | partita | Mette in pausa o riprende. In una partita multigiocatore, solo finché ti resta [tempo di pausa](../ui/frontend/multiplayer/host.md#pause-time) |
+| Pausa | P | partita | Mette in pausa o riprende. Avvia anche una partita [iniziata in pausa](../ui/frontend/skirmish/settings.md#start-paused). In una partita multigiocatore, solo finché ti resta [tempo di pausa](../ui/frontend/multiplayer/host.md#pause-time) |
 | Partita più veloce | Tast. num. + | partita | Raddoppia la velocità (non in una partita multigiocatore) |
 | Partita più lenta | Tast. num. − | partita | Dimezza la velocità (non in una partita multigiocatore) |
 | Obiettivi della missione | O | partita | Apre o chiude la finestra degli obiettivi, nei livelli che ne hanno una |

@@ -3563,7 +3563,8 @@ void ClientInterface::drawEnvironmentDebug()
 		std::vector<std::string> nexts = { Tr("dev.next-weather-open", "Not drawn yet") };
 		for (int w = 0; w < WEATHER_COUNT; w++)
 			nexts.push_back(WeatherText(w));
-		ImGui::BeginDisabled(client->environmentWeatherHeld >= 0);
+		// (not with the classic weather, climateClass 0: it draws its weather when the time comes and takes no pick)
+		ImGui::BeginDisabled(client->environmentWeatherHeld >= 0 || es.climateClass == 0);
 		ImGui::SetNextItemWidth(220);
 		if (TrCombo(TrId("dev.next-weather", "Next weather").c_str(), &next, nexts.data(), (int)nexts.size()))
 			send("weatherNext", (float)(next - 1));
@@ -6596,6 +6597,24 @@ void ClientInterface::iter()
 			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
 			fg->AddText(pos, IM_COL32(255, 230, 150, 255), text.c_str());
 		}
+	// a game started paused (Server::holdStart): how to begin; not over a menu, nor while a script
+	// has the interface off (a province's opening until its OK), when the key does nothing. Over a
+	// camera flight with the interface on (the tutorial's opening) it shows: the key works there
+	if (client->startHeld && client->getLevel() && client->gameInterfaceEnabled && !(frontEnd && frontEnd->isOpen())) {
+		std::string key;
+		for (int s = 0; s < KEY_SLOTS && key.empty(); s++)
+			key = GetKeyBinding(replayServer ? KeyAction::ReplayPause : KeyAction::Pause, s).text();
+		const std::string text = key.empty() ? Tr("pause.start-no-key", "The game is paused. Set a pause key in the options to start.")
+			: Tr("pause.start", "The game is paused. Press {key} to start.", { { "key", key } });
+		ImDrawList* fg = HudLayer();
+		const ImVec2 display = ImGui::GetIO().DisplaySize;
+		const float size = std::max(18.0f, std::round(display.y / 36.0f));
+		const ImVec2 box = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str());
+		// (a replay's: below its controls and right of its Events window, as ReplayView places them)
+		const ImVec2 pos(std::max(replayServer ? 476.0f : 0.0f, std::floor((display.x - box.x) * 0.5f)), std::max(replayServer ? 180.0f : 120.0f, std::floor(display.y * 0.2f)));
+		fg->AddRectFilled(ImVec2(pos.x - 16, pos.y - 10), ImVec2(pos.x + box.x + 16, pos.y + box.y + 10), IM_COL32(0, 0, 0, 190), 4.0f);
+		fg->AddText(ImGui::GetFont(), size, pos, IM_COL32(255, 230, 150, 255), text.c_str());
+	}
 	if (lockstepStopped && client->getLevel()) {
 		bool rejoinable = false;
 		std::string why = lockstepStopped(&rejoinable);

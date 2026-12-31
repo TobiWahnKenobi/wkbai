@@ -1,7 +1,7 @@
 ---
 title: Spiel laden
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # Spiel laden <!-- #load-game -->
@@ -44,6 +44,10 @@ Nur im Reiter „Aufzeichnungen“: gibt der gewählten Aufzeichnung einen neuen
 ## Löschen <!-- #delete -->
 
 Löscht nach einer Rückfrage den gewählten Spielstand. Löschen kannst du nur Spielstände, die du selbst angelegt hast; bei denen des Spiels und bei Levels bleibt die Schaltfläche grau. Die Begleitdateien des Spielstands werden mit gelöscht.
+
+## Pausiert starten <!-- #start-paused -->
+
+Der Schalter rechts neben „Zurück“, am Anfang aus. Ein: Ein Spielstand oder eine Aufzeichnung wartet nach dem Laden. Ein Spielstand zeigt das Wetter, den Wind und die Gezeiten, mit denen er gespeichert wurde, und geht weiter, wenn du die Pausetaste (P) drückst. Eine Aufzeichnung startet mit ihrer eigenen [Pausetaste](../../controls/keys.md#replays) (am Anfang ebenfalls P), der Wiedergabe-Schaltfläche oder einem Sprung nach vorn. Es ist derselbe Schalter wie in der Gefechtslobby, siehe [Pausiert starten](skirmish/settings.md#start-paused).
 
 ## Zurück <!-- #back -->
 

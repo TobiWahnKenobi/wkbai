@@ -1249,6 +1249,37 @@ void ServerEnvironment::sendTideOff(Server& server)
 	tideSent = false;
 }
 
+void ServerEnvironment::sendStart(Server& server)
+{
+	// a save game: its own day, weather, wind and tide
+	if (started)
+		sendPending(server);
+	if (!enabled())
+		send(server); // (the game's sky)
+	if (started || !enabled())
+		return;
+	const EnvironmentSettings settingsBefore = settings;
+	const EnvironmentState stateBefore = state;
+	const float now = server.timeManager.currentTime;
+	// (as startClock will set it at the first step)
+	if (!clockStarted && now > 0.0f) {
+		auto frac = [](float x) { return x - std::floor(x); };
+		settings.dayShift = frac(settings.dayShift - now / settings.dayLengthS() + 1e-5f);
+		settings.yearShift = frac(settings.yearShift - now / (4.0f * settings.seasonLengthS()) + 1e-5f);
+	}
+	state.time = now;
+	state.dayFraction = EnvDayFraction(settings, now);
+	state.yearFraction = EnvYearFraction(settings, now);
+	if (settings.seasons) {
+		static const float means[4] = { 12.0f, 24.0f, 11.0f, -3.0f };
+		state.season = settings.startSeason;
+		state.temperatureC = means[std::clamp(state.season, 0, 3)];
+	}
+	send(server);
+	settings = settingsBefore;
+	state = stateBefore;
+}
+
 void ServerEnvironment::sendPending(Server& server)
 {
 	if (tidesOn() && !tideSent) {
@@ -2021,11 +2052,9 @@ WindClimate ServerEnvironment::windClimate(float now) const
 	return c;
 }
 
-void ServerEnvironment::pickClimateWeather(Server& server, float now)
+float ServerEnvironment::climateChain(int season, float weights[WEATHER_COUNT], float P[WEATHER_COUNT][WEATHER_COUNT]) const
 {
-	const int season = state.season;
 	const float* seasonWeights = weightsFor(season);
-	float weights[WEATHER_COUNT];
 	float total = 0.0f;
 	for (int w = 0; w < WEATHER_COUNT; w++) {
 		float wt = seasonWeights[w];
@@ -2039,16 +2068,24 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 		weights[w] = wt;
 		total += wt;
 	}
-	// the chain from the weather now (the game's first: as the season's weights have it)
-	float P[WEATHER_COUNT][WEATHER_COUNT];
 	ClimateWeatherChain(weights, climate.fronts, P);
+	return total;
+}
+
+void ServerEnvironment::pickClimateWeather(Server& server, float now)
+{
+	const int season = state.season;
+	// the chain from the weather now (the game's first: as the season's weights have it)
+	float weights[WEATHER_COUNT];
+	float P[WEATHER_COUNT][WEATHER_COUNT];
+	const float total = climateChain(season, weights, P);
 	float stationary[WEATHER_COUNT] = {};
 	for (int w = 0; w < WEATHER_COUNT; w++)
 		stationary[ClimateChainState(w)] += weights[w];
 	const int from = ClimateChainState(state.weather);
 	// (the weather drawn for now when the last spell began, nextWeather, while the season still has it
 	// and the lobby allows it; else, and for the game's first, drawn here)
-	const bool foreseen = started && nextWeather >= 0 && nextWeather < WEATHER_COUNT && stationary[nextWeather] > 0.0f;
+	const bool foreseen = started && nextWeather >= 0 && nextWeather < WEATHER_COUNT && nextWeatherSeason == season && stationary[nextWeather] > 0.0f;
 	int chosen = total <= 0.0f ? WEATHER_CLEAR : foreseen ? nextWeather : ClimateDrawWeather(started ? P[from] : stationary, Rand01());
 	const int chainNow = chosen; // (before the temperature's and the debug panel's say)
 	// what falls by the temperature now (rain, sleet, snow)
@@ -2088,6 +2125,7 @@ void ServerEnvironment::pickClimateWeather(Server& server, float now)
 	// the weather after this one, drawn now from this one's row (the chain goes by what the chain drew,
 	// not by a weather the debug panel holds): known a spell ahead, so its high cloud can come first
 	nextWeather = total <= 0.0f ? -1 : ClimateDrawWeather(P[ClimateChainState(chainNow)], Rand01());
+	nextWeatherSeason = season;
 	if (chosen == WEATHER_THUNDERSTORM)
 		nextLightning = now + 4.0f + 6.0f * Rand01();
 	if (trace)
@@ -2851,6 +2889,18 @@ void ServerEnvironment::update(Server& server)
 		state.severity = 1;
 	}
 
+	// the season turned before the spell ended: the weather after it drawn again, from the new season's
+	// chain (else a season's first spell is the old season's; with the monsoon's long spells that was
+	// half the wet season dry)
+	if (started && settings.seasons && climate.active() && !legacyWeather && nextWeather >= 0 && nextWeatherSeason != state.season) {
+		float weights[WEATHER_COUNT];
+		float P[WEATHER_COUNT][WEATHER_COUNT];
+		const float total = climateChain(state.season, weights, P);
+		nextWeather = total <= 0.0f ? -1 : ClimateDrawWeather(P[ClimateChainState(state.weather)], Rand01());
+		nextWeatherSeason = state.season;
+		if (trace)
+			printf("ENVIRONMENT t=%.0f the season turned (%s): then %s\n", now, SeasonName(state.season), nextWeather >= 0 ? WeatherName(nextWeather) : "-");
+	}
 	// with a set stability (not random), a weather the new season doesn't have (snow into summer)
 	// gives way at once
 	float lo, hi;
@@ -3240,7 +3290,7 @@ std::string ServerEnvironment::saveText() const
 	o << "timers " << nextUpdate << ' ' << weatherEnds << ' ' << nextLightning << ' ' << resolvedYear << ' ' << resolvedSeverity[0] << ' '
 		<< resolvedSeverity[1] << ' ' << resolvedSeverity[2] << ' ' << resolvedSeverity[3] << ' ' << (int)started << '\n';
 	if (nextWeather >= 0)
-		o << "nextweather " << nextWeather << '\n';
+		o << "nextweather " << nextWeather << ' ' << nextWeatherSeason << '\n';
 	for (const auto& [id, e] : exposure)
 		o << "exposure " << id << ' ' << e.cold << ' ' << e.heat << '\n';
 	// the shelters as the last update found them, in its order, and the day and the year it was for:
@@ -3353,6 +3403,9 @@ void ServerEnvironment::loadText(const std::string& text)
 		else if (tag == "nextweather") {
 			if (!(l >> nextWeather) || nextWeather >= WEATHER_COUNT)
 				nextWeather = -1;
+			// (the season it was drawn for; a save without it: drawn again at the first update)
+			if (!(l >> nextWeatherSeason))
+				nextWeatherSeason = -1;
 		}
 		else if (tag == "wind")
 			l >> wind.dirX >> wind.dirZ >> wind.speed >> wind.gustiness >> nextWindUpdate;
@@ -3548,7 +3601,7 @@ void ServerEnvironment::debugSet(Server& server, const std::string& name, float 
 		weatherEnds = 0.0f; // chosen again at the next update: the held one, or a new one
 	}
 	else if (name == "weatherNext") // (the debug panel's: the weather after this spell; below 0 drawn when it ends)
-		nextWeather = value >= 0.0f && value < WEATHER_COUNT ? ClimateChainState((int)value) : -1;
+		nextWeather = value >= 0.0f && value < WEATHER_COUNT ? ClimateChainState((int)value) : -1, nextWeatherSeason = state.season;
 	else if (name == "waterRise") { // (shots and tests: the rivers' level set at once, metres; below -999 back to the weather's)
 		forceWaterRise = value;
 		forceWaterRiseNow = value > -999.0f;

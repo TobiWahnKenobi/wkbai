@@ -1,7 +1,7 @@
 ---
 title: 教程
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # 教程 <!-- #tutorials -->
@@ -29,6 +29,10 @@ translation-of: f4464bd81b9e
 ## 高级军事 <!-- #advanced-military -->
 
 更深入的作战：更大的军队，以及如何运用。
+
+## 开局暂停 <!-- #start-paused -->
+
+“返回”上方的开关，默认关闭。开启：课程载入后先等待，直到你按下暂停键（P）。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
 
 ## 返回 <!-- #back -->
 

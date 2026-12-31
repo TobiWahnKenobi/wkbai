@@ -728,6 +728,12 @@ struct FrontEnd::Impl {
 			return sol::make_object(lua, lua.create_table_with("title", objectives.title, "changed", objectives.changed, "entries", entries, "map", objectives.map));
 		});
 		lua.set_function("isSinglePlayer", [this]() { return singlePlayer; });
+		// "Start paused" (QuickSkirmishMenu::StartsPaused): kept for the next game at once
+		lua.set_function("getStartPaused", []() { return g_settings.value("startPaused", false); });
+		lua.set_function("setStartPaused", [](bool on) {
+			g_settings["startPaused"] = on;
+			SaveSettings();
+		});
 		lua.set_function("getSaveGames", [this]() { return sol::as_table(saveGames); });
 		// whether a save game is the player's own (saved\Save_Games), the ones Delete may remove;
 		// the game's own levels and saves are never deleted

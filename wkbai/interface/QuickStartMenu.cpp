@@ -1234,6 +1234,13 @@ void QuickStartMenu::launchGame()
 				server->waitForLoads();
 			else if (!server->lockNet)
 				server->localLoadPending = false;
+			// "Start paused": every single-player game waits for the player, a save game and a replay
+			// too (not a campaign's cinematic level, which plays by itself, nor the map editor;
+			// test runs: with the benchmark's "startPaused")
+			if (!editLevel && !campaignCinematic && !BenchmarkPaused() && !PlayerBenchmark::Active()
+				&& QuickSkirmishMenu::StartsPaused(modeChosen == MODE_SINGLEPLAYER)
+				&& (!BenchmarkEnabled() || g_settings.value("benchmark", nlohmann::json::object()).value("startPaused", false)))
+				server->holdStart();
 			// a save game doesn't start its level (startLevel), which puts the cameras: put each
 			// human's at its player's start
 			if (savfile.size() > 4 && StrCICompare(std::string_view(savfile).substr(savfile.size() - 4), ".sav") == 0)

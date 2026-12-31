@@ -1,7 +1,7 @@
 ---
 title: Tutoriais
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # Tutoriais <!-- #tutorials -->
@@ -29,6 +29,10 @@ Treinar soldados e levá-los ao combate.
 ## Guerra avançada <!-- #advanced-military -->
 
 Mais sobre a guerra: exércitos maiores e como usá-los.
+
+## Começar em pausa <!-- #start-paused -->
+
+A opção acima de Voltar, desligada de início. Ligada: uma lição espera depois de carregar até você pressionar a tecla de pausa (P). É a mesma opção da sala de escaramuça; veja [Começar em pausa](skirmish/settings.md#start-paused).
 
 ## Voltar <!-- #back -->
 

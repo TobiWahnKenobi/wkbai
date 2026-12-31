@@ -1,7 +1,7 @@
 ---
 title: Teclas
 order: 70
-translation-of: 95f8787ff9d4
+translation-of: 3519353677ce
 ---
 
 # Teclas <!-- #keys -->
@@ -72,7 +72,7 @@ Cada número de grupo é uma ação própria (20 ao todo). Veja [Grupos de contr
 | Menu do jogo | Esc | sempre | Abre o menu do jogo; pausa uma partida de um jogador |
 | Opções | F10 | sempre | Abre as Opções sobre o jogo; Voltar leva ao menu do jogo. Pausa uma partida de um jogador |
 | Chat | Tab, Enter | sempre | Abre a linha de chat no multijogador ([Chat](../ui/hud/chat.md)) |
-| Pausa | P | jogo | Pausa ou continua. Em uma partida multijogador, só enquanto você ainda tem [tempo de pausa](../ui/frontend/multiplayer/host.md#pause-time) |
+| Pausa | P | jogo | Pausa ou continua. Também inicia uma partida que [começou em pausa](../ui/frontend/skirmish/settings.md#start-paused). Em uma partida multijogador, só enquanto você ainda tem [tempo de pausa](../ui/frontend/multiplayer/host.md#pause-time) |
 | Jogo mais rápido | + (teclado numérico) | jogo | Dobra a velocidade (não em uma partida multijogador) |
 | Jogo mais lento | − (teclado numérico) | jogo | Reduz a velocidade à metade (não em uma partida multijogador) |
 | Objetivos da missão | O | jogo | Abre ou fecha a janela de objetivos, nos níveis que têm uma |
