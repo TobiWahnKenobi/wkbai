@@ -1,7 +1,7 @@
 ---
 title: 金元素
 order: 10
-translation-of: 1de24c58e5a6
+translation-of: ae684c7be4a5
 ---
 
 # 金元素
@@ -9,6 +9,7 @@ translation-of: 1de24c58e5a6
 <!-- gen:facts -->
 ```facts
 blueprint: Gold Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -35,7 +36,7 @@ blueprint: Gold Elemental Large
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

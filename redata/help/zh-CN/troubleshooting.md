@@ -1,7 +1,7 @@
 ---
 title: 疑难解答
 order: 910
-translation-of: ecdfc1ca4ff0
+translation-of: 1d550d0ce6fb
 ---
 
 # 疑难解答 <!-- #troubleshooting -->
@@ -11,7 +11,7 @@ wkbai 无法启动、画面异常、运行缓慢或崩溃时该怎么办。
 ## wkbai 无法启动 <!-- #wkbai-doesnt-start -->
 
 - **“找不到文件‘data.bcp’”：** wkbai 不知道游戏在哪里。在 `wkconfig.json` 中设定 `gamePath`（[安装 wkbai](install.md#when-wkbai-cant-find-the-game)）。
-- **“wkconfig.json Parsing Error”：** 设置文件有错误，常见的是编辑后漏了逗号、引号或大括号。消息会说明位置。改正它，或删除 `wkconfig.json`：wkbai 会以默认设置启动，并写一个新文件。你的设置和按键会丢失，wkbai 会重新寻找游戏。
+- **“无法读取设置文件 wkconfig.json：”** 设置文件有错误，常见的是编辑后漏了逗号、引号或大括号。消息会说明位置。改正它，或删除 `wkconfig.json`：wkbai 会以默认设置启动，并写一个新文件。你的设置和按键会丢失，wkbai 会重新寻找游戏。
 - **没有任何提示就立即关闭：** 查看文本窗口中的[日志](#the-log)，并按上面的方法检查 `wkconfig.json` 有没有错误。
 - **用错了显卡，** 或更改[渲染器](options/system.md#renderer)后无法启动：打开 `wkconfig.json`，设定 `"diligentBackend": "d3d12"`（或 `"vulkan"`）来选择渲染器，设定 `adapterIndex` 来选择显卡（[菜单中没有的设置](options/config-file.md#adapterindex)）。
 

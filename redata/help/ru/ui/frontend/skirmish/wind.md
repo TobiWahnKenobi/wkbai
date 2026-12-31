@@ -1,7 +1,7 @@
 ---
 title: Вкладка «Ветер и приливы»
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # Ветер и приливы <!-- #wind--tides -->

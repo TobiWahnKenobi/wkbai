@@ -1,7 +1,7 @@
 ---
 title: 民兵
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # 民兵
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 75 食物 |
 | 生命值 | 80 |
 | 护甲 | 10（正面 7、侧面 2、背面 0） |
 | 近战攻击 | 20，每 2 秒一次 |
@@ -51,7 +51,7 @@ blueprint: Militia
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

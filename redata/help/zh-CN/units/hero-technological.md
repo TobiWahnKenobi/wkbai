@@ -1,7 +1,7 @@
 ---
 title: 阿托斯国王
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # 阿托斯国王
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 75 食物、10 黄金 |
 | 食物消耗 | 2 |
 | 生命值 | 400 |
 | 护甲 | 22（正面 24、侧面 14、背面 4） |
@@ -37,7 +37,7 @@ blueprint: Hero Technological
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Прекратить обращение вражеских крестьян
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # Прекратить обращение вражеских крестьян

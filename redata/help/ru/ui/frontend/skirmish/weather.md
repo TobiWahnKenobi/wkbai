@@ -1,7 +1,7 @@
 ---
 title: Вкладка «Времена года и погода»
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # Вкладка «Времена года и погода» <!-- #seasons--weather-tab -->

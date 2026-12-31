@@ -1,7 +1,7 @@
 ---
 title: 圣战士
 order: 10
-translation-of: 8a8197dd9685
+translation-of: 37a2c303dee1
 ---
 
 # 圣战士
@@ -42,7 +42,8 @@ blueprint: Monastic Knight
 
 ## 克制 <!-- #strong-against -->
 
-- **弓箭手和火枪手：** 打[弓箭手](archer.md)每击 35；打[投石车](mangonel.md)每击 32。
+- **弓箭手和火枪手：** 打[弓箭手](archer.md)每击 35。
+- **攻城器械：** 打[投石车](mangonel.md)每击 32。
 - **投射物：** 箭矢很难穿透 16 点护甲（[弓箭手](archer.md)造成 1 点伤害，[黎明女猎手](pagan-archer.md) 4 点）。
 - **异教施法者和恶魔**，比如[魅魔](succubus.md)：他打得狠，还能挡住她的法术。
 

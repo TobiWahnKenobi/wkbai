@@ -1,7 +1,7 @@
 ---
 title: 轻步兵：铁尖武器
 order: 10
-translation-of: 3c6165be40bf
+translation-of: 82cd3bf0073c
 ---
 
 # 轻步兵：铁尖武器

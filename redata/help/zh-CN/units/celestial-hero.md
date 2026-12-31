@@ -1,7 +1,7 @@
 ---
 title: 阿托斯大公
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # 阿托斯大公
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 75 食物、10 黄金 |
 | 食物消耗 | 2 |
 | 生命值 | 400 |
 | 护甲 | 25（正面 24、侧面 14、背面 4） |
@@ -37,7 +37,7 @@ blueprint: Celestial Hero
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Обычная ферма
 order: 10
-translation-of: 571f821205cc
+translation-of: 4dd7492659b8
 ---
 
 # Обычная ферма

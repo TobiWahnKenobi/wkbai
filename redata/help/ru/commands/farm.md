@@ -1,7 +1,7 @@
 ---
 title: Работать на ферме
 order: 10
-translation-of: 074c7a771161
+translation-of: 2d881a4eab21
 ---
 
 # Работать на ферме

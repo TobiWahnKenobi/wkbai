@@ -1,7 +1,7 @@
 ---
 title: 柳条人
 order: 10
-translation-of: 1bace0fb7ea4
+translation-of: f4f051f0717f
 ---
 
 # 柳条人
@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## 作用 <!-- #role -->
 
-柳条人是纯粹异教路线的顶点。建成后，它强化你的战斗骑手和黎明女猎手，解锁太阳战士，还让你能[召唤亚巴顿](../upgrades/sacrifice-for-abaddon.md)，请来这位恶魔领主。
+柳条人是纯粹异教路线的顶点。建成后，它把你的战斗骑手变成战争骑手，把黎明女猎手变成太阳女猎手，解锁太阳战士，还让你能[召唤亚巴顿](../upgrades/sacrifice-for-abaddon.md)，请来这位恶魔领主。
 
 ## 效果 <!-- #what-it-does -->
 
-- **建成时：** 战斗骑手和黎明女猎手变得更强，并开放太阳战士。
+- **建成时：** 战斗骑手变为战争骑手，黎明女猎手变为太阳女猎手，并开放太阳战士。
 - **亚巴顿：** [召唤亚巴顿](../upgrades/sacrifice-for-abaddon.md)（600 秒）请来恶魔领主[亚巴顿](../units/abaddon.md)。
 - **献祭：** 这里的献祭仪式正在进行时，选中农民并右键点击它（[献祭柳条人](../commands/wickerman-sacrifice.md)）。每烧死一个农民，时间缩短 10 秒。
 - **异教宫殿：** 建成后，你的城堡升为异教宫殿。

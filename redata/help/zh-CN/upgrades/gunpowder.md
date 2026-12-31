@@ -1,7 +1,7 @@
 ---
 title: 射石炮（研究）
 order: 10
-translation-of: 553ed4f651e6
+translation-of: 596f8d4ab668
 ---
 
 # 射石炮（研究）
@@ -49,4 +49,4 @@ translation-of: 553ed4f651e6
 
 ## 提示 <!-- #tips -->
 
-- 纯粹的路线（大天使雕像或柳条人）无法研究。
+- 纯粹的路线无法研究：建了大天使雕像或柳条人，就不能再建[大学](../buildings/university.md)。

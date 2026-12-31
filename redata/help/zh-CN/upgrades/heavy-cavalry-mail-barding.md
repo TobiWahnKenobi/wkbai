@@ -1,7 +1,7 @@
 ---
 title: 重骑兵：锁子马铠
 order: 10
-translation-of: 3e551f990526
+translation-of: f703b13cd521
 ---
 
 # 重骑兵：锁子马铠

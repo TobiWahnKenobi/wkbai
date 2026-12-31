@@ -1,7 +1,7 @@
 ---
 title: 攻城
 order: 110
-translation-of: 9c3900930f2a
+translation-of: d3fe60d2ce65
 ---
 
 # 攻城 <!-- #siege -->

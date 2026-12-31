@@ -1,7 +1,7 @@
 ---
 title: 引爆地雷
 order: 10
-translation-of: 01e0bf5c06d0
+translation-of: 2ddb58de6d41
 ---
 
 # 引爆地雷

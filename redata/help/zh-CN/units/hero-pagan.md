@@ -1,7 +1,7 @@
 ---
 title: 军阀阿托斯
 order: 10
-translation-of: 60ea2cad1282
+translation-of: 87b7e4e755ba
 ---
 
 # 军阀阿托斯
@@ -9,12 +9,12 @@ translation-of: 60ea2cad1282
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Pagan
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 75 食物、10 黄金 |
 | 食物消耗 | 2 |
 | 生命值 | 400 |
 | 护甲 | 22（正面 24、侧面 14、背面 4） |
@@ -37,7 +37,7 @@ blueprint: Hero Pagan
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

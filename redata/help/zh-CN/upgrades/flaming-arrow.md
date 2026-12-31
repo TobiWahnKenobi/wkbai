@@ -1,7 +1,7 @@
 ---
 title: 燃烧箭
 order: 10
-translation-of: 3bfdc1a766cd
+translation-of: 91f9b116e4ac
 ---
 
 # 燃烧箭
@@ -49,4 +49,4 @@ translation-of: 3bfdc1a766cd
 
 ## 提示 <!-- #tips -->
 
-- 燃烧箭擅长对付木制建筑和攻城器械。
+- 弓箭手攻击建筑、船只、[炸药车](../units/explosive-cart.md)和[木元素](../units/wood-elemental.md)时会自动使用燃烧箭，攻击其他目标时用普通箭。

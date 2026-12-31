@@ -1,7 +1,7 @@
 ---
 title: Король Артос
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # Король Артос
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Цена | 75 еды, 10 золота |
 | Расход еды | 2 |
 | Здоровье | 400 |
 | Броня | 22 (спереди 24, с боков 14, сзади 4) |
@@ -37,7 +37,7 @@ blueprint: Hero Technological
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: 轻步兵：破甲武器
 order: 10
-translation-of: b555756cb561
+translation-of: a77fd4203ff7
 ---
 
 # 轻步兵：破甲武器

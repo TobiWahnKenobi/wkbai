@@ -1,7 +1,7 @@
 ---
 title: Войска
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # Войска <!-- #units -->
@@ -54,7 +54,7 @@ translation-of: f654fdd3a917
 | [Латник](pikeman.md) | 60 еды, 30 дерева | [Казарма](../buildings/barracks-stone.md) |
 | [Мушкетёр со штыком](gunner-bayonet.md) | 100 еды, 15 золота | [Казарма](../buildings/barracks-stone.md) |
 | [Наёмник](mercenary.md) | 20 золота | [Таверна](../buildings/tavern-wood.md) |
-| [Ополченец](militia.md) | 75 еды | [Призвать крестьянина в ополчение](../commands/convert-to-militia.md) |
+| [Ополченец](militia.md) |  | [Призвать крестьянина в ополчение](../commands/convert-to-militia.md) |
 
 ## Стрелки
 
@@ -109,11 +109,11 @@ translation-of: f654fdd3a917
 
 | Название | Цена | Где обучают / кто строит |
 |---|---|---|
-| [Абаддон](abaddon.md) | 500 еды, 250 золота | постройка: [Плетёный человек](../buildings/wickerman.md) |
-| [Архангел, Меч Божий](michael.md) | 500 еды, 250 золота | постройка: [Статуя Архангела](../buildings/michael-statue.md) |
+| [Абаддон](abaddon.md) |  | постройка: [Плетёный человек](../buildings/wickerman.md) |
+| [Архангел, Меч Божий](michael.md) |  | постройка: [Статуя Архангела](../buildings/michael-statue.md) |
 | [Бегемот](behemoth.md) | 1000 еды, 50 золота | [Хендж](../buildings/henge.md) |
 | [Бормочущая орда](gibbering-horde.md) | 30 еды | [Хендж](../buildings/henge.md) |
-| [Древесный элементаль](wood-elemental.md) | 100 еды, 50 золота | [Пробудить древесного элементаля](../commands/awaken-wood-elemental.md) |
+| [Древесный элементаль](wood-elemental.md) |  | [Пробудить древесного элементаля](../commands/awaken-wood-elemental.md) |
 | [Золотой элементаль](gold-elemental-large.md) |  | [Пробудить золотого элементаля](../commands/awaken-gold-elemental.md) |
 | [Каменный элементаль](stone-elemental-large.md) |  | [Пробудить каменного элементаля](../commands/awaken-stone-elemental.md) |
 | [Легион нежити](undead-legion.md) | 120 еды | [Зал воинов](../buildings/hall-of-warriors.md) |
@@ -123,9 +123,9 @@ translation-of: f654fdd3a917
 
 | Название | Цена | Где обучают / кто строит |
 |---|---|---|
-| [Артос Воевода](hero-pagan.md) | 75 еды, 10 золота | В обычной партии не обучается: только из уровня или кампании. |
-| [Барон Артос](artos.md) | 75 еды, 10 золота | В обычной партии не обучается: только из уровня или кампании. |
+| [Артос Воевода](hero-pagan.md) |  | В обычной партии не обучается: только из уровня или кампании. |
+| [Барон Артос](artos.md) |  | В обычной партии не обучается: только из уровня или кампании. |
 | [Вандаварский варвар](vandavar.md) | 80 еды | [Торговый пост](../buildings/trading-post.md) |
-| [Великий герцог Артос](celestial-hero.md) | 75 еды, 10 золота | В обычной партии не обучается: только из уровня или кампании. |
-| [Король Артос](hero-technological.md) | 75 еды, 10 золота | В обычной партии не обучается: только из уровня или кампании. |
+| [Великий герцог Артос](celestial-hero.md) |  | В обычной партии не обучается: только из уровня или кампании. |
+| [Король Артос](hero-technological.md) |  | В обычной партии не обучается: только из уровня или кампании. |
 <!-- /gen:index -->

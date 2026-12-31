@@ -1,7 +1,7 @@
 ---
 title: Древесный элементаль
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # Древесный элементаль
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Цена | 100 еды, 50 золота |
 | Здоровье | 200 |
 | Броня | 20 (спереди 15, с боков 15, сзади 15) |
 | Ближний бой | 40 каждые 2 с |
@@ -55,7 +55,7 @@ blueprint: Wood Elemental
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

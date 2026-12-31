@@ -1,7 +1,7 @@
 ---
 title: 轻骑兵：破甲武器
 order: 10
-translation-of: b98994f4a249
+translation-of: 565a8b0c7c5e
 ---
 
 # 轻骑兵：破甲武器

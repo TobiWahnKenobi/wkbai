@@ -1,7 +1,7 @@
 ---
 title: Великий герцог Артос
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # Великий герцог Артос
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Цена | 75 еды, 10 золота |
 | Расход еды | 2 |
 | Здоровье | 400 |
 | Броня | 25 (спереди 24, с боков 14, сзади 4) |
@@ -37,7 +37,7 @@ blueprint: Celestial Hero
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

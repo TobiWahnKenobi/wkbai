@@ -1,7 +1,7 @@
 ---
 title: 轻步兵：硬化皮甲
 order: 10
-translation-of: 4ab49ec92de3
+translation-of: bd725ef4bad2
 ---
 
 # 轻步兵：硬化皮甲

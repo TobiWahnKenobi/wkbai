@@ -1,7 +1,7 @@
 ---
 title: 你的第一场遭遇战
 order: 1
-translation-of: 0e4053db2722
+translation-of: 0a30efbcce42
 ---
 
 # 你的第一场遭遇战 <!-- #your-first-skirmish -->
@@ -18,7 +18,7 @@ translation-of: 0e4053db2722
 
 ## 画面上有什么 <!-- #what-you-see -->
 
-- **顶栏**显示你的人口，以及食物、木材和黄金（[顶栏](ui/hud/top-bar.md)）。
+- **顶栏**显示你的人口，以及食物、木材（游戏里也叫材料）和黄金（[顶栏](ui/hud/top-bar.md)）。
 - **左下角**是[选择面板](ui/hud/selection-panel.md)：显示你选中了什么，边缘是一圈[命令按钮](ui/hud/command-panel.md)。
 - **右下角**是[小地图](ui/hud/minimap.md)。
 - 中间是木栅栏围着的[庄园](buildings/manor.md)，前面有几个[农民](units/peasant.md)。
@@ -39,4 +39,4 @@ translation-of: 0e4053db2722
 
 - [鼠标与按键](controls/index.md)：选择、命令、编组、编队。
 - [单位](units/index.md)和[建筑](buildings/index.md)：各有什么用，花费多少。
-- [阵营倾向](mechanics/alignment.md)：你的王国日后可以走的三条路线。
+- [阵营倾向](mechanics/alignment.md)：你的王国日后可以走的五条路线。

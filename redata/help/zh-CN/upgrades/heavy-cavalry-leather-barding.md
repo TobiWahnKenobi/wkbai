@@ -1,7 +1,7 @@
 ---
 title: 重骑兵：皮制马铠
 order: 10
-translation-of: 1fe5c28ce735
+translation-of: f70018b8ef8b
 ---
 
 # 重骑兵：皮制马铠
