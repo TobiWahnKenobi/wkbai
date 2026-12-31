@@ -40,6 +40,7 @@
   "factMissile": "远程攻击",
   "factEvery": "每 {0} 秒",
   "factRange": "射程 {0}",
+  "factMetres": "{0} 米",
   "factSpeed": "速度",
   "factSight": "视野",
   "resFood": "食物",

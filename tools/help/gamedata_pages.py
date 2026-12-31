@@ -1749,6 +1749,7 @@ def main():
                     p.title, p.game_title = titles[p.path], True
                 elif drop and p.folder == "upgrades":
                     p.title = re.sub(drop, "", p.title)
+                    p.title = p.title[:1].upper() + p.title[1:]
         cat._fill()   # the generated sections link by title: fill them again with the new ones
         print(f"{sum(len(v) for v in renamed.values())} titles taken from the game's names")
         if a.renames:

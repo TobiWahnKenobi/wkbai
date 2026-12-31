@@ -40,6 +40,7 @@
   "factMissile": "Attacco a distanza",
   "factEvery": "ogni {0} s",
   "factRange": "gittata {0}",
+  "factMetres": "{0} m",
   "factSpeed": "Velocità",
   "factSight": "Raggio visivo",
   "resFood": "Cibo",
