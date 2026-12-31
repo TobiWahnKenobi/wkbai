@@ -25,7 +25,7 @@ The map of the Kingmaker campaign's 22 provinces, with a panel beside it. Choose
 
 ## Start paused
 
-The switch above Start, off at first. On: the province waits after loading until you press the pause key (P), so you can look round and give your first orders in peace. A province's short cinematic level isn't held. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
+The switch above Start, off at first. On: the province waits after loading until you press the pause key (P), so you can look round and give your first orders in peace. If the province opens with a text window, click its OK first: until then P does nothing. A province's short cinematic level isn't held. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
 
 ## Start
 

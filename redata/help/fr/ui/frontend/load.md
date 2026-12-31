@@ -1,7 +1,7 @@
 ---
 title: Charger une partie
 order: 30
-translation-of: e3307f3a54fe
+translation-of: ba703abaa134
 ---
 
 # Charger une partie <!-- #load-game -->
@@ -47,7 +47,7 @@ Supprime la sauvegarde sélectionnée après confirmation. Seules les sauvegarde
 
 ## Commencer en pause <!-- #start-paused -->
 
-Le réglage à droite de Retour, désactivé au départ. Activé : une sauvegarde ou un enregistrement attend une fois chargé. Une sauvegarde montre la météo, le vent et la marée qu'elle avait, et reprend quand vous appuyez sur la touche de pause (P). Un enregistrement démarre avec sa propre [touche de pause](../../controls/keys.md#replays) (P aussi, au départ), le bouton de lecture ou un bond en avant. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
+Le réglage à droite de Retour, désactivé au départ. Activé : une sauvegarde ou un enregistrement attend une fois chargé. Une sauvegarde montre la météo, le vent et la marée qu'elle avait, et reprend quand vous appuyez sur la touche de pause (P). Un enregistrement démarre avec sa propre [touche de pause](../../controls/keys.md#replays) (P aussi, au départ) ou le bouton de lecture ; un bond en avant le fait avancer et le laisse en pause. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
 
 ## Retour <!-- #back -->
 

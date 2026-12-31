@@ -1,7 +1,7 @@
 ---
 title: Carica partita
 order: 30
-translation-of: e3307f3a54fe
+translation-of: ba703abaa134
 ---
 
 # Carica partita <!-- #load-game -->
@@ -47,7 +47,7 @@ Elimina il salvataggio selezionato, dopo averti chiesto conferma. Si possono eli
 
 ## Inizia in pausa <!-- #start-paused -->
 
-L'impostazione a destra di «Indietro», disattivata all'inizio. Attivata: un salvataggio o una registrazione aspetta appena caricato. Il salvataggio mostra il tempo atmosferico, il vento e la marea con cui è stato salvato, e riprende quando premi il tasto di pausa (P). La registrazione parte con il suo [tasto di pausa](../../controls/keys.md#replays) (all'inizio anch'esso P), con il pulsante di riproduzione o con un salto in avanti. È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
+L'impostazione a destra di «Indietro», disattivata all'inizio. Attivata: un salvataggio o una registrazione aspetta appena caricato. Il salvataggio mostra il tempo atmosferico, il vento e la marea con cui è stato salvato, e riprende quando premi il tasto di pausa (P). La registrazione parte con il suo [tasto di pausa](../../controls/keys.md#replays) (all'inizio anch'esso P) o con il pulsante di riproduzione; un salto in avanti la fa avanzare e la lascia in pausa. È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
 
 ## Indietro <!-- #back -->
 
