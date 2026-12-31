@@ -3114,7 +3114,7 @@ msgstr "湖を追加"
 #, machine
 msgctxt "editor.add-a-region"
 msgid "Add a region"
-msgstr "地域を追加"
+msgstr "海域を追加"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4683,13 +4683,13 @@ msgstr[0] "滝を{n}か所に配置しました"
 msgctxt "editor.waterway-points"
 msgid "Waterway {number}: {n} point"
 msgid_plural "Waterway {number}: {n} points"
-msgstr[0] "水路{number}：{n}点"
+msgstr[0] "川筋{number}：{n}点"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "editor.waterways"
 msgid "Waterways"
-msgstr "水路"
+msgstr "川筋"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4713,7 +4713,7 @@ msgstr "冬（真冬）"
 #, machine
 msgctxt "editor.zone-deleted"
 msgid "Zone deleted"
-msgstr "区域を削除しました"
+msgstr "ゾーンを削除しました"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4726,7 +4726,7 @@ msgstr[0] "{name} - {type}、{n}タイル"
 #, machine
 msgctxt "editor.zones"
 msgid "Zones"
-msgstr "区域"
+msgstr "ゾーン"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -8807,13 +8807,13 @@ msgstr "water.jsonの設計は{w}×{h}タイル用のため、除外しました
 #, machine
 msgctxt "mapc.waterway"
 msgid "water: waterway {way}"
-msgstr "水：水路{way}"
+msgstr "水：川筋{way}"
 
 #: wkbai/HostText.cpp
 #, machine
 msgctxt "mapc.waterway-by"
 msgid "water: waterway {way} ({name})"
-msgstr "水：水路{way}（{name}）"
+msgstr "水：川筋{way}（{name}）"
 
 #: wkbai/HostText.cpp
 #, machine
