@@ -342,6 +342,11 @@ struct RenderSettings {
 	bool cloudsFromAbove = false;
 	int cloudsFromAboveScript = -1;
 	bool cloudsAbove() const { return cloudsFromAboveScript >= 0 ? cloudsFromAboveScript != 0 : cloudsFromAbove; }
+	// the low clouds on two levels ("cloudLevels"; the volumetric clouds): flocks of small cumulus lifted
+	// over the heaps' bases, as on a fair day. About half a millisecond on Ultra clouds where both are in
+	// view; off: one level, as before. The tiers: on from Very high (the user, 2026-12-31: "an additional
+	// option that is turned on by default on very high and ultra")
+	bool cloudLevels = true;
 	// the reflections on buildings and units (models lit per pixel, enhanced renderers on
 	// Diligent): 0 Low, the sky and the ground along the reflected view; 1 High, with
 	// screen-space reflections (the frame before seen along the mirror ray; needs the

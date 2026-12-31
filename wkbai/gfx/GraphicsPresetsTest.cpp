@@ -65,6 +65,8 @@ void Test_GraphicsPresets()
 		check(v.waterQuality == RenderSettings::WATER_VERYHIGH && v.cloudQuality == 2 && v.dynamicGI == 2 && v.pomTerrain > 0
 			&& v.shadowResolution == 4 && v.extendMap == 2 && v.farLandTrees && !v.rtShadows && !v.rtReflections,
 			"Very high: water Very high, clouds High, GI High, terrain POM, shadow detail 4, Extend map Far with its trees, no ray tracing");
+		// (the low clouds on two levels: from Very high)
+		check(v.cloudLevels && !h.cloudLevels, "two levels of cloud: Very high on, High off");
 		RenderSettings u;
 		ApplyGraphicsPreset(u, PRESET_ULTRA, true);
 		check(u.waterQuality == RenderSettings::WATER_ULTRA && u.cloudQuality == 3 && u.cloudDetail == 4 && u.dynamicGI == 3 && u.rtShadows

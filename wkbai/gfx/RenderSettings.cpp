@@ -124,6 +124,11 @@ void RenderSettings::load()
 	rtReflections = g_settings.value<bool>("rtReflections", def.rtReflections);
 	cloudReflections = g_settings.value<bool>("cloudReflections", def.cloudReflections);
 	cloudsFromAbove = g_settings.value<bool>("cloudsFromAbove", def.cloudsFromAbove);
+	{
+		// (a file from before it: as its tier has it)
+		const int tier = GraphicsPresetByName(g_settings.value<std::string>("graphicsPreset", ""));
+		cloudLevels = g_settings.value<bool>("cloudLevels", tier == PRESET_CUSTOM ? def.cloudLevels : tier >= PRESET_VERYHIGH);
+	}
 	ssReflections = g_settings.value<bool>("ssReflections", def.ssReflections);
 	modelReflections = std::clamp(g_settings.value<int>("modelReflections", def.modelReflections), 0, 2);
 	terrainFresnel = g_settings.value<float>("terrainFresnel", def.terrainFresnel);
@@ -272,6 +277,7 @@ void RenderSettings::save()
 	g_settings["rtReflections"] = rtReflections;
 	g_settings["cloudReflections"] = cloudReflections;
 	g_settings["cloudsFromAbove"] = cloudsFromAbove;
+	g_settings["cloudLevels"] = cloudLevels;
 	g_settings["ssReflections"] = ssReflections;
 	g_settings["modelReflections"] = modelReflections;
 	g_settings["terrainFresnel"] = terrainFresnel;

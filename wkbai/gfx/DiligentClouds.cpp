@@ -1509,7 +1509,7 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 		env.cloudMapCentre[0], env.cloudMapCentre[1], cloudMapOn, rs.cloudQuality >= 2 ? 1.0f : 0.0f,
 		(float)s_aloftDrift[0], (float)s_aloftDrift[1], windWay.x * lean, windWay.z * lean,
-		CloudOld(18) ? 0.0f : 0.42f, 800.0f - 260.0f * veilSheet, ramp(0.6f, 1.0f, s_veils), rs.cloudsAbove() ? 1.0f : 0.0f,
+		CloudOld(18) || !rs.cloudLevels ? 0.0f : 0.42f, 800.0f - 260.0f * veilSheet, ramp(0.6f, 1.0f, s_veils), rs.cloudsAbove() ? 1.0f : 0.0f,
 		camera.projMatrix._33, camera.projMatrix._43, 0.0f, 0.0f,
 	};
 	static_assert(sizeof(data) <= 480, "the cloud buffer's size (CreateCloudResources)");

@@ -115,6 +115,7 @@ option.ssReflections	Screen-space water reflections
 option.rtReflections	Ray-traced water reflections
 option.cloudReflections	Clouds in the water
 option.cloudsFromAbove	Clouds from above
+option.cloudLevels	Two levels of cloud
 option.terrainFresnel	Ground Fresnel (sky sheen)
 option.dynamicClouds	Clouds
 option.dynamicClouds=Original	Original

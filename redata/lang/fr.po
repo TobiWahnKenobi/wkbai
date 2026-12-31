@@ -9459,6 +9459,12 @@ msgstr "Nuages vus d'en haut"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudLevels"
+msgid "Two levels of cloud"
+msgstr "Nuages sur deux étages"
+
+#: the options and keys
+#, machine
 msgctxt "option.contactShadows"
 msgid "Contact shadows"
 msgstr "Ombres de contact"
