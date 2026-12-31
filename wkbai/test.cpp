@@ -21693,9 +21693,11 @@ void Test_StartPaused()
 		skirmish.campaignProfile = campaign;
 		skirmish.forcedWindSeed = 5;
 		skirmish.changeSettingsForLevel(level);
-		std::vector<QuickSkirmishMenu::Slot> slots(2);
-		const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
-		for (int i = 0; i < 2; i++) { slots[i].type = QuickSkirmishMenu::Slot::AI; slots[i].general = generals[i]; }
+		// (every AI player named: one without a slot gets any General, rand(), another one each time;
+		// Angland has two of them)
+		std::vector<QuickSkirmishMenu::Slot> slots(campaign ? 3 : 2);
+		const char* generals[3] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker", "Alexandros the Dowdey Kingmaker" };
+		for (size_t i = 0; i < slots.size(); i++) { slots[i].type = QuickSkirmishMenu::Slot::AI; slots[i].general = generals[i]; }
 		if (human)
 			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
 		skirmish.setSlots(slots);
