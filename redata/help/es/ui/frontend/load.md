@@ -1,7 +1,7 @@
 ---
 title: Cargar partida
 order: 30
-translation-of: e3307f3a54fe
+translation-of: ba703abaa134
 ---
 
 # Cargar partida <!-- #load-game -->
@@ -47,7 +47,7 @@ Elimina la partida guardada seleccionada, después de preguntarte. Solo puedes e
 
 ## Empezar en pausa <!-- #start-paused -->
 
-El ajuste a la derecha de Atrás, desactivado al principio. Activado: una partida guardada o una grabación espera una vez cargada. La partida guardada muestra el tiempo, el viento y la marea con que se guardó, y continúa cuando pulsas la tecla de pausa (P). La grabación empieza con su propia [tecla de pausa](../../controls/keys.md#replays) (también P al principio), con el botón de reproducir o con un salto hacia delante. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
+El ajuste a la derecha de Atrás, desactivado al principio. Activado: una partida guardada o una grabación espera una vez cargada. La partida guardada muestra el tiempo, el viento y la marea con que se guardó, y continúa cuando pulsas la tecla de pausa (P). La grabación empieza con su propia [tecla de pausa](../../controls/keys.md#replays) (también P al principio) o con el botón de reproducir; un salto hacia delante la hace avanzar y la deja en pausa. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
 
 ## Atrás <!-- #back -->
 

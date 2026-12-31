@@ -1,7 +1,7 @@
 ---
 title: Mappa della campagna
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # Mappa della campagna <!-- #campaign-map -->
@@ -25,7 +25,7 @@ La mappa delle 22 province della campagna Kingmaker, con un riquadro accanto. Sc
 
 ## Inizia in pausa <!-- #start-paused -->
 
-L'impostazione sopra «Inizia», disattivata all'inizio. Attivata: dopo il caricamento la provincia aspetta che tu prema il tasto di pausa (P), così puoi guardarti intorno e dare con calma i primi ordini. Il breve livello cinematico di una provincia non viene fermato. È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
+L'impostazione sopra «Inizia», disattivata all'inizio. Attivata: dopo il caricamento la provincia aspetta che tu prema il tasto di pausa (P), così puoi guardarti intorno e dare con calma i primi ordini. Se la provincia si apre con una finestra di testo, fai prima clic sul suo OK: fino ad allora P non fa nulla. Il breve livello cinematico di una provincia non viene fermato. È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
 
 ## Inizia <!-- #start -->
 

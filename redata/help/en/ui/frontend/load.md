@@ -47,7 +47,7 @@ Deletes the selected saved game after asking you. Only saves you made yourself c
 
 ## Start paused
 
-The switch to the right of Back, off at first. On: a saved game or a replay waits once it has loaded. A saved game shows the weather, wind and tide it was saved with, and goes on when you press the pause key (P). A replay starts with its own [pause key](../../controls/keys.md#replays) (P too, at first), the play button or a jump ahead. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
+The switch to the right of Back, off at first. On: a saved game or a replay waits once it has loaded. A saved game shows the weather, wind and tide it was saved with, and goes on when you press the pause key (P). A replay starts with its own [pause key](../../controls/keys.md#replays) (P too, at first) or the play button; a jump ahead moves it on and leaves it paused. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
 
 ## Back
 
