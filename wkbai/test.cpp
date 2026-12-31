@@ -16729,7 +16729,7 @@ void Test_TreeMemory()
 }
 
 #include "Language.h"
-#include "Localization.h"
+#include "LocalizationLua.h"
 #include <sol/sol.hpp>
 void Test_TextLineBreaks()
 {
@@ -16766,6 +16766,7 @@ void Test_TextLineBreaks()
 	if (to != std::string::npos) {
 		sol::state lua;
 		lua.open_libraries(sol::lib::base, sol::lib::string, sol::lib::table);
+		BindLocalization(lua); // lineParts, the game's own rule (gfx/LineBreak.h)
 		lua.set_function("textWidth", [](const std::string&, const std::string& s, float scale) { return 10.0f * (float)s.size() * scale; });
 		sol::protected_function wrap = lua.script("S = 1\n" + ui.substr(from, to + 5 - from) + "return wrapText");
 		auto shown = [&](const std::string& s, float width) {
