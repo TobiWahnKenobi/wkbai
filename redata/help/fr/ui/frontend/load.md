@@ -1,7 +1,7 @@
 ---
 title: Charger une partie
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # Charger une partie <!-- #load-game -->
@@ -44,6 +44,10 @@ Dans l'onglet « Enregistrements » seulement : donne un nouveau nom à l'enr
 ## Supprimer <!-- #delete -->
 
 Supprime la sauvegarde sélectionnée après confirmation. Seules les sauvegardes que vous avez faites peuvent être supprimées ; celles du jeu et ses niveaux ne peuvent pas l'être, et le bouton reste alors grisé. Les fichiers annexes de la sauvegarde disparaissent avec elle.
+
+## Commencer en pause <!-- #start-paused -->
+
+Le réglage à droite de Retour, désactivé au départ. Activé : une sauvegarde ou un enregistrement attend une fois chargé. Une sauvegarde montre la météo, le vent et la marée qu'elle avait, et reprend quand vous appuyez sur la touche de pause (P). Un enregistrement démarre avec sa propre [touche de pause](../../controls/keys.md#replays) (P aussi, au départ), le bouton de lecture ou un bond en avant. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
 
 ## Retour <!-- #back -->
 

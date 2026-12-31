@@ -1,7 +1,7 @@
 ---
 title: Cargar partida
 order: 30
-translation-of: d4066010c7a5
+translation-of: e3307f3a54fe
 ---
 
 # Cargar partida <!-- #load-game -->
@@ -44,6 +44,10 @@ Solo en la pestaña Grabaciones: da un nombre nuevo a la grabación seleccionada
 ## Eliminar <!-- #delete -->
 
 Elimina la partida guardada seleccionada, después de preguntarte. Solo puedes eliminar las que has guardado tú; las partidas y los niveles del propio juego no se pueden eliminar, y para ellos el botón sigue en gris. Los archivos que acompañan a la partida guardada se borran con ella.
+
+## Empezar en pausa <!-- #start-paused -->
+
+El ajuste a la derecha de Atrás, desactivado al principio. Activado: una partida guardada o una grabación espera una vez cargada. La partida guardada muestra el tiempo, el viento y la marea con que se guardó, y continúa cuando pulsas la tecla de pausa (P). La grabación empieza con su propia [tecla de pausa](../../controls/keys.md#replays) (también P al principio), con el botón de reproducir o con un salto hacia delante. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
 
 ## Atrás <!-- #back -->
 

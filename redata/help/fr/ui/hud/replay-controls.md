@@ -1,7 +1,7 @@
 ---
 title: Commandes de lecture
 order: 100
-translation-of: 6096666dc6a9
+translation-of: 457ac40b6cd2
 ---
 
 # Commandes de lecture <!-- #replay-controls -->
@@ -14,7 +14,7 @@ Une partie enregistrée se rejoue dans l'écran de jeu normal, avec une barre de
 
 De gauche à droite :
 
-- **Lecture / pause** (**P**).
+- **Lecture / pause** (**P**). Lance aussi un enregistrement [commencé en pause](../frontend/load.md#start-paused).
 - **Les vitesses** 0,5x, 1x, 2x, 4x, 8x et 16x ; celle en cours est éclairée. **Pavé num. +** et **Pavé num. −** les font défiler.
 - **« >> 1:00 »** avance d'une minute.
 - **Journal** ouvre le [journal des événements](#the-event-log) (**L**).
