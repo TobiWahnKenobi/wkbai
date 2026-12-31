@@ -84,7 +84,7 @@ Seu nome no multijogador; é definido na [tela Multijogador](../ui/frontend/mult
 
 ## joinAddress <!-- #joinaddress -->
 
-O último endereço em que você entrou; é definido em [Endereço do anfitrião](../ui/frontend/multiplayer/index.md#host-address), na tela Multijogador. Padrão `localhost`.
+O último endereço em que você entrou; é definido em [Endereço](../ui/frontend/multiplayer/index.md#host-address), na tela Multijogador. Padrão `localhost`.
 
 ## hostPort <!-- #hostport -->
 

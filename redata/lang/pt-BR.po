@@ -812,7 +812,7 @@ msgstr "Relevo"
 #, machine
 msgctxt "dev.by-the-air"
 msgid "By the air"
-msgstr "Conforme o ar"
+msgstr "Pelo ar"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -824,13 +824,13 @@ msgstr "Conforme a nebulosidade"
 #, machine
 msgctxt "dev.by-the-hour"
 msgid "By the hour"
-msgstr "Conforme a hora"
+msgstr "Pela hora"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "dev.by-the-weather"
 msgid "By the weather"
-msgstr "Conforme o tempo"
+msgstr "Pelo tempo"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -1005,7 +1005,7 @@ msgstr "Árvore de objetos (cliente)"
 #, machine
 msgctxt "dev.cloud-base-air"
 msgid "Cloud base (by the air)"
-msgstr "Base das nuvens (conforme o ar)"
+msgstr "Base das nuvens (pelo ar)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -1029,13 +1029,13 @@ msgstr "Detalhe das nuvens"
 #, machine
 msgctxt "dev.cloud-growth-held"
 msgid "Cloud growth (held)"
-msgstr "Crescimento das nuvens (fixo)"
+msgstr "Crescimento (fixo)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "dev.cloud-growth-hour"
 msgid "Cloud growth (by the hour)"
-msgstr "Crescimento das nuvens (conforme a hora)"
+msgstr "Crescimento (pela hora)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2874,7 +2874,7 @@ msgstr "Véus à frente (fixos)"
 #, machine
 msgctxt "dev.veils-weather"
 msgid "Veils ahead (by the next weather)"
-msgstr "Véus à frente (conforme o próximo tempo)"
+msgstr "Véus à frente (pelo tempo)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2994,7 +2994,7 @@ msgstr "Efeitos do tempo e das estações"
 #, machine
 msgctxt "dev.weather-auto"
 msgid "Auto (as the season brings it)"
-msgstr "Automático (conforme a estação)"
+msgstr "Automático (pela estação)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -5232,7 +5232,7 @@ msgstr "Ocultar trancadas"
 #, machine
 msgctxt "fe.host-address"
 msgid "Host address"
-msgstr "Endereço do anfitrião"
+msgstr "Endereço"
 
 #: redata/FrontEndUI.lua
 #, machine
