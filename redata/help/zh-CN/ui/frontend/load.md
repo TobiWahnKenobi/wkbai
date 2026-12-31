@@ -1,7 +1,7 @@
 ---
 title: 载入游戏
 order: 30
-translation-of: e3307f3a54fe
+translation-of: ba703abaa134
 ---
 
 # 载入游戏 <!-- #load-game -->
@@ -47,7 +47,7 @@ translation-of: e3307f3a54fe
 
 ## 开局暂停 <!-- #start-paused -->
 
-“返回”右侧的开关，默认关闭。开启：存档或录像载入后先等待。存档会显示保存时的天气、风和潮汐，按下暂停键（P）后继续。录像则用它自己的[暂停键](../../controls/keys.md#replays)（默认也是 P）、播放按钮或向前跳转来开始。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
+“返回”右侧的开关，默认关闭。开启：存档或录像载入后先等待。存档会显示保存时的天气、风和潮汐，按下暂停键（P）后继续。录像则用它自己的[暂停键](../../controls/keys.md#replays)（默认也是 P）或播放按钮来开始；向前跳转会让录像前进，但仍保持暂停。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
 
 ## 返回 <!-- #back -->
 

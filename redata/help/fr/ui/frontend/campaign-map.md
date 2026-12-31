@@ -1,7 +1,7 @@
 ---
 title: Carte de la campagne
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # Carte de la campagne <!-- #campaign-map -->
@@ -25,7 +25,7 @@ La carte des 22 provinces de la campagne Kingmaker, avec un panneau à côté. C
 
 ## Commencer en pause <!-- #start-paused -->
 
-Le réglage au-dessus de Commencer, désactivé au départ. Activé : la province attend après le chargement que vous appuyiez sur la touche de pause (P) ; vous pouvez ainsi regarder autour de vous et donner vos premiers ordres tranquillement. Le court niveau cinématique d'une province n'est pas mis en attente. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
+Le réglage au-dessus de Commencer, désactivé au départ. Activé : la province attend après le chargement que vous appuyiez sur la touche de pause (P) ; vous pouvez ainsi regarder autour de vous et donner vos premiers ordres tranquillement. Si la province s'ouvre sur une fenêtre de texte, cliquez d'abord sur son bouton OK : jusque-là, P ne fait rien. Le court niveau cinématique d'une province n'est pas mis en attente. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
 
 ## Commencer <!-- #start -->
 

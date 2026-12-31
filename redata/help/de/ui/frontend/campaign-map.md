@@ -1,7 +1,7 @@
 ---
 title: Kampagnenkarte
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # Kampagnenkarte <!-- #campaign-map -->
@@ -25,7 +25,7 @@ Die Karte mit den 22 Provinzen der Kingmaker-Kampagne und daneben ein Feld mit A
 
 ## Pausiert starten <!-- #start-paused -->
 
-Der Schalter über „Starten“, am Anfang aus. Ein: Die Provinz wartet nach dem Laden, bis du die Pausetaste (P) drückst; so kannst du dich in Ruhe umsehen und die ersten Befehle geben. Das kurze Filmlevel einer Provinz wird nicht angehalten. Es ist derselbe Schalter wie in der Gefechtslobby, siehe [Pausiert starten](skirmish/settings.md#start-paused).
+Der Schalter über „Starten“, am Anfang aus. Ein: Die Provinz wartet nach dem Laden, bis du die Pausetaste (P) drückst; so kannst du dich in Ruhe umsehen und die ersten Befehle geben. Beginnt die Provinz mit einem Textfenster, klicke dort zuerst auf OK: Bis dahin bewirkt P nichts. Das kurze Filmlevel einer Provinz wird nicht angehalten. Es ist derselbe Schalter wie in der Gefechtslobby, siehe [Pausiert starten](skirmish/settings.md#start-paused).
 
 ## Starten <!-- #start -->
 

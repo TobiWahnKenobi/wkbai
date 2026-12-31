@@ -1,7 +1,7 @@
 ---
 title: 战役地图
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # 战役地图 <!-- #campaign-map -->
@@ -25,7 +25,7 @@ translation-of: d4f9b96c63b4
 
 ## 开局暂停 <!-- #start-paused -->
 
-“开始”上方的开关，默认关闭。开启：行省载入后先等待，直到你按下暂停键（P），你可以从容地四处察看，并下达第一批命令。行省的过场短关卡不会暂停。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
+“开始”上方的开关，默认关闭。开启：行省载入后先等待，直到你按下暂停键（P），你可以从容地四处察看，并下达第一批命令。如果行省以文字窗口开场，请先点击其中的“确定”；在此之前按 P 没有作用。行省的过场短关卡不会暂停。它与遭遇战大厅里的是同一个开关，见[开局暂停](skirmish/settings.md#start-paused)。
 
 ## 开始 <!-- #start -->
 
