@@ -162,7 +162,7 @@ msgstr "Estes arquivos do conjunto de regras são citados, mas não existem, e f
 #, machine
 msgctxt "box.missing-files-advice"
 msgid "The game may not work correctly. This usually means the active mods don't fit together in the current load order. Try \"Use original order\" or disabling a mod in the Mods menu."
-msgstr "O jogo pode não funcionar direito. Em geral, isso quer dizer que os mods ativos não combinam entre si na ordem de carregamento atual. Experimente “Usar ordem original” ou desative um mod no menu Mods."
+msgstr "O jogo pode não funcionar direito. Em geral, isso quer dizer que os mods ativos não combinam entre si na ordem de carregamento atual. Experimente “Usar a ordem original” ou desative um mod no menu Mods."
 
 #: wkbai/gameset/gameset.cpp
 #, machine
@@ -7725,7 +7725,7 @@ msgstr "Insert"
 #, machine
 msgctxt "keyname.keypad-enter"
 msgid "Keypad Enter"
-msgstr "Enter (numérico)"
+msgstr "Enter (teclado numérico)"
 
 #: redata/FrontEndUI.lua
 #, machine
