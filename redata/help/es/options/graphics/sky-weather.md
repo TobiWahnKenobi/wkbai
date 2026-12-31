@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: 32a1991ad7ee
+translation-of: e63d5f681501
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -38,6 +38,8 @@ Cómo están hechas las nubes. Necesita «Sombras de las nubes».
 
 **Bancos y claros:** los tres últimos tipos no reparten las nubes por igual hasta el horizonte. Bancos más densos y claros más abiertos, de unos kilómetros de ancho, se desplazan con las nubes, y las sombras sobre el terreno los siguen. La intensidad del efecto cambia de un periodo de tiempo a otro: un día nublado es casi uniforme y el siguiente se rompe en bancos. Con chubascos y vendavales el cielo siempre está roto. La lluvia, la nieve y el aguanieve mantienen el cielo cerrado, con claros tenues como mucho cuando las nubes son más finas; la niebla conserva su capa uniforme, y la tormenta, sus propias torres. Es solo el aspecto: no cambia nada del tiempo en sí.
 
+**Según el tiempo, la hora y el viento:** con las estaciones y el tiempo de la partida activados, los cúmulos están bajos en una mañana húmeda y suben a medida que el día se calienta. Son más planos antes del amanecer y más altos a media tarde, sobre todo en verano. Las capas cerradas de la lluvia y la nieve apenas siguen este ritmo, y las nubes de tormenta, nada. Los chubascos traen cúmulos altos de base oscura con cielo azul entre ellos; el aguanieve, una capa baja y húmeda, más oscura que la de la nieve; y el vendaval, nubes bajas y desgarradas bajo estrías altas. Las nubes bajas se inclinan con el viento, más cuanto más fuerte sopla; los velos altos se desplazan más deprisa y un poco a la derecha del viento de abajo. También esto es solo el aspecto.
+
 **Atardecer y amanecer:** con el [modelo del cielo Físico](#sky-model), mientras el sol está unos grados por encima del horizonte o justo por debajo, las crestas de las nubes y los flancos que miran al sol se encienden en dorado, naranja y después rojo a medida que baja, sobre cuerpos de un gris violeta; las nubes alejadas del sol toman un matiz rosado, los velos altos son los últimos en encenderse y la parte baja del cielo se vuelve naranja en todo el horizonte. Con tormenta, lluvia o nieve, o con el cielo cubierto del todo, hay poco o nada de esto: el anochecer se queda en un gris azulado de pizarra.
 
 **Coste:** las tres primeras no cuestan casi nada (unos 0,1 ms). Lo que cuesta Volumétricas depende de la [calidad de las nubes](#cloud-quality).
@@ -52,6 +54,8 @@ Con las nubes volumétricas: la finura con que se calculan las nubes.
 Bajo y Medio se amplían con suavidad al tamaño de la pantalla, sin bordes pixelados.
 - **Alto:** a tamaño completo, con más pasos.
 - **Ultra:** a tamaño completo, con el máximo de pasos y una luz más fina.
+
+En Alto y Ultra, la sombra de una nube sobre el terreno tiene la forma de la propia nube. En Bajo y Medio solo depende de cuánta nube haya encima.
 
 Alto y Ultra calculan de nuevo en cada fotograma una cuarta parte de los píxeles de las nubes y toman los demás de los fotogramas anteriores, desplazados con la cámara y el viento. Así tardan alrededor de un tercio de lo que costaría calcularlos todos. En un giro muy rápido, los bordes suaves de las nubes pequeñas pueden mostrar por un momento un dibujo tenue.
 
@@ -71,7 +75,7 @@ En todos los niveles, la superficie de las nubes se abomba y se hunde, con plieg
 
 **Coste:** los niveles más altos añaden lecturas de textura por cada píxel de cielo, y Muy alto y Ultra dan una cuarta parte más de pasos a través de las nubes. Ultra no cuesta prácticamente más que Muy alto.
 
-A partir de Alto, una nube de tormenta tiene un centro alto que baja hacia hombros más bajos, con cúpulas y salientes en los costados, y un yunque de fibras peinadas por el viento con bolsas que cuelgan debajo. Sus nubes en torre tienen vida propia: cuando llega la tormenta, una nube baja se dispara hacia arriba en unos 12 segundos, su cabeza se hincha más que el tallo y en lo alto se extiende un yunque. Cuando ha pasado, se deshacen en unos 15 segundos: el yunque se aclara, la torre se hunde y se ensancha, se abren huecos y los bordes se deshilachan en jirones. Sus sombras en el suelo las siguen.
+A partir de Alto, una nube de tormenta tiene un centro alto que baja hacia hombros más bajos, con cúpulas y salientes en los costados, y un yunque de fibras peinadas por el viento con bolsas que cuelgan debajo. Sus nubes en torre tienen vida propia: cuando llega la tormenta, una nube baja se dispara hacia arriba en unos 12 segundos, su cabeza se hincha más que el tallo y en lo alto se extiende un yunque. Cuando ha pasado, se deshacen en unos 15 segundos: el yunque se aclara, la torre se hunde y se ensancha, se abren huecos y los bordes se deshilachan en jirones. Sus sombras en el suelo las siguen. Todo esto va con el tiempo del juego, así que se detiene mientras la partida está en pausa.
 
 > wkbai: antes de esta versión, Ultra era lo que ahora es Muy alto.
 
