@@ -10086,6 +10086,10 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::title(events[0]) == "Batalla de Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
+	if (ChronicleNarrator::load("pt-BR")) {
+		check(ChronicleNarrator::title(events[0]) == "Batalha de Nen Hithoel", "Portuguese: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceiros", "Portuguese: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	if (ChronicleNarrator::load("zh-CN")) {
 		check(ChronicleNarrator::title(events[0]) == "Nen Hithoel \xE4\xB9\x8B\xE6\x88\x98", "Chinese: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "\xE9\x95\xBF\xE7\x9F\x9B\xE5\x85\xB5", "Chinese: " + ChronicleNarrator::typeName("Spearman", 3));
@@ -16950,6 +16954,17 @@ void Test_Localization()
 	check("italian lines", HostChatText("Ann joined the game") == "Ann entra in partita" && WeatherText(4) == "Temporale"
 		&& HostReasonText("the host's map lacks its compiled files") == "alla mappa dell'ospitante mancano i file compilati"
 		&& MapCompilerText("reading the map") == "lettura della mappa" && PassText("Depth pre-pass") == "Prepassata di profondit\xC3\xA0"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("pt-BR");
+	check("portuguese", Loc::CurrentLanguage() == "pt-BR" && Tr("menu.help", "Help") == "Ajuda" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Cancelar"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Voc\xC3\xAA entrou como Ann");
+	check("portuguese plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 lugar de espectador livre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 lugar de espectador livre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 lugares de espectador livres"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1000000) == "1000000 de lugares de espectador livres");
+	check("portuguese lines", HostChatText("Ann joined the game") == "Ann entrou na partida" && WeatherText(4) == "Trovoada"
+		&& HostReasonText("the host's map lacks its compiled files") == "faltam os arquivos compilados do mapa do anfitri\xC3\xA3o"
+		&& MapCompilerText("reading the map") == "lendo o mapa" && PassText("Depth pre-pass") == "Pr\xC3\xA9-passe de profundidade"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("zh-CN");
 	check("chinese", Loc::CurrentLanguage() == "zh-CN" && Tr("menu.help", "Help") == "\xE5\xB8\xAE\xE5\x8A\xA9" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "\xE5\x8F\x96\xE6\xB6\x88"

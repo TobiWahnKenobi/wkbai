@@ -2705,8 +2705,8 @@ msgctxt "dev.timings.behind"
 msgid "GPU times {n} frame behind"
 msgid_plural "GPU times {n} frames behind"
 msgstr[0] "Tempos da GPU com {n} quadro de atraso"
-msgstr[1] "Tempos da GPU com {n} quadros de atraso"
-msgstr[2] "Tempos da GPU com {n} de quadros de atraso"
+msgstr[1] "Tempos da GPU com {n} de quadros de atraso"
+msgstr[2] "Tempos da GPU com {n} quadros de atraso"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2726,8 +2726,8 @@ msgctxt "dev.timings.gap"
 msgid "No new GPU times for {n} frame"
 msgid_plural "No new GPU times for {n} frames"
 msgstr[0] "Sem novos tempos da GPU há {n} quadro"
-msgstr[1] "Sem novos tempos da GPU há {n} quadros"
-msgstr[2] "Sem novos tempos da GPU há {n} de quadros"
+msgstr[1] "Sem novos tempos da GPU há {n} de quadros"
+msgstr[2] "Sem novos tempos da GPU há {n} quadros"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2765,8 +2765,8 @@ msgctxt "dev.timings.timed"
 msgid "{timed} of {n} frame timed"
 msgid_plural "{timed} of {n} frames timed"
 msgstr[0] "{timed} de {n} quadro medido"
-msgstr[1] "{timed} de {n} quadros medidos"
-msgstr[2] "{timed} de {n} de quadros medidos"
+msgstr[1] "{timed} de {n} de quadros medidos"
+msgstr[2] "{timed} de {n} quadros medidos"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -3158,8 +3158,8 @@ msgctxt "editor.alias-objects"
 msgid "{alias}: {n} object; {chosen} selected"
 msgid_plural "{alias}: {n} objects; {chosen} selected"
 msgstr[0] "{alias}: {n} objeto; {chosen} selecionado"
-msgstr[1] "{alias}: {n} objetos; {chosen} selecionados"
-msgstr[2] "{alias}: {n} de objetos; {chosen} selecionados"
+msgstr[1] "{alias}: {n} de objetos; {chosen} selecionados"
+msgstr[2] "{alias}: {n} objetos; {chosen} selecionados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3215,8 +3215,8 @@ msgctxt "editor.blank-made"
 msgid "Blank map: {n} object removed, the ground flat with {texture}. Save it under a new name."
 msgid_plural "Blank map: {n} objects removed, the ground flat with {texture}. Save it under a new name."
 msgstr[0] "Mapa em branco: {n} objeto removido, terreno plano com {texture}. Salve-o com um novo nome."
-msgstr[1] "Mapa em branco: {n} objetos removidos, terreno plano com {texture}. Salve-o com um novo nome."
-msgstr[2] "Mapa em branco: {n} de objetos removidos, terreno plano com {texture}. Salve-o com um novo nome."
+msgstr[1] "Mapa em branco: {n} de objetos removidos, terreno plano com {texture}. Salve-o com um novo nome."
+msgstr[2] "Mapa em branco: {n} objetos removidos, terreno plano com {texture}. Salve-o com um novo nome."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3710,8 +3710,8 @@ msgctxt "editor.lakes"
 msgid "{n} lake (the original game sees the first 63)"
 msgid_plural "{n} lakes (the original game sees the first 63)"
 msgstr[0] "{n} lago (o jogo original vê os 63 primeiros)"
-msgstr[1] "{n} lagos (o jogo original vê os 63 primeiros)"
-msgstr[2] "{n} de lagos (o jogo original vê os 63 primeiros)"
+msgstr[1] "{n} de lagos (o jogo original vê os 63 primeiros)"
+msgstr[2] "{n} lagos (o jogo original vê os 63 primeiros)"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -3827,8 +3827,8 @@ msgctxt "editor.moved"
 msgid "Moved {n} object"
 msgid_plural "Moved {n} objects"
 msgstr[0] "{n} objeto movido"
-msgstr[1] "{n} objetos movidos"
-msgstr[2] "{n} de objetos movidos"
+msgstr[1] "{n} de objetos movidos"
+msgstr[2] "{n} objetos movidos"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4196,8 +4196,8 @@ msgctxt "editor.region-row"
 msgid "{name} - {kind}, {n} cell"
 msgid_plural "{name} - {kind}, {n} cells"
 msgstr[0] "{name} – {kind}, {n} célula"
-msgstr[1] "{name} – {kind}, {n} células"
-msgstr[2] "{name} – {kind}, {n} de células"
+msgstr[1] "{name} – {kind}, {n} de células"
+msgstr[2] "{name} – {kind}, {n} células"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4253,8 +4253,8 @@ msgctxt "editor.removed"
 msgid "Removed {n} object"
 msgid_plural "Removed {n} objects"
 msgstr[0] "{n} objeto removido"
-msgstr[1] "{n} objetos removidos"
-msgstr[2] "{n} de objetos removidos"
+msgstr[1] "{n} de objetos removidos"
+msgstr[2] "{n} objetos removidos"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4634,8 +4634,8 @@ msgctxt "editor.turned"
 msgid "Turned {n} object"
 msgid_plural "Turned {n} objects"
 msgstr[0] "{n} objeto girado"
-msgstr[1] "{n} objetos girados"
-msgstr[2] "{n} de objetos girados"
+msgstr[1] "{n} de objetos girados"
+msgstr[2] "{n} objetos girados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4697,8 +4697,8 @@ msgctxt "editor.waterfalls-placed"
 msgid "{n} waterfall placed"
 msgid_plural "{n} waterfalls placed"
 msgstr[0] "{n} cachoeira colocada"
-msgstr[1] "{n} cachoeiras colocadas"
-msgstr[2] "{n} de cachoeiras colocadas"
+msgstr[1] "{n} de cachoeiras colocadas"
+msgstr[2] "{n} cachoeiras colocadas"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4706,8 +4706,8 @@ msgctxt "editor.waterway-points"
 msgid "Waterway {number}: {n} point"
 msgid_plural "Waterway {number}: {n} points"
 msgstr[0] "Curso d’água {number}: {n} ponto"
-msgstr[1] "Curso d’água {number}: {n} pontos"
-msgstr[2] "Curso d’água {number}: {n} de pontos"
+msgstr[1] "Curso d’água {number}: {n} de pontos"
+msgstr[2] "Curso d’água {number}: {n} pontos"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4745,8 +4745,8 @@ msgctxt "editor.zone-row"
 msgid "{name} - {type}, {n} tile"
 msgid_plural "{name} - {type}, {n} tiles"
 msgstr[0] "{name} — {type}, {n} quadrado"
-msgstr[1] "{name} — {type}, {n} quadrados"
-msgstr[2] "{name} — {type}, {n} de quadrados"
+msgstr[1] "{name} — {type}, {n} de quadrados"
+msgstr[2] "{name} — {type}, {n} quadrados"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -5612,8 +5612,8 @@ msgctxt "fe.spectator-places-free"
 msgid "{n} spectator place free"
 msgid_plural "{n} spectator places free"
 msgstr[0] "{n} lugar de espectador livre"
-msgstr[1] "{n} lugares de espectador livres"
-msgstr[2] "{n} de lugares de espectador livres"
+msgstr[1] "{n} de lugares de espectador livres"
+msgstr[2] "{n} lugares de espectador livres"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -11077,8 +11077,8 @@ msgctxt "panel.age.days"
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dia"
-msgstr[1] "{n} dias"
-msgstr[2] "{n} de dias"
+msgstr[1] "{n} de dias"
+msgstr[2] "{n} dias"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -11092,8 +11092,8 @@ msgctxt "panel.asleep-inside"
 msgid "{n} peasant asleep inside"
 msgid_plural "{n} peasants asleep inside"
 msgstr[0] "{n} camponês dormindo aqui"
-msgstr[1] "{n} camponeses dormindo aqui"
-msgstr[2] "{n} de camponeses dormindo aqui"
+msgstr[1] "{n} de camponeses dormindo aqui"
+msgstr[2] "{n} camponeses dormindo aqui"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -11140,8 +11140,8 @@ msgctxt "panel.inside-for-the-winter"
 msgid "{n} peasant inside for the winter"
 msgid_plural "{n} peasants inside for the winter"
 msgstr[0] "{n} camponês abrigado do inverno"
-msgstr[1] "{n} camponeses abrigados do inverno"
-msgstr[2] "{n} de camponeses abrigados do inverno"
+msgstr[1] "{n} de camponeses abrigados do inverno"
+msgstr[2] "{n} camponeses abrigados do inverno"
 
 #: redata/ClientUIScript.lua
 #: wkbai/interface/ClientInterface.cpp
@@ -11150,8 +11150,8 @@ msgctxt "panel.kills"
 msgid "{n} kill"
 msgid_plural "{n} kills"
 msgstr[0] "{n} abate"
-msgstr[1] "{n} abates"
-msgstr[2] "{n} de abates"
+msgstr[1] "{n} de abates"
+msgstr[2] "{n} abates"
 
 #: redata/ClientUIScript.lua
 #, machine
@@ -11585,8 +11585,8 @@ msgctxt "pause.used-up"
 msgid "Your pause time is used up: {n} minute again in {time} of game time"
 msgid_plural "Your pause time is used up: {n} minutes again in {time} of game time"
 msgstr[0] "Seu tempo de pausa acabou: mais {n} minuto daqui a {time} de tempo de jogo"
-msgstr[1] "Seu tempo de pausa acabou: mais {n} minutos daqui a {time} de tempo de jogo"
-msgstr[2] "Seu tempo de pausa acabou: mais {n} de minutos daqui a {time} de tempo de jogo"
+msgstr[1] "Seu tempo de pausa acabou: mais {n} de minutos daqui a {time} de tempo de jogo"
+msgstr[2] "Seu tempo de pausa acabou: mais {n} minutos daqui a {time} de tempo de jogo"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -12174,8 +12174,8 @@ msgctxt "timeline.export.note"
 msgid "Exported from wkbai on {when}, {n} event."
 msgid_plural "Exported from wkbai on {when}, {n} events."
 msgstr[0] "Exportado do wkbai em {when}, {n} evento."
-msgstr[1] "Exportado do wkbai em {when}, {n} eventos."
-msgstr[2] "Exportado do wkbai em {when}, {n} de eventos."
+msgstr[1] "Exportado do wkbai em {when}, {n} de eventos."
+msgstr[2] "Exportado do wkbai em {when}, {n} eventos."
 
 #: wkbai/interface/TimelineExport.cpp
 #, machine
@@ -12183,8 +12183,8 @@ msgctxt "timeline.export.note.seen"
 msgid "Exported from wkbai on {when}, {n} event, as seen by {player}."
 msgid_plural "Exported from wkbai on {when}, {n} events, as seen by {player}."
 msgstr[0] "Exportado do wkbai em {when}, {n} evento, na visão de {player}."
-msgstr[1] "Exportado do wkbai em {when}, {n} eventos, na visão de {player}."
-msgstr[2] "Exportado do wkbai em {when}, {n} de eventos, na visão de {player}."
+msgstr[1] "Exportado do wkbai em {when}, {n} de eventos, na visão de {player}."
+msgstr[2] "Exportado do wkbai em {when}, {n} eventos, na visão de {player}."
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -12222,8 +12222,8 @@ msgctxt "timeline.kills"
 msgid "{n} kill"
 msgid_plural "{n} kills"
 msgstr[0] "{n} abate"
-msgstr[1] "{n} abates"
-msgstr[2] "{n} de abates"
+msgstr[1] "{n} de abates"
+msgstr[2] "{n} abates"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
