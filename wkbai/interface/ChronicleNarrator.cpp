@@ -154,7 +154,7 @@ void EnsureLoaded()
 		UseBook(code);
 }
 
-// the book's grammar has rules of the code's: "@RULES = english", "@RULES = chinese"
+// the book's grammar has rules of the code's: "@RULES = english", "@RULES = chinese", "@RULES = russian"
 bool HasRules(const char* name)
 {
 	auto it = g_book->words.find("RULES");
@@ -185,6 +185,10 @@ std::string Capital(std::string s)
 	else if (a == 0xD1 && b >= 0x80 && b <= 0x8F) {
 		s[0] = (char)0xD0;
 		s[1] = (char)(b + 0x20);
+	}
+	else if (a == 0xD1 && b == 0x91) { // (the Russian yo)
+		s[0] = (char)0xD0;
+		s[1] = (char)0x81;
 	}
 	else if (a == 0xC5 && b == 0x93) // (oe)
 		s[1] = (char)0x92;
@@ -494,13 +498,20 @@ void Append(Pieces& out, Pieces sentence)
 Pieces Text(const std::string& s) { return { Piece{ s } }; }
 
 // a number, an ordinal: the book's words by its value ("1"), by its last digit where English
-// counts by it ("mod1": 21, 31, not 11), else the figures. {IT} the figures, {N} the plain number
+// counts by it ("mod1": 21, 31, not 11), else the figures. {IT} the figures, {N} the plain number.
+// Russian counts in three forms: "one" (1, 21, 101), "few" (2-4, 22-24), and without a tag the others
 std::vector<std::string> NumberTags(int n)
 {
 	std::vector<std::string> tags{ std::to_string(n) };
 	const int t = n % 100;
 	if (n > 0 && !(t >= 11 && t <= 13))
 		tags.push_back("mod" + std::to_string(n % 10));
+	if (HasRules("russian") && !(t >= 11 && t <= 14)) {
+		if (n % 10 == 1)
+			tags.push_back("one");
+		else if (n % 10 >= 2 && n % 10 <= 4)
+			tags.push_back("few");
+	}
 	return tags;
 }
 
@@ -913,7 +924,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	v["UNIT"] = styled(UnitName(n.unit), Piece::UNIT);
 	v["NEW_NAME"] = styled(UnitName(n.newName), Piece::UNIT);
 	v["N"] = figure(n.kills);
-	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", { std::to_string(n.kills) }, { { "N", figure(n.kills) } }) : Fact();
+	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", NumberTags(n.kills), { { "N", figure(n.kills) } }) : Fact();
 	std::string killer;
 	const std::string tag = CauseTag(n.extra, killer);
 	Fact cause = Extra(n.extra, tag);
@@ -936,7 +947,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	}
 	if (n.event) {
 		v["TITLE"] = styled(Fact(Text(title(e, n.atSea))), Piece::HEADING);
-		v["SIZE"] = e.size > 0 && e.kind != GC::Kind::Raid ? styled(Clause("NEWS_SIZE", {}, { { "N", figure(e.size) } }), Piece::DIM) : Fact();
+		v["SIZE"] = e.size > 0 && e.kind != GC::Kind::Raid ? styled(Clause("NEWS_SIZE", NumberTags(e.size), { { "N", figure(e.size) } }), Piece::DIM) : Fact();
 		std::vector<Fact> sides, losses;
 		for (uint32_t p : e.players) {
 			int lost = 0;
@@ -944,7 +955,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 				for (const auto& [type, x] : it->second)
 					lost += x;
 			sides.push_back(side(p));
-			losses.push_back(Clause("NEWS_LOSS", {}, { { "SIDE", side(p) }, { "N", figure(lost) } }));
+			losses.push_back(Clause("NEWS_LOSS", NumberTags(lost), { { "SIDE", side(p) }, { "N", figure(lost) } }));
 		}
 		if (!sides.empty()) {
 			v["SIDES"] = List(sides);
@@ -1146,7 +1157,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::narrate(const GameChron
 		const GC::Mention& m = e.mentions[i];
 		Vars w = v;
 		const Fact kills = Num(m.kills);
-		const std::vector<std::string> many{ std::to_string(m.kills) };
+		const std::vector<std::string> many = NumberTags(m.kills);
 		w["UNIT"] = unit(i, late);
 		w["UNIT_S"] = Clause("UNIT_S", {}, { { "IT", w["UNIT"] } });
 		w["SIDE"] = player(m.player);
