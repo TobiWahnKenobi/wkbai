@@ -1,7 +1,7 @@
 ---
 title: Carte de la campagne
 order: 45
-translation-of: 08dcd4922331
+translation-of: d4f9b96c63b4
 ---
 
 # Carte de la campagne <!-- #campaign-map -->
@@ -22,6 +22,10 @@ La carte des 22 provinces de la campagne Kingmaker, avec un panneau à côté. C
 - **Progression :** combien de provinces de la campagne vous tenez (22 dans Kingmaker), et la nourriture, les matériaux et l'or que vous emportez dans la province suivante.
 - **La province** sous la souris, ou celle que vous avez choisie : son nom, si vous l'avez conquise, combien de généraux IA la défendent et de quels rangs, ce que vous recevrez si vous la conquérez, et son histoire.
 - **La fin :** dans une campagne à embranchements, quand la façon dont vous avez gagné la dernière province ne mène nulle part ailleurs, le panneau dit que la campagne est arrivée à son terme ([campagnes à embranchements](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+
+## Commencer en pause <!-- #start-paused -->
+
+Le réglage au-dessus de Commencer, désactivé au départ. Activé : la province attend après le chargement que vous appuyiez sur la touche de pause (P) ; vous pouvez ainsi regarder autour de vous et donner vos premiers ordres tranquillement. Le court niveau cinématique d'une province n'est pas mis en attente. C'est le même réglage que dans le salon d'escarmouche : voir [Commencer en pause](skirmish/settings.md#start-paused).
 
 ## Commencer <!-- #start -->
 
