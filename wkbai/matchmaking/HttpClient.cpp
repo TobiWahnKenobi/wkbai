@@ -111,7 +111,7 @@ void HttpCancel::cancel()
 	request = nullptr;
 }
 
-HttpResult HttpRequest(const std::string& method, const std::string& urlText, const std::string& body, const HttpHeaders& headers, int timeoutMs, HttpCancel* cancel)
+HttpResult HttpRequest(const std::string& method, const std::string& urlText, const std::string& body, const HttpHeaders& headers, int timeoutMs, HttpCancel* cancel, size_t maxAnswer)
 {
 	HttpResult r;
 	Url url;
@@ -159,7 +159,7 @@ HttpResult HttpRequest(const std::string& method, const std::string& urlText, co
 				if (available == 0)
 					break;
 				const size_t at = r.body.size();
-				if (at + available > MAX_ANSWER) {
+				if (at + available > maxAnswer) {
 					r = HttpResult();
 					r.error = "the answer is too large";
 					break;
@@ -268,7 +268,7 @@ void WebSocketClient::close()
 
 #else
 
-HttpResult HttpRequest(const std::string&, const std::string&, const std::string&, const HttpHeaders&, int, HttpCancel*)
+HttpResult HttpRequest(const std::string&, const std::string&, const std::string&, const HttpHeaders&, int, HttpCancel*, size_t)
 {
 	HttpResult r;
 	r.error = "no HTTP client on this system yet";

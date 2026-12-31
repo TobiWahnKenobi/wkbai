@@ -1,6 +1,6 @@
 ---
 title: System
-ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/language#language, option/displayMode#display-mode, option/vsync#v-sync, option/fpsLimit#frame-rate-limit, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size]
+ids: [ui/frontend/options/system, option/renderer#renderer, option/diligentBackend#renderer, option/language#language, option/displayMode#display-mode, option/vsync#v-sync, option/fpsLimit#frame-rate-limit, option/showFps#show-fps, option/dpiAware#full-display-resolution-high-dpi, option/uiScale#interface-size, option/updateCheck#look-for-new-versions-once-a-day]
 order: 50
 ---
 
@@ -16,7 +16,7 @@ The graphics interface wkbai draws with: **Direct3D 12** (the default) or **Vulk
 
 ## Language
 
-The language of wkbai's menus, panels and messages, each written in its own name. A click takes the next one, and it shows at once. Only the languages your wkbai came with are here: releases have English only so far, and then a click changes nothing.
+The language of wkbai's menus, panels and messages, each written in its own name. A click takes the next one, and it shows at once. Only the languages your wkbai came with are here.
 
 - **The original game's texts** (names, tooltips, messages) are translated too when your copy of the game is in English. The texts of a copy in another language, and those of mods, stay as they are.
 - **The [timeline](../ui/hud/chronicle.md#timeline)**, its export, the announcements, the replay's event log, the AI Generals' names, and the units' [names, ages and kills](../mechanics/unit-history.md) follow the language too.
@@ -62,5 +62,14 @@ Takes effect after a restart.
 ## Interface size
 
 How large the in-game interface (panels, buttons, text) is drawn: **Automatic** (the default), or **100 %** to **200 %**. Automatic is the display's own scale with Full display resolution on, else 100 %. The menus always scale with the window's height. Takes effect after a restart.
+
+## Look for new versions once a day
+
+Off until you say yes: wkbai asks once, before the main menu. On: once a day, when the main menu shows, wkbai reads one small file from GitHub that names the newest version. If yours is older, the main menu [tells you](../ui/frontend/main.md#new-versions).
+
+- **Nothing is downloaded or installed.** You get the new version yourself, from its page.
+- **What GitHub sees:** your computer's IP address and the name "wkbai", nothing else about you.
+- **Without a connection** nothing happens, and wkbai tries again at the next start.
+- **Grey:** your wkbai came without this, for example from Nexus Mods, whose rules don't allow it unasked. It then never asks and never looks.
 
 > wkbai: all of these are wkbai's own.

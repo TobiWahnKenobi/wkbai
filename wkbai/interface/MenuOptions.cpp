@@ -4,6 +4,7 @@
 
 #include "MenuOptions.h"
 #include "KeyBindings.h"
+#include "../UpdateCheck.h"
 #include "../gfx/RenderSettings.h"
 #include "../gfx/GraphicsPresets.h"
 #include "../gfx/UpscalerPlugin.h"
@@ -775,6 +776,15 @@ namespace {
 			};
 			o.set = [](float v) { g_settings["uiScale"] = scales[std::clamp((int)v, 0, 5)]; };
 			o.needsRestart = true;
+			list.push_back(o);
+		}
+		// the update check: greyed in a package without it (UpdateCheck.h)
+		{
+			MenuOption o;
+			o.id = "updateCheck"; o.page = "system"; o.label = "Look for new versions once a day";
+			o.get = []() { const auto it = g_settings.find("updateCheck"); return it != g_settings.end() && it->is_boolean() && it->get<bool>() ? 1.0f : 0.0f; };
+			o.set = [](float v) { g_settings["updateCheck"] = v != 0.0f; };
+			o.enabled = []() { return UpdateCheck::Available(); };
 			list.push_back(o);
 		}
 		// wkbai's unit history: the heroes' names over their heads, the name of the unit under

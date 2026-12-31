@@ -16769,6 +16769,8 @@ void Test_TextLineBreaks()
 	printf("BREAKS all %d\n", all ? 1 : 0);
 }
 
+void Test_UpdateCheck(); // UpdateCheckTest.cpp
+
 // The languages (Localization.h): the PO parser, places, plurals, fallbacks, the check language and
 // the files in redata/lang. "LOC <check> <0|1>" and "LOC all <0|1>"
 void Test_Localization()
@@ -22034,6 +22036,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_FrameRateLimit, "Frame rate limit: frames evenly at the limit, slow ones not slowed, no burst after a stall"},
 {Test_LodgingAlarm, "An enemy at a shelter at night: its sleepers flee, repair or put out fires, nobody works; then back to bed"},
 {Test_Localization, "Localization: the PO parser, places, plurals, fallbacks to English, the check language, the original's texts by hash, every file in redata/lang"},
+{Test_UpdateCheck, "Update check: the versions, the file's text of any shape, once a day, no check without the package's file"},
 {Test_UnknownNames, "Names the game set doesn't have in script actions, a commission and a work order: nothing done, no crash"},
 {Test_LoadedRules, "The rules as loaded, a line each, for tests/test_loaded_rules.py"},
 {Test_GpuProfiler, "Frame timings (Ctrl+F12): the GPU times keep coming with the GPU many frames behind, and with too many passes for a frame"},

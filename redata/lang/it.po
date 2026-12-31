@@ -6997,6 +6997,12 @@ msgstr "Rimuovi anche impostazioni, salvataggi e mod"
 
 #: packaging/installer-texts.tsv
 #, machine
+msgctxt "installer.running"
+msgid "wkbai or its relay is still running. Close it, then choose Retry."
+msgstr "wkbai o il suo relay è ancora aperto. Chiudilo, poi scegli Riprova."
+
+#: packaging/installer-texts.tsv
+#, machine
 msgctxt "installer.show-readme"
 msgid "Show the README"
 msgstr "Mostra il README"
@@ -7012,6 +7018,36 @@ msgstr "Codice sorgente di wkbai (GitHub)"
 msgctxt "installer.start-menu"
 msgid "Start menu shortcuts"
 msgstr "Collegamenti nel menu Start"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-newer"
+msgid "The installed wkbai is newer than this update. Nothing was changed."
+msgstr "La versione di wkbai installata è più recente di questo aggiornamento. Non è stato modificato nulla."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-none"
+msgid "No installed wkbai was found. This update needs one from wkbai's installer.\n\nUse the full download instead: the installer (setup) or the zip."
+msgstr "Non è stato trovato nessun wkbai installato. A questo aggiornamento ne serve uno installato con il programma di installazione di wkbai.\n\nUsa il download completo: il programma di installazione (setup) o lo zip."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-not-writable"
+msgid "wkbai's folder can't be written:\n{installdir}\n\nNothing was changed."
+msgstr "Impossibile scrivere nella cartella di wkbai:\n{installdir}\n\nNon è stato modificato nulla."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-sounds"
+msgid "Some of wkbai's sound files are missing or changed in\n{installdir}\n\nThis update doesn't include them. Use the full installer (setup) instead: it keeps your settings, saves and mods. Nothing was changed."
+msgstr "Alcuni file audio di wkbai mancano o sono stati modificati in\n{installdir}\n\nQuesto aggiornamento non li include. Usa il programma di installazione completo (setup): conserva impostazioni, salvataggi e mod. Non è stato modificato nulla."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-welcome"
+msgid "This brings your installed wkbai to this version:\n{installdir}\n\nYour settings, saves and mods stay as they are. Please close wkbai first.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about. Games between different versions may not be possible: everyone should update.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
+msgstr "Aggiorna a questa versione il wkbai che hai installato:\n{installdir}\n\nImpostazioni, salvataggi e mod restano come sono. Prima chiudi wkbai.\n\nQUESTA È UNA VERSIONE PRELIMINARE, di prova. Aspettati qualche errore e tieni una copia dei salvataggi a cui tieni. Tra versioni diverse potrebbe non essere possibile giocare: conviene che tutti aggiornino.\n\nwkbai è un progetto indipendente di appassionati. Non è affiliato, approvato né collegato a Black Cactus o agli autori, agli editori o ai titolari dei diritti di Warrior Kings e Warrior Kings: Battles, né all'autore di wkbre2."
 
 #: packaging/installer-texts.tsv
 #, machine
@@ -9735,6 +9771,12 @@ msgstr "Nebbia: fine (opaca)"
 
 #: the options and keys
 #, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Banchi di nebbia (tipi di nebbia)"
+
+#: the options and keys
+#, machine
 msgctxt "option.fogNear"
 msgid "Fog near"
 msgstr "Nebbia: inizio"
@@ -10542,6 +10584,12 @@ msgstr "Dimensioni dell'interfaccia"
 msgctxt "option.uiScale=Automatic"
 msgid "Automatic"
 msgstr "Automatico"
+
+#: the options and keys
+#, machine
+msgctxt "option.updateCheck"
+msgid "Look for new versions once a day"
+msgstr "Cerca nuove versioni una volta al giorno"
 
 #: the options and keys
 #, machine
@@ -12143,6 +12191,60 @@ msgstr "{player}: {unit} ({n})"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "Fertilità {percent}%"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.available"
+msgid "wkbai {version} is available"
+msgstr "wkbai {version} è disponibile"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.no"
+msgid "No"
+msgstr "No"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-github"
+msgid "Open the GitHub page"
+msgstr "Apri la pagina GitHub"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-nexus"
+msgid "Open the Nexus page"
+msgstr "Apri la pagina Nexus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.other-net"
+msgid "It can't play online with older versions: everyone in a game needs it."
+msgstr "Non può giocare online con versioni precedenti: serve a tutti i partecipanti."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.question"
+msgid "Should wkbai look for new versions once a day?\n\nIt then reads one small file from GitHub, which sees your IP address, as with any web page. Nothing else about you is sent, and nothing is downloaded or installed: when a new version is out, the main menu tells you.\n\nYou can change this at any time in the options, under System."
+msgstr "Vuoi che wkbai cerchi nuove versioni una volta al giorno?\n\nPer farlo legge un piccolo file da GitHub, che vede il tuo indirizzo IP, come ogni pagina web. Non viene inviato altro su di te, e non viene scaricato né installato nulla: quando esce una nuova versione, te lo dice il menu principale.\n\nPuoi cambiare idea in qualsiasi momento nelle opzioni, in Sistema."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.skip"
+msgid "Skip this version"
+msgstr "Salta questa versione"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.title"
+msgid "New versions"
+msgstr "Nuove versioni"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.yes"
+msgid "Yes, once a day"
+msgstr "Sì, una volta al giorno"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp

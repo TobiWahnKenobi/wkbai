@@ -1,7 +1,7 @@
 ---
 title: Installare e avviare wkbai
 order: 2
-translation-of: 42aa9ded49f7
+translation-of: b524ee2ffbae
 ---
 
 # Installare e avviare wkbai <!-- #installing-and-starting-wkbai -->
@@ -39,7 +39,7 @@ Avvia **wkbai** dal menu Start, oppure `wkbai.exe` nella sua cartella. Al primo 
 
 ### La lingua <!-- #the-language -->
 
-Se wkbai è fornito in più lingue, in una nuova installazione prende la lingua di Windows, purché la traduzione sia completa. Altrimenti, prima del menu principale compare **Scegli la lingua**: fai clic su una. Quelle con la dicitura «Incompleta: alcune parti sono in inglese» sono ancora in traduzione. Puoi cambiarla in qualsiasi momento in [Opzioni > Sistema > Lingua](options/system.md#language). Le versioni pubblicate finora sono solo in inglese, quindi non chiedono nulla.
+Se wkbai è fornito in più lingue, in una nuova installazione prende la lingua di Windows, purché la traduzione sia completa. Altrimenti, prima del menu principale compare **Scegli la lingua**: fai clic su una. Quelle con la dicitura «Incompleta: alcune parti sono in inglese» sono ancora in traduzione. Puoi cambiarla in qualsiasi momento in [Opzioni > Sistema > Lingua](options/system.md#language).
 
 ### Grafica e shader <!-- #graphics-and-shaders -->
 
@@ -64,6 +64,15 @@ Puoi anche copiare `data.bcp` (con il resto della cartella del gioco) nella cart
 
 ## Aggiornare wkbai <!-- #updating-wkbai -->
 
-Avvia il programma d'installazione della nuova versione e mantieni la cartella che propone: le tue impostazioni e la cartella del gioco restano come sono. Con un file zip, estrai la nuova versione sopra la vecchia o in una nuova cartella. Salvataggi, registrazioni, campagne ed eserciti restano nella tua cartella personale, e ogni versione li trova. Se estrai in una nuova cartella e vuoi conservare le impostazioni, copiaci `wkconfig.json`.
+Ogni versione di wkbai ha due programmi d'installazione:
+
+- **L'aggiornamento** (`…-update-x64.exe`) è piccolo: non include i suoni, che hai già. Trova da solo il wkbai installato. Se non può aggiornarlo, dice perché e non cambia nulla.
+- **Quello completo** (`…-setup-x64.exe`) va bene per tutti. Mantieni la cartella che propone.
+
+Prima chiudi wkbai. In entrambi i casi le tue impostazioni e la cartella del gioco restano come sono.
+
+wkbai può [cercare nuove versioni](options/system.md#look-for-new-versions-once-a-day) e avvisarti nel menu principale.
+
+Se hai wkbai come file zip, l'aggiornamento non funziona: estrai la nuova versione sopra la vecchia o in una nuova cartella. Salvataggi, registrazioni, campagne ed eserciti restano nella tua cartella personale, e ogni versione li trova. Se estrai in una nuova cartella e vuoi conservare le impostazioni, copiaci `wkconfig.json`.
 
 > wkbai: il gioco originale ha un programma di avvio, «Game Starter.exe». wkbai non ne ha bisogno: nel suo menu principale ci sono tutte le opzioni e la [gestione delle mod](ui/frontend/mods.md).

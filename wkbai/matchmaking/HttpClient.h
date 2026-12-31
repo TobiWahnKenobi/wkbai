@@ -25,8 +25,9 @@ struct HttpCancel {
 	void* request = nullptr; // the one running
 	bool cancelled = false;
 };
+// maxAnswer: a longer answer is an error
 using HttpHeaders = std::vector<std::pair<std::string, std::string>>;
-HttpResult HttpRequest(const std::string& method, const std::string& url, const std::string& body, const HttpHeaders& headers, int timeoutMs = 10000, HttpCancel* cancel = nullptr);
+HttpResult HttpRequest(const std::string& method, const std::string& url, const std::string& body, const HttpHeaders& headers, int timeoutMs = 10000, HttpCancel* cancel = nullptr, size_t maxAnswer = 64u << 20);
 
 // A WebSocket client: one thread may send while another receives
 struct WebSocketClient {

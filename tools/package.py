@@ -7,7 +7,9 @@ says why). The AMD FSR 4 upscaler plugin (plugins/fsr4/wkbai_fsr4.dll, wkbai's o
 but never an AMD DLL: players add AMD's signed DLLs themselves (plugins/fsr4/README.md). The debug symbols (wkbai.pdb) go into a separate zip, for reading crash reports.
 packaging/make_installer.py builds the Windows installer from the same files (collect()).
 
-Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo] [--no-shaders]
+Usage: python -I tools/package.py [build folder, default build/wkbai/RelWithDebInfo] [--no-shaders] [--updates]
+--updates: with the update check (packaging/updates.json; wkbai/UpdateCheck.h). Not for Nexus Mods, whose rules
+don't allow it unless their staff said yes; the zip then has "-github" in its name.
 It stops without the compiled shaders of this very exe (tools/ship_shaders.py); --no-shaders: a trial without them.
 """
 import argparse
@@ -131,11 +133,11 @@ def check_translations():
     return codes
 
 
-def collect(build, tag=None, trial_languages=None):
+def collect(build, tag=None, trial_languages=None, updates=False):
     """What a release of the build in `build` holds: {name, files: [(source, path in the release)],
     source: SOURCE.txt's text, dirty, pdb, shaders: how many compiled ones}. tag: the git tag the release is made from (v0.9.0),
     whose source tree SOURCE.txt links first. trial_languages: these codes, complete or not (never for
-    a release)."""
+    a release). updates: with the update check, which is off without its file."""
     exe = build / 'wkbai.exe'
     if not exe.exists():
         sys.exit(f'{exe} not found: build wkbai first')
@@ -188,6 +190,9 @@ def collect(build, tag=None, trial_languages=None):
                                            and help_page[2] not in ('en', *languages)):
                 continue   # (the help in a language that isn't complete yet)
             files.append((path, 'redata/' + path.relative_to(ROOT / 'redata').as_posix()))
+    assert not (ROOT / 'redata' / 'updates.json').exists(), 'redata/updates.json: the packages alone have it'
+    if updates:
+        files.append((ROOT / 'packaging' / 'updates.json', 'redata/updates.json'))
     # the help as web pages (manual/en/index.html; the installer's Start menu links it), made afresh
     manual = build / 'manual-html'
     build_manual(manual, ['en'] + [code for code in languages if (ROOT / 'redata' / 'help' / code / '_language.json').exists() and code != 'en'])
@@ -235,11 +240,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('build', nargs='?', type=Path, default=ROOT / 'build' / 'wkbai' / 'RelWithDebInfo')
     ap.add_argument('--no-shaders', action='store_true', help='a trial without the compiled shaders')
+    ap.add_argument('--updates', action='store_true', help='with the update check (not for Nexus Mods)')
     args = ap.parse_args()
-    release = collect(args.build.resolve())
+    release = collect(args.build.resolve(), updates=args.updates)
     if not release['shaders'] and not args.no_shaders:
         sys.exit('no checked shaders of this exe beside it: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
-    name, files = release['name'], release['files']
+    name, files = release['name'] + ('-github' if args.updates else ''), release['files']
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)
 

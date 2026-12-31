@@ -1,7 +1,7 @@
 ---
 title: Installer et lancer wkbai
 order: 2
-translation-of: 42aa9ded49f7
+translation-of: b524ee2ffbae
 ---
 
 # Installer et lancer wkbai <!-- #installing-and-starting-wkbai -->
@@ -39,7 +39,7 @@ Lancez **wkbai** depuis le menu Démarrer, ou `wkbai.exe` dans son dossier. Au p
 
 ### La langue <!-- #the-language -->
 
-Sur une nouvelle installation, un wkbai livré avec plusieurs langues prend celle de Windows si sa traduction est complète. Sinon, **Choisissez la langue** s'affiche avant le menu principal : cliquez sur l'une d'elles. Celles qui portent la mention « Incomplète : certaines parties sont en anglais » sont encore en cours de traduction. Vous pouvez en changer à tout moment dans [Options > Système > Langue](options/system.md#language). Pour l'instant, les versions publiées ne contiennent que l'anglais et ne posent donc pas la question.
+Sur une nouvelle installation, un wkbai livré avec plusieurs langues prend celle de Windows si sa traduction est complète. Sinon, **Choisissez la langue** s'affiche avant le menu principal : cliquez sur l'une d'elles. Celles qui portent la mention « Incomplète : certaines parties sont en anglais » sont encore en cours de traduction. Vous pouvez en changer à tout moment dans [Options > Système > Langue](options/system.md#language).
 
 ### Graphismes et shaders <!-- #graphics-and-shaders -->
 
@@ -64,6 +64,15 @@ Vous pouvez aussi copier `data.bcp` (avec le reste du dossier du jeu) dans le do
 
 ## Mettre wkbai à jour <!-- #updating-wkbai -->
 
-Lancez l'installateur de la nouvelle version et gardez le dossier qu'il propose : vos paramètres et le dossier du jeu restent tels quels. Avec un fichier zip, décompressez la nouvelle version par-dessus l'ancienne ou dans un nouveau dossier. Vos sauvegardes, enregistrements, campagnes et armées restent dans votre dossier personnel, et toutes les versions les retrouvent. Si vous choisissez un nouveau dossier et voulez garder vos paramètres, copiez-y `wkconfig.json`.
+Chaque version de wkbai a deux installateurs :
+
+- **La mise à jour** (`…-update-x64.exe`) est petite : elle laisse de côté les sons que vous avez déjà. Elle trouve toute seule votre wkbai installé. Si elle ne peut pas le mettre à jour, elle dit pourquoi et ne change rien.
+- **L'installateur complet** (`…-setup-x64.exe`) convient à tous. Gardez le dossier qu'il propose.
+
+Fermez d'abord wkbai. Dans les deux cas, vos paramètres et le dossier du jeu restent tels quels.
+
+wkbai peut [chercher les nouvelles versions](options/system.md#look-for-new-versions-once-a-day) et vous les signaler dans le menu principal.
+
+Si vous avez wkbai sous forme de fichier zip, la mise à jour ne convient pas : décompressez la nouvelle version par-dessus l'ancienne ou dans un nouveau dossier. Vos sauvegardes, enregistrements, campagnes et armées restent dans votre dossier personnel, et toutes les versions les retrouvent. Si vous choisissez un nouveau dossier et voulez garder vos paramètres, copiez-y `wkconfig.json`.
 
 > wkbai : le jeu d'origine est livré avec un lanceur, « Game Starter.exe ». wkbai n'en a pas besoin : son menu principal donne accès à toutes les options et au [gestionnaire de mods](ui/frontend/mods.md).

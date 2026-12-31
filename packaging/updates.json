@@ -1,0 +1,3 @@
+{
+    "about": "With this file in redata, wkbai can look for new versions once a day, if you said yes to it (Options > System). Without it, it never asks and never looks. Source: wkbai/UpdateCheck.h"
+}
