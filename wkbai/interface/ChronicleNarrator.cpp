@@ -4,6 +4,7 @@
 #include "../Environment.h"
 #include "../file.h"
 #include "../Localization.h"
+#include "../gfx/LineBreak.h"
 #include "GeneralNames.h"
 #include <algorithm>
 #include <cmath>
@@ -153,12 +154,13 @@ void EnsureLoaded()
 		UseBook(code);
 }
 
-// the book's grammar has rules of the code's: "@RULES = english"
-bool EnglishRules()
+// the book's grammar has rules of the code's: "@RULES = english", "@RULES = chinese", "@RULES = russian"
+bool HasRules(const char* name)
 {
 	auto it = g_book->words.find("RULES");
-	return it != g_book->words.end() && !it->second.empty() && it->second[0] == "english";
+	return it != g_book->words.end() && !it->second.empty() && it->second[0] == name;
 }
+bool EnglishRules() { return HasRules("english"); }
 
 uint32_t HashString(const std::string& s)
 {
@@ -183,6 +185,10 @@ std::string Capital(std::string s)
 	else if (a == 0xD1 && b >= 0x80 && b <= 0x8F) {
 		s[0] = (char)0xD0;
 		s[1] = (char)(b + 0x20);
+	}
+	else if (a == 0xD1 && b == 0x91) { // (the Russian yo)
+		s[0] = (char)0xD0;
+		s[1] = (char)0x81;
 	}
 	else if (a == 0xC5 && b == 0x93) // (oe)
 		s[1] = (char)0x92;
@@ -232,7 +238,9 @@ void Tidy(std::string& s)
 	const bool english = EnglishRules();
 	for (const auto& [from, to] : english ? Pairs{ { "when, ", "when " }, { "that, ", "that " },
 		{ ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " on on ", " on " }, { " in in ", " in " }, { " at at ", " at " } }
-		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " :", ":" } }) {
+		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " :", ":" },
+			// (the Chinese comma twice, and before the full stop)
+			{ "\xEF\xBC\x8C\xEF\xBC\x8C", "\xEF\xBC\x8C" }, { "\xEF\xBC\x8C\xE3\x80\x82", "\xE3\x80\x82" } }) {
 		size_t at;
 		while ((at = s.find(from)) != std::string::npos)
 			s.replace(at, strlen(from), to);
@@ -242,6 +250,47 @@ void Tidy(std::string& s)
 	for (size_t i = 0; i + 2 < s.size(); i++)
 		if ((s[i] == 'a' || s[i] == 'A') && s[i + 1] == ' ' && (i == 0 || s[i - 1] == ' ') && VowelSound(s.c_str() + i + 2))
 			s.insert(i + 1, "n");
+}
+
+// Chinese has a space beside figures and Latin letters ("day 21", a place named Nen Hithoel). The
+// book leaves it out: the name put in may be Chinese as well.
+bool SpaceBetween(uint32_t a, uint32_t b)
+{
+	auto latin = [](uint32_t c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xC0 && c < 0x500); };
+	return (LineBreak::Ideograph(a) && latin(b)) || (latin(a) && LineBreak::Ideograph(b));
+}
+
+void SpaceChinese(Pieces& pieces)
+{
+	uint32_t before = 0;
+	for (size_t j = 0; j < pieces.size(); j++) {
+		const bool plain = pieces[j].player == 0 && pieces[j].mention < 0;
+		std::string s;
+		for (size_t at = 0; at < pieces[j].text.size();) {
+			const size_t from = at;
+			const uint32_t c = LineBreak::Next(pieces[j].text, at);
+			if (SpaceBetween(before, c) && (plain || from == 0)) {
+				if (from == 0 && !plain && j > 0)
+					pieces[j - 1].text += ' '; // (a link has no space in front)
+				else if (from > 0 || j > 0)
+					s += ' ';
+			}
+			s.append(pieces[j].text, from, at - from);
+			before = c;
+		}
+		pieces[j].text = std::move(s);
+	}
+}
+
+// a title, a date, a type or a cause: told without finish()
+std::string Spaced(std::string s)
+{
+	if (!HasRules("chinese"))
+		return s;
+	Pieces one;
+	one.push_back({ std::move(s) });
+	SpaceChinese(one);
+	return one[0].text;
 }
 
 // ---- telling one event
@@ -411,6 +460,8 @@ struct Teller {
 				s = Capital(s);
 			}
 		}
+		if (HasRules("chinese"))
+			SpaceChinese(merged);
 		// a name that ends with a full stop ends the sentence too ("... von Kang dem Erbarmungslosen I.")
 		for (size_t j = 1; j < merged.size(); j++) {
 			const Piece& before = merged[j - 1];
@@ -438,7 +489,8 @@ void Append(Pieces& out, Pieces sentence)
 {
 	if (sentence.empty())
 		return;
-	if (!out.empty())
+	const uint32_t last = out.empty() ? 0 : LineBreak::Last(out.back().text);
+	if (!out.empty() && !LineBreak::Wide(last) && !(last == 0x201D && HasRules("chinese"))) // (no space behind the Chinese full stop)
 		out.push_back({ " " });
 	out.insert(out.end(), sentence.begin(), sentence.end());
 }
@@ -446,13 +498,20 @@ void Append(Pieces& out, Pieces sentence)
 Pieces Text(const std::string& s) { return { Piece{ s } }; }
 
 // a number, an ordinal: the book's words by its value ("1"), by its last digit where English
-// counts by it ("mod1": 21, 31, not 11), else the figures. {IT} the figures, {N} the plain number
+// counts by it ("mod1": 21, 31, not 11), else the figures. {IT} the figures, {N} the plain number.
+// Russian counts in three forms: "one" (1, 21, 101), "few" (2-4, 22-24), and without a tag the others
 std::vector<std::string> NumberTags(int n)
 {
 	std::vector<std::string> tags{ std::to_string(n) };
 	const int t = n % 100;
 	if (n > 0 && !(t >= 11 && t <= 13))
 		tags.push_back("mod" + std::to_string(n % 10));
+	if (HasRules("russian") && !(t >= 11 && t <= 14)) {
+		if (n % 10 == 1)
+			tags.push_back("one");
+		else if (n % 10 >= 2 && n % 10 <= 4)
+			tags.push_back("few");
+	}
 	return tags;
 }
 
@@ -825,7 +884,7 @@ std::string ChronicleNarrator::title(const GameChronicle::Event& e, bool atSea)
 	v["PLACE"] = PlaceFact(e.place);
 	// (a hero's name, or a settlement)
 	v["WHAT"] = e.kind == GC::Kind::Fallen ? UnitName(e.what) : Fact(Text(e.what), "WHAT", { SettlementWord(e.what) });
-	return t.word("TITLE", v, { kind });
+	return Spaced(t.word("TITLE", v, { kind }));
 }
 
 std::string ChronicleNarrator::playerName(const std::string& name)
@@ -835,7 +894,7 @@ std::string ChronicleNarrator::playerName(const std::string& name)
 		return name;
 	static const GC::Event none{};
 	Teller t(none);
-	return Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0)));
+	return Spaced(Capital(plain(t.tell(Name(StoryName(t, name), 0), std::string(), 0))));
 }
 
 std::string ChronicleNarrator::unitName(const std::string& name)
@@ -845,7 +904,7 @@ std::string ChronicleNarrator::unitName(const std::string& name)
 		return name;
 	static const GC::Event none{};
 	Teller t(none);
-	return plain(t.tell(UnitName(name), std::string(), 0));
+	return Spaced(plain(t.tell(UnitName(name), std::string(), 0)));
 }
 
 std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string& kind, const News& n)
@@ -865,7 +924,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	v["UNIT"] = styled(UnitName(n.unit), Piece::UNIT);
 	v["NEW_NAME"] = styled(UnitName(n.newName), Piece::UNIT);
 	v["N"] = figure(n.kills);
-	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", { std::to_string(n.kills) }, { { "N", figure(n.kills) } }) : Fact();
+	v["KILLS"] = n.kills ? Clause("NEWS_KILLS", NumberTags(n.kills), { { "N", figure(n.kills) } }) : Fact();
 	std::string killer;
 	const std::string tag = CauseTag(n.extra, killer);
 	Fact cause = Extra(n.extra, tag);
@@ -888,7 +947,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 	}
 	if (n.event) {
 		v["TITLE"] = styled(Fact(Text(title(e, n.atSea))), Piece::HEADING);
-		v["SIZE"] = e.size > 0 && e.kind != GC::Kind::Raid ? styled(Clause("NEWS_SIZE", {}, { { "N", figure(e.size) } }), Piece::DIM) : Fact();
+		v["SIZE"] = e.size > 0 && e.kind != GC::Kind::Raid ? styled(Clause("NEWS_SIZE", NumberTags(e.size), { { "N", figure(e.size) } }), Piece::DIM) : Fact();
 		std::vector<Fact> sides, losses;
 		for (uint32_t p : e.players) {
 			int lost = 0;
@@ -896,7 +955,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::news(const std::string&
 				for (const auto& [type, x] : it->second)
 					lost += x;
 			sides.push_back(side(p));
-			losses.push_back(Clause("NEWS_LOSS", {}, { { "SIDE", side(p) }, { "N", figure(lost) } }));
+			losses.push_back(Clause("NEWS_LOSS", NumberTags(lost), { { "SIDE", side(p) }, { "N", figure(lost) } }));
 		}
 		if (!sides.empty()) {
 			v["SIDES"] = List(sides);
@@ -929,7 +988,7 @@ std::string ChronicleNarrator::typeName(const std::string& type, int count)
 	Fact f = Type(type);
 	if (count != 1 && g_book->has("TYPES." + type))
 		f.lemma = "TYPES";
-	return plain(t.tell(f, std::string(), 0));
+	return Spaced(plain(t.tell(f, std::string(), 0)));
 }
 
 std::string ChronicleNarrator::causeName(const std::string& extra)
@@ -941,7 +1000,7 @@ std::string ChronicleNarrator::causeName(const std::string& extra)
 	const std::string tag = CauseTag(extra, killer);
 	Fact f = Extra(extra, tag);
 	f.with = std::make_shared<Vars>(Vars{ { "KILLER", Killer(t, killer) } });
-	return plain(t.tell(f, std::string(), 0));
+	return Spaced(plain(t.tell(f, std::string(), 0)));
 }
 
 void ChronicleNarrator::Context::fromSettings(const EnvironmentSettings& env, bool active)
@@ -972,7 +1031,7 @@ std::string ChronicleNarrator::dateLine(float time, const Context& c)
 		v["TOD"] = Fact(Text(t.word("CAL_TOD", {}, { TodTag(cal.hour) })));
 		s = t.word("DATELINE", v, { c.seasons ? (c.dayNight ? "season-tod" : "season") : "day-tod" });
 	}
-	return s.empty() ? std::string(clock) : s + "  (" + clock + ")";
+	return s.empty() ? std::string(clock) : Spaced(s) + "  (" + clock + ")";
 }
 
 std::string ChronicleNarrator::plain(const std::vector<Piece>& pieces)
@@ -1098,7 +1157,7 @@ std::vector<ChronicleNarrator::Piece> ChronicleNarrator::narrate(const GameChron
 		const GC::Mention& m = e.mentions[i];
 		Vars w = v;
 		const Fact kills = Num(m.kills);
-		const std::vector<std::string> many{ std::to_string(m.kills) };
+		const std::vector<std::string> many = NumberTags(m.kills);
 		w["UNIT"] = unit(i, late);
 		w["UNIT_S"] = Clause("UNIT_S", {}, { { "IT", w["UNIT"] } });
 		w["SIDE"] = player(m.player);

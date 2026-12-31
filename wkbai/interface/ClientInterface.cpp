@@ -58,6 +58,7 @@
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
+#include "../gfx/LineBreak.h"
 #include "../HostText.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
@@ -3090,15 +3091,13 @@ void ClientInterface::drawChronicle()
 					bool lineStart = true;
 					int link = 0;
 					for (const ChronicleNarrator::Piece& piece : ChronicleNarrator::narrate(e, storyContext)) {
-						// the words of plain text (each with its space); a name is one piece
+						// the words of plain text (each with its space; Chinese: characters); a name is one piece
 						std::vector<std::string> tokens;
 						if (piece.mention >= 0 || piece.player)
 							tokens.push_back(piece.text);
 						else
 							for (size_t a = 0; a < piece.text.size();) {
-								size_t b = piece.text.find(' ', a);
-								b = b == std::string::npos ? piece.text.size() : piece.text.find_first_not_of(' ', b);
-								b = b == std::string::npos ? piece.text.size() : b;
+								const size_t b = LineBreak::PartEnd(piece.text, a);
 								tokens.push_back(piece.text.substr(a, b - a));
 								a = b;
 							}
@@ -3540,7 +3539,7 @@ void ClientInterface::drawEnvironmentDebug()
 		cloudGrowth = (int)std::lround(g_environment.cloudGrowth * 100.0f);
 	}
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt(((es.weatherBase < 0 ? Tr("dev.cloud-base-air", "Cloud base (by the air)") : Tr("dev.cloud-base-held", "Cloud base (held)")) + "###base").c_str(), &cloudBase, 100, 400, "%d m");
+	ImGui::SliderInt(((es.weatherBase < 0 ? Tr("dev.cloud-base-air", "Cloud base (by the air)") : Tr("dev.cloud-base-held", "Cloud base (held)")) + "###base").c_str(), &cloudBase, 100, 400, Tr("unit.metres-whole", "%d m").c_str());
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("weatherBase", (float)cloudBase);
 	ImGui::SameLine();
@@ -3649,14 +3648,15 @@ void ClientInterface::drawEnvironmentDebug()
 		if (!ImGui::IsAnyItemActive() || range < 0.0f)
 			range = es.tideRange < 0.0f ? TIDE_OPEN_RANGE : es.tideRange;
 		ImGui::SetNextItemWidth(160);
-		ImGui::SliderFloat(TrId("dev.open-coasts-range", "Open coast's range").c_str(), &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+		ImGui::SliderFloat(TrId("dev.open-coasts-range", "Open coast's range").c_str(), &range, 0.0f, TIDE_MOST_RANGE, Tr("unit.metres", "%.2f m").c_str());
 		if (ImGui::IsItemDeactivatedAfterEdit())
 			send("tideRange", range);
 		ImGui::EndDisabled();
 	}
 	int scale = es.tempScale;
 	ImGui::SetNextItemWidth(120);
-	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, "Celsius\0" "Fahrenheit\0" "Kelvin\0"))
+	const std::string scales = Tr("temperature.celsius", "Celsius") + '\0' + Tr("temperature.fahrenheit", "Fahrenheit") + '\0' + Tr("temperature.kelvin", "Kelvin") + '\0';
+	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, scales.c_str()))
 		send("tempScale", (float)scale);
 	ImGui::TextDisabled("%s", Tr("dev.changes-are-recorded-and-replay-the-same", "Changes are recorded and replay the same.").c_str());
 	ImGui::PopTextWrapPos();

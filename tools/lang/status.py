@@ -136,7 +136,7 @@ def source_texts(problems):
             if key.startswith(prefix):
                 for part in re.split(r'\{\w+\}', text.english):
                     part = escape(part.strip())
-                    if not (is_written(part) if prefix != 'pass.' else f'"{part}"' in written):
+                    if not (is_written(part) if prefix != 'pass.' else f'"{part}"' in written or f'"PS_{part}"' in written):  # (or a shader's name)
                         problems.append(f'{text.where[0]}: "{key}": no source writes "{part}"')
     for row in INSTALLER.read_text(encoding='utf-8').splitlines():
         key, english = row.split('\t', 1)
@@ -250,6 +250,8 @@ def compare(code, entries, texts):
                 found['wrong'].append(f'{key}: other places than the English')
         elif places(e.text[0]) != places(t.english):
             found['wrong'].append(f'{key}: other places than the English')
+        elif key.startswith('unit.') and printf_places(e.text[0]) != printf_places(t.english):
+            found['wrong'].append(f'{key}: other printf places than the English')  # (a slider's format)
     return found
 
 

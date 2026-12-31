@@ -35,6 +35,7 @@ Index of this file:
 #include "imgui.h"
 #ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
+#include "../gfx/LineBreak.h" // [wkbai]
 #ifdef IMGUI_ENABLE_FREETYPE
 #include "misc/freetype/imgui_freetype.h"
 #endif
@@ -5389,6 +5390,7 @@ const char* ImFontCalcWordWrapPositionEx(ImFont* font, float size, const char* t
     bool inside_word = true;
 
     const char* s = text;
+    unsigned int prev_c = 0; // [wkbai]
     IM_ASSERT(text_end != NULL);
     while (s < text_end)
     {
@@ -5414,6 +5416,15 @@ const char* ImFontCalcWordWrapPositionEx(ImFont* font, float size, const char* t
         float char_width = (c < (unsigned int)baked->IndexAdvanceX.Size) ? baked->IndexAdvanceX.Data[c] : -1.0f;
         if (char_width < 0.0f)
             char_width = BuildLoadGlyphGetAdvanceOrFallback(baked, c);
+
+        // [wkbai] Chinese and Japanese have no spaces: a line may end between two characters
+        if (inside_word && prev_c != 0 && !ImCharIsBlankW(c) && LineBreak::Between(prev_c, c))
+        {
+            prev_word_end = word_end = s;
+            line_width += word_width + blank_width;
+            word_width = blank_width = 0.0f;
+        }
+        prev_c = c;
 
         if (ImCharIsBlankW(c))
         {
@@ -5443,7 +5454,7 @@ const char* ImFontCalcWordWrapPositionEx(ImFont* font, float size, const char* t
             }
 
             // Allow wrapping after punctuation.
-            inside_word = (c != '.' && c != ',' && c != ';' && c != '!' && c != '?' && c != '\"' && c != 0x3001 && c != 0x3002);
+            inside_word = (c != '.' && c != ',' && c != ';' && c != '!' && c != '?' && c != '\"'); // [wkbai] (the Chinese marks: above)
         }
 
         // We ignore blank width at the end of the line (they can be skipped)

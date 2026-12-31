@@ -318,25 +318,12 @@ local function listBox(state, items, x, y, w, h, help)
 	return activated, hoveredRow
 end
 
--- A word as the parts a line may break between: itself, or each Chinese or Japanese character
--- with the closing marks after it (Korean has spaces)
+-- A word as the parts a line may break between: itself, or in Chinese and Japanese its characters
+-- with the marks that belong to them (Korean has spaces). lineParts: gfx/LineBreak.h, one rule for
+-- the menus, the tool windows, the chronicle and the help
 function FE_BreakWord(word)
-	if not string.find(word, "[\227-\233]") then return { word } end
-	local closing = "、。，．！？：；）」』】》〉”’"
-	local parts, run = {}, ""
-	for ch in string.gmatch(word, "[%z\1-\127\194-\244][\128-\191]*") do
-		local b = string.byte(ch)
-		if #parts > 0 and run == "" and #ch > 1 and string.find(closing, ch, 1, true) then
-			parts[#parts] = parts[#parts] .. ch
-		elseif b >= 227 and b <= 233 then
-			if run ~= "" then parts[#parts + 1] = run; run = "" end
-			parts[#parts + 1] = ch
-		else
-			run = run .. ch
-		end
-	end
-	if run ~= "" then parts[#parts + 1] = run end
-	return parts
+	if not string.find(word, "[\226-\239]") then return { word } end
+	return lineParts(word)
 end
 
 -- Splits text into lines that fit a width (keeping its own line breaks)
