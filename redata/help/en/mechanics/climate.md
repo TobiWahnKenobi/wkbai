@@ -66,7 +66,7 @@ With a climate, a spell of weather lasts as long as a classic one (10 to 35 % of
 
 With a climate the next weather follows from the one now. Weathers that are near each other follow each other most often: cloud comes before and after almost anything, rain, heavy rain and showers follow each other, a heatwave gives way to a thunderstorm or a drought; fog seldom turns into a gale. Over a season each weather still comes as often as the climate's mix has it.
 
-On top of that the weather runs in **fronts**: clear, clouding over, rain, showers, clear again, more often than the other way round. A heatwave breaks in a thunderstorm, then it clears. How strongly the weather keeps to this is the climate's (the table above): strongest in the maritime subarctic and by the ocean, weak in deserts and the tropics. When a front passes, the [wind](seasons-weather.md#wind) turns and gusts.
+On top of that the weather runs in **fronts**: clear, clouding over, rain, showers, clear again, more often than the other way round. A heatwave breaks in a thunderstorm, then it clears. How strongly the weather keeps to this is the climate's (the table above): strongest in the maritime subarctic and by the ocean, weak in deserts and the tropics. When a front passes, the [wind](seasons-weather.md#wind) turns and gusts. Rain and snow announce themselves in the sky a few minutes ahead ([ahead of rain](../options/graphics/sky-weather.md#clouds)).
 
 ## The dry and the wet season
 

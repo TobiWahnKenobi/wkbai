@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: 6dd261e72325
+translation-of: 65518d24f9d0
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -39,6 +39,8 @@ Comment les nuages sont faits. Demande « Ombres des nuages ».
 **Bancs et trouées :** les trois dernières sortes ne répartissent pas les nuages également jusqu'à l'horizon. Des bancs plus fournis et des trouées plus ouvertes, larges de quelques kilomètres, dérivent avec les nuages, et les ombres au sol les suivent. L'effet est plus ou moins marqué d'un épisode de temps à l'autre : une journée nuageuse est presque uniforme, la suivante se morcelle en bancs. Par temps d'averses ou de tempête, le ciel est toujours morcelé. La pluie, la neige et la neige fondue gardent un ciel fermé, avec tout au plus de faibles trouées quand les nuages sont au plus mince, le brouillard garde sa nappe uniforme et l'orage ses propres tours. Ce n'est qu'une question d'aspect : le temps lui-même n'en est pas changé.
 
 **Selon le temps, l'heure et le vent :** quand les saisons et la météo de la partie sont activées, les amas de nuages sont bas par un matin humide et montent à mesure que la journée se réchauffe. Ils sont au plus plat avant l'aube et au plus haut au milieu de l'après-midi, surtout en été. Les couches fermées de la pluie et de la neige ne suivent guère ce rythme, les nuages d'orage pas du tout. Les averses amènent de hauts amas à la base sombre, avec du ciel bleu entre eux, la neige fondue une couche basse et humide, plus sombre que celle de la neige, et la tempête des nuages bas et déchirés sous de hautes traînées. Les nuages bas penchent avec le vent, d'autant plus qu'il est fort ; les voiles d'altitude dérivent plus vite, et un peu à droite du vent d'en bas. Là encore, ce n'est qu'une question d'aspect.
+
+**Avant la pluie et après elle :** dans une partie avec un [climat](../../mechanics/climate.md), le ciel annonce ce qui vient. Pendant les deux dernières minutes et demie avant la pluie, la neige fondue ou la neige, de hauts voiles s'épaississent dans le ciel ; puis une couche grise se referme au-dessous et descend, et le soleil n'est plus qu'un disque pâle au travers. Avant une tempête ou un orage, seuls les voiles viennent. Ce signe n'apparaît pas tant qu'il pleut, qu'il neige, qu'il y a de l'orage ou du brouillard, ni avec la météo classique. Pendant environ trois minutes après que la pluie, la neige ou un orage a laissé place à un temps plus sec, les amas de nuages montent plus haut. Là encore, ce n'est qu'une question d'aspect.
 
 **Au coucher du soleil et à l'aube :** avec le [modèle de ciel Physique](#sky-model), tant que le soleil est à quelques degrés au-dessus de l'horizon ou juste au-dessous, les crêtes des nuages et leurs flancs tournés vers lui s'embrasent d'or, d'orange puis de rouge à mesure qu'il descend, sur des corps gris violacé ; les nuages à l'opposé du soleil prennent une teinte rose, les voiles d'altitude rougeoient en dernier, et le bas du ciel devient orange tout autour. Sous l'orage, la pluie ou la neige, ou sous un ciel tout à fait couvert, il n'en reste que peu ou rien : le crépuscule garde un gris-bleu ardoise.
 
@@ -78,6 +80,14 @@ Avec les nuages volumétriques : le détail des formes des nuages.
 À partir d'Élevé, un cumulonimbus se compose d'un haut corps central qui descend vers des épaules plus basses, avec des dômes et des surplombs le long de ses flancs, et d'une enclume de fibres peignées par le vent, d'où pendent des poches. Ses tours vivent leur propre vie : quand l'orage arrive, un amas bas jaillit en 12 secondes environ, sa tête s'enfle plus que sa tige, et une enclume s'étale au sommet. Quand il est passé, elles se dissipent en 15 secondes environ : l'enclume s'amincit, la tour s'affaisse et s'élargit, des trous s'ouvrent et ses bords s'effilochent en lambeaux. Leurs ombres au sol suivent. Tout cela se déroule selon le temps du jeu et s'arrête donc quand la partie est en pause.
 
 > wkbai : avant cette version, Ultra était ce que Très élevé est aujourd'hui.
+
+## Nuages sur deux étages <!-- #two-levels-of-cloud -->
+
+Avec les nuages volumétriques. Activé : des troupeaux de petits nuages flottent plus haut que la base plate des grands amas, si bien que les nuages bas se tiennent à deux hauteurs. Une couche fermée et un orage restent d'un seul tenant. Désactivé : tous les nuages bas ont leur base à la même hauteur. Les [niveaux de qualité](quality.md) l'activent à partir de Très élevé ; vous pouvez le changer sans perdre votre niveau. **Coût :** environ 0,1 à 0,3 ms.
+
+## Nuages vus d'en haut <!-- #clouds-from-above -->
+
+Avec les nuages volumétriques ; désactivé par défaut, et aucun niveau de qualité ne le change. Désactivé : les nuages s'effacent quand la caméra monte à travers eux, et le terrain reste dégagé pour jouer. Activé : quand la caméra est au-dessus des nuages, vous les voyez d'en haut, étendus sur le terrain, avec les collines devant eux. C'est prévu pour les captures d'écran et les films, car les nuages cachent le terrain et tout ce qui s'y trouve. **Coût :** environ 5 à 8,5 ms par image tant que la caméra est au-dessus des nuages, rien tant qu'elle est au-dessous.
 
 ## Effets de la météo et des saisons <!-- #weather-and-season-effects -->
 

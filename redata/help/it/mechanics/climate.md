@@ -1,7 +1,7 @@
 ---
 title: Il clima della mappa
 order: 141
-translation-of: 6cb4e5915a35
+translation-of: 479e6f8bd754
 ---
 
 # Il clima della mappa <!-- #the-maps-climate -->
@@ -66,7 +66,7 @@ Con un clima, ogni fase del tempo dura quanto una classica (dal 10 al 35% di una
 
 Con un clima, il tempo che verrà dipende da quello che c'è. I tipi di tempo simili si susseguono più spesso: le nuvole vengono prima e dopo quasi tutto; pioggia, pioggia battente e rovesci si seguono a vicenda; un'ondata di caldo lascia il posto a un temporale o alla siccità; la nebbia diventa di rado una burrasca. Nell'arco di una stagione ogni tipo di tempo compare comunque con la frequenza prevista dal clima.
 
-In più il tempo procede per **fronti**: sereno, cielo che si copre, pioggia, rovesci, di nuovo sereno, più spesso che nell'ordine inverso. Un'ondata di caldo finisce in un temporale, poi torna il sereno. Quanto il tempo segua questo schema dipende dal clima (la tabella qui sopra): al massimo nel subartico marittimo e vicino all'oceano, poco nei deserti e ai tropici. Al passaggio di un fronte il [vento](seasons-weather.md#wind) gira e soffia a raffiche.
+In più il tempo procede per **fronti**: sereno, cielo che si copre, pioggia, rovesci, di nuovo sereno, più spesso che nell'ordine inverso. Un'ondata di caldo finisce in un temporale, poi torna il sereno. Quanto il tempo segua questo schema dipende dal clima (la tabella qui sopra): al massimo nel subartico marittimo e vicino all'oceano, poco nei deserti e ai tropici. Al passaggio di un fronte il [vento](seasons-weather.md#wind) gira e soffia a raffiche. Pioggia e neve si annunciano nel cielo qualche minuto prima ([prima della pioggia](../options/graphics/sky-weather.md#clouds)).
 
 ## La stagione secca e la stagione delle piogge <!-- #the-dry-and-the-wet-season -->
 

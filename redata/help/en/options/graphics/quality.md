@@ -24,6 +24,7 @@ Six levels. Each sets the settings of the other graphics pages (the view distanc
 | [Waterfalls](water.md) | Off | Low | Medium | High | High | Ultra |
 | [Clouds](sky-weather.md) | Original | Moving shadows | Volumetric | Volumetric | Volumetric | Volumetric |
 | Cloud quality / detail | - | - | Low / Medium | Medium / High | High / Very high | Ultra / Ultra |
+| [Two levels of cloud](sky-weather.md#two-levels-of-cloud) | - | - | Off | Off | On | On |
 | Fire | Original | Low | Low | High | High | High |
 | Weather and season effects | Low | Low | Medium | High | High | Ultra |
 | Snow / ice quality | Low / Low | Low / Low | Medium / Medium | Medium / Medium | High / High | Ultra / High |

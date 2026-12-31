@@ -1,7 +1,7 @@
 ---
 title: El clima del mapa
 order: 141
-translation-of: 6cb4e5915a35
+translation-of: 479e6f8bd754
 ---
 
 # El clima del mapa <!-- #the-maps-climate -->
@@ -66,7 +66,7 @@ Con un clima, un periodo de tiempo dura lo que uno clásico (del 10 al 35 % de u
 
 Con un clima, el tiempo siguiente depende del actual. Los tipos de tiempo parecidos se suceden con más frecuencia: las nubes vienen antes y después de casi todo; la lluvia, la lluvia fuerte y los chubascos se siguen unos a otros; una ola de calor da paso a una tormenta o a una sequía; la niebla rara vez se convierte en temporal. A lo largo de una estación, cada tipo de tiempo aparece tantas veces como marca la mezcla del clima.
 
-Además, el tiempo avanza en **frentes**: despejado, se nubla, lluvia, chubascos, otra vez despejado, con más frecuencia que al revés. Una ola de calor acaba en tormenta y luego despeja. Hasta qué punto lo cumple el tiempo depende del clima (la tabla de arriba): sobre todo en el subártico marítimo y junto al océano, y poco en los desiertos y los trópicos. Cuando pasa un frente, el [viento](seasons-weather.md#wind) cambia de dirección y sopla a ráfagas.
+Además, el tiempo avanza en **frentes**: despejado, se nubla, lluvia, chubascos, otra vez despejado, con más frecuencia que al revés. Una ola de calor acaba en tormenta y luego despeja. Hasta qué punto lo cumple el tiempo depende del clima (la tabla de arriba): sobre todo en el subártico marítimo y junto al océano, y poco en los desiertos y los trópicos. Cuando pasa un frente, el [viento](seasons-weather.md#wind) cambia de dirección y sopla a ráfagas. La lluvia y la nieve se anuncian en el cielo unos minutos antes ([antes de la lluvia](../options/graphics/sky-weather.md#clouds)).
 
 ## La estación seca y la lluviosa <!-- #the-dry-and-the-wet-season -->
 
