@@ -1,7 +1,7 @@
 ---
 title: Elemental de madera
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # Elemental de madera
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 100 comida, 50 oro |
 | Puntos de vida | 200 |
 | Armadura | 20 (frente 15, costados 15, retaguardia 15) |
 | Ataque cuerpo a cuerpo | 40 cada 2 s |
@@ -55,7 +55,7 @@ El elemental de madera es un árbol despertado por un [archidruida](arch-druid.m
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

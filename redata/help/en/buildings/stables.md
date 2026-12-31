@@ -27,7 +27,7 @@ blueprint: Stables
 
 ## Role
 
-The stables train every horseman: mounted spearmen and javelineers from the start, then knights, heavy horsemen, mounted bowwomen and hand gunners depending on your path and research.
+The stables train every horseman: Squires and Javelineers from the start, then Knights, Battle Riders, Mounted Huntresses and Dragoons depending on your path and research.
 
 ## What it does
 

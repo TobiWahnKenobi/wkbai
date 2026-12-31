@@ -1,7 +1,7 @@
 ---
 title: Leichte Infanterie: Lederrüstung
 order: 10
-translation-of: 8ff0fad95fc1
+translation-of: 1163d3f060b0
 ---
 
 # Leichte Infanterie: Lederrüstung

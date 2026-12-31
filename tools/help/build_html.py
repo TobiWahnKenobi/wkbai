@@ -237,7 +237,7 @@ class Site:
                     code.append(lines[i]); i += 1
                 i += 1
                 if info == "facts":
-                    out.append('<div class="facts">In the game: live numbers from the game set (' + html.escape(" ".join(code).strip()) + ")</div>")
+                    out.append('<div class="facts">In the game: live numbers from the game set (' + html.escape(code[0].strip() if code else "") + ")</div>")
                 else:
                     out.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
                 continue

@@ -18,7 +18,7 @@ A skirmish is a single game against the computer on a map of your choice. This p
 
 ## What you see
 
-- **The top bar** shows your population and your food, wood and gold ([top bar](ui/hud/top-bar.md)).
+- **The top bar** shows your population and your food, wood (the game also calls it materials) and gold ([top bar](ui/hud/top-bar.md)).
 - **The lower left** is the [selection panel](ui/hud/selection-panel.md): what you have selected, and the [command buttons](ui/hud/command-panel.md) round its rim.
 - **The lower right** is the [minimap](ui/hud/minimap.md).
 - In the middle is your [Manor](buildings/manor.md) inside its palisade, with a few [peasants](units/peasant.md) in front of it.
@@ -39,4 +39,4 @@ You win when no enemy can fight on; the [victory conditions](mechanics/victory-c
 
 - [Mouse and keys](controls/index.md): selection, orders, control groups, formations.
 - [Units](units/index.md) and [buildings](buildings/index.md): what each one does and costs.
-- [Alignment](mechanics/alignment.md): the three paths your realm can take later in the game.
+- [Alignment](mechanics/alignment.md): the five paths your realm can take later in the game.

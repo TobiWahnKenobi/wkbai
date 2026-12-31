@@ -27,7 +27,7 @@ blueprint: Barracks Stone
 
 ## Role
 
-The barracks trains foot soldiers: archers and spearmen from the start, then pikemen, men at arms, Imperial archers and gunners as you research them. It also unlocks the Armoury, the Training Dummy, the Watch Tower and the Fort.
+The barracks trains foot soldiers: archers and spearmen from the start, then Men-at-Arms, Imperial Pikemen, Imperial Archers and Gunners as you research them. It also unlocks the Armoury, the Training Dummy, the Watch Tower and the Fort.
 
 ## What it does
 

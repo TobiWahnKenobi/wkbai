@@ -27,7 +27,7 @@ blueprint: Henge
 
 ## Role
 
-The henge is the Pagan place of power, built by a high priestess. It brings forth the gibbering horde, succubi, horde spewers, rock throwers, infernal engines and the behemoth.
+The henge is the Pagan place of power, built by a high priestess. It brings forth the Gibbering Horde, Succubi, Spider Demons, Fomorian Beasts, DeathWyrms and the Behemoth.
 
 ## What it does
 

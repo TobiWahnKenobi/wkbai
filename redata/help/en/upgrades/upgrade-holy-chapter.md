@@ -20,7 +20,7 @@ order: 10
 
 ## Role
 
-Raises your [Monastery](../buildings/monastery.md) into a [Holy Chapter](../buildings/holy-chapter.md), which trains monastic knights. It needs a Cathedral and costs 100 gold.
+Raises your [Monastery](../buildings/monastery.md) into a [Holy Chapter](../buildings/holy-chapter.md), which trains Holy Warriors. It needs a Cathedral and costs 100 gold.
 
 ## Researched at
 

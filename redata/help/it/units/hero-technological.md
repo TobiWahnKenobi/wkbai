@@ -1,7 +1,7 @@
 ---
 title: Re Artos
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # Re Artos
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 75 cibo, 10 oro |
 | Consumo di cibo | 2 |
 | Punti vita | 400 |
 | Armatura | 22 (fronte 24, fianchi 14, retro 4) |
@@ -37,7 +37,7 @@ Re Artos è l'eroe rinascimentale della campagna: 400 punti vita, armatura 24 su
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

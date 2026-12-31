@@ -1,7 +1,7 @@
 ---
 title: Frecce infuocate
 order: 10
-translation-of: 3bfdc1a766cd
+translation-of: 91f9b116e4ac
 ---
 
 # Frecce infuocate
@@ -49,4 +49,4 @@ Una ricerca della sede delle gilde che dà ai tuoi arcieri frecce infuocate.
 
 ## Consigli <!-- #tips -->
 
-- Le frecce infuocate sono efficaci contro edifici e macchine d'assedio di legno.
+- Contro edifici, navi, [carretti esplosivi](../units/explosive-cart.md) e [elementali di legno](../units/wood-elemental.md) i tuoi arcieri usano da soli le frecce infuocate. Su tutto il resto tirano frecce normali.

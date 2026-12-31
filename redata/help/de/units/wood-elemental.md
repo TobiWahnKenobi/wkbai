@@ -1,7 +1,7 @@
 ---
 title: Holzelementar
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # Holzelementar
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 100 Nahrung, 50 Gold |
 | Trefferpunkte | 200 |
 | Rüstung | 20 (vorn 15, Seiten 15, hinten 15) |
 | Nahkampfangriff | 40 alle 2 s |
@@ -55,7 +55,7 @@ Der Holzelementar ist ein Baum, den ein [Erzdruide](arch-druid.md) erweckt hat: 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

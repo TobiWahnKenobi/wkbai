@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [knights](../units/knight.md) at the Stables and [pikemen](../units/pikeman.md) at the Barracks.
+A Monastery (or Holy Chapter) research in the code of knighthood: it unlocks [knights](../units/knight.md) at the Stables and [Men-at-Arms](../units/pikeman.md) at the Barracks.
 
 ## Researched at
 

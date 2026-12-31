@@ -1,7 +1,7 @@
 ---
 title: Guerriero santo
 order: 10
-translation-of: 8a8197dd9685
+translation-of: 37a2c303dee1
 ---
 
 # Guerriero santo
@@ -42,7 +42,8 @@ Il guerriero santo è un cavaliere consacrato del [santo capitolo](../buildings/
 
 ## Forte contro <!-- #strong-against -->
 
-- **Arcieri e moschettieri**: 35 a colpo contro un [arciere](archer.md); 32 contro un [mangano](mangonel.md).
+- **Arcieri e moschettieri**: 35 a colpo contro un [arciere](archer.md).
+- **Macchine d'assedio**: 32 a colpo contro un [mangano](mangonel.md).
 - **Armi da tiro**: le frecce fanno poco contro un'armatura di 16 (un [arciere](archer.md) fa 1, una [cacciatrice dell'alba](pagan-archer.md) 4).
 - **Incantatori pagani e demoni** come la [succube](succubus.md), che colpisce duramente e di cui blocca gli incantesimi.
 

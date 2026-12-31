@@ -1,7 +1,7 @@
 ---
 title: Formazioni
 order: 50
-translation-of: 351a8abd5fb3
+translation-of: def62aa13419
 ---
 
 # Formazioni <!-- #formations -->
@@ -40,12 +40,13 @@ Con una formazione selezionata, il [disco delle formazioni](../ui/hud/command-pa
 
 - **Clic destro** sul terreno: il centro della prima fila si ferma su quel punto.
 - **Trascinamento con il destro**: all'arrivo è anche rivolta nella direzione in cui hai trascinato, girandosi mentre arriva in marcia ([Orientamento con il trascinamento destro](orders.md#facing-with-a-right-drag)).
+- Un **cerchio** non può muoversi: per farlo marciare, cambiane prima la forma.
 - Una formazione marcia a tre quarti del passo del suo membro più lento. Le file posteriori seguono il percorso di quella davanti, così il blocco affronta le curve tutto insieme.
 - Se parte in una direzione molto diversa, prima si schiera rivolta da quella parte, poi marcia.
 
 ## Combattere <!-- #fighting -->
 
-Un membro che entra in combattimento lascia il suo posto; gli altri serrano i ranghi intorno a lui. Quando comincia il combattimento, un semplice spostamento si interrompe. Quando nessuno è più fuori posto, tutti tornano ai loro posti.
+Un membro che entra in combattimento lascia il suo posto; gli altri serrano i ranghi intorno a lui. Quando comincia il combattimento, un semplice spostamento si interrompe. Quando nessun membro è più lontano a combattere, tutti tornano ai loro posti.
 
 ## Sciogliersi <!-- #breaking-up -->
 

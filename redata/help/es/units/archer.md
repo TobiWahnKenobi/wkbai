@@ -1,7 +1,7 @@
 ---
 title: Arquero
 order: 10
-translation-of: 45c589690648
+translation-of: ece76fd146b8
 ---
 
 # Arquero

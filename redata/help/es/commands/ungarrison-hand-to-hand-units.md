@@ -1,7 +1,7 @@
 ---
 title: Sacar a los defensores cuerpo a cuerpo
 order: 10
-translation-of: 40bd3a5d1e9f
+translation-of: 4a209cde88c3
 ---
 
 # Sacar a los defensores cuerpo a cuerpo

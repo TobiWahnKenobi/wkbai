@@ -97,6 +97,6 @@ The Huntress of the Sun is the Pagan archer after the Wickerman's battle gatheri
 
 ## Tips
 
-- Use her like any archer, behind a wall of spearwomen or pikemen.
+- Use her like any archer, behind a wall of Warrioresses of the Dawn or Warriors of the Sun.
 - Mass them: a dozen arrows a volley wear down even knights.
 - Leave enemy siege engines to cavalry or giants.

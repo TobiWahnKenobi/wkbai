@@ -1,7 +1,7 @@
 ---
 title: Consegnare risorse (cocca, porto di destinazione)
 order: 10
-translation-of: ec4115199714
+translation-of: be452629660d
 ---
 
 # Consegnare risorse (cocca, porto di destinazione)

@@ -1,7 +1,7 @@
 ---
 title: Santo capítulo
 order: 10
-translation-of: 40344e71aa0f
+translation-of: 03f27a6637d4
 ---
 
 # Santo capítulo

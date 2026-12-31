@@ -1,7 +1,7 @@
 ---
 title: Dein erstes Gefecht
 order: 1
-translation-of: 0e4053db2722
+translation-of: 0a30efbcce42
 ---
 
 # Dein erstes Gefecht <!-- #your-first-skirmish -->
@@ -18,7 +18,7 @@ Ein Gefecht ist eine einzelne Partie gegen den Computer auf einer Karte deiner W
 
 ## Was du siehst <!-- #what-you-see -->
 
-- **Die obere Leiste** zeigt deine Bevölkerung, deine Nahrung, dein Holz und dein Gold ([obere Leiste](ui/hud/top-bar.md)).
+- **Die obere Leiste** zeigt deine Bevölkerung, deine Nahrung, dein Holz (im Spiel auch Material genannt) und dein Gold ([obere Leiste](ui/hud/top-bar.md)).
 - **Unten links** liegt die [Auswahlanzeige](ui/hud/selection-panel.md): Es zeigt, was du ausgewählt hast, und an seinem Rand sitzen die [Befehlsschaltflächen](ui/hud/command-panel.md).
 - **Unten rechts** liegt die [Minikarte](ui/hud/minimap.md).
 - In der Mitte steht dein [Gutshof](buildings/manor.md) hinter seiner Palisade, davor ein paar [Bauern](units/peasant.md).
@@ -39,4 +39,4 @@ Du gewinnst, wenn kein Feind mehr weiterkämpfen kann; die Seite [Siegbedingunge
 
 - [Maus und Tasten](controls/index.md): Auswahl, Befehle, Gruppen, Formationen.
 - [Einheiten](units/index.md) und [Gebäude](buildings/index.md): was sie können und was sie kosten.
-- [Gesinnung](mechanics/alignment.md): die drei Wege, die dein Reich später einschlagen kann.
+- [Gesinnung](mechanics/alignment.md): die fünf Wege, die dein Reich später einschlagen kann.

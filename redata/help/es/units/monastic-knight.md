@@ -1,7 +1,7 @@
 ---
 title: Guerrero santo
 order: 10
-translation-of: 8a8197dd9685
+translation-of: 37a2c303dee1
 ---
 
 # Guerrero santo
@@ -42,7 +42,8 @@ El guerrero santo es un caballero sagrado del [santo capítulo](../buildings/hol
 
 ## Fuerte contra <!-- #strong-against -->
 
-- **Arqueros y mosqueteros:** 35 por golpe a un [arquero](archer.md); 32 a un [mangonel](mangonel.md).
+- **Arqueros y mosqueteros:** 35 por golpe a un [arquero](archer.md).
+- **Máquinas de asedio:** 32 por golpe a un [mangonel](mangonel.md).
 - **Proyectiles:** las flechas pueden poco contra una armadura de 16 (un [arquero](archer.md) hace 1; una [cazadora del alba](pagan-archer.md), 4).
 - **Hechiceros paganos y demonios** como la [súcubo](succubus.md), a la que golpea fuerte y cuyos hechizos bloquea.
 

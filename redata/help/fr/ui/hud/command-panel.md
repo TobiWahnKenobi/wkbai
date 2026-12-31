@@ -1,7 +1,7 @@
 ---
 title: Boutons d'ordres
 order: 40
-translation-of: 08a21e682363
+translation-of: 1412ea89ce81
 ---
 
 # Boutons d'ordres <!-- #command-buttons -->

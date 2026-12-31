@@ -27,7 +27,7 @@ blueprint: Hall of Warriors
 
 ## Role
 
-The Hall of Warriors trains the Pagan foot: spearwomen, archers and pikemen, and later the undead legion. It needs a Temple of the Moon and is not offered on the Imperial path.
+The Hall of Warriors trains the Pagan foot: Warrioresses of the Dawn, Huntresses of the Dawn, Warriors of the Sun, and later the Undead Legion. It needs a Temple of the Moon and is not offered on the Imperial path.
 
 ## What it does
 

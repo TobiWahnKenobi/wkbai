@@ -1,7 +1,7 @@
 ---
 title: Votre première escarmouche
 order: 1
-translation-of: 0e4053db2722
+translation-of: 0a30efbcce42
 ---
 
 # Votre première escarmouche <!-- #your-first-skirmish -->
@@ -18,7 +18,7 @@ Une escarmouche est une partie isolée contre l'ordinateur, sur la carte de votr
 
 ## Ce que vous voyez <!-- #what-you-see -->
 
-- **La barre du haut** indique votre population et vos réserves de nourriture, de bois et d'or ([barre du haut](ui/hud/top-bar.md)).
+- **La barre du haut** indique votre population et vos réserves de nourriture, de bois (le jeu dit aussi matériaux) et d'or ([barre du haut](ui/hud/top-bar.md)).
 - **En bas à gauche** se trouve le [panneau de sélection](ui/hud/selection-panel.md) : ce que vous avez sélectionné, avec les [boutons d'ordre](ui/hud/command-panel.md) sur son pourtour.
 - **En bas à droite** se trouve la [minicarte](ui/hud/minimap.md).
 - Au milieu, votre [manoir](buildings/manor.md) entouré de sa palissade, avec quelques [paysans](units/peasant.md) devant.
@@ -39,4 +39,4 @@ Vous gagnez quand plus aucun ennemi n'est en état de se battre ; la page [vict
 
 - [Souris et touches](controls/index.md) : sélection, ordres, groupes, formations.
 - [Unités](units/index.md) et [bâtiments](buildings/index.md) : ce que chacun fait et coûte.
-- [Allégeance](mechanics/alignment.md) : les trois voies que votre royaume peut suivre plus tard dans la partie.
+- [Allégeance](mechanics/alignment.md) : les cinq voies que votre royaume peut suivre plus tard dans la partie.

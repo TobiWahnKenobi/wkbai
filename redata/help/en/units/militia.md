@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 75 food |
 | Hit points | 80 |
 | Armour | 10 (front 7, sides 2, rear 0) |
 | Melee attack | 20 every 2 s |
@@ -51,7 +51,7 @@ Militia are peasants with weapons. You get them by [converting a peasant](../com
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

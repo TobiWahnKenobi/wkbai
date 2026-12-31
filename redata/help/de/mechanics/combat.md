@@ -1,7 +1,7 @@
 ---
 title: Kampf
 order: 70
-translation-of: ec0c800786c7
+translation-of: a0609edd2625
 ---
 
 # Kampf <!-- #combat -->
@@ -38,7 +38,7 @@ und nie weniger als 0.
 - **Formationen** vervielfachen beides noch einmal ([Formationen](formations.md#bonuses)).
 - **Drei auf einmal.** Höchstens drei Einheiten kämpfen im Nahkampf gegen einen Feind; andere suchen sich ein anderes Opfer in der Nähe.
 - **Sturmangriff.** Kavallerie galoppiert auf ihr Ziel zu, aber der Sturmangriff allein bringt keinen zusätzlichen Schaden. Das tut nur der erste Schlag eines Keils (siehe unten).
-- **Der erste Schlag des Keils** richtet dreifachen Schaden an ([Formationen](formations.md)). An einem Sturmangriff nehmen alle Reiter teil, im Keil ebenso wie in Linie, Kolonne oder Kreis, nicht nur die vordersten ([Kämpfen in Formation](formations.md#fighting)).
+- **Der erste Schlag des Keils** richtet dreifachen Schaden an ([Formationen](formations.md)). An einem Sturmangriff nehmen alle Reiter teil, im Keil ebenso wie in Linie oder Kolonne, nicht nur die vordersten ([Kämpfen in Formation](formations.md#fighting)).
 - **Kavallerie gegen Piken.** Schwere Kavallerie, die formierte schwere Infanterie von vorn angreift, bricht nach ihrem Schlag ab und reitet davon, außer sie greift im Keil an.
 
 ## Geschosse <!-- #missiles -->

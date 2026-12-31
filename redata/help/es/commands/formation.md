@@ -1,7 +1,7 @@
 ---
 title: Formar
 order: 10
-translation-of: c00e22036701
+translation-of: d3e706e6c7ee
 ---
 
 # Formar
@@ -18,7 +18,7 @@ Reúne a los soldados seleccionados en una formación que se mueve y combate en 
 
 - **Tamaño:** al menos 8 soldados. Una formación que baja de 8 se deshace.
 - **Quién:** casi todos los soldados, tanto a pie como a caballo, y se pueden mezclar en una misma formación.
-- **Órdenes:** toda formación puede moverse, seguir, proteger, huir y unirse a otra formación, la compongan quienes la compongan.
+- **Órdenes:** toda formación puede moverse, seguir, proteger, huir y unirse a otra formación, la compongan quienes la compongan. Solo el círculo no puede: se queda donde está y solo puede huir, unirse a otra formación o disolverse.
 
 ## Disponible en <!-- #offered-by -->
 

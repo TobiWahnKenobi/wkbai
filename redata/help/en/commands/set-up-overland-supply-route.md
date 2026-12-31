@@ -1,13 +1,13 @@
 ---
-title: Up Overland Supply Line
+title: Set Up Overland Supply Line
 ids: [command/Set Up Overland Supply Route]
 order: 10
 ---
 
-# Up Overland Supply Line
+# Set Up Overland Supply Line
 
 <!-- gen:icon -->
-![Up Overland Supply Line](game:interface/icons/SIC_Set_Up_Overland_Supply_Route.tga)
+![Set Up Overland Supply Line](game:interface/icons/SIC_Set_Up_Overland_Supply_Route.tga)
 <!-- /gen:icon -->
 
 ## Role

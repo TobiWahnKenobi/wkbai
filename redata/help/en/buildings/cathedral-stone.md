@@ -31,7 +31,7 @@ The cathedral trains bishops and inquisitors and researches [Shield of God](../u
 
 ## What it does
 
-- **Piety.** After the [Crusade](../upgrades/crusade.md) every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute). Each holds up to 100 before the Crusade, 400 after it, 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you build the [Statue of the Archangel](michael-statue.md).
+- **Piety.** After the [Crusade](../upgrades/crusade.md) every Cathedral gathers piety: 1.4 every 1.9 seconds (about 44 a minute). Before the Crusade none comes by itself, but [praying](../commands/pray-for-righteousness.md) holy men can fill a Cathedral up to 100. It holds 400 after the Crusade, 1000 after [Witch Hunt](../upgrades/malleus-maleficarum.md) and 1200 once you build the [Statue of the Archangel](michael-statue.md).
 - **Acts of God.** [Bishops](../units/bishop.md) spend the piety of all your cathedrals together: [Inflict Vision](../commands/inflict-vision.md) 100, [Inflict Plague](../commands/inflict-plague.md) 300, [Inflict Blindness](../commands/inflict-blindness.md) 400, [Inflict Earthquake](../commands/inflict-earthquake.md) 900 (after Witch Hunt), [Inflict Lightning](../commands/inflict-lightning.md) 700 (with the Statue). The [Bishop's page](../units/bishop.md) has them all.
 - **Imperial Castle:** finishing it turns your Keep into the Imperial Castle.
 

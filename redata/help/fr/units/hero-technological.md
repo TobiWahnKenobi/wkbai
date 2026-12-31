@@ -1,7 +1,7 @@
 ---
 title: Roi Artos
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # Roi Artos
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 75 nourriture, 10 or |
 | Consommation de nourriture | 2 |
 | Points de vie | 400 |
 | Armure | 22 (avant 24, côtés 14, arrière 4) |
@@ -37,7 +37,7 @@ Le roi Artos est le héros Renaissance de la campagne : 400 points de vie, une 
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

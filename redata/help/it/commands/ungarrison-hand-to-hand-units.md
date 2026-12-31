@@ -1,7 +1,7 @@
 ---
 title: Far uscire i difensori corpo a corpo
 order: 10
-translation-of: 40bd3a5d1e9f
+translation-of: 4a209cde88c3
 ---
 
 # Far uscire i difensori corpo a corpo

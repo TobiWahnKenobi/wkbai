@@ -1,7 +1,7 @@
 ---
 title: Fanteria leggera: Armi perforanti
 order: 10
-translation-of: b555756cb561
+translation-of: a77fd4203ff7
 ---
 
 # Fanteria leggera: Armi perforanti

@@ -51,7 +51,7 @@ Every unit you can train, build or call up in a normal game, grouped by what it 
 | [Imperial Pikeman](man-at-arms.md) | 60 food, 30 wood | [Barracks](../buildings/barracks-stone.md) |
 | [Man-at-Arms](pikeman.md) | 60 food, 30 wood | [Barracks](../buildings/barracks-stone.md) |
 | [Mercenary](mercenary.md) | 20 gold | [Tavern](../buildings/tavern-wood.md) |
-| [Militia](militia.md) | 75 food | [Conscript Peasant into Militia](../commands/convert-to-militia.md) |
+| [Militia](militia.md) |  | [Conscript Peasant into Militia](../commands/convert-to-militia.md) |
 | [Spearman](spearman.md) | 60 food | [Barracks](../buildings/barracks-stone.md) |
 | [Warrior of the Sun](pagan-pikeman.md) | 70 food, 20 gold | [Hall of Warriors](../buildings/hall-of-warriors.md) |
 | [Warrioress of the Dawn](pagan-spearwoman.md) | 70 food, 10 gold | [Hall of Warriors](../buildings/hall-of-warriors.md) |
@@ -109,23 +109,23 @@ Every unit you can train, build or call up in a normal game, grouped by what it 
 
 | Name | Cost | Trained at / built by |
 |---|---|---|
-| [Abaddon](abaddon.md) | 500 food, 250 gold | building [The Wickerman](../buildings/wickerman.md) |
+| [Abaddon](abaddon.md) |  | building [The Wickerman](../buildings/wickerman.md) |
 | [Behemoth](behemoth.md) | 1000 food, 50 gold | [Henge](../buildings/henge.md) |
 | [Gibbering Horde](gibbering-horde.md) | 30 food | [Henge](../buildings/henge.md) |
 | [Gold Elemental](gold-elemental-large.md) |  | [Awaken Gold Elemental](../commands/awaken-gold-elemental.md) |
 | [Spider Demon](horde-spewer.md) | 300 food, 25 gold | [Henge](../buildings/henge.md) |
 | [Stone Elemental](stone-elemental-large.md) |  | [Awaken Stone Elemental](../commands/awaken-stone-elemental.md) |
-| [The Archangel, Sword of God](michael.md) | 500 food, 250 gold | building a [Statue of the Archangel](../buildings/michael-statue.md) |
+| [The Archangel, Sword of God](michael.md) |  | building a [Statue of the Archangel](../buildings/michael-statue.md) |
 | [Undead Legion](undead-legion.md) | 120 food | [Hall of Warriors](../buildings/hall-of-warriors.md) |
-| [Wood Elemental](wood-elemental.md) | 100 food, 50 gold | [Awaken Wood Elemental](../commands/awaken-wood-elemental.md) |
+| [Wood Elemental](wood-elemental.md) |  | [Awaken Wood Elemental](../commands/awaken-wood-elemental.md) |
 
 ## Heroes and leaders
 
 | Name | Cost | Trained at / built by |
 |---|---|---|
-| [Artos the Warlord](hero-pagan.md) | 75 food, 10 gold | Not trained in a normal game: it comes with the level or the campaign. |
-| [Baron Artos](artos.md) | 75 food, 10 gold | Not trained in a normal game: it comes with the level or the campaign. |
-| [Grand Duke Artos](celestial-hero.md) | 75 food, 10 gold | Not trained in a normal game: it comes with the level or the campaign. |
-| [King Artos](hero-technological.md) | 75 food, 10 gold | Not trained in a normal game: it comes with the level or the campaign. |
+| [Artos the Warlord](hero-pagan.md) |  | Not trained in a normal game: it comes with the level or the campaign. |
+| [Baron Artos](artos.md) |  | Not trained in a normal game: it comes with the level or the campaign. |
+| [Grand Duke Artos](celestial-hero.md) |  | Not trained in a normal game: it comes with the level or the campaign. |
+| [King Artos](hero-technological.md) |  | Not trained in a normal game: it comes with the level or the campaign. |
 | [Vandavar Barbarian](vandavar.md) | 80 food | [Trading Post](../buildings/trading-post.md) |
 <!-- /gen:index -->

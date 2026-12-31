@@ -1,7 +1,7 @@
 ---
 title: Metamorfosear en horda aullante
 order: 10
-translation-of: e5b17946ad0f
+translation-of: ae02d1a90ae2
 ---
 
 # Metamorfosear en horda aullante
@@ -16,7 +16,7 @@ La [suma sacerdotisa](../units/high-priestess.md) convierte a una unidad enemiga
 
 ## Funcionamiento <!-- #how-it-works -->
 
-- **Objetivo:** una unidad enemiga que se pueda transformar: campesinos, milicia, mercaderes, monjes, espías, exploradores, zapadores, mercenarios, bárbaros y los soldados más ligeros de las tres sendas (como el lancero, el arquero, el caballero o la guerrera del alba). El cursor solo cambia sobre ellos.
+- **Objetivo:** una unidad enemiga que se pueda transformar: campesinos, milicia, mercaderes, monjes, espías, exploradores, zapadores, mercenarios, bárbaros y los soldados más ligeros de todas las sendas (como el lancero, el arquero, el caballero o la guerrera del alba). El cursor solo cambia sobre ellos.
 - **Alcance:** 60 m.
 - **Efecto:** el objetivo queda inmóvil un momento y muere; alrededor del lugar aparece una criatura de la horda aullante por cada 10 puntos de vida que le quedaban (8 si era un campesino sano), una cada medio segundo.
 - **Coste:** 60 de maná, la barra entera. La barra de maná de la suma sacerdotisa es de 60 y se recarga 2 cada 1,9 s (cerca de un minuto de vacía a llena). Los carros de suministros no la recargan.

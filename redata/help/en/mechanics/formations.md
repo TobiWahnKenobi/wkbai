@@ -41,7 +41,7 @@ A formation multiplies its members' attack and armour, and changes how fast they
 
 ## Fighting
 
-- **Ordered to attack**, a formation marches to its target as a block and attacks as soon as it arrives: each member picks a victim within 40 m (8 m for an Orb) and goes for it, riding or marching out to it when it is not yet in reach. Every member that has no victim of its own yet is sent at one, so the whole formation fights, in a Line, Column or Orb as in a Wedge, not only the first few to make contact. Every 2.5 seconds stragglers more than 30 m away are called back, and when the fight is over the block re-forms where it stands.
+- **Ordered to attack**, a formation marches to its target as a block and attacks as soon as it arrives: each member picks a victim within 40 m and goes for it, riding or marching out to it when it is not yet in reach. Every member that has no victim of its own yet is sent at one, so the whole formation fights, in a Line or Column as in a Wedge, not only the first few to make contact. Every 2.5 seconds stragglers more than 30 m away are called back, and when the fight is over the block re-forms where it stands.
 - **Not ordered**, a hand-to-hand formation doesn't charge what comes near. It reacts to blows:
   - a blow on a member's **front** (or anywhere on an Orb) makes the whole formation fight back;
   - a blow on a member's **flank or rear** makes that member leave the formation and fight alone; after 5 seconds the rest of the formation takes up the fight too. The member rejoins when it is idle.
@@ -55,7 +55,8 @@ A formation multiplies its members' attack and armour, and changes how fast they
 
 ## Moving
 
-- A formation keeps together at about the pace of its slowest member, changed by the shape (table above).
+- A formation marches at three quarters of its slowest member's pace, so that those behind can catch up.
+- An **Orb** can't move. It takes no orders to march, follow, guard or attack: change its shape first. It only fights enemies within 8 m of it.
 - Over rough ground members may fall out of their places for a while and catch up.
 
 ## Mixed formations
@@ -68,8 +69,8 @@ With wkbai's **Improved mixed formations** (on by default, [the option](../optio
 - in a Line, Column or Wedge, horsemen take the outer files, hand-to-hand troops the front rows and archers and gunners the rear;
 - whether the formation is in reach of a target is judged for each kind of member, and when the formation is sent to fight, its archers and gunners shoot instead of drawing swords.
 
-The formation marches at its slowest member's pace either way.
+The slowest member sets the formation's pace either way.
 
-![A Line of pikemen holding against cavalry, with an Orb behind](shot:mech-formations-line-orb)
+![A Line of Men-at-Arms holding against cavalry, with an Orb behind](shot:mech-formations-line-orb)
 
 > **wkbai.** Earlier versions of wkbai let only the first three members of a formation fight while the rest stood by; now every member fights, as in the original.

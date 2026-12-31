@@ -1,7 +1,7 @@
 ---
 title: Fanteria pesante: Acciaio temprato
 order: 10
-translation-of: ec4fac93e564
+translation-of: 13685d831484
 ---
 
 # Fanteria pesante: Acciaio temprato

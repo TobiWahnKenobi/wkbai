@@ -1,7 +1,7 @@
 ---
 title: Cacciatrice del sole
 order: 10
-translation-of: 4a8c1d00626e
+translation-of: 0923d0132041
 ---
 
 # Cacciatrice del sole

@@ -1,7 +1,7 @@
 ---
 title: Élémentaire d'or
 order: 10
-translation-of: 1de24c58e5a6
+translation-of: ae684c7be4a5
 ---
 
 # Élémentaire d'or
@@ -9,6 +9,7 @@ translation-of: 1de24c58e5a6
 <!-- gen:facts -->
 ```facts
 blueprint: Gold Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -35,7 +36,7 @@ L'élémentaire d'or est un géant qu'un [archidruide](arch-druid.md) éveille d
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

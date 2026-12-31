@@ -1,7 +1,7 @@
 ---
 title: Les paysans et leur travail
 order: 20
-translation-of: 945875f645de
+translation-of: c2d60bfb41f4
 ---
 
 # Les paysans et leur travail <!-- #peasants-and-their-work -->

@@ -28,7 +28,7 @@ blueprint: Monastery
 
 ## Role
 
-The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pikemen and knights) and can be raised into a Holy Chapter. It turns your Manor into the Imperial Keep.
+The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (Men-at-Arms and Knights) and can be raised into a Holy Chapter. It turns your Manor into the Imperial Keep.
 
 ## What it does
 
@@ -74,6 +74,6 @@ The monastery trains monks, researches [Chivalry](../upgrades/chivalry.md) (pike
 
 ## Tips
 
-- Research Chivalry early if you want pikemen and knights.
+- Research Chivalry early if you want Men-at-Arms and Knights.
 - Build it where your army falls back to: wounded troops near it are healed.
 - Unlocks the Cathedral.

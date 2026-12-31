@@ -1,7 +1,7 @@
 ---
 title: Infanterie légère : Armure de cuir
 order: 10
-translation-of: 8ff0fad95fc1
+translation-of: 1163d3f060b0
 ---
 
 # Infanterie légère : Armure de cuir

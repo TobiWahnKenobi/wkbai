@@ -1,7 +1,7 @@
 ---
 title: Schwere Kavallerie: Rossharnisch aus Platten
 order: 10
-translation-of: 3e531ff5f787
+translation-of: 5bc0eaaa5574
 ---
 
 # Schwere Kavallerie: Rossharnisch aus Platten

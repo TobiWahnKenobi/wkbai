@@ -1,7 +1,7 @@
 ---
 title: L'éditeur de cartes
 order: 30
-translation-of: fb45b8d2c5ac
+translation-of: 9c2cbe50b3c4
 ---
 
 # L'éditeur de cartes <!-- #the-map-editor -->
@@ -90,7 +90,7 @@ Tant que la souris est sur la fenêtre de l'éditeur, les clics et les pinceaux 
 
 ## Messages <!-- #messages -->
 
-Sous les boutons, l'éditeur dit ce qu'a fait la dernière action : « Lac ajouté », « Placé : Manor », « My map.lvl enregistré (dans Escarmouche) », ou ce qui n'a pas marché (« Nom non valide », « Sélectionnez d'abord des objets »). Les résultats de **Vérifier** sont énumérés au-dessus, en orange. Voir [Vérifier](saving.md#check).
+Sous les boutons, l'éditeur dit ce qu'a fait la dernière action : « Lac ajouté », « Placé : Manor », « Maps\My map.wkbai enregistré (dans Escarmouche) », ou ce qui n'a pas marché (« Nom non valide », « Sélectionnez d'abord des objets »). Les résultats de **Vérifier** sont énumérés au-dessus, en orange. Voir [Vérifier](saving.md#check).
 
 ## Limites <!-- #limits -->
 

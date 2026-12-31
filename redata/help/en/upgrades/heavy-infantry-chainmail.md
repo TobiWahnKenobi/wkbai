@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [pikemen](../units/pikeman.md), [men at arms](../units/man-at-arms.md), the Pagan spearwomen and pikemen, barbarians, mercenaries and militia) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+A Blacksmith research that gives your heavy foot soldiers ([spearmen](../units/spearman.md), [Men-at-Arms](../units/pikeman.md), [Imperial Pikemen](../units/man-at-arms.md), the Pagan Warrioresses of the Dawn and Warriors of the Sun, barbarians, mercenaries and militia) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
 
 ## Researched at
 

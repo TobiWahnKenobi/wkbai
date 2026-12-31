@@ -1,7 +1,7 @@
 ---
 title: Commercer à la boutique
 order: 10
-translation-of: 7fc8b2089f16
+translation-of: 2f8531ec2c43
 ---
 
 # Commercer à la boutique
@@ -25,7 +25,7 @@ Charge un [paysan](../units/peasant.md) ou un [marchand](../units/merchant.md) d
 ## Fonctionnement <!-- #how-it-works -->
 
 - **Cible :** une de vos boutiques sans boutiquier. Un seul boutiquier par boutique : si elle est prise, il va à la plus proche de vos boutiques qui n'en a pas, et renonce s'il n'y en a aucune.
-- **Commerce :** toutes les 2,75 secondes, le boutiquier prend 1 matériau dans vos réserves et en tire 0,28 or (0,42 or pour un marchand).
+- **Commerce :** toutes les 2,75 secondes, le boutiquier prend 1 unité de matériaux dans vos réserves et en tire 0,28 or (0,42 or pour un marchand).
 - **Charge :** la charge d'un paysan est complète à 10 or, soit environ 36 échanges (100 secondes) ; un marchand en porte 20. Il porte ensuite l'or à la plus proche de vos résidences ou au plus proche de vos [entrepôts](../buildings/warehouse-stone.md), ou à l'un de vos [villages](../buildings/village-wood.md) sur le chemin, puis revient.
 - **Banque :** si une [banque](../buildings/bank.md), à vous ou à un allié, se trouve à moins de 60 m (ou plus près que le village le plus proche), il s'y arrête d'abord et son or compte 1,5 fois.
 - **Plus de matériaux :** quand vos matériaux sont épuisés, le boutiquier attend à la boutique et vérifie toutes les 5 secondes.

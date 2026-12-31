@@ -1,7 +1,7 @@
 ---
 title: Tienda
 order: 10
-translation-of: c15ae95f8e9a
+translation-of: a5531b0b04ec
 ---
 
 # Tienda
@@ -32,7 +32,7 @@ La tienda es donde el comercio convierte las mercancías en oro. Allí van a com
 ## Efecto <!-- #what-it-does -->
 
 - **Un solo tendero.** Los campesinos comercian en ella de uno en uno ([Comerciar en la tienda](../commands/shop.md)); los demás que envíes buscan una tienda libre.
-- **Materiales por oro.** Cada ronda gasta 1 de materiales de tus reservas y da 0,28 de oro ([oro](../mechanics/resources.md#gold)). Si el tendero es un [mercader](../units/merchant.md), gana la mitad más.
+- **Materiales por oro.** Cada ronda gasta 1 unidad de materiales de tus reservas y da 0,28 de oro ([oro](../mechanics/resources.md#gold)). Si el tendero es un [mercader](../units/merchant.md), gana la mitad más.
 - **Banco.** Con un [banco](bank.md) a menos de 60 m del camino del tendero, el oro vale 1,5 veces lo normal. Al seleccionar una tienda se ven tus bancos.
 - Se detiene cuando se te acaban los materiales.
 

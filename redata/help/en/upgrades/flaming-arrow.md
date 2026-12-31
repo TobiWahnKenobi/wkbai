@@ -49,4 +49,4 @@ A Guildhall research that gives your archers burning arrows.
 
 ## Tips
 
-- Burning arrows are good against wooden buildings and engines.
+- Your archers use burning arrows by themselves against buildings, ships, [Explosive Carts](../units/explosive-cart.md) and [Wood Elementals](../units/wood-elemental.md). At everything else they shoot plain arrows.

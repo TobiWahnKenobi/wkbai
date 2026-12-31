@@ -1,7 +1,7 @@
 ---
 title: Infantería ligera: Armadura de cuero endurecido
 order: 10
-translation-of: 4ab49ec92de3
+translation-of: bd725ef4bad2
 ---
 
 # Infantería ligera: Armadura de cuero endurecido

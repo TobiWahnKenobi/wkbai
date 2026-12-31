@@ -1,7 +1,7 @@
 ---
 title: Unidades
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # Unidades <!-- #units -->
@@ -52,7 +52,7 @@ Todas las unidades que puedes entrenar, construir o invocar en una partida norma
 | [Hombre de armas](pikeman.md) | 60 comida, 30 madera | [Cuartel](../buildings/barracks-stone.md) |
 | [Lancero](spearman.md) | 60 comida | [Cuartel](../buildings/barracks-stone.md) |
 | [Mercenario](mercenary.md) | 20 oro | [Taberna](../buildings/tavern-wood.md) |
-| [Milicia](militia.md) | 75 comida | [Reclutar campesinos en la milicia](../commands/convert-to-militia.md) |
+| [Milicia](militia.md) |  | [Reclutar campesinos en la milicia](../commands/convert-to-militia.md) |
 | [Mosquetero con bayoneta](gunner-bayonet.md) | 100 comida, 15 oro | [Cuartel](../buildings/barracks-stone.md) |
 | [Piquero imperial](man-at-arms.md) | 60 comida, 30 madera | [Cuartel](../buildings/barracks-stone.md) |
 
@@ -109,11 +109,11 @@ Todas las unidades que puedes entrenar, construir o invocar en una partida norma
 
 | Nombre | Coste | Se entrena en / lo construye |
 |---|---|---|
-| [Abadón](abaddon.md) | 500 comida, 250 oro | construir: [El Hombre de mimbre](../buildings/wickerman.md) |
+| [Abadón](abaddon.md) |  | construir: [El Hombre de mimbre](../buildings/wickerman.md) |
 | [Behemot](behemoth.md) | 1000 comida, 50 oro | [Círculo de piedras](../buildings/henge.md) |
 | [Demonio araña](horde-spewer.md) | 300 comida, 25 oro | [Círculo de piedras](../buildings/henge.md) |
-| [El Arcángel, espada de Dios](michael.md) | 500 comida, 250 oro | construir: [Estatua del Arcángel](../buildings/michael-statue.md) |
-| [Elemental de madera](wood-elemental.md) | 100 comida, 50 oro | [Despertar al elemental de madera](../commands/awaken-wood-elemental.md) |
+| [El Arcángel, espada de Dios](michael.md) |  | construir: [Estatua del Arcángel](../buildings/michael-statue.md) |
+| [Elemental de madera](wood-elemental.md) |  | [Despertar al elemental de madera](../commands/awaken-wood-elemental.md) |
 | [Elemental de oro](gold-elemental-large.md) |  | [Despertar al elemental de oro](../commands/awaken-gold-elemental.md) |
 | [Elemental de piedra](stone-elemental-large.md) |  | [Despertar al elemental de piedra](../commands/awaken-stone-elemental.md) |
 | [Horda aullante](gibbering-horde.md) | 30 comida | [Círculo de piedras](../buildings/henge.md) |
@@ -123,9 +123,9 @@ Todas las unidades que puedes entrenar, construir o invocar en una partida norma
 
 | Nombre | Coste | Se entrena en / lo construye |
 |---|---|---|
-| [Artos, el señor de la guerra](hero-pagan.md) | 75 comida, 10 oro | No se entrena en una partida normal: viene con el nivel o la campaña. |
-| [Barón Artos](artos.md) | 75 comida, 10 oro | No se entrena en una partida normal: viene con el nivel o la campaña. |
+| [Artos, el señor de la guerra](hero-pagan.md) |  | No se entrena en una partida normal: viene con el nivel o la campaña. |
+| [Barón Artos](artos.md) |  | No se entrena en una partida normal: viene con el nivel o la campaña. |
 | [Bárbaro vandavar](vandavar.md) | 80 comida | [Puesto comercial](../buildings/trading-post.md) |
-| [Gran duque Artos](celestial-hero.md) | 75 comida, 10 oro | No se entrena en una partida normal: viene con el nivel o la campaña. |
-| [Rey Artos](hero-technological.md) | 75 comida, 10 oro | No se entrena en una partida normal: viene con el nivel o la campaña. |
+| [Gran duque Artos](celestial-hero.md) |  | No se entrena en una partida normal: viene con el nivel o la campaña. |
+| [Rey Artos](hero-technological.md) |  | No se entrena en una partida normal: viene con el nivel o la campaña. |
 <!-- /gen:index -->

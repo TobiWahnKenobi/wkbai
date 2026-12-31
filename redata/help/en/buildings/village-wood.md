@@ -35,7 +35,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 - **Cart:** when it is finished, the nearest Manor sends it a [Cart](../units/cart.md) for free. The cart carries up to 500 at a time to your stock ([carrying and delivering](../mechanics/resources.md#carrying-and-delivering)).
 - **Trains** peasants and carts.
 - **Losses:** destroyed while holding goods, it leaves them on the ground as sacks that anyone's peasants can pick up.
-- **Supply line:** [Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
+- **Supply line:** [Set Up Overland Supply Line](../commands/set-up-overland-supply-route.md) sets a cart route.
 
 ## Defence
 
@@ -67,7 +67,7 @@ The Village is a small settlement of peasants away from the Manor. It trains pea
 ## Commands
 
 <!-- gen:commands -->
-- [Up Overland Supply Line](../commands/set-up-overland-supply-route.md)
+- [Set Up Overland Supply Line](../commands/set-up-overland-supply-route.md)
 - [Clear Supply Line](../commands/clear-supply-route.md)
 <!-- /gen:commands -->
 

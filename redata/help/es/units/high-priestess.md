@@ -1,7 +1,7 @@
 ---
 title: Suma sacerdotisa
 order: 10
-translation-of: 777c3248eb31
+translation-of: efb143ebc49c
 ---
 
 # Suma sacerdotisa
@@ -77,7 +77,7 @@ La suma sacerdotisa es la clériga pagana de la [arboleda sagrada](../buildings/
 
 ## Habilidades <!-- #abilities -->
 
-Sus hechizos gastan una barra de carga de 60 que empieza vacía y se llena sola a razón de alrededor de 1 punto por segundo, así que tarda cerca de un minuto en llenarse del todo. Los carros de suministros no la llenan. Los hechizos alcanzan 50 m.
+Sus hechizos gastan una barra de carga de 60 que empieza vacía y se llena sola a razón de alrededor de 1 punto por segundo, así que tarda cerca de un minuto en llenarse del todo. Los carros de suministros no la llenan. La maldición alcanza 50 m y la transformación, 60 m.
 
 - **[Construir](../commands/build.md):** construye el [círculo de piedras](../buildings/henge.md). [Reparar (suma sacerdotisa)](../commands/high-priestess-repair.md) ayuda a terminar un círculo de piedras en construcción, a razón de 7,5 puntos por segundo; no repara uno ya terminado.
 - **[Metamorfosear en horda aullante](../commands/summon-gibbering-horde.md):** la barra llena (60), 60 m. La unidad enemiga elegida muere al instante y en su lugar aparece una manada de [hordas aullantes](gibbering-horde.md) tuyas, una por cada 10 puntos de vida que tuviera. Necesita 3 plazas libres en tu población. Funciona con campesinos, arqueros, lanceros, piqueros, caballeros, exploradores, milicianos, monjes y casi todos los demás soldados corrientes.
@@ -95,7 +95,7 @@ Sus hechizos gastan una barra de carga de 60 que empieza vacía y se llena sola 
 ## Débil contra <!-- #weak-against -->
 
 - **Mosqueteros y caballería.** Una bala le hace 15 y un caballero 24 por golpe: muere enseguida.
-- **Clérigos enemigos.** Un [sacerdote](priest.md), un [obispo](bishop.md), una Pieza del rey, una iglesia o un templo a menos de 50 m de su objetivo hacen fallar sus hechizos, y la carga se pierde. Los [inquisidores](inquisitor.md) la queman con el doble de daño y pueden exorcizarla.
+- **Clérigos enemigos.** Un [sacerdote](priest.md), un [monje](monk.md), un [obispo](bishop.md), un [inquisidor](inquisitor.md), un [guerrero santo](monastic-knight.md), un [archidruida](arch-druid.md), otra suma sacerdotisa, una Pieza del rey, una iglesia, un monasterio, una catedral o un templo a menos de 50 m de su objetivo hacen fallar sus hechizos, y la carga se pierde. Los [inquisidores](inquisitor.md) la queman con el doble de daño y pueden exorcizarla.
 
 ## Consejos <!-- #tips -->
 

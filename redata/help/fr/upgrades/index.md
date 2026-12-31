@@ -1,7 +1,7 @@
 ---
 title: Améliorations et recherches
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # Améliorations et recherches <!-- #upgrades-and-research -->
@@ -18,6 +18,7 @@ Les séries d'armes et d'armures de la [forge](../buildings/blacksmith.md) compt
 | Recherche | Coût | Où |
 |---|---|---|
 | [Charrue lourde](heavy-plough.md) | 300 nourriture, 300 bois | [Maison des guildes](../buildings/guildhall-stone.md) |
+| [Harnais de cheval](horse-harness.md) | 800 nourriture, 800 bois | [Maison des guildes](../buildings/guildhall-stone.md) |
 | [Moulin à vent perfectionné](advanced-windmill.md) | 200 bois, 100 or | [Université](../buildings/university.md) |
 | [Rotation des cultures](crop-rotation.md) | 1000 bois, 200 or | [Maison des guildes](../buildings/guildhall-stone.md) |
 | [Scierie perfectionnée](advanced-sawmill.md) | 200 bois, 100 or | [Université](../buildings/university.md) |
@@ -56,7 +57,6 @@ Les séries d'armes et d'armures de la [forge](../buildings/blacksmith.md) compt
 | [Cavalerie légère : Barde de plates](light-cavalry-plate-barding.md) | 300 nourriture, 350 bois, 50 or | [Forge](../buildings/blacksmith.md) |
 | [Cavalerie légère : Haubert matelassé](light-cavalry-quilted-hauberk.md) | 150 nourriture, 150 bois | [Forge](../buildings/blacksmith.md) |
 | [Chevalerie](chivalry.md) | 200 bois, 50 or | [Monastère](../buildings/monastery.md), [Saint chapitre](../buildings/holy-chapter.md) |
-| [Harnais de cheval](horse-harness.md) | 800 nourriture, 800 bois | [Maison des guildes](../buildings/guildhall-stone.md) |
 
 ## Projectiles et poudre
 

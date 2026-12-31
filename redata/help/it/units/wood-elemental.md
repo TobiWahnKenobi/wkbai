@@ -1,7 +1,7 @@
 ---
 title: Elementale di legno
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # Elementale di legno
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 100 cibo, 50 oro |
 | Punti vita | 200 |
 | Armatura | 20 (fronte 15, fianchi 15, retro 15) |
 | Attacco corpo a corpo | 40 ogni 2 s |
@@ -55,7 +55,7 @@ L'elementale di legno è un albero risvegliato da un [arcidruido](arch-druid.md)
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Caballería ligera: Barda de placas
 order: 10
-translation-of: 67893c0818c6
+translation-of: d69d34aa401b
 ---
 
 # Caballería ligera: Barda de placas

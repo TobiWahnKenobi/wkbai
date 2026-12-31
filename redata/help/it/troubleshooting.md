@@ -1,7 +1,7 @@
 ---
 title: Risoluzione dei problemi
 order: 910
-translation-of: ecdfc1ca4ff0
+translation-of: 1d550d0ce6fb
 ---
 
 # Risoluzione dei problemi <!-- #troubleshooting -->
@@ -11,7 +11,7 @@ Che cosa fare quando wkbai non si avvia, si vede male, è lento o si blocca.
 ## wkbai non si avvia <!-- #wkbai-doesnt-start -->
 
 - **Il file «data.bcp» non è stato trovato:** wkbai non sa dov'è il gioco. Imposta `gamePath` in `wkconfig.json` ([installare wkbai](install.md#when-wkbai-cant-find-the-game)).
-- **«wkconfig.json Parsing Error»:** il file delle impostazioni contiene un errore, spesso una virgola, una virgoletta o una parentesi graffa che manca dopo una tua modifica. Il messaggio dice dove. Correggilo, oppure elimina `wkconfig.json`: wkbai si avvia allora con le impostazioni predefinite e scrive un nuovo file. Perdi impostazioni e tasti, e wkbai cerca di nuovo il gioco.
+- **«Il file delle impostazioni wkconfig.json non è leggibile»:** il file delle impostazioni contiene un errore, spesso una virgola, una virgoletta o una parentesi graffa che manca dopo una tua modifica. Il messaggio dice dove. Correggilo, oppure elimina `wkconfig.json`: wkbai si avvia allora con le impostazioni predefinite e scrive un nuovo file. Perdi impostazioni e tasti, e wkbai cerca di nuovo il gioco.
 - **Si chiude subito senza messaggi:** guarda il [log](#the-log) nella sua finestra di testo, e controlla che `wkconfig.json` non contenga errori come quelli descritti sopra.
 - **Si avvia sulla scheda grafica sbagliata,** o non si avvia più da quando hai cambiato [Renderer](options/system.md#renderer): apri `wkconfig.json` e imposta `"diligentBackend": "d3d12"` (o `"vulkan"`) per scegliere il renderer, e `adapterIndex` per scegliere la scheda ([impostazioni senza menu](options/config-file.md#adapterindex)).
 

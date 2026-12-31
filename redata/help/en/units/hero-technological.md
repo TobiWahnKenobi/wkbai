@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 75 food, 10 gold |
 | Food upkeep | 2 |
 | Hit points | 400 |
 | Armour | 22 (front 24, sides 14, rear 4) |
@@ -37,7 +37,7 @@ King Artos is the campaign's Renaissance hero: 400 hit points, armour 24 at the 
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

@@ -1,7 +1,7 @@
 ---
 title: Feindliche Bauern nicht mehr bekehren
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # Feindliche Bauern nicht mehr bekehren

@@ -1,7 +1,7 @@
 ---
 title: Caballería ligera: Barda de malla
 order: 10
-translation-of: f12def4f67e4
+translation-of: bdc117c6b998
 ---
 
 # Caballería ligera: Barda de malla

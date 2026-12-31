@@ -1,7 +1,7 @@
 ---
 title: Cavalleria pesante: Barda di maglia
 order: 10
-translation-of: 3e551f990526
+translation-of: f703b13cd521
 ---
 
 # Cavalleria pesante: Barda di maglia

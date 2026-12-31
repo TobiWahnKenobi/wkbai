@@ -1,7 +1,7 @@
 ---
 title: Fanteria pesante: Cotta di maglia
 order: 10
-translation-of: ef5d765adf66
+translation-of: 64e36c6c7f03
 ---
 
 # Fanteria pesante: Cotta di maglia

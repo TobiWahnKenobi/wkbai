@@ -1,7 +1,7 @@
 ---
 title: Livrer les ressources (cogue, port de destination)
 order: 10
-translation-of: ec4115199714
+translation-of: be452629660d
 ---
 
 # Livrer les ressources (cogue, port de destination)

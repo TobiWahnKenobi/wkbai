@@ -9,6 +9,7 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ The Stone Elemental is a giant of rock woken by an [Arch Druid](arch-druid.md) f
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

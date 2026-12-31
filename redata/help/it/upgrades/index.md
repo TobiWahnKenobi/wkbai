@@ -1,7 +1,7 @@
 ---
 title: Potenziamenti e ricerche
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # Potenziamenti e ricerche <!-- #upgrades-and-research -->
@@ -18,6 +18,7 @@ Le serie di armi e armature della [fucina](../buildings/blacksmith.md) hanno tre
 | Ricerca | Costo | Dove |
 |---|---|---|
 | [Aratro pesante](heavy-plough.md) | 300 cibo, 300 legna | [Sede delle gilde](../buildings/guildhall-stone.md) |
+| [Finimenti](horse-harness.md) | 800 cibo, 800 legna | [Sede delle gilde](../buildings/guildhall-stone.md) |
 | [Mulino a vento avanzato](advanced-windmill.md) | 200 legna, 100 oro | [Università](../buildings/university.md) |
 | [Rotazione delle colture](crop-rotation.md) | 1000 legna, 200 oro | [Sede delle gilde](../buildings/guildhall-stone.md) |
 | [Segheria avanzata](advanced-sawmill.md) | 200 legna, 100 oro | [Università](../buildings/university.md) |
@@ -56,7 +57,6 @@ Le serie di armi e armature della [fucina](../buildings/blacksmith.md) hanno tre
 | [Cavalleria pesante: Destrieri](warhorse.md) | 800 cibo, 150 oro | [Fucina](../buildings/blacksmith.md) |
 | [Cavalleria pesante: Ferri di cavallo](horse-shoe.md) | 200 cibo, 200 legna | [Fucina](../buildings/blacksmith.md) |
 | [Cavalleria pesante: Staffe](stirrup.md) | 400 cibo, 400 legna | [Fucina](../buildings/blacksmith.md) |
-| [Finimenti](horse-harness.md) | 800 cibo, 800 legna | [Sede delle gilde](../buildings/guildhall-stone.md) |
 
 ## Proiettili e polvere da sparo
 

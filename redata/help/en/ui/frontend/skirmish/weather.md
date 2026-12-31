@@ -36,7 +36,7 @@ On: the year turns through spring, summer, autumn and winter, with their tempera
 - Lightning strikes units and sets buildings on fire. Rain puts burning buildings out, and snow on a roof slows a fire.
 - Rivers rise in spring and freeze below zero in winter; floods damage buildings and drown units in deep water.
 
-See [seasons and weather](help:mechanic/seasons-weather) for the rules. The wind has a tab of its own ([Wind](wind.md)).
+See [seasons and weather](help:mechanic/seasons-weather) for the rules. The wind has a tab of its own ([Wind & Tides](wind.md)).
 
 ## Season (min)
 

@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: 32a1991ad7ee
+translation-of: 6dd261e72325
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -38,6 +38,8 @@ Wie die Wolken gemacht sind. Braucht „Wolkenschatten“.
 
 **Bänke und Lücken:** Die letzten drei Arten verteilen die Wolken nicht gleichmäßig bis zum Horizont. Vollere Bänke und offenere Lücken, ein paar Kilometer breit, treiben mit den Wolken, und die Schatten auf dem Land folgen ihnen. Wie stark das ist, wechselt von einer Wetterphase zur nächsten: Ein wolkiger Tag ist fast gleichmäßig, der nächste in Bänke zerrissen. Schauer und Stürme sind immer zerrissen. Regen, Schnee und Schneeregen behalten einen geschlossenen Himmel mit höchstens schwachen Lücken, wenn die Bewölkung am dünnsten ist, Nebel behält seine gleichmäßige Decke und ein Gewitter seine eigenen Türme. Das betrifft nur das Aussehen: Am Wetter selbst ändert es nichts.
 
+**Nach Wetter, Tageszeit und Wind:** Sind Jahreszeiten und Wetter der Partie eingeschaltet, hängen Haufenwolken an einem feuchten Morgen tief und steigen, wenn der Tag wärmer wird. Am flachsten sind sie vor der Morgendämmerung, am höchsten mitten am Nachmittag, vor allem im Sommer. Die geschlossenen Decken von Regen und Schnee machen das kaum mit, die Wolken eines Gewitters gar nicht. Schauer bringen hohe Haufenwolken mit dunkler Unterseite und blauem Himmel dazwischen, Schneeregen eine tiefe, nasse Decke, dunkler als die bei Schnee, und ein Sturm tiefe, zerrissene Wolken unter hohen Streifen. Die tiefen Wolken neigen sich mit dem Wind, umso mehr, je stärker er weht; die hohen Schleier treiben schneller und etwas nach rechts gegenüber dem Wind darunter. Auch das betrifft nur das Aussehen.
+
 **Sonnenuntergang und Morgendämmerung:** Mit dem [Himmelsmodell „Physikalisch“](#sky-model) glühen die Kämme der Wolken und ihre der Sonne zugewandten Flanken, solange die Sonne ein paar Grad über oder knapp unter dem Horizont steht: golden, orange und dann rot, je tiefer sie sinkt, vor violettgrauen Wolkenkörpern. Die Wolken abseits der Sonne bekommen einen rosa Hauch, die hohen Schleier glühen als letzte, und der tiefe Himmel wird ringsum orange. Bei Gewitter, Regen oder Schnee oder unter geschlossener Wolkendecke gibt es davon wenig oder nichts: Die Dämmerung bleibt schiefrig blaugrau.
 
 **Kosten:** Die ersten drei kosten fast nichts (etwa 0,1 ms). Was Volumetrisch kostet, hängt von der [Wolkenqualität](#cloud-quality) ab.
@@ -48,10 +50,12 @@ Mit volumetrischen Wolken: wie fein die Wolken berechnet werden.
 
 - **Niedrig:** in einem Viertel der Bildschirmgröße, mit den wenigsten Schritten.
 - **Mittel** (Standard): in halber Größe.
-
-Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
 - **Hoch:** in voller Größe, mehr Schritte.
 - **Ultra:** in voller Größe, die meisten Schritte und feineres Licht.
+
+Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
+
+Auf Hoch und Ultra hat der Schatten einer Wolke auf dem Land die Form der Wolke selbst. Auf Niedrig und Mittel richtet er sich nur danach, wie viel Bewölkung darüber steht.
 
 Hoch und Ultra berechnen in jedem Bild ein Viertel der Wolkenpixel neu und übernehmen die übrigen aus den Bildern davor, mit der Kamera und dem Wind verschoben. Das braucht etwa ein Drittel der Zeit, die alle Pixel zusammen kosten würden. Bei einer sehr schnellen Drehung kann an den weichen Rändern kleiner Wolken kurz ein schwaches Muster zu sehen sein.
 
@@ -71,7 +75,7 @@ Auf jeder Stufe wölben Ballen die Oberfläche der Wolken nach außen und innen,
 
 **Kosten:** Die höheren Stufen brauchen mehr Texturzugriffe für jedes Pixel Himmel, und Sehr hoch und Ultra gehen in einem Viertel mehr Schritten durch die Wolken. Ultra kostet kaum mehr als Sehr hoch.
 
-Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Schultern abfällt, mit Kuppen und Überhängen an den Seiten und einem Amboss aus Fasern, die der Wind auskämmt, mit Beuteln an der Unterseite. Ihre Wolkentürme haben ein eigenes Leben: Kommt das Gewitter, schießt eine niedrige Haufenwolke in etwa 12 Sekunden empor, ihr Kopf schwillt breiter an als ihr Stamm, und oben breitet sich ein Amboss aus. Ist es vorüber, lösen sich die Türme in etwa 15 Sekunden auf: Der Amboss wird dünner, der Turm sinkt ein und geht in die Breite, Löcher tun sich auf, und seine Ränder fransen zu Schleiern aus. Ihre Schatten am Boden machen das mit.
+Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Schultern abfällt, mit Kuppen und Überhängen an den Seiten und einem Amboss aus Fasern, die der Wind auskämmt, mit Beuteln an der Unterseite. Ihre Wolkentürme haben ein eigenes Leben: Kommt das Gewitter, schießt eine niedrige Haufenwolke in etwa 12 Sekunden empor, ihr Kopf schwillt breiter an als ihr Stamm, und oben breitet sich ein Amboss aus. Ist es vorüber, lösen sich die Türme in etwa 15 Sekunden auf: Der Amboss wird dünner, der Turm sinkt ein und geht in die Breite, Löcher tun sich auf, und seine Ränder fransen zu Schleiern aus. Ihre Schatten am Boden machen das mit. All das läuft nach der Zeit im Spiel und steht deshalb still, solange das Spiel pausiert.
 
 > wkbai: Vor dieser Version war Ultra das, was jetzt Sehr hoch ist.
 

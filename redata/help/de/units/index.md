@@ -1,7 +1,7 @@
 ---
 title: Einheiten
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # Einheiten <!-- #units -->
@@ -50,7 +50,7 @@ Alle Einheiten, die du in einer normalen Partie ausbilden, bauen oder herbeirufe
 | [Imperialer Pikenier](man-at-arms.md) | 60 Nahrung, 30 Holz | [Kaserne](../buildings/barracks-stone.md) |
 | [Krieger der Sonne](pagan-pikeman.md) | 70 Nahrung, 20 Gold | [Halle der Krieger](../buildings/hall-of-warriors.md) |
 | [Kriegerin der Morgenröte](pagan-spearwoman.md) | 70 Nahrung, 10 Gold | [Halle der Krieger](../buildings/hall-of-warriors.md) |
-| [Miliz](militia.md) | 75 Nahrung | [Bauern zur Miliz einziehen](../commands/convert-to-militia.md) |
+| [Miliz](militia.md) |  | [Bauern zur Miliz einziehen](../commands/convert-to-militia.md) |
 | [Musketier mit Bajonett](gunner-bayonet.md) | 100 Nahrung, 15 Gold | [Kaserne](../buildings/barracks-stone.md) |
 | [Speerkämpfer](spearman.md) | 60 Nahrung | [Kaserne](../buildings/barracks-stone.md) |
 | [Söldner](mercenary.md) | 20 Gold | [Taverne](../buildings/tavern-wood.md) |
@@ -109,11 +109,11 @@ Alle Einheiten, die du in einer normalen Partie ausbilden, bauen oder herbeirufe
 
 | Name | Kosten | Ausgebildet in / gebaut von |
 |---|---|---|
-| [Abaddon](abaddon.md) | 500 Nahrung, 250 Gold | Bau: [Der Weidenmann](../buildings/wickerman.md) |
+| [Abaddon](abaddon.md) |  | Bau: [Der Weidenmann](../buildings/wickerman.md) |
 | [Behemoth](behemoth.md) | 1000 Nahrung, 50 Gold | [Steinkreis](../buildings/henge.md) |
-| [Der Erzengel, Schwert Gottes](michael.md) | 500 Nahrung, 250 Gold | Bau: [Statue des Erzengels](../buildings/michael-statue.md) |
+| [Der Erzengel, Schwert Gottes](michael.md) |  | Bau: [Statue des Erzengels](../buildings/michael-statue.md) |
 | [Goldelementar](gold-elemental-large.md) |  | [Goldelementar erwecken](../commands/awaken-gold-elemental.md) |
-| [Holzelementar](wood-elemental.md) | 100 Nahrung, 50 Gold | [Holzelementar erwecken](../commands/awaken-wood-elemental.md) |
+| [Holzelementar](wood-elemental.md) |  | [Holzelementar erwecken](../commands/awaken-wood-elemental.md) |
 | [Schnatternde Horde](gibbering-horde.md) | 30 Nahrung | [Steinkreis](../buildings/henge.md) |
 | [Spinnendämon](horde-spewer.md) | 300 Nahrung, 25 Gold | [Steinkreis](../buildings/henge.md) |
 | [Steinelementar](stone-elemental-large.md) |  | [Steinelementar erwecken](../commands/awaken-stone-elemental.md) |
@@ -123,9 +123,9 @@ Alle Einheiten, die du in einer normalen Partie ausbilden, bauen oder herbeirufe
 
 | Name | Kosten | Ausgebildet in / gebaut von |
 |---|---|---|
-| [Artos, der Kriegsherr](hero-pagan.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [Artos, der Kriegsherr](hero-pagan.md) |  | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
 | [Barbar der Vandavar](vandavar.md) | 80 Nahrung | [Handelsposten](../buildings/trading-post.md) |
-| [Baron Artos](artos.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
-| [Großherzog Artos](celestial-hero.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
-| [König Artos](hero-technological.md) | 75 Nahrung, 10 Gold | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [Baron Artos](artos.md) |  | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [Großherzog Artos](celestial-hero.md) |  | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
+| [König Artos](hero-technological.md) |  | In einer normalen Partie nicht auszubilden: nur durch das Level oder die Kampagne dabei. |
 <!-- /gen:index -->

@@ -1,7 +1,7 @@
 ---
 title: Infantería ligera: Armas con punta de hierro
 order: 10
-translation-of: 3c6165be40bf
+translation-of: 82cd3bf0073c
 ---
 
 # Infantería ligera: Armas con punta de hierro

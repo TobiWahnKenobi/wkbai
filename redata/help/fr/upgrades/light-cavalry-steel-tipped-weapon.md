@@ -1,7 +1,7 @@
 ---
 title: Cavalerie légère : Armes à pointe d'acier
 order: 10
-translation-of: 19b97eaccb09
+translation-of: c8e95eae0af2
 ---
 
 # Cavalerie légère : Armes à pointe d'acier

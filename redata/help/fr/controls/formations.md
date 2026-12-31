@@ -1,7 +1,7 @@
 ---
 title: Formations
 order: 50
-translation-of: 351a8abd5fb3
+translation-of: def62aa13419
 ---
 
 # Formations <!-- #formations -->
@@ -40,12 +40,13 @@ Quand une formation est sélectionnée, le [pavé de formation](../ui/hud/comman
 
 - **Clic droit** sur le sol : le milieu du premier rang s'arrête sur ce point.
 - **Clic droit et glisser** : elle finit aussi tournée dans la direction que vous avez tracée, en pivotant pendant son arrivée ([S'orienter avec le bouton droit](orders.md#facing-with-a-right-drag)).
+- Un **Cercle** ne peut pas se déplacer : pour le faire marcher, changez d'abord sa forme.
 - Une formation marche aux trois quarts de l'allure de son membre le plus lent. Les rangs arrière passent là où est passé le premier : elle prend donc les virages en bloc.
 - Si elle part dans une direction très différente, elle se reforme d'abord dans ce sens, puis se met en marche.
 
 ## Combattre <!-- #fighting -->
 
-Un membre pris dans un combat quitte sa place ; les autres resserrent les rangs autour de lui. Un simple déplacement s'interrompt quand le combat commence. Quand plus personne n'est hors de sa place, tous reprennent la leur.
+Un membre pris dans un combat quitte sa place ; les autres resserrent les rangs autour de lui. Un simple déplacement s'interrompt quand le combat commence. Quand plus aucun membre n'est parti se battre, tous reprennent leur place.
 
 ## Dissoudre <!-- #breaking-up -->
 

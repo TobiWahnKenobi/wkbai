@@ -1,7 +1,7 @@
 ---
 title: Cavalerie légère : Haubert matelassé
 order: 10
-translation-of: 78f4a93d1ff6
+translation-of: 16c2f36676dd
 ---
 
 # Cavalerie légère : Haubert matelassé

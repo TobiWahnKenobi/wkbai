@@ -1,7 +1,7 @@
 ---
 title: Formaciones
 order: 90
-translation-of: cd776bd8af82
+translation-of: b14d96dd7a54
 ---
 
 # Formaciones <!-- #formations -->
@@ -41,7 +41,7 @@ Una formación multiplica el ataque y la armadura de sus miembros y cambia la ve
 
 ## Luchar <!-- #fighting -->
 
-- **Con la orden de atacar**, una formación marcha en bloque hacia su objetivo y ataca en cuanto llega: cada miembro elige una víctima a menos de 40 m (8 m en un círculo) y va a por ella, a caballo o a pie si aún no la tiene a su alcance. A cada miembro que todavía no tiene víctima propia se le asigna una, así que lucha toda la formación, tanto en línea, columna o círculo como en cuña, no solo los primeros en llegar al contacto. Cada 2,5 segundos se llama a los rezagados que están a más de 30 m, y cuando termina el combate, el bloque se recompone donde está.
+- **Con la orden de atacar**, una formación marcha en bloque hacia su objetivo y ataca en cuanto llega: cada miembro elige una víctima a menos de 40 m y va a por ella, a caballo o a pie si aún no la tiene a su alcance. A cada miembro que todavía no tiene víctima propia se le asigna una, así que lucha toda la formación, tanto en línea o columna como en cuña, no solo los primeros en llegar al contacto. Cada 2,5 segundos se llama a los rezagados que están a más de 30 m, y cuando termina el combate, el bloque se recompone donde está.
 - **Sin orden**, una formación de combate cuerpo a cuerpo no carga contra lo que se acerca. Reacciona a los golpes:
   - un golpe en el **frente** de un miembro (o en cualquier parte de un círculo) hace que toda la formación responda;
   - un golpe en el **flanco o la retaguardia** de un miembro hace que ese miembro deje la formación y luche solo; a los 5 segundos, el resto de la formación se suma también al combate. El miembro vuelve a la formación cuando queda inactivo.
@@ -55,7 +55,8 @@ Una formación multiplica el ataque y la armadura de sus miembros y cambia la ve
 
 ## Moverse <!-- #moving -->
 
-- Una formación se mantiene unida más o menos al paso de su miembro más lento, modificado por la forma (tabla de arriba).
+- Una formación marcha a tres cuartos del paso de su miembro más lento, para que los rezagados puedan alcanzarla.
+- Un **círculo** no puede moverse. No acepta órdenes de marchar, seguir, proteger ni atacar: cambia antes su forma. Solo lucha contra enemigos a menos de 8 m.
 - En terreno accidentado, algunos miembros pueden perder su puesto un rato y luego alcanzar al resto.
 
 ## Formaciones mixtas <!-- #mixed-formations -->
@@ -68,8 +69,8 @@ Con las **Formaciones mixtas mejoradas** de wkbai (activadas de forma predetermi
 - en una línea, una columna o una cuña, los jinetes ocupan los lados, las tropas de combate cuerpo a cuerpo, las filas delanteras, y los arqueros y mosqueteros, la retaguardia;
 - si la formación tiene un objetivo a su alcance se decide para cada clase de miembro, y cuando la formación recibe la orden de luchar, sus arqueros y mosqueteros disparan en vez de desenvainar la espada.
 
-En ambos casos, la formación marcha al paso de su miembro más lento.
+En ambos casos, el miembro más lento marca el paso de la formación.
 
-![Una línea de piqueros resistiendo a la caballería, con un círculo detrás](shot:mech-formations-line-orb)
+![Una línea de hombres de armas resistiendo a la caballería, con un círculo detrás](shot:mech-formations-line-orb)
 
 > **wkbai.** En versiones anteriores de wkbai solo luchaban los tres primeros miembros de una formación mientras los demás miraban; ahora luchan todos, como en el original.

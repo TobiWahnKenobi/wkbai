@@ -1,7 +1,7 @@
 ---
 title: Dejar de convertir campesinos enemigos
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # Dejar de convertir campesinos enemigos

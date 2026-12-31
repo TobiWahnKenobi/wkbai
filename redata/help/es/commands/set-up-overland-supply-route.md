@@ -1,7 +1,7 @@
 ---
 title: Establecer una línea de suministro por tierra
 order: 10
-translation-of: 5810d7ce037c
+translation-of: 6d51444f42b8
 ---
 
 # Establecer una línea de suministro por tierra

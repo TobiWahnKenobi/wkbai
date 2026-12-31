@@ -1,7 +1,7 @@
 ---
 title: Milicia
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # Milicia
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 75 comida |
 | Puntos de vida | 80 |
 | Armadura | 10 (frente 7, costados 2, retaguardia 0) |
 | Ataque cuerpo a cuerpo | 20 cada 2 s |
@@ -51,7 +51,7 @@ La milicia son campesinos armados. La consigues [reclutando a un campesino](../c
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

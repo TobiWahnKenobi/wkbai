@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that makes your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder: the first of three steps (Heavy Cavalry Horse Shoe, Stirrup, Warhorse), offered from the start.
+A Blacksmith research that makes your heavy cavalry ([Squires](../units/mounted-spearman.md), [knights](../units/knight.md), [Battle Riders](../units/heavy-horseman.md), [Holy Warriors](../units/monastic-knight.md)) hit harder: the first of three steps (Heavy Cavalry Horse Shoe, Stirrup, Warhorse), offered from the start.
 
 ## Researched at
 

@@ -1,7 +1,7 @@
 ---
 title: Statue des Erzengels
 order: 10
-translation-of: 8d2202d1bbb7
+translation-of: 69953383feb7
 ---
 
 # Statue des Erzengels

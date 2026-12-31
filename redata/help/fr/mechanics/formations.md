@@ -1,7 +1,7 @@
 ---
 title: Formations
 order: 90
-translation-of: cd776bd8af82
+translation-of: b14d96dd7a54
 ---
 
 # Formations <!-- #formations -->
@@ -41,7 +41,7 @@ Une formation multiplie l'attaque et l'armure de ses membres et modifie leur vit
 
 ## Combattre <!-- #fighting -->
 
-- **Avec l'ordre d'attaquer,** une formation marche en bloc vers sa cible et attaque dès qu'elle arrive : chaque membre choisit une victime dans un rayon de 40 m (8 m pour un Cercle) et s'en prend à elle, en allant vers elle si elle n'est pas encore à portée. Tout membre qui n'a pas encore de victime à lui en reçoit une : la formation entière combat donc, en Ligne, en Colonne ou en Cercle comme en Coin, et pas seulement les premiers arrivés au contact. Toutes les 2,5 secondes, les isolés à plus de 30 m sont rappelés, et le combat fini, le bloc se reforme là où il est.
+- **Avec l'ordre d'attaquer,** une formation marche en bloc vers sa cible et attaque dès qu'elle arrive : chaque membre choisit une victime dans un rayon de 40 m et s'en prend à elle, en allant vers elle si elle n'est pas encore à portée. Tout membre qui n'a pas encore de victime à lui en reçoit une : la formation entière combat donc, en Ligne ou en Colonne comme en Coin, et pas seulement les premiers arrivés au contact. Toutes les 2,5 secondes, les isolés à plus de 30 m sont rappelés, et le combat fini, le bloc se reforme là où il est.
 - **Sans ordre,** une formation de corps à corps ne charge pas ce qui approche. Elle réagit aux coups :
   - un coup sur l'**avant** d'un membre (ou n'importe où sur un Cercle) fait riposter toute la formation ;
   - un coup sur le **flanc ou l'arrière** d'un membre lui fait quitter la formation et combattre seul ; au bout de 5 secondes, le reste de la formation se joint au combat. Le membre revient quand il n'a plus rien à faire.
@@ -55,7 +55,8 @@ Une formation multiplie l'attaque et l'armure de ses membres et modifie leur vit
 
 ## Se déplacer <!-- #moving -->
 
-- Une formation reste groupée, à peu près à l'allure de son membre le plus lent, modifiée par la forme (tableau ci-dessus).
+- Une formation marche aux trois quarts de l'allure de son membre le plus lent, pour que les retardataires puissent la rattraper.
+- Un **Cercle** ne peut pas se déplacer. Il n'accepte aucun ordre de marche, de suivi, de garde ou d'attaque : changez d'abord sa forme. Il ne combat que les ennemis à moins de 8 m.
 - Sur un terrain accidenté, des membres peuvent perdre leur place un moment, puis rattraper les autres.
 
 ## Formations mixtes <!-- #mixed-formations -->
@@ -68,8 +69,8 @@ Avec **Formations mixtes améliorées** de wkbai (activé par défaut, [l'option
 - en Ligne, en Colonne ou en Coin, les cavaliers prennent les files extérieures, les troupes de corps à corps les premiers rangs, les archers et les mousquetaires l'arrière ;
 - chaque sorte de membre est jugée à part pour savoir si la formation est à portée d'une cible, et quand la formation est envoyée au combat, ses archers et ses mousquetaires tirent au lieu de dégainer.
 
-Dans tous les cas, la formation marche à l'allure de son membre le plus lent.
+Dans tous les cas, c'est le membre le plus lent qui fixe l'allure de la formation.
 
-![Une Ligne de piquiers tient face à la cavalerie, un Cercle derrière elle](shot:mech-formations-line-orb)
+![Une Ligne d'hommes d'armes tient face à la cavalerie, un Cercle derrière elle](shot:mech-formations-line-orb)
 
 > **wkbai.** Les versions précédentes de wkbai ne laissaient combattre que les trois premiers membres d'une formation, pendant que les autres regardaient ; désormais tous les membres combattent, comme dans l'original.

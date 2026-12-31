@@ -1,7 +1,7 @@
 ---
 title: La tua prima schermaglia
 order: 1
-translation-of: 0e4053db2722
+translation-of: 0a30efbcce42
 ---
 
 # La tua prima schermaglia <!-- #your-first-skirmish -->
@@ -18,7 +18,7 @@ Una schermaglia è una partita singola contro il computer su una mappa a tua sce
 
 ## Che cosa vedi <!-- #what-you-see -->
 
-- **La barra superiore** mostra la tua popolazione e il tuo cibo, la legna e l'oro ([barra superiore](ui/hud/top-bar.md)).
+- **La barra superiore** mostra la tua popolazione e il tuo cibo, la legna (il gioco la chiama anche materiali) e l'oro ([barra superiore](ui/hud/top-bar.md)).
 - **In basso a sinistra** c'è il [pannello di selezione](ui/hud/selection-panel.md): mostra che cosa hai selezionato, con i [pulsanti degli ordini](ui/hud/command-panel.md) lungo il bordo.
 - **In basso a destra** c'è la [minimappa](ui/hud/minimap.md).
 - Al centro c'è il tuo [maniero](buildings/manor.md) dentro la sua palizzata, con qualche [contadino](units/peasant.md) davanti.
@@ -39,4 +39,4 @@ Vinci quando nessun nemico può più combattere; la pagina [vittoria e sconfitta
 
 - [Mouse e tasti](controls/index.md): selezione, ordini, gruppi, formazioni.
 - [Unità](units/index.md) ed [edifici](buildings/index.md): che cosa fa e quanto costa ciascuno.
-- [Allineamento](mechanics/alignment.md): le tre vie che il tuo regno può prendere più avanti nella partita.
+- [Allineamento](mechanics/alignment.md): le cinque vie che il tuo regno può prendere più avanti nella partita.

@@ -1,7 +1,7 @@
 ---
 title: Grande prêtresse
 order: 10
-translation-of: 777c3248eb31
+translation-of: efb143ebc49c
 ---
 
 # Grande prêtresse
@@ -77,7 +77,7 @@ La grande prêtresse représente le clergé païen et vient du [bosquet sacré](
 
 ## Capacités <!-- #abilities -->
 
-Ses sorts puisent dans une barre de charge de 60 points, vide au départ, qui se remplit d'elle-même d'environ 1 point par seconde : il faut donc à peu près une minute pour la remplir. Les chariots de ravitaillement ne la rechargent pas. Les sorts portent à 50 m.
+Ses sorts puisent dans une barre de charge de 60 points, vide au départ, qui se remplit d'elle-même d'environ 1 point par seconde : il faut donc à peu près une minute pour la remplir. Les chariots de ravitaillement ne la rechargent pas. La malédiction porte à 50 m, la métamorphose à 60 m.
 
 - **[Construire](../commands/build.md) :** elle construit le [cercle de pierres](../buildings/henge.md). L'ordre [Réparer (grande prêtresse)](../commands/high-priestess-repair.md) aide à terminer un cercle de pierres en construction, à raison de 7,5 points par seconde ; il ne répare pas un cercle de pierres achevé.
 - **[Métamorphoser en horde hurlante](../commands/summon-gibbering-horde.md) :** une barre pleine (60), 60 m. L'unité ennemie visée meurt aussitôt et une meute de vos propres [hordes hurlantes](gibbering-horde.md) apparaît à sa place, une par tranche de 10 points de vie qu'elle avait. Il faut 3 places libres dans votre population. Le sort agit sur les paysans, archers, lanciers, piquiers, chevaliers, éclaireurs, miliciens, moines et la plupart des autres soldats ordinaires.
@@ -95,7 +95,7 @@ Ses sorts puisent dans une barre de charge de 60 points, vide au départ, qui se
 ## Faible contre <!-- #weak-against -->
 
 - **Mousquetaires et cavalerie.** Une balle inflige 15, un chevalier 24 par coup : elle meurt vite.
-- **Clergé ennemi.** Un [prêtre](priest.md), un [évêque](bishop.md), une pièce du roi, une église ou un temple à moins de 50 m de sa cible fait échouer ses sorts, et la charge est perdue. Les [inquisiteurs](inquisitor.md) la brûlent avec des dégâts doublés et peuvent l'exorciser.
+- **Clergé ennemi.** Un [prêtre](priest.md), un [moine](monk.md), un [évêque](bishop.md), un [inquisiteur](inquisitor.md), un [guerrier saint](monastic-knight.md), un [archidruide](arch-druid.md), une autre grande prêtresse, une pièce du roi, une église, un monastère, une cathédrale ou un temple à moins de 50 m de sa cible fait échouer ses sorts, et la charge est perdue. Les [inquisiteurs](inquisitor.md) la brûlent avec des dégâts doublés et peuvent l'exorciser.
 
 ## Conseils <!-- #tips -->
 

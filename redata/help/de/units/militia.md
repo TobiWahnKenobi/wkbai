@@ -1,7 +1,7 @@
 ---
 title: Miliz
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # Miliz
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 75 Nahrung |
 | Trefferpunkte | 80 |
 | Rüstung | 10 (vorn 7, Seiten 2, hinten 0) |
 | Nahkampfangriff | 20 alle 2 s |
@@ -51,7 +51,7 @@ Miliz sind Bauern mit Waffen. Du bekommst sie, indem du [Bauern zur Miliz einzie
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Formazioni
 order: 90
-translation-of: cd776bd8af82
+translation-of: b14d96dd7a54
 ---
 
 # Formazioni <!-- #formations -->
@@ -41,7 +41,7 @@ Una formazione moltiplica l'attacco e l'armatura dei suoi membri e cambia la lor
 
 ## Combattere <!-- #fighting -->
 
-- **Se riceve l'ordine di attaccare**, una formazione marcia in blocco verso il bersaglio e attacca appena arriva: ogni membro sceglie una vittima entro 40 m (8 m per un cerchio) e la affronta, andandole incontro a piedi o a cavallo se non è ancora a portata. Ogni membro che non ha ancora una vittima viene mandato contro una, quindi combatte l'intera formazione, in una linea, in una colonna o in un cerchio come in un cuneo, non solo i primi che entrano in contatto. Ogni 2,5 secondi chi si trova a più di 30 m viene richiamato, e a scontro finito il blocco si schiera di nuovo dov'è.
+- **Se riceve l'ordine di attaccare**, una formazione marcia in blocco verso il bersaglio e attacca appena arriva: ogni membro sceglie una vittima entro 40 m e la affronta, andandole incontro a piedi o a cavallo se non è ancora a portata. Ogni membro che non ha ancora una vittima viene mandato contro una, quindi combatte l'intera formazione, in una linea o in una colonna come in un cuneo, non solo i primi che entrano in contatto. Ogni 2,5 secondi chi si trova a più di 30 m viene richiamato, e a scontro finito il blocco si schiera di nuovo dov'è.
 - **Senza ordini**, una formazione da corpo a corpo non carica chi si avvicina. Reagisce ai colpi:
   - un colpo al **fronte** di un membro (o in qualsiasi punto di un cerchio) fa rispondere l'intera formazione;
   - un colpo al **fianco o alle spalle** di un membro lo fa uscire dalla formazione e combattere da solo; dopo 5 secondi anche il resto della formazione entra nello scontro. Il membro rientra quando è inattivo.
@@ -55,7 +55,8 @@ Una formazione moltiplica l'attacco e l'armatura dei suoi membri e cambia la lor
 
 ## Muoversi <!-- #moving -->
 
-- Una formazione resta unita, all'incirca al passo del suo membro più lento, modificato dalla forma (tabella qui sopra).
+- Una formazione marcia a tre quarti del passo del suo membro più lento, così chi è rimasto indietro può raggiungerla.
+- Un **cerchio** non può muoversi. Non accetta ordini di marciare, seguire, proteggere o attaccare: cambiane prima la forma. Combatte solo i nemici entro 8 m.
 - Su un terreno accidentato i membri possono uscire per un po' dai loro posti e poi raggiungere gli altri.
 
 ## Formazioni miste <!-- #mixed-formations -->
@@ -68,7 +69,7 @@ Con le **Formazioni miste migliorate** di wkbai (attivate per impostazione prede
 - in una linea, una colonna o un cuneo i cavalieri occupano i lati esterni, le truppe da corpo a corpo le righe davanti, e arcieri e moschettieri quelle dietro;
 - la formazione valuta per ogni tipo di membro se il bersaglio è a portata, e quando viene mandata a combattere i suoi arcieri e moschettieri tirano invece di sguainare la spada.
 
-In entrambi i casi la formazione marcia al passo del suo membro più lento.
+In entrambi i casi è il membro più lento a dettare il passo della formazione.
 
 ![Una linea di armigeri che resiste alla cavalleria, con un cerchio alle spalle](shot:mech-formations-line-orb)
 

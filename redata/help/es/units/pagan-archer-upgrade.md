@@ -1,7 +1,7 @@
 ---
 title: Cazadora del sol
 order: 10
-translation-of: 4a8c1d00626e
+translation-of: 0923d0132041
 ---
 
 # Cazadora del sol

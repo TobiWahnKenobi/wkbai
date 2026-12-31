@@ -1,7 +1,7 @@
 ---
 title: Mejoras e investigación
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # Mejoras e investigación <!-- #upgrades-and-research -->
@@ -18,6 +18,7 @@ Las líneas de armas y armaduras de la [herrería](../buildings/blacksmith.md) t
 | Investigación | Coste | Dónde |
 |---|---|---|
 | [Arado pesado](heavy-plough.md) | 300 comida, 300 madera | [Casa de los gremios](../buildings/guildhall-stone.md) |
+| [Arnés de caballo](horse-harness.md) | 800 comida, 800 madera | [Casa de los gremios](../buildings/guildhall-stone.md) |
 | [Aserradero avanzado](advanced-sawmill.md) | 200 madera, 100 oro | [Universidad](../buildings/university.md) |
 | [Molino de viento avanzado](advanced-windmill.md) | 200 madera, 100 oro | [Universidad](../buildings/university.md) |
 | [Rotación de cultivos](crop-rotation.md) | 1000 madera, 200 oro | [Casa de los gremios](../buildings/guildhall-stone.md) |
@@ -43,7 +44,6 @@ Las líneas de armas y armaduras de la [herrería](../buildings/blacksmith.md) t
 
 | Investigación | Coste | Dónde |
 |---|---|---|
-| [Arnés de caballo](horse-harness.md) | 800 comida, 800 madera | [Casa de los gremios](../buildings/guildhall-stone.md) |
 | [Caballería andante](chivalry.md) | 200 madera, 50 oro | [Monasterio](../buildings/monastery.md), [Santo capítulo](../buildings/holy-chapter.md) |
 | [Caballería ligera: Armas con punta de acero](light-cavalry-steel-tipped-weapon.md) | 250 comida, 250 madera, 50 oro | [Herrería](../buildings/blacksmith.md) |
 | [Caballería ligera: Armas con punta de hierro](light-cavalry-iron-tipped-weapon.md) | 200 comida, 200 madera | [Herrería](../buildings/blacksmith.md) |

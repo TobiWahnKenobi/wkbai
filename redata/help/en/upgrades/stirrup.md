@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
+The second step of the heavy cavalry's weapon line at the Blacksmith (after the [Heavy Cavalry Horse Shoe](horse-shoe.md)): your heavy cavalry ([Squires](../units/mounted-spearman.md), [knights](../units/knight.md), [Battle Riders](../units/heavy-horseman.md), [Holy Warriors](../units/monastic-knight.md)) hit harder still. It is offered once your Manor has grown into a Keep.
 
 ## Researched at
 

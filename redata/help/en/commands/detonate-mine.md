@@ -22,7 +22,7 @@ Sets off the [Explosive Mine](../buildings/explosive-mine.md) your [Sapper](../u
 - **Sight:** the blast lights up 40 m around it for 5 seconds.
 - **Failure:** if the fuse can't get within 10 m of the mine, it goes out and the button comes back.
 - **Afterwards:** the sapper can lay a new mine.
-- **Counter:** an enemy sapper can [Defuse Mine](defuse-mine.md) first. If the mine is removed while the fuse runs, the fuse goes out too.
+- **Counter:** an enemy sapper can [Defuse](defuse-mine.md) it first. If the mine is removed while the fuse runs, the fuse goes out too.
 
 ## Offered by
 
