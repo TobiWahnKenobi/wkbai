@@ -1,7 +1,7 @@
 ---
 title: Sistema
 order: 50
-translation-of: 904367d98ecd
+translation-of: d8e0cf03733d
 ---
 
 # Sistema <!-- #system -->
@@ -16,7 +16,7 @@ L'interfaccia grafica con cui disegna wkbai: **Direct3D 12** (predefinito) o **V
 
 ## Lingua <!-- #language -->
 
-La lingua dei menu, dei pannelli e dei messaggi di wkbai, ognuna scritta con il proprio nome. Un clic passa alla successiva, e si vede subito. Ci sono solo le lingue incluse nel tuo wkbai: per ora le versioni pubblicate hanno solo l'inglese, e in quel caso un clic non cambia nulla.
+La lingua dei menu, dei pannelli e dei messaggi di wkbai, ognuna scritta con il proprio nome. Un clic passa alla successiva, e si vede subito. Ci sono solo le lingue incluse nel tuo wkbai.
 
 - **Anche i testi del gioco originale** (nomi, descrizioni, messaggi) vengono tradotti, se la tua copia del gioco è in inglese. I testi di una copia in un'altra lingua, e quelli delle mod, restano come sono.
 - **La [cronologia](../ui/hud/chronicle.md#timeline)**, la sua esportazione, gli annunci, il registro degli eventi delle registrazioni, i nomi dei generali IA e i [nomi, età e nemici uccisi](../mechanics/unit-history.md) delle unità seguono anch'essi la lingua.
@@ -62,5 +62,14 @@ Ha effetto dopo il riavvio.
 ## Dimensioni dell'interfaccia <!-- #interface-size -->
 
 Quanto è grande l'interfaccia di gioco (pannelli, pulsanti, testo): **Automatico** (predefinito), oppure da **100%** a **200%**. Automatico usa l'ingrandimento dello schermo quando Piena risoluzione dello schermo è attivata, altrimenti 100%. I menu si adattano sempre all'altezza della finestra. Ha effetto dopo il riavvio.
+
+## Cerca nuove versioni una volta al giorno <!-- #look-for-new-versions-once-a-day -->
+
+Disattivato finché non dici di sì: wkbai lo chiede una volta, prima del menu principale. Attivato: una volta al giorno, quando compare il menu principale, wkbai legge da GitHub un piccolo file che indica la versione più recente. Se la tua è precedente, [te lo dice il menu principale](../ui/frontend/main.md#new-versions).
+
+- **Non viene scaricato né installato nulla.** La nuova versione la prendi tu, dalla sua pagina.
+- **Che cosa vede GitHub:** l'indirizzo IP del tuo computer e il nome «wkbai», nient'altro su di te.
+- **Senza connessione** non succede nulla, e wkbai riprova al prossimo avvio.
+- **In grigio:** il tuo wkbai è arrivato senza questa funzione, per esempio da Nexus Mods, le cui regole non la consentono senza chiedere prima. In quel caso non chiede e non cerca mai.
 
 > wkbai: tutte queste impostazioni sono proprie di wkbai.

@@ -39,7 +39,7 @@ Start **wkbai** from the Start menu, or `wkbai.exe` in its folder. On the first 
 
 ### The language
 
-A wkbai that came with more than one language takes Windows' language on a new installation, if its translation is complete. Otherwise **Choose the language** comes before the main menu: click one. Those marked "Not complete: parts are in English" are still being translated. You can change it at any time in [Options > System > Language](options/system.md#language). Releases have English only so far, so they don't ask.
+A wkbai that came with more than one language takes Windows' language on a new installation, if its translation is complete. Otherwise **Choose the language** comes before the main menu: click one. Those marked "Not complete: parts are in English" are still being translated. You can change it at any time in [Options > System > Language](options/system.md#language).
 
 ### Graphics and shaders
 
@@ -64,6 +64,15 @@ You can also copy `data.bcp` (with the rest of the game's folder) into wkbai's o
 
 ## Updating wkbai
 
-Run the new version's installer and keep the folder it suggests: your settings and the game's folder stay as they are. With a zip file, unpack the new version over the old one or into a new folder. Your saves, replays, campaigns and armies stay in your own folder and are found by every version. Copy `wkconfig.json` across if you unpack into a new folder and want to keep your settings.
+wkbai has two installers for each version:
+
+- **The update** (`…-update-x64.exe`) is small: it leaves out the sounds you already have. It finds your installed wkbai by itself. If it can't update it, it says why and changes nothing.
+- **The full one** (`…-setup-x64.exe`) works for everyone. Keep the folder it suggests.
+
+Close wkbai first. Either way, your settings and the game's folder stay as they are.
+
+wkbai can [look for new versions](options/system.md#look-for-new-versions-once-a-day) and tell you in the main menu.
+
+If you got wkbai as a zip file, the update doesn't work: unpack the new version over the old one or into a new folder. Your saves, replays, campaigns and armies stay in your own folder and are found by every version. Copy `wkconfig.json` across if you unpack into a new folder and want to keep your settings.
 
 > wkbai: the original game comes with a launcher, "Game Starter.exe". wkbai doesn't need it: its main menu has all the options and the [mod manager](ui/frontend/mods.md).

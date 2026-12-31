@@ -20,3 +20,9 @@ installer.about-remove-data	Also delete wkconfig.json (your settings), a mods fo
 installer.start-menu	Start menu shortcuts
 installer.desktop	Desktop shortcut
 installer.remove-data	Also remove my settings, saves and mods
+installer.update-welcome	This brings your installed wkbai to this version:\n{installdir}\n\nYour settings, saves and mods stay as they are. Please close wkbai first.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about. Games between different versions may not be possible: everyone should update.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author.
+installer.update-none	No installed wkbai was found. This update needs one from wkbai's installer.\n\nUse the full download instead: the installer (setup) or the zip.
+installer.update-newer	The installed wkbai is newer than this update. Nothing was changed.
+installer.update-not-writable	wkbai's folder can't be written:\n{installdir}\n\nNothing was changed.
+installer.update-sounds	Some of wkbai's sound files are missing or changed in\n{installdir}\n\nThis update doesn't include them. Use the full installer (setup) instead: it keeps your settings, saves and mods. Nothing was changed.
+installer.running	wkbai or its relay is still running. Close it, then choose Retry.

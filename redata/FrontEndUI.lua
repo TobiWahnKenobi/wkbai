@@ -567,6 +567,57 @@ Screens.main = {
 		-- the language in its own name, for who can't read the present one (Options > System)
 		local language, languages = getLanguage()
 		if languages > 1 and button(language, L(20), H - L(46), L(200), L(28), nil, nil, "option/language") then FE_Open("options.system") end
+		FE_Updates.frame()
+	end,
+}
+
+-- The update check (wkbai/UpdateCheck.h): the question at the start, and the note in the main menu
+-- when a newer wkbai is out (globals: the file's main chunk is at Lua's limit of 200 locals)
+FE_Updates = { later = false }
+function FE_Updates.frame()
+	if dialog then return end
+	if not FE_Updates.later and updateQuestion() then push("updates") return end
+	local news = updateNews()
+	if not news then return end
+	local w = L(440)
+	local x, y = X(960 + 150), Y(440)
+	local lh = fontHeight(FONT_TEXT, S)
+	local lines = wrapText(FONT_TEXT, tr("update.available", "wkbai {version} is available", { version = news.version }), w - L(50))
+	if news.otherNet then
+		lines[#lines + 1] = ""
+		for _, line in ipairs(wrapText(FONT_TEXT, tr("update.other-net", "It can't play online with older versions: everyone in a game needs it."), w - L(50))) do lines[#lines + 1] = line end
+	end
+	local buttons = {}
+	if news.nexus then buttons[#buttons + 1] = { tr("update.open-nexus", "Open the Nexus page"), function() openUpdatePage(true) end } end
+	if news.github then buttons[#buttons + 1] = { tr("update.open-github", "Open the GitHub page"), function() openUpdatePage(false) end } end
+	buttons[#buttons + 1] = { tr("update.skip", "Skip this version"), skipUpdate }
+	local bh, pitch = L(34), L(46)
+	panel(x, y, w, L(20) + #lines * lh + L(16) + #buttons * pitch + L(8), true)
+	for i, line in ipairs(lines) do centredText(FONT_TEXT, line, x, y + L(20) + (i - 1) * lh, w, lh, WHITE) end
+	for i, b in ipairs(buttons) do
+		if button(b[1], x + L(50), y + L(20) + #lines * lh + L(16) + (i - 1) * pitch, w - L(100), bh) then b[2]() return end
+	end
+end
+
+-- (Esc: asked again at the next start)
+Screens.updates = {
+	background = sunsetBackground,
+	help = "main",
+	onEscape = function() FE_Updates.later = true; pop() end,
+	draw = function()
+		title(tr("update.title", "New versions"))
+		local w = L(760)
+		local x, y = (W - w) / 2, Y(260)
+		local lh = fontHeight(FONT_TEXT, S)
+		local lines = wrapText(FONT_TEXT, tr("update.question", "Should wkbai look for new versions once a day?\n\nIt then reads one small file from GitHub, which sees your IP address, as with any web page. Nothing else about you is sent, and nothing is downloaded or installed: when a new version is out, the main menu tells you.\n\nYou can change this at any time in the options, under System."), w - L(80))
+		local h = L(30) + #lines * lh + L(30) + L(44) + L(34)
+		panel(x, y, w, h, true)
+		for i, line in ipairs(lines) do centredText(FONT_TEXT, line, x, y + L(30) + (i - 1) * lh, w, lh, WHITE) end
+		local bw, by = L(280), y + h - L(34) - L(44)
+		local answer
+		if button(tr("update.yes", "Yes, once a day"), W / 2 - bw - L(20), by, bw, L(44)) then answer = true end
+		if button(tr("update.no", "No"), W / 2 + L(20), by, bw, L(44)) then answer = false end
+		if answer ~= nil then answerUpdateQuestion(answer); pop() end
 	end,
 }
 

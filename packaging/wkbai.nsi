@@ -26,6 +26,11 @@
 ; Silent install (tests): setup.exe /S [/LANG=<code, as "de">] [/GAMEDIR=<game folder>] /D=<install folder>
 ; (/D last). /LANG= skips the question for the language in an ordinary install as well.
 ; Silent uninstall: uninstall.exe /S [/REMOVEUSERDATA]
+;
+; With /DUPDATE it is the update instead: no pages for the folders, no sounds that are the same since
+; 0.9.0. It takes the installed wkbai's folder from the uninstall entry, and changes nothing (exit
+; code) when there is none (3), it is newer (4), the folder can't be written (5), wkbai or its relay
+; still runs (6, both installers) or a sound is missing (7).
 
 !macro _NeedDefine NAME
   !ifndef ${NAME}
@@ -47,7 +52,12 @@
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+!ifdef QUICK
+  SetCompressor zlib
+!else
+  SetCompressor /SOLID lzma
+!endif
+AllowSkipFiles off  ; (a file that can't be written: retry or cancel, never a mix of versions)
 Name "${APPNAME} ${VERSION_TEXT}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
@@ -58,7 +68,11 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "ProductVersion" "${VERSION_TEXT}"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "FileDescription" "${APPNAME} ${VERSION_TEXT} setup"
+!ifdef UPDATE
+  VIAddVersionKey "FileDescription" "${APPNAME} ${VERSION_TEXT} update"
+!else
+  VIAddVersionKey "FileDescription" "${APPNAME} ${VERSION_TEXT} setup"
+!endif
 VIAddVersionKey "LegalCopyright" "wkbre2 (C) 2021 AdrienTD; wkbai (C) 2026 TobiWahnKenobi. GPL-3.0. Not affiliated with the rights holders of Warrior Kings."
 
 !include "MUI2.nsh"
@@ -66,6 +80,7 @@ VIAddVersionKey "LegalCopyright" "wkbre2 (C) 2021 AdrienTD; wkbai (C) 2026 TobiW
 !include "x64.nsh"
 !include "WinVer.nsh"
 !include "FileFunc.nsh"
+!include "WordFunc.nsh"
 !include "StrFunc.nsh"
 ${StrStr}
 ${StrRep}
@@ -81,6 +96,10 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "${APPNAME} ${VERSION_TEXT}"
+!ifdef UPDATE
+!define MUI_WELCOMEPAGE_TEXT "$(I_update_welcome)"
+!insertmacro MUI_PAGE_WELCOME
+!else
 !define MUI_WELCOMEPAGE_TEXT "$(I_welcome)"
 !insertmacro MUI_PAGE_WELCOME
 
@@ -104,6 +123,7 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
 !insertmacro MUI_PAGE_DIRECTORY
 
 !insertmacro MUI_PAGE_COMPONENTS
+!endif
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\wkbai.exe"
@@ -135,6 +155,114 @@ Var HasConfig  ; 1: wkconfig.json is already there (an update): it and its game 
   !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
   !insertmacro MUI_RESERVEFILE_LANGDLL
 !endif
+
+; ---- before anything is changed ----
+
+; asks to close wkbai and its relay until neither runs (Windows locks a running exe); cancelled, or
+; a silent install: ends with exit code 6
+Function CheckNotRunning
+  Push $0
+  Push $1
+  again:
+  StrCpy $1 0
+  ${If} ${FileExists} "$INSTDIR\wkbai.exe"
+    ClearErrors
+    FileOpen $0 "$INSTDIR\wkbai.exe" a
+    ${If} ${Errors}
+      StrCpy $1 1
+    ${Else}
+      FileClose $0
+    ${EndIf}
+  ${EndIf}
+  ${If} ${FileExists} "$INSTDIR\wkbai-relay.exe"
+    ClearErrors
+    FileOpen $0 "$INSTDIR\wkbai-relay.exe" a
+    ${If} ${Errors}
+      StrCpy $1 1
+    ${Else}
+      FileClose $0
+    ${EndIf}
+  ${EndIf}
+  ${If} $1 == 1
+    MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "$(I_running)" /SD IDCANCEL IDRETRY again
+    SetErrorLevel 6
+    Quit
+  ${EndIf}
+  ClearErrors
+  Pop $1
+  Pop $0
+FunctionEnd
+
+!ifdef UPDATE
+Var FileMissing
+
+; $FileMissing = the file, unless it is there with this size
+!macro CheckFile PATH SIZE
+  Push "${PATH}"
+  Push ${SIZE}
+  Call CheckFileSize
+!macroend
+Function CheckFileSize
+  Exch $1  ; the size
+  Exch
+  Exch $0  ; the file
+  Push $2
+  Push $3
+  StrCpy $3 -1
+  ${If} ${FileExists} "$0"
+    ClearErrors
+    FileOpen $2 $0 r
+    ${IfNot} ${Errors}
+      FileSeek $2 0 END $3
+      FileClose $2
+    ${EndIf}
+  ${EndIf}
+  ${If} $3 != $1
+    StrCpy $FileMissing $0
+  ${EndIf}
+  Pop $3
+  Pop $2
+  Pop $0
+  Pop $1
+FunctionEnd
+
+!macro StopUpdate CODE TEXT
+  MessageBox MB_ICONSTOP|MB_OK "${TEXT}" /SD IDOK
+  SetErrorLevel ${CODE}
+  Quit
+!macroend
+
+; the installed wkbai: $INSTDIR; ends when it can't be updated
+Function FindInstalled
+  ReadRegStr $INSTDIR HKCU "${UNINSTKEY}" "InstallLocation"
+  ${If} $INSTDIR == ""
+  ${OrIfNot} ${FileExists} "$INSTDIR\wkbai.exe"
+  ${OrIfNot} ${FileExists} "$INSTDIR\uninstall.exe"
+  ${OrIf} ${FileExists} "$INSTDIR\data.bcp"
+    !insertmacro StopUpdate 3 "$(I_update_none)"
+  ${EndIf}
+  ; "0.9.2 (prerelease)": the number before the space
+  ReadRegStr $0 HKCU "${UNINSTKEY}" "DisplayVersion"
+  ${WordFind} $0 " " "+1" $0
+  ${VersionCompare} $0 "${VERSION}" $1
+  ${If} $1 == 1
+    !insertmacro StopUpdate 4 "$(I_update_newer)"
+  ${EndIf}
+  ClearErrors
+  FileOpen $0 "$INSTDIR\wkbai-update.tmp" w
+  ${If} ${Errors}
+    !insertmacro StopUpdate 5 "$(I_update_not_writable)"
+  ${EndIf}
+  FileClose $0
+  Delete "$INSTDIR\wkbai-update.tmp"
+  StrCpy $FileMissing ""
+  !include "${STAGE}\..\update-check.nsh"
+  ${If} $FileMissing != ""
+    !insertmacro StopUpdate 7 "$(I_update_sounds)"
+  ${EndIf}
+  StrCpy $HasConfig 1
+FunctionEnd
+!else
 
 ; ---- the game's folder ----
 
@@ -238,6 +366,8 @@ Function InstallDirLeave
   ${EndIf}
 FunctionEnd
 
+!endif  ; UPDATE
+
 ; writes $R0 to the open file $R1 as UTF-8 (wkconfig.json is UTF-8; FileWrite would write ANSI)
 Function WriteUtf8
   Push $R2
@@ -280,6 +410,10 @@ Function .onInit
     MessageBox MB_ICONSTOP|MB_OK "$(I_needs_windows_10)" /SD IDOK
     Abort
   ${EndIf}
+!ifdef UPDATE
+  Call FindInstalled
+  Call CheckNotRunning
+!else
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/GAMEDIR=" $1
@@ -300,12 +434,20 @@ Function .onInit
       StrCpy $GameDir ""
     ${EndIf}
   ${EndIf}
+!endif
 FunctionEnd
 
 Section "wkbai" SecMain
   SectionIn RO
-  ; the files, folder by folder (make_installer.py's list)
+  Call CheckNotRunning
+  ; the files of earlier releases that this one doesn't have, then its own, folder by folder
+  ; (make_installer.py's lists)
+  !include "${STAGE}\..\dropped-files.nsh"
+!ifdef UPDATE
+  !include "${STAGE}\..\update-files.nsh"
+!else
   !include "${STAGE}\..\install-files.nsh"
+!endif
 
   ; wkconfig.json: only on a first install; an update keeps the player's settings
   ; (with no game folder too: "." as wkbai's own default, it then looks for Steam's at its start)
@@ -355,6 +497,9 @@ Section "wkbai" SecMain
   WriteRegDWORD HKCU "${UNINSTKEY}" "EstimatedSize" $0
 SectionEnd
 
+!ifdef UPDATE
+; (the shortcuts there are stay as they are)
+!else
 Section "$(I_start_menu)" SecStartMenu
   ; the shortcut's working folder is $INSTDIR (SetOutPath), where wkbai finds wkconfig.json
   SetOutPath "$INSTDIR"
@@ -383,6 +528,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} "$(I_about_start_menu)"
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "$(I_about_desktop)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
+!endif  ; UPDATE
 
 ; ---- uninstall ----
 

@@ -3,6 +3,7 @@
 // Licensed under the GNU General Public License 3
 
 #include "QuickStartMenu.h"
+#include "../UpdateCheck.h"
 #include "../Localization.h"
 #include "../MapFolder.h"
 #include "../NetMaps.h"
@@ -147,6 +148,7 @@ QuickStartMenu::~QuickStartMenu()
 {
 	netDeinit();
 	Matchmaking::get().shutdown();
+	UpdateCheck::Shutdown();
 	closeDiscordRPC();
 }
 

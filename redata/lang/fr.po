@@ -7063,6 +7063,12 @@ msgstr "Supprimer aussi mes paramètres, sauvegardes et mods"
 
 #: packaging/installer-texts.tsv
 #, machine
+msgctxt "installer.running"
+msgid "wkbai or its relay is still running. Close it, then choose Retry."
+msgstr "wkbai ou son relais est encore en cours d'exécution. Fermez-le, puis choisissez Réessayer."
+
+#: packaging/installer-texts.tsv
+#, machine
 msgctxt "installer.show-readme"
 msgid "Show the README"
 msgstr "Afficher le README (anglais)"
@@ -7078,6 +7084,36 @@ msgstr "Code source de wkbai (GitHub)"
 msgctxt "installer.start-menu"
 msgid "Start menu shortcuts"
 msgstr "Raccourcis du menu Démarrer"
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-newer"
+msgid "The installed wkbai is newer than this update. Nothing was changed."
+msgstr "Le wkbai installé est plus récent que cette mise à jour. Rien n'a été modifié."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-none"
+msgid "No installed wkbai was found. This update needs one from wkbai's installer.\n\nUse the full download instead: the installer (setup) or the zip."
+msgstr "Aucun wkbai installé n'a été trouvé. Cette mise à jour a besoin d'un wkbai installé par son programme d'installation.\n\nPrenez plutôt le téléchargement complet : le programme d'installation (setup) ou le zip."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-not-writable"
+msgid "wkbai's folder can't be written:\n{installdir}\n\nNothing was changed."
+msgstr "Impossible d'écrire dans le dossier de wkbai :\n{installdir}\n\nRien n'a été modifié."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-sounds"
+msgid "Some of wkbai's sound files are missing or changed in\n{installdir}\n\nThis update doesn't include them. Use the full installer (setup) instead: it keeps your settings, saves and mods. Nothing was changed."
+msgstr "Des fichiers sonores de wkbai manquent ou ont été modifiés dans\n{installdir}\n\nCette mise à jour ne les contient pas. Prenez plutôt le programme d'installation complet (setup) : il garde vos réglages, sauvegardes et mods. Rien n'a été modifié."
+
+#: packaging/installer-texts.tsv
+#, machine
+msgctxt "installer.update-welcome"
+msgid "This brings your installed wkbai to this version:\n{installdir}\n\nYour settings, saves and mods stay as they are. Please close wkbai first.\n\nTHIS IS A PRERELEASE: a test version. Expect bugs; keep backups of saves you care about. Games between different versions may not be possible: everyone should update.\n\nwkbai is an independent fan project. It is not affiliated with, endorsed by or connected to Black Cactus or the makers, publishers or rights holders of Warrior Kings and Warrior Kings: Battles, nor to wkbre2's author."
+msgstr "Cette mise à jour amène votre wkbai installé à cette version :\n{installdir}\n\nVos réglages, sauvegardes et mods restent tels quels. Fermez d'abord wkbai.\n\nCECI EST UNE PRÉVERSION, destinée aux tests. Attendez-vous à des bogues et gardez une copie des sauvegardes auxquelles vous tenez. Il se peut que des versions différentes ne puissent pas jouer ensemble : tout le monde devrait faire la mise à jour.\n\nwkbai est un projet de fans indépendant. Il n'est ni affilié à Black Cactus, aux créateurs, éditeurs ou ayants droit de Warrior Kings et de Warrior Kings: Battles ou à l'auteur de wkbre2, ni approuvé par eux, et n'a aucun lien avec eux."
 
 #: packaging/installer-texts.tsv
 #, machine
@@ -9813,6 +9849,12 @@ msgstr "Brouillard : fin (opaque)"
 
 #: the options and keys
 #, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Bancs de brouillard (types de brouillard)"
+
+#: the options and keys
+#, machine
 msgctxt "option.fogNear"
 msgid "Fog near"
 msgstr "Brouillard : début"
@@ -10620,6 +10662,12 @@ msgstr "Taille de l'interface"
 msgctxt "option.uiScale=Automatic"
 msgid "Automatic"
 msgstr "Automatique"
+
+#: the options and keys
+#, machine
+msgctxt "option.updateCheck"
+msgid "Look for new versions once a day"
+msgstr "Chercher les nouvelles versions une fois par jour"
 
 #: the options and keys
 #, machine
@@ -12221,6 +12269,60 @@ msgstr "{player} : {unit} ({n})"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "Fertilité {percent} %"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.available"
+msgid "wkbai {version} is available"
+msgstr "wkbai {version} est disponible"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.no"
+msgid "No"
+msgstr "Non"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-github"
+msgid "Open the GitHub page"
+msgstr "Ouvrir la page GitHub"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.open-nexus"
+msgid "Open the Nexus page"
+msgstr "Ouvrir la page Nexus"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.other-net"
+msgid "It can't play online with older versions: everyone in a game needs it."
+msgstr "Elle ne peut pas jouer en ligne avec les versions plus anciennes : tous les joueurs d'une partie en ont besoin."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.question"
+msgid "Should wkbai look for new versions once a day?\n\nIt then reads one small file from GitHub, which sees your IP address, as with any web page. Nothing else about you is sent, and nothing is downloaded or installed: when a new version is out, the main menu tells you.\n\nYou can change this at any time in the options, under System."
+msgstr "wkbai doit-il chercher les nouvelles versions une fois par jour ?\n\nIl lit alors sur GitHub un petit fichier ; GitHub voit votre adresse IP, comme toute page web. Rien d'autre n'est envoyé sur vous, et rien n'est téléchargé ni installé : quand une nouvelle version sort, le menu principal vous le dit.\n\nVous pouvez changer cela à tout moment dans les options, sous Système."
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.skip"
+msgid "Skip this version"
+msgstr "Ignorer cette version"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.title"
+msgid "New versions"
+msgstr "Nouvelles versions"
+
+#: redata/FrontEndUI.lua
+#, machine
+msgctxt "update.yes"
+msgid "Yes, once a day"
+msgstr "Oui, chaque jour"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp

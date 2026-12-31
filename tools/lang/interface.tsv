@@ -111,6 +111,7 @@ option.dynamicGIStrength	Bounced light strength
 option.emissiveLightStrength	Window light strength (Ultra)
 option.nightLightDistance	Night light distance
 option.airFog	Weather haze (air fog)
+option.fogMap	Fog banks (kinds of fog)
 option.ssReflections	Screen-space water reflections
 option.rtReflections	Ray-traced water reflections
 option.cloudReflections	Clouds in the water
@@ -277,6 +278,7 @@ option.showFps	Show FPS
 option.dpiAware	Full display resolution (high DPI)
 option.uiScale	Interface size
 option.uiScale=Automatic	Automatic
+option.updateCheck	Look for new versions once a day
 option.showHeroNames	Show hero names
 option.showUnitNamesOnHover	Show unit names on hover
 option.timelineChronicle	Timeline (F7) told as a chronicle

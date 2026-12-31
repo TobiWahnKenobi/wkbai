@@ -3,6 +3,14 @@ dist/wkbai-<version>[-prerelease]-setup-x64.exe, and the source of the same comm
 dist/wkbai-<version>[-prerelease]-source.zip (git archive), to publish beside it: the GPL's source
 offer then needs no GitHub release or tag.
 
+And a small one, dist/wkbai-<version>[-prerelease]-update-x64.exe, for who has wkbai from an
+installer already: the same without the sounds that are unchanged since 0.9.0
+(packaging/releases/sounds.txt: size, SHA-256, path), which it checks are there. A new or changed
+sound is in it, so one update fits every version since 0.9.0.
+
+packaging/releases/files.txt has every file a release ever had: both installers delete the ones this
+release no longer has. --record adds this release's files to it (commit that with the release).
+
 The installer holds the same files as tools/package.py's release zip (collect(): the exe, its DLLs,
 the relay, redata, the HTML manual, LICENSE, README.md, THIRD-PARTY-NOTICES.md, licenses/ and SOURCE.txt), plus the
 Microsoft C++ runtime DLLs wkbai.exe needs (app-local, from Visual Studio's redistributable
@@ -13,9 +21,14 @@ the commit that was built (push it before publishing), or at --tag, a git tag on
 script warns when HEAD has uncommitted changes.
 
 Usage: python -I packaging/make_installer.py [--build <build>/wkbai/RelWithDebInfo] [--tag v0.9.0]
-       [--out dist] [--makensis <path to makensis.exe>] [--trial-languages de,ru]
+       [--out dist] [--makensis <path to makensis.exe>] [--trial-languages de,ru] [--record]
+       [--updates] [--quick]
+
+--updates: with the update check (wkbai/UpdateCheck.h), for GitHub: "-github" in the names. Nexus
+Mods doesn't allow it in its files unless their staff said yes: leave it out there.
 """
 import argparse
+import hashlib
 import importlib.util
 import os
 import re
@@ -26,6 +39,7 @@ sys.dont_write_bytecode = True  # (no tools/__pycache__ from loading package.py)
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+RELEASES = ROOT / 'packaging' / 'releases'
 
 # the Microsoft C++ runtime: app-local DLLs, redistributable under Visual Studio's licence
 # (its redist.txt); wkbai.exe and its vcpkg DLLs link it dynamically (x64-windows triplet)
@@ -158,6 +172,32 @@ def nsis_list(stage, files):
     return '\n'.join(install) + '\n', '\n'.join(uninstall) + '\n'
 
 
+def nsis_path(arc):
+    return '$INSTDIR\\' + arc.replace('/', '\\').replace('$', '$$')
+
+
+def unchanged_sounds(stage, staged):
+    """{path: size} of the sounds every release since 0.9.0 has and this one too, byte for byte."""
+    out = {}
+    names = set(staged)
+    for line in (RELEASES / 'sounds.txt').read_text(encoding='utf-8').splitlines():
+        digest, size, arc = line.split(' ', 2)
+        if arc in names and hashlib.sha256((stage / arc).read_bytes()).hexdigest() == digest:
+            out[arc] = int(size)
+    return out
+
+
+def dropped_files(staged):
+    """The files earlier releases had and this one doesn't (names as Windows compares them)."""
+    now = {arc.lower() for arc in staged}
+    dropped = [arc for arc in (RELEASES / 'files.txt').read_text(encoding='utf-8').splitlines() if arc and arc.lower() not in now]
+    for arc in dropped:  # (never a path out of the folder, the settings or the player's mods)
+        parts = arc.lower().split('/')
+        if '..' in parts or ':' in arc or arc.startswith('/') or '\\' in arc or parts[0] in ('mods', 'wkconfig.json', 'uninstall.exe'):
+            sys.exit(f'packaging/releases/files.txt: {arc} is not a file of a release')
+    return dropped
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--build', type=Path, default=ROOT / 'build' / 'wkbai' / 'RelWithDebInfo')
@@ -166,13 +206,16 @@ def main():
     ap.add_argument('--makensis')
     ap.add_argument('--no-shaders', action='store_true', help='a trial without the compiled shaders (tools/ship_shaders.py)')
     ap.add_argument('--trial-languages', help='a trial with these languages (codes with commas), complete or not; never for a release')
+    ap.add_argument('--updates', action='store_true', help='with the update check (not for Nexus Mods)')
+    ap.add_argument('--quick', action='store_true', help='packed fast and large, to try the installers; never for a release')
+    ap.add_argument('--record', action='store_true', help='add this release\'s files to packaging/releases/files.txt')
     args = ap.parse_args()
 
     ver, ver_text = version()
     makensis = find_makensis(args.makensis)
     package = load_package()
     release = package.collect(args.build.resolve(), args.tag,
-                              args.trial_languages.split(',') if args.trial_languages else None)
+                              args.trial_languages.split(',') if args.trial_languages else None, args.updates)
     if not release['shaders'] and not args.no_shaders:
         sys.exit('no checked shaders of this exe beside it: run tools/ship_shaders.py on this build first (--no-shaders for a trial)')
     commit = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'unknown'
@@ -206,21 +249,38 @@ def main():
 
     shutil.copy2(ROOT / 'wkbai' / 'icon.ico', work / 'wkbai.ico')
     install, uninstall = nsis_list(stage, staged)
+    sounds = unchanged_sounds(stage, staged)
+    dropped = dropped_files(staged)
     (work / 'install-files.nsh').write_text(install, encoding='utf-8-sig')
     (work / 'uninstall-files.nsh').write_text(uninstall, encoding='utf-8-sig')
+    (work / 'update-files.nsh').write_text(nsis_list(stage, [arc for arc in staged if arc not in sounds])[0], encoding='utf-8-sig')
+    (work / 'update-check.nsh').write_text(''.join(
+        f'!insertmacro CheckFile "{nsis_path(arc)}" {size}\n' for arc, size in sorted(sounds.items())), encoding='utf-8-sig')
+    (work / 'dropped-files.nsh').write_text(''.join(f'Delete "{nsis_path(arc)}"\n' for arc in dropped), encoding='utf-8-sig')
 
     (work / 'languages.nsh').write_text(nsis_languages(release['languages']), encoding='utf-8-sig')
 
     suffix = '-prerelease' if 'prerelease' in ver_text else ''
-    out = args.out.resolve() / f'wkbai-{ver}{suffix}-setup-x64{"-trial" if args.trial_languages else ""}.exe'
-    cmd = [str(makensis), '/V2', '/INPUTCHARSET', 'UTF8',
-           f'/DVERSION={ver}', f'/DVERSION_TEXT={ver_text}', f'/DREF={ref}', f'/DCOMMIT={commit}',
-           f'/DSTAGE={stage}', f'/DOUTFILE={out}', str(ROOT / 'packaging' / 'wkbai.nsi')]
-    r = subprocess.run(cmd)
-    if r.returncode:
-        sys.exit(f'makensis failed ({r.returncode})')
-    print(f'{out}: {len(staged)} files, {out.stat().st_size / 1e6:.1f} MB, commit {commit[:12]}'
-          + (' (with local changes: not for release)' if release['dirty'] else ''))
+    runs = []  # (both at once: each packs with one thread)
+    for kind, count, more in (('setup', len(staged), []), ('update', len(staged) - len(sounds), ['/DUPDATE'])):
+        out = args.out.resolve() / f'wkbai-{ver}{suffix}{"-github" if args.updates else ""}-{kind}-x64{"-trial" if args.trial_languages or args.quick else ""}.exe'
+        cmd = [str(makensis), '/V2', '/INPUTCHARSET', 'UTF8',
+               f'/DVERSION={ver}', f'/DVERSION_TEXT={ver_text}', f'/DREF={ref}', f'/DCOMMIT={commit}',
+               f'/DSTAGE={stage}', f'/DOUTFILE={out}', *more, *(['/DQUICK'] if args.quick else []), str(ROOT / 'packaging' / 'wkbai.nsi')]
+        runs.append((out, count, subprocess.Popen(cmd)))
+    codes = [run.wait() for _, _, run in runs]
+    if any(codes):
+        sys.exit(f'makensis failed {codes}')
+    for out, count, _ in runs:
+        print(f'{out}: {count} files, {out.stat().st_size / 1e6:.1f} MB, commit {commit[:12]}'
+              + (' (with local changes: not for release)' if release['dirty'] else ''))
+    print(f'{len(sounds)} unchanged sounds are not in the update; {len(dropped)} files of earlier releases are deleted: {dropped[:5]}')
+    if args.record:
+        files = RELEASES / 'files.txt'
+        every = {arc.lower(): arc for arc in files.read_text(encoding='utf-8').splitlines() if arc}
+        every.update({arc.lower(): arc for arc in staged})
+        files.write_text('\n'.join(sorted(every.values())) + '\n', encoding='utf-8', newline='\n')
+        print(f'{files}: {len(every)} files; commit it')
 
     src = args.out.resolve() / f'wkbai-{ver}{suffix}-source.zip'
     subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=zip', f'--prefix=wkbai-{ver}{suffix}-source/',

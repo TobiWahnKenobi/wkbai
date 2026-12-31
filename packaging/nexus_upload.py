@@ -89,6 +89,8 @@ def main():
         sys.exit('--updates: the file\'s number, such as 11')
     if args.keep_old and not args.updates:
         sys.exit('--keep-old: only with --updates')
+    if '-github' in args.file.name:
+        sys.exit(f'{args.file.name} has the update check: Nexus Mods doesn\'t allow it unless their staff said yes; take the one without "-github"')
     size = args.file.stat().st_size
     with open(args.file, 'rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
