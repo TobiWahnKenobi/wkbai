@@ -1,7 +1,7 @@
 ---
 title: Onglet « Paramètres »
 order: 20
-translation-of: 4de1e44b4c17
+translation-of: cb2c864ecf49
 ---
 
 # Onglet « Paramètres » <!-- #settings-tab -->
@@ -69,9 +69,9 @@ Quand des équipes sont choisies dans l'onglet « Joueurs », les coéquipiers
 
 ## Commencer en pause <!-- #start-paused -->
 
-Propre à wkbai, désactivé au départ, en solo seulement. Activé : une nouvelle partie attend une fois chargée, et l'écran affiche « La partie est en pause. Appuyez sur P pour commencer. » (avec votre propre [touche de pause](../../../controls/keys.md#game), si vous l'avez changée). Tant que vous n'appuyez pas sur la touche, l'IA, les unités, la météo et l'horloge sont à l'arrêt. En attendant, vous pouvez regarder autour de vous et donner des ordres ; vos unités se mettent en route dès que la partie commence.
+Propre à wkbai, désactivé au départ, en solo seulement. Activé : la partie attend une fois chargée, et l'écran affiche « La partie est en pause. Appuyez sur P pour commencer. » (avec votre propre [touche de pause](../../../controls/keys.md#game), si vous l'avez changée). Tant que vous n'appuyez pas sur la touche, l'IA, les unités, la météo et l'horloge sont à l'arrêt. En attendant, vous pouvez regarder autour de vous et donner des ordres ; vos unités se mettent en route dès que la partie commence.
 
-C'est un seul réglage pour les escarmouches et la [campagne](../campaign-map.md#start-paused), gardé aussitôt pour toutes les parties suivantes ; un niveau recommencé attend lui aussi. Les sauvegardes, les enregistrements et les tutoriels commencent comme d'habitude.
+C'est un seul réglage pour toutes les parties en solo : les escarmouches, la [campagne](../campaign-map.md#start-paused), les [didacticiels](../tutorial.md#start-paused), les [sauvegardes et les enregistrements](../load.md#start-paused), et un niveau recommencé. Il figure sur chacun de ces écrans et il est gardé aussitôt pour toutes les parties suivantes. Les parties multijoueur, les courts niveaux cinématiques d'une campagne et l'éditeur de cartes n'attendent jamais.
 
 ## Pièce du roi <!-- #king-piece -->
 

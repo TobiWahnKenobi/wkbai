@@ -1,7 +1,7 @@
 ---
 title: Tutorials
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # Tutorials <!-- #tutorials -->
@@ -29,6 +29,10 @@ Soldaten ausbilden und in den Kampf führen.
 ## Militär: Fortgeschritten <!-- #advanced-military -->
 
 Mehr über die Kriegführung: größere Armeen und wie du sie einsetzt.
+
+## Pausiert starten <!-- #start-paused -->
+
+Der Schalter über „Zurück“, am Anfang aus. Ein: Eine Lektion wartet nach dem Laden, bis du die Pausetaste (P) drückst. Es ist derselbe Schalter wie in der Gefechtslobby, siehe [Pausiert starten](skirmish/settings.md#start-paused).
 
 ## Zurück <!-- #back -->
 

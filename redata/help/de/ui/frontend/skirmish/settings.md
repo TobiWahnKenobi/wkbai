@@ -1,7 +1,7 @@
 ---
 title: Reiter „Einstellungen“
 order: 20
-translation-of: 4de1e44b4c17
+translation-of: cb2c864ecf49
 ---
 
 # Reiter „Einstellungen“ <!-- #settings-tab -->
@@ -69,9 +69,9 @@ Sind im Reiter „Spieler“ Teams gewählt, beginnen Mitspieler eines Teams an 
 
 ## Pausiert starten <!-- #start-paused -->
 
-Eine Einstellung von wkbai, am Anfang aus, nur im Einzelspielermodus. Ein: Ein neues Spiel wartet, sobald es geladen ist, und auf dem Bildschirm steht „Das Spiel ist pausiert. Zum Starten P drücken.“ (mit deiner eigenen [Pausetaste](../../../controls/keys.md#game), wenn du sie geändert hast). Bis du die Taste drückst, stehen KI, Einheiten, Wetter und Uhr still. Du kannst dich inzwischen umsehen und Befehle geben; deine Einheiten ziehen los, sobald das Spiel beginnt.
+Eine Einstellung von wkbai, am Anfang aus, nur im Einzelspielermodus. Ein: Ein Spiel wartet, sobald es geladen ist, und auf dem Bildschirm steht „Das Spiel ist pausiert. Zum Starten P drücken.“ (mit deiner eigenen [Pausetaste](../../../controls/keys.md#game), wenn du sie geändert hast). Bis du die Taste drückst, stehen KI, Einheiten, Wetter und Uhr still. Du kannst dich inzwischen umsehen und Befehle geben; deine Einheiten ziehen los, sobald das Spiel beginnt.
 
-Es ist ein gemeinsamer Schalter für Gefechte und die [Kampagne](../campaign-map.md#start-paused), er bleibt sofort für alle weiteren Spiele gespeichert, und auch ein neu gestartetes Level wartet wieder. Spielstände, Aufzeichnungen und Tutorials beginnen wie immer.
+Es ist ein gemeinsamer Schalter für alle Einzelspielerspiele: Gefechte, die [Kampagne](../campaign-map.md#start-paused), die [Tutorials](../tutorial.md#start-paused), [Spielstände und Aufzeichnungen](../load.md#start-paused) und ein neu gestartetes Level. Er steht auf jeder dieser Seiten und bleibt sofort für alle weiteren Spiele gespeichert. Mehrspielerspiele, die kurzen Filmlevel einer Kampagne und der Karteneditor warten nie.
 
 ## Königsfigur <!-- #king-piece -->
 

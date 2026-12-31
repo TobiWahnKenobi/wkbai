@@ -1,7 +1,7 @@
 ---
 title: Pestaña Ajustes
 order: 20
-translation-of: 4de1e44b4c17
+translation-of: cb2c864ecf49
 ---
 
 # Pestaña Ajustes <!-- #settings-tab -->
@@ -69,9 +69,9 @@ Si has elegido equipos en la pestaña Jugadores, los compañeros de equipo empie
 
 ## Empezar en pausa <!-- #start-paused -->
 
-Propio de wkbai, desactivado al principio, solo en un jugador. Activado: una partida nueva espera una vez cargada, y en la pantalla se lee «La partida está en pausa. Pulsa P para empezar.» (con tu propia [tecla de pausa](../../../controls/keys.md#game), si la has cambiado). Hasta que pulses la tecla, la IA, las unidades, el tiempo y el reloj están parados. Mientras tanto puedes mirar a tu alrededor y dar órdenes; tus unidades se ponen en marcha en cuanto empieza la partida.
+Propio de wkbai, desactivado al principio, solo en un jugador. Activado: la partida espera una vez cargada, y en la pantalla se lee «La partida está en pausa. Pulsa P para empezar.» (con tu propia [tecla de pausa](../../../controls/keys.md#game), si la has cambiado). Hasta que pulses la tecla, la IA, las unidades, el tiempo y el reloj están parados. Mientras tanto puedes mirar a tu alrededor y dar órdenes; tus unidades se ponen en marcha en cuanto empieza la partida.
 
-Es un solo ajuste para las escaramuzas y la [campaña](../campaign-map.md#start-paused), se guarda al momento para todas las partidas siguientes, y un nivel reiniciado también vuelve a esperar. Las partidas guardadas, las grabaciones y los tutoriales empiezan como siempre.
+Es un solo ajuste para todas las partidas de un jugador: las escaramuzas, la [campaña](../campaign-map.md#start-paused), los [tutoriales](../tutorial.md#start-paused), las [partidas guardadas y las grabaciones](../load.md#start-paused) y un nivel reiniciado. Está en cada una de esas pantallas y se guarda al momento para todas las partidas siguientes. Las partidas multijugador, los breves niveles cinemáticos de una campaña y el editor de mapas no esperan nunca.
 
 ## Pieza del rey <!-- #king-piece -->
 

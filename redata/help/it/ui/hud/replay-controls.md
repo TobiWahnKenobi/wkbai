@@ -1,7 +1,7 @@
 ---
 title: Comandi della registrazione
 order: 100
-translation-of: 6096666dc6a9
+translation-of: 457ac40b6cd2
 ---
 
 # Comandi della registrazione <!-- #replay-controls -->
@@ -14,7 +14,7 @@ Una partita registrata si rivede nella normale schermata di gioco, con una barra
 
 Da sinistra a destra:
 
-- **Riproduci / pausa** (**P**).
+- **Riproduci / pausa** (**P**). Avvia anche una registrazione [iniziata in pausa](../frontend/load.md#start-paused).
 - **Le velocità** 0,5x, 1x, 2x, 4x, 8x e 16x; quella in uso è illuminata. **+** e **−** del tastierino numerico le scorrono.
 - **«>> 1:00»** salta avanti di un minuto.
 - **Registro** apre il [registro degli eventi](#the-event-log) (**L**).
