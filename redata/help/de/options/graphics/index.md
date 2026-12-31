@@ -1,7 +1,7 @@
 ---
 title: Grafik
 order: 10
-translation-of: 2a3079236278
+translation-of: 878012fd0942
 ---
 
 # Grafik <!-- #graphics -->
@@ -29,7 +29,7 @@ Die meisten eigenen Effekte von wkbai (volumetrische Wolken, das neue Wasser, Gr
 
 Die folgenden Bildzeiten wurden bei 1920 x 1080 auf einer Radeon RX 6900 XT gemessen; eine langsamere Grafikkarte braucht länger, aber im selben Verhältnis.
 
-- **Wolkenqualität** Hoch oder Ultra: bis zu etwa 2,5 ms pro Bild mehr als Mittel, wenn viel Himmel zu sehen ist. Der größte Einzelposten.
+- **Wolkenqualität** Hoch oder Ultra: Mit vielen Wolken im Blick brauchen der Himmel und seine Wolken etwa 3 ms pro Bild auf Hoch und 4 ms auf Ultra, gegenüber 1 ms auf Niedrig (gemessen bei 1280 x 720; ein größeres Bild kostet mehr). Einer der größten Posten.
 - **Wasser** und **Wasserfälle:** etwa 0,6 ms pro Bild bei Hoch und 0,9 ms bei Ultra mehr als Original, bei Blick auf einen großen Fluss und einen Wasserfall.
 - **Kantenglättung** AMD FSR 3.1 in voller Auflösung: etwa 0,5 ms; mit Hochskalierung durch FSR 3.1 wird das Bild stattdessen schneller fertig.
 - **Spiegelungen mit Raytracing:** etwa 0,3 bis 0,4 ms. Raytracing-Schatten kosten etwa 5 bis 6 ms mehr als die Schattenkarte, die sie ersetzen, machen dem Prozessor aber weniger Arbeit ([Raytracing-Schatten](shadows-light.md#ray-traced-shadows)).

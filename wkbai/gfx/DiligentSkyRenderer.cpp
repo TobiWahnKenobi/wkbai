@@ -263,7 +263,20 @@ cbuffer SkyBuffer
 	// its scale height (km); SkyAirExt: its extinction per channel against its scattering
 	float4 SkyAir;
 	float4 SkyAirExt;
+	// the clouds' reuse between frames (RenderSettings::cloudReuse, PS_CloudsJoin): the last frame's
+	// camera as CamForward, CamRight, CamUp (CloudWasUp.w: 1 there is a last frame's picture to take
+	// from, 2 one and a lightning flash now), its place moved on with the clouds' drift since (w: 1 the
+	// reuse is on); the scene's size and which pixel of each 2 x 2 is marched this frame
+	float4 CloudWasForward;
+	float4 CloudWasRight;
+	float4 CloudWasUp;
+	float4 CloudWasAt;
+	float4 CloudReuse;
 };
+Texture2D tQuarter;             // this frame's marched pixels (PS_CloudsQuarter), a quarter of them
+Texture2D<float> tQuarterDist;  // how far off their cloud is; -1 what stands before the sky
+Texture2D tWas;                 // the last frame's clouds, all pixels (PS_CloudsJoin)
+Texture2D<float> tWasDist;
 Texture2D cloudGround;        // the terrain's colour from above, mips (the GI's albedo map)
 Texture2D<float> cloudWaterTex; // how much of a tile is under water, mips
 
@@ -635,7 +648,8 @@ float HenyeyGreenstein(float mu, float g)
 }
 
 // The view ray through the cloud layer, 48 to 128 steps by the quality, 160 at Very high and Ultra detail (jittered per pixel; at most
-// 1800 units of it), each lit by the sun through 3 to 6 steps of cloud towards it over 108 units
+// 1800 units of it), each lit by the sun through 2 to 4 steps of cloud towards it over 108 units (more
+// the cloudier), from Very high detail on one more far beyond them
 // (Beer's law with the powder term away from the sun) and
 // a strong forward scattering lobe (the silver linings), plus the sky's light from above.
 // Returns the light scattered towards the camera and the sky's transmittance.
@@ -754,9 +768,11 @@ static float3 cRim = 0;
 // off (cMaxT). Off, or with the camera under the clouds' base: nothing of this runs.
 static bool cOver = false;
 static float cMaxT = 1e9;
+static float cAway = 9000; // how far off the cloud along the view is, by what is seen of it (PS_CloudsQuarter)
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 {
 	cRim = 0;
+	cAway = 9000;
 	// (during a front the layer between both weathers' lowest base and highest top)
 	float base = CloudShape.z, top = CloudShape.z + CloudShape.w;
 	if (CloudFront.w > 0) {
@@ -818,8 +834,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const int q = (int)SkyFlags.w;
 	// the detail (Low 0 to Ultra 4): Very High and Ultra light their steps through the eroded shape
 	// (the billows shade each other: relief within a cloud, not only between clouds), with a far
-	// step for the shadows of the clouds around and the sky's light occluded from above (darker
-	// bases, lit tops), a quarter more view steps and a third octave; Ultra also the multiple
+	// step for the shadows of the clouds around, a quarter more view steps and a third octave; Ultra also the multiple
 	// scattering by the density (below; the play test of 2026-11-17: Very high is the former Ultra)
 	// (all six light steps eroded and half again as many view steps cost twice High's pass for little more)
 	const int dl = (int)SkyStarY.w;
@@ -944,6 +959,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float thickAt = 0.75, coverAt = 0.5;
 	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
+	float awaySum = 0;
 	float flashLit = 0; // (how much of the light a lightning flash's is)
 	// Ultra: a coarse march through the empty sky (Schneider 2015): twice the step, without the
 	// erosion (which only takes density away: it finds every cloud the full step would), until it
@@ -1230,6 +1246,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		s = hue * (dot(sLin, lumW) / max(dot(hue, lumW), 1e-6));
 		float dT = exp(-SIGMA * dens * dt);
 		light += T * (1 - dT) * s;
+		awaySum += T * (1 - dT) * t;
 		flashLit += T * (1 - dT) * flash.b;
 		// (the rims below: how much of the low sun's light gets through the cloud where the view
 		// ray meets it; forward-scattered light gets further in than the single scattering's: a
@@ -1250,6 +1267,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the haze and the far clouds as they were; the whole to linear light again for the sky,
 	// PS_Clouds)
 	light = UnlinPremul(float4(light, T)).rgb;
+	cAway = T < 0.99 ? awaySum / (1 - T) : 0.5 * (t0 + t1); // (no cloud: the layer's middle)
 	// (the afterglow: thin clouds let the sky's blue through, which made their orange salmon: they
 	// close sooner, and shine further through the haze, below)
 	if (glow > 0) {
@@ -2246,7 +2264,8 @@ float4 PS(VS_OUTPUT input) : SV_Target
 		tClouds.GetDimensions(cw, ch);
 		float2 at0, at1, w1;
 		if (SkyFlags.w >= 2) { // a small blur over the march's jitter
-			const float2 o = 0.5 / float2(cw, ch);
+			// (none with the reuse between frames: PS_CloudsJoin has averaged it)
+			const float2 o = CloudWasAt.w != 0 ? 0 : 0.5 / float2(cw, ch);
 			at0 = uv - o; at1 = uv + o; w1 = 0.5;
 		}
 		else {
@@ -2360,8 +2379,10 @@ CloudShadowOut PS_CloudShadowMap(VS_OUTPUT input)
 	return o;
 }
 
-float4 PS_Clouds(VS_OUTPUT input) : SV_Target
+// (at: the pixel's middle in the clouds' picture, ndc: the view there)
+float4 CloudsAlong(float2 at_, float2 ndc)
 {
+	cAway = -1;
 	// what the scene will cover needs no clouds: a hill, a wood, a building before this pixel and
 	// its neighbours (the composite blurs over them). Without a depth a small white texture stands
 	// in for it (a Load beyond it gives 0: covered)
@@ -2373,7 +2394,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 		if (per == 1) {
 			[unroll] for (int y = -1; y <= 1; y++)
 				[unroll] for (int x = -1; x <= 1; x++)
-					before = max(before, tBefore.Load(int3(input.Pos.xy + float2(x, y), 0)));
+					before = max(before, tBefore.Load(int3(at_ + float2(x, y), 0)));
 		}
 		else {
 			// (Low and Medium: drawn large through a cubic B-spline, PS: this pixel shows up to two of
@@ -2381,7 +2402,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 			// sky is found at once, and only what is covered looks at them all)
 			const float2 size = float2(beforeW, beforeH);
 			const float2 scale = size / float2((beforeW + per - 1) / per, (beforeH + per - 1) / per);
-			const float2 at = floor(input.Pos.xy);
+			const float2 at = floor(at_);
 			const float4 own = tBefore.Gather(skySampler, (floor((at + 0.5) * scale) + 1) / size);
 			before = max(max(own.x, own.y), max(own.z, own.w));
 			const int2 from = (int2)floor((at - 2) * scale), to = (int2)ceil((at + 3) * scale);
@@ -2394,7 +2415,7 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 		if (before < 1)
 			return float4(0, 0, 0, 1);
 	}
-	float3 d = CamForward.xyz + input.Ndc.x * CamForward.w * CamRight.xyz + input.Ndc.y * CamRight.w * CamUp.xyz;
+	float3 d = CamForward.xyz + ndc.x * CamForward.w * CamRight.xyz + ndc.y * CamRight.w * CamUp.xyz;
 	float3 rd = normalize(d);
 	// the sky behind the clouds (their colour away from the sun at dawn and dusk; the Physical
 	// model only, the sun near the horizon: 8 x 4 steps of air once per pixel)
@@ -2403,7 +2424,9 @@ float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 	if (SkyRight.w != 0 && sun.y < 0.55 && sun.y > -0.1 && rd.y > 0.002 && dot(rd, sun) < 0.3) // (where MarchClouds' away is)
 		skyThere = PhysicalSky(rd, sun);
 	// (linear lighting: into tClouds in linear light, laid over the sky there, PS)
-	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, input.Pos.xy, skyThere));
+	// (the jitter by the marched pixels' own numbers: by every second of the screen's, its noise turned
+	// into stripes in the dark clouds while the camera turned)
+	float4 c = LinPremul(MarchClouds(FogCamera.xyz, rd, CloudWasAt.w != 0 ? floor(at_ / 2) + 0.5 : at_, skyThere));
 	// (the rims added as in the display values over a sky and cloud of about 0.3 there: what they add
 	// there in linear light, bounded and none without them)
 	c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
@@ -2437,6 +2460,145 @@ float4 PS_CloudsOver(VS_OUTPUT input) : SV_Target
 	// (the land's picture holds graded display values: the clouds' colour graded as the sky's, laid
 	// over by their cover)
 	return float4(GradeColour(NoGreen(c.rgb + cRim) / cover) * cover, c.a);
+}
+
+float4 PS_Clouds(VS_OUTPUT input) : SV_Target
+{
+	return CloudsAlong(input.Pos.xy, input.Ndc);
+}
+
+// Reuse between frames (RenderSettings::cloudReuse, High and Ultra): one pixel of each 2 x 2 marched
+// a frame, another one each time (CloudReuse.zw), in full; PS_CloudsJoin has the others from the
+// frames before
+struct CloudsOut
+{
+	float4 Colour : SV_Target0;
+	float Away : SV_Target1;
+};
+CloudsOut PS_CloudsQuarter(VS_OUTPUT input)
+{
+	const float2 at = min(floor(input.Pos.xy) * 2 + CloudReuse.zw, CloudReuse.xy - 1) + 0.5;
+	const float2 uv = at / CloudReuse.xy;
+	CloudsOut o;
+	o.Colour = CloudsAlong(at, float2(uv.x * 2 - 1, 1 - uv.y * 2));
+	o.Away = cAway;
+	return o;
+}
+
+// The whole picture: the last one looked up where each pixel's cloud was then (the camera's move and
+// turn by the cloud's distance, the clouds' drift), held within the colours marched around it now
+// (what changed since, a flash, a cloud's new edge, doesn't trail), and this frame's quarter over it.
+// Where there is nothing to look up (from beyond the last picture's border, or from behind a hill) the
+// marched pixels around. There always is one: a pixel counts as covered only with all its neighbours
+// (CloudsAlong), and every 3 x 3 pixels hold one of each kind
+CloudsOut PS_CloudsJoin(VS_OUTPUT input)
+{
+	const int2 at = int2(input.Pos.xy), size = int2(CloudReuse.xy);
+	CloudsOut o;
+	o.Colour = float4(0, 0, 0, 1);
+	o.Away = -1;
+	uint beforeW, beforeH;
+	tBefore.GetDimensions(beforeW, beforeH);
+	if (beforeW > 16) {
+		float before = 0;
+		[unroll] for (int y = -1; y <= 1; y++)
+			[unroll] for (int x = -1; x <= 1; x++)
+				before = max(before, tBefore.Load(int3(at + int2(x, y), 0)));
+		if (before < 1)
+			return o;
+	}
+	const int2 q = at / 2, last = (size + 1) / 2 - 1, turn = int2(CloudReuse.zw);
+	float4 low = 1e6, high = -1e6, sum = 0;
+	float weight = 0, away = 1e6, count = 0;
+	float4 near = 0;
+	{
+		[unroll] for (int y = -1; y <= 1; y++)
+			[unroll] for (int x = -1; x <= 1; x++) {
+				const int2 k = clamp(q + int2(x, y), 0, last);
+				const float far = tQuarterDist.Load(int3(k, 0));
+				if (far >= 0) {
+					const float4 v = tQuarter.Load(int3(k, 0));
+					const float2 off = float2(min(k * 2 + turn, size - 1) - at);
+					const float w = exp(-0.6 * dot(off, off)) + 1e-5;
+					const float2 tent = 3.05 - abs(off); // (none at the 3 x 3's border: no steps of two pixels)
+					sum += v * (tent.x * tent.y);
+					count += tent.x * tent.y;
+					weight += w;
+					near += v * w;
+					low = min(low, v);
+					high = max(high, v);
+					away = min(away, far);
+				}
+			}
+	}
+	if (weight <= 0)
+		return o;
+	// (new in the picture, from beyond its border or from behind a hill: the mean of the marched pixels
+	// around, over which their jitter evens out; the nearest alone brought stripes in, which lasted)
+	const float4 wide = sum / count;
+	float4 colour = lerp(near / weight, wide, CloudWasUp.w != 0 ? 1 : 0.5);
+	float moving = 1;
+	o.Away = away;
+	const float ownAway = tQuarterDist.Load(int3(q, 0));
+	const bool fresh = all(min(q * 2 + turn, size - 1) == at) && ownAway >= 0;
+	const float4 own = tQuarter.Load(int3(q, 0));
+	if (fresh)
+		o.Away = ownAway;
+	bool had = false;
+	if (CloudWasUp.w != 0) {
+		const float2 uv = input.Pos.xy / CloudReuse.xy;
+		const float2 ndc = float2(uv.x * 2 - 1, 1 - uv.y * 2);
+		const float3 rd = normalize(CamForward.xyz + ndc.x * CamForward.w * CamRight.xyz + ndc.y * CamRight.w * CamUp.xyz);
+		// (the camera within a cloud: at no distance there was no direction left to look it up in)
+		const float3 from = FogCamera.xyz + rd * max(o.Away, 5) - CloudWasAt.xyz;
+		const float ahead = dot(from, CloudWasForward.xyz);
+		const float2 was = float2(dot(from, CloudWasRight.xyz) / CloudWasForward.w, dot(from, CloudWasUp.xyz) / CloudWasRight.w) / max(ahead, 1e-3);
+		const float2 st = float2(was.x * 0.5 + 0.5, 0.5 - was.y * 0.5) * CloudReuse.xy; // (in pixels)
+		if (ahead > 0 && all(st >= 0) && all(st <= CloudReuse.xy)) {
+			const float2 base = floor(st - 0.5), f = st - 0.5 - base;
+			float4 before = 0;
+			float seen = 0, all4 = 1;
+			[unroll] for (int y = 0; y <= 1; y++)
+				[unroll] for (int x = 0; x <= 1; x++) {
+					const int3 k = int3(clamp(int2(base) + int2(x, y), 0, size - 1), 0);
+					const float there = tWasDist.Load(k) >= 0 ? 1 : 0;
+					const float w = (x ? f.x : 1 - f.x) * (y ? f.y : 1 - f.y) * there;
+					before += tWas.Load(k) * w;
+					seen += w;
+					all4 *= there;
+				}
+			if (seen > 0.1) {
+				had = true;
+				before /= seen;
+				// (in the open sky through a Catmull-Rom filter, by five bilinear samples: the plain
+				// ones blurred the clouds a little more with every frame they were looked up in)
+				if (all4 > 0) {
+					const float2 w0 = f * (-0.5 + f * (1 - 0.5 * f)), w1 = 1 + f * f * (-2.5 + 1.5 * f);
+					const float2 w2 = f * (0.5 + f * (2 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), w12 = w1 + w2;
+					const float2 a = (base - 0.5) / CloudReuse.xy, b = (base + 0.5 + w2 / w12) / CloudReuse.xy, c = (base + 2.5) / CloudReuse.xy;
+					const float4 five = tWas.SampleLevel(skySampler, float2(b.x, a.y), 0) * (w12.x * w0.y) + tWas.SampleLevel(skySampler, float2(a.x, b.y), 0) * (w0.x * w12.y)
+						+ tWas.SampleLevel(skySampler, b, 0) * (w12.x * w12.y) + tWas.SampleLevel(skySampler, float2(c.x, b.y), 0) * (w3.x * w12.y)
+						+ tWas.SampleLevel(skySampler, float2(b.x, c.y), 0) * (w12.x * w3.y);
+					before = five / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y);
+				}
+				const float4 room = (high - low) * 0.1;
+				// (hardly moved, what was there is right: not held then, or a wisp two pixels wide between
+				// this frame's marched pixels was cut away. A flash changes the light: held)
+				// (1: the picture stands still here, 0: moved 8 pixels and more since the last frame)
+				const float steady = CloudWasUp.w > 1 ? 0 : saturate(1 - length(st - input.Pos.xy) / 8);
+				// (in a flash mostly what is marched around now: it lights and goes dark within a frame or
+				// two, and dark patches of the picture before it stood in the lit cloud)
+				colour = lerp(clamp(before, low - room, high + room), CloudWasUp.w > 1 ? near / weight : before, CloudWasUp.w > 1 ? 0.7 : steady);
+				moving = 1 - steady;
+			}
+		}
+	}
+	// (the marched pixel mixed with what was there: each march has another jitter, their mean is smooth.
+	// While the picture moves, half of it the mean around: fewer frames find the same place then)
+	if (fresh && had)
+		colour = lerp(colour, lerp(own, wide, 0.5 * moving), CloudWasUp.w > 1 ? 0.7 : 0.3);
+	o.Colour = float4(max(colour.rgb, 0), saturate(colour.a));
+	return o;
 }
 )---";
 
@@ -2786,6 +2948,44 @@ struct DiligentSkyRenderer::Impl {
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
 	RefCntAutoPtr<ITexture> cloudTarget;
 	bool cloudTargetClear = false; // (it holds no cloud: cleared, not marched, draw)
+	// the reuse between frames (RenderSettings::cloudReuse): this frame's marched quarter, the whole
+	// picture of this frame and of the last one in turn (wasNow: the last drawn), each with the clouds'
+	// distance; the camera and the drift that one was drawn with, and its frame (0: none)
+	RefCntAutoPtr<IPipelineResourceSignature> joinSignature;
+	RefCntAutoPtr<IPipelineState> quarterPipeline, joinPipeline;
+	RefCntAutoPtr<IShaderResourceBinding> joinSrb;
+	RefCntAutoPtr<ITexture> quarter, quarterDist, whole[2], wholeDist[2];
+	int wasNow = 0;
+	uint64_t wasFrame = 0;
+	bool reuse = false;
+	Vector3 wasForward, wasRight, wasUp, wasAt;
+	float wasTanX = 1.0f, wasTanY = 1.0f;
+	double wasDrift[2] = {};
+	void makeReuseTargets(Uint32 w, Uint32 h)
+	{
+		if (whole[0] && whole[0]->GetDesc().Width == w && whole[0]->GetDesc().Height == h)
+			return;
+		auto make = [&](const char* name, Uint32 tw, Uint32 th, TEXTURE_FORMAT format, RefCntAutoPtr<ITexture>& t) {
+			TextureDesc td;
+			td.Name = name;
+			td.Type = RESOURCE_DIM_TEX_2D;
+			td.Width = tw;
+			td.Height = th;
+			td.Format = format;
+			td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
+			t.Release();
+			dgfx->device->CreateTexture(td, nullptr, &t);
+			if (!t)
+				ferr("Diligent: could not create the clouds' texture %s.", name);
+		};
+		make("Clouds, a quarter marched", (w + 1) / 2, (h + 1) / 2, TEX_FORMAT_RGBA16_FLOAT, quarter);
+		make("Clouds, the quarter's distance", (w + 1) / 2, (h + 1) / 2, TEX_FORMAT_R16_FLOAT, quarterDist);
+		for (int i = 0; i < 2; i++) {
+			make("Clouds, whole", w, h, TEX_FORMAT_RGBA16_FLOAT, whole[i]);
+			make("Clouds, the whole's distance", w, h, TEX_FORMAT_R16_FLOAT, wholeDist[i]);
+		}
+		cloudTargetClear = false;
+	}
 	RefCntAutoPtr<ITexture> multiScatter; // the Physical model's (AtmMultiScatterLut)
 	// render's, for draw
 	bool cloudsOn = false, drawReady = false;
@@ -2866,7 +3066,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 
 	BufferDesc cbDesc;
 	cbDesc.Name = "Sky camera";
-	cbDesc.Size = 240;
+	cbDesc.Size = 320;
 	cbDesc.BindFlags = BIND_UNIFORM_BUFFER;
 	cbDesc.Usage = USAGE_DYNAMIC;
 	cbDesc.CPUAccessFlags = CPU_ACCESS_WRITE;
@@ -2884,7 +3084,7 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 	};
 	for (const char* name : texNames)
 		resources.push_back({ SHADER_TYPE_PIXEL, name, 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC });
-	resources.push_back({ SHADER_TYPE_PIXEL, "tClouds", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE });
+	resources.push_back({ SHADER_TYPE_PIXEL, "tClouds", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC });
 	resources.push_back({ SHADER_TYPE_PIXEL, "atmMultiScatter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_STATIC });
 	{
 		// the Physical sky model's multiple scattering (both pipelines: PS_Clouds' sky behind the clouds too)
@@ -3000,6 +3200,44 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->cloudPipeline);
 		if (!_impl->cloudPipeline)
 			ferr("Diligent: could not create the sky clouds pipeline.");
+		// the reuse between frames: the quarter marched, then the whole from it and the last frame's
+		RefCntAutoPtr<IShader> qps = createShader(SHADER_TYPE_PIXEL, "PS_CloudsQuarter");
+		cci.PSODesc.Name = "Sky clouds, a quarter";
+		cgp.NumRenderTargets = 2;
+		cgp.RTVFormats[1] = TEX_FORMAT_R16_FLOAT;
+		cci.pPS = qps;
+		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->quarterPipeline);
+		const PipelineResourceDesc joinResources[] = {
+			{ SHADER_TYPE_PIXEL, "FogBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "SkyBuffer", 1, SHADER_RESOURCE_TYPE_CONSTANT_BUFFER, SHADER_RESOURCE_VARIABLE_TYPE_STATIC },
+			{ SHADER_TYPE_PIXEL, "tBefore", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
+			{ SHADER_TYPE_PIXEL, "tQuarter", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
+			{ SHADER_TYPE_PIXEL, "tQuarterDist", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
+			{ SHADER_TYPE_PIXEL, "tWas", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
+			{ SHADER_TYPE_PIXEL, "tWasDist", 1, SHADER_RESOURCE_TYPE_TEXTURE_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC },
+		};
+		const ImmutableSamplerDesc joinSamplers[] = { { SHADER_TYPE_PIXEL, "skySampler", sampler } };
+		PipelineResourceSignatureDesc js;
+		js.Name = "Sky clouds, joined";
+		js.Resources = joinResources;
+		js.NumResources = (Uint32)std::size(joinResources);
+		js.ImmutableSamplers = joinSamplers;
+		js.NumImmutableSamplers = (Uint32)std::size(joinSamplers);
+		device->CreatePipelineResourceSignature(js, &_impl->joinSignature);
+		if (!_impl->joinSignature)
+			ferr("Diligent: could not create the joined clouds' signature.");
+		_impl->joinSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "FogBuffer")->Set(_impl->dgfx->fogBuffer);
+		_impl->joinSignature->GetStaticVariableByName(SHADER_TYPE_PIXEL, "SkyBuffer")->Set(_impl->skyBuffer);
+		RefCntAutoPtr<IShader> jps = createShader(SHADER_TYPE_PIXEL, "PS_CloudsJoin");
+		IPipelineResourceSignature* jsigs[] = { _impl->joinSignature };
+		cci.PSODesc.Name = "Sky clouds, joined";
+		cci.pPS = jps;
+		cci.ppResourceSignatures = jsigs;
+		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->joinPipeline);
+		cci.ppResourceSignatures = csigs;
+		if (!_impl->quarterPipeline || !_impl->joinPipeline)
+			ferr("Diligent: could not create the pipelines of the clouds' reuse between frames.");
+		_impl->joinSignature->CreateShaderResourceBinding(&_impl->joinSrb, true);
 		// the sunlight under the clouds (cloudShadowMap): both squares at once
 		RefCntAutoPtr<IShader> sps = createShader(SHADER_TYPE_PIXEL, "PS_CloudShadowMap");
 		cci.PSODesc.Name = "Cloud shadows";
@@ -3653,7 +3891,21 @@ void DiligentSkyRenderer::render()
 	// (the drawn sky's multiple scattering read as stored: AtmParams.msRows; on by default,
 	// false only to compare with the old swapped read)
 	static const bool skyMultiScatterFix = g_settings.value<bool>("skyMultiScatterFix", true);
-	const float data[60] = {
+	// the clouds' reuse between frames: from the last frame's picture, if there is one of this size and
+	// the camera didn't jump (another place shown: nothing there to look up, all from this frame)
+	const TextureDesc sceneDesc = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
+	const uint64_t frameNow = _impl->dgfx->FrameIndex();
+	_impl->reuse = clouds && g_renderSettings.cloudReuse && cloudQuality >= 2;
+	double drift[2];
+	CloudDriftNow(drift);
+	const Vector3 moved((float)(drift[0] - _impl->wasDrift[0]), 0.0f, (float)(drift[1] - _impl->wasDrift[1]));
+	const bool haveWas = _impl->reuse && _impl->wasFrame != 0 && frameNow == _impl->wasFrame + 1 && !_impl->cloudTargetClear
+		&& _impl->whole[0] && _impl->whole[0]->GetDesc().Width == sceneDesc.Width && _impl->whole[0]->GetDesc().Height == sceneDesc.Height
+		&& (cam.position - _impl->wasAt).len3() < 300.0f && forward.dot(_impl->wasForward) > 0.7f && moved.len3() < 100.0f;
+	const Vector3 wasAt = _impl->wasAt + moved;
+	static const float TURN[4][2] = { { 0, 0 }, { 1, 1 }, { 1, 0 }, { 0, 1 } };
+	const float* turn = TURN[frameNow % 4];
+	const float data[80] = {
 		forward.x, forward.y, forward.z, tanY * cam.aspect,
 		right.x, right.y, right.z, tanY,
 		up.x, up.y, up.z, screenHeight,
@@ -3671,8 +3923,21 @@ void DiligentSkyRenderer::render()
 		env.giAlbedoRegion[0], env.giAlbedoRegion[1], env.giAlbedoRegion[2], env.giAlbedoRegion[3],
 		s_atmAir.mie, s_atmAir.invH, skyMultiScatterFix ? 1.0f : 0.0f, 0,
 		s_atmAir.ext[0], s_atmAir.ext[1], s_atmAir.ext[2], 0,
+		_impl->wasForward.x, _impl->wasForward.y, _impl->wasForward.z, _impl->wasTanX,
+		_impl->wasRight.x, _impl->wasRight.y, _impl->wasRight.z, _impl->wasTanY,
+		_impl->wasUp.x, _impl->wasUp.y, _impl->wasUp.z, haveWas ? (ev.active && std::max(ev.cloudGlow, ev.lightningFlash) > 0.0f ? 2.0f : 1.0f) : 0.0f,
+		wasAt.x, wasAt.y, wasAt.z, _impl->reuse ? 1.0f : 0.0f,
+		(float)sceneDesc.Width, (float)sceneDesc.Height, turn[0], turn[1],
 	};
-	static_assert(sizeof(data) == 240, "the sky buffer's size");
+	static_assert(sizeof(data) == 320, "the sky buffer's size");
+	_impl->wasForward = forward;
+	_impl->wasRight = right;
+	_impl->wasUp = up;
+	_impl->wasAt = cam.position;
+	_impl->wasTanX = tanY * cam.aspect;
+	_impl->wasTanY = tanY;
+	_impl->wasDrift[0] = drift[0];
+	_impl->wasDrift[1] = drift[1];
 	// (mapped only now: the sky samples' pass may run above, at the first request)
 	void* mapped = nullptr;
 	ctx->MapBuffer(_impl->skyBuffer, MAP_WRITE, MAP_FLAG_DISCARD, mapped);
@@ -3712,11 +3977,25 @@ void DiligentSkyRenderer::draw()
 			if (depth && (depth->GetTexture()->GetDesc().Width != scene.Width || depth->GetTexture()->GetDesc().Height != scene.Height))
 				depth = nullptr;
 			_impl->cloudSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+			_impl->joinSrb->GetVariableByName(SHADER_TYPE_PIXEL, "tBefore")->Set(depth ? depth : _impl->dgfx->GetTextureView(nullptr), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
 		_impl->drawCloudShadows(ctx);
 		PROFILE_SCOPE("Clouds");
 		const Uint32 w = std::max(1u, (scene.Width + cloudDivisor - 1) / cloudDivisor), h = std::max(1u, (scene.Height + cloudDivisor - 1) / cloudDivisor);
-		if (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h) {
+		if (_impl->reuse) {
+			_impl->makeReuseTargets(w, h);
+			_impl->cloudTarget.Release();
+		}
+		else if (_impl->whole[0]) {
+			_impl->quarter.Release();
+			_impl->quarterDist.Release();
+			for (int i = 0; i < 2; i++) {
+				_impl->whole[i].Release();
+				_impl->wholeDist[i].Release();
+			}
+			_impl->wasFrame = 0;
+		}
+		if (!_impl->reuse && (!_impl->cloudTarget || _impl->cloudTarget->GetDesc().Width != w || _impl->cloudTarget->GetDesc().Height != h)) {
 			TextureDesc td;
 			td.Name = "Sky clouds";
 			td.Type = RESOURCE_DIM_TEX_2D;
@@ -3729,12 +4008,6 @@ void DiligentSkyRenderer::draw()
 			_impl->cloudTarget.Release();
 			_impl->dgfx->device->CreateTexture(td, nullptr, &_impl->cloudTarget);
 			_impl->cloudTargetClear = false;
-			// ALLOW_OVERWRITE: a mutable variable that already holds a texture ignores a new one
-			// without it (Diligent), and the sky kept compositing the old target, frozen on its
-			// last frame: the clouds stuck to the camera after the scene's size changed (the
-			// upscaling, the cloud quality, the window) until the level was loaded again
-			_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
-				SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 		}
 		// No cloud anywhere: no cover (CloudDensity finds none below 0.002, the cover ramps by 12
 		// times its amount), nor ahead of a front on its way (the old weather, cloudFrom: stale
@@ -3745,7 +4018,40 @@ void DiligentSkyRenderer::draw()
 		const auto noCover = [](const auto& w) { return w.cover < 1.5e-4f && w.storm < 1e-3f; };
 		const float veil = std::max({ g_environment.rainShown, g_environment.snowShown, g_environment.fog });
 		const bool noClouds = noCover(env.cloudTo) && (!env.frontActive || noCover(env.cloudFrom)) && env.stormLife <= 0.0f && veil < 1e-3f;
-		if (!noClouds || !_impl->cloudTargetClear) {
+		const auto target = [](ITexture* t) { return t->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET); };
+		if (_impl->reuse && (!noClouds || !_impl->cloudTargetClear)) {
+			const int was = _impl->wasNow, now = 1 - was;
+			ITextureView* whole[2] = { target(_impl->whole[now]), target(_impl->wholeDist[now]) };
+			if (noClouds) {
+				const float none[4] = { 0, 0, 0, 1 }, far[4] = { 9000, 0, 0, 0 };
+				ctx->SetRenderTargets(2, whole, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->ClearRenderTarget(whole[0], none, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->ClearRenderTarget(whole[1], far, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+			}
+			else {
+				// (the last frame's targets off first: what they were bound to is read now)
+				ITextureView* part[2] = { target(_impl->quarter), target(_impl->quarterDist) };
+				ctx->SetRenderTargets(2, part, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->SetViewports(1, nullptr, 0, 0);
+				ctx->SetPipelineState(_impl->quarterPipeline);
+				ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+				ctx->SetRenderTargets(2, whole, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->SetViewports(1, nullptr, 0, 0);
+				const std::pair<const char*, ITexture*> reads[] = { { "tQuarter", _impl->quarter }, { "tQuarterDist", _impl->quarterDist },
+					{ "tWas", _impl->whole[was] }, { "tWasDist", _impl->wholeDist[was] } };
+				for (const auto& r : reads)
+					_impl->joinSrb->GetVariableByName(SHADER_TYPE_PIXEL, r.first)->Set(r.second->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE), SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
+				ctx->SetPipelineState(_impl->joinPipeline);
+				ctx->CommitShaderResources(_impl->joinSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+				ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+			}
+			_impl->wasNow = now;
+			_impl->wasFrame = _impl->dgfx->FrameIndex();
+			_impl->cloudTargetClear = noClouds;
+			_impl->dgfx->RestoreRenderTargets();
+		}
+		else if (!_impl->reuse && (!noClouds || !_impl->cloudTargetClear)) {
 			ITextureView* rtv = _impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_RENDER_TARGET);
 			ctx->SetRenderTargets(1, &rtv, nullptr, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 			ctx->SetViewports(1, nullptr, 0, 0);
@@ -3763,7 +4069,7 @@ void DiligentSkyRenderer::draw()
 		}
 		_impl->cloudsDrawn = !noClouds;
 	}
-	else if (!_impl->cloudTarget) {
+	else if (!_impl->cloudTarget && !_impl->whole[0]) {
 		// a 1 x 1 target bound while the clouds are off
 		TextureDesc td;
 		td.Name = "Sky clouds";
@@ -3772,9 +4078,13 @@ void DiligentSkyRenderer::draw()
 		td.Format = TEX_FORMAT_RGBA16_FLOAT;
 		td.BindFlags = BIND_RENDER_TARGET | BIND_SHADER_RESOURCE;
 		_impl->dgfx->device->CreateTexture(td, nullptr, &_impl->cloudTarget);
-		_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set(_impl->cloudTarget->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
-			SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 	}
+	// (ALLOW_OVERWRITE: a variable that already holds a texture ignores a new one without it (Diligent),
+	// and the sky kept compositing the old target, frozen on its last frame: the clouds stuck to the
+	// camera after the scene's size changed (the upscaling, the cloud quality, the window) until the
+	// level was loaded again. Each frame: with the reuse the two whole pictures take turns)
+	_impl->srb->GetVariableByName(SHADER_TYPE_PIXEL, "tClouds")->Set((_impl->whole[0] ? _impl->whole[_impl->wasNow] : _impl->cloudTarget)->GetDefaultView(TEXTURE_VIEW_SHADER_RESOURCE),
+		SET_SHADER_RESOURCE_FLAG_ALLOW_OVERWRITE);
 	PROFILE_SCOPE("Sky");
 	ctx->SetPipelineState(_impl->pipeline);
 	ctx->CommitShaderResources(_impl->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);

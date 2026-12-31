@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: d793afb11c72
+translation-of: 32a1991ad7ee
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -40,7 +40,7 @@ Cómo están hechas las nubes. Necesita «Sombras de las nubes».
 
 **Atardecer y amanecer:** con el [modelo del cielo Físico](#sky-model), mientras el sol está unos grados por encima del horizonte o justo por debajo, las crestas de las nubes y los flancos que miran al sol se encienden en dorado, naranja y después rojo a medida que baja, sobre cuerpos de un gris violeta; las nubes alejadas del sol toman un matiz rosado, los velos altos son los últimos en encenderse y la parte baja del cielo se vuelve naranja en todo el horizonte. Con tormenta, lluvia o nieve, o con el cielo cubierto del todo, hay poco o nada de esto: el anochecer se queda en un gris azulado de pizarra.
 
-**Coste:** las tres primeras no cuestan casi nada (unos 0,1 ms). Volumétricas, con la calidad en Medio, añade unos 0,4 ms.
+**Coste:** las tres primeras no cuestan casi nada (unos 0,1 ms). Lo que cuesta Volumétricas depende de la [calidad de las nubes](#cloud-quality).
 
 ## Calidad de las nubes <!-- #cloud-quality -->
 
@@ -53,7 +53,9 @@ Bajo y Medio se amplían con suavidad al tamaño de la pantalla, sin bordes pixe
 - **Alto:** a tamaño completo, con más pasos.
 - **Ultra:** a tamaño completo, con el máximo de pasos y una luz más fina.
 
-**Coste:** el ajuste gráfico más pesado. Comparado con Medio, Bajo ahorra un poco; Alto y Ultra cuestan varias veces más que Medio cuando se ve mucho cielo. El cielo oculto tras la tierra o por debajo del horizonte no cuesta tiempo. Ultra cuesta alrededor de un tercio menos que en versiones anteriores.
+Alto y Ultra calculan de nuevo en cada fotograma una cuarta parte de los píxeles de las nubes y toman los demás de los fotogramas anteriores, desplazados con la cámara y el viento. Así tardan alrededor de un tercio de lo que costaría calcularlos todos. En un giro muy rápido, los bordes suaves de las nubes pequeñas pueden mostrar por un momento un dibujo tenue.
+
+**Coste:** uno de los ajustes gráficos más pesados. Con muchas nubes a la vista, el cielo y sus nubes tardan alrededor de 1 ms por fotograma en Bajo, 3 ms en Alto y 4 ms en Ultra (hasta 6,5 ms cuando el cielo llena la imagen), medido a 1280 x 720 con una Radeon RX 6900 XT; Medio queda entre Bajo y Alto. Una imagen más grande cuesta más. El cielo oculto tras la tierra o por debajo del horizonte no cuesta tiempo.
 
 ## Detalle de las nubes <!-- #cloud-detail -->
 
@@ -67,7 +69,7 @@ En todos los niveles, la superficie de las nubes se abomba y se hunde, con plieg
 - **Muy alto:** también abultamientos que se dan sombra unos a otros, más pasos a través de la nube y luz reflejada hacia arriba por el suelo.
 - **Ultra:** también la luz que se dispersa muchas veces dentro de la nube, según lo densa que sea en cada punto: el centro grueso de las nubes, un poco más claro y suave.
 
-**Coste:** pequeño al lado de «Calidad de las nubes»; los niveles más altos añaden unas cuantas lecturas de textura por píxel de cielo. Ultra no cuesta prácticamente más que Muy alto.
+**Coste:** los niveles más altos añaden lecturas de textura por cada píxel de cielo, y Muy alto y Ultra dan una cuarta parte más de pasos a través de las nubes. Ultra no cuesta prácticamente más que Muy alto.
 
 A partir de Alto, una nube de tormenta tiene un centro alto que baja hacia hombros más bajos, con cúpulas y salientes en los costados, y un yunque de fibras peinadas por el viento con bolsas que cuelgan debajo. Sus nubes en torre tienen vida propia: cuando llega la tormenta, una nube baja se dispara hacia arriba en unos 12 segundos, su cabeza se hincha más que el tallo y en lo alto se extiende un yunque. Cuando ha pasado, se deshacen en unos 15 segundos: el yunque se aclara, la torre se hunde y se ensancha, se abren huecos y los bordes se deshilachan en jirones. Sus sombras en el suelo las siguen.
 

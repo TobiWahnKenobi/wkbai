@@ -1,7 +1,7 @@
 ---
 title: Gráficos
 order: 10
-translation-of: 2a3079236278
+translation-of: 878012fd0942
 ---
 
 # Gráficos <!-- #graphics -->
@@ -29,7 +29,7 @@ La mayoría de los efectos propios de wkbai (las nubes volumétricas, el agua nu
 
 Los tiempos por fotograma que siguen se midieron a 1920 x 1080 en una Radeon RX 6900 XT; una tarjeta gráfica más lenta paga más, pero en la misma proporción.
 
-- **Calidad de las nubes** en Alto o Ultra: hasta unos 2,5 ms más por fotograma que en Medio cuando se ve mucho cielo. Es el mayor coste de todos.
+- **Calidad de las nubes** en Alto o Ultra: con muchas nubes a la vista, el cielo y sus nubes tardan alrededor de 3 ms por fotograma en Alto y 4 ms en Ultra, frente a 1 ms en Bajo (medido a 1280 x 720; una imagen más grande cuesta más). Es uno de los mayores costes.
 - **Agua** y **Cascadas:** unos 0,6 ms por fotograma en Alto y 0,9 ms en Ultra por encima de Original, en una vista con un río grande y una cascada.
 - **Suavizado de bordes** con AMD FSR 3.1 a resolución completa: unos 0,5 ms; con el escalado FSR 3.1, en cambio, cada fotograma tarda menos.
 - **Reflejos con trazado de rayos:** entre 0,3 y 0,4 ms. Las sombras con trazado de rayos cuestan unos 5 o 6 ms más que el mapa de sombras al que sustituyen, pero dan menos trabajo al procesador ([Sombras con trazado de rayos](shadows-light.md#ray-traced-shadows)).

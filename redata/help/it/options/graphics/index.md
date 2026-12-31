@@ -1,7 +1,7 @@
 ---
 title: Grafica
 order: 10
-translation-of: 2a3079236278
+translation-of: 878012fd0942
 ---
 
 # Grafica <!-- #graphics -->
@@ -29,7 +29,7 @@ La maggior parte degli effetti propri di wkbai (nuvole volumetriche, nuova acqua
 
 I tempi per fotogramma qui sotto sono stati misurati a 1920 x 1080 su una Radeon RX 6900 XT; una scheda grafica più lenta impiega di più, ma nelle stesse proporzioni.
 
-- **Qualità delle nuvole** su Alto o Ultra: fino a circa 2,5 ms per fotogramma in più rispetto a Medio quando si vede molto cielo. È la voce che pesa di più in assoluto.
+- **Qualità delle nuvole** su Alto o Ultra: con molte nuvole in vista, il cielo e le sue nuvole richiedono circa 3 ms per fotogramma su Alto e 4 ms su Ultra, contro 1 ms su Basso (misurati a 1280 x 720; un'immagine più grande costa di più). È una delle voci che pesano di più.
 - **Acqua** e **Cascate:** circa 0,6 ms per fotogramma su Alto e 0,9 ms su Ultra in più rispetto a Originale, in una vista con un grande fiume e una cascata.
 - **Anti-aliasing** con AMD FSR 3.1 a piena risoluzione: circa 0,5 ms; con l'upscaling di FSR 3.1, invece, il fotogramma diventa più veloce.
 - **Riflessi in ray tracing:** circa 0,3–0,4 ms. Le ombre in ray tracing costano circa 5–6 ms in più della mappa delle ombre che sostituiscono, ma danno meno lavoro al processore ([Ombre in ray tracing](shadows-light.md#ray-traced-shadows)).

@@ -1,7 +1,7 @@
 ---
 title: Graphismes
 order: 10
-translation-of: 2a3079236278
+translation-of: 878012fd0942
 ---
 
 # Graphismes <!-- #graphics -->
@@ -29,7 +29,7 @@ La plupart des effets propres à wkbai (nuages volumétriques, nouvelle eau, her
 
 Les durées d'image ci-dessous ont été mesurées en 1920 x 1080 sur une Radeon RX 6900 XT ; une carte graphique plus lente paie davantage, mais dans les mêmes proportions.
 
-- **Qualité des nuages** sur Élevé ou Ultra : jusqu'à environ 2,5 ms de plus par image que Moyen quand on voit beaucoup de ciel. C'est de loin le poste le plus lourd.
+- **Qualité des nuages** sur Élevé ou Ultra : avec beaucoup de nuages en vue, le ciel et ses nuages prennent environ 3 ms par image sur Élevé et 4 ms sur Ultra, contre 1 ms sur Bas (mesurés en 1280 x 720 ; une image plus grande coûte plus). C'est l'un des postes les plus lourds.
 - **Eau** et **Cascades :** environ 0,6 ms par image sur Élevé et 0,9 ms sur Ultra de plus qu'avec Original, sur une vue avec une grande rivière et une cascade.
 - **Anticrénelage** AMD FSR 3.1 en pleine résolution : environ 0,5 ms ; avec la mise à l'échelle FSR 3.1, l'image est au contraire calculée plus vite.
 - **Reflets en ray tracing :** environ 0,3 à 0,4 ms. Les ombres en ray tracing coûtent environ 5 à 6 ms de plus que la carte d'ombres qu'elles remplacent, mais donnent moins de travail au processeur ([Ombres en ray tracing](shadows-light.md#ray-traced-shadows)).

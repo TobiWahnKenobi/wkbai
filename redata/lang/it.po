@@ -1033,6 +1033,12 @@ msgstr "Sviluppo delle nuvole (fisso)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.cloud-reuse"
+msgid "Reuse clouds between frames (High, Ultra)"
+msgstr "Riusa le nuvole tra i fotogrammi (Alto, Ultra)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.cloud-growth-hour"
 msgid "Cloud growth (by the hour)"
 msgstr "Sviluppo delle nuvole (ora)"

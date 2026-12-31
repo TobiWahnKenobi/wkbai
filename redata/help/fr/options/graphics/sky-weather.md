@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: d793afb11c72
+translation-of: 32a1991ad7ee
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -40,7 +40,7 @@ Comment les nuages sont faits. Demande « Ombres des nuages ».
 
 **Au coucher du soleil et à l'aube :** avec le [modèle de ciel Physique](#sky-model), tant que le soleil est à quelques degrés au-dessus de l'horizon ou juste au-dessous, les crêtes des nuages et leurs flancs tournés vers lui s'embrasent d'or, d'orange puis de rouge à mesure qu'il descend, sur des corps gris violacé ; les nuages à l'opposé du soleil prennent une teinte rose, les voiles d'altitude rougeoient en dernier, et le bas du ciel devient orange tout autour. Sous l'orage, la pluie ou la neige, ou sous un ciel tout à fait couvert, il n'en reste que peu ou rien : le crépuscule garde un gris-bleu ardoise.
 
-**Coût :** les trois premiers ne coûtent presque rien (environ 0,1 ms). Volumétriques en qualité Moyen ajoute environ 0,4 ms.
+**Coût :** les trois premiers ne coûtent presque rien (environ 0,1 ms). Ce que coûte Volumétriques dépend de la [qualité des nuages](#cloud-quality).
 
 ## Qualité des nuages <!-- #cloud-quality -->
 
@@ -53,7 +53,9 @@ Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en es
 - **Élevé :** en pleine taille, avec plus de pas.
 - **Ultra :** en pleine taille, avec le plus de pas et une lumière plus fine.
 
-**Coût :** le paramètre graphique le plus lourd. Par rapport à Moyen, Bas fait gagner un peu ; Élevé et Ultra coûtent plusieurs fois plus que Moyen quand on voit beaucoup de ciel. Le ciel caché derrière le relief ou sous l'horizon ne prend pas de temps. Ultra coûte environ un tiers de moins que dans les versions précédentes.
+Élevé et Ultra recalculent à chaque image un quart des pixels des nuages et reprennent les autres des images précédentes, déplacés avec la caméra et le vent. Cela prend environ un tiers du temps qu'il faudrait pour les calculer tous. Lors d'une rotation très rapide, les bords doux des petits nuages peuvent laisser voir un instant un léger motif.
+
+**Coût :** l'un des paramètres graphiques les plus lourds. Avec beaucoup de nuages en vue, le ciel et ses nuages prennent environ 1 ms par image sur Bas, 3 ms sur Élevé et 4 ms sur Ultra (jusqu'à 6,5 ms quand le ciel remplit la vue), mesurés en 1280 x 720 sur une Radeon RX 6900 XT ; Moyen se situe entre Bas et Élevé. Une image plus grande coûte plus. Le ciel caché derrière le relief ou sous l'horizon ne prend pas de temps.
 
 ## Détail des nuages <!-- #cloud-detail -->
 
@@ -67,7 +69,7 @@ Avec les nuages volumétriques : le détail des formes des nuages.
 - **Très élevé :** aussi les bourgeonnements qui se font de l'ombre entre eux, plus de pas à travers le nuage et la lumière que le sol renvoie d'en bas.
 - **Ultra :** aussi la lumière diffusée maintes fois à l'intérieur du nuage, selon sa densité à cet endroit : le cœur épais des nuages est un peu plus clair et plus doux.
 
-**Coût :** faible à côté de « Qualité des nuages » ; les niveaux supérieurs ajoutent quelques lectures de texture par pixel de ciel. Ultra ne coûte pour ainsi dire pas plus que Très élevé.
+**Coût :** les niveaux supérieurs ajoutent des lectures de texture pour chaque pixel de ciel, et Très élevé et Ultra font un quart de pas en plus à travers les nuages. Ultra ne coûte pour ainsi dire pas plus que Très élevé.
 
 À partir d'Élevé, un cumulonimbus se compose d'un haut corps central qui descend vers des épaules plus basses, avec des dômes et des surplombs le long de ses flancs, et d'une enclume de fibres peignées par le vent, d'où pendent des poches. Ses tours vivent leur propre vie : quand l'orage arrive, un amas bas jaillit en 12 secondes environ, sa tête s'enfle plus que sa tige, et une enclume s'étale au sommet. Quand il est passé, elles se dissipent en 15 secondes environ : l'enclume s'amincit, la tour s'affaisse et s'élargit, des trous s'ouvrent et ses bords s'effilochent en lambeaux. Leurs ombres au sol suivent.
 

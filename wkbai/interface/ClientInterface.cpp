@@ -1890,6 +1890,9 @@ void ClientInterface::drawSettingsWindow(bool* open)
 			TrCombo(TrId("dev.volumetric-cloud-quality", "Volumetric cloud quality").c_str(), &s.cloudQuality, cloudQualities, 4);
 			const std::string cloudDetails[] = { Tr("dev.low-one-density", "Low (one density)"), Tr("dev.medium-varying-density", "Medium (varying density)"), Tr("dev.high-billows-cumulonimbus", "High (+ billows, cumulonimbus)"), Tr("dev.very-high-self-shadowed-billows-more-steps", "Very high (+ self-shadowed billows, more steps)"), Tr("dev.ultra-multiple-scattering-by-density", "Ultra (+ multiple scattering by density)") };
 			TrCombo(TrId("dev.cloud-detail", "Cloud detail").c_str(), &s.cloudDetail, cloudDetails, 5);
+			ImGui::BeginDisabled(s.cloudQuality < 2);
+			ImGui::Checkbox(TrId("dev.cloud-reuse", "Reuse clouds between frames (High, Ultra)").c_str(), &s.cloudReuse);
+			ImGui::EndDisabled();
 		}
 		ImGui::Checkbox(TrId("dev.cloud-shadows", "Cloud shadows").c_str(), &s.cloudShadows);
 		ImGui::SliderFloat(TrId("dev.light-shafts-2", "Light shafts").c_str(), &s.lightShaftStrength, 0.0f, 4.0f, "%.2f");

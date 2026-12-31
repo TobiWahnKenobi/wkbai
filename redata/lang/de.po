@@ -1033,6 +1033,12 @@ msgstr "Wolkenwuchs (festgehalten)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.cloud-reuse"
+msgid "Reuse clouds between frames (High, Ultra)"
+msgstr "Wolken zwischen Bildern wiederverwenden (Hoch, Ultra)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.cloud-growth-hour"
 msgid "Cloud growth (by the hour)"
 msgstr "Wolkenwuchs (Tageszeit)"
