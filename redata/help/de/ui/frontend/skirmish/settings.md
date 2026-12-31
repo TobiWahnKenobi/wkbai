@@ -1,7 +1,7 @@
 ---
 title: Reiter „Einstellungen“
 order: 20
-translation-of: a39cbfdce336
+translation-of: 4de1e44b4c17
 ---
 
 # Reiter „Einstellungen“ <!-- #settings-tab -->
@@ -66,6 +66,12 @@ Nur Walhalla: wie viele Flaggen auf der Karte stehen, um die gekämpft wird. 0 b
 ## Teams beisammen <!-- #team-placement -->
 
 Sind im Reiter „Spieler“ Teams gewählt, beginnen Mitspieler eines Teams an benachbarten Positionen rund um die Karte statt dort, wo die Liste sie hinsetzt. Jeder Spieler behält seine Farbe. Am Anfang aus.
+
+## Pausiert starten <!-- #start-paused -->
+
+Eine Einstellung von wkbai, am Anfang aus, nur im Einzelspielermodus. Ein: Ein neues Spiel wartet, sobald es geladen ist, und auf dem Bildschirm steht „Das Spiel ist pausiert. Zum Starten P drücken.“ (mit deiner eigenen [Pausetaste](../../../controls/keys.md#game), wenn du sie geändert hast). Bis du die Taste drückst, stehen KI, Einheiten, Wetter und Uhr still. Du kannst dich inzwischen umsehen und Befehle geben; deine Einheiten ziehen los, sobald das Spiel beginnt.
+
+Es ist ein gemeinsamer Schalter für Gefechte und die [Kampagne](../campaign-map.md#start-paused), er bleibt sofort für alle weiteren Spiele gespeichert, und auch ein neu gestartetes Level wartet wieder. Spielstände, Aufzeichnungen und Tutorials beginnen wie immer.
 
 ## Königsfigur <!-- #king-piece -->
 

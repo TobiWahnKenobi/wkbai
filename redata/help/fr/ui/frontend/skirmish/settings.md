@@ -1,7 +1,7 @@
 ---
 title: Onglet « Paramètres »
 order: 20
-translation-of: a39cbfdce336
+translation-of: 4de1e44b4c17
 ---
 
 # Onglet « Paramètres » <!-- #settings-tab -->
@@ -66,6 +66,12 @@ Valhalla seulement : combien de drapeaux à se disputer sont placés sur la car
 ## Équipes regroupées <!-- #team-placement -->
 
 Quand des équipes sont choisies dans l'onglet « Joueurs », les coéquipiers partent de positions voisines autour de la carte, au lieu de celles que leur donnait la liste. Chaque joueur garde sa couleur. Désactivé au départ.
+
+## Commencer en pause <!-- #start-paused -->
+
+Propre à wkbai, désactivé au départ, en solo seulement. Activé : une nouvelle partie attend une fois chargée, et l'écran affiche « La partie est en pause. Appuyez sur P pour commencer. » (avec votre propre [touche de pause](../../../controls/keys.md#game), si vous l'avez changée). Tant que vous n'appuyez pas sur la touche, l'IA, les unités, la météo et l'horloge sont à l'arrêt. En attendant, vous pouvez regarder autour de vous et donner des ordres ; vos unités se mettent en route dès que la partie commence.
+
+C'est un seul réglage pour les escarmouches et la [campagne](../campaign-map.md#start-paused), gardé aussitôt pour toutes les parties suivantes ; un niveau recommencé attend lui aussi. Les sauvegardes, les enregistrements et les tutoriels commencent comme d'habitude.
 
 ## Pièce du roi <!-- #king-piece -->
 
