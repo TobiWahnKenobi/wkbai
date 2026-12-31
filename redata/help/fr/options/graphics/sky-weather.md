@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: e63d5f681501
+translation-of: 6dd261e72325
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -50,10 +50,10 @@ Avec les nuages volumétriques : la finesse avec laquelle les nuages sont calcu
 
 - **Bas :** au quart de la taille de l'écran, avec le moins de pas.
 - **Moyen** (par défaut) : à la moitié de la taille.
-
-Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en escalier.
 - **Élevé :** en pleine taille, avec plus de pas.
 - **Ultra :** en pleine taille, avec le plus de pas et une lumière plus fine.
+
+Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en escalier.
 
 Sur Élevé et Ultra, l'ombre d'un nuage au sol a la forme même du nuage. Sur Bas et Moyen, elle dépend seulement de la quantité de nuages au-dessus.
 

@@ -1,7 +1,7 @@
 ---
 title: Leichte Infanterie: Panzerbrechende Waffen
 order: 10
-translation-of: b555756cb561
+translation-of: a77fd4203ff7
 ---
 
 # Leichte Infanterie: Panzerbrechende Waffen

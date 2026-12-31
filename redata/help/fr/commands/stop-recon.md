@@ -1,7 +1,7 @@
 ---
 title: Arrêter la reconnaissance
 order: 10
-translation-of: aaaca02e1016
+translation-of: 5e8e5a242e10
 ---
 
 # Arrêter la reconnaissance

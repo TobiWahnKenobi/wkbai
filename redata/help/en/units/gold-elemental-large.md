@@ -9,6 +9,7 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Gold Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -35,7 +36,7 @@ The gold elemental is a giant woken by an [Arch Druid](arch-druid.md) from a gol
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

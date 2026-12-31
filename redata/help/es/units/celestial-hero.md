@@ -1,7 +1,7 @@
 ---
 title: Gran duque Artos
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # Gran duque Artos
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 75 comida, 10 oro |
 | Consumo de comida | 2 |
 | Puntos de vida | 400 |
 | Armadura | 25 (frente 24, costados 14, retaguardia 4) |
@@ -37,7 +37,7 @@ El gran duque Artos es el héroe imperial de la campaña: 400 puntos de vida, ar
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

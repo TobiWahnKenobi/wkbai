@@ -1,7 +1,7 @@
 ---
 title: Abaddon
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # Abaddon
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 500 nourriture, 250 or |
 | Consommation de nourriture | 20 |
 | Points de vie | 800 |
 | Armure | 50 (avant 25, côtés 15, arrière 15) |
@@ -38,7 +38,7 @@ Abaddon est le seigneur démon de la voie païenne pure, la réponse païenne à
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

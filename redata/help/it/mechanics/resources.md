@@ -1,7 +1,7 @@
 ---
 title: Risorse
 order: 10
-translation-of: e5366e7c7d6c
+translation-of: 218611af4635
 ---
 
 # Risorse <!-- #resources -->
@@ -45,7 +45,7 @@ In una fattoria lavora un solo contadino alla volta. Mentre lavora, un coltivato
 ## Oro <!-- #gold -->
 
 - **L'estrazione** dà 1 oro a colpo da un giacimento d'oro.
-- **Botteghe.** Un contadino che tiene una bottega trasforma i materiali in oro: ogni ciclo prende 1 materiale dalle tue scorte e produce 0,28 oro. Con una [banca](../buildings/bank.md) entro 60 m dalla sua strada, l'oro vale 1,5 volte tanto. Una bottega si ferma quando finiscono i materiali.
+- **Botteghe.** Un contadino che tiene una bottega trasforma i materiali in oro: ogni ciclo prende 1 unità di materiali dalle tue scorte e produce 0,28 oro. Con una [banca](../buildings/bank.md) entro 60 m dalla sua strada, l'oro vale 1,5 volte tanto. Una bottega si ferma quando finiscono i materiali.
 - **Commercio.** I [mercanti](../units/merchant.md) portano merci tra una [stazione commerciale](../buildings/trading-post.md) e la tua città. Più la stazione è lontana dal punto di consegna, più oro frutta ogni viaggio.
 - **Un tributo** da un altro giocatore arriva subito ([diplomazia](diplomacy.md#tributes)).
 

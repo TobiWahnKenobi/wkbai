@@ -1,7 +1,7 @@
 ---
 title: Bombarda (ricerca)
 order: 10
-translation-of: 553ed4f651e6
+translation-of: 596f8d4ab668
 ---
 
 # Bombarda (ricerca)
@@ -49,4 +49,4 @@ La ricerca dell'università sulla polvere da sparo: sblocca [bombarde](../units/
 
 ## Consigli <!-- #tips -->
 
-- Non è disponibile sulle vie pure (statua dell'Arcangelo o Uomo di vimini).
+- Le vie pure non possono averla: la statua dell'Arcangelo e l'Uomo di vimini escludono l'[università](../buildings/university.md).

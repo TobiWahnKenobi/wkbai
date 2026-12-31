@@ -1,7 +1,7 @@
 ---
 title: Smettere di convertire contadini nemici
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # Smettere di convertire contadini nemici

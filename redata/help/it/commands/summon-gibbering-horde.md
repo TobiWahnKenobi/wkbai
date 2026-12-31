@@ -1,7 +1,7 @@
 ---
 title: Trasformare in Orda farneticante
 order: 10
-translation-of: e5b17946ad0f
+translation-of: ae02d1a90ae2
 ---
 
 # Trasformare in Orda farneticante
@@ -16,7 +16,7 @@ La [somma sacerdotessa](../units/high-priestess.md) trasforma un'unità nemica i
 
 ## Funzionamento <!-- #how-it-works -->
 
-- **Bersaglio:** un'unità nemica che si può trasformare: contadini, miliziani, mercanti, monaci, spie, esploratori, zappatori, mercenari, barbari e i soldati più leggeri delle tre vie (come il lanciere, l'arciere, il cavaliere o la guerriera dell'alba). Il cursore cambia solo sopra di loro.
+- **Bersaglio:** un'unità nemica che si può trasformare: contadini, miliziani, mercanti, monaci, spie, esploratori, zappatori, mercenari, barbari e i soldati più leggeri di tutte le vie (come il lanciere, l'arciere, il cavaliere o la guerriera dell'alba). Il cursore cambia solo sopra di loro.
 - **Portata:** 60 m.
 - **Effetto:** il bersaglio resta bloccato per un momento, poi muore, e per ogni 10 punti vita che gli restavano appare una creatura dell'Orda farneticante (8 da un contadino in piena salute), una ogni mezzo secondo, attorno a quel punto.
 - **Costo:** 60 di mana, l'intera barra. La barra di mana della somma sacerdotessa è di 60 e si ricarica di 2 ogni 1,9 s (circa un minuto da vuota a piena). I carri di rifornimenti non la ricaricano.

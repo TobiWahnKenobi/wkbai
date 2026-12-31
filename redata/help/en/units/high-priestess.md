@@ -77,10 +77,10 @@ The high priestess is the Pagan cleric from the [Sacred Grove](../buildings/temp
 
 ## Abilities
 
-Her spells use a charge bar of 60 that starts empty and fills by itself at about 1 point a second, so about a minute from empty to full. Supply Wagons do not fill it. Spells reach 50 m.
+Her spells use a charge bar of 60 that starts empty and fills by itself at about 1 point a second, so about a minute from empty to full. Supply Wagons do not fill it. Curse reaches 50 m, Polymorph 60 m.
 
 - **[Build](../commands/build.md):** she builds the [Henge](../buildings/henge.md). [Repair (High Priestess)](../commands/high-priestess-repair.md) helps finish a Henge under construction, at 7.5 points a second; it does not repair a finished Henge.
-- **[Polymorph to Gibbering Horde](../commands/summon-gibbering-horde.md):** a full bar (60), 60 m. The target enemy unit dies at once and a pack of [Gibbering Hordes](gibbering-horde.md) of yours appears in its place, one for every 10 hit points it had. It needs 3 free places in your population. It works on peasants, archers, spearmen, pikemen, knights, scouts, militia, monks and most other ordinary soldiers.
+- **[Polymorph to Gibbering Horde](../commands/summon-gibbering-horde.md):** a full bar (60), 60 m. The target enemy unit dies at once and a pack of [Gibbering Hordes](gibbering-horde.md) of yours appears in its place, one for every 10 hit points it had. It needs 3 free places in your population. It works on peasants, archers, spearmen, Men-at-Arms, knights, scouts, militia, monks and most other ordinary soldiers.
 - **[Curse](../commands/curse.md):** 45 charge. The target and its 7 nearest comrades within 10 m do half damage for 30 s, and lose any Bless.
 - **[Create Dark Portal](../commands/dark-portal.md):** 60 charge. A passage to one of your possessed peasants, open about 120 s or until units with 1200 hit points in all have gone through. Needs an [Arcanum](../buildings/arcanum.md).
 - **[Ghost Army](../commands/ghost-army.md)** and **[Burn Unbeliever](../commands/burn-unbeliever.md)** (burns a peasant preaching heresy).
@@ -89,13 +89,13 @@ Her spells use a charge bar of 60 that starts empty and fills by itself at about
 
 ## Strong against
 
-- **Big single units.** Polymorph kills a knight or a pikeman outright and gives you hordes for it: the bigger the victim, the more hordes.
+- **Big single units.** Polymorph kills a Knight or a Man-at-Arms outright and gives you hordes for it: the bigger the victim, the more hordes.
 - **Archers**: her arrow armour and front armour 5 mean an arrow does her nothing from the front.
 
 ## Weak against
 
 - **Gunners and cavalry.** A bullet does 15, a knight 24 a blow: she dies quickly.
-- **Enemy clerics.** A [Priest](priest.md), a [Bishop](bishop.md), a king piece, a church or a temple within 50 m of her target makes her spells fail, and the charge is lost. [Inquisitors](inquisitor.md) burn her with double damage and can exorcise her.
+- **Enemy clerics.** A [Priest](priest.md), [Monk](monk.md), [Bishop](bishop.md), [Inquisitor](inquisitor.md), [Holy Warrior](monastic-knight.md), [Arch Druid](arch-druid.md) or another High Priestess, a king piece, or a church, monastery, cathedral or temple within 50 m of her target makes her spells fail, and the charge is lost. [Inquisitors](inquisitor.md) burn her with double damage and can exorcise her.
 
 ## Tips
 

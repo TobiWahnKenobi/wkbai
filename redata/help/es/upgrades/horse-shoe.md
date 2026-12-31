@@ -1,7 +1,7 @@
 ---
 title: Caballería pesada: Herraduras
 order: 10
-translation-of: d04b0dd61520
+translation-of: 483bcf43b762
 ---
 
 # Caballería pesada: Herraduras

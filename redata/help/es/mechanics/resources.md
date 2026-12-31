@@ -1,7 +1,7 @@
 ---
 title: Recursos
 order: 10
-translation-of: e5366e7c7d6c
+translation-of: 218611af4635
 ---
 
 # Recursos <!-- #resources -->
@@ -45,7 +45,7 @@ En una granja solo trabaja un campesino a la vez. Mientras trabaja, un granjero 
 ## Oro <!-- #gold -->
 
 - **La minería** da 1 de oro por golpe en un yacimiento de oro.
-- **Tiendas.** Un campesino que atiende una tienda convierte materiales en oro: cada ciclo gasta 1 de materiales de tus reservas y produce 0,28 de oro. Con un [banco](../buildings/bank.md) a menos de 60 m de su camino, el oro vale 1,5 veces lo normal. La tienda se detiene cuando se te acaban los materiales.
+- **Tiendas.** Un campesino que atiende una tienda convierte materiales en oro: cada ciclo gasta 1 unidad de materiales de tus reservas y produce 0,28 de oro. Con un [banco](../buildings/bank.md) a menos de 60 m de su camino, el oro vale 1,5 veces lo normal. La tienda se detiene cuando se te acaban los materiales.
 - **Comercio.** Los [mercaderes](../units/merchant.md) llevan mercancías entre un [puesto comercial](../buildings/trading-post.md) y tu ciudad. Cuanto más lejos esté el puesto del lugar de entrega, más oro da cada viaje.
 - **El tributo** de otro jugador llega al instante ([diplomacia](diplomacy.md#tributes)).
 

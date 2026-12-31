@@ -16,7 +16,7 @@ Sends out everyone but the archers and gunners, who stay inside and keep shootin
 
 ## How it works
 
-- **Who leaves:** every unit that isn't light infantry: spearmen, pikemen, cavalry, javelineers, peasants.
+- **Who leaves:** every unit that isn't light infantry: spearmen, Men-at-Arms, cavalry, javelineers, peasants.
 - **Order:** one every 0.3 s, set down in a ring 10 m around the building.
 - **Limits:** the button shows only while such units are inside. [Ungarrison](ungarrison.md) empties the building.
 

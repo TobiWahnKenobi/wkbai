@@ -1,7 +1,7 @@
 ---
 title: Milice
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # Milice
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 75 nourriture |
 | Points de vie | 80 |
 | Armure | 10 (avant 7, côtés 2, arrière 0) |
 | Attaque au corps à corps | 20 toutes les 2 s |
@@ -51,7 +51,7 @@ La milice, ce sont des paysans en armes. Vous l'obtenez en [enrôlant un paysan]
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

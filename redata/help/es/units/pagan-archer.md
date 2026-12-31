@@ -1,7 +1,7 @@
 ---
 title: Cazadora del alba
 order: 10
-translation-of: 1db6a7ebc47c
+translation-of: 0b8ae7bd6209
 ---
 
 # Cazadora del alba

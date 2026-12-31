@@ -90,7 +90,7 @@ While the mouse is over the editor's window, clicks and brushes don't reach the 
 
 ## Messages
 
-Under the buttons the editor says what the last action did: "Lake added", "Placed Manor", "Saved My map.lvl (in Skirmish)", or what went wrong ("Not a valid name", "Select objects first"). The results of **Check** are listed above it in orange. See [Check](saving.md#check).
+Under the buttons the editor says what the last action did: "Lake added", "Placed Manor", "Saved Maps\My map.wkbai (in Skirmish)", or what went wrong ("Not a valid name", "Select objects first"). The results of **Check** are listed above it in orange. See [Check](saving.md#check).
 
 ## Limits
 

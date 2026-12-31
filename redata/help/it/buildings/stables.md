@@ -1,7 +1,7 @@
 ---
 title: Scuderia
 order: 10
-translation-of: 8de367492525
+translation-of: 698153dbf60e
 ---
 
 # Scuderia

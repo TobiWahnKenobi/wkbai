@@ -1,7 +1,7 @@
 ---
 title: I contadini e il loro lavoro
 order: 20
-translation-of: 945875f645de
+translation-of: c2d60bfb41f4
 ---
 
 # I contadini e il loro lavoro <!-- #peasants-and-their-work -->

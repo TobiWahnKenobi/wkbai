@@ -1,7 +1,7 @@
 ---
 title: Fanteria leggera: Armi con punta d'acciaio
 order: 10
-translation-of: e5712bac9b2c
+translation-of: 2844fd60995e
 ---
 
 # Fanteria leggera: Armi con punta d'acciaio

@@ -1,7 +1,7 @@
 ---
 title: Belagerungsturm erklimmen
 order: 10
-translation-of: 2728c6d578e7
+translation-of: ac6a8bb95502
 ---
 
 # Belagerungsturm erklimmen
@@ -15,7 +15,7 @@ Schickt Fußsoldaten auf einen [Belagerungsturm](../units/siege-tower.md), der a
 - **Ziel:** einer deiner eigenen offenen Belagerungstürme, den du mit [Belagerungsturm an die Mauer stellen](siege-tower-dock-with-wall.md) angesetzt hast. Der Turm eines Verbündeten lässt sich nicht benutzen.
 - **Wirkung:** Jeder Soldat geht zum Turm und klettert hinauf. Dann landet er etwa 10 m vor dem Turm auf dem Boden, jenseits der Mauer, an der nächsten freien Stelle. Wehrgänge gibt es nicht: Die Truppen bleiben nicht oben auf der Mauer.
 - **Nicht zu unterbrechen:** Klettert ein Soldat erst einmal, wartet ein neuer Befehl, bis er damit fertig ist.
-- **Wer:** Fußsoldaten wie Bogenschützen, Jägerinnen, Musketiere, Speerkämpfer, Waffenknechte, Imperiale Pikeniere, Barbaren, Späher und Sappeure (die ganze Liste steht unten).
+- **Wer:** Fußsoldaten wie Bogenschützen, Jägerinnen, Musketiere, Speerkämpfer, Waffenknechte, Imperiale Pikeniere, Barbaren und Sappeure, außerdem Späher (die ganze Liste steht unten).
 - **Danach:** Der Soldat führt die Befehle aus, die du ihm für die Zeit nach dem Klettern gegeben hast.
 
 ## Angeboten von <!-- #offered-by -->

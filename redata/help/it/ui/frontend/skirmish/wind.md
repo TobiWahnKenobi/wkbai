@@ -1,7 +1,7 @@
 ---
 title: Scheda Vento e maree
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # Vento e maree <!-- #wind--tides -->

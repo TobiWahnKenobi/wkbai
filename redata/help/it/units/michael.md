@@ -1,7 +1,7 @@
 ---
 title: L'Arcangelo, spada di Dio
 order: 10
-translation-of: 4659feb3125f
+translation-of: 66d31b41945f
 ---
 
 # L'Arcangelo, spada di Dio
@@ -9,12 +9,12 @@ translation-of: 4659feb3125f
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 500 cibo, 250 oro |
 | Punti vita | 1000 |
 | Armatura | 100 (fronte 25, fianchi 13, retro 13) |
 | Attacco corpo a corpo | 75 ogni 2 s |
@@ -60,7 +60,7 @@ Ha 1000 punti vita, armatura 25 sul fronte e 13 altrove, e colpi da 75 che fanno
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Formationen
 order: 90
-translation-of: cd776bd8af82
+translation-of: b14d96dd7a54
 ---
 
 # Formationen <!-- #formations -->
@@ -41,7 +41,7 @@ Eine Formation vervielfacht Angriff und Rüstung ihrer Mitglieder und ändert ih
 
 ## Kämpfen <!-- #fighting -->
 
-- **Auf Angriffsbefehl** marschiert eine Formation als Block zu ihrem Ziel und greift an, sobald sie da ist: Jedes Mitglied sucht sich ein Opfer im Umkreis von 40 m (8 m beim Kreis) und geht darauf los; ist es noch nicht in Reichweite, reitet oder marschiert es hin. Jedes Mitglied ohne eigenes Opfer wird auf eines geschickt, sodass die ganze Formation kämpft, in Linie, Kolonne oder Kreis wie im Keil, nicht nur die ersten, die Feindberührung haben. Alle 2,5 Sekunden werden Nachzügler, die mehr als 30 m entfernt sind, zurückgerufen, und wenn der Kampf vorbei ist, formiert sich der Block dort neu, wo er steht.
+- **Auf Angriffsbefehl** marschiert eine Formation als Block zu ihrem Ziel und greift an, sobald sie da ist: Jedes Mitglied sucht sich ein Opfer im Umkreis von 40 m und geht darauf los; ist es noch nicht in Reichweite, reitet oder marschiert es hin. Jedes Mitglied ohne eigenes Opfer wird auf eines geschickt, sodass die ganze Formation kämpft, in Linie oder Kolonne wie im Keil, nicht nur die ersten, die Feindberührung haben. Alle 2,5 Sekunden werden Nachzügler, die mehr als 30 m entfernt sind, zurückgerufen, und wenn der Kampf vorbei ist, formiert sich der Block dort neu, wo er steht.
 - **Ohne Befehl** stürmt eine Nahkampfformation nicht auf das los, was sich nähert. Sie reagiert auf Schläge:
   - Ein Schlag gegen die **Vorderseite** eines Mitglieds (beim Kreis: egal wohin) bringt die ganze Formation dazu, sich zu wehren.
   - Bei einem Schlag in **Flanke oder Rücken** verlässt das Mitglied die Formation und kämpft allein; nach 5 Sekunden greift auch der Rest der Formation ein. Das Mitglied kehrt zurück, wenn es nichts mehr zu tun hat.
@@ -55,7 +55,8 @@ Eine Formation vervielfacht Angriff und Rüstung ihrer Mitglieder und ändert ih
 
 ## Bewegung <!-- #moving -->
 
-- Eine Formation hält etwa das Tempo ihres langsamsten Mitglieds, verändert durch die Form (Tabelle oben).
+- Eine Formation marschiert mit drei Vierteln des Tempos ihres langsamsten Mitglieds, damit die hinteren aufschließen können.
+- Ein **Kreis** kann sich nicht bewegen. Befehle zum Marschieren, Folgen, Bewachen oder Angreifen nimmt er nicht an: Ändere zuerst seine Form. Er kämpft nur gegen Feinde im Umkreis von 8 m.
 - Auf unebenem Gelände können Mitglieder eine Weile aus ihren Plätzen fallen und dann aufschließen.
 
 ## Gemischte Formationen <!-- #mixed-formations -->
@@ -68,7 +69,7 @@ Mit der Option **Verbesserte gemischte Formationen** von wkbai (standardmäßig 
 - In Linie, Kolonne oder Keil nehmen Reiter die äußeren Reihen, Nahkämpfer die vorderen und Bogenschützen und Musketiere die hinteren.
 - Ob die Formation ein Ziel erreichen kann, wird für jede Art von Mitglied geprüft, und wenn sie in den Kampf geschickt wird, schießen ihre Bogenschützen und Musketiere, statt zum Schwert zu greifen.
 
-Die Formation marschiert in beiden Fällen im Tempo ihres langsamsten Mitglieds.
+In beiden Fällen bestimmt das langsamste Mitglied das Tempo der Formation.
 
 ![Eine Linie aus Waffenknechten hält gegen Kavallerie, dahinter ein Kreis](shot:mech-formations-line-orb)
 

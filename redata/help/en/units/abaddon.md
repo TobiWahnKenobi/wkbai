@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 500 food, 250 gold |
 | Food upkeep | 20 |
 | Hit points | 800 |
 | Armour | 50 (front 25, sides 15, rear 15) |
@@ -38,7 +38,7 @@ Abaddon is the demon lord of the pure Pagan path, the Pagan answer to the [Archa
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

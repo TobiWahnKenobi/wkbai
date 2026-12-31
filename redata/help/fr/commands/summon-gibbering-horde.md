@@ -1,7 +1,7 @@
 ---
 title: Métamorphoser en horde hurlante
 order: 10
-translation-of: e5b17946ad0f
+translation-of: ae02d1a90ae2
 ---
 
 # Métamorphoser en horde hurlante
@@ -16,7 +16,7 @@ La [grande prêtresse](../units/high-priestess.md) change une unité ennemie en 
 
 ## Fonctionnement <!-- #how-it-works -->
 
-- **Cible :** une unité ennemie qui peut être métamorphosée : paysans, milice, marchands, moines, espions, éclaireurs, sapeurs, mercenaires, barbares, et les soldats plus légers des trois voies (comme le lancier, l'archer, le chevalier ou la guerrière de l'aube). Le curseur ne change qu'au-dessus de ces unités.
+- **Cible :** une unité ennemie qui peut être métamorphosée : paysans, milice, marchands, moines, espions, éclaireurs, sapeurs, mercenaires, barbares, et les soldats plus légers de toutes les voies (comme le lancier, l'archer, le chevalier ou la guerrière de l'aube). Le curseur ne change qu'au-dessus de ces unités.
 - **Portée :** 60 m.
 - **Effet :** la cible est immobilisée un instant, puis meurt, et une créature de la horde hurlante apparaît pour chaque tranche de 10 points de vie qui lui restaient (8 pour un paysan en bonne santé), une par demi-seconde, autour de cet endroit.
 - **Coût :** 60 points de mana, la barre entière. La barre de mana de la grande prêtresse contient 60 points et se remplit de 2 points toutes les 1,9 s (environ une minute pour passer de vide à pleine). Les chariots de ravitaillement ne la remplissent pas.

@@ -1,7 +1,7 @@
 ---
 title: Baron Artos
 order: 10
-translation-of: e590af529500
+translation-of: 2438159d72fc
 ---
 
 # Baron Artos
@@ -9,12 +9,12 @@ translation-of: e590af529500
 <!-- gen:facts -->
 ```facts
 blueprint: Artos
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 75 nourriture, 10 or |
 | Consommation de nourriture | 2 |
 | Points de vie | 350 |
 | Armure | 17 (avant 22, côtés 13, arrière 7) |
@@ -37,7 +37,7 @@ Le baron Artos est un héros de la campagne : 350 points de vie, une armure de 
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

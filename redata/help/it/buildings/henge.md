@@ -1,7 +1,7 @@
 ---
 title: Cerchio di pietre
 order: 10
-translation-of: 9362dd3c3945
+translation-of: 9d148374e006
 ---
 
 # Cerchio di pietre

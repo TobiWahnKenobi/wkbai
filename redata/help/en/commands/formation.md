@@ -18,7 +18,7 @@ Forms the selected soldiers into a formation that moves and fights as one body. 
 
 - **Size:** at least 8 soldiers. A formation that drops below 8 breaks up.
 - **Who:** almost every soldier, foot and horse alike, and they can be mixed in one formation.
-- **Orders:** every formation can Move, Follow, Guard, Flee and Join Formation, whoever is in it.
+- **Orders:** every formation can Move, Follow, Guard, Flee and Join Formation, whoever is in it. Only an Orb can't: it stands where it is, and can only Flee, Join Formation or Disband.
 
 ## Offered by
 

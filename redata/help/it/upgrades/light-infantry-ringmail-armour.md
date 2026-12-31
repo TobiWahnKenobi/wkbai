@@ -1,7 +1,7 @@
 ---
 title: Fanteria leggera: Armatura ad anelli
 order: 10
-translation-of: 8331afb2e262
+translation-of: 23d328a6bdb8
 ---
 
 # Fanteria leggera: Armatura ad anelli

@@ -1,7 +1,7 @@
 ---
 title: Infanterie lourde : Acier trempé
 order: 10
-translation-of: ec4fac93e564
+translation-of: 13685d831484
 ---
 
 # Infanterie lourde : Acier trempé

@@ -1,7 +1,7 @@
 ---
 title: Flechas incendiarias
 order: 10
-translation-of: 3bfdc1a766cd
+translation-of: 91f9b116e4ac
 ---
 
 # Flechas incendiarias
@@ -49,4 +49,4 @@ Investigación de la casa de los gremios que da flechas encendidas a tus arquero
 
 ## Consejos <!-- #tips -->
 
-- Las flechas encendidas son buenas contra los edificios de madera y las máquinas.
+- Contra edificios, barcos, [carretas explosivas](../units/explosive-cart.md) y [elementales de madera](../units/wood-elemental.md), tus arqueros usan por sí solos flechas encendidas. A todo lo demás le disparan flechas normales.

@@ -33,7 +33,7 @@ The training dummy lets soldiers practise without a fight: units sent to [Train]
 
 - **Four at a time.** A dummy has four places, two in front and two behind. A fifth unit sent there walks on to the nearest dummy with a free place within 350 m, yours or an ally's; with none free, it waits near the one you clicked.
 - **How much.** Every swing adds 0.0025 experience. Training stops at **half** the unit's maximum: 0.375 for the plain early troops (150 swings), 0.5 for most others (200 swings). The unit then stops by itself with a "training complete" call.
-- **Who.** Most soldiers, foot and horse: archers, spearmen, pikemen, knights, horsemen, gunners, scouts, mercenaries, the Pagan troops. Peasants, militia, holy men and siege engines can't train.
+- **Who.** Most soldiers, foot and horse: archers, spearmen, Men-at-Arms, knights, horsemen, gunners, scouts, mercenaries, the Pagan troops. Peasants, militia, holy men and siege engines can't train.
 - **The Train button** appears on your soldiers once you own a dummy. A formation sent to train breaks up and its members train one by one.
 - **Straight from training.** Put a building's rally point on a dummy: new recruits start training as soon as they come out.
 - **What it is worth.** Experience adds its share to every hand-to-hand blow (at 0.5, half as much again) and makes shots land closer ([experience](../mechanics/experience.md#what-it-does)).

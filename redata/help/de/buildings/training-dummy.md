@@ -1,7 +1,7 @@
 ---
 title: Übungspuppe
 order: 10
-translation-of: 914e99359741
+translation-of: d9a2412df57e
 ---
 
 # Übungspuppe

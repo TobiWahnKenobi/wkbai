@@ -41,7 +41,7 @@ The tooltip is the game set's hint for the command: the first reason it can't be
 Some buttons don't give an order straight away:
 
 - **Build buttons** start [placing the building](../../controls/building-placement.md).
-- **Formation** puts the selected soldiers into a new [formation](../../controls/formations.md). It needs at least 8.
+- **Form Up** puts the selected soldiers into a new [formation](../../controls/formations.md). It needs at least 8.
 
 Spells and acts of God are only given through their buttons: the right-click never picks them, so a priest's right-click on an enemy won't waste a spell.
 

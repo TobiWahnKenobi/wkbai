@@ -1,7 +1,7 @@
 ---
 title: Hohepriesterin
 order: 10
-translation-of: 777c3248eb31
+translation-of: efb143ebc49c
 ---
 
 # Hohepriesterin
@@ -77,7 +77,7 @@ Die Hohepriesterin ist die heidnische Geistliche aus dem [Heiligen Hain](../buil
 
 ## Fähigkeiten <!-- #abilities -->
 
-Ihre Zauber zehren von einem Aufladebalken mit 60 Punkten, der leer beginnt und sich von selbst um etwa 1 Punkt pro Sekunde füllt; von leer bis voll dauert es also rund eine Minute. Vorratswagen füllen ihn nicht. Die Zauber reichen 50 m weit.
+Ihre Zauber zehren von einem Aufladebalken mit 60 Punkten, der leer beginnt und sich von selbst um etwa 1 Punkt pro Sekunde füllt; von leer bis voll dauert es also rund eine Minute. Vorratswagen füllen ihn nicht. Der Fluch reicht 50 m weit, die Verwandlung 60 m.
 
 - **[Bauen](../commands/build.md):** Sie baut den [Steinkreis](../buildings/henge.md). Mit [Reparieren (Hohepriesterin)](../commands/high-priestess-repair.md) hilft sie, einen Steinkreis im Bau fertigzustellen, mit 7,5 Punkten pro Sekunde; einen fertigen Steinkreis repariert der Befehl nicht.
 - **[In Schnatternde Horde verwandeln](../commands/summon-gibbering-horde.md):** ein voller Balken (60), 60 m. Die feindliche Zieleinheit stirbt sofort, und an ihrer Stelle erscheint ein Rudel eigener [Schnatternder Horden](gibbering-horde.md), eine für je 10 Trefferpunkte, die sie hatte. Dafür müssen in deiner Bevölkerung 3 Plätze frei sein. Der Zauber wirkt auf Bauern, Bogenschützen, Speerkämpfer, Pikeniere, Ritter, Späher, Miliz, Mönche und die meisten anderen gewöhnlichen Soldaten.
@@ -95,7 +95,7 @@ Ihre Zauber zehren von einem Aufladebalken mit 60 Punkten, der leer beginnt und 
 ## Schwach gegen <!-- #weak-against -->
 
 - **Musketiere und Kavallerie.** Eine Kugel richtet 15 an, ein Ritter 24 pro Schlag: Sie stirbt schnell.
-- **Feindliche Geistliche.** Ein [Priester](priest.md), ein [Bischof](bishop.md), eine Königsfigur, eine Kirche oder ein Tempel im Umkreis von 50 m um ihr Ziel lässt ihre Zauber fehlschlagen, und die Punkte sind verloren. [Inquisitoren](inquisitor.md) verbrennen sie mit doppeltem Schaden und können sie austreiben.
+- **Feindliche Geistliche.** Ein [Priester](priest.md), ein [Mönch](monk.md), ein [Bischof](bishop.md), ein [Inquisitor](inquisitor.md), ein [Heiliger Krieger](monastic-knight.md), ein [Erzdruide](arch-druid.md), eine andere Hohepriesterin, eine Königsfigur, eine Kirche, ein Kloster, eine Kathedrale oder ein Tempel im Umkreis von 50 m um ihr Ziel lässt ihre Zauber fehlschlagen, und die Punkte sind verloren. [Inquisitoren](inquisitor.md) verbrennen sie mit doppeltem Schaden und können sie austreiben.
 
 ## Tipps <!-- #tips -->
 

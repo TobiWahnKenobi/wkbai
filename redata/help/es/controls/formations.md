@@ -1,7 +1,7 @@
 ---
 title: Formaciones
 order: 50
-translation-of: 351a8abd5fb3
+translation-of: def62aa13419
 ---
 
 # Formaciones <!-- #formations -->
@@ -40,12 +40,13 @@ Con una formación seleccionada, los [botones de formación](../ui/hud/command-p
 
 - **Clic derecho** en el suelo: el centro de la primera fila acaba en ese punto.
 - **Arrastre con el botón derecho**: además acaba mirando hacia donde has arrastrado, y va girando mientras llega ([Orientar arrastrando con el botón derecho](orders.md#facing-with-a-right-drag)).
+- Un **círculo** no puede moverse: para marchar con él, cambia antes su forma.
 - Una formación marcha a tres cuartos del paso de su miembro más lento. Las filas de atrás siguen el camino de la primera, así que dobla las esquinas como un bloque.
 - Si parte en una dirección muy distinta, primero forma mirando hacia allí y luego marcha.
 
 ## Combate <!-- #fighting -->
 
-El miembro que entra en combate deja su puesto; los demás cierran el hueco. Una simple orden de mover se interrumpe cuando empieza la lucha. Cuando ya no queda nadie fuera de su sitio, todos vuelven a sus puestos.
+El miembro que entra en combate deja su puesto; los demás cierran el hueco. Una simple orden de mover se interrumpe cuando empieza la lucha. Cuando ya no queda ningún miembro luchando fuera, todos vuelven a sus puestos.
 
 ## Disolverla <!-- #breaking-up -->
 

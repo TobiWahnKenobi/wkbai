@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: e63d5f681501
+translation-of: 6dd261e72325
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -50,10 +50,10 @@ Con las nubes volumétricas: la finura con que se calculan las nubes.
 
 - **Bajo:** a un cuarto del tamaño de la pantalla, con el mínimo de pasos.
 - **Medio** (predeterminado): a la mitad del tamaño.
-
-Bajo y Medio se amplían con suavidad al tamaño de la pantalla, sin bordes pixelados.
 - **Alto:** a tamaño completo, con más pasos.
 - **Ultra:** a tamaño completo, con el máximo de pasos y una luz más fina.
+
+Bajo y Medio se amplían con suavidad al tamaño de la pantalla, sin bordes pixelados.
 
 En Alto y Ultra, la sombra de una nube sobre el terreno tiene la forma de la propia nube. En Bajo y Medio solo depende de cuánta nube haya encima.
 

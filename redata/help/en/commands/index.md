@@ -69,12 +69,12 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Pick Up Resource Sack (Supply Wagon - Pick up Sack)](supply-wagon-pick-up-sack.md) | no | [Supply Wagon](../units/supply-wagon.md) |
 | [Pick Up Resource Sack (Vandavar Barbarian - Pick up Sack)](vandavar-pick-up-sack.md) | no | [Vandavar Barbarian](../units/vandavar.md) |
 | [Resupply Ammunition](resupply.md) | no | 15 units |
+| [Set Up Overland Supply Line](set-up-overland-supply-route.md) | yes | [Dock](../buildings/dock-wood.md), [Village](../buildings/village-wood.md) |
+| [Set Up Overseas Supply Line](set-up-oversea-supply-route.md) | yes | [Dock](../buildings/dock-wood.md) |
 | [Take Cart](take-cart.md) | no | 28 units |
 | [Trade at Shop](shop.md) | yes | [Merchant](../units/merchant.md), [Peasant](../units/peasant.md) |
 | [Train](train.md) | yes | 29 units |
 | [Transport Resources from Village to Global Stocks](transport-resources-from-village-to-global-stocks.md) | no | [Cart](../units/cart.md) |
-| [Up Overland Supply Line](set-up-overland-supply-route.md) | yes | [Dock](../buildings/dock-wood.md), [Village](../buildings/village-wood.md) |
-| [Up Overseas Supply Line](set-up-oversea-supply-route.md) | yes | [Dock](../buildings/dock-wood.md) |
 
 ## Buildings and garrisons
 
@@ -170,6 +170,7 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Extinguish Fire](extinguish.md) | yes | [Peasant](../units/peasant.md) |
 | [Flaming Arrow Salvo](arrow-boat-attack.md) | no | [Corsair](../units/arrow-boat.md), [Fire Boat](../units/fire-boat.md) |
 | [High Priestess Locator](high-priestess-locator.md) | yes | [Sacred Grove](../buildings/temple.md) |
+| [Holy Mission](start-mission.md) | yes | [Spy](../units/spy.md) |
 | [Hunt Missile](hunt-missile.md) | no | [Imperial Archer](../units/celestial-archer.md) |
 | [Interrogate](interrogate.md) | no | 50 units |
 | [Limber](limber.md) | yes | [Rocket Launcher](../units/rocket-launcher.md) |
@@ -187,7 +188,6 @@ Spells, prayers and acts of God draw on a charge that refills over time; their b
 | [Spy on Infantry](spy-on-infantry.md) | no | [Spy](../units/spy.md) |
 | [Squirt Poison Bile](poison-bile.md) | yes | [DeathWyrm](../units/infernal-engine.md) |
 | [Squirt Slime](squirt-ichor.md) | yes | [DeathWyrm](../units/infernal-engine.md) |
-| [Start Mission](start-mission.md) | yes | [Spy](../units/spy.md) |
 | [Stop converting enemy Peasants](stop-mission.md) | yes | [Spy](../units/spy.md) |
 | [Stop Exploring](stop-recon.md) | yes | [Scout](../units/scout.md) |
 | [Succubi Locator](succubi-locator.md) | yes | [Henge](../buildings/henge.md) |

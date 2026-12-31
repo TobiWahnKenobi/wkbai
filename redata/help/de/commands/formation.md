@@ -1,7 +1,7 @@
 ---
 title: Formieren
 order: 10
-translation-of: c00e22036701
+translation-of: d3e706e6c7ee
 ---
 
 # Formieren
@@ -18,7 +18,7 @@ Stellt die ausgewählten Soldaten zu einer Formation auf, die geschlossen marsch
 
 - **Größe:** Mindestens 8 Soldaten. Eine Formation, die unter 8 fällt, löst sich auf.
 - **Wer:** Fast alle Soldaten, zu Fuß wie zu Pferd, und du kannst sie in einer Formation mischen.
-- **Befehle:** Jede Formation beherrscht „Bewegen“, „Der nächsten gewählten Einheit folgen“, „Die nächste gewählte Einheit bewachen“, „Flieht“ und „In Formation gehen“, egal wer darin ist.
+- **Befehle:** Jede Formation beherrscht „Bewegen“, „Der nächsten gewählten Einheit folgen“, „Die nächste gewählte Einheit bewachen“, „Flieht“ und „In Formation gehen“, egal wer darin ist. Nur ein Kreis nicht: Er bleibt, wo er steht, und kann nur fliehen, sich einer Formation anschließen oder sich auflösen.
 
 ## Angeboten von <!-- #offered-by -->
 

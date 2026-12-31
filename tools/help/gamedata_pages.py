@@ -1087,7 +1087,8 @@ class Catalogue:
                 needs += self.needs_lines(sp, "units")
             for bc in getattr(p, "build_cmds", []):
                 needs += [x for x in self.needs_lines(bc, "units") if x not in needs]
-            p.sections["needs"] = "\n".join(needs) or "- Nothing beyond the building that trains it and the cost."
+            p.sections["needs"] = "\n".join(needs) or ("- Nothing beyond the building that trains it and the cost." if sp or getattr(p, "build_cmds", []) else "- Nothing else: no building trains it.")
+            p.unpaid = not sp and not getattr(p, "build_cmds", [])   # its blueprint's cost is never charged
             leads = []
             builds = []
             for cname in b.offered():
@@ -1235,7 +1236,7 @@ class Catalogue:
 
     def static_unit(self, p):
         b = p.bp
-        s = [("Cost", cost_text(b.items))] if cost_text(b.items) else []
+        s = [("Cost", cost_text(b.items))] if cost_text(b.items) and not getattr(p, "unpaid", False) else []
         found = None
         for bc in getattr(p, "build_cmds", []):
             c = self.d.command(bc)
@@ -1326,7 +1327,7 @@ SENTENCES = [
     "Unlocks:", "Turns units or buildings into, or calls up:", "Offered by:",
     "(the engine is put up on the spot like a building, then rolls out)",
     "Not trained in a normal game: it comes with the level or the campaign.",
-    "Nothing beyond the building that trains it and the cost.",
+    "Nothing beyond the building that trains it and the cost.", "Nothing else: no building trains it.",
     "Nothing: it unlocks no building, unit or research.", "Only the basic orders.",
     "Not built directly: it is on the map from the start.", "Nothing beyond the cost.",
     "Nothing new: it trains no units and offers no research.", "None of its own.",
@@ -1412,7 +1413,7 @@ def gen(part, body):
 def facts_part(p):
     body = []
     if p.facts:
-        body.append("```facts\nblueprint: " + p.facts + "\n```")
+        body.append("```facts\nblueprint: " + p.facts + ("\ncost: none" if getattr(p, "unpaid", False) else "") + "\n```")
     if p.static:
         body.append("<!-- facts:static -->\n" + static_table(p.static) + "\n<!-- /facts:static -->")
     return gen("facts", "\n\n".join(body)) if body else ""
@@ -1452,7 +1453,9 @@ def tidy_game_name(v):
     """A game name as a page title: colour codes, jokes and shouting taken off."""
     v = re.sub(r"\\c", "", v)
     v = re.split(r", heh", v)[0]
-    v = re.sub(r"^Set ", "", v)
+    if "%" not in v:                       # "Holy Mission - Subverts enemy Peasants, ...": the name comes first
+        v = v.split(" - ")[0]
+    v = re.sub(r"^Set (?!Up )", "", v)     # "Set Explosive Mine", but "Set Up Overland Supply Line"
     return v.strip().rstrip("!?").strip()
 
 
@@ -1582,6 +1585,8 @@ def group_of(folder, p, cat):
         k = p.key
         if re.search(r"Infantry", k):
             return "infantry"
+        if k == "Horse Harness":           # for the plough, not for the cavalry
+            return "economy"
         if re.search(r"Cavalry|Horse|Stirrup|Warhorse|Chivalry", k):
             return "cavalry"
         if re.search(r"Arrow|Gunpowder|Grapeshot|Crossbow|Greek Fire|Rocketry|Bayonet", k):

@@ -1,7 +1,7 @@
 ---
 title: Caballería pesada: Barda de placas
 order: 10
-translation-of: 3e531ff5f787
+translation-of: 5bc0eaaa5574
 ---
 
 # Caballería pesada: Barda de placas

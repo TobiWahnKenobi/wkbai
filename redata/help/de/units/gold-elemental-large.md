@@ -1,7 +1,7 @@
 ---
 title: Goldelementar
 order: 10
-translation-of: 1de24c58e5a6
+translation-of: ae684c7be4a5
 ---
 
 # Goldelementar
@@ -9,6 +9,7 @@ translation-of: 1de24c58e5a6
 <!-- gen:facts -->
 ```facts
 blueprint: Gold Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -35,7 +36,7 @@ Der Goldelementar ist ein Riese, den ein [Erzdruide](arch-druid.md) aus einem Go
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

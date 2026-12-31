@@ -1,7 +1,7 @@
 ---
 title: Scheda Stagioni e tempo
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # Scheda Stagioni e tempo <!-- #seasons--weather-tab -->
@@ -36,7 +36,7 @@ Attivato: l'anno passa per primavera, estate, autunno e inverno, con le loro tem
 - I fulmini colpiscono le unità e incendiano gli edifici. La pioggia spegne gli edifici in fiamme, e la neve sul tetto rallenta l'incendio.
 - I fiumi si ingrossano in primavera e gelano sotto zero in inverno; le piene danneggiano gli edifici e fanno annegare le unità nell'acqua profonda.
 
-Vedi [stagioni e tempo](help:mechanic/seasons-weather) per le regole. Il vento ha una scheda tutta sua ([Vento](wind.md)).
+Vedi [stagioni e tempo](help:mechanic/seasons-weather) per le regole. Il vento ha una scheda tutta sua ([Vento e maree](wind.md)).
 
 ## Stagione (min) <!-- #season-min -->
 

@@ -1,7 +1,7 @@
 ---
 title: Cielo e tempo
 order: 20
-translation-of: e63d5f681501
+translation-of: 6dd261e72325
 ---
 
 # Cielo e tempo <!-- #sky-and-weather -->
@@ -50,10 +50,10 @@ Con Nuvole su Volumetriche: con quanta finezza vengono calcolate le nuvole.
 
 - **Basso:** a un quarto delle dimensioni dello schermo, con il minor numero di passi.
 - **Medio** (predefinito): a metà delle dimensioni.
-
-Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme, senza bordi squadrettati.
 - **Alto:** a dimensione intera, con più passi.
 - **Ultra:** a dimensione intera, con il massimo dei passi e una luce più fine.
+
+Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme, senza bordi squadrettati.
 
 Su Alto e Ultra l'ombra di una nuvola sul terreno ha la forma della nuvola stessa. Su Basso e Medio dipende solo da quante nuvole ci sono sopra.
 

@@ -1,7 +1,7 @@
 ---
 title: Bombarde (Forschung)
 order: 10
-translation-of: 553ed4f651e6
+translation-of: 596f8d4ab668
 ---
 
 # Bombarde (Forschung)
@@ -49,4 +49,4 @@ Die Schießpulverforschung der Universität: Sie schaltet [Bombarden](../units/b
 
 ## Tipps <!-- #tips -->
 
-- Auf den reinen Wegen (Statue des Erzengels oder Weidenmann) nicht angeboten.
+- Auf den reinen Wegen nicht zu haben: Die Statue des Erzengels und der Weidenmann schließen die [Universität](../buildings/university.md) aus.

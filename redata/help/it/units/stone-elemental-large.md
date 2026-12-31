@@ -1,7 +1,7 @@
 ---
 title: Elementale di pietra
 order: 10
-translation-of: e2a8ae3a8ee8
+translation-of: 891e3292511f
 ---
 
 # Elementale di pietra
@@ -9,6 +9,7 @@ translation-of: e2a8ae3a8ee8
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ L'elementale di pietra è un gigante di roccia che un [arcidruido](arch-druid.md
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

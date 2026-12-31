@@ -1,7 +1,7 @@
 ---
 title: Sainte mission
 order: 10
-translation-of: 4822f0d58c4b
+translation-of: fff92588427c
 ---
 
 # Sainte mission

@@ -1,7 +1,7 @@
 ---
 title: Subir por la torre de asedio
 order: 10
-translation-of: 2728c6d578e7
+translation-of: ac6a8bb95502
 ---
 
 # Subir por la torre de asedio
@@ -15,7 +15,7 @@ Hace subir a los soldados de a pie por una [torre de asedio](../units/siege-towe
 - **Objetivo:** una torre de asedio abierta que sea tuya y que hayas arrimado con [Arrimar la torre de asedio al muro](siege-tower-dock-with-wall.md). No se puede usar la torre de un aliado.
 - **Efecto:** cada soldado va hasta la torre y sube. Después baja al suelo unos 10 m por delante de la torre, al otro lado del muro, en el sitio libre más cercano. No hay adarves: las tropas no se quedan encima del muro.
 - **No se puede interrumpir:** cuando un soldado ya está subiendo, una orden nueva espera a que termine.
-- **Quién:** soldados de a pie como arqueros, cazadoras, mosqueteros, lanceros, hombres de armas, piqueros imperiales, bárbaros, exploradores y zapadores (la lista completa está más abajo).
+- **Quién:** soldados de a pie como arqueros, cazadoras, mosqueteros, lanceros, hombres de armas, piqueros imperiales, bárbaros y zapadores, y también los exploradores (la lista completa está más abajo).
 - **Después:** el soldado sigue con las órdenes que hayas puesto en cola para después de la subida.
 
 ## Disponible en <!-- #offered-by -->

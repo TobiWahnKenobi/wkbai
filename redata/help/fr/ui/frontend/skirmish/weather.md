@@ -1,7 +1,7 @@
 ---
 title: Onglet « Saisons et météo »
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # Onglet « Saisons et météo » <!-- #seasons--weather-tab -->
@@ -36,7 +36,7 @@ Activé : l'année passe par le printemps, l'été, l'automne et l'hiver, avec 
 - La foudre frappe les unités et met le feu aux bâtiments. La pluie éteint les bâtiments en feu, et la neige sur un toit freine l'incendie.
 - Les rivières montent au printemps et gèlent en hiver au-dessous de zéro ; les crues endommagent les bâtiments et noient les unités en eau profonde.
 
-Voir [saisons et météo](help:mechanic/seasons-weather) pour les règles. Le vent a son propre onglet ([Vent](wind.md)).
+Voir [saisons et météo](help:mechanic/seasons-weather) pour les règles. Le vent a son propre onglet ([Vent et marées](wind.md)).
 
 ## Saison (min) <!-- #season-min -->
 

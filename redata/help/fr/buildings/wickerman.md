@@ -1,7 +1,7 @@
 ---
 title: L'Homme d'osier
 order: 10
-translation-of: 1bace0fb7ea4
+translation-of: f4f051f0717f
 ---
 
 # L'Homme d'osier
@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## Rôle <!-- #role -->
 
-L'Homme d'osier est le couronnement de la voie païenne pure. Le construire renforce vos cavaliers de bataille et vos chasseresses de l'aube, débloque les guerriers du soleil et vous permet d'accomplir le sacrifice [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md), qui fait venir le seigneur démon.
+L'Homme d'osier est le couronnement de la voie païenne pure. Le construire change vos cavaliers de bataille en cavaliers de guerre et vos chasseresses de l'aube en chasseresses du soleil, débloque les guerriers du soleil et vous permet d'accomplir le sacrifice [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md), qui fait venir le seigneur démon.
 
 ## Effet <!-- #what-it-does -->
 
-- **Une fois terminé :** cavaliers de bataille et chasseresses de l'aube gagnent en puissance et les guerriers du soleil deviennent accessibles.
+- **Une fois terminé :** les cavaliers de bataille deviennent des cavaliers de guerre, les chasseresses de l'aube des chasseresses du soleil, et les guerriers du soleil deviennent accessibles.
 - **Abaddon :** [Invoquer Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 secondes) fait venir le seigneur démon [Abaddon](../units/abaddon.md).
 - **Sacrifices :** pendant qu'un sacrifice est en cours ici, sélectionnez des paysans et faites un clic droit sur le bâtiment ([Sacrifice à l'Homme d'osier](../commands/wickerman-sacrifice.md)). Chaque paysan brûlé raccourcit l'attente de 10 secondes.
 - **Palais païen :** une fois terminé, il transforme votre château en palais païen.

@@ -1,7 +1,7 @@
 ---
 title: Der Weidenmann
 order: 10
-translation-of: 1bace0fb7ea4
+translation-of: f4f051f0717f
 ---
 
 # Der Weidenmann
@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## Rolle <!-- #role -->
 
-Der Weidenmann ist die Krönung des rein heidnischen Weges. Sein Bau stärkt deine Schlachtreiter und Jägerinnen der Morgenröte, schaltet Krieger der Sonne frei und ermöglicht dir, [Abaddon zu beschwören](../upgrades/sacrifice-for-abaddon.md), den Dämonenfürsten.
+Der Weidenmann ist die Krönung des rein heidnischen Weges. Sein Bau macht aus deinen Schlachtreitern Kriegsreiter und aus deinen Jägerinnen der Morgenröte Jägerinnen der Sonne, schaltet Krieger der Sonne frei und ermöglicht dir, [Abaddon zu beschwören](../upgrades/sacrifice-for-abaddon.md), den Dämonenfürsten.
 
 ## Was es bewirkt <!-- #what-it-does -->
 
-- **Wenn er fertig ist:** Schlachtreiter und Jägerinnen der Morgenröte werden stärker, und Krieger der Sonne stehen bereit.
+- **Wenn er fertig ist:** Schlachtreiter werden zu Kriegsreitern, Jägerinnen der Morgenröte zu Jägerinnen der Sonne, und Krieger der Sonne stehen bereit.
 - **Abaddon:** [Abaddon beschwören](../upgrades/sacrifice-for-abaddon.md) (600 Sekunden) ruft den Dämonenfürsten [Abaddon](../units/abaddon.md) herbei.
 - **Opfer:** Während hier ein Opfer läuft, wähle Bauern aus und klicke mit rechts auf das Gebäude ([Opfer im Weidenmann](../commands/wickerman-sacrifice.md)). Jeder verbrannte Bauer verkürzt die Zeit um 10 Sekunden.
 - **Heidnischer Palast:** Ist der Weidenmann fertig, wird deine Burg zum Heidnischen Palast.

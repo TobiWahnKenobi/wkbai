@@ -1,7 +1,7 @@
 ---
 title: Cavalleria pesante: Barda di cuoio
 order: 10
-translation-of: 1fe5c28ce735
+translation-of: f70018b8ef8b
 ---
 
 # Cavalleria pesante: Barda di cuoio

@@ -1,7 +1,7 @@
 ---
 title: Cavalleria pesante: Staffe
 order: 10
-translation-of: a22306f4efd4
+translation-of: 33a6f5933839
 ---
 
 # Cavalleria pesante: Staffe

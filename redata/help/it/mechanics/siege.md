@@ -1,7 +1,7 @@
 ---
 title: Assedio
 order: 110
-translation-of: 9c3900930f2a
+translation-of: d3fe60d2ce65
 ---
 
 # Assedio <!-- #siege -->

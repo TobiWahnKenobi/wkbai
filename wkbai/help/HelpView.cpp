@@ -685,7 +685,7 @@ std::string number(float v)
 }
 
 // The live numbers of a blueprint from the loaded game set: (label, value) rows
-std::vector<std::pair<std::string, std::string>> liveFacts(const GameSet* gs, const std::string& name)
+std::vector<std::pair<std::string, std::string>> liveFacts(const GameSet* gs, const std::string& name, bool showCost)
 {
 	std::vector<std::pair<std::string, std::string>> rows;
 	const GameObjBlueprint* bp = gs->findBlueprint(Tags::GAMEOBJCLASS_CHARACTER, name);
@@ -709,7 +709,7 @@ std::vector<std::pair<std::string, std::string>> liveFacts(const GameSet* gs, co
 	for (const auto& [it, key] : costItems)
 		if (const float v = item(costOf, it); v > 0)
 			cost += (cost.empty() ? "" : ", ") + number(v) + " " + L.ui(key);
-	if (!cost.empty()) rows.push_back({ L.ui("factCost"), cost });
+	if (showCost && !cost.empty()) rows.push_back({ L.ui("factCost"), cost });
 	if (character) {
 		if (const float v = item(bp, "Food Consumption")) rows.push_back({ L.ui("factFoodUpkeep"), number(v) });
 		if (const float v = std::max(item(bp, "Hit Point Capacity"), item(bp, "Hit Points"))) rows.push_back({ L.ui("factHitPoints"), number(v) });
@@ -859,13 +859,16 @@ float layoutBlock(Ctx& c, Block& b, float x0, float y0, float width, const ViewS
 		h = drawTable(c, b.rows, b.headerRows, x0 + indent, y0, width - indent) + bodyLH * 0.5f;
 		break;
 	case Block::FACTS: {
-		// "blueprint: <name>": the live numbers while a game set is loaded
+		// "blueprint: <name>": the live numbers while a game set is loaded; a second line "cost: none"
+		// (gamedata_pages.py): no button trains it, the cost in its blueprint is never charged
 		std::string name = b.code.substr(b.code.find(':') == std::string::npos ? 0 : b.code.find(':') + 1);
 		name.erase(0, name.find_first_not_of(" \t"));
+		const bool showCost = name.find("\ncost: none") == std::string::npos;
+		name.resize(std::min(name.size(), name.find('\n')));
 		name.erase(name.find_last_not_of(" \t\n") + 1);
 		if (c.gs) {
 			std::vector<std::vector<Cell>> rows;
-			for (const auto& [k, v] : liveFacts(c.gs, name)) {
+			for (const auto& [k, v] : liveFacts(c.gs, name, showCost)) {
 				std::vector<Cell> row(2);
 				row[0].spans.push_back({ k, S_BOLD });
 				row[1].spans.push_back({ v });

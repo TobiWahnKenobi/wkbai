@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that gives your heavy cavalry ([mounted spearmen](../units/mounted-spearman.md), [knights](../units/knight.md), [heavy horsemen](../units/heavy-horseman.md), [monastic knights](../units/monastic-knight.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+A Blacksmith research that gives your heavy cavalry ([Squires](../units/mounted-spearman.md), [knights](../units/knight.md), [Battle Riders](../units/heavy-horseman.md), [Holy Warriors](../units/monastic-knight.md)) better armour. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
 
 ## Researched at
 

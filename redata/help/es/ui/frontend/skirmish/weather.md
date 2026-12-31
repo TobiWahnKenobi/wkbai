@@ -1,7 +1,7 @@
 ---
 title: Pestaña Estaciones y tiempo
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # Pestaña Estaciones y tiempo <!-- #seasons--weather-tab -->
@@ -36,7 +36,7 @@ Activado: el año pasa por la primavera, el verano, el otoño y el invierno, con
 - Los rayos alcanzan a las unidades e incendian edificios. La lluvia apaga los edificios en llamas, y la nieve en un tejado frena el fuego.
 - Los ríos crecen en primavera y se hielan bajo cero en invierno; las crecidas dañan edificios y ahogan a las unidades en aguas profundas.
 
-Las reglas están en [estaciones y tiempo](help:mechanic/seasons-weather). El viento tiene su propia pestaña ([Viento](wind.md)).
+Las reglas están en [estaciones y tiempo](help:mechanic/seasons-weather). El viento tiene su propia pestaña ([Viento y mareas](wind.md)).
 
 ## Estación (min) <!-- #season-min -->
 

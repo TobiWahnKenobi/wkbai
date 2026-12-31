@@ -1,7 +1,7 @@
 ---
 title: El editor de mapas
 order: 30
-translation-of: fb45b8d2c5ac
+translation-of: 9c2cbe50b3c4
 ---
 
 # El editor de mapas <!-- #the-map-editor -->
@@ -90,7 +90,7 @@ Mientras el ratón está sobre la ventana del editor, los clics y los pinceles n
 
 ## Mensajes <!-- #messages -->
 
-Debajo de los botones, el editor dice qué ha hecho la última acción («Lago añadido», «Colocado: Manor», «Guardado: My map.lvl (en Escaramuza)») o qué ha fallado («Nombre no válido», «Selecciona primero algún objeto»). Encima aparecen en naranja los resultados de **Comprobar**. Consulta [Comprobar](saving.md#check).
+Debajo de los botones, el editor dice qué ha hecho la última acción («Lago añadido», «Colocado: Manor», «Guardado: Maps\My map.wkbai (en Escaramuza)») o qué ha fallado («Nombre no válido», «Selecciona primero algún objeto»). Encima aparecen en naranja los resultados de **Comprobar**. Consulta [Comprobar](saving.md#check).
 
 ## Límites <!-- #limits -->
 

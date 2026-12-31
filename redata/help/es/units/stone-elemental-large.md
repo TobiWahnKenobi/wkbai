@@ -1,7 +1,7 @@
 ---
 title: Elemental de piedra
 order: 10
-translation-of: e2a8ae3a8ee8
+translation-of: 891e3292511f
 ---
 
 # Elemental de piedra
@@ -9,6 +9,7 @@ translation-of: e2a8ae3a8ee8
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ El elemental de piedra es un gigante de roca que un [archidruida](arch-druid.md)
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

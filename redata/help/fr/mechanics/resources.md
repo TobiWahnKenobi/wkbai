@@ -1,7 +1,7 @@
 ---
 title: Ressources
 order: 10
-translation-of: e5366e7c7d6c
+translation-of: 218611af4635
 ---
 
 # Ressources <!-- #resources -->
@@ -45,7 +45,7 @@ Un seul paysan à la fois travaille dans une ferme. Un fermier augmente aussi vo
 ## L'or <!-- #gold -->
 
 - **L'extraction** donne 1 d'or par coup dans un filon.
-- **Les boutiques.** Un paysan qui tient une boutique change des matériaux en or : chaque cycle prend 1 de matériaux dans vos réserves et produit 0,28 d'or. Avec une [banque](../buildings/bank.md) à moins de 60 m de son chemin, l'or vaut 1,5 fois plus. Une boutique s'arrête quand vous n'avez plus de matériaux.
+- **Les boutiques.** Un paysan qui tient une boutique change des matériaux en or : chaque cycle prend 1 unité de matériaux dans vos réserves et produit 0,28 d'or. Avec une [banque](../buildings/bank.md) à moins de 60 m de son chemin, l'or vaut 1,5 fois plus. Une boutique s'arrête quand vous n'avez plus de matériaux.
 - **Le commerce.** Les [marchands](../units/merchant.md) transportent des marchandises entre un [comptoir](../buildings/trading-post.md) et votre ville. Plus le comptoir est loin de leur lieu de livraison, plus chaque voyage rapporte d'or.
 - **Le tribut** d'un autre joueur arrive aussitôt ([diplomatie](diplomacy.md#tributes)).
 

@@ -1,7 +1,7 @@
 ---
 title: Torre d'assedio
 order: 10
-translation-of: 1217eb9dc5ba
+translation-of: cb16bbfa7590
 ---
 
 # Torre d'assedio
@@ -37,7 +37,7 @@ La torre d'assedio porta i fanti oltre un muro. La costruisce uno [zappatore](sa
 
 - **[Accostare la torre d'assedio al muro](../commands/siege-tower-dock-with-wall.md):** indica un tratto di palizzata o di mura di pietra. La torre lo raggiunge, si apre e si mette di fronte al muro. Se un'altra torre occupa già quel tratto, sceglie il più vicino libero entro 25 m.
 - **Finché è aperta** non può muoversi e la sua armatura scende a 5 su ogni lato.
-- **[Salire dalla torre d'assedio](../commands/scale-siege-tower.md):** i tuoi fanti salgono uno dopo l'altro sulla torre aperta e scendono circa 10 m più in là, dall'altra parte del muro. Possono salire arcieri, moschettieri, lancieri, armigeri e picchieri, guerriere dell'alba, mercenari, barbari, zappatori ed esploratori; le unità a cavallo no. Solo le truppe del proprietario della torre possono usarla.
+- **[Salire dalla torre d'assedio](../commands/scale-siege-tower.md):** i tuoi fanti salgono uno dopo l'altro sulla torre aperta e scendono circa 10 m più in là, dall'altra parte del muro. Possono salire arcieri, cacciatrici, moschettieri, lancieri, armigeri, guerriere dell'alba, mercenari, barbari, zappatori e anche esploratori; le unità a cavallo no. Solo le truppe del proprietario della torre possono usarla.
 - **[Chiudere la torre d'assedio](../commands/close-siege-tower.md)** la richiude, così può muoversi di nuovo.
 
 ## Forte contro <!-- #strong-against -->

@@ -1,7 +1,7 @@
 ---
 title: Artos, le seigneur de guerre
 order: 10
-translation-of: 60ea2cad1282
+translation-of: 87b7e4e755ba
 ---
 
 # Artos, le seigneur de guerre
@@ -9,12 +9,12 @@ translation-of: 60ea2cad1282
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Pagan
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 75 nourriture, 10 or |
 | Consommation de nourriture | 2 |
 | Points de vie | 400 |
 | Armure | 22 (avant 24, côtés 14, arrière 4) |
@@ -37,7 +37,7 @@ Artos, le seigneur de guerre, est le héros païen de la campagne : 400 points 
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

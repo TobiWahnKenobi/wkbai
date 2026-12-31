@@ -1,7 +1,7 @@
 ---
 title: Der Karteneditor
 order: 30
-translation-of: fb45b8d2c5ac
+translation-of: 9c2cbe50b3c4
 ---
 
 # Der Karteneditor <!-- #the-map-editor -->
@@ -90,7 +90,7 @@ Solange die Maus über dem Fenster des Editors ist, erreichen Klicks und Pinsel 
 
 ## Meldungen <!-- #messages -->
 
-Unter den Schaltflächen sagt der Editor, was die letzte Aktion bewirkt hat: „See hinzugefügt“, „Platziert: Manor“, „Gespeichert: My map.lvl (unter Gefecht)“, oder was schiefging („Kein gültiger Name“, „Wähle zuerst Objekte aus“). Die Ergebnisse von **Prüfen** stehen darüber in Orange. Siehe [Prüfen](saving.md#check).
+Unter den Schaltflächen sagt der Editor, was die letzte Aktion bewirkt hat: „See hinzugefügt“, „Platziert: Manor“, „Gespeichert: Maps\My map.wkbai (unter Gefecht)“, oder was schiefging („Kein gültiger Name“, „Wähle zuerst Objekte aus“). Die Ergebnisse von **Prüfen** stehen darüber in Orange. Siehe [Prüfen](saving.md#check).
 
 ## Grenzen <!-- #limits -->
 

@@ -1,7 +1,7 @@
 ---
 title: Boutique
 order: 10
-translation-of: c15ae95f8e9a
+translation-of: a5531b0b04ec
 ---
 
 # Boutique

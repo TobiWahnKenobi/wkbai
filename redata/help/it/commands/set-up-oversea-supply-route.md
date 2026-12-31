@@ -1,7 +1,7 @@
 ---
 title: Stabilire una linea di rifornimento via mare
 order: 10
-translation-of: b61601326bef
+translation-of: 620f90e99a54
 ---
 
 # Stabilire una linea di rifornimento via mare

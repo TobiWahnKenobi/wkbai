@@ -22,7 +22,7 @@ Select peasants and right-click what they should work on. The cursor shows the j
 | a foundation | [Build](../commands/build.md) | raise the building |
 | a damaged building | [Repair](../commands/repair.md) | repair it, at a cost |
 | a burning building | [Extinguish Fire](../commands/extinguish.md) | put the fire out |
-| a sack | [Pick Up Sack](../commands/peasant-pick-up-sack.md) | carry its goods home |
+| a sack | [Pick Up Resource Sack](../commands/peasant-pick-up-sack.md) | carry its goods home |
 
 - **One farmer a farm.** A second peasant sent to a busy farm looks for a free one.
 - **After building**, a builder goes on to the next unfinished foundation within 50 m; a peasant who built a sawmill goes to chop the nearest tree.

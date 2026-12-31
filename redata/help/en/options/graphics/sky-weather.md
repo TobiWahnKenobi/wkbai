@@ -50,10 +50,10 @@ With Volumetric clouds: how finely the clouds are worked out.
 
 - **Low:** at a quarter of the screen's size, the fewest steps.
 - **Medium** (the default): at half size.
-
-Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 - **High:** at full size, more steps.
 - **Ultra:** at full size, the most steps and finer light.
+
+Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 
 On High and Ultra a cloud's shadow on the land has the cloud's own shape. On Low and Medium it only follows how much cloud there is overhead.
 

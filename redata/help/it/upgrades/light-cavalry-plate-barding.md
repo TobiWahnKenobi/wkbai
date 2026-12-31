@@ -1,7 +1,7 @@
 ---
 title: Cavalleria leggera: Barda a piastre
 order: 10
-translation-of: 67893c0818c6
+translation-of: d69d34aa401b
 ---
 
 # Cavalleria leggera: Barda a piastre

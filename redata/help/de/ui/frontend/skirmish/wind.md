@@ -1,7 +1,7 @@
 ---
 title: Reiter „Wind & Gezeiten“
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # Wind & Gezeiten <!-- #wind--tides -->

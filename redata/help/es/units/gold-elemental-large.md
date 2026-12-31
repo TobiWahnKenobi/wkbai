@@ -1,7 +1,7 @@
 ---
 title: Elemental de oro
 order: 10
-translation-of: 1de24c58e5a6
+translation-of: ae684c7be4a5
 ---
 
 # Elemental de oro
@@ -9,6 +9,7 @@ translation-of: 1de24c58e5a6
 <!-- gen:facts -->
 ```facts
 blueprint: Gold Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -35,7 +36,7 @@ El elemental de oro es un gigante que un [archidruida](arch-druid.md) despierta 
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

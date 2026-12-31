@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## Role
 
-The Wickerman is the crown of the pure Pagan path. Building it strengthens your heavy horsemen and Pagan archers, unlocks Pagan pikemen, and lets you make the [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) that brings the demon lord.
+The Wickerman is the crown of the pure Pagan path. Building it turns your Battle Riders into War Riders and your Huntresses of the Dawn into Huntresses of the Sun, unlocks Warriors of the Sun, and lets you make the [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) that brings the demon lord.
 
 ## What it does
 
-- **When it is finished:** heavy horsemen and Pagan archers grow stronger and Pagan pikemen open up.
+- **When it is finished:** Battle Riders become War Riders, Huntresses of the Dawn become Huntresses of the Sun, and Warriors of the Sun open up.
 - **Abaddon:** [Summon Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 seconds) brings the demon lord [Abaddon](../units/abaddon.md).
 - **Sacrifices:** while one of its sacrifices runs, select peasants and right-click it ([Wickerman Sacrifice](../commands/wickerman-sacrifice.md)). Each peasant burned takes 10 seconds off the time.
 - **Pagan Palace:** finishing it turns your Castle into the Pagan Palace.

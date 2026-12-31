@@ -1,7 +1,7 @@
 ---
 title: Infanterie lourde : Acier corroyé
 order: 10
-translation-of: 8f9cc92b4e44
+translation-of: 18a14862839c
 ---
 
 # Infanterie lourde : Acier corroyé

@@ -1,7 +1,7 @@
 ---
 title: Tu primera escaramuza
 order: 1
-translation-of: 0e4053db2722
+translation-of: 0a30efbcce42
 ---
 
 # Tu primera escaramuza <!-- #your-first-skirmish -->
@@ -18,7 +18,7 @@ Una escaramuza es una partida suelta contra la IA en el mapa que elijas. Esta p�
 
 ## Lo que ves <!-- #what-you-see -->
 
-- **La barra superior** muestra tu población y tu comida, tu madera y tu oro ([barra superior](ui/hud/top-bar.md)).
+- **La barra superior** muestra tu población y tu comida, tu madera (el juego también la llama materiales) y tu oro ([barra superior](ui/hud/top-bar.md)).
 - **Abajo a la izquierda** está el [panel de selección](ui/hud/selection-panel.md): lo que tienes seleccionado y, alrededor del borde, los [botones de órdenes](ui/hud/command-panel.md).
 - **Abajo a la derecha** está el [minimapa](ui/hud/minimap.md).
 - En el centro está tu [casa señorial](buildings/manor.md), dentro de su empalizada, con unos cuantos [campesinos](units/peasant.md) delante.
@@ -39,4 +39,4 @@ Ganas cuando ningún enemigo puede seguir luchando; la página [victoria y derro
 
 - [Ratón y teclas](controls/index.md): selección, órdenes, grupos, formaciones.
 - [Unidades](units/index.md) y [edificios](buildings/index.md): lo que hace y lo que cuesta cada uno.
-- [Alineamiento](mechanics/alignment.md): las tres sendas que tu reino puede tomar más adelante en la partida.
+- [Alineamiento](mechanics/alignment.md): las cinco sendas que tu reino puede tomar más adelante en la partida.

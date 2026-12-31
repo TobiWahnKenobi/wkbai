@@ -1,7 +1,7 @@
 ---
 title: Élémentaire de pierre
 order: 10
-translation-of: e2a8ae3a8ee8
+translation-of: 891e3292511f
 ---
 
 # Élémentaire de pierre
@@ -9,6 +9,7 @@ translation-of: e2a8ae3a8ee8
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ L'élémentaire de pierre est un géant de roche qu'un [archidruide](arch-druid.
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

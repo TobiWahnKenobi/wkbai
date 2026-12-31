@@ -232,7 +232,10 @@ std::string gameName(const Language* game, const std::string& key)
 		s.erase(p, 2);
 	if (const size_t p = s.find(", heh"); p != std::string::npos)
 		s.resize(p);
-	if (s.compare(0, 4, "Set ") == 0)
+	if (s.find('%') == std::string::npos)
+		if (const size_t p = s.find(" - "); p != std::string::npos)
+			s.resize(p); // "Holy Mission - Subverts enemy Peasants, ...": the name comes first
+	if (s.compare(0, 4, "Set ") == 0 && s.compare(0, 7, "Set Up ") != 0)
 		s.erase(0, 4);
 	s = trim(s);
 	while (!s.empty() && (s.back() == '!' || s.back() == '?' || s.back() == '.'))

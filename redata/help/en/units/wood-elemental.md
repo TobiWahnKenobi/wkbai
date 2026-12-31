@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 100 food, 50 gold |
 | Hit points | 200 |
 | Armour | 20 (front 15, sides 15, rear 15) |
 | Melee attack | 40 every 2 s |
@@ -55,7 +55,7 @@ The Wood Elemental is a tree woken by an [Arch Druid](arch-druid.md): 200 hit po
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

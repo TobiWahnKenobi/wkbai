@@ -63,12 +63,12 @@ The dock builds ships: cogs to carry troops and goods, and warships (Corsairs, F
 ## Commands
 
 <!-- gen:commands -->
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md)
-- [Up Overland Supply Line](../commands/set-up-overland-supply-route.md)
+- [Set Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md)
+- [Set Up Overland Supply Line](../commands/set-up-overland-supply-route.md)
 - [Clear Supply Line](../commands/clear-supply-route.md)
 <!-- /gen:commands -->
 
 ## Tips
 
 - Only maps with water need one.
-- [Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.
+- [Set Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md) lets cogs carry goods home from far away.

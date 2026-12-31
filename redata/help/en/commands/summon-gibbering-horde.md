@@ -16,7 +16,7 @@ The [High Priestess](../units/high-priestess.md) turns an enemy unit into a pack
 
 ## How it works
 
-- **Target:** an enemy unit that can be turned: peasants, militia, merchants, monks, spies, scouts, sappers, mercenaries, barbarians, and the lighter soldiers of the three paths (such as the Spearman, Archer, Knight or Warrioress of the Dawn). The cursor changes only over these.
+- **Target:** an enemy unit that can be turned: peasants, militia, merchants, monks, spies, scouts, sappers, mercenaries, barbarians, and the lighter soldiers of all paths (such as the Spearman, Archer, Knight or Warrioress of the Dawn). The cursor changes only over these.
 - **Range:** 60 m.
 - **Effect:** the target is held still for a moment, then dies, and one Gibbering Horde creature appears for every 10 hit points it had left (8 from a healthy peasant), one every half second, around the spot.
 - **Cost:** 60 mana, the whole bar. The high priestess's mana bar holds 60 and refills by 2 every 1.9 s (about a minute from empty to full). Supply wagons don't refill it.

@@ -1,7 +1,7 @@
 ---
 title: Los campesinos y su trabajo
 order: 20
-translation-of: 945875f645de
+translation-of: c2d60bfb41f4
 ---
 
 # Los campesinos y su trabajo <!-- #peasants-and-their-work -->

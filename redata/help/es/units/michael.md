@@ -1,7 +1,7 @@
 ---
 title: El Arcángel, espada de Dios
 order: 10
-translation-of: 4659feb3125f
+translation-of: 66d31b41945f
 ---
 
 # El Arcángel, espada de Dios
@@ -9,12 +9,12 @@ translation-of: 4659feb3125f
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 500 comida, 250 oro |
 | Puntos de vida | 1000 |
 | Armadura | 100 (frente 25, costados 13, retaguardia 13) |
 | Ataque cuerpo a cuerpo | 75 cada 2 s |
@@ -60,7 +60,7 @@ Tiene 1000 puntos de vida, armadura 25 en el frente y 13 en el resto, y golpes d
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

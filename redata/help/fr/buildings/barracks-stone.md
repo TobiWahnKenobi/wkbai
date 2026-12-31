@@ -1,7 +1,7 @@
 ---
 title: Caserne
 order: 10
-translation-of: 7d6ac3918cf0
+translation-of: d4eb925cfa12
 ---
 
 # Caserne

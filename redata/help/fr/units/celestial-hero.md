@@ -1,7 +1,7 @@
 ---
 title: Grand-duc Artos
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # Grand-duc Artos
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 75 nourriture, 10 or |
 | Consommation de nourriture | 2 |
 | Points de vie | 400 |
 | Armure | 25 (avant 24, côtés 14, arrière 4) |
@@ -37,7 +37,7 @@ Le grand-duc Artos est le héros impérial de la campagne : 400 points de vie, 
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Caballería ligera: Armas con punta de acero
 order: 10
-translation-of: 19b97eaccb09
+translation-of: c8e95eae0af2
 ---
 
 # Caballería ligera: Armas con punta de acero

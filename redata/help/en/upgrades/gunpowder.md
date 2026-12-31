@@ -49,4 +49,4 @@ The University's gunpowder research: it unlocks [bombards](../units/bombard.md) 
 
 ## Tips
 
-- Not offered on the pure paths (Statue of the Archangel or Wickerman).
+- The pure paths can't have it: the Statue of the Archangel and the Wickerman rule out the [University](../buildings/university.md).

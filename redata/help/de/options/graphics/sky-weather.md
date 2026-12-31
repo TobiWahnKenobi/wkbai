@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: e63d5f681501
+translation-of: 6dd261e72325
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -50,10 +50,10 @@ Mit volumetrischen Wolken: wie fein die Wolken berechnet werden.
 
 - **Niedrig:** in einem Viertel der Bildschirmgröße, mit den wenigsten Schritten.
 - **Mittel** (Standard): in halber Größe.
-
-Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
 - **Hoch:** in voller Größe, mehr Schritte.
 - **Ultra:** in voller Größe, die meisten Schritte und feineres Licht.
+
+Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzige Ränder.
 
 Auf Hoch und Ultra hat der Schatten einer Wolke auf dem Land die Form der Wolke selbst. Auf Niedrig und Mittel richtet er sich nur danach, wie viel Bewölkung darüber steht.
 

@@ -1,7 +1,7 @@
 ---
 title: Heiliger Krieger
 order: 10
-translation-of: 8a8197dd9685
+translation-of: 37a2c303dee1
 ---
 
 # Heiliger Krieger
@@ -42,7 +42,8 @@ Der Heilige Krieger ist ein Gottesritter aus dem [Heiligen Kapitel](../buildings
 
 ## Stark gegen <!-- #strong-against -->
 
-- **Bogenschützen und Musketiere**: 35 pro Schlag bei einem [Bogenschützen](archer.md), 32 bei einem [Mangonel](mangonel.md).
+- **Bogenschützen und Musketiere**: 35 pro Schlag bei einem [Bogenschützen](archer.md).
+- **Belagerungsgeräte**: 32 pro Schlag bei einem [Mangonel](mangonel.md).
 - **Geschosse**: Pfeile richten gegen Rüstung 16 wenig aus (ein [Bogenschütze](archer.md) 1, eine [Jägerin der Morgenröte](pagan-archer.md) 4).
 - **Heidnische Zauberkundige und Dämonen** wie der [Sukkubus](succubus.md), die er hart trifft und deren Zauber er abwehrt.
 

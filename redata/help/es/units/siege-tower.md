@@ -1,7 +1,7 @@
 ---
 title: Torre de asedio
 order: 10
-translation-of: 1217eb9dc5ba
+translation-of: cb16bbfa7590
 ---
 
 # Torre de asedio
@@ -37,7 +37,7 @@ La torre de asedio lleva soldados de a pie al otro lado de un muro. Un [zapador]
 
 - **[Arrimar la torre de asedio al muro](../commands/siege-tower-dock-with-wall.md):** señala un tramo de empalizada o de muro de piedra. La torre avanza hasta él, se abre y queda de cara al muro. Si otra torre ya ocupa ese tramo, elige el tramo libre más cercano a menos de 25 m.
 - **Mientras está abierta** no puede moverse y su armadura baja a 5 por todos lados.
-- **[Subir por la torre de asedio](../commands/scale-siege-tower.md):** tus soldados de a pie suben uno tras otro por la torre abierta y bajan unos 10 m más allá, al otro lado del muro. Pueden subir arqueros, mosqueteros, lanceros, piqueros y guerreras del alba, mercenarios, bárbaros, zapadores y exploradores; los jinetes, no. Solo pueden usarla las tropas de su dueño.
+- **[Subir por la torre de asedio](../commands/scale-siege-tower.md):** tus soldados de a pie suben uno tras otro por la torre abierta y bajan unos 10 m más allá, al otro lado del muro. Pueden subir arqueros, cazadoras, mosqueteros, lanceros, hombres de armas, guerreras del alba, mercenarios, bárbaros, zapadores y también exploradores; los jinetes, no. Solo pueden usarla las tropas de su dueño.
 - **[Cerrar la torre de asedio](../commands/close-siege-tower.md)** la cierra para que pueda volver a moverse.
 
 ## Fuerte contra <!-- #strong-against -->

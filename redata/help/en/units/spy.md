@@ -39,7 +39,7 @@ The spy works behind enemy lines. It goes about disguised as a peasant, hides in
 - **[Blow Open Gates](../commands/blow-open-gates.md):** 10 seconds at an enemy gatehouse destroy it outright.
 - **[Spy on Infantry](../commands/spy-on-infantry.md):** 5 seconds at an enemy Barracks or Hall of Warriors reveal all of that player's foot soldiers on the map for a short while.
 - **[Arson Attack](../commands/arson.md):** 15 seconds at an enemy building set it on fire.
-- **[Start Mission](../commands/start-mission.md):** once you have built a [Monastery](../buildings/monastery.md), every 20 seconds the nearest enemy peasant within 25 m comes to pray with the spy, walks to your Monastery and becomes your [Archer](archer.md), [Squire](mounted-spearman.md) or [Spearman](spearman.md) (while you are under your population limit). [Stop converting enemy Peasants](../commands/stop-mission.md) ends it.
+- **[Holy Mission](../commands/start-mission.md):** once you have built a [Monastery](../buildings/monastery.md), every 20 seconds the nearest enemy peasant within 25 m comes to pray with the spy, walks to your Monastery and becomes your [Archer](archer.md), [Squire](mounted-spearman.md) or [Spearman](spearman.md) (while you are under your population limit). [Stop converting enemy Peasants](../commands/stop-mission.md) ends it.
 
 ## Strong against
 
@@ -86,7 +86,7 @@ The spy works behind enemy lines. It goes about disguised as a peasant, hides in
 - [Resupply Ammunition](../commands/resupply.md)
 - [Flee](../commands/run-away.md)
 - [Move](../commands/move.md)
-- [Start Mission](../commands/start-mission.md)
+- [Holy Mission](../commands/start-mission.md)
 - [Stop converting enemy Peasants](../commands/stop-mission.md)
 <!-- /gen:commands -->
 

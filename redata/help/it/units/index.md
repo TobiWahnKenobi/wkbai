@@ -1,7 +1,7 @@
 ---
 title: Unità
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # Unità <!-- #units -->
@@ -52,7 +52,7 @@ Tutte le unità che puoi addestrare, costruire o evocare in una partita normale,
 | [Guerriero del sole](pagan-pikeman.md) | 70 cibo, 20 oro | [Sala dei guerrieri](../buildings/hall-of-warriors.md) |
 | [Lanciere](spearman.md) | 60 cibo | [Caserma](../buildings/barracks-stone.md) |
 | [Mercenario](mercenary.md) | 20 oro | [Taverna](../buildings/tavern-wood.md) |
-| [Milizia](militia.md) | 75 cibo | [Arruolare contadini nella milizia](../commands/convert-to-militia.md) |
+| [Milizia](militia.md) |  | [Arruolare contadini nella milizia](../commands/convert-to-militia.md) |
 | [Moschettiere con baionetta](gunner-bayonet.md) | 100 cibo, 15 oro | [Caserma](../buildings/barracks-stone.md) |
 | [Picchiere imperiale](man-at-arms.md) | 60 cibo, 30 legna | [Caserma](../buildings/barracks-stone.md) |
 
@@ -109,13 +109,13 @@ Tutte le unità che puoi addestrare, costruire o evocare in una partita normale,
 
 | Nome | Costo | Si addestra in / costruito da |
 |---|---|---|
-| [Abaddon](abaddon.md) | 500 cibo, 250 oro | costruire: [L'Uomo di vimini](../buildings/wickerman.md) |
+| [Abaddon](abaddon.md) |  | costruire: [L'Uomo di vimini](../buildings/wickerman.md) |
 | [Behemoth](behemoth.md) | 1000 cibo, 50 oro | [Cerchio di pietre](../buildings/henge.md) |
 | [Demone ragno](horde-spewer.md) | 300 cibo, 25 oro | [Cerchio di pietre](../buildings/henge.md) |
 | [Elementale d'oro](gold-elemental-large.md) |  | [Risvegliare l'elementale d'oro](../commands/awaken-gold-elemental.md) |
-| [Elementale di legno](wood-elemental.md) | 100 cibo, 50 oro | [Risvegliare l'elementale di legno](../commands/awaken-wood-elemental.md) |
+| [Elementale di legno](wood-elemental.md) |  | [Risvegliare l'elementale di legno](../commands/awaken-wood-elemental.md) |
 | [Elementale di pietra](stone-elemental-large.md) |  | [Risvegliare l'elementale di pietra](../commands/awaken-stone-elemental.md) |
-| [L'Arcangelo, spada di Dio](michael.md) | 500 cibo, 250 oro | costruire: [Statua dell'Arcangelo](../buildings/michael-statue.md) |
+| [L'Arcangelo, spada di Dio](michael.md) |  | costruire: [Statua dell'Arcangelo](../buildings/michael-statue.md) |
 | [Legione di non morti](undead-legion.md) | 120 cibo | [Sala dei guerrieri](../buildings/hall-of-warriors.md) |
 | [Orda farneticante](gibbering-horde.md) | 30 cibo | [Cerchio di pietre](../buildings/henge.md) |
 
@@ -123,9 +123,9 @@ Tutte le unità che puoi addestrare, costruire o evocare in una partita normale,
 
 | Nome | Costo | Si addestra in / costruito da |
 |---|---|---|
-| [Artos, il signore della guerra](hero-pagan.md) | 75 cibo, 10 oro | Non si addestra in una partita normale: arriva con il livello o la campagna. |
+| [Artos, il signore della guerra](hero-pagan.md) |  | Non si addestra in una partita normale: arriva con il livello o la campagna. |
 | [Barbaro vandavar](vandavar.md) | 80 cibo | [Stazione commerciale](../buildings/trading-post.md) |
-| [Barone Artos](artos.md) | 75 cibo, 10 oro | Non si addestra in una partita normale: arriva con il livello o la campagna. |
-| [Granduca Artos](celestial-hero.md) | 75 cibo, 10 oro | Non si addestra in una partita normale: arriva con il livello o la campagna. |
-| [Re Artos](hero-technological.md) | 75 cibo, 10 oro | Non si addestra in una partita normale: arriva con il livello o la campagna. |
+| [Barone Artos](artos.md) |  | Non si addestra in una partita normale: arriva con il livello o la campagna. |
+| [Granduca Artos](celestial-hero.md) |  | Non si addestra in una partita normale: arriva con il livello o la campagna. |
+| [Re Artos](hero-technological.md) |  | Non si addestra in una partita normale: arriva con il livello o la campagna. |
 <!-- /gen:index -->

@@ -1,7 +1,7 @@
 ---
 title: Gravir la tour de siège
 order: 10
-translation-of: 2728c6d578e7
+translation-of: ac6a8bb95502
 ---
 
 # Gravir la tour de siège
@@ -15,7 +15,7 @@ Fait monter des fantassins dans une [tour de siège](../units/siege-tower.md) pl
 - **Cible :** une de vos propres tours de siège, ouverte et mise en place avec [Placer la tour de siège contre le mur](siege-tower-dock-with-wall.md). La tour d'un allié ne peut pas servir.
 - **Effet :** chaque soldat marche jusqu'à la tour et grimpe. Il se retrouve ensuite au sol, à environ 10 m devant la tour, au-delà du mur, à l'endroit libre le plus proche. Il n'y a pas de chemin de ronde : les troupes ne restent pas sur le mur.
 - **Impossible à interrompre :** une fois qu'un soldat grimpe, un nouvel ordre attend qu'il ait fini.
-- **Qui :** les fantassins, comme les archers, les chasseresses, les mousquetaires, les lanciers, les hommes d'armes, les piquiers impériaux, les barbares, les éclaireurs et les sapeurs (la liste complète est plus bas).
+- **Qui :** les fantassins, comme les archers, les chasseresses, les mousquetaires, les lanciers, les hommes d'armes, les piquiers impériaux, les barbares et les sapeurs, ainsi que les éclaireurs (la liste complète est plus bas).
 - **Ensuite :** le soldat exécute les ordres que vous avez mis en attente pour après l'escalade.
 
 ## Proposé par <!-- #offered-by -->

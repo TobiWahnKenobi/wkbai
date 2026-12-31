@@ -1,7 +1,7 @@
 ---
 title: Verbesserungen und Forschung
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # Verbesserungen und Forschung <!-- #upgrades-and-research -->
@@ -18,6 +18,7 @@ Die Reihen für Waffen und Rüstung in der [Schmiede](../buildings/blacksmith.md
 | Forschung | Kosten | Wo |
 |---|---|---|
 | [Fruchtfolge](crop-rotation.md) | 1000 Holz, 200 Gold | [Gildenhaus](../buildings/guildhall-stone.md) |
+| [Pferdegeschirr](horse-harness.md) | 800 Nahrung, 800 Holz | [Gildenhaus](../buildings/guildhall-stone.md) |
 | [Schwerer Pflug](heavy-plough.md) | 300 Nahrung, 300 Holz | [Gildenhaus](../buildings/guildhall-stone.md) |
 | [Verbesserte Windmühle](advanced-windmill.md) | 200 Holz, 100 Gold | [Universität](../buildings/university.md) |
 | [Verbessertes Sägewerk](advanced-sawmill.md) | 200 Holz, 100 Gold | [Universität](../buildings/university.md) |
@@ -49,7 +50,6 @@ Die Reihen für Waffen und Rüstung in der [Schmiede](../buildings/blacksmith.md
 | [Leichte Kavallerie: Rossharnisch aus Platten](light-cavalry-plate-barding.md) | 300 Nahrung, 350 Holz, 50 Gold | [Schmiede](../buildings/blacksmith.md) |
 | [Leichte Kavallerie: Waffen mit Eisenspitze](light-cavalry-iron-tipped-weapon.md) | 200 Nahrung, 200 Holz | [Schmiede](../buildings/blacksmith.md) |
 | [Leichte Kavallerie: Waffen mit Stahlspitze](light-cavalry-steel-tipped-weapon.md) | 250 Nahrung, 250 Holz, 50 Gold | [Schmiede](../buildings/blacksmith.md) |
-| [Pferdegeschirr](horse-harness.md) | 800 Nahrung, 800 Holz | [Gildenhaus](../buildings/guildhall-stone.md) |
 | [Rittertum](chivalry.md) | 200 Holz, 50 Gold | [Heiliges Kapitel](../buildings/holy-chapter.md), [Kloster](../buildings/monastery.md) |
 | [Schwere Kavallerie: Hufeisen](horse-shoe.md) | 200 Nahrung, 200 Holz | [Schmiede](../buildings/blacksmith.md) |
 | [Schwere Kavallerie: Rossharnisch aus Kettengeflecht](heavy-cavalry-mail-barding.md) | 300 Nahrung, 350 Holz, 50 Gold | [Schmiede](../buildings/blacksmith.md) |

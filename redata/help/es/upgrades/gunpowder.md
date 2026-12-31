@@ -1,7 +1,7 @@
 ---
 title: Bombarda (investigación)
 order: 10
-translation-of: 553ed4f651e6
+translation-of: 596f8d4ab668
 ---
 
 # Bombarda (investigación)
@@ -49,4 +49,4 @@ La investigación de la pólvora de la universidad: desbloquea las [bombardas](.
 
 ## Consejos <!-- #tips -->
 
-- No se ofrece en las sendas puras (Estatua del Arcángel u Hombre de mimbre).
+- Las sendas puras no pueden tenerla: la estatua del Arcángel y el Hombre de mimbre excluyen la [universidad](../buildings/university.md).

@@ -1,7 +1,7 @@
 ---
 title: Infanterie légère : Armes perforantes
 order: 10
-translation-of: b555756cb561
+translation-of: a77fd4203ff7
 ---
 
 # Infanterie légère : Armes perforantes
