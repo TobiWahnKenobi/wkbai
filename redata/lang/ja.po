@@ -1468,7 +1468,7 @@ msgstr "霧の色"
 #, machine
 msgctxt "dev.fog-far-capped"
 msgid "Fog far is capped at the view distance ({metres})"
-msgstr "霧の終端は視界距離（{metres}）までに制限されています"
+msgstr "霧の終端は描画距離（{metres}）までに制限されています"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2637,7 +2637,7 @@ msgstr "オリジナルのfar_clip：350（オプションのスライダーは2
 #, machine
 msgctxt "dev.the-sliders-apply-to-long-views-fog-off-own-fog"
 msgid "The sliders apply to long views (fog off, own fog, whole map, view distance > 525);\nwith the original fog the edge fog is gentle (0 to 0.95) to keep the distant mountains"
-msgstr "スライダーは遠くまで見える設定（霧なし、霧の距離を指定、マップ全体、視界距離 > 525）で有効です。\nオリジナルの霧では、遠くの山が見えるように端の霧を薄く（0～0.95）しています"
+msgstr "スライダーは遠くまで見える設定（霧なし、霧の距離を指定、マップ全体、描画距離 > 525）で有効です。\nオリジナルの霧では、遠くの山が見えるように端の霧を薄く（0～0.95）しています"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -2922,7 +2922,7 @@ msgstr "視界と霧"
 #, machine
 msgctxt "dev.view-distance-sets-the-fog"
 msgid "View distance (sets the fog)"
-msgstr "視界距離（霧の距離を決定）"
+msgstr "描画距離（霧の距離を決定）"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -4858,7 +4858,7 @@ msgstr "グラフィックを起動できませんでした：Vulkanデバイス
 #, machine
 msgctxt "fe.a-quality-sets-the-settings-of-the-other"
 msgid "A quality sets the settings of the other graphics pages, the view distance and fog too; change a quality setting afterwards and it shows Custom. The picture's sliders, V-sync and the upscaling stay as you set them."
-msgstr "品質を選ぶと、視界距離と霧も含めて、ほかのグラフィックページの設定がまとめて変わります。その後で個別に変更すると「カスタム」と表示されます。映像のスライダー、垂直同期、アップスケーリングは変わりません。"
+msgstr "品質を選ぶと、描画距離と霧も含めて、ほかのグラフィックページの設定がまとめて変わります。その後で個別に変更すると「カスタム」と表示されます。映像のスライダー、垂直同期、アップスケーリングは変わりません。"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -5789,19 +5789,19 @@ msgstr "風と潮"
 #, machine
 msgctxt "fe.with-your-own-hdr-look-and-ground-sheen"
 msgid "With your own HDR look and ground sheen. Choose the quality again to set those too."
-msgstr "HDRの画調と地面のつやは個別の設定のままです。品質を選び直すと、これらも変わります。"
+msgstr "HDR風の画作りと地面のつやは個別の設定のままです。品質を選び直すと、これらも変わります。"
 
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "fe.with-your-own-view-distance-and-fog"
 msgid "With your own view distance and fog. Choose the quality again to set those too."
-msgstr "視界距離と霧は個別の設定のままです。品質を選び直すと、これらも変わります。"
+msgstr "描画距離と霧は個別の設定のままです。品質を選び直すと、これらも変わります。"
 
 #: redata/FrontEndUI.lua
 #, machine
 msgctxt "fe.with-your-own-view-distance-and-fog-and-look"
 msgid "With your own view distance and fog, HDR look and ground sheen. Choose the quality again to set those too."
-msgstr "視界距離と霧、HDRの画調、地面のつやは個別の設定のままです。品質を選び直すと、これらも変わります。"
+msgstr "描画距離と霧、HDR風の画作り、地面のつやは個別の設定のままです。品質を選び直すと、これらも変わります。"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -9943,7 +9943,7 @@ msgstr "風になびく草"
 #, machine
 msgctxt "option.grassWind=Field"
 msgid "Field"
-msgstr "草原"
+msgstr "風の場"
 
 #: the options and keys
 #, machine
