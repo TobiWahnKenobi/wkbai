@@ -1,0 +1,4397 @@
+# wkbai — летопись на русском языке (interface/ChronicleNarrator). Написана для wkbai, лицензия GPL-3,
+# как и у всего проекта. Составлена машиной и пока не проверена человеком: поправки приветствуются.
+# Игра читает этот файл при запуске; его устройство объяснено в начале english.txt.
+#
+# Это собственные предложения, а не построчный перевод. Что нужно знать, прежде чем их менять:
+# - Время во всей книге прошедшее. Пол игрока и героя неизвестен, поэтому ни игрок, ни герой никогда не
+#   бывают подлежащим при глаголе («пал», «пала»): действуют «воины {SIDE:gen}», «войско {SIDE:gen}»,
+#   «удары {UNIT:gen}» или безличный оборот: «{SIDE:dat} пришлось», «у {SIDE:gen} не стало». Никаких «пал(а)».
+#   Исключение — сообщения (@NEWS): там настоящее время, «{SIDE} теряет».
+# - Падежи — это формы: {SIDE} кто, {SIDE:gen} кого, {SIDE:dat} кому, {SIDE:acc} кого (винительный), {SIDE:ins}
+#   кем, {SIDE:prep} о ком. То же у {SIDES}, {UNIT}, {HEROES}, {RAZERS}, {KILLER}, {SETTLEMENT}, {WHAT}.
+#   Если формы нет, берётся слово без формы: поэтому нужны все формы, где меняется окончание.
+# - {SIDES} — один игрок, два или больше: только «воины {SIDES:gen}», никогда не подлежащее. Не «обе стороны».
+# - Перед именем не ставьте «с», «в», «к» и «о»: книга не видит первых букв («со Святой Джейн», «об Aude»).
+#   Годятся «у», «от», «за», «против», «между», «перед», «про».
+# - Места не склоняются: {PLACE:при}, {PLACE:у}, {PLACE:чего} («осада Ergor»); у каждой формы своё
+#   выражение для места без имени.
+# - {DATE} открывает предложение, и за ним сразу идёт остальное, без запятой; если запятая нужна, она уже
+#   стоит в конце самого зачина. Лучше всего после {DATE} звучит глагол.
+# - {TYPE_CLAUSE} и {CAUSE_CLAUSE} начинаются с запятой или пусты; после них — точка или точка с запятой.
+# - Числа согласованы вместе со своим словом: {LOST_HI:воин} «21 воин», «два воина», «пять воинов»;
+#   {LOST_HI:полёг} «полёг один воин», «полегло пять воинов». Метки: точное число, затем one (1, 21, 101) и few
+#   (2–4, 22–24), без метки — остальные. От 1 до 12 — словами, дальше — цифрами.
+# - Род поселения несёт его собственное слово: {SETTLEMENT:был} {SETTLEMENT:разорён} {SETTLEMENT}.
+# - Буква ё — всюду, где она нужна; кавычки « »; тире — с пробелами.
+
+@RULES = russian
+
+# ---------------------------------------------------------------- грамматика
+
+@NUM.0 = ни одного
+@NUM.1 = один
+@NUM.2 = два
+@NUM.3 = три
+@NUM.4 = четыре
+@NUM.5 = пять
+@NUM.6 = шесть
+@NUM.7 = семь
+@NUM.8 = восемь
+@NUM.9 = девять
+@NUM.10 = десять
+@NUM.11 = одиннадцать
+@NUM.12 = двенадцать
+@NUM:gen.0 = нуля
+@NUM:gen.1 = одного
+@NUM:gen.2 = двух
+@NUM:gen.3 = трёх
+@NUM:gen.4 = четырёх
+@NUM:gen.5 = пяти
+@NUM:gen.6 = шести
+@NUM:gen.7 = семи
+@NUM:gen.8 = восьми
+@NUM:gen.9 = девяти
+@NUM:gen.10 = десяти
+@NUM:gen.11 = одиннадцати
+@NUM:gen.12 = двенадцати
+@NUM:acc.0 = ни одного
+@NUM:acc.1 = одного
+@NUM:acc.2 = двух
+@NUM:acc.3 = трёх
+@NUM:acc.4 = четырёх
+@NUM:acc.5 = пять
+@NUM:acc.6 = шесть
+@NUM:acc.7 = семь
+@NUM:acc.8 = восемь
+@NUM:acc.9 = девять
+@NUM:acc.10 = десять
+@NUM:acc.11 = одиннадцать
+@NUM:acc.12 = двенадцать
+@NUM:ins.0 = нулём
+@NUM:ins.1 = одним
+@NUM:ins.2 = двумя
+@NUM:ins.3 = тремя
+@NUM:ins.4 = четырьмя
+@NUM:ins.5 = пятью
+@NUM:ins.6 = шестью
+@NUM:ins.7 = семью
+@NUM:ins.8 = восемью
+@NUM:ins.9 = девятью
+@NUM:ins.10 = десятью
+@NUM:ins.11 = одиннадцатью
+@NUM:ins.12 = двенадцатью
+# (женский род: жизнь, могила)
+@NUM:f.1 = одна
+@NUM:f.2 = две
+@NUM:f-acc.1 = одну
+@NUM:f-acc.2 = две
+@NUM:f-acc.3 = три
+@NUM:f-acc.4 = четыре
+@NUM:f-gen.1 = одной
+@NUM:f-gen.2 = двух
+@NUM:f-gen.3 = трёх
+@NUM:f-gen.4 = четырёх
+@NUM:f-gen.5 = пяти
+@NUM:f-gen.6 = шести
+@NUM:f-gen.7 = семи
+@NUM:f-gen.8 = восьми
+@NUM:f-gen.9 = девяти
+@NUM:f-gen.10 = десяти
+@NUM:f-gen.11 = одиннадцати
+@NUM:f-gen.12 = двенадцати
+@NUM:f-ins.1 = одной
+@NUM:f-ins.2 = двумя
+@NUM:f-ins.3 = тремя
+@NUM:f-ins.4 = четырьмя
+@NUM:f-ins.5 = пятью
+@NUM:f-ins.6 = шестью
+@NUM:f-ins.7 = семью
+@NUM:f-ins.8 = восемью
+@NUM:f-ins.9 = девятью
+@NUM:f-ins.10 = десятью
+@NUM:f-ins.11 = одиннадцатью
+@NUM:f-ins.12 = двенадцатью
+# (число со своим словом; винительный: «двух воинов», но «22 воина»)
+@NUM:воин.one = {N} {ВОИН}
+@NUM:воин.few = {N} {ВОИНА}
+@NUM:воин = {N} {ВОИНОВ}
+@NUM:воин-gen.one = {N:gen} {ВОИНА}
+@NUM:воин-gen = {N:gen} {ВОИНОВ}
+@NUM:воин-acc.2 = двух {ВОИНОВ}
+@NUM:воин-acc.3 = трёх {ВОИНОВ}
+@NUM:воин-acc.4 = четырёх {ВОИНОВ}
+@NUM:воин-acc.one = {N:acc} {ВОИНА}
+@NUM:воин-acc.few = {N} {ВОИНА}
+@NUM:воин-acc = {N} {ВОИНОВ}
+@NUM:полёг.one = полёг {N} {ВОИН}
+@NUM:полёг.few = полегло {N} {ВОИНА}
+@NUM:полёг = полегло {N} {ВОИНОВ}
+@NUM:убитый.one = {N} {УБИТЫЙ}
+@NUM:убитый = {N} {УБИТЫХ}
+@NUM:убитый-acc.one = {N:acc} {УБИТОГО}
+@NUM:убитый-acc = {N:acc} {УБИТЫХ}
+@NUM:враг.one = {N} {ВРАГ}
+@NUM:враг.few = {N} {ВРАГА}
+@NUM:враг = {N} {ВРАГОВ}
+@NUM:враг-acc.2 = двух {ВРАГОВ}
+@NUM:враг-acc.3 = трёх {ВРАГОВ}
+@NUM:враг-acc.4 = четырёх {ВРАГОВ}
+@NUM:враг-acc.one = {N:acc} {ВРАГА}
+@NUM:враг-acc.few = {N} {ВРАГА}
+@NUM:враг-acc = {N} {ВРАГОВ}
+@NUM:пал.one = пал {N} {ВРАГ}
+@NUM:пал.few = пало {N} {ВРАГА}
+@NUM:пал = пало {N} {ВРАГОВ}
+@NUM:жизнь-gen.one = {N:f-gen} жизни
+@NUM:жизнь-gen = {N:f-gen} жизней
+@NUM:жизнь-ins.one = {N:f-ins} жизнью
+@NUM:жизнь-ins = {N:f-ins} жизнями
+@NUM:победа-ins.one = {N:f-ins} победой
+@NUM:победа-ins = {N:f-ins} победами
+@NUM:могила.one = {N:f} могила
+@NUM:могила.few = {N:f} могилы
+@NUM:могила = {N} могил
+@NUM:могила-acc.one = {N:f-acc} могилу
+@NUM:могила-acc.few = {N:f-acc} могилы
+@NUM:могила-acc = {N} могил
+
+# («на третий день», «на 21-й день»; :gen «утром третьего дня войны»)
+@ORD.1 = первый
+@ORD.2 = второй
+@ORD.3 = третий
+@ORD.4 = четвёртый
+@ORD.5 = пятый
+@ORD.6 = шестой
+@ORD.7 = седьмой
+@ORD.8 = восьмой
+@ORD.9 = девятый
+@ORD.10 = десятый
+@ORD.11 = одиннадцатый
+@ORD.12 = двенадцатый
+@ORD = {IT}-й
+@ORD:gen.1 = первого
+@ORD:gen.2 = второго
+@ORD:gen.3 = третьего
+@ORD:gen.4 = четвёртого
+@ORD:gen.5 = пятого
+@ORD:gen.6 = шестого
+@ORD:gen.7 = седьмого
+@ORD:gen.8 = восьмого
+@ORD:gen.9 = девятого
+@ORD:gen.10 = десятого
+@ORD:gen.11 = одиннадцатого
+@ORD:gen.12 = двенадцатого
+@ORD:gen = {IT}-го
+
+@LIST_MORE = {A}, {B}
+@LIST_LAST = {A} и {B}
+
+# игроки: имена, которых книга не знает, не склоняются («воины Tobi»)
+@PLAYER.none = местный люд
+@PLAYER:gen.none = местного люда
+@PLAYER:dat.none = местному люду
+@PLAYER:acc.none = местный люд
+@PLAYER:ins.none = местным людом
+@PLAYER:prep.none = местном люде
+# (поселенцы неизвестно чьи)
+@PLAYER.settlers = безвестный народ
+@PLAYER:gen.settlers = безвестного народа
+@PLAYER:dat.settlers = безвестному народу
+@PLAYER:acc.settlers = безвестный народ
+@PLAYER:ins.settlers = безвестным народом
+@PLAYER:prep.settlers = безвестном народе
+@PLAYER.sides = враждующие стороны
+@PLAYER:gen.sides = враждующих сторон
+@PLAYER:dat.sides = враждующим сторонам
+@PLAYER:acc.sides = враждующие стороны
+@PLAYER:ins.sides = враждующими сторонами
+@PLAYER:prep.sides = враждующих сторонах
+@PLAYER.general = {SELF}
+@PLAYER:gen.general = {SELF:gen}
+@PLAYER:dat.general = {SELF:dat}
+@PLAYER:acc.general = {SELF:acc}
+@PLAYER:ins.general = {SELF:ins}
+@PLAYER:prep.general = {SELF:prep}
+# (слова из @UNKNOWN_SIDE)
+@PLAYER:gen.first-вольный-народ = вольного народа
+@PLAYER:dat.first-вольный-народ = вольному народу
+@PLAYER:ins.first-вольный-народ = вольным народом
+@PLAYER:prep.first-вольный-народ = вольном народе
+@PLAYER:gen.first-местный-люд = местного люда
+@PLAYER:dat.first-местный-люд = местному люду
+@PLAYER:ins.first-местный-люд = местным людом
+@PLAYER:prep.first-местный-люд = местном люде
+@PLAYER:gen.first-лесной-народ = лесного народа
+@PLAYER:dat.first-лесной-народ = лесному народу
+@PLAYER:ins.first-лесной-народ = лесным народом
+@PLAYER:prep.first-лесной-народ = лесном народе
+@PLAYER:gen.first-горный-народ = горного народа
+@PLAYER:dat.first-горный-народ = горному народу
+@PLAYER:ins.first-горный-народ = горным народом
+@PLAYER:prep.first-горный-народ = горном народе
+@PLAYER:gen.first-сельский-люд = сельского люда
+@PLAYER:dat.first-сельский-люд = сельскому люду
+@PLAYER:ins.first-сельский-люд = сельским людом
+@PLAYER:prep.first-сельский-люд = сельском люде
+@PLAYER:gen.first-деревенский-люд = деревенского люда
+@PLAYER:dat.first-деревенский-люд = деревенскому люду
+@PLAYER:ins.first-деревенский-люд = деревенским людом
+@PLAYER:prep.first-деревенский-люд = деревенском люде
+@PLAYER:gen.first-простой-люд = простого люда
+@PLAYER:dat.first-простой-люд = простому люду
+@PLAYER:ins.first-простой-люд = простым людом
+@PLAYER:prep.first-простой-люд = простом люде
+@PLAYER:gen.first-окрестный-люд = окрестного люда
+@PLAYER:dat.first-окрестный-люд = окрестному люду
+@PLAYER:ins.first-окрестный-люд = окрестным людом
+@PLAYER:prep.first-окрестный-люд = окрестном люде
+# (варвары: «Baresark Player» — «племя Baresark», а знакомые книге племена — по-русски)
+@BARBARIANS = племя {NAME}
+@PLAYER.first-племя-baresark = племя берсерков
+@PLAYER:gen.first-племя-baresark = племени берсерков
+@PLAYER:dat.first-племя-baresark = племени берсерков
+@PLAYER:acc.first-племя-baresark = племя берсерков
+@PLAYER:ins.first-племя-baresark = племенем берсерков
+@PLAYER:prep.first-племя-baresark = племени берсерков
+@PLAYER.first-племя-vandavar = племя вандаваров
+@PLAYER:gen.first-племя-vandavar = племени вандаваров
+@PLAYER:dat.first-племя-vandavar = племени вандаваров
+@PLAYER:acc.first-племя-vandavar = племя вандаваров
+@PLAYER:ins.first-племя-vandavar = племенем вандаваров
+@PLAYER:prep.first-племя-vandavar = племени вандаваров
+@PLAYER.first-племя-barbarian = племя варваров
+@PLAYER:gen.first-племя-barbarian = племени варваров
+@PLAYER:dat.first-племя-barbarian = племени варваров
+@PLAYER:acc.first-племя-barbarian = племя варваров
+@PLAYER:ins.first-племя-barbarian = племенем варваров
+@PLAYER:prep.first-племя-barbarian = племени варваров
+@PLAYER:gen.first-племя = племени {REST}
+@PLAYER:dat.first-племя = племени {REST}
+@PLAYER:ins.first-племя = племенем {REST}
+@PLAYER:prep.first-племя = племени {REST}
+@NUMBERED_PLAYER = игрок {N}
+@PLAYER:gen.first-игрок = игрока {REST}
+@PLAYER:dat.first-игрок = игроку {REST}
+@PLAYER:acc.first-игрок = игрока {REST}
+@PLAYER:ins.first-игрок = игроком {REST}
+@PLAYER:prep.first-игрок = игроке {REST}
+
+# генералы ИИ (ru.game.po) по падежам. Прозвища без запятой: внутри предложения она сбивала бы пунктуацию
+@GENERAL.ALEXANDROS_THE_DOWDEY = Александрос Неряха
+@GENERAL:gen.ALEXANDROS_THE_DOWDEY = Александроса Неряхи
+@GENERAL:dat.ALEXANDROS_THE_DOWDEY = Александросу Неряхе
+@GENERAL:acc.ALEXANDROS_THE_DOWDEY = Александроса Неряху
+@GENERAL:ins.ALEXANDROS_THE_DOWDEY = Александросом Неряхой
+@GENERAL:prep.ALEXANDROS_THE_DOWDEY = Александросе Неряхе
+@GENERAL.AMARAK_THE_PRIEST_KING = Амарак Царь-Жрец
+@GENERAL:gen.AMARAK_THE_PRIEST_KING = Амарака Царя-Жреца
+@GENERAL:dat.AMARAK_THE_PRIEST_KING = Амараку Царю-Жрецу
+@GENERAL:acc.AMARAK_THE_PRIEST_KING = Амарака Царя-Жреца
+@GENERAL:ins.AMARAK_THE_PRIEST_KING = Амараком Царём-Жрецом
+@GENERAL:prep.AMARAK_THE_PRIEST_KING = Амараке Царе-Жреце
+@GENERAL.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреас Павлиньи Панталоны
+@GENERAL:gen.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреаса Павлиньи Панталоны
+@GENERAL:dat.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреасу Павлиньи Панталоны
+@GENERAL:acc.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреаса Павлиньи Панталоны
+@GENERAL:ins.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреасом Павлиньи Панталоны
+@GENERAL:prep.ANDREAS_OF_THE_PEACOCK_PANTALOONS = Андреасе Павлиньи Панталоны
+@GENERAL.BARON_KARL_BOUCHER = барон Карл Буше
+@GENERAL:gen.BARON_KARL_BOUCHER = барона Карла Буше
+@GENERAL:dat.BARON_KARL_BOUCHER = барону Карлу Буше
+@GENERAL:acc.BARON_KARL_BOUCHER = барона Карла Буше
+@GENERAL:ins.BARON_KARL_BOUCHER = бароном Карлом Буше
+@GENERAL:prep.BARON_KARL_BOUCHER = бароне Карле Буше
+@GENERAL.BEASTMASTER_BRIST = Повелитель Зверей Брист
+@GENERAL:gen.BEASTMASTER_BRIST = Повелителя Зверей Бриста
+@GENERAL:dat.BEASTMASTER_BRIST = Повелителю Зверей Бристу
+@GENERAL:acc.BEASTMASTER_BRIST = Повелителя Зверей Бриста
+@GENERAL:ins.BEASTMASTER_BRIST = Повелителем Зверей Бристом
+@GENERAL:prep.BEASTMASTER_BRIST = Повелителе Зверей Бристе
+@GENERAL.BELISAR_THE_HAMMER = Велизар Молот
+@GENERAL:gen.BELISAR_THE_HAMMER = Велизара Молота
+@GENERAL:dat.BELISAR_THE_HAMMER = Велизару Молоту
+@GENERAL:acc.BELISAR_THE_HAMMER = Велизара Молота
+@GENERAL:ins.BELISAR_THE_HAMMER = Велизаром Молотом
+@GENERAL:prep.BELISAR_THE_HAMMER = Велизаре Молоте
+@GENERAL.BISHOP_STEPHEN = епископ Стефан Булава
+@GENERAL:gen.BISHOP_STEPHEN = епископа Стефана Булавы
+@GENERAL:dat.BISHOP_STEPHEN = епископу Стефану Булаве
+@GENERAL:acc.BISHOP_STEPHEN = епископа Стефана Булаву
+@GENERAL:ins.BISHOP_STEPHEN = епископом Стефаном Булавой
+@GENERAL:prep.BISHOP_STEPHEN = епископе Стефане Булаве
+@GENERAL.BLACKLERE_THE_PEASANT = Блэклер Крестьянин
+@GENERAL:gen.BLACKLERE_THE_PEASANT = Блэклера Крестьянина
+@GENERAL:dat.BLACKLERE_THE_PEASANT = Блэклеру Крестьянину
+@GENERAL:acc.BLACKLERE_THE_PEASANT = Блэклера Крестьянина
+@GENERAL:ins.BLACKLERE_THE_PEASANT = Блэклером Крестьянином
+@GENERAL:prep.BLACKLERE_THE_PEASANT = Блэклере Крестьянине
+@GENERAL.BRENDAN_THE_BRIGAND = Брендан Разбойник
+@GENERAL:gen.BRENDAN_THE_BRIGAND = Брендана Разбойника
+@GENERAL:dat.BRENDAN_THE_BRIGAND = Брендану Разбойнику
+@GENERAL:acc.BRENDAN_THE_BRIGAND = Брендана Разбойника
+@GENERAL:ins.BRENDAN_THE_BRIGAND = Бренданом Разбойником
+@GENERAL:prep.BRENDAN_THE_BRIGAND = Брендане Разбойнике
+@GENERAL.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитан Каллист
+@GENERAL:gen.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитана Каллиста
+@GENERAL:dat.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитану Каллисту
+@GENERAL:acc.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитана Каллиста
+@GENERAL:ins.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитаном Каллистом
+@GENERAL:prep.CAPTAIN_GENERAL_CALLISTUS_THE_GREEDY = генерал-капитане Каллисте
+@GENERAL.CHANCELLOR_BAILLE = канцлер Байль Лысый
+@GENERAL:gen.CHANCELLOR_BAILLE = канцлера Байля Лысого
+@GENERAL:dat.CHANCELLOR_BAILLE = канцлеру Байлю Лысому
+@GENERAL:acc.CHANCELLOR_BAILLE = канцлера Байля Лысого
+@GENERAL:ins.CHANCELLOR_BAILLE = канцлером Байлем Лысым
+@GENERAL:prep.CHANCELLOR_BAILLE = канцлере Байле Лысом
+@GENERAL.COMBINED_ARMS_ARMY = Смешанная армия
+@GENERAL:gen.COMBINED_ARMS_ARMY = Смешанной армии
+@GENERAL:dat.COMBINED_ARMS_ARMY = Смешанной армии
+@GENERAL:acc.COMBINED_ARMS_ARMY = Смешанную армию
+@GENERAL:ins.COMBINED_ARMS_ARMY = Смешанной армией
+@GENERAL:prep.COMBINED_ARMS_ARMY = Смешанной армии
+@GENERAL.DON_SPENCIO = дон Спенсио
+@GENERAL:gen.DON_SPENCIO = дона Спенсио
+@GENERAL:dat.DON_SPENCIO = дону Спенсио
+@GENERAL:acc.DON_SPENCIO = дона Спенсио
+@GENERAL:ins.DON_SPENCIO = доном Спенсио
+@GENERAL:prep.DON_SPENCIO = доне Спенсио
+@GENERAL.DUKE_OF_THE_DEAD = Герцог Мёртвых
+@GENERAL:gen.DUKE_OF_THE_DEAD = Герцога Мёртвых
+@GENERAL:dat.DUKE_OF_THE_DEAD = Герцогу Мёртвых
+@GENERAL:acc.DUKE_OF_THE_DEAD = Герцога Мёртвых
+@GENERAL:ins.DUKE_OF_THE_DEAD = Герцогом Мёртвых
+@GENERAL:prep.DUKE_OF_THE_DEAD = Герцоге Мёртвых
+@GENERAL.FIRE_ARROW_ARMY = Армия горящих стрел
+@GENERAL:gen.FIRE_ARROW_ARMY = Армии горящих стрел
+@GENERAL:dat.FIRE_ARROW_ARMY = Армии горящих стрел
+@GENERAL:acc.FIRE_ARROW_ARMY = Армию горящих стрел
+@GENERAL:ins.FIRE_ARROW_ARMY = Армией горящих стрел
+@GENERAL:prep.FIRE_ARROW_ARMY = Армии горящих стрел
+@GENERAL.GAWAIN_THE_SKINNER = ликтор Гавейн
+@GENERAL:gen.GAWAIN_THE_SKINNER = ликтора Гавейна
+@GENERAL:dat.GAWAIN_THE_SKINNER = ликтору Гавейну
+@GENERAL:acc.GAWAIN_THE_SKINNER = ликтора Гавейна
+@GENERAL:ins.GAWAIN_THE_SKINNER = ликтором Гавейном
+@GENERAL:prep.GAWAIN_THE_SKINNER = ликторе Гавейне
+@GENERAL.GENERAL_ADDO = генерал Аддо
+@GENERAL:gen.GENERAL_ADDO = генерала Аддо
+@GENERAL:dat.GENERAL_ADDO = генералу Аддо
+@GENERAL:acc.GENERAL_ADDO = генерала Аддо
+@GENERAL:ins.GENERAL_ADDO = генералом Аддо
+@GENERAL:prep.GENERAL_ADDO = генерале Аддо
+@GENERAL.GENERAL_CHI_THE_SNAKE = генерал Чи Змея
+@GENERAL:gen.GENERAL_CHI_THE_SNAKE = генерала Чи Змеи
+@GENERAL:dat.GENERAL_CHI_THE_SNAKE = генералу Чи Змее
+@GENERAL:acc.GENERAL_CHI_THE_SNAKE = генерала Чи Змею
+@GENERAL:ins.GENERAL_CHI_THE_SNAKE = генералом Чи Змеей
+@GENERAL:prep.GENERAL_CHI_THE_SNAKE = генерале Чи Змее
+@GENERAL.GORGO_THE_BEAST = Горго Зверь
+@GENERAL:gen.GORGO_THE_BEAST = Горго Зверя
+@GENERAL:dat.GORGO_THE_BEAST = Горго Зверю
+@GENERAL:acc.GORGO_THE_BEAST = Горго Зверя
+@GENERAL:ins.GORGO_THE_BEAST = Горго Зверем
+@GENERAL:prep.GORGO_THE_BEAST = Горго Звере
+@GENERAL.GRAND_DUKE_GUISCARD = великий герцог Гвискар
+@GENERAL:gen.GRAND_DUKE_GUISCARD = великого герцога Гвискара
+@GENERAL:dat.GRAND_DUKE_GUISCARD = великому герцогу Гвискару
+@GENERAL:acc.GRAND_DUKE_GUISCARD = великого герцога Гвискара
+@GENERAL:ins.GRAND_DUKE_GUISCARD = великим герцогом Гвискаром
+@GENERAL:prep.GRAND_DUKE_GUISCARD = великом герцоге Гвискаре
+@GENERAL.GRAYHAME = Грэйхем Принц Пирогов
+@GENERAL:gen.GRAYHAME = Грэйхема Принца Пирогов
+@GENERAL:dat.GRAYHAME = Грэйхему Принцу Пирогов
+@GENERAL:acc.GRAYHAME = Грэйхема Принца Пирогов
+@GENERAL:ins.GRAYHAME = Грэйхемом Принцем Пирогов
+@GENERAL:prep.GRAYHAME = Грэйхеме Принце Пирогов
+@GENERAL.GREGORIA_THE_JUGGERNAUT = Грегория Колесница Рока
+@GENERAL:gen.GREGORIA_THE_JUGGERNAUT = Грегории Колесницы Рока
+@GENERAL:dat.GREGORIA_THE_JUGGERNAUT = Грегории Колеснице Рока
+@GENERAL:acc.GREGORIA_THE_JUGGERNAUT = Грегорию Колесницу Рока
+@GENERAL:ins.GREGORIA_THE_JUGGERNAUT = Грегорией Колесницей Рока
+@GENERAL:prep.GREGORIA_THE_JUGGERNAUT = Грегории Колеснице Рока
+@GENERAL.GYSERIC_THE_CRUEL = Гизерих Жестокий
+@GENERAL:gen.GYSERIC_THE_CRUEL = Гизериха Жестокого
+@GENERAL:dat.GYSERIC_THE_CRUEL = Гизериху Жестокому
+@GENERAL:acc.GYSERIC_THE_CRUEL = Гизериха Жестокого
+@GENERAL:ins.GYSERIC_THE_CRUEL = Гизерихом Жестоким
+@GENERAL:prep.GYSERIC_THE_CRUEL = Гизерихе Жестоком
+@GENERAL.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королева Арнульфия Шлеморуб
+@GENERAL:gen.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королевы Арнульфии Шлеморуб
+@GENERAL:dat.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королеве Арнульфии Шлеморуб
+@GENERAL:acc.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королеву Арнульфию Шлеморуб
+@GENERAL:ins.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королевой Арнульфией Шлеморуб
+@GENERAL:prep.HIGH_QUEEN_ARNULFIA_THE_HELM_CLEAVER = королеве Арнульфии Шлеморуб
+@GENERAL.HIGH_QUEEN_ZINERVA = верховная королева Зинерва
+@GENERAL:gen.HIGH_QUEEN_ZINERVA = верховной королевы Зинервы
+@GENERAL:dat.HIGH_QUEEN_ZINERVA = верховной королеве Зинерве
+@GENERAL:acc.HIGH_QUEEN_ZINERVA = верховную королеву Зинерву
+@GENERAL:ins.HIGH_QUEEN_ZINERVA = верховной королевой Зинервой
+@GENERAL:prep.HIGH_QUEEN_ZINERVA = верховной королеве Зинерве
+@GENERAL.ICHTHYUS_GRANITAS = Ихтиус Гранитас
+@GENERAL:gen.ICHTHYUS_GRANITAS = Ихтиуса Гранитаса
+@GENERAL:dat.ICHTHYUS_GRANITAS = Ихтиусу Гранитасу
+@GENERAL:acc.ICHTHYUS_GRANITAS = Ихтиуса Гранитаса
+@GENERAL:ins.ICHTHYUS_GRANITAS = Ихтиусом Гранитасом
+@GENERAL:prep.ICHTHYUS_GRANITAS = Ихтиусе Гранитасе
+@GENERAL.IGNATUS_TORQUS_III = Игнатус Торкус III
+@GENERAL:gen.IGNATUS_TORQUS_III = Игнатуса Торкуса III
+@GENERAL:dat.IGNATUS_TORQUS_III = Игнатусу Торкусу III
+@GENERAL:acc.IGNATUS_TORQUS_III = Игнатуса Торкуса III
+@GENERAL:ins.IGNATUS_TORQUS_III = Игнатусом Торкусом III
+@GENERAL:prep.IGNATUS_TORQUS_III = Игнатусе Торкусе III
+@GENERAL.IGNIS_THE_LORD_PROTECTOR = лорд-протектор герцог Игнис Хагенс
+@GENERAL:gen.IGNIS_THE_LORD_PROTECTOR = лорд-протектора герцога Игниса Хагенса
+@GENERAL:dat.IGNIS_THE_LORD_PROTECTOR = лорд-протектору герцогу Игнису Хагенсу
+@GENERAL:acc.IGNIS_THE_LORD_PROTECTOR = лорд-протектора герцога Игниса Хагенса
+@GENERAL:ins.IGNIS_THE_LORD_PROTECTOR = лорд-протектором герцогом Игнисом Хагенсом
+@GENERAL:prep.IGNIS_THE_LORD_PROTECTOR = лорд-протекторе герцоге Игнисе Хагенсе
+@GENERAL.ISHAKA_NZOLO = Ишака Нзоло
+@GENERAL:gen.ISHAKA_NZOLO = Ишаки Нзоло
+@GENERAL:dat.ISHAKA_NZOLO = Ишаке Нзоло
+@GENERAL:acc.ISHAKA_NZOLO = Ишаку Нзоло
+@GENERAL:ins.ISHAKA_NZOLO = Ишакой Нзоло
+@GENERAL:prep.ISHAKA_NZOLO = Ишаке Нзоло
+@GENERAL.JAMID_AL_HOMSOUN = Джамид аль-Хомсун
+@GENERAL:gen.JAMID_AL_HOMSOUN = Джамида аль-Хомсуна
+@GENERAL:dat.JAMID_AL_HOMSOUN = Джамиду аль-Хомсуну
+@GENERAL:acc.JAMID_AL_HOMSOUN = Джамида аль-Хомсуна
+@GENERAL:ins.JAMID_AL_HOMSOUN = Джамидом аль-Хомсуном
+@GENERAL:prep.JAMID_AL_HOMSOUN = Джамиде аль-Хомсуне
+@GENERAL.JUJU_THE_VOODOO_QUEEN = Джуджу Королева Вуду
+@GENERAL:gen.JUJU_THE_VOODOO_QUEEN = Джуджу Королевы Вуду
+@GENERAL:dat.JUJU_THE_VOODOO_QUEEN = Джуджу Королеве Вуду
+@GENERAL:acc.JUJU_THE_VOODOO_QUEEN = Джуджу Королеву Вуду
+@GENERAL:ins.JUJU_THE_VOODOO_QUEEN = Джуджу Королевой Вуду
+@GENERAL:prep.JUJU_THE_VOODOO_QUEEN = Джуджу Королеве Вуду
+@GENERAL.KANG_THE_MERCILESS = Канг Безжалостный I
+@GENERAL:gen.KANG_THE_MERCILESS = Канга Безжалостного I
+@GENERAL:dat.KANG_THE_MERCILESS = Кангу Безжалостному I
+@GENERAL:acc.KANG_THE_MERCILESS = Канга Безжалостного I
+@GENERAL:ins.KANG_THE_MERCILESS = Кангом Безжалостным I
+@GENERAL:prep.KANG_THE_MERCILESS = Канге Безжалостном I
+@GENERAL.KANG_THE_MERCILESS_III = Канг Безжалостный III
+@GENERAL:gen.KANG_THE_MERCILESS_III = Канга Безжалостного III
+@GENERAL:dat.KANG_THE_MERCILESS_III = Кангу Безжалостному III
+@GENERAL:acc.KANG_THE_MERCILESS_III = Канга Безжалостного III
+@GENERAL:ins.KANG_THE_MERCILESS_III = Кангом Безжалостным III
+@GENERAL:prep.KANG_THE_MERCILESS_III = Канге Безжалостном III
+@GENERAL.KARCHAS_KING_OF_THE_SEVEN_TRIBES = король Кархас
+@GENERAL:gen.KARCHAS_KING_OF_THE_SEVEN_TRIBES = короля Кархаса
+@GENERAL:dat.KARCHAS_KING_OF_THE_SEVEN_TRIBES = королю Кархасу
+@GENERAL:acc.KARCHAS_KING_OF_THE_SEVEN_TRIBES = короля Кархаса
+@GENERAL:ins.KARCHAS_KING_OF_THE_SEVEN_TRIBES = королём Кархасом
+@GENERAL:prep.KARCHAS_KING_OF_THE_SEVEN_TRIBES = короле Кархасе
+@GENERAL.KARLEM_AGNUS = Карлем Агнус
+@GENERAL:gen.KARLEM_AGNUS = Карлема Агнуса
+@GENERAL:dat.KARLEM_AGNUS = Карлему Агнусу
+@GENERAL:acc.KARLEM_AGNUS = Карлема Агнуса
+@GENERAL:ins.KARLEM_AGNUS = Карлемом Агнусом
+@GENERAL:prep.KARLEM_AGNUS = Карлеме Агнусе
+@GENERAL.KATKERRY_GAN = Каткерри Ган
+@GENERAL.KOLVAS_THE_GREAT = Колвас Великий
+@GENERAL:gen.KOLVAS_THE_GREAT = Колваса Великого
+@GENERAL:dat.KOLVAS_THE_GREAT = Колвасу Великому
+@GENERAL:acc.KOLVAS_THE_GREAT = Колваса Великого
+@GENERAL:ins.KOLVAS_THE_GREAT = Колвасом Великим
+@GENERAL:prep.KOLVAS_THE_GREAT = Колвасе Великом
+@GENERAL.LADY_ELINOR = леди Элинор
+@GENERAL.LADY_KATHERINE_LAMENTS = леди Катерина Скорбящая
+@GENERAL:gen.LADY_KATHERINE_LAMENTS = леди Катерины Скорбящей
+@GENERAL:dat.LADY_KATHERINE_LAMENTS = леди Катерине Скорбящей
+@GENERAL:acc.LADY_KATHERINE_LAMENTS = леди Катерину Скорбящую
+@GENERAL:ins.LADY_KATHERINE_LAMENTS = леди Катериной Скорбящей
+@GENERAL:prep.LADY_KATHERINE_LAMENTS = леди Катерине Скорбящей
+@GENERAL.LIGEERIA_THE_PRIORESS = Лигирия Настоятельница Кары
+@GENERAL:gen.LIGEERIA_THE_PRIORESS = Лигирии Настоятельницы Кары
+@GENERAL:dat.LIGEERIA_THE_PRIORESS = Лигирии Настоятельнице Кары
+@GENERAL:acc.LIGEERIA_THE_PRIORESS = Лигирию Настоятельницу Кары
+@GENERAL:ins.LIGEERIA_THE_PRIORESS = Лигирией Настоятельницей Кары
+@GENERAL:prep.LIGEERIA_THE_PRIORESS = Лигирии Настоятельнице Кары
+@GENERAL.LORD_WEIRD = лорд Вейрд
+@GENERAL:gen.LORD_WEIRD = лорда Вейрда
+@GENERAL:dat.LORD_WEIRD = лорду Вейрду
+@GENERAL:acc.LORD_WEIRD = лорда Вейрда
+@GENERAL:ins.LORD_WEIRD = лордом Вейрдом
+@GENERAL:prep.LORD_WEIRD = лорде Вейрде
+@GENERAL.LUKIUS_THE_IRON_PRIEST = Лукий Железный Жрец
+@GENERAL:gen.LUKIUS_THE_IRON_PRIEST = Лукия Железного Жреца
+@GENERAL:dat.LUKIUS_THE_IRON_PRIEST = Лукию Железному Жрецу
+@GENERAL:acc.LUKIUS_THE_IRON_PRIEST = Лукия Железного Жреца
+@GENERAL:ins.LUKIUS_THE_IRON_PRIEST = Лукием Железным Жрецом
+@GENERAL:prep.LUKIUS_THE_IRON_PRIEST = Лукии Железном Жреце
+@GENERAL.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджория Королева-Воительница Рассвета
+@GENERAL:gen.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджории Королевы-Воительницы Рассвета
+@GENERAL:dat.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджории Королеве-Воительнице Рассвета
+@GENERAL:acc.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджорию Королеву-Воительницу Рассвета
+@GENERAL:ins.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджорией Королевой-Воительницей Рассвета
+@GENERAL:prep.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Марджории Королеве-Воительнице Рассвета
+@GENERAL.MALTHUS_IRONHAND = генерал-капитан Мальтус Железная Рука
+@GENERAL:gen.MALTHUS_IRONHAND = генерал-капитана Мальтуса Железной Руки
+@GENERAL:dat.MALTHUS_IRONHAND = генерал-капитану Мальтусу Железной Руке
+@GENERAL:acc.MALTHUS_IRONHAND = генерал-капитана Мальтуса Железную Руку
+@GENERAL:ins.MALTHUS_IRONHAND = генерал-капитаном Мальтусом Железной Рукой
+@GENERAL:prep.MALTHUS_IRONHAND = генерал-капитане Мальтусе Железной Руке
+@GENERAL.MARTIN_THE_FAT = Мартин Толстый
+@GENERAL:gen.MARTIN_THE_FAT = Мартина Толстого
+@GENERAL:dat.MARTIN_THE_FAT = Мартину Толстому
+@GENERAL:acc.MARTIN_THE_FAT = Мартина Толстого
+@GENERAL:ins.MARTIN_THE_FAT = Мартином Толстым
+@GENERAL:prep.MARTIN_THE_FAT = Мартине Толстом
+@GENERAL.MARTISS_THE_PITILESS = Главный Охотник на Ведьм
+@GENERAL:gen.MARTISS_THE_PITILESS = Главного Охотника на Ведьм
+@GENERAL:dat.MARTISS_THE_PITILESS = Главному Охотнику на Ведьм
+@GENERAL:acc.MARTISS_THE_PITILESS = Главного Охотника на Ведьм
+@GENERAL:ins.MARTISS_THE_PITILESS = Главным Охотником на Ведьм
+@GENERAL:prep.MARTISS_THE_PITILESS = Главном Охотнике на Ведьм
+@GENERAL.MATTEUS_REDBEARD = Маттеус Рыжебородый
+@GENERAL:gen.MATTEUS_REDBEARD = Маттеуса Рыжебородого
+@GENERAL:dat.MATTEUS_REDBEARD = Маттеусу Рыжебородому
+@GENERAL:acc.MATTEUS_REDBEARD = Маттеуса Рыжебородого
+@GENERAL:ins.MATTEUS_REDBEARD = Маттеусом Рыжебородым
+@GENERAL:prep.MATTEUS_REDBEARD = Маттеусе Рыжебородом
+@GENERAL.MATTHEIU_VAN_VERGER = Матье ван Бергер
+@GENERAL:gen.MATTHEIU_VAN_VERGER = Матье ван Бергера
+@GENERAL:dat.MATTHEIU_VAN_VERGER = Матье ван Бергеру
+@GENERAL:acc.MATTHEIU_VAN_VERGER = Матье ван Бергера
+@GENERAL:ins.MATTHEIU_VAN_VERGER = Матье ван Бергером
+@GENERAL:prep.MATTHEIU_VAN_VERGER = Матье ван Бергере
+@GENERAL.MAZARON_THE_BLACK_CARDINAL = Мазарон Чёрный Кардинал
+@GENERAL:gen.MAZARON_THE_BLACK_CARDINAL = Мазарона Чёрного Кардинала
+@GENERAL:dat.MAZARON_THE_BLACK_CARDINAL = Мазарону Чёрному Кардиналу
+@GENERAL:acc.MAZARON_THE_BLACK_CARDINAL = Мазарона Чёрного Кардинала
+@GENERAL:ins.MAZARON_THE_BLACK_CARDINAL = Мазароном Чёрным Кардиналом
+@GENERAL:prep.MAZARON_THE_BLACK_CARDINAL = Мазароне Чёрном Кардинале
+@GENERAL.MERCADIER_THE_MERCENARY = Меркадье Наёмник
+@GENERAL:gen.MERCADIER_THE_MERCENARY = Меркадье Наёмника
+@GENERAL:dat.MERCADIER_THE_MERCENARY = Меркадье Наёмнику
+@GENERAL:acc.MERCADIER_THE_MERCENARY = Меркадье Наёмника
+@GENERAL:ins.MERCADIER_THE_MERCENARY = Меркадье Наёмником
+@GENERAL:prep.MERCADIER_THE_MERCENARY = Меркадье Наёмнике
+@GENERAL.MERCURIUS_THE_MAD = Меркурий Безумный
+@GENERAL:gen.MERCURIUS_THE_MAD = Меркурия Безумного
+@GENERAL:dat.MERCURIUS_THE_MAD = Меркурию Безумному
+@GENERAL:acc.MERCURIUS_THE_MAD = Меркурия Безумного
+@GENERAL:ins.MERCURIUS_THE_MAD = Меркурием Безумным
+@GENERAL:prep.MERCURIUS_THE_MAD = Меркурии Безумном
+@GENERAL.METAL_JAK = Железный Джек
+@GENERAL:gen.METAL_JAK = Железного Джека
+@GENERAL:dat.METAL_JAK = Железному Джеку
+@GENERAL:acc.METAL_JAK = Железного Джека
+@GENERAL:ins.METAL_JAK = Железным Джеком
+@GENERAL:prep.METAL_JAK = Железном Джеке
+@GENERAL.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайл Лжец Запада
+@GENERAL:gen.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайла Лжеца Запада
+@GENERAL:dat.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайлу Лжецу Запада
+@GENERAL:acc.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайла Лжеца Запада
+@GENERAL:ins.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайлом Лжецом Запада
+@GENERAL:prep.MIKILE_THE_LIAR_OF_THE_WEST = Ми'Кайле Лжеце Запада
+@GENERAL.NATASHA = Наташа Верховная Жрица-Воительница
+@GENERAL:gen.NATASHA = Наташи Верховной Жрицы-Воительницы
+@GENERAL:dat.NATASHA = Наташе Верховной Жрице-Воительнице
+@GENERAL:acc.NATASHA = Наташу Верховную Жрицу-Воительницу
+@GENERAL:ins.NATASHA = Наташей Верховной Жрицей-Воительницей
+@GENERAL:prep.NATASHA = Наташе Верховной Жрице-Воительнице
+@GENERAL.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестрель
+@GENERAL:gen.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестреля
+@GENERAL:dat.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестрелю
+@GENERAL:acc.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестреля
+@GENERAL:ins.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестрелем
+@GENERAL:prep.NICOLO_RICOLO_THE_MINSTREL = Николо Риколо Менестреле
+@GENERAL.NIKKIKLA_THE_SUCCUBUS = Никикла Суккуб
+@GENERAL:gen.NIKKIKLA_THE_SUCCUBUS = Никиклы Суккуба
+@GENERAL:dat.NIKKIKLA_THE_SUCCUBUS = Никикле Суккубу
+@GENERAL:acc.NIKKIKLA_THE_SUCCUBUS = Никиклу Суккуба
+@GENERAL:ins.NIKKIKLA_THE_SUCCUBUS = Никиклой Суккубом
+@GENERAL:prep.NIKKIKLA_THE_SUCCUBUS = Никикле Суккубе
+@GENERAL.PAUL_THE_SIMPLE = Пауль Простак
+@GENERAL:gen.PAUL_THE_SIMPLE = Пауля Простака
+@GENERAL:dat.PAUL_THE_SIMPLE = Паулю Простаку
+@GENERAL:acc.PAUL_THE_SIMPLE = Пауля Простака
+@GENERAL:ins.PAUL_THE_SIMPLE = Паулем Простаком
+@GENERAL:prep.PAUL_THE_SIMPLE = Пауле Простаке
+@GENERAL.PRINCESS_SUMARYA = принцесса Сумарья Мстительная
+@GENERAL:gen.PRINCESS_SUMARYA = принцессы Сумарьи Мстительной
+@GENERAL:dat.PRINCESS_SUMARYA = принцессе Сумарье Мстительной
+@GENERAL:acc.PRINCESS_SUMARYA = принцессу Сумарью Мстительную
+@GENERAL:ins.PRINCESS_SUMARYA = принцессой Сумарьей Мстительной
+@GENERAL:prep.PRINCESS_SUMARYA = принцессе Сумарье Мстительной
+@GENERAL.QUEEN_NAB = королева Наб с острова Иш
+@GENERAL:gen.QUEEN_NAB = королевы Наб с острова Иш
+@GENERAL:dat.QUEEN_NAB = королеве Наб с острова Иш
+@GENERAL:acc.QUEEN_NAB = королеву Наб с острова Иш
+@GENERAL:ins.QUEEN_NAB = королевой Наб с острова Иш
+@GENERAL:prep.QUEEN_NAB = королеве Наб с острова Иш
+@GENERAL.RAGNAR_THE_RUTHLESS = Рагнар Беспощадный
+@GENERAL:gen.RAGNAR_THE_RUTHLESS = Рагнара Беспощадного
+@GENERAL:dat.RAGNAR_THE_RUTHLESS = Рагнару Беспощадному
+@GENERAL:acc.RAGNAR_THE_RUTHLESS = Рагнара Беспощадного
+@GENERAL:ins.RAGNAR_THE_RUTHLESS = Рагнаром Беспощадным
+@GENERAL:prep.RAGNAR_THE_RUTHLESS = Рагнаре Беспощадном
+@GENERAL.RAIDING_ARMY = Армия набегов
+@GENERAL:gen.RAIDING_ARMY = Армии набегов
+@GENERAL:dat.RAIDING_ARMY = Армии набегов
+@GENERAL:acc.RAIDING_ARMY = Армию набегов
+@GENERAL:ins.RAIDING_ARMY = Армией набегов
+@GENERAL:prep.RAIDING_ARMY = Армии набегов
+@GENERAL.RASHID_AL_DIN_NIZARI = Рашид ад-Дин Низари
+@GENERAL:gen.RASHID_AL_DIN_NIZARI = Рашида ад-Дина Низари
+@GENERAL:dat.RASHID_AL_DIN_NIZARI = Рашиду ад-Дину Низари
+@GENERAL:acc.RASHID_AL_DIN_NIZARI = Рашида ад-Дина Низари
+@GENERAL:ins.RASHID_AL_DIN_NIZARI = Рашидом ад-Дином Низари
+@GENERAL:prep.RASHID_AL_DIN_NIZARI = Рашиде ад-Дине Низари
+@GENERAL.REN_THE_WEAVER = Рен Грабитель
+@GENERAL:gen.REN_THE_WEAVER = Рена Грабителя
+@GENERAL:dat.REN_THE_WEAVER = Рену Грабителю
+@GENERAL:acc.REN_THE_WEAVER = Рена Грабителя
+@GENERAL:ins.REN_THE_WEAVER = Реном Грабителем
+@GENERAL:prep.REN_THE_WEAVER = Рене Грабителе
+@GENERAL.REYNALD_DAQUILOS = Рейнальд д'Аквилос
+@GENERAL:gen.REYNALD_DAQUILOS = Рейнальда д'Аквилоса
+@GENERAL:dat.REYNALD_DAQUILOS = Рейнальду д'Аквилосу
+@GENERAL:acc.REYNALD_DAQUILOS = Рейнальда д'Аквилоса
+@GENERAL:ins.REYNALD_DAQUILOS = Рейнальдом д'Аквилосом
+@GENERAL:prep.REYNALD_DAQUILOS = Рейнальде д'Аквилосе
+@GENERAL.ROLAND_THE_WEAVER = Роланд Ткач
+@GENERAL:gen.ROLAND_THE_WEAVER = Роланда Ткача
+@GENERAL:dat.ROLAND_THE_WEAVER = Роланду Ткачу
+@GENERAL:acc.ROLAND_THE_WEAVER = Роланда Ткача
+@GENERAL:ins.ROLAND_THE_WEAVER = Роландом Ткачом
+@GENERAL:prep.ROLAND_THE_WEAVER = Роланде Ткаче
+@GENERAL.RUSHING_ARMY = Армия быстрого натиска
+@GENERAL:gen.RUSHING_ARMY = Армии быстрого натиска
+@GENERAL:dat.RUSHING_ARMY = Армии быстрого натиска
+@GENERAL:acc.RUSHING_ARMY = Армию быстрого натиска
+@GENERAL:ins.RUSHING_ARMY = Армией быстрого натиска
+@GENERAL:prep.RUSHING_ARMY = Армии быстрого натиска
+@GENERAL.SAINT_JANE = Святая Джейн
+@GENERAL:gen.SAINT_JANE = Святой Джейн
+@GENERAL:dat.SAINT_JANE = Святой Джейн
+@GENERAL:acc.SAINT_JANE = Святую Джейн
+@GENERAL:ins.SAINT_JANE = Святой Джейн
+@GENERAL:prep.SAINT_JANE = Святой Джейн
+@GENERAL.SIEGE_ARMY = Осадная армия
+@GENERAL:gen.SIEGE_ARMY = Осадной армии
+@GENERAL:dat.SIEGE_ARMY = Осадной армии
+@GENERAL:acc.SIEGE_ARMY = Осадную армию
+@GENERAL:ins.SIEGE_ARMY = Осадной армией
+@GENERAL:prep.SIEGE_ARMY = Осадной армии
+@GENERAL.SIR_GUILLAME = сэр Гийом Доблестный
+@GENERAL:gen.SIR_GUILLAME = сэра Гийома Доблестного
+@GENERAL:dat.SIR_GUILLAME = сэру Гийому Доблестному
+@GENERAL:acc.SIR_GUILLAME = сэра Гийома Доблестного
+@GENERAL:ins.SIR_GUILLAME = сэром Гийомом Доблестным
+@GENERAL:prep.SIR_GUILLAME = сэре Гийоме Доблестном
+@GENERAL.SIR_JOHNS_RAVENSWOOD = сэр Джон Рэйвенсвуд
+@GENERAL:gen.SIR_JOHNS_RAVENSWOOD = сэра Джона Рэйвенсвуда
+@GENERAL:dat.SIR_JOHNS_RAVENSWOOD = сэру Джону Рэйвенсвуду
+@GENERAL:acc.SIR_JOHNS_RAVENSWOOD = сэра Джона Рэйвенсвуда
+@GENERAL:ins.SIR_JOHNS_RAVENSWOOD = сэром Джоном Рэйвенсвудом
+@GENERAL:prep.SIR_JOHNS_RAVENSWOOD = сэре Джоне Рэйвенсвуде
+@GENERAL.SIR_MARIUS = сэр Мариус
+@GENERAL:gen.SIR_MARIUS = сэра Мариуса
+@GENERAL:dat.SIR_MARIUS = сэру Мариусу
+@GENERAL:acc.SIR_MARIUS = сэра Мариуса
+@GENERAL:ins.SIR_MARIUS = сэром Мариусом
+@GENERAL:prep.SIR_MARIUS = сэре Мариусе
+@GENERAL.SIR_PITER_VON_HOVART = сэр Питер фон Ховарт
+@GENERAL:gen.SIR_PITER_VON_HOVART = сэра Питера фон Ховарта
+@GENERAL:dat.SIR_PITER_VON_HOVART = сэру Питеру фон Ховарту
+@GENERAL:acc.SIR_PITER_VON_HOVART = сэра Питера фон Ховарта
+@GENERAL:ins.SIR_PITER_VON_HOVART = сэром Питером фон Ховартом
+@GENERAL:prep.SIR_PITER_VON_HOVART = сэре Питере фон Ховарте
+@GENERAL.SIZ_THE_DEAD = Сиз Мёртвый
+@GENERAL:gen.SIZ_THE_DEAD = Сиза Мёртвого
+@GENERAL:dat.SIZ_THE_DEAD = Сизу Мёртвому
+@GENERAL:acc.SIZ_THE_DEAD = Сиза Мёртвого
+@GENERAL:ins.SIZ_THE_DEAD = Сизом Мёртвым
+@GENERAL:prep.SIZ_THE_DEAD = Сизе Мёртвом
+@GENERAL.SKOTAVUS_THE_CLOUD_DWELLER = Скотавус Житель Облаков
+@GENERAL:gen.SKOTAVUS_THE_CLOUD_DWELLER = Скотавуса Жителя Облаков
+@GENERAL:dat.SKOTAVUS_THE_CLOUD_DWELLER = Скотавусу Жителю Облаков
+@GENERAL:acc.SKOTAVUS_THE_CLOUD_DWELLER = Скотавуса Жителя Облаков
+@GENERAL:ins.SKOTAVUS_THE_CLOUD_DWELLER = Скотавусом Жителем Облаков
+@GENERAL:prep.SKOTAVUS_THE_CLOUD_DWELLER = Скотавусе Жителе Облаков
+@GENERAL.SOBIESKI = Собеский
+@GENERAL:gen.SOBIESKI = Собеского
+@GENERAL:dat.SOBIESKI = Собескому
+@GENERAL:acc.SOBIESKI = Собеского
+@GENERAL:ins.SOBIESKI = Собеским
+@GENERAL:prep.SOBIESKI = Собеском
+@GENERAL.STANDARD_TEMPLATE = Обычный шаблон
+@GENERAL:gen.STANDARD_TEMPLATE = Обычного шаблона
+@GENERAL:dat.STANDARD_TEMPLATE = Обычному шаблону
+@GENERAL:acc.STANDARD_TEMPLATE = Обычного шаблона
+@GENERAL:ins.STANDARD_TEMPLATE = Обычным шаблоном
+@GENERAL:prep.STANDARD_TEMPLATE = Обычном шаблоне
+@GENERAL.THE_COUNTESS_WENDLYNA = графиня Вендлина
+@GENERAL:gen.THE_COUNTESS_WENDLYNA = графини Вендлины
+@GENERAL:dat.THE_COUNTESS_WENDLYNA = графине Вендлине
+@GENERAL:acc.THE_COUNTESS_WENDLYNA = графиню Вендлину
+@GENERAL:ins.THE_COUNTESS_WENDLYNA = графиней Вендлиной
+@GENERAL:prep.THE_COUNTESS_WENDLYNA = графине Вендлине
+@GENERAL.THE_SPYMASTER = Мастер Шпионов
+@GENERAL:gen.THE_SPYMASTER = Мастера Шпионов
+@GENERAL:dat.THE_SPYMASTER = Мастеру Шпионов
+@GENERAL:acc.THE_SPYMASTER = Мастера Шпионов
+@GENERAL:ins.THE_SPYMASTER = Мастером Шпионов
+@GENERAL:prep.THE_SPYMASTER = Мастере Шпионов
+@GENERAL.THOMAS_TANCRED = Томас Танкред Еретик
+@GENERAL:gen.THOMAS_TANCRED = Томаса Танкреда Еретика
+@GENERAL:dat.THOMAS_TANCRED = Томасу Танкреду Еретику
+@GENERAL:acc.THOMAS_TANCRED = Томаса Танкреда Еретика
+@GENERAL:ins.THOMAS_TANCRED = Томасом Танкредом Еретиком
+@GENERAL:prep.THOMAS_TANCRED = Томасе Танкреде Еретике
+@GENERAL.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктус Некс Верховный Алхимик
+@GENERAL:gen.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктуса Некса Верховного Алхимика
+@GENERAL:dat.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктусу Нексу Верховному Алхимику
+@GENERAL:acc.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктуса Некса Верховного Алхимика
+@GENERAL:ins.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктусом Нексом Верховным Алхимиком
+@GENERAL:prep.VICTUS_NEX_THE_HIGH_ALCHEMIST = Виктусе Нексе Верховном Алхимике
+@GENERAL.VLAD_KOMAR = Влад Комар Жрец-Чародей
+@GENERAL:gen.VLAD_KOMAR = Влада Комара Жреца-Чародея
+@GENERAL:dat.VLAD_KOMAR = Владу Комару Жрецу-Чародею
+@GENERAL:acc.VLAD_KOMAR = Влада Комара Жреца-Чародея
+@GENERAL:ins.VLAD_KOMAR = Владом Комаром Жрецом-Чародеем
+@GENERAL:prep.VLAD_KOMAR = Владе Комаре Жреце-Чародее
+@GENERAL.VOOLMAX_THE_PUTRESCENT = Вулмакс Гниющий
+@GENERAL:gen.VOOLMAX_THE_PUTRESCENT = Вулмакса Гниющего
+@GENERAL:dat.VOOLMAX_THE_PUTRESCENT = Вулмаксу Гниющему
+@GENERAL:acc.VOOLMAX_THE_PUTRESCENT = Вулмакса Гниющего
+@GENERAL:ins.VOOLMAX_THE_PUTRESCENT = Вулмаксом Гниющим
+@GENERAL:prep.VOOLMAX_THE_PUTRESCENT = Вулмаксе Гниющем
+@GENERAL.WILLIAM_THE_AUTOMATON = Уильям Автомат
+@GENERAL:gen.WILLIAM_THE_AUTOMATON = Уильяма Автомата
+@GENERAL:dat.WILLIAM_THE_AUTOMATON = Уильяму Автомату
+@GENERAL:acc.WILLIAM_THE_AUTOMATON = Уильяма Автомата
+@GENERAL:ins.WILLIAM_THE_AUTOMATON = Уильямом Автоматом
+@GENERAL:prep.WILLIAM_THE_AUTOMATON = Уильяме Автомате
+@GENERAL.XAPHAN = Ксафан Хранитель Горнила
+@GENERAL:gen.XAPHAN = Ксафана Хранителя Горнила
+@GENERAL:dat.XAPHAN = Ксафану Хранителю Горнила
+@GENERAL:acc.XAPHAN = Ксафана Хранителя Горнила
+@GENERAL:ins.XAPHAN = Ксафаном Хранителем Горнила
+@GENERAL:prep.XAPHAN = Ксафане Хранителе Горнила
+
+# воины. Известные только по роду войск: «некий лучник»; :type и :…-type — без «некий» («удар требушета»)
+@UNIT.late = {IT} (вечная память)
+@UNIT:gen.late = {IT:gen} (вечная память)
+@UNIT:dat.late = {IT:dat} (вечная память)
+@UNIT:acc.late = {IT:acc} (вечная память)
+@UNIT:ins.late = {IT:ins} (вечная память)
+@UNIT:prep.late = {IT:prep} (вечная память)
+@UNIT:gen-type.late = {IT:gen-type} (вечная память)
+@UNIT:acc-type.late = {IT:acc-type} (вечная память)
+@UNIT:ins-type.late = {IT:ins-type} (вечная память)
+@UNIT.lost = безымянный воин
+@UNIT:gen.lost = безымянного воина
+@UNIT:dat.lost = безымянному воину
+@UNIT:acc.lost = безымянного воина
+@UNIT:ins.lost = безымянным воином
+@UNIT:prep.lost = безымянном воине
+@UNIT:gen-type.lost = безымянного воина
+@UNIT:acc-type.lost = безымянного воина
+@UNIT:ins-type.lost = безымянным воином
+@UNIT.unnamed-m = некий {IT}
+@UNIT:gen.unnamed-m = некоего {IT:gen}
+@UNIT:dat.unnamed-m = некоему {IT:dat}
+@UNIT:acc.unnamed-m = {IT:acc-m}
+@UNIT:ins.unnamed-m = неким {IT:ins}
+@UNIT:prep.unnamed-m = некоем {IT:prep}
+@UNIT.unnamed-f = некая {IT}
+@UNIT:gen.unnamed-f = некоей {IT:gen}
+@UNIT:dat.unnamed-f = некоей {IT:dat}
+@UNIT:acc.unnamed-f = некую {IT:acc}
+@UNIT:ins.unnamed-f = некоей {IT:ins}
+@UNIT:prep.unnamed-f = некоей {IT:prep}
+@UNIT.unnamed-n = некое {IT}
+@UNIT:gen.unnamed-n = некоего {IT:gen}
+@UNIT:dat.unnamed-n = некоему {IT:dat}
+@UNIT:acc.unnamed-n = некое {IT:acc}
+@UNIT:ins.unnamed-n = неким {IT:ins}
+@UNIT:prep.unnamed-n = некоем {IT:prep}
+@UNIT.unnamed = боец «{IT}»
+@UNIT:gen.unnamed = боца «{IT}»
+@UNIT:dat.unnamed = боцу «{IT}»
+@UNIT:acc.unnamed = боца «{IT}»
+@UNIT:ins.unnamed = боцем «{IT}»
+@UNIT:prep.unnamed = боце «{IT}»
+@UNIT:type.unnamed-m = {IT}
+@UNIT:type.unnamed-f = {IT}
+@UNIT:type.unnamed-n = {IT}
+@UNIT:gen-type.unnamed-m = {IT:gen}
+@UNIT:gen-type.unnamed-f = {IT:gen}
+@UNIT:gen-type.unnamed-n = {IT:gen}
+@UNIT:gen-type.unnamed = боца «{IT}»
+@UNIT:acc-type.unnamed-m = {IT:acc}
+@UNIT:acc-type.unnamed-f = {IT:acc}
+@UNIT:acc-type.unnamed-n = {IT:acc}
+@UNIT:acc-type.unnamed = боца «{IT}»
+@UNIT:ins-type.unnamed-m = {IT:ins}
+@UNIT:ins-type.unnamed-f = {IT:ins}
+@UNIT:ins-type.unnamed-n = {IT:ins}
+@UNIT:ins-type.unnamed = боцем «{IT}»
+@RAZER = {UNIT:type} на службе у {SIDE:gen}
+@RAZER:gen = {UNIT:gen-type} на службе у {SIDE:gen}
+@RAZER:acc = {UNIT:acc-type} на службе у {SIDE:gen}
+@RAZER:ins = {UNIT:ins-type} на службе у {SIDE:gen}
+@KILLER.owned = {UNIT:type} {SIDE:gen}
+@KILLER.type = {UNIT:type}
+@KILLER:gen.owned = {UNIT:gen-type} {SIDE:gen}
+@KILLER:gen.type = {UNIT:gen-type}
+@KILLER:ins.owned = {UNIT:ins-type} {SIDE:gen}
+@KILLER:ins.type = {UNIT:ins-type}
+@NAMED = {GIVEN} {EPITHET}
+@NAMED.nth = {GIVEN} {EPITHET} {N}
+@NAMED:gen = {GIVEN} {EPITHET:gen}
+@NAMED:gen.nth = {GIVEN} {EPITHET:gen} {N}
+@NAMED:dat = {GIVEN} {EPITHET:dat}
+@NAMED:dat.nth = {GIVEN} {EPITHET:dat} {N}
+@NAMED:acc = {GIVEN} {EPITHET:acc}
+@NAMED:acc.nth = {GIVEN} {EPITHET:acc} {N}
+@NAMED:ins = {GIVEN} {EPITHET:ins}
+@NAMED:ins.nth = {GIVEN} {EPITHET:ins} {N}
+@NAMED:prep = {GIVEN} {EPITHET:prep}
+@NAMED:prep.nth = {GIVEN} {EPITHET:prep} {N}
+@NAMED:gen-type = {GIVEN} {EPITHET:gen}
+@NAMED:gen-type.nth = {GIVEN} {EPITHET:gen} {N}
+@NAMED:acc-type = {GIVEN} {EPITHET:acc}
+@NAMED:acc-type.nth = {GIVEN} {EPITHET:acc} {N}
+@NAMED:ins-type = {GIVEN} {EPITHET:ins}
+@NAMED:ins-type.nth = {GIVEN} {EPITHET:ins} {N}
+
+# прозвища героев (redata/names); f-: у женщины. Имена остаются как есть, французские прозвища тоже
+@EPITHET.the-Valiant = Доблестный
+@EPITHET:gen.the-Valiant = Доблестного
+@EPITHET:dat.the-Valiant = Доблестному
+@EPITHET:acc.the-Valiant = Доблестного
+@EPITHET:ins.the-Valiant = Доблестным
+@EPITHET:prep.the-Valiant = Доблестном
+@EPITHET.f-the-Valiant = Доблестная
+@EPITHET:gen.f-the-Valiant = Доблестной
+@EPITHET:dat.f-the-Valiant = Доблестной
+@EPITHET:acc.f-the-Valiant = Доблестную
+@EPITHET:ins.f-the-Valiant = Доблестной
+@EPITHET:prep.f-the-Valiant = Доблестной
+@EPITHET.the-Bold = Смелый
+@EPITHET:gen.the-Bold = Смелого
+@EPITHET:dat.the-Bold = Смелому
+@EPITHET:acc.the-Bold = Смелого
+@EPITHET:ins.the-Bold = Смелым
+@EPITHET:prep.the-Bold = Смелом
+@EPITHET.f-the-Bold = Смелая
+@EPITHET:gen.f-the-Bold = Смелой
+@EPITHET:dat.f-the-Bold = Смелой
+@EPITHET:acc.f-the-Bold = Смелую
+@EPITHET:ins.f-the-Bold = Смелой
+@EPITHET:prep.f-the-Bold = Смелой
+@EPITHET.the-Brave = Храбрый
+@EPITHET:gen.the-Brave = Храброго
+@EPITHET:dat.the-Brave = Храброму
+@EPITHET:acc.the-Brave = Храброго
+@EPITHET:ins.the-Brave = Храбрым
+@EPITHET:prep.the-Brave = Храбром
+@EPITHET.f-the-Brave = Храбрая
+@EPITHET:gen.f-the-Brave = Храброй
+@EPITHET:dat.f-the-Brave = Храброй
+@EPITHET:acc.f-the-Brave = Храбрую
+@EPITHET:ins.f-the-Brave = Храброй
+@EPITHET:prep.f-the-Brave = Храброй
+@EPITHET.the-Steadfast = Стойкий
+@EPITHET:gen.the-Steadfast = Стойкого
+@EPITHET:dat.the-Steadfast = Стойкому
+@EPITHET:acc.the-Steadfast = Стойкого
+@EPITHET:ins.the-Steadfast = Стойким
+@EPITHET:prep.the-Steadfast = Стойком
+@EPITHET.f-the-Steadfast = Стойкая
+@EPITHET:gen.f-the-Steadfast = Стойкой
+@EPITHET:dat.f-the-Steadfast = Стойкой
+@EPITHET:acc.f-the-Steadfast = Стойкую
+@EPITHET:ins.f-the-Steadfast = Стойкой
+@EPITHET:prep.f-the-Steadfast = Стойкой
+@EPITHET.the-Unbowed = Непреклонный
+@EPITHET:gen.the-Unbowed = Непреклонного
+@EPITHET:dat.the-Unbowed = Непреклонному
+@EPITHET:acc.the-Unbowed = Непреклонного
+@EPITHET:ins.the-Unbowed = Непреклонным
+@EPITHET:prep.the-Unbowed = Непреклонном
+@EPITHET.f-the-Unbowed = Непреклонная
+@EPITHET:gen.f-the-Unbowed = Непреклонной
+@EPITHET:dat.f-the-Unbowed = Непреклонной
+@EPITHET:acc.f-the-Unbowed = Непреклонную
+@EPITHET:ins.f-the-Unbowed = Непреклонной
+@EPITHET:prep.f-the-Unbowed = Непреклонной
+@EPITHET.the-Fearless = Бесстрашный
+@EPITHET:gen.the-Fearless = Бесстрашного
+@EPITHET:dat.the-Fearless = Бесстрашному
+@EPITHET:acc.the-Fearless = Бесстрашного
+@EPITHET:ins.the-Fearless = Бесстрашным
+@EPITHET:prep.the-Fearless = Бесстрашном
+@EPITHET.f-the-Fearless = Бесстрашная
+@EPITHET:gen.f-the-Fearless = Бесстрашной
+@EPITHET:dat.f-the-Fearless = Бесстрашной
+@EPITHET:acc.f-the-Fearless = Бесстрашную
+@EPITHET:ins.f-the-Fearless = Бесстрашной
+@EPITHET:prep.f-the-Fearless = Бесстрашной
+@EPITHET.the-Stalwart = Верный
+@EPITHET:gen.the-Stalwart = Верного
+@EPITHET:dat.the-Stalwart = Верному
+@EPITHET:acc.the-Stalwart = Верного
+@EPITHET:ins.the-Stalwart = Верным
+@EPITHET:prep.the-Stalwart = Верном
+@EPITHET.f-the-Stalwart = Верная
+@EPITHET:gen.f-the-Stalwart = Верной
+@EPITHET:dat.f-the-Stalwart = Верной
+@EPITHET:acc.f-the-Stalwart = Верную
+@EPITHET:ins.f-the-Stalwart = Верной
+@EPITHET:prep.f-the-Stalwart = Верной
+@EPITHET.the-Hardy = Выносливый
+@EPITHET:gen.the-Hardy = Выносливого
+@EPITHET:dat.the-Hardy = Выносливому
+@EPITHET:acc.the-Hardy = Выносливого
+@EPITHET:ins.the-Hardy = Выносливым
+@EPITHET:prep.the-Hardy = Выносливом
+@EPITHET.f-the-Hardy = Выносливая
+@EPITHET:gen.f-the-Hardy = Выносливой
+@EPITHET:dat.f-the-Hardy = Выносливой
+@EPITHET:acc.f-the-Hardy = Выносливую
+@EPITHET:ins.f-the-Hardy = Выносливой
+@EPITHET:prep.f-the-Hardy = Выносливой
+@EPITHET.the-Doughty = Удалой
+@EPITHET:gen.the-Doughty = Удалого
+@EPITHET:dat.the-Doughty = Удалому
+@EPITHET:acc.the-Doughty = Удалого
+@EPITHET:ins.the-Doughty = Удалым
+@EPITHET:prep.the-Doughty = Удалом
+@EPITHET.f-the-Doughty = Удалая
+@EPITHET:gen.f-the-Doughty = Удалой
+@EPITHET:dat.f-the-Doughty = Удалой
+@EPITHET:acc.f-the-Doughty = Удалую
+@EPITHET:ins.f-the-Doughty = Удалой
+@EPITHET:prep.f-the-Doughty = Удалой
+@EPITHET.the-Unyielding = Несгибаемый
+@EPITHET:gen.the-Unyielding = Несгибаемого
+@EPITHET:dat.the-Unyielding = Несгибаемому
+@EPITHET:acc.the-Unyielding = Несгибаемого
+@EPITHET:ins.the-Unyielding = Несгибаемым
+@EPITHET:prep.the-Unyielding = Несгибаемом
+@EPITHET.f-the-Unyielding = Несгибаемая
+@EPITHET:gen.f-the-Unyielding = Несгибаемой
+@EPITHET:dat.f-the-Unyielding = Несгибаемой
+@EPITHET:acc.f-the-Unyielding = Несгибаемую
+@EPITHET:ins.f-the-Unyielding = Несгибаемой
+@EPITHET:prep.f-the-Unyielding = Несгибаемой
+@EPITHET.the-Dauntless = Неустрашимый
+@EPITHET:gen.the-Dauntless = Неустрашимого
+@EPITHET:dat.the-Dauntless = Неустрашимому
+@EPITHET:acc.the-Dauntless = Неустрашимого
+@EPITHET:ins.the-Dauntless = Неустрашимым
+@EPITHET:prep.the-Dauntless = Неустрашимом
+@EPITHET.f-the-Dauntless = Неустрашимая
+@EPITHET:gen.f-the-Dauntless = Неустрашимой
+@EPITHET:dat.f-the-Dauntless = Неустрашимой
+@EPITHET:acc.f-the-Dauntless = Неустрашимую
+@EPITHET:ins.f-the-Dauntless = Неустрашимой
+@EPITHET:prep.f-the-Dauntless = Неустрашимой
+@EPITHET.the-Grim = Угрюмый
+@EPITHET:gen.the-Grim = Угрюмого
+@EPITHET:dat.the-Grim = Угрюмому
+@EPITHET:acc.the-Grim = Угрюмого
+@EPITHET:ins.the-Grim = Угрюмым
+@EPITHET:prep.the-Grim = Угрюмом
+@EPITHET.f-the-Grim = Угрюмая
+@EPITHET:gen.f-the-Grim = Угрюмой
+@EPITHET:dat.f-the-Grim = Угрюмой
+@EPITHET:acc.f-the-Grim = Угрюмую
+@EPITHET:ins.f-the-Grim = Угрюмой
+@EPITHET:prep.f-the-Grim = Угрюмой
+@EPITHET.the-Red = Рыжий
+@EPITHET:gen.the-Red = Рыжего
+@EPITHET:dat.the-Red = Рыжему
+@EPITHET:acc.the-Red = Рыжего
+@EPITHET:ins.the-Red = Рыжим
+@EPITHET:prep.the-Red = Рыжем
+@EPITHET.f-the-Red = Рыжая
+@EPITHET:gen.f-the-Red = Рыжей
+@EPITHET:dat.f-the-Red = Рыжей
+@EPITHET:acc.f-the-Red = Рыжую
+@EPITHET:ins.f-the-Red = Рыжей
+@EPITHET:prep.f-the-Red = Рыжей
+@EPITHET.the-Strong = Сильный
+@EPITHET:gen.the-Strong = Сильного
+@EPITHET:dat.the-Strong = Сильному
+@EPITHET:acc.the-Strong = Сильного
+@EPITHET:ins.the-Strong = Сильным
+@EPITHET:prep.the-Strong = Сильном
+@EPITHET.f-the-Strong = Сильная
+@EPITHET:gen.f-the-Strong = Сильной
+@EPITHET:dat.f-the-Strong = Сильной
+@EPITHET:acc.f-the-Strong = Сильную
+@EPITHET:ins.f-the-Strong = Сильной
+@EPITHET:prep.f-the-Strong = Сильной
+@EPITHET.the-Swift = Быстрый
+@EPITHET:gen.the-Swift = Быстрого
+@EPITHET:dat.the-Swift = Быстрому
+@EPITHET:acc.the-Swift = Быстрого
+@EPITHET:ins.the-Swift = Быстрым
+@EPITHET:prep.the-Swift = Быстром
+@EPITHET.f-the-Swift = Быстрая
+@EPITHET:gen.f-the-Swift = Быстрой
+@EPITHET:dat.f-the-Swift = Быстрой
+@EPITHET:acc.f-the-Swift = Быструю
+@EPITHET:ins.f-the-Swift = Быстрой
+@EPITHET:prep.f-the-Swift = Быстрой
+@EPITHET.the-Wise = Мудрый
+@EPITHET:gen.the-Wise = Мудрого
+@EPITHET:dat.the-Wise = Мудрому
+@EPITHET:acc.the-Wise = Мудрого
+@EPITHET:ins.the-Wise = Мудрым
+@EPITHET:prep.the-Wise = Мудром
+@EPITHET.f-the-Wise = Мудрая
+@EPITHET:gen.f-the-Wise = Мудрой
+@EPITHET:dat.f-the-Wise = Мудрой
+@EPITHET:acc.f-the-Wise = Мудрую
+@EPITHET:ins.f-the-Wise = Мудрой
+@EPITHET:prep.f-the-Wise = Мудрой
+@EPITHET.the-Just = Справедливый
+@EPITHET:gen.the-Just = Справедливого
+@EPITHET:dat.the-Just = Справедливому
+@EPITHET:acc.the-Just = Справедливого
+@EPITHET:ins.the-Just = Справедливым
+@EPITHET:prep.the-Just = Справедливом
+@EPITHET.f-the-Just = Справедливая
+@EPITHET:gen.f-the-Just = Справедливой
+@EPITHET:dat.f-the-Just = Справедливой
+@EPITHET:acc.f-the-Just = Справедливую
+@EPITHET:ins.f-the-Just = Справедливой
+@EPITHET:prep.f-the-Just = Справедливой
+@EPITHET.the-Proud = Гордый
+@EPITHET:gen.the-Proud = Гордого
+@EPITHET:dat.the-Proud = Гордому
+@EPITHET:acc.the-Proud = Гордого
+@EPITHET:ins.the-Proud = Гордым
+@EPITHET:prep.the-Proud = Гордом
+@EPITHET.f-the-Proud = Гордая
+@EPITHET:gen.f-the-Proud = Гордой
+@EPITHET:dat.f-the-Proud = Гордой
+@EPITHET:acc.f-the-Proud = Гордую
+@EPITHET:ins.f-the-Proud = Гордой
+@EPITHET:prep.f-the-Proud = Гордой
+@EPITHET.the-Iron-Handed = Железнорукий
+@EPITHET:gen.the-Iron-Handed = Железнорукого
+@EPITHET:dat.the-Iron-Handed = Железнорукому
+@EPITHET:acc.the-Iron-Handed = Железнорукого
+@EPITHET:ins.the-Iron-Handed = Железноруким
+@EPITHET:prep.the-Iron-Handed = Железноруком
+@EPITHET.f-the-Iron-Handed = Железнорукая
+@EPITHET:gen.f-the-Iron-Handed = Железнорукой
+@EPITHET:dat.f-the-Iron-Handed = Железнорукой
+@EPITHET:acc.f-the-Iron-Handed = Железнорукую
+@EPITHET:ins.f-the-Iron-Handed = Железнорукой
+@EPITHET:prep.f-the-Iron-Handed = Железнорукой
+@EPITHET.the-Victorious = Победоносный
+@EPITHET:gen.the-Victorious = Победоносного
+@EPITHET:dat.the-Victorious = Победоносному
+@EPITHET:acc.the-Victorious = Победоносного
+@EPITHET:ins.the-Victorious = Победоносным
+@EPITHET:prep.the-Victorious = Победоносном
+@EPITHET.f-the-Victorious = Победоносная
+@EPITHET:gen.f-the-Victorious = Победоносной
+@EPITHET:dat.f-the-Victorious = Победоносной
+@EPITHET:acc.f-the-Victorious = Победоносную
+@EPITHET:ins.f-the-Victorious = Победоносной
+@EPITHET:prep.f-the-Victorious = Победоносной
+@EPITHET.the-Undaunted = Отважный
+@EPITHET:gen.the-Undaunted = Отважного
+@EPITHET:dat.the-Undaunted = Отважному
+@EPITHET:acc.the-Undaunted = Отважного
+@EPITHET:ins.the-Undaunted = Отважным
+@EPITHET:prep.the-Undaunted = Отважном
+@EPITHET.f-the-Undaunted = Отважная
+@EPITHET:gen.f-the-Undaunted = Отважной
+@EPITHET:dat.f-the-Undaunted = Отважной
+@EPITHET:acc.f-the-Undaunted = Отважную
+@EPITHET:ins.f-the-Undaunted = Отважной
+@EPITHET:prep.f-the-Undaunted = Отважной
+@EPITHET.the-Resolute = Решительный
+@EPITHET:gen.the-Resolute = Решительного
+@EPITHET:dat.the-Resolute = Решительному
+@EPITHET:acc.the-Resolute = Решительного
+@EPITHET:ins.the-Resolute = Решительным
+@EPITHET:prep.the-Resolute = Решительном
+@EPITHET.f-the-Resolute = Решительная
+@EPITHET:gen.f-the-Resolute = Решительной
+@EPITHET:dat.f-the-Resolute = Решительной
+@EPITHET:acc.f-the-Resolute = Решительную
+@EPITHET:ins.f-the-Resolute = Решительной
+@EPITHET:prep.f-the-Resolute = Решительной
+@EPITHET.the-Stout = Кряжистый
+@EPITHET:gen.the-Stout = Кряжистого
+@EPITHET:dat.the-Stout = Кряжистому
+@EPITHET:acc.the-Stout = Кряжистого
+@EPITHET:ins.the-Stout = Кряжистым
+@EPITHET:prep.the-Stout = Кряжистом
+@EPITHET.f-the-Stout = Кряжистая
+@EPITHET:gen.f-the-Stout = Кряжистой
+@EPITHET:dat.f-the-Stout = Кряжистой
+@EPITHET:acc.f-the-Stout = Кряжистую
+@EPITHET:ins.f-the-Stout = Кряжистой
+@EPITHET:prep.f-the-Stout = Кряжистой
+@EPITHET.the-Keen = Зоркий
+@EPITHET:gen.the-Keen = Зоркого
+@EPITHET:dat.the-Keen = Зоркому
+@EPITHET:acc.the-Keen = Зоркого
+@EPITHET:ins.the-Keen = Зорким
+@EPITHET:prep.the-Keen = Зорком
+@EPITHET.f-the-Keen = Зоркая
+@EPITHET:gen.f-the-Keen = Зоркой
+@EPITHET:dat.f-the-Keen = Зоркой
+@EPITHET:acc.f-the-Keen = Зоркую
+@EPITHET:ins.f-the-Keen = Зоркой
+@EPITHET:prep.f-the-Keen = Зоркой
+@EPITHET.the-Stern = Суровый
+@EPITHET:gen.the-Stern = Сурового
+@EPITHET:dat.the-Stern = Суровому
+@EPITHET:acc.the-Stern = Сурового
+@EPITHET:ins.the-Stern = Суровым
+@EPITHET:prep.the-Stern = Суровом
+@EPITHET.f-the-Stern = Суровая
+@EPITHET:gen.f-the-Stern = Суровой
+@EPITHET:dat.f-the-Stern = Суровой
+@EPITHET:acc.f-the-Stern = Суровую
+@EPITHET:ins.f-the-Stern = Суровой
+@EPITHET:prep.f-the-Stern = Суровой
+@EPITHET.the-Indomitable = Неукротимый
+@EPITHET:gen.the-Indomitable = Неукротимого
+@EPITHET:dat.the-Indomitable = Неукротимому
+@EPITHET:acc.the-Indomitable = Неукротимого
+@EPITHET:ins.the-Indomitable = Неукротимым
+@EPITHET:prep.the-Indomitable = Неукротимом
+@EPITHET.f-the-Indomitable = Неукротимая
+@EPITHET:gen.f-the-Indomitable = Неукротимой
+@EPITHET:dat.f-the-Indomitable = Неукротимой
+@EPITHET:acc.f-the-Indomitable = Неукротимую
+@EPITHET:ins.f-the-Indomitable = Неукротимой
+@EPITHET:prep.f-the-Indomitable = Неукротимой
+@EPITHET.the-Unshaken = Непоколебимый
+@EPITHET:gen.the-Unshaken = Непоколебимого
+@EPITHET:dat.the-Unshaken = Непоколебимому
+@EPITHET:acc.the-Unshaken = Непоколебимого
+@EPITHET:ins.the-Unshaken = Непоколебимым
+@EPITHET:prep.the-Unshaken = Непоколебимом
+@EPITHET.f-the-Unshaken = Непоколебимая
+@EPITHET:gen.f-the-Unshaken = Непоколебимой
+@EPITHET:dat.f-the-Unshaken = Непоколебимой
+@EPITHET:acc.f-the-Unshaken = Непоколебимую
+@EPITHET:ins.f-the-Unshaken = Непоколебимой
+@EPITHET:prep.f-the-Unshaken = Непоколебимой
+@EPITHET.the-Tireless = Неутомимый
+@EPITHET:gen.the-Tireless = Неутомимого
+@EPITHET:dat.the-Tireless = Неутомимому
+@EPITHET:acc.the-Tireless = Неутомимого
+@EPITHET:ins.the-Tireless = Неутомимым
+@EPITHET:prep.the-Tireless = Неутомимом
+@EPITHET.f-the-Tireless = Неутомимая
+@EPITHET:gen.f-the-Tireless = Неутомимой
+@EPITHET:dat.f-the-Tireless = Неутомимой
+@EPITHET:acc.f-the-Tireless = Неутомимую
+@EPITHET:ins.f-the-Tireless = Неутомимой
+@EPITHET:prep.f-the-Tireless = Неутомимой
+@EPITHET.the-Hardened = Закалённый
+@EPITHET:gen.the-Hardened = Закалённого
+@EPITHET:dat.the-Hardened = Закалённому
+@EPITHET:acc.the-Hardened = Закалённого
+@EPITHET:ins.the-Hardened = Закалённым
+@EPITHET:prep.the-Hardened = Закалённом
+@EPITHET.f-the-Hardened = Закалённая
+@EPITHET:gen.f-the-Hardened = Закалённой
+@EPITHET:dat.f-the-Hardened = Закалённой
+@EPITHET:acc.f-the-Hardened = Закалённую
+@EPITHET:ins.f-the-Hardened = Закалённой
+@EPITHET:prep.f-the-Hardened = Закалённой
+@EPITHET.the-Relentless = Неумолимый
+@EPITHET:gen.the-Relentless = Неумолимого
+@EPITHET:dat.the-Relentless = Неумолимому
+@EPITHET:acc.the-Relentless = Неумолимого
+@EPITHET:ins.the-Relentless = Неумолимым
+@EPITHET:prep.the-Relentless = Неумолимом
+@EPITHET.f-the-Relentless = Неумолимая
+@EPITHET:gen.f-the-Relentless = Неумолимой
+@EPITHET:dat.f-the-Relentless = Неумолимой
+@EPITHET:acc.f-the-Relentless = Неумолимую
+@EPITHET:ins.f-the-Relentless = Неумолимой
+@EPITHET:prep.f-the-Relentless = Неумолимой
+@EPITHET.the-Unbending = Твёрдый
+@EPITHET:gen.the-Unbending = Твёрдого
+@EPITHET:dat.the-Unbending = Твёрдому
+@EPITHET:acc.the-Unbending = Твёрдого
+@EPITHET:ins.the-Unbending = Твёрдым
+@EPITHET:prep.the-Unbending = Твёрдом
+@EPITHET.f-the-Unbending = Твёрдая
+@EPITHET:gen.f-the-Unbending = Твёрдой
+@EPITHET:dat.f-the-Unbending = Твёрдой
+@EPITHET:acc.f-the-Unbending = Твёрдую
+@EPITHET:ins.f-the-Unbending = Твёрдой
+@EPITHET:prep.f-the-Unbending = Твёрдой
+@EPITHET.the-Watchful = Бдительный
+@EPITHET:gen.the-Watchful = Бдительного
+@EPITHET:dat.the-Watchful = Бдительному
+@EPITHET:acc.the-Watchful = Бдительного
+@EPITHET:ins.the-Watchful = Бдительным
+@EPITHET:prep.the-Watchful = Бдительном
+@EPITHET.f-the-Watchful = Бдительная
+@EPITHET:gen.f-the-Watchful = Бдительной
+@EPITHET:dat.f-the-Watchful = Бдительной
+@EPITHET:acc.f-the-Watchful = Бдительную
+@EPITHET:ins.f-the-Watchful = Бдительной
+@EPITHET:prep.f-the-Watchful = Бдительной
+@EPITHET.the-Iron = Железный
+@EPITHET:gen.the-Iron = Железного
+@EPITHET:dat.the-Iron = Железному
+@EPITHET:acc.the-Iron = Железного
+@EPITHET:ins.the-Iron = Железным
+@EPITHET:prep.the-Iron = Железном
+@EPITHET.f-the-Iron = Железная
+@EPITHET:gen.f-the-Iron = Железной
+@EPITHET:dat.f-the-Iron = Железной
+@EPITHET:acc.f-the-Iron = Железную
+@EPITHET:ins.f-the-Iron = Железной
+@EPITHET:prep.f-the-Iron = Железной
+@EPITHET.the-Defiant = Непокорный
+@EPITHET:gen.the-Defiant = Непокорного
+@EPITHET:dat.the-Defiant = Непокорному
+@EPITHET:acc.the-Defiant = Непокорного
+@EPITHET:ins.the-Defiant = Непокорным
+@EPITHET:prep.the-Defiant = Непокорном
+@EPITHET.f-the-Defiant = Непокорная
+@EPITHET:gen.f-the-Defiant = Непокорной
+@EPITHET:dat.f-the-Defiant = Непокорной
+@EPITHET:acc.f-the-Defiant = Непокорную
+@EPITHET:ins.f-the-Defiant = Непокорной
+@EPITHET:prep.f-the-Defiant = Непокорной
+@EPITHET.the-Undefeated = Непобеждённый
+@EPITHET:gen.the-Undefeated = Непобеждённого
+@EPITHET:dat.the-Undefeated = Непобеждённому
+@EPITHET:acc.the-Undefeated = Непобеждённого
+@EPITHET:ins.the-Undefeated = Непобеждённым
+@EPITHET:prep.the-Undefeated = Непобеждённом
+@EPITHET.f-the-Undefeated = Непобеждённая
+@EPITHET:gen.f-the-Undefeated = Непобеждённой
+@EPITHET:dat.f-the-Undefeated = Непобеждённой
+@EPITHET:acc.f-the-Undefeated = Непобеждённую
+@EPITHET:ins.f-the-Undefeated = Непобеждённой
+@EPITHET:prep.f-the-Undefeated = Непобеждённой
+@EPITHET.the-Unflinching = Недрогнувший
+@EPITHET:gen.the-Unflinching = Недрогнувшего
+@EPITHET:dat.the-Unflinching = Недрогнувшему
+@EPITHET:acc.the-Unflinching = Недрогнувшего
+@EPITHET:ins.the-Unflinching = Недрогнувшим
+@EPITHET:prep.the-Unflinching = Недрогнувшем
+@EPITHET.f-the-Unflinching = Недрогнувшая
+@EPITHET:gen.f-the-Unflinching = Недрогнувшей
+@EPITHET:dat.f-the-Unflinching = Недрогнувшей
+@EPITHET:acc.f-the-Unflinching = Недрогнувшую
+@EPITHET:ins.f-the-Unflinching = Недрогнувшей
+@EPITHET:prep.f-the-Unflinching = Недрогнувшей
+@EPITHET.the-Mighty = Могучий
+@EPITHET:gen.the-Mighty = Могучего
+@EPITHET:dat.the-Mighty = Могучему
+@EPITHET:acc.the-Mighty = Могучего
+@EPITHET:ins.the-Mighty = Могучим
+@EPITHET:prep.the-Mighty = Могучем
+@EPITHET.f-the-Mighty = Могучая
+@EPITHET:gen.f-the-Mighty = Могучей
+@EPITHET:dat.f-the-Mighty = Могучей
+@EPITHET:acc.f-the-Mighty = Могучую
+@EPITHET:ins.f-the-Mighty = Могучей
+@EPITHET:prep.f-the-Mighty = Могучей
+@EPITHET.the-Unbroken = Несломленный
+@EPITHET:gen.the-Unbroken = Несломленного
+@EPITHET:dat.the-Unbroken = Несломленному
+@EPITHET:acc.the-Unbroken = Несломленного
+@EPITHET:ins.the-Unbroken = Несломленным
+@EPITHET:prep.the-Unbroken = Несломленном
+@EPITHET.f-the-Unbroken = Несломленная
+@EPITHET:gen.f-the-Unbroken = Несломленной
+@EPITHET:dat.f-the-Unbroken = Несломленной
+@EPITHET:acc.f-the-Unbroken = Несломленную
+@EPITHET:ins.f-the-Unbroken = Несломленной
+@EPITHET:prep.f-the-Unbroken = Несломленной
+@EPITHET.the-Shieldbearer = Щитоносец
+@EPITHET:gen.the-Shieldbearer = Щитоносца
+@EPITHET:dat.the-Shieldbearer = Щитоносцу
+@EPITHET:acc.the-Shieldbearer = Щитоносца
+@EPITHET:ins.the-Shieldbearer = Щитоносцем
+@EPITHET:prep.the-Shieldbearer = Щитоносце
+@EPITHET.f-the-Shieldbearer = Щитоносица
+@EPITHET:gen.f-the-Shieldbearer = Щитоносицы
+@EPITHET:dat.f-the-Shieldbearer = Щитоносице
+@EPITHET:acc.f-the-Shieldbearer = Щитоносицу
+@EPITHET:ins.f-the-Shieldbearer = Щитоносицей
+@EPITHET:prep.f-the-Shieldbearer = Щитоносице
+@EPITHET.the-Wolf = Волк
+@EPITHET:gen.the-Wolf = Волка
+@EPITHET:dat.the-Wolf = Волку
+@EPITHET:acc.the-Wolf = Волка
+@EPITHET:ins.the-Wolf = Волком
+@EPITHET:prep.the-Wolf = Волке
+@EPITHET.f-the-Wolf = Волчица
+@EPITHET:gen.f-the-Wolf = Волчицы
+@EPITHET:dat.f-the-Wolf = Волчице
+@EPITHET:acc.f-the-Wolf = Волчицу
+@EPITHET:ins.f-the-Wolf = Волчицей
+@EPITHET:prep.f-the-Wolf = Волчице
+@EPITHET.the-Avenger = Мститель
+@EPITHET:gen.the-Avenger = Мстителя
+@EPITHET:dat.the-Avenger = Мстителю
+@EPITHET:acc.the-Avenger = Мстителя
+@EPITHET:ins.the-Avenger = Мстителем
+@EPITHET:prep.the-Avenger = Мстителе
+@EPITHET.f-the-Avenger = Мстительница
+@EPITHET:gen.f-the-Avenger = Мстительницы
+@EPITHET:dat.f-the-Avenger = Мстительнице
+@EPITHET:acc.f-the-Avenger = Мстительницу
+@EPITHET:ins.f-the-Avenger = Мстительницей
+@EPITHET:prep.f-the-Avenger = Мстительнице
+@EPITHET.the-Berserk = Неистовый
+@EPITHET:gen.the-Berserk = Неистового
+@EPITHET:dat.the-Berserk = Неистовому
+@EPITHET:acc.the-Berserk = Неистового
+@EPITHET:ins.the-Berserk = Неистовым
+@EPITHET:prep.the-Berserk = Неистовом
+@EPITHET.f-the-Berserk = Неистовая
+@EPITHET:gen.f-the-Berserk = Неистовой
+@EPITHET:dat.f-the-Berserk = Неистовой
+@EPITHET:acc.f-the-Berserk = Неистовую
+@EPITHET:ins.f-the-Berserk = Неистовой
+@EPITHET:prep.f-the-Berserk = Неистовой
+@EPITHET.the-Hammer = Молот
+@EPITHET:gen.the-Hammer = Молота
+@EPITHET:dat.the-Hammer = Молоту
+@EPITHET:acc.the-Hammer = Молота
+@EPITHET:ins.the-Hammer = Молотом
+@EPITHET:prep.the-Hammer = Молоте
+@EPITHET.the-Lion-of-the-North = Лев Севера
+@EPITHET:gen.the-Lion-of-the-North = Льва Севера
+@EPITHET:dat.the-Lion-of-the-North = Льву Севера
+@EPITHET:acc.the-Lion-of-the-North = Льва Севера
+@EPITHET:ins.the-Lion-of-the-North = Львом Севера
+@EPITHET:prep.the-Lion-of-the-North = Льве Севера
+@EPITHET.f-the-Lion-of-the-North = Львица Севера
+@EPITHET:gen.f-the-Lion-of-the-North = Львицы Севера
+@EPITHET:dat.f-the-Lion-of-the-North = Львице Севера
+@EPITHET:acc.f-the-Lion-of-the-North = Львицу Севера
+@EPITHET:ins.f-the-Lion-of-the-North = Львицей Севера
+@EPITHET:prep.f-the-Lion-of-the-North = Львице Севера
+@EPITHET.Oakheart = Дубовое Сердце
+@EPITHET:gen.Oakheart = Дубового Сердца
+@EPITHET:dat.Oakheart = Дубовому Сердцу
+@EPITHET:ins.Oakheart = Дубовым Сердцем
+@EPITHET:prep.Oakheart = Дубовом Сердце
+@EPITHET.Oak-Heart = Дубовое Сердце
+@EPITHET:gen.Oak-Heart = Дубового Сердца
+@EPITHET:dat.Oak-Heart = Дубовому Сердцу
+@EPITHET:ins.Oak-Heart = Дубовым Сердцем
+@EPITHET:prep.Oak-Heart = Дубовом Сердце
+@EPITHET.Ironhand = Железная Рука
+@EPITHET:gen.Ironhand = Железной Руки
+@EPITHET:dat.Ironhand = Железной Руке
+@EPITHET:acc.Ironhand = Железную Руку
+@EPITHET:ins.Ironhand = Железной Рукой
+@EPITHET:prep.Ironhand = Железной Руке
+@EPITHET.Iron-Shield = Железный Щит
+@EPITHET:gen.Iron-Shield = Железного Щита
+@EPITHET:dat.Iron-Shield = Железному Щиту
+@EPITHET:acc.Iron-Shield = Железного Щита
+@EPITHET:ins.Iron-Shield = Железным Щитом
+@EPITHET:prep.Iron-Shield = Железном Щите
+@EPITHET.Frost-Heart = Ледяное Сердце
+@EPITHET:gen.Frost-Heart = Ледяного Сердца
+@EPITHET:dat.Frost-Heart = Ледяному Сердцу
+@EPITHET:ins.Frost-Heart = Ледяным Сердцем
+@EPITHET:prep.Frost-Heart = Ледяном Сердце
+@EPITHET.Stone-Fist = Каменный Кулак
+@EPITHET:gen.Stone-Fist = Каменного Кулака
+@EPITHET:dat.Stone-Fist = Каменному Кулаку
+@EPITHET:acc.Stone-Fist = Каменного Кулака
+@EPITHET:ins.Stone-Fist = Каменным Кулаком
+@EPITHET:prep.Stone-Fist = Каменном Кулаке
+@EPITHET.Bear-Slayer = Гроза Медведей
+@EPITHET:gen.Bear-Slayer = Грозы Медведей
+@EPITHET:dat.Bear-Slayer = Грозе Медведей
+@EPITHET:acc.Bear-Slayer = Грозу Медведей
+@EPITHET:ins.Bear-Slayer = Грозой Медведей
+@EPITHET:prep.Bear-Slayer = Грозе Медведей
+@EPITHET.f-Bear-Slayer = Гроза Медведей
+@EPITHET:gen.f-Bear-Slayer = Грозы Медведей
+@EPITHET:dat.f-Bear-Slayer = Грозе Медведей
+@EPITHET:acc.f-Bear-Slayer = Грозу Медведей
+@EPITHET:ins.f-Bear-Slayer = Грозой Медведей
+@EPITHET:prep.f-Bear-Slayer = Грозе Медведей
+@EPITHET.Wolf-Bane = Волчья Погибель
+@EPITHET:gen.Wolf-Bane = Волчьей Погибели
+@EPITHET:dat.Wolf-Bane = Волчьей Погибели
+@EPITHET:acc.Wolf-Bane = Волчью Погибель
+@EPITHET:ins.Wolf-Bane = Волчьей Погибелью
+@EPITHET:prep.Wolf-Bane = Волчьей Погибели
+@EPITHET.Pike-Wall = Стена Копий
+@EPITHET:gen.Pike-Wall = Стены Копий
+@EPITHET:dat.Pike-Wall = Стене Копий
+@EPITHET:acc.Pike-Wall = Стену Копий
+@EPITHET:ins.Pike-Wall = Стеной Копий
+@EPITHET:prep.Pike-Wall = Стене Копий
+@EPITHET.Storm-Shield = Щит Бури
+@EPITHET:gen.Storm-Shield = Щита Бури
+@EPITHET:dat.Storm-Shield = Щиту Бури
+@EPITHET:acc.Storm-Shield = Щита Бури
+@EPITHET:ins.Storm-Shield = Щитом Бури
+@EPITHET:prep.Storm-Shield = Щите Бури
+@EPITHET.Spear-Breaker = Сокрушитель Копий
+@EPITHET:gen.Spear-Breaker = Сокрушителя Копий
+@EPITHET:dat.Spear-Breaker = Сокрушителю Копий
+@EPITHET:acc.Spear-Breaker = Сокрушителя Копий
+@EPITHET:ins.Spear-Breaker = Сокрушителем Копий
+@EPITHET:prep.Spear-Breaker = Сокрушителе Копий
+@EPITHET.f-Spear-Breaker = Сокрушительница Копий
+@EPITHET:gen.f-Spear-Breaker = Сокрушительницы Копий
+@EPITHET:dat.f-Spear-Breaker = Сокрушительнице Копий
+@EPITHET:acc.f-Spear-Breaker = Сокрушительницу Копий
+@EPITHET:ins.f-Spear-Breaker = Сокрушительницей Копий
+@EPITHET:prep.f-Spear-Breaker = Сокрушительнице Копий
+@EPITHET.Winter-Born = Рождённый Зимой
+@EPITHET:gen.Winter-Born = Рождённого Зимой
+@EPITHET:dat.Winter-Born = Рождённому Зимой
+@EPITHET:acc.Winter-Born = Рождённого Зимой
+@EPITHET:ins.Winter-Born = Рождённым Зимой
+@EPITHET:prep.Winter-Born = Рождённом Зимой
+@EPITHET.f-Winter-Born = Рождённая Зимой
+@EPITHET:gen.f-Winter-Born = Рождённой Зимой
+@EPITHET:dat.f-Winter-Born = Рождённой Зимой
+@EPITHET:acc.f-Winter-Born = Рождённую Зимой
+@EPITHET:ins.f-Winter-Born = Рождённой Зимой
+@EPITHET:prep.f-Winter-Born = Рождённой Зимой
+@EPITHET.Snow-Wolf = Снежный Волк
+@EPITHET:gen.Snow-Wolf = Снежного Волка
+@EPITHET:dat.Snow-Wolf = Снежному Волку
+@EPITHET:acc.Snow-Wolf = Снежного Волка
+@EPITHET:ins.Snow-Wolf = Снежным Волком
+@EPITHET:prep.Snow-Wolf = Снежном Волке
+@EPITHET.f-Snow-Wolf = Снежная Волчица
+@EPITHET:gen.f-Snow-Wolf = Снежной Волчицы
+@EPITHET:dat.f-Snow-Wolf = Снежной Волчице
+@EPITHET:acc.f-Snow-Wolf = Снежную Волчицу
+@EPITHET:ins.f-Snow-Wolf = Снежной Волчицей
+@EPITHET:prep.f-Snow-Wolf = Снежной Волчице
+@EPITHET.Battle-Wolf = Волк Битвы
+@EPITHET:gen.Battle-Wolf = Волка Битвы
+@EPITHET:dat.Battle-Wolf = Волку Битвы
+@EPITHET:acc.Battle-Wolf = Волка Битвы
+@EPITHET:ins.Battle-Wolf = Волком Битвы
+@EPITHET:prep.Battle-Wolf = Волке Битвы
+@EPITHET.f-Battle-Wolf = Волчица Битвы
+@EPITHET:gen.f-Battle-Wolf = Волчицы Битвы
+@EPITHET:dat.f-Battle-Wolf = Волчице Битвы
+@EPITHET:acc.f-Battle-Wolf = Волчицу Битвы
+@EPITHET:ins.f-Battle-Wolf = Волчицей Битвы
+@EPITHET:prep.f-Battle-Wolf = Волчице Битвы
+@EPITHET.Shield-Breaker = Крушитель Щитов
+@EPITHET:gen.Shield-Breaker = Крушителя Щитов
+@EPITHET:dat.Shield-Breaker = Крушителю Щитов
+@EPITHET:acc.Shield-Breaker = Крушителя Щитов
+@EPITHET:ins.Shield-Breaker = Крушителем Щитов
+@EPITHET:prep.Shield-Breaker = Крушителе Щитов
+@EPITHET.f-Shield-Breaker = Крушительница Щитов
+@EPITHET:gen.f-Shield-Breaker = Крушительницы Щитов
+@EPITHET:dat.f-Shield-Breaker = Крушительнице Щитов
+@EPITHET:acc.f-Shield-Breaker = Крушительницу Щитов
+@EPITHET:ins.f-Shield-Breaker = Крушительницей Щитов
+@EPITHET:prep.f-Shield-Breaker = Крушительнице Щитов
+@EPITHET.Sword-Storm = Буря Мечей
+@EPITHET:gen.Sword-Storm = Бури Мечей
+@EPITHET:dat.Sword-Storm = Буре Мечей
+@EPITHET:acc.Sword-Storm = Бурю Мечей
+@EPITHET:ins.Sword-Storm = Бурей Мечей
+@EPITHET:prep.Sword-Storm = Буре Мечей
+@EPITHET.Raven-Feeder = Кормилец Воронов
+@EPITHET:gen.Raven-Feeder = Кормильца Воронов
+@EPITHET:dat.Raven-Feeder = Кормильцу Воронов
+@EPITHET:acc.Raven-Feeder = Кормильца Воронов
+@EPITHET:ins.Raven-Feeder = Кормильцем Воронов
+@EPITHET:prep.Raven-Feeder = Кормильце Воронов
+@EPITHET.f-Raven-Feeder = Кормилица Воронов
+@EPITHET:gen.f-Raven-Feeder = Кормилицы Воронов
+@EPITHET:dat.f-Raven-Feeder = Кормилице Воронов
+@EPITHET:acc.f-Raven-Feeder = Кормилицу Воронов
+@EPITHET:ins.f-Raven-Feeder = Кормилицей Воронов
+@EPITHET:prep.f-Raven-Feeder = Кормилице Воронов
+@EPITHET.Bone-Crusher = Костолом
+@EPITHET:gen.Bone-Crusher = Костолома
+@EPITHET:dat.Bone-Crusher = Костолому
+@EPITHET:acc.Bone-Crusher = Костолома
+@EPITHET:ins.Bone-Crusher = Костоломом
+@EPITHET:prep.Bone-Crusher = Костоломе
+@EPITHET.f-Bone-Crusher = Дробительница Костей
+@EPITHET:gen.f-Bone-Crusher = Дробительницы Костей
+@EPITHET:dat.f-Bone-Crusher = Дробительнице Костей
+@EPITHET:acc.f-Bone-Crusher = Дробительницу Костей
+@EPITHET:ins.f-Bone-Crusher = Дробительницей Костей
+@EPITHET:prep.f-Bone-Crusher = Дробительнице Костей
+@EPITHET.Helm-Splitter = Шлеморуб
+@EPITHET:gen.Helm-Splitter = Шлеморуба
+@EPITHET:dat.Helm-Splitter = Шлеморубу
+@EPITHET:acc.Helm-Splitter = Шлеморуба
+@EPITHET:ins.Helm-Splitter = Шлеморубом
+@EPITHET:prep.Helm-Splitter = Шлеморубе
+@EPITHET.f-Helm-Splitter = Рассекательница Шлемов
+@EPITHET:gen.f-Helm-Splitter = Рассекательницы Шлемов
+@EPITHET:dat.f-Helm-Splitter = Рассекательнице Шлемов
+@EPITHET:acc.f-Helm-Splitter = Рассекательницу Шлемов
+@EPITHET:ins.f-Helm-Splitter = Рассекательницей Шлемов
+@EPITHET:prep.f-Helm-Splitter = Рассекательнице Шлемов
+@EPITHET.Wolf-Heart = Волчье Сердце
+@EPITHET:gen.Wolf-Heart = Волчьего Сердца
+@EPITHET:dat.Wolf-Heart = Волчьему Сердцу
+@EPITHET:ins.Wolf-Heart = Волчьим Сердцем
+@EPITHET:prep.Wolf-Heart = Волчьем Сердце
+@EPITHET.Iron-Fist = Железный Кулак
+@EPITHET:gen.Iron-Fist = Железного Кулака
+@EPITHET:dat.Iron-Fist = Железному Кулаку
+@EPITHET:acc.Iron-Fist = Железного Кулака
+@EPITHET:ins.Iron-Fist = Железным Кулаком
+@EPITHET:prep.Iron-Fist = Железном Кулаке
+@EPITHET.Storm-Bringer = Вестник Бури
+@EPITHET:gen.Storm-Bringer = Вестника Бури
+@EPITHET:dat.Storm-Bringer = Вестнику Бури
+@EPITHET:acc.Storm-Bringer = Вестника Бури
+@EPITHET:ins.Storm-Bringer = Вестником Бури
+@EPITHET:prep.Storm-Bringer = Вестнике Бури
+@EPITHET.f-Storm-Bringer = Вестница Бури
+@EPITHET:gen.f-Storm-Bringer = Вестницы Бури
+@EPITHET:dat.f-Storm-Bringer = Вестнице Бури
+@EPITHET:acc.f-Storm-Bringer = Вестницу Бури
+@EPITHET:ins.f-Storm-Bringer = Вестницей Бури
+@EPITHET:prep.f-Storm-Bringer = Вестнице Бури
+@EPITHET.Bear-Hand = Медвежья Лапа
+@EPITHET:gen.Bear-Hand = Медвежьей Лапы
+@EPITHET:dat.Bear-Hand = Медвежьей Лапе
+@EPITHET:acc.Bear-Hand = Медвежью Лапу
+@EPITHET:ins.Bear-Hand = Медвежьей Лапой
+@EPITHET:prep.Bear-Hand = Медвежьей Лапе
+@EPITHET.Axe-Bearer = Секироносец
+@EPITHET:gen.Axe-Bearer = Секироносца
+@EPITHET:dat.Axe-Bearer = Секироносцу
+@EPITHET:acc.Axe-Bearer = Секироносца
+@EPITHET:ins.Axe-Bearer = Секироносцем
+@EPITHET:prep.Axe-Bearer = Секироносце
+@EPITHET.f-Axe-Bearer = Секироносица
+@EPITHET:gen.f-Axe-Bearer = Секироносицы
+@EPITHET:dat.f-Axe-Bearer = Секироносице
+@EPITHET:acc.f-Axe-Bearer = Секироносицу
+@EPITHET:ins.f-Axe-Bearer = Секироносицей
+@EPITHET:prep.f-Axe-Bearer = Секироносице
+@EPITHET.Byrnie-Breaker = Гроза Кольчуг
+@EPITHET:gen.Byrnie-Breaker = Грозы Кольчуг
+@EPITHET:dat.Byrnie-Breaker = Грозе Кольчуг
+@EPITHET:acc.Byrnie-Breaker = Грозу Кольчуг
+@EPITHET:ins.Byrnie-Breaker = Грозой Кольчуг
+@EPITHET:prep.Byrnie-Breaker = Грозе Кольчуг
+@EPITHET.f-Byrnie-Breaker = Гроза Кольчуг
+@EPITHET:gen.f-Byrnie-Breaker = Грозы Кольчуг
+@EPITHET:dat.f-Byrnie-Breaker = Грозе Кольчуг
+@EPITHET:acc.f-Byrnie-Breaker = Грозу Кольчуг
+@EPITHET:ins.f-Byrnie-Breaker = Грозой Кольчуг
+@EPITHET:prep.f-Byrnie-Breaker = Грозе Кольчуг
+@EPITHET.Doom-Bringer = Вестник Рока
+@EPITHET:gen.Doom-Bringer = Вестника Рока
+@EPITHET:dat.Doom-Bringer = Вестнику Рока
+@EPITHET:acc.Doom-Bringer = Вестника Рока
+@EPITHET:ins.Doom-Bringer = Вестником Рока
+@EPITHET:prep.Doom-Bringer = Вестнике Рока
+@EPITHET.f-Doom-Bringer = Вестница Рока
+@EPITHET:gen.f-Doom-Bringer = Вестницы Рока
+@EPITHET:dat.f-Doom-Bringer = Вестнице Рока
+@EPITHET:acc.f-Doom-Bringer = Вестницу Рока
+@EPITHET:ins.f-Doom-Bringer = Вестницей Рока
+@EPITHET:prep.f-Doom-Bringer = Вестнице Рока
+@EPITHET.Oak-Shield = Дубовый Щит
+@EPITHET:gen.Oak-Shield = Дубового Щита
+@EPITHET:dat.Oak-Shield = Дубовому Щиту
+@EPITHET:acc.Oak-Shield = Дубового Щита
+@EPITHET:ins.Oak-Shield = Дубовым Щитом
+@EPITHET:prep.Oak-Shield = Дубовом Щите
+@EPITHET.Steel-Heart = Стальное Сердце
+@EPITHET:gen.Steel-Heart = Стального Сердца
+@EPITHET:dat.Steel-Heart = Стальному Сердцу
+@EPITHET:ins.Steel-Heart = Стальным Сердцем
+@EPITHET:prep.Steel-Heart = Стальном Сердце
+@EPITHET.Spear-Storm = Буря Копий
+@EPITHET:gen.Spear-Storm = Бури Копий
+@EPITHET:dat.Spear-Storm = Буре Копий
+@EPITHET:acc.Spear-Storm = Бурю Копий
+@EPITHET:ins.Spear-Storm = Бурей Копий
+@EPITHET:prep.Spear-Storm = Буре Копий
+
+# прозвища от рождения (redata/names); шведские, датские и французские остаются. Имена ремёсел у женщин
+# не склоняются, как фамилии: «Emma Кузнец»
+@BYNAME.daughter-of = дочь {REST}
+@BYNAME:gen.daughter-of = дочери {REST}
+@BYNAME:dat.daughter-of = дочери {REST}
+@BYNAME:ins.daughter-of = дочерью {REST}
+@BYNAME:prep.daughter-of = дочери {REST}
+@BYNAME.the-Icelander = Исландец
+@BYNAME:gen.the-Icelander = Исландца
+@BYNAME:dat.the-Icelander = Исландцу
+@BYNAME:acc.the-Icelander = Исландца
+@BYNAME:ins.the-Icelander = Исландцем
+@BYNAME:prep.the-Icelander = Исландце
+@BYNAME.f-the-Icelander = Исландка
+@BYNAME:gen.f-the-Icelander = Исландки
+@BYNAME:dat.f-the-Icelander = Исландке
+@BYNAME:acc.f-the-Icelander = Исландку
+@BYNAME:ins.f-the-Icelander = Исландкой
+@BYNAME:prep.f-the-Icelander = Исландке
+@BYNAME.Smith = Кузнец
+@BYNAME:gen.Smith = Кузнеца
+@BYNAME:dat.Smith = Кузнецу
+@BYNAME:acc.Smith = Кузнеца
+@BYNAME:ins.Smith = Кузнецом
+@BYNAME:prep.Smith = Кузнеце
+@BYNAME.f-Smith = Кузнец
+@BYNAME:gen.f-Smith = Кузнец
+@BYNAME:dat.f-Smith = Кузнец
+@BYNAME:acc.f-Smith = Кузнец
+@BYNAME:ins.f-Smith = Кузнец
+@BYNAME:prep.f-Smith = Кузнец
+@BYNAME.Fletcher = Стрельник
+@BYNAME:gen.Fletcher = Стрельника
+@BYNAME:dat.Fletcher = Стрельнику
+@BYNAME:acc.Fletcher = Стрельника
+@BYNAME:ins.Fletcher = Стрельником
+@BYNAME:prep.Fletcher = Стрельнике
+@BYNAME.f-Fletcher = Стрельник
+@BYNAME:gen.f-Fletcher = Стрельник
+@BYNAME:dat.f-Fletcher = Стрельник
+@BYNAME:acc.f-Fletcher = Стрельник
+@BYNAME:ins.f-Fletcher = Стрельник
+@BYNAME:prep.f-Fletcher = Стрельник
+@BYNAME.Bowyer = Лукодел
+@BYNAME:gen.Bowyer = Лукодела
+@BYNAME:dat.Bowyer = Лукоделу
+@BYNAME:acc.Bowyer = Лукодела
+@BYNAME:ins.Bowyer = Лукоделом
+@BYNAME:prep.Bowyer = Лукоделе
+@BYNAME.f-Bowyer = Лукодел
+@BYNAME:gen.f-Bowyer = Лукодел
+@BYNAME:dat.f-Bowyer = Лукодел
+@BYNAME:acc.f-Bowyer = Лукодел
+@BYNAME:ins.f-Bowyer = Лукодел
+@BYNAME:prep.f-Bowyer = Лукодел
+@BYNAME.Archer = Лучник
+@BYNAME:gen.Archer = Лучника
+@BYNAME:dat.Archer = Лучнику
+@BYNAME:acc.Archer = Лучника
+@BYNAME:ins.Archer = Лучником
+@BYNAME:prep.Archer = Лучнике
+@BYNAME.f-Archer = Лучник
+@BYNAME:gen.f-Archer = Лучник
+@BYNAME:dat.f-Archer = Лучник
+@BYNAME:acc.f-Archer = Лучник
+@BYNAME:ins.f-Archer = Лучник
+@BYNAME:prep.f-Archer = Лучник
+@BYNAME.Ward = Страж
+@BYNAME:gen.Ward = Стража
+@BYNAME:dat.Ward = Стражу
+@BYNAME:acc.Ward = Стража
+@BYNAME:ins.Ward = Стражем
+@BYNAME:prep.Ward = Страже
+@BYNAME.f-Ward = Страж
+@BYNAME:gen.f-Ward = Страж
+@BYNAME:dat.f-Ward = Страж
+@BYNAME:acc.f-Ward = Страж
+@BYNAME:ins.f-Ward = Страж
+@BYNAME:prep.f-Ward = Страж
+@BYNAME.Fowler = Птицелов
+@BYNAME:gen.Fowler = Птицелова
+@BYNAME:dat.Fowler = Птицелову
+@BYNAME:acc.Fowler = Птицелова
+@BYNAME:ins.Fowler = Птицеловом
+@BYNAME:prep.Fowler = Птицелове
+@BYNAME.f-Fowler = Птицелов
+@BYNAME:gen.f-Fowler = Птицелов
+@BYNAME:dat.f-Fowler = Птицелов
+@BYNAME:acc.f-Fowler = Птицелов
+@BYNAME:ins.f-Fowler = Птицелов
+@BYNAME:prep.f-Fowler = Птицелов
+@BYNAME.Hunter = Охотник
+@BYNAME:gen.Hunter = Охотника
+@BYNAME:dat.Hunter = Охотнику
+@BYNAME:acc.Hunter = Охотника
+@BYNAME:ins.Hunter = Охотником
+@BYNAME:prep.Hunter = Охотнике
+@BYNAME.f-Hunter = Охотница
+@BYNAME:gen.f-Hunter = Охотницы
+@BYNAME:dat.f-Hunter = Охотнице
+@BYNAME:acc.f-Hunter = Охотницу
+@BYNAME:ins.f-Hunter = Охотницей
+@BYNAME:prep.f-Hunter = Охотнице
+@BYNAME.Mason = Каменщик
+@BYNAME:gen.Mason = Каменщика
+@BYNAME:dat.Mason = Каменщику
+@BYNAME:acc.Mason = Каменщика
+@BYNAME:ins.Mason = Каменщиком
+@BYNAME:prep.Mason = Каменщике
+@BYNAME.f-Mason = Каменщик
+@BYNAME:gen.f-Mason = Каменщик
+@BYNAME:dat.f-Mason = Каменщик
+@BYNAME:acc.f-Mason = Каменщик
+@BYNAME:ins.f-Mason = Каменщик
+@BYNAME:prep.f-Mason = Каменщик
+@BYNAME.Carter = Возчик
+@BYNAME:gen.Carter = Возчика
+@BYNAME:dat.Carter = Возчику
+@BYNAME:acc.Carter = Возчика
+@BYNAME:ins.Carter = Возчиком
+@BYNAME:prep.Carter = Возчике
+@BYNAME.f-Carter = Возчик
+@BYNAME:gen.f-Carter = Возчик
+@BYNAME:dat.f-Carter = Возчик
+@BYNAME:acc.f-Carter = Возчик
+@BYNAME:ins.f-Carter = Возчик
+@BYNAME:prep.f-Carter = Возчик
+@BYNAME.Thatcher = Кровельщик
+@BYNAME:gen.Thatcher = Кровельщика
+@BYNAME:dat.Thatcher = Кровельщику
+@BYNAME:acc.Thatcher = Кровельщика
+@BYNAME:ins.Thatcher = Кровельщиком
+@BYNAME:prep.Thatcher = Кровельщике
+@BYNAME.f-Thatcher = Кровельщик
+@BYNAME:gen.f-Thatcher = Кровельщик
+@BYNAME:dat.f-Thatcher = Кровельщик
+@BYNAME:acc.f-Thatcher = Кровельщик
+@BYNAME:ins.f-Thatcher = Кровельщик
+@BYNAME:prep.f-Thatcher = Кровельщик
+@BYNAME.Reeve = Староста
+@BYNAME:gen.Reeve = Старосты
+@BYNAME:dat.Reeve = Старосте
+@BYNAME:acc.Reeve = Старосту
+@BYNAME:ins.Reeve = Старостой
+@BYNAME:prep.Reeve = Старосте
+@BYNAME.Miller = Мельник
+@BYNAME:gen.Miller = Мельника
+@BYNAME:dat.Miller = Мельнику
+@BYNAME:acc.Miller = Мельника
+@BYNAME:ins.Miller = Мельником
+@BYNAME:prep.Miller = Мельнике
+@BYNAME.f-Miller = Мельник
+@BYNAME:gen.f-Miller = Мельник
+@BYNAME:dat.f-Miller = Мельник
+@BYNAME:acc.f-Miller = Мельник
+@BYNAME:ins.f-Miller = Мельник
+@BYNAME:prep.f-Miller = Мельник
+@BYNAME.Baker = Пекарь
+@BYNAME:gen.Baker = Пекаря
+@BYNAME:dat.Baker = Пекарю
+@BYNAME:acc.Baker = Пекаря
+@BYNAME:ins.Baker = Пекарем
+@BYNAME:prep.Baker = Пекаре
+@BYNAME.f-Baker = Пекарь
+@BYNAME:gen.f-Baker = Пекарь
+@BYNAME:dat.f-Baker = Пекарь
+@BYNAME:acc.f-Baker = Пекарь
+@BYNAME:ins.f-Baker = Пекарь
+@BYNAME:prep.f-Baker = Пекарь
+@BYNAME.Turner = Токарь
+@BYNAME:gen.Turner = Токаря
+@BYNAME:dat.Turner = Токарю
+@BYNAME:acc.Turner = Токаря
+@BYNAME:ins.Turner = Токарем
+@BYNAME:prep.Turner = Токаре
+@BYNAME.f-Turner = Токарь
+@BYNAME:gen.f-Turner = Токарь
+@BYNAME:dat.f-Turner = Токарь
+@BYNAME:acc.f-Turner = Токарь
+@BYNAME:ins.f-Turner = Токарь
+@BYNAME:prep.f-Turner = Токарь
+@BYNAME.Wainwright = Тележник
+@BYNAME:gen.Wainwright = Тележника
+@BYNAME:dat.Wainwright = Тележнику
+@BYNAME:acc.Wainwright = Тележника
+@BYNAME:ins.Wainwright = Тележником
+@BYNAME:prep.Wainwright = Тележнике
+@BYNAME.f-Wainwright = Тележник
+@BYNAME:gen.f-Wainwright = Тележник
+@BYNAME:dat.f-Wainwright = Тележник
+@BYNAME:acc.f-Wainwright = Тележник
+@BYNAME:ins.f-Wainwright = Тележник
+@BYNAME:prep.f-Wainwright = Тележник
+@BYNAME.Underwood = из Подлесья
+@BYNAME.Blackwood = из Чернолесья
+@BYNAME.Strongarm = Крепкая Рука
+@BYNAME:gen.Strongarm = Крепкой Руки
+@BYNAME:dat.Strongarm = Крепкой Руке
+@BYNAME:acc.Strongarm = Крепкую Руку
+@BYNAME:ins.Strongarm = Крепкой Рукой
+@BYNAME:prep.Strongarm = Крепкой Руке
+@BYNAME.Whitehead = Белоголовый
+@BYNAME:gen.Whitehead = Белоголового
+@BYNAME:dat.Whitehead = Белоголовому
+@BYNAME:acc.Whitehead = Белоголового
+@BYNAME:ins.Whitehead = Белоголовым
+@BYNAME:prep.Whitehead = Белоголовом
+@BYNAME.f-Whitehead = Белоголовая
+@BYNAME:gen.f-Whitehead = Белоголовой
+@BYNAME:dat.f-Whitehead = Белоголовой
+@BYNAME:acc.f-Whitehead = Белоголовую
+@BYNAME:ins.f-Whitehead = Белоголовой
+@BYNAME:prep.f-Whitehead = Белоголовой
+@BYNAME.Crookback = Горбатый
+@BYNAME:gen.Crookback = Горбатого
+@BYNAME:dat.Crookback = Горбатому
+@BYNAME:acc.Crookback = Горбатого
+@BYNAME:ins.Crookback = Горбатым
+@BYNAME:prep.Crookback = Горбатом
+@BYNAME.f-Crookback = Горбатая
+@BYNAME:gen.f-Crookback = Горбатой
+@BYNAME:dat.f-Crookback = Горбатой
+@BYNAME:acc.f-Crookback = Горбатую
+@BYNAME:ins.f-Crookback = Горбатой
+@BYNAME:prep.f-Crookback = Горбатой
+@BYNAME.Grey = Седой
+@BYNAME:gen.Grey = Седого
+@BYNAME:dat.Grey = Седому
+@BYNAME:acc.Grey = Седого
+@BYNAME:ins.Grey = Седым
+@BYNAME:prep.Grey = Седом
+@BYNAME.f-Grey = Седая
+@BYNAME:gen.f-Grey = Седой
+@BYNAME:dat.f-Grey = Седой
+@BYNAME:acc.f-Grey = Седую
+@BYNAME:ins.f-Grey = Седой
+@BYNAME:prep.f-Grey = Седой
+@BYNAME.Brown = Бурый
+@BYNAME:gen.Brown = Бурого
+@BYNAME:dat.Brown = Бурому
+@BYNAME:acc.Brown = Бурого
+@BYNAME:ins.Brown = Бурым
+@BYNAME:prep.Brown = Буром
+@BYNAME.f-Brown = Бурая
+@BYNAME:gen.f-Brown = Бурой
+@BYNAME:dat.f-Brown = Бурой
+@BYNAME:acc.f-Brown = Бурую
+@BYNAME:ins.f-Brown = Бурой
+@BYNAME:prep.f-Brown = Бурой
+@BYNAME.White = Белый
+@BYNAME:gen.White = Белого
+@BYNAME:dat.White = Белому
+@BYNAME:acc.White = Белого
+@BYNAME:ins.White = Белым
+@BYNAME:prep.White = Белом
+@BYNAME.f-White = Белая
+@BYNAME:gen.f-White = Белой
+@BYNAME:dat.f-White = Белой
+@BYNAME:acc.f-White = Белую
+@BYNAME:ins.f-White = Белой
+@BYNAME:prep.f-White = Белой
+@BYNAME.Little = Малый
+@BYNAME:gen.Little = Малого
+@BYNAME:dat.Little = Малому
+@BYNAME:acc.Little = Малого
+@BYNAME:ins.Little = Малым
+@BYNAME:prep.Little = Малом
+@BYNAME.f-Little = Малая
+@BYNAME:gen.f-Little = Малой
+@BYNAME:dat.f-Little = Малой
+@BYNAME:acc.f-Little = Малую
+@BYNAME:ins.f-Little = Малой
+@BYNAME:prep.f-Little = Малой
+@BYNAME.Long = Длинный
+@BYNAME:gen.Long = Длинного
+@BYNAME:dat.Long = Длинному
+@BYNAME:acc.Long = Длинного
+@BYNAME:ins.Long = Длинным
+@BYNAME:prep.Long = Длинном
+@BYNAME.f-Long = Длинная
+@BYNAME:gen.f-Long = Длинной
+@BYNAME:dat.f-Long = Длинной
+@BYNAME:acc.f-Long = Длинную
+@BYNAME:ins.f-Long = Длинной
+@BYNAME:prep.f-Long = Длинной
+@BYNAME.Strong = Сильный
+@BYNAME:gen.Strong = Сильного
+@BYNAME:dat.Strong = Сильному
+@BYNAME:acc.Strong = Сильного
+@BYNAME:ins.Strong = Сильным
+@BYNAME:prep.Strong = Сильном
+@BYNAME.f-Strong = Сильная
+@BYNAME:gen.f-Strong = Сильной
+@BYNAME:dat.f-Strong = Сильной
+@BYNAME:acc.f-Strong = Сильную
+@BYNAME:ins.f-Strong = Сильной
+@BYNAME:prep.f-Strong = Сильной
+@BYNAME.Swift = Быстрый
+@BYNAME:gen.Swift = Быстрого
+@BYNAME:dat.Swift = Быстрому
+@BYNAME:acc.Swift = Быстрого
+@BYNAME:ins.Swift = Быстрым
+@BYNAME:prep.Swift = Быстром
+@BYNAME.f-Swift = Быстрая
+@BYNAME:gen.f-Swift = Быстрой
+@BYNAME:dat.f-Swift = Быстрой
+@BYNAME:acc.f-Swift = Быструю
+@BYNAME:ins.f-Swift = Быстрой
+@BYNAME:prep.f-Swift = Быстрой
+@BYNAME.Ironside = Железнобокий
+@BYNAME:gen.Ironside = Железнобокого
+@BYNAME:dat.Ironside = Железнобокому
+@BYNAME:acc.Ironside = Железнобокого
+@BYNAME:ins.Ironside = Железнобоким
+@BYNAME:prep.Ironside = Железнобоком
+@BYNAME.f-Ironside = Железнобокая
+@BYNAME:gen.f-Ironside = Железнобокой
+@BYNAME:dat.f-Ironside = Железнобокой
+@BYNAME:acc.f-Ironside = Железнобокую
+@BYNAME:ins.f-Ironside = Железнобокой
+@BYNAME:prep.f-Ironside = Железнобокой
+@BYNAME.Flatnose = Плосконосый
+@BYNAME:gen.Flatnose = Плосконосого
+@BYNAME:dat.Flatnose = Плосконосому
+@BYNAME:acc.Flatnose = Плосконосого
+@BYNAME:ins.Flatnose = Плосконосым
+@BYNAME:prep.Flatnose = Плосконосом
+@BYNAME.f-Flatnose = Плосконосая
+@BYNAME:gen.f-Flatnose = Плосконосой
+@BYNAME:dat.f-Flatnose = Плосконосой
+@BYNAME:acc.f-Flatnose = Плосконосую
+@BYNAME:ins.f-Flatnose = Плосконосой
+@BYNAME:prep.f-Flatnose = Плосконосой
+@BYNAME.Broadshoulder = Широкоплечий
+@BYNAME:gen.Broadshoulder = Широкоплечего
+@BYNAME:dat.Broadshoulder = Широкоплечему
+@BYNAME:acc.Broadshoulder = Широкоплечего
+@BYNAME:ins.Broadshoulder = Широкоплечим
+@BYNAME:prep.Broadshoulder = Широкоплечем
+@BYNAME.f-Broadshoulder = Широкоплечая
+@BYNAME:gen.f-Broadshoulder = Широкоплечей
+@BYNAME:dat.f-Broadshoulder = Широкоплечей
+@BYNAME:acc.f-Broadshoulder = Широкоплечую
+@BYNAME:ins.f-Broadshoulder = Широкоплечей
+@BYNAME:prep.f-Broadshoulder = Широкоплечей
+@BYNAME.Longbeard = Длиннобородый
+@BYNAME:gen.Longbeard = Длиннобородого
+@BYNAME:dat.Longbeard = Длиннобородому
+@BYNAME:acc.Longbeard = Длиннобородого
+@BYNAME:ins.Longbeard = Длиннобородым
+@BYNAME:prep.Longbeard = Длиннобородом
+@BYNAME.f-Longbeard = Длиннокосая
+@BYNAME:gen.f-Longbeard = Длиннокосой
+@BYNAME:dat.f-Longbeard = Длиннокосой
+@BYNAME:acc.f-Longbeard = Длиннокосую
+@BYNAME:ins.f-Longbeard = Длиннокосой
+@BYNAME:prep.f-Longbeard = Длиннокосой
+@BYNAME.Redbeard = Рыжебородый
+@BYNAME:gen.Redbeard = Рыжебородого
+@BYNAME:dat.Redbeard = Рыжебородому
+@BYNAME:acc.Redbeard = Рыжебородого
+@BYNAME:ins.Redbeard = Рыжебородым
+@BYNAME:prep.Redbeard = Рыжебородом
+@BYNAME.f-Redbeard = Рыжекосая
+@BYNAME:gen.f-Redbeard = Рыжекосой
+@BYNAME:dat.f-Redbeard = Рыжекосой
+@BYNAME:acc.f-Redbeard = Рыжекосую
+@BYNAME:ins.f-Redbeard = Рыжекосой
+@BYNAME:prep.f-Redbeard = Рыжекосой
+@BYNAME.Silkbeard = Шелкобородый
+@BYNAME:gen.Silkbeard = Шелкобородого
+@BYNAME:dat.Silkbeard = Шелкобородому
+@BYNAME:acc.Silkbeard = Шелкобородого
+@BYNAME:ins.Silkbeard = Шелкобородым
+@BYNAME:prep.Silkbeard = Шелкобородом
+@BYNAME.f-Silkbeard = Шелковолосая
+@BYNAME:gen.f-Silkbeard = Шелковолосой
+@BYNAME:dat.f-Silkbeard = Шелковолосой
+@BYNAME:acc.f-Silkbeard = Шелковолосую
+@BYNAME:ins.f-Silkbeard = Шелковолосой
+@BYNAME:prep.f-Silkbeard = Шелковолосой
+@BYNAME.Crow-Bone = Воронья Кость
+@BYNAME:gen.Crow-Bone = Вороньей Кости
+@BYNAME:dat.Crow-Bone = Вороньей Кости
+@BYNAME:acc.Crow-Bone = Воронью Кость
+@BYNAME:ins.Crow-Bone = Вороньей Костью
+@BYNAME:prep.Crow-Bone = Вороньей Кости
+@BYNAME.Hawk-Eye = Ястребиный Глаз
+@BYNAME:gen.Hawk-Eye = Ястребиного Глаза
+@BYNAME:dat.Hawk-Eye = Ястребиному Глазу
+@BYNAME:acc.Hawk-Eye = Ястребиного Глаза
+@BYNAME:ins.Hawk-Eye = Ястребиным Глазом
+@BYNAME:prep.Hawk-Eye = Ястребином Глазе
+@BYNAME.Wry-Neck = Кривошеий
+@BYNAME:gen.Wry-Neck = Кривошеего
+@BYNAME:dat.Wry-Neck = Кривошеему
+@BYNAME:acc.Wry-Neck = Кривошеего
+@BYNAME:ins.Wry-Neck = Кривошеим
+@BYNAME:prep.Wry-Neck = Кривошеем
+@BYNAME.f-Wry-Neck = Кривошеяя
+@BYNAME:gen.f-Wry-Neck = Кривошеей
+@BYNAME:dat.f-Wry-Neck = Кривошеей
+@BYNAME:acc.f-Wry-Neck = Кривошеюю
+@BYNAME:ins.f-Wry-Neck = Кривошеей
+@BYNAME:prep.f-Wry-Neck = Кривошеей
+@BYNAME.Woodcarver = Резчик
+@BYNAME:gen.Woodcarver = Резчика
+@BYNAME:dat.Woodcarver = Резчику
+@BYNAME:acc.Woodcarver = Резчика
+@BYNAME:ins.Woodcarver = Резчиком
+@BYNAME:prep.Woodcarver = Резчике
+@BYNAME.f-Woodcarver = Резчица
+@BYNAME:gen.f-Woodcarver = Резчицы
+@BYNAME:dat.f-Woodcarver = Резчице
+@BYNAME:acc.f-Woodcarver = Резчицу
+@BYNAME:ins.f-Woodcarver = Резчицей
+@BYNAME:prep.f-Woodcarver = Резчице
+@BYNAME.Sea-Farer = Мореход
+@BYNAME:gen.Sea-Farer = Морехода
+@BYNAME:dat.Sea-Farer = Мореходу
+@BYNAME:acc.Sea-Farer = Морехода
+@BYNAME:ins.Sea-Farer = Мореходом
+@BYNAME:prep.Sea-Farer = Мореходе
+@BYNAME.f-Sea-Farer = Мореход
+@BYNAME:gen.f-Sea-Farer = Мореход
+@BYNAME:dat.f-Sea-Farer = Мореход
+@BYNAME:acc.f-Sea-Farer = Мореход
+@BYNAME:ins.f-Sea-Farer = Мореход
+@BYNAME:prep.f-Sea-Farer = Мореход
+@BYNAME.Stone-Arm = Каменная Рука
+@BYNAME:gen.Stone-Arm = Каменной Руки
+@BYNAME:dat.Stone-Arm = Каменной Руке
+@BYNAME:acc.Stone-Arm = Каменную Руку
+@BYNAME:ins.Stone-Arm = Каменной Рукой
+@BYNAME:prep.Stone-Arm = Каменной Руке
+@BYNAME.Grey-Cloak = Серый Плащ
+@BYNAME:gen.Grey-Cloak = Серого Плаща
+@BYNAME:dat.Grey-Cloak = Серому Плащу
+@BYNAME:acc.Grey-Cloak = Серого Плаща
+@BYNAME:ins.Grey-Cloak = Серым Плащом
+@BYNAME:prep.Grey-Cloak = Сером Плаще
+@BYNAME.Fair-Cheek = Прекрасноликий
+@BYNAME:gen.Fair-Cheek = Прекрасноликого
+@BYNAME:dat.Fair-Cheek = Прекрасноликому
+@BYNAME:acc.Fair-Cheek = Прекрасноликого
+@BYNAME:ins.Fair-Cheek = Прекрасноликим
+@BYNAME:prep.Fair-Cheek = Прекрасноликом
+@BYNAME.f-Fair-Cheek = Прекрасноликая
+@BYNAME:gen.f-Fair-Cheek = Прекрасноликой
+@BYNAME:dat.f-Fair-Cheek = Прекрасноликой
+@BYNAME:acc.f-Fair-Cheek = Прекрасноликую
+@BYNAME:ins.f-Fair-Cheek = Прекрасноликой
+@BYNAME:prep.f-Fair-Cheek = Прекрасноликой
+@BYNAME.of-Mercia = из Мерсии
+@BYNAME.of-Wessex = из Уэссекса
+@BYNAME.of-Kent = из Кента
+@BYNAME.of-York = из Йорка
+@BYNAME.of-Lincoln = из Линкольна
+@BYNAME.of-Winchester = из Винчестера
+@BYNAME.of-Durham = из Дарема
+@BYNAME.of-Ely = из Эли
+@BYNAME.of-Sussex = из Сассекса
+@BYNAME.of-Northumbria = из Нортумбрии
+@BYNAME.of-Chester = из Честера
+@BYNAME.of-Wareham = из Уэрема
+@BYNAME.of-Dorchester = из Дорчестера
+@BYNAME.of-Hereford = из Херефорда
+@BYNAME.of-Bamburgh = из Бамбурга
+@BYNAME.atte-Wood = из Леса
+@BYNAME.atte-Brook = от Ручья
+@BYNAME.atte-Hill = с Холма
+@BYNAME.atte-Well = от Колодца
+@BYNAME.atte-Ford = от Брода
+@BYNAME.of-Hladir = из Хладира
+@BYNAME.of-Jæren = из Ярена
+@BYNAME.of-Hördaland = из Хордаланна
+@BYNAME.of-Orkney = с Оркнейских островов
+@BYNAME.of-the-Faroes = с Фарерских островов
+@BYNAME.of-Borg = из Борга
+@BYNAME.of-Vík = из Вика
+@BYNAME.of-Hedeby = из Хедебю
+@BYNAME.of-Birka = из Бирки
+@BYNAME.of-Uppsala = из Уппсалы
+@BYNAME.of-Nidaros = из Нидароса
+@BYNAME.of-Sogn = из Согна
+@BYNAME.of-Halogaland = из Халогаланда
+@BYNAME.of-Breidafjord = с Брейда-фьорда
+@BYNAME.of-Skåne = из Сконе
+@BYNAME.of-Uppland = из Уппланда
+@BYNAME.of-Gotland = с Готланда
+@BYNAME.of-Själland = с Зеландии
+@BYNAME.of-Fyn = с Фюна
+@BYNAME.of-Jylland = из Ютландии
+@BYNAME.of-Småland = из Смоланда
+@BYNAME.of-Värmland = из Вермланда
+@BYNAME.of-Bergen = из Бергена
+@BYNAME.of-Ribe = из Рибе
+@BYNAME.of-Roskilde = из Роскилле
+@BYNAME.of-Lund = из Лунда
+@BYNAME.of-Visby = из Висбю
+@BYNAME.of-Turku = из Турку
+@BYNAME.of-Häme = из Хяме
+@BYNAME.of-Karelia = из Карелии
+@BYNAME.of-Viborg = из Выборга
+@BYNAME.of-Kalmar = из Кальмара
+@BYNAME.of-Oslo = из Осло
+
+# корабли (redata/names); французские и скандинавские имена остаются. Имя в кавычках не склоняется: в падежах
+# перед ним стоит слово «корабль»
+@NAMED.ship-nth = {NAME} {N}
+@SHIP:gen = корабля {NAME}
+@NAMED:gen.ship-nth = корабля {NAME} {N}
+@SHIP:dat = кораблю {NAME}
+@NAMED:dat.ship-nth = кораблю {NAME} {N}
+@SHIP:acc = корабль {NAME}
+@NAMED:acc.ship-nth = корабль {NAME} {N}
+@SHIP:ins = кораблём {NAME}
+@NAMED:ins.ship-nth = кораблём {NAME} {N}
+@SHIP:prep = корабле {NAME}
+@NAMED:prep.ship-nth = корабле {NAME} {N}
+@SHIP:gen-type = корабля {NAME}
+@NAMED:gen-type.ship-nth = корабля {NAME} {N}
+@SHIP:acc-type = корабль {NAME}
+@NAMED:acc-type.ship-nth = корабль {NAME} {N}
+@SHIP:ins-type = кораблём {NAME}
+@NAMED:ins-type.ship-nth = кораблём {NAME} {N}
+@SHIP.Sea-Hawk = «Морской ястреб»
+@SHIP.Wavecutter = «Волнорез»
+@SHIP.Gull = «Чайка»
+@SHIP.Swan = «Лебедь»
+@SHIP.Saint-Edmund = «Святой Эдмунд»
+@SHIP.Mary = «Мария»
+@SHIP.Saint-George = «Святой Георгий»
+@SHIP.Falcon = «Сокол»
+@SHIP.Swallow = «Ласточка»
+@SHIP.Rose = «Роза»
+@SHIP.Unicorn = «Единорог»
+@SHIP.Lion = «Лев»
+@SHIP.Lady-of-Kent = «Владычица Кента»
+@SHIP.Merlin = «Дербник»
+@SHIP.Kestrel = «Пустельга»
+@SHIP.Seahorse = «Морской конёк»
+@SHIP.Tern = «Крачка»
+@SHIP.Cormorant = «Баклан»
+@SHIP.Heron = «Цапля»
+@SHIP.Saint-Cuthbert = «Святой Кутберт»
+@SHIP.Saint-Nicholas = «Святой Николай»
+@SHIP.Trinity = «Троица»
+@SHIP.Good-Hope = «Добрая надежда»
+@SHIP.Fortune = «Фортуна»
+@SHIP.Thunderer = «Громовержец»
+@SHIP.Godspeed = «Бог в помощь»
+@SHIP.Seaflower = «Морской цветок»
+@SHIP.Whitewing = «Белое крыло»
+@SHIP.Storm-Petrel = «Буревестник»
+@SHIP.Saint-Michael = «Святой Михаил»
+@SHIP.Long-Serpent = «Длинный змей»
+@SHIP.Sea-Stallion = «Морской жеребец»
+@SHIP.Wave-Wolf = «Волк волн»
+@SHIP.Raven = «Ворон»
+@SHIP.Crane = «Журавль»
+@SHIP.Sea-Bear = «Морской медведь»
+@SHIP.Storm-Wing = «Крыло бури»
+@SHIP.Grey-Goose = «Серый гусь»
+@SHIP.Surf-Strider = «Бегущий по прибою»
+@SHIP.Fjord-Hart = «Олень фьордов»
+@SHIP.Whale-Road = «Дорога китов»
+@SHIP.Gold-Mane = «Златогривый»
+@SHIP.Iron-Beard = «Железная борода»
+@SHIP.Sea-Eagle = «Морской орёл»
+@SHIP.Ice-Wolf = «Ледяной волк»
+@SHIP.Mist-Rider = «Всадник тумана»
+@SHIP.Foam-Biter = «Грызущий пену»
+@SHIP.Wind-Steed = «Конь ветра»
+@SHIP.Elk = «Лось»
+@SHIP.Black-Swan = «Чёрный лебедь»
+@SHIP.Sea-Snake = «Морская змея»
+@SHIP.Red-Serpent = «Красный змей»
+@SHIP.Spray-Hawk = «Ястреб брызг»
+@SHIP.Oar-Lord = «Владыка вёсел»
+@SHIP.Skerry-Wolf = «Волк шхер»
+@SHIP.Tide-Hound = «Гончая прилива»
+
+# места (не склоняются)
+@PLACE:при = при {IT}
+@PLACE:при.none = в безымянной глуши | в глухом безымянном краю | в диких землях
+@PLACE:у = у {IT}
+@PLACE:у.none = вокруг безымянной крепости
+@PLACE:чего = {IT}
+@PLACE:чего.none = безымянной крепости
+@PLACE:титул = при {IT}
+@PLACE:титул.none = в безымянной глуши
+@PLACE:море = близ {IT}
+@PLACE:море.none = у берега
+@PLACE.none = безымянная глушь
+@DATE.none = однажды
+
+@FOE = враг
+@FOES = врагов
+@KILLS_PHRASE.0 = без единой победы за плечами
+@KILLS_PHRASE = с {IT:победа-ins} за плечами | с {IT:победа-ins} на счету
+@CAUSE_CLAUSE = , {IT}
+@TYPE_CLAUSE = , {IT}
+# (после двоеточия: «три у Tobi и пять у Святой Джейн»)
+@LOSS = {N} у {SIDE:gen}
+
+# Сообщения на экране и в журнале событий: настоящее время, вещи после двоеточия, число в скобках — так
+# постройке не нужен падеж
+@NEWS.fight = {TITLE}
+@NEWS.fight-sides = {TITLE}: {SIDES} {SIZE}
+@NEWS.over = {TITLE}: бой окончен. Потери: {LOSSES}
+@NEWS.founded = {SIDE} основывает {A_SETTLEMENT:acc} {PLACE:титул}
+@NEWS.settlement-lost = {SIDE} теряет {A_SETTLEMENT:acc} {PLACE:титул}
+@NEWS.built = {SIDE} строит {PLACE:титул}: {THINGS}
+@NEWS.lost = {SIDE} теряет {PLACE:титул}: {THINGS}
+@NEWS.captured = {SIDE} захватывает постройку {OTHER:gen} {PLACE:титул}: {THING}
+@NEWS.trained = Пополнение у {SIDE:gen}: {THINGS}
+@NEWS.trained-more = Пополнение у {SIDE:gen}: {THINGS} и другие
+@NEWS.defeated = {SIDE} терпит поражение
+@NEWS.hero = {UNIT}: врагов повержено — {N}, новое имя — {NEW_NAME}
+@NEWS.fallen = {UNIT} {KILLS}: гибель {PLACE:титул}{CAUSE_CLAUSE}
+@NEWS_SIZE.one = (в бою {N} воин)
+@NEWS_SIZE.few = (в бою {N} воина)
+@NEWS_SIZE = (в бою {N} воинов)
+@NEWS_LOSS = {SIDE} — {N}
+@NEWS_KILLS.one = ({N} победа)
+@NEWS_KILLS.few = ({N} победы)
+@NEWS_KILLS = ({N} побед)
+@THING.one = {TYPE}
+@THING = {TYPES} ({N})
+
+@TITLE.battle = Битва {PLACE:титул}
+@TITLE.seabattle = Морской бой {PLACE:море}
+@TITLE.siege = Осада {PLACE:чего}
+@TITLE.raid = Набег {PLACE:титул}
+@TITLE.founded = Основание {WHAT:gen} {PLACE:титул}
+@TITLE.destroyed = Разорение {WHAT:gen} {PLACE:титул}
+@TITLE.fallen = Гибель {WHAT:gen} {PLACE:титул}
+@DATELINE.season-tod = {SEASON} {YEAR} года, {TOD}
+@DATELINE.season = {SEASON} {YEAR} года
+@DATELINE.day-tod = День {DAY}, {TOD}
+@CAL_SEASON.spring = Весна
+@CAL_SEASON.summer = Лето
+@CAL_SEASON.autumn = Осень
+@CAL_SEASON.winter = Зима
+@CAL_TOD.dawn = рассвет
+@CAL_TOD.morning = утро
+@CAL_TOD.noon = полдень
+@CAL_TOD.afternoon = день
+@CAL_TOD.dusk = вечер
+@CAL_TOD.night = ночь
+
+# ---------------------------------------------------------------- поселения (род: м, ж, с)
+
+@SETTLEMENT.village = деревня
+@SETTLEMENT:gen.village = деревни
+@SETTLEMENT:dat.village = деревне
+@SETTLEMENT:acc.village = деревню
+@SETTLEMENT:ins.village = деревней
+@SETTLEMENT:prep.village = деревне
+@SETTLEMENT:был.village = была
+@SETTLEMENT:пал.village = пала | рухнула
+@SETTLEMENT:горел.village = горела | пылала
+@SETTLEMENT:стоял.village = стояла
+@SETTLEMENT:вырос.village = выросла | поднялась
+@SETTLEMENT:рушился.village = рушилась
+@SETTLEMENT:устоял.village = устояла
+@SETTLEMENT:основан.village = основана | заложена | построена | поставлена
+@SETTLEMENT:разорён.village = разорена | сожжена | разрушена | предана огню | сровнена с землёй | обращена в пепел
+@SETTLEMENT:одним.village = одной деревней
+@A_SETTLEMENT.village = деревня
+@A_SETTLEMENT:gen.village = деревни
+@A_SETTLEMENT:dat.village = деревне
+@A_SETTLEMENT:acc.village = деревню
+@A_SETTLEMENT:ins.village = деревней
+@A_SETTLEMENT:prep.village = деревне
+@WHAT.village = деревня
+@WHAT:gen.village = деревни
+@SETTLEMENT.fortified village = укреплённая деревня
+@SETTLEMENT:gen.fortified village = укреплённой деревни
+@SETTLEMENT:dat.fortified village = укреплённой деревне
+@SETTLEMENT:acc.fortified village = укреплённую деревню
+@SETTLEMENT:ins.fortified village = укреплённой деревней
+@SETTLEMENT:prep.fortified village = укреплённой деревне
+@SETTLEMENT:был.fortified village = была
+@SETTLEMENT:пал.fortified village = пала | рухнула
+@SETTLEMENT:горел.fortified village = горела | пылала
+@SETTLEMENT:стоял.fortified village = стояла
+@SETTLEMENT:вырос.fortified village = выросла | поднялась
+@SETTLEMENT:рушился.fortified village = рушилась
+@SETTLEMENT:устоял.fortified village = устояла
+@SETTLEMENT:основан.fortified village = основана | заложена | построена | поставлена
+@SETTLEMENT:разорён.fortified village = разорена | сожжена | разрушена | предана огню | сровнена с землёй | обращена в пепел
+@SETTLEMENT:одним.fortified village = одной укреплённой деревней
+@A_SETTLEMENT.fortified village = укреплённая деревня
+@A_SETTLEMENT:gen.fortified village = укреплённой деревни
+@A_SETTLEMENT:dat.fortified village = укреплённой деревне
+@A_SETTLEMENT:acc.fortified village = укреплённую деревню
+@A_SETTLEMENT:ins.fortified village = укреплённой деревней
+@A_SETTLEMENT:prep.fortified village = укреплённой деревне
+@WHAT.fortified village = укреплённая деревня
+@WHAT:gen.fortified village = укреплённой деревни
+@SETTLEMENT.manor = поместье
+@SETTLEMENT:gen.manor = поместья
+@SETTLEMENT:dat.manor = поместью
+@SETTLEMENT:acc.manor = поместье
+@SETTLEMENT:ins.manor = поместьем
+@SETTLEMENT:prep.manor = поместье
+@SETTLEMENT:был.manor = было
+@SETTLEMENT:пал.manor = пало | рухнуло
+@SETTLEMENT:горел.manor = горело | пылало
+@SETTLEMENT:стоял.manor = стояло
+@SETTLEMENT:вырос.manor = выросло | поднялось
+@SETTLEMENT:рушился.manor = рушилось
+@SETTLEMENT:устоял.manor = устояло
+@SETTLEMENT:основан.manor = основано | заложено | построено | поставлено
+@SETTLEMENT:разорён.manor = разорено | сожжено | разрушено | предано огню | сровнено с землёй | обращено в пепел
+@SETTLEMENT:одним.manor = одним поместьем
+@A_SETTLEMENT.manor = поместье
+@A_SETTLEMENT:gen.manor = поместья
+@A_SETTLEMENT:dat.manor = поместью
+@A_SETTLEMENT:acc.manor = поместье
+@A_SETTLEMENT:ins.manor = поместьем
+@A_SETTLEMENT:prep.manor = поместье
+@WHAT.manor = поместье
+@WHAT:gen.manor = поместья
+@SETTLEMENT.keep = донжон
+@SETTLEMENT:gen.keep = донжона
+@SETTLEMENT:dat.keep = донжону
+@SETTLEMENT:acc.keep = донжон
+@SETTLEMENT:ins.keep = донжоном
+@SETTLEMENT:prep.keep = донжоне
+@SETTLEMENT:был.keep = был
+@SETTLEMENT:пал.keep = пал | рухнул
+@SETTLEMENT:горел.keep = горел | пылал
+@SETTLEMENT:стоял.keep = стоял
+@SETTLEMENT:вырос.keep = вырос | поднялся
+@SETTLEMENT:рушился.keep = рушился
+@SETTLEMENT:устоял.keep = устоял
+@SETTLEMENT:основан.keep = основан | заложен | построен | поставлен
+@SETTLEMENT:разорён.keep = разорён | сожжён | разрушен | предан огню | сровнен с землёй | обращён в пепел
+@SETTLEMENT:одним.keep = одним донжоном
+@A_SETTLEMENT.keep = донжон
+@A_SETTLEMENT:gen.keep = донжона
+@A_SETTLEMENT:dat.keep = донжону
+@A_SETTLEMENT:acc.keep = донжон
+@A_SETTLEMENT:ins.keep = донжоном
+@A_SETTLEMENT:prep.keep = донжоне
+@WHAT.keep = донжон
+@WHAT:gen.keep = донжона
+@SETTLEMENT.castle = замок
+@SETTLEMENT:gen.castle = замка
+@SETTLEMENT:dat.castle = замку
+@SETTLEMENT:acc.castle = замок
+@SETTLEMENT:ins.castle = замком
+@SETTLEMENT:prep.castle = замке
+@SETTLEMENT:был.castle = был
+@SETTLEMENT:пал.castle = пал | рухнул
+@SETTLEMENT:горел.castle = горел | пылал
+@SETTLEMENT:стоял.castle = стоял
+@SETTLEMENT:вырос.castle = вырос | поднялся
+@SETTLEMENT:рушился.castle = рушился
+@SETTLEMENT:устоял.castle = устоял
+@SETTLEMENT:основан.castle = основан | заложен | построен | поставлен
+@SETTLEMENT:разорён.castle = разорён | сожжён | разрушен | предан огню | сровнен с землёй | обращён в пепел
+@SETTLEMENT:одним.castle = одним замком
+@A_SETTLEMENT.castle = замок
+@A_SETTLEMENT:gen.castle = замка
+@A_SETTLEMENT:dat.castle = замку
+@A_SETTLEMENT:acc.castle = замок
+@A_SETTLEMENT:ins.castle = замком
+@A_SETTLEMENT:prep.castle = замке
+@WHAT.castle = замок
+@WHAT:gen.castle = замка
+@SETTLEMENT.palace = дворец
+@SETTLEMENT:gen.palace = дворца
+@SETTLEMENT:dat.palace = дворцу
+@SETTLEMENT:acc.palace = дворец
+@SETTLEMENT:ins.palace = дворцом
+@SETTLEMENT:prep.palace = дворце
+@SETTLEMENT:был.palace = был
+@SETTLEMENT:пал.palace = пал | рухнул
+@SETTLEMENT:горел.palace = горел | пылал
+@SETTLEMENT:стоял.palace = стоял
+@SETTLEMENT:вырос.palace = вырос | поднялся
+@SETTLEMENT:рушился.palace = рушился
+@SETTLEMENT:устоял.palace = устоял
+@SETTLEMENT:основан.palace = основан | заложен | построен | поставлен
+@SETTLEMENT:разорён.palace = разорён | сожжён | разрушен | предан огню | сровнен с землёй | обращён в пепел
+@SETTLEMENT:одним.palace = одним дворцом
+@A_SETTLEMENT.palace = дворец
+@A_SETTLEMENT:gen.palace = дворца
+@A_SETTLEMENT:dat.palace = дворцу
+@A_SETTLEMENT:acc.palace = дворец
+@A_SETTLEMENT:ins.palace = дворцом
+@A_SETTLEMENT:prep.palace = дворце
+@WHAT.palace = дворец
+@WHAT:gen.palace = дворца
+@SETTLEMENT.abbey = аббатство
+@SETTLEMENT:gen.abbey = аббатства
+@SETTLEMENT:dat.abbey = аббатству
+@SETTLEMENT:acc.abbey = аббатство
+@SETTLEMENT:ins.abbey = аббатством
+@SETTLEMENT:prep.abbey = аббатстве
+@SETTLEMENT:был.abbey = было
+@SETTLEMENT:пал.abbey = пало | рухнуло
+@SETTLEMENT:горел.abbey = горело | пылало
+@SETTLEMENT:стоял.abbey = стояло
+@SETTLEMENT:вырос.abbey = выросло | поднялось
+@SETTLEMENT:рушился.abbey = рушилось
+@SETTLEMENT:устоял.abbey = устояло
+@SETTLEMENT:основан.abbey = основано | заложено | построено | поставлено
+@SETTLEMENT:разорён.abbey = разорено | сожжено | разрушено | предано огню | сровнено с землёй | обращено в пепел
+@SETTLEMENT:одним.abbey = одним аббатством
+@A_SETTLEMENT.abbey = аббатство
+@A_SETTLEMENT:gen.abbey = аббатства
+@A_SETTLEMENT:dat.abbey = аббатству
+@A_SETTLEMENT:acc.abbey = аббатство
+@A_SETTLEMENT:ins.abbey = аббатством
+@A_SETTLEMENT:prep.abbey = аббатстве
+@WHAT.abbey = аббатство
+@WHAT:gen.abbey = аббатства
+@SETTLEMENT.settlement = поселение
+@SETTLEMENT:gen.settlement = поселения
+@SETTLEMENT:dat.settlement = поселению
+@SETTLEMENT:acc.settlement = поселение
+@SETTLEMENT:ins.settlement = поселением
+@SETTLEMENT:prep.settlement = поселении
+@SETTLEMENT:был.settlement = было
+@SETTLEMENT:пал.settlement = пало | рухнуло
+@SETTLEMENT:горел.settlement = горело | пылало
+@SETTLEMENT:стоял.settlement = стояло
+@SETTLEMENT:вырос.settlement = выросло | поднялось
+@SETTLEMENT:рушился.settlement = рушилось
+@SETTLEMENT:устоял.settlement = устояло
+@SETTLEMENT:основан.settlement = основано | заложено | построено | поставлено
+@SETTLEMENT:разорён.settlement = разорено | сожжено | разрушено | предано огню | сровнено с землёй | обращено в пепел
+@SETTLEMENT:одним.settlement = одним поселением
+@A_SETTLEMENT.settlement = поселение
+@A_SETTLEMENT:gen.settlement = поселения
+@A_SETTLEMENT:dat.settlement = поселению
+@A_SETTLEMENT:acc.settlement = поселение
+@A_SETTLEMENT:ins.settlement = поселением
+@A_SETTLEMENT:prep.settlement = поселении
+@WHAT.settlement = поселение
+@WHAT:gen.settlement = поселения
+@SETTLEMENT.barbarian settlement = варварское поселение
+@SETTLEMENT:gen.barbarian settlement = варварского поселения
+@SETTLEMENT:dat.barbarian settlement = варварскому поселению
+@SETTLEMENT:acc.barbarian settlement = варварское поселение
+@SETTLEMENT:ins.barbarian settlement = варварским поселением
+@SETTLEMENT:prep.barbarian settlement = варварском поселении
+@SETTLEMENT:был.barbarian settlement = было
+@SETTLEMENT:пал.barbarian settlement = пало | рухнуло
+@SETTLEMENT:горел.barbarian settlement = горело | пылало
+@SETTLEMENT:стоял.barbarian settlement = стояло
+@SETTLEMENT:вырос.barbarian settlement = выросло | поднялось
+@SETTLEMENT:рушился.barbarian settlement = рушилось
+@SETTLEMENT:устоял.barbarian settlement = устояло
+@SETTLEMENT:основан.barbarian settlement = основано | заложено | построено | поставлено
+@SETTLEMENT:разорён.barbarian settlement = разорено | сожжено | разрушено | предано огню | сровнено с землёй | обращено в пепел
+@SETTLEMENT:одним.barbarian settlement = одним варварским поселением
+@A_SETTLEMENT.barbarian settlement = варварское поселение
+@A_SETTLEMENT:gen.barbarian settlement = варварского поселения
+@A_SETTLEMENT:dat.barbarian settlement = варварскому поселению
+@A_SETTLEMENT:acc.barbarian settlement = варварское поселение
+@A_SETTLEMENT:ins.barbarian settlement = варварским поселением
+@A_SETTLEMENT:prep.barbarian settlement = варварском поселении
+@WHAT.barbarian settlement = варварское поселение
+@WHAT:gen.barbarian settlement = варварского поселения
+@SETTLEMENT.new city = новый город
+@SETTLEMENT:gen.new city = нового города
+@SETTLEMENT:dat.new city = новому городу
+@SETTLEMENT:acc.new city = новый город
+@SETTLEMENT:ins.new city = новым городом
+@SETTLEMENT:prep.new city = новом городе
+@SETTLEMENT:был.new city = был
+@SETTLEMENT:пал.new city = пал | рухнул
+@SETTLEMENT:горел.new city = горел | пылал
+@SETTLEMENT:стоял.new city = стоял
+@SETTLEMENT:вырос.new city = вырос | поднялся
+@SETTLEMENT:рушился.new city = рушился
+@SETTLEMENT:устоял.new city = устоял
+@SETTLEMENT:основан.new city = основан | заложен | построен | поставлен
+@SETTLEMENT:разорён.new city = разорён | сожжён | разрушен | предан огню | сровнен с землёй | обращён в пепел
+@SETTLEMENT:одним.new city = одним новым городом
+@A_SETTLEMENT.new city = новый город
+@A_SETTLEMENT:gen.new city = нового города
+@A_SETTLEMENT:dat.new city = новому городу
+@A_SETTLEMENT:acc.new city = новый город
+@A_SETTLEMENT:ins.new city = новым городом
+@A_SETTLEMENT:prep.new city = новом городе
+@WHAT.new city = новый город
+@WHAT:gen.new city = нового города
+# (поселение, которого книга не знает)
+@SETTLEMENT = поселение «{IT}»
+@SETTLEMENT:gen = поселения «{IT}»
+@SETTLEMENT:dat = поселению «{IT}»
+@SETTLEMENT:acc = поселение «{IT}»
+@SETTLEMENT:ins = поселением «{IT}»
+@SETTLEMENT:prep = поселении «{IT}»
+@SETTLEMENT:был = было
+@SETTLEMENT:пал = пало | рухнуло
+@SETTLEMENT:горел = горело | пылало
+@SETTLEMENT:стоял = стояло
+@SETTLEMENT:вырос = выросло | поднялось
+@SETTLEMENT:рушился = рушилось
+@SETTLEMENT:устоял = устояло
+@SETTLEMENT:основан = основано | заложено | построено | поставлено
+@SETTLEMENT:разорён = разорено | сожжено | разрушено | предано огню | сровнено с землёй | обращено в пепел
+@SETTLEMENT:одним = одним поселением «{IT}»
+@A_SETTLEMENT = поселение «{IT}»
+@A_SETTLEMENT:gen = поселения «{IT}»
+@A_SETTLEMENT:dat = поселению «{IT}»
+@A_SETTLEMENT:acc = поселение «{IT}»
+@A_SETTLEMENT:ins = поселением «{IT}»
+@A_SETTLEMENT:prep = поселении «{IT}»
+@WHAT = поселение «{IT}»
+@WHAT:gen = поселения «{IT}»
+
+# ---------------------------------------------------------------- войска: род, падежи, множественное число
+@TYPE.none = воин
+@GENDER.Arch Druid = m
+@TYPE.Arch Druid = верховный друид
+@TYPE:gen.Arch Druid = верховного друида
+@TYPE:dat.Arch Druid = верховному друиду
+@TYPE:acc.Arch Druid = верховного друида
+@TYPE:ins.Arch Druid = верховным друидом
+@TYPE:prep.Arch Druid = верховном друиде
+@TYPE:acc-m.Arch Druid = некоего верховного друида
+@TYPES.Arch Druid = верховные друиды
+@TYPES:gen.Arch Druid = верховных друидов
+@TYPES:dat.Arch Druid = верховным друидам
+@TYPES:ins.Arch Druid = верховными друидами
+@GENDER.Archer = m
+@TYPE.Archer = лучник
+@TYPE:gen.Archer = лучника
+@TYPE:dat.Archer = лучнику
+@TYPE:acc.Archer = лучника
+@TYPE:ins.Archer = лучником
+@TYPE:prep.Archer = лучнике
+@TYPE:acc-m.Archer = некоего лучника
+@TYPES.Archer = лучники
+@TYPES:gen.Archer = лучников
+@TYPES:dat.Archer = лучникам
+@TYPES:ins.Archer = лучниками
+@GENDER.Arrow Boat = m
+@TYPE.Arrow Boat = корсар
+@TYPE:gen.Arrow Boat = корсара
+@TYPE:dat.Arrow Boat = корсару
+@TYPE:ins.Arrow Boat = корсаром
+@TYPE:prep.Arrow Boat = корсаре
+@TYPE:acc-m.Arrow Boat = некий корсар
+@TYPES.Arrow Boat = корсары
+@TYPES:gen.Arrow Boat = корсаров
+@TYPES:dat.Arrow Boat = корсарам
+@TYPES:ins.Arrow Boat = корсарами
+@GENDER.Barbarian = m
+@TYPE.Barbarian = варвар
+@TYPE:gen.Barbarian = варвара
+@TYPE:dat.Barbarian = варвару
+@TYPE:acc.Barbarian = варвара
+@TYPE:ins.Barbarian = варваром
+@TYPE:prep.Barbarian = варваре
+@TYPE:acc-m.Barbarian = некоего варвара
+@TYPES.Barbarian = варвары
+@TYPES:gen.Barbarian = варваров
+@TYPES:dat.Barbarian = варварам
+@TYPES:ins.Barbarian = варварами
+@GENDER.Battering Ram = m
+@TYPE.Battering Ram = таран
+@TYPE:gen.Battering Ram = тарана
+@TYPE:dat.Battering Ram = тарану
+@TYPE:ins.Battering Ram = тараном
+@TYPE:prep.Battering Ram = таране
+@TYPE:acc-m.Battering Ram = некий таран
+@TYPES.Battering Ram = тараны
+@TYPES:gen.Battering Ram = таранов
+@TYPES:dat.Battering Ram = таранам
+@TYPES:ins.Battering Ram = таранами
+@GENDER.Behemoth = m
+@TYPE.Behemoth = бегемот
+@TYPE:gen.Behemoth = бегемота
+@TYPE:dat.Behemoth = бегемоту
+@TYPE:acc.Behemoth = бегемота
+@TYPE:ins.Behemoth = бегемотом
+@TYPE:prep.Behemoth = бегемоте
+@TYPE:acc-m.Behemoth = некоего бегемота
+@TYPES.Behemoth = бегемоты
+@TYPES:gen.Behemoth = бегемотов
+@TYPES:dat.Behemoth = бегемотам
+@TYPES:ins.Behemoth = бегемотами
+@GENDER.Bishop = m
+@TYPE.Bishop = епископ
+@TYPE:gen.Bishop = епископа
+@TYPE:dat.Bishop = епископу
+@TYPE:acc.Bishop = епископа
+@TYPE:ins.Bishop = епископом
+@TYPE:prep.Bishop = епископе
+@TYPE:acc-m.Bishop = некоего епископа
+@TYPES.Bishop = епископы
+@TYPES:gen.Bishop = епископов
+@TYPES:dat.Bishop = епископам
+@TYPES:ins.Bishop = епископами
+@GENDER.Bombard = f
+@TYPE.Bombard = бомбарда
+@TYPE:gen.Bombard = бомбарды
+@TYPE:dat.Bombard = бомбарде
+@TYPE:acc.Bombard = бомбарду
+@TYPE:ins.Bombard = бомбардой
+@TYPE:prep.Bombard = бомбарде
+@TYPES.Bombard = бомбарды
+@TYPES:gen.Bombard = бомбард
+@TYPES:dat.Bombard = бомбардам
+@TYPES:ins.Bombard = бомбардами
+@GENDER.Bombard Boat = m
+@TYPE.Bombard Boat = галеас
+@TYPE:gen.Bombard Boat = галеаса
+@TYPE:dat.Bombard Boat = галеасу
+@TYPE:ins.Bombard Boat = галеасом
+@TYPE:prep.Bombard Boat = галеасе
+@TYPE:acc-m.Bombard Boat = некий галеас
+@TYPES.Bombard Boat = галеасы
+@TYPES:gen.Bombard Boat = галеасов
+@TYPES:dat.Bombard Boat = галеасам
+@TYPES:ins.Bombard Boat = галеасами
+@GENDER.Captive = m
+@TYPE.Captive = пленник
+@TYPE:gen.Captive = пленника
+@TYPE:dat.Captive = пленнику
+@TYPE:acc.Captive = пленника
+@TYPE:ins.Captive = пленником
+@TYPE:prep.Captive = пленнике
+@TYPE:acc-m.Captive = некоего пленника
+@TYPES.Captive = пленники
+@TYPES:gen.Captive = пленников
+@TYPES:dat.Captive = пленникам
+@TYPES:ins.Captive = пленниками
+@GENDER.Cart = f
+@TYPE.Cart = повозка
+@TYPE:gen.Cart = повозки
+@TYPE:dat.Cart = повозке
+@TYPE:acc.Cart = повозку
+@TYPE:ins.Cart = повозкой
+@TYPE:prep.Cart = повозке
+@TYPES.Cart = повозки
+@TYPES:gen.Cart = повозок
+@TYPES:dat.Cart = повозкам
+@TYPES:ins.Cart = повозками
+@GENDER.Cart sans Rider = f
+@TYPE.Cart sans Rider = повозка
+@TYPE:gen.Cart sans Rider = повозки
+@TYPE:dat.Cart sans Rider = повозке
+@TYPE:acc.Cart sans Rider = повозку
+@TYPE:ins.Cart sans Rider = повозкой
+@TYPE:prep.Cart sans Rider = повозке
+@TYPES.Cart sans Rider = повозки
+@TYPES:gen.Cart sans Rider = повозок
+@TYPES:dat.Cart sans Rider = повозкам
+@TYPES:ins.Cart sans Rider = повозками
+@GENDER.Celestial Archer = m
+@TYPE.Celestial Archer = имперский лучник
+@TYPE:gen.Celestial Archer = имперского лучника
+@TYPE:dat.Celestial Archer = имперскому лучнику
+@TYPE:acc.Celestial Archer = имперского лучника
+@TYPE:ins.Celestial Archer = имперским лучником
+@TYPE:prep.Celestial Archer = имперском лучнике
+@TYPE:acc-m.Celestial Archer = некоего имперского лучника
+@TYPES.Celestial Archer = имперские лучники
+@TYPES:gen.Celestial Archer = имперских лучников
+@TYPES:dat.Celestial Archer = имперским лучникам
+@TYPES:ins.Celestial Archer = имперскими лучниками
+@GENDER.Celestial Hero = m
+@TYPE.Celestial Hero = имперский герой
+@TYPE:gen.Celestial Hero = имперского героя
+@TYPE:dat.Celestial Hero = имперскому герою
+@TYPE:acc.Celestial Hero = имперского героя
+@TYPE:ins.Celestial Hero = имперским героем
+@TYPE:prep.Celestial Hero = имперском герое
+@TYPE:acc-m.Celestial Hero = некоего имперского героя
+@TYPES.Celestial Hero = имперские герои
+@TYPES:gen.Celestial Hero = имперских героев
+@TYPES:dat.Celestial Hero = имперским героям
+@TYPES:ins.Celestial Hero = имперскими героями
+@GENDER.Celestial Knight = m
+@TYPE.Celestial Knight = имперский рыцарь
+@TYPE:gen.Celestial Knight = имперского рыцаря
+@TYPE:dat.Celestial Knight = имперскому рыцарю
+@TYPE:acc.Celestial Knight = имперского рыцаря
+@TYPE:ins.Celestial Knight = имперским рыцарем
+@TYPE:prep.Celestial Knight = имперском рыцаре
+@TYPE:acc-m.Celestial Knight = некоего имперского рыцаря
+@TYPES.Celestial Knight = имперские рыцари
+@TYPES:gen.Celestial Knight = имперских рыцарей
+@TYPES:dat.Celestial Knight = имперским рыцарям
+@TYPES:ins.Celestial Knight = имперскими рыцарями
+@GENDER.Cog = m
+@TYPE.Cog = когг
+@TYPE:gen.Cog = когга
+@TYPE:dat.Cog = коггу
+@TYPE:ins.Cog = коггом
+@TYPE:prep.Cog = когге
+@TYPE:acc-m.Cog = некий когг
+@TYPES.Cog = когги
+@TYPES:gen.Cog = коггов
+@TYPES:dat.Cog = коггам
+@TYPES:ins.Cog = коггами
+@GENDER.Explosive Cart = f
+@TYPE.Explosive Cart = повозка с порохом
+@TYPE:gen.Explosive Cart = повозки с порохом
+@TYPE:dat.Explosive Cart = повозке с порохом
+@TYPE:acc.Explosive Cart = повозку с порохом
+@TYPE:ins.Explosive Cart = повозкой с порохом
+@TYPE:prep.Explosive Cart = повозке с порохом
+@TYPES.Explosive Cart = повозки с порохом
+@TYPES:gen.Explosive Cart = повозок с порохом
+@TYPES:dat.Explosive Cart = повозкам с порохом
+@TYPES:ins.Explosive Cart = повозками с порохом
+@GENDER.Explosive Mine = f
+@TYPE.Explosive Mine = пороховая мина
+@TYPE:gen.Explosive Mine = пороховой мины
+@TYPE:dat.Explosive Mine = пороховой мине
+@TYPE:acc.Explosive Mine = пороховую мину
+@TYPE:ins.Explosive Mine = пороховой миной
+@TYPE:prep.Explosive Mine = пороховой мине
+@TYPES.Explosive Mine = пороховые мины
+@TYPES:gen.Explosive Mine = пороховых мин
+@TYPES:dat.Explosive Mine = пороховым минам
+@TYPES:ins.Explosive Mine = пороховыми минами
+@GENDER.Fire Boat = m
+@TYPE.Fire Boat = брандер
+@TYPE:gen.Fire Boat = брандера
+@TYPE:dat.Fire Boat = брандеру
+@TYPE:ins.Fire Boat = брандером
+@TYPE:prep.Fire Boat = брандере
+@TYPE:acc-m.Fire Boat = некий брандер
+@TYPES.Fire Boat = брандеры
+@TYPES:gen.Fire Boat = брандеров
+@TYPES:dat.Fire Boat = брандерам
+@TYPES:ins.Fire Boat = брандерами
+@GENDER.Gibbering Horde = f
+@TYPE.Gibbering Horde = бормочущая орда
+@TYPE:gen.Gibbering Horde = бормочущей орды
+@TYPE:dat.Gibbering Horde = бормочущей орде
+@TYPE:acc.Gibbering Horde = бормочущую орду
+@TYPE:ins.Gibbering Horde = бормочущей ордой
+@TYPE:prep.Gibbering Horde = бормочущей орде
+@TYPES.Gibbering Horde = бормочущие орды
+@TYPES:gen.Gibbering Horde = бормочущих орд
+@TYPES:dat.Gibbering Horde = бормочущим ордам
+@TYPES:ins.Gibbering Horde = бормочущими ордами
+@GENDER.Gold Elemental Large = m
+@TYPE.Gold Elemental Large = золотой элементаль
+@TYPE:gen.Gold Elemental Large = золотого элементаля
+@TYPE:dat.Gold Elemental Large = золотому элементалю
+@TYPE:acc.Gold Elemental Large = золотого элементаля
+@TYPE:ins.Gold Elemental Large = золотым элементалем
+@TYPE:prep.Gold Elemental Large = золотом элементале
+@TYPE:acc-m.Gold Elemental Large = некоего золотого элементаля
+@TYPES.Gold Elemental Large = золотые элементали
+@TYPES:gen.Gold Elemental Large = золотых элементалей
+@TYPES:dat.Gold Elemental Large = золотым элементалям
+@TYPES:ins.Gold Elemental Large = золотыми элементалями
+@GENDER.Gunner = m
+@TYPE.Gunner = мушкетёр
+@TYPE:gen.Gunner = мушкетёра
+@TYPE:dat.Gunner = мушкетёру
+@TYPE:acc.Gunner = мушкетёра
+@TYPE:ins.Gunner = мушкетёром
+@TYPE:prep.Gunner = мушкетёре
+@TYPE:acc-m.Gunner = некоего мушкетёра
+@TYPES.Gunner = мушкетёры
+@TYPES:gen.Gunner = мушкетёров
+@TYPES:dat.Gunner = мушкетёрам
+@TYPES:ins.Gunner = мушкетёрами
+@GENDER.Gunner Bayonet = m
+@TYPE.Gunner Bayonet = мушкетёр со штыком
+@TYPE:gen.Gunner Bayonet = мушкетёра со штыком
+@TYPE:dat.Gunner Bayonet = мушкетёру со штыком
+@TYPE:acc.Gunner Bayonet = мушкетёра со штыком
+@TYPE:ins.Gunner Bayonet = мушкетёром со штыком
+@TYPE:prep.Gunner Bayonet = мушкетёре со штыком
+@TYPE:acc-m.Gunner Bayonet = некоего мушкетёра со штыком
+@TYPES.Gunner Bayonet = мушкетёры со штыками
+@TYPES:gen.Gunner Bayonet = мушкетёров со штыками
+@TYPES:dat.Gunner Bayonet = мушкетёрам со штыками
+@TYPES:ins.Gunner Bayonet = мушкетёрами со штыками
+@GENDER.Gunner Bayonet Without Bayonet = m
+@TYPE.Gunner Bayonet Without Bayonet = мушкетёр
+@TYPE:gen.Gunner Bayonet Without Bayonet = мушкетёра
+@TYPE:dat.Gunner Bayonet Without Bayonet = мушкетёру
+@TYPE:acc.Gunner Bayonet Without Bayonet = мушкетёра
+@TYPE:ins.Gunner Bayonet Without Bayonet = мушкетёром
+@TYPE:prep.Gunner Bayonet Without Bayonet = мушкетёре
+@TYPE:acc-m.Gunner Bayonet Without Bayonet = некоего мушкетёра
+@TYPES.Gunner Bayonet Without Bayonet = мушкетёры
+@TYPES:gen.Gunner Bayonet Without Bayonet = мушкетёров
+@TYPES:dat.Gunner Bayonet Without Bayonet = мушкетёрам
+@TYPES:ins.Gunner Bayonet Without Bayonet = мушкетёрами
+@GENDER.Heavy Horseman = m
+@TYPE.Heavy Horseman = всадник битвы
+@TYPE:gen.Heavy Horseman = всадника битвы
+@TYPE:dat.Heavy Horseman = всаднику битвы
+@TYPE:acc.Heavy Horseman = всадника битвы
+@TYPE:ins.Heavy Horseman = всадником битвы
+@TYPE:prep.Heavy Horseman = всаднике битвы
+@TYPE:acc-m.Heavy Horseman = некоего всадника битвы
+@TYPES.Heavy Horseman = всадники битвы
+@TYPES:gen.Heavy Horseman = всадников битвы
+@TYPES:dat.Heavy Horseman = всадникам битвы
+@TYPES:ins.Heavy Horseman = всадниками битвы
+@GENDER.Heavy Horseman Upgrade = m
+@TYPE.Heavy Horseman Upgrade = всадник войны
+@TYPE:gen.Heavy Horseman Upgrade = всадника войны
+@TYPE:dat.Heavy Horseman Upgrade = всаднику войны
+@TYPE:acc.Heavy Horseman Upgrade = всадника войны
+@TYPE:ins.Heavy Horseman Upgrade = всадником войны
+@TYPE:prep.Heavy Horseman Upgrade = всаднике войны
+@TYPE:acc-m.Heavy Horseman Upgrade = некоего всадника войны
+@TYPES.Heavy Horseman Upgrade = всадники войны
+@TYPES:gen.Heavy Horseman Upgrade = всадников войны
+@TYPES:dat.Heavy Horseman Upgrade = всадникам войны
+@TYPES:ins.Heavy Horseman Upgrade = всадниками войны
+@GENDER.Hero Pagan = m
+@TYPE.Hero Pagan = языческий герой
+@TYPE:gen.Hero Pagan = языческого героя
+@TYPE:dat.Hero Pagan = языческому герою
+@TYPE:acc.Hero Pagan = языческого героя
+@TYPE:ins.Hero Pagan = языческим героем
+@TYPE:prep.Hero Pagan = языческом герое
+@TYPE:acc-m.Hero Pagan = некоего языческого героя
+@TYPES.Hero Pagan = языческие герои
+@TYPES:gen.Hero Pagan = языческих героев
+@TYPES:dat.Hero Pagan = языческим героям
+@TYPES:ins.Hero Pagan = языческими героями
+@GENDER.Hero Technological = m
+@TYPE.Hero Technological = герой Возрождения
+@TYPE:gen.Hero Technological = героя Возрождения
+@TYPE:dat.Hero Technological = герою Возрождения
+@TYPE:acc.Hero Technological = героя Возрождения
+@TYPE:ins.Hero Technological = героем Возрождения
+@TYPE:prep.Hero Technological = герое Возрождения
+@TYPE:acc-m.Hero Technological = некоего героя Возрождения
+@TYPES.Hero Technological = герои Возрождения
+@TYPES:gen.Hero Technological = героев Возрождения
+@TYPES:dat.Hero Technological = героям Возрождения
+@TYPES:ins.Hero Technological = героями Возрождения
+@GENDER.High Priestess = f
+@TYPE.High Priestess = верховная жрица
+@TYPE:gen.High Priestess = верховной жрицы
+@TYPE:dat.High Priestess = верховной жрице
+@TYPE:acc.High Priestess = верховную жрицу
+@TYPE:ins.High Priestess = верховной жрицей
+@TYPE:prep.High Priestess = верховной жрице
+@TYPES.High Priestess = верховные жрицы
+@TYPES:gen.High Priestess = верховных жриц
+@TYPES:dat.High Priestess = верховным жрицам
+@TYPES:ins.High Priestess = верховными жрицами
+@GENDER.Horde Spewer = m
+@TYPE.Horde Spewer = паучий демон
+@TYPE:gen.Horde Spewer = паучьего демона
+@TYPE:dat.Horde Spewer = паучьему демону
+@TYPE:acc.Horde Spewer = паучьего демона
+@TYPE:ins.Horde Spewer = паучьим демоном
+@TYPE:prep.Horde Spewer = паучьем демоне
+@TYPE:acc-m.Horde Spewer = некоего паучьего демона
+@TYPES.Horde Spewer = паучьи демоны
+@TYPES:gen.Horde Spewer = паучьих демонов
+@TYPES:dat.Horde Spewer = паучьим демонам
+@TYPES:ins.Horde Spewer = паучьими демонами
+@GENDER.Infernal Engine = m
+@TYPE.Infernal Engine = змей Смерти
+@TYPE:gen.Infernal Engine = змея Смерти
+@TYPE:dat.Infernal Engine = змею Смерти
+@TYPE:acc.Infernal Engine = змея Смерти
+@TYPE:ins.Infernal Engine = змеем Смерти
+@TYPE:prep.Infernal Engine = змее Смерти
+@TYPE:acc-m.Infernal Engine = некоего змея Смерти
+@TYPES.Infernal Engine = змеи Смерти
+@TYPES:gen.Infernal Engine = змеев Смерти
+@TYPES:dat.Infernal Engine = змеям Смерти
+@TYPES:ins.Infernal Engine = змеями Смерти
+@GENDER.Inquisitor = m
+@TYPE.Inquisitor = инквизитор
+@TYPE:gen.Inquisitor = инквизитора
+@TYPE:dat.Inquisitor = инквизитору
+@TYPE:acc.Inquisitor = инквизитора
+@TYPE:ins.Inquisitor = инквизитором
+@TYPE:prep.Inquisitor = инквизиторе
+@TYPE:acc-m.Inquisitor = некоего инквизитора
+@TYPES.Inquisitor = инквизиторы
+@TYPES:gen.Inquisitor = инквизиторов
+@TYPES:dat.Inquisitor = инквизиторам
+@TYPES:ins.Inquisitor = инквизиторами
+@GENDER.Javelineer = m
+@TYPE.Javelineer = метатель дротиков
+@TYPE:gen.Javelineer = метателя дротиков
+@TYPE:dat.Javelineer = метателю дротиков
+@TYPE:acc.Javelineer = метателя дротиков
+@TYPE:ins.Javelineer = метателем дротиков
+@TYPE:prep.Javelineer = метателе дротиков
+@TYPE:acc-m.Javelineer = некоего метателя дротиков
+@TYPES.Javelineer = метатели дротиков
+@TYPES:gen.Javelineer = метателей дротиков
+@TYPES:dat.Javelineer = метателям дротиков
+@TYPES:ins.Javelineer = метателями дротиков
+@GENDER.Knight = m
+@TYPE.Knight = рыцарь
+@TYPE:gen.Knight = рыцаря
+@TYPE:dat.Knight = рыцарю
+@TYPE:acc.Knight = рыцаря
+@TYPE:ins.Knight = рыцарем
+@TYPE:prep.Knight = рыцаре
+@TYPE:acc-m.Knight = некоего рыцаря
+@TYPES.Knight = рыцари
+@TYPES:gen.Knight = рыцарей
+@TYPES:dat.Knight = рыцарям
+@TYPES:ins.Knight = рыцарями
+@GENDER.Man at Arms = m
+@TYPE.Man at Arms = имперский пикинёр
+@TYPE:gen.Man at Arms = имперского пикинёра
+@TYPE:dat.Man at Arms = имперскому пикинёру
+@TYPE:acc.Man at Arms = имперского пикинёра
+@TYPE:ins.Man at Arms = имперским пикинёром
+@TYPE:prep.Man at Arms = имперском пикинёре
+@TYPE:acc-m.Man at Arms = некоего имперского пикинёра
+@TYPES.Man at Arms = имперские пикинёры
+@TYPES:gen.Man at Arms = имперских пикинёров
+@TYPES:dat.Man at Arms = имперским пикинёрам
+@TYPES:ins.Man at Arms = имперскими пикинёрами
+@GENDER.Mangonel = f
+@TYPE.Mangonel = мангонель
+@TYPE:gen.Mangonel = мангонели
+@TYPE:dat.Mangonel = мангонели
+@TYPE:ins.Mangonel = мангонелью
+@TYPE:prep.Mangonel = мангонели
+@TYPES.Mangonel = мангонели
+@TYPES:gen.Mangonel = мангонелей
+@TYPES:dat.Mangonel = мангонелям
+@TYPES:ins.Mangonel = мангонелями
+@GENDER.Mangonel Boat = f
+@TYPE.Mangonel Boat = каракка
+@TYPE:gen.Mangonel Boat = каракки
+@TYPE:dat.Mangonel Boat = каракке
+@TYPE:acc.Mangonel Boat = каракку
+@TYPE:ins.Mangonel Boat = караккой
+@TYPE:prep.Mangonel Boat = каракке
+@TYPES.Mangonel Boat = каракки
+@TYPES:gen.Mangonel Boat = каракк
+@TYPES:dat.Mangonel Boat = караккам
+@TYPES:ins.Mangonel Boat = каракками
+@GENDER.Mercenary = m
+@TYPE.Mercenary = наёмник
+@TYPE:gen.Mercenary = наёмника
+@TYPE:dat.Mercenary = наёмнику
+@TYPE:acc.Mercenary = наёмника
+@TYPE:ins.Mercenary = наёмником
+@TYPE:prep.Mercenary = наёмнике
+@TYPE:acc-m.Mercenary = некоего наёмника
+@TYPES.Mercenary = наёмники
+@TYPES:gen.Mercenary = наёмников
+@TYPES:dat.Mercenary = наёмникам
+@TYPES:ins.Mercenary = наёмниками
+@GENDER.Merchant = m
+@TYPE.Merchant = купец
+@TYPE:gen.Merchant = купца
+@TYPE:dat.Merchant = купцу
+@TYPE:acc.Merchant = купца
+@TYPE:ins.Merchant = купцом
+@TYPE:prep.Merchant = купце
+@TYPE:acc-m.Merchant = некоего купца
+@TYPES.Merchant = купцы
+@TYPES:gen.Merchant = купцов
+@TYPES:dat.Merchant = купцам
+@TYPES:ins.Merchant = купцами
+@GENDER.Militia = m
+@TYPE.Militia = ополченец
+@TYPE:gen.Militia = ополченца
+@TYPE:dat.Militia = ополченцу
+@TYPE:acc.Militia = ополченца
+@TYPE:ins.Militia = ополченцем
+@TYPE:prep.Militia = ополченце
+@TYPE:acc-m.Militia = некоего ополченца
+@TYPES.Militia = ополченцы
+@TYPES:gen.Militia = ополченцев
+@TYPES:dat.Militia = ополченцам
+@TYPES:ins.Militia = ополченцами
+@GENDER.Monastic Knight = m
+@TYPE.Monastic Knight = святой воин
+@TYPE:gen.Monastic Knight = святого воина
+@TYPE:dat.Monastic Knight = святому воину
+@TYPE:acc.Monastic Knight = святого воина
+@TYPE:ins.Monastic Knight = святым воином
+@TYPE:prep.Monastic Knight = святом воине
+@TYPE:acc-m.Monastic Knight = некоего святого воина
+@TYPES.Monastic Knight = святые воины
+@TYPES:gen.Monastic Knight = святых воинов
+@TYPES:dat.Monastic Knight = святым воинам
+@TYPES:ins.Monastic Knight = святыми воинами
+@GENDER.Monk = m
+@TYPE.Monk = монах
+@TYPE:gen.Monk = монаха
+@TYPE:dat.Monk = монаху
+@TYPE:acc.Monk = монаха
+@TYPE:ins.Monk = монахом
+@TYPE:prep.Monk = монахе
+@TYPE:acc-m.Monk = некоего монаха
+@TYPES.Monk = монахи
+@TYPES:gen.Monk = монахов
+@TYPES:dat.Monk = монахам
+@TYPES:ins.Monk = монахами
+@GENDER.Mounted Hand Gunner = m
+@TYPE.Mounted Hand Gunner = драгун
+@TYPE:gen.Mounted Hand Gunner = драгуна
+@TYPE:dat.Mounted Hand Gunner = драгуну
+@TYPE:acc.Mounted Hand Gunner = драгуна
+@TYPE:ins.Mounted Hand Gunner = драгуном
+@TYPE:prep.Mounted Hand Gunner = драгуне
+@TYPE:acc-m.Mounted Hand Gunner = некоего драгуна
+@TYPES.Mounted Hand Gunner = драгуны
+@TYPES:gen.Mounted Hand Gunner = драгун
+@TYPES:dat.Mounted Hand Gunner = драгунам
+@TYPES:ins.Mounted Hand Gunner = драгунами
+@GENDER.Mounted Spearman = m
+@TYPE.Mounted Spearman = оруженосец
+@TYPE:gen.Mounted Spearman = оруженосца
+@TYPE:dat.Mounted Spearman = оруженосцу
+@TYPE:acc.Mounted Spearman = оруженосца
+@TYPE:ins.Mounted Spearman = оруженосцем
+@TYPE:prep.Mounted Spearman = оруженосце
+@TYPE:acc-m.Mounted Spearman = некоего оруженосца
+@TYPES.Mounted Spearman = оруженосцы
+@TYPES:gen.Mounted Spearman = оруженосцев
+@TYPES:dat.Mounted Spearman = оруженосцам
+@TYPES:ins.Mounted Spearman = оруженосцами
+@GENDER.Multiplayer Trebuchet = m
+@TYPE.Multiplayer Trebuchet = требушет
+@TYPE:gen.Multiplayer Trebuchet = требушета
+@TYPE:dat.Multiplayer Trebuchet = требушету
+@TYPE:ins.Multiplayer Trebuchet = требушетом
+@TYPE:prep.Multiplayer Trebuchet = требушете
+@TYPE:acc-m.Multiplayer Trebuchet = некий требушет
+@TYPES.Multiplayer Trebuchet = требушеты
+@TYPES:gen.Multiplayer Trebuchet = требушетов
+@TYPES:dat.Multiplayer Trebuchet = требушетам
+@TYPES:ins.Multiplayer Trebuchet = требушетами
+@GENDER.Pagan Archer = f
+@TYPE.Pagan Archer = охотница Рассвета
+@TYPE:gen.Pagan Archer = охотницы Рассвета
+@TYPE:dat.Pagan Archer = охотнице Рассвета
+@TYPE:acc.Pagan Archer = охотницу Рассвета
+@TYPE:ins.Pagan Archer = охотницей Рассвета
+@TYPE:prep.Pagan Archer = охотнице Рассвета
+@TYPES.Pagan Archer = охотницы Рассвета
+@TYPES:gen.Pagan Archer = охотниц Рассвета
+@TYPES:dat.Pagan Archer = охотницам Рассвета
+@TYPES:ins.Pagan Archer = охотницами Рассвета
+@GENDER.Pagan Archer Upgrade = f
+@TYPE.Pagan Archer Upgrade = охотница Солнца
+@TYPE:gen.Pagan Archer Upgrade = охотницы Солнца
+@TYPE:dat.Pagan Archer Upgrade = охотнице Солнца
+@TYPE:acc.Pagan Archer Upgrade = охотницу Солнца
+@TYPE:ins.Pagan Archer Upgrade = охотницей Солнца
+@TYPE:prep.Pagan Archer Upgrade = охотнице Солнца
+@TYPES.Pagan Archer Upgrade = охотницы Солнца
+@TYPES:gen.Pagan Archer Upgrade = охотниц Солнца
+@TYPES:dat.Pagan Archer Upgrade = охотницам Солнца
+@TYPES:ins.Pagan Archer Upgrade = охотницами Солнца
+@GENDER.Pagan Mounted Bowoman = f
+@TYPE.Pagan Mounted Bowoman = конная охотница
+@TYPE:gen.Pagan Mounted Bowoman = конной охотницы
+@TYPE:dat.Pagan Mounted Bowoman = конной охотнице
+@TYPE:acc.Pagan Mounted Bowoman = конную охотницу
+@TYPE:ins.Pagan Mounted Bowoman = конной охотницей
+@TYPE:prep.Pagan Mounted Bowoman = конной охотнице
+@TYPES.Pagan Mounted Bowoman = конные охотницы
+@TYPES:gen.Pagan Mounted Bowoman = конных охотниц
+@TYPES:dat.Pagan Mounted Bowoman = конным охотницам
+@TYPES:ins.Pagan Mounted Bowoman = конными охотницами
+@GENDER.Pagan Pikeman = m
+@TYPE.Pagan Pikeman = воин Солнца
+@TYPE:gen.Pagan Pikeman = воина Солнца
+@TYPE:dat.Pagan Pikeman = воину Солнца
+@TYPE:acc.Pagan Pikeman = воина Солнца
+@TYPE:ins.Pagan Pikeman = воином Солнца
+@TYPE:prep.Pagan Pikeman = воине Солнца
+@TYPE:acc-m.Pagan Pikeman = некоего воина Солнца
+@TYPES.Pagan Pikeman = воины Солнца
+@TYPES:gen.Pagan Pikeman = воинов Солнца
+@TYPES:dat.Pagan Pikeman = воинам Солнца
+@TYPES:ins.Pagan Pikeman = воинами Солнца
+@GENDER.Pagan Spearwoman = f
+@TYPE.Pagan Spearwoman = воительница Рассвета
+@TYPE:gen.Pagan Spearwoman = воительницы Рассвета
+@TYPE:dat.Pagan Spearwoman = воительнице Рассвета
+@TYPE:acc.Pagan Spearwoman = воительницу Рассвета
+@TYPE:ins.Pagan Spearwoman = воительницей Рассвета
+@TYPE:prep.Pagan Spearwoman = воительнице Рассвета
+@TYPES.Pagan Spearwoman = воительницы Рассвета
+@TYPES:gen.Pagan Spearwoman = воительниц Рассвета
+@TYPES:dat.Pagan Spearwoman = воительницам Рассвета
+@TYPES:ins.Pagan Spearwoman = воительницами Рассвета
+@GENDER.Peasant = m
+@TYPE.Peasant = крестьянин
+@TYPE:gen.Peasant = крестьянина
+@TYPE:dat.Peasant = крестьянину
+@TYPE:acc.Peasant = крестьянина
+@TYPE:ins.Peasant = крестьянином
+@TYPE:prep.Peasant = крестьянине
+@TYPE:acc-m.Peasant = некоего крестьянина
+@TYPES.Peasant = крестьяне
+@TYPES:gen.Peasant = крестьян
+@TYPES:dat.Peasant = крестьянам
+@TYPES:ins.Peasant = крестьянами
+@GENDER.Peasant Farmer = m
+@TYPE.Peasant Farmer = крестьянин
+@TYPE:gen.Peasant Farmer = крестьянина
+@TYPE:dat.Peasant Farmer = крестьянину
+@TYPE:acc.Peasant Farmer = крестьянина
+@TYPE:ins.Peasant Farmer = крестьянином
+@TYPE:prep.Peasant Farmer = крестьянине
+@TYPE:acc-m.Peasant Farmer = некоего крестьянина
+@TYPES.Peasant Farmer = крестьяне
+@TYPES:gen.Peasant Farmer = крестьян
+@TYPES:dat.Peasant Farmer = крестьянам
+@TYPES:ins.Peasant Farmer = крестьянами
+@GENDER.Pikeman = m
+@TYPE.Pikeman = латник
+@TYPE:gen.Pikeman = латника
+@TYPE:dat.Pikeman = латнику
+@TYPE:acc.Pikeman = латника
+@TYPE:ins.Pikeman = латником
+@TYPE:prep.Pikeman = латнике
+@TYPE:acc-m.Pikeman = некоего латника
+@TYPES.Pikeman = латники
+@TYPES:gen.Pikeman = латников
+@TYPES:dat.Pikeman = латникам
+@TYPES:ins.Pikeman = латниками
+@GENDER.Pos Peasant = m
+@TYPE.Pos Peasant = одержимый крестьянин
+@TYPE:gen.Pos Peasant = одержимого крестьянина
+@TYPE:dat.Pos Peasant = одержимому крестьянину
+@TYPE:acc.Pos Peasant = одержимого крестьянина
+@TYPE:ins.Pos Peasant = одержимым крестьянином
+@TYPE:prep.Pos Peasant = одержимом крестьянине
+@TYPE:acc-m.Pos Peasant = некоего одержимого крестьянина
+@TYPES.Pos Peasant = одержимые крестьяне
+@TYPES:gen.Pos Peasant = одержимых крестьян
+@TYPES:dat.Pos Peasant = одержимым крестьянам
+@TYPES:ins.Pos Peasant = одержимыми крестьянами
+@GENDER.Possessed Peasant = m
+@TYPE.Possessed Peasant = одержимый крестьянин
+@TYPE:gen.Possessed Peasant = одержимого крестьянина
+@TYPE:dat.Possessed Peasant = одержимому крестьянину
+@TYPE:acc.Possessed Peasant = одержимого крестьянина
+@TYPE:ins.Possessed Peasant = одержимым крестьянином
+@TYPE:prep.Possessed Peasant = одержимом крестьянине
+@TYPE:acc-m.Possessed Peasant = некоего одержимого крестьянина
+@TYPES.Possessed Peasant = одержимые крестьяне
+@TYPES:gen.Possessed Peasant = одержимых крестьян
+@TYPES:dat.Possessed Peasant = одержимым крестьянам
+@TYPES:ins.Possessed Peasant = одержимыми крестьянами
+@GENDER.Priest = m
+@TYPE.Priest = священник
+@TYPE:gen.Priest = священника
+@TYPE:dat.Priest = священнику
+@TYPE:acc.Priest = священника
+@TYPE:ins.Priest = священником
+@TYPE:prep.Priest = священнике
+@TYPE:acc-m.Priest = некоего священника
+@TYPES.Priest = священники
+@TYPES:gen.Priest = священников
+@TYPES:dat.Priest = священникам
+@TYPES:ins.Priest = священниками
+@GENDER.Resource Wagon = f
+@TYPE.Resource Wagon = повозка
+@TYPE:gen.Resource Wagon = повозки
+@TYPE:dat.Resource Wagon = повозке
+@TYPE:acc.Resource Wagon = повозку
+@TYPE:ins.Resource Wagon = повозкой
+@TYPE:prep.Resource Wagon = повозке
+@TYPES.Resource Wagon = повозки
+@TYPES:gen.Resource Wagon = повозок
+@TYPES:dat.Resource Wagon = повозкам
+@TYPES:ins.Resource Wagon = повозками
+@GENDER.Rock Thrower = m
+@TYPE.Rock Thrower = фоморский зверь
+@TYPE:gen.Rock Thrower = фоморского зверя
+@TYPE:dat.Rock Thrower = фоморскому зверю
+@TYPE:acc.Rock Thrower = фоморского зверя
+@TYPE:ins.Rock Thrower = фоморским зверем
+@TYPE:prep.Rock Thrower = фоморском звере
+@TYPE:acc-m.Rock Thrower = некоего фоморского зверя
+@TYPES.Rock Thrower = фоморские звери
+@TYPES:gen.Rock Thrower = фоморских зверей
+@TYPES:dat.Rock Thrower = фоморским зверям
+@TYPES:ins.Rock Thrower = фоморскими зверями
+@GENDER.Sapper = m
+@TYPE.Sapper = сапёр
+@TYPE:gen.Sapper = сапёра
+@TYPE:dat.Sapper = сапёру
+@TYPE:acc.Sapper = сапёра
+@TYPE:ins.Sapper = сапёром
+@TYPE:prep.Sapper = сапёре
+@TYPE:acc-m.Sapper = некоего сапёра
+@TYPES.Sapper = сапёры
+@TYPES:gen.Sapper = сапёров
+@TYPES:dat.Sapper = сапёрам
+@TYPES:ins.Sapper = сапёрами
+@GENDER.Scout = m
+@TYPE.Scout = разведчик
+@TYPE:gen.Scout = разведчика
+@TYPE:dat.Scout = разведчику
+@TYPE:acc.Scout = разведчика
+@TYPE:ins.Scout = разведчиком
+@TYPE:prep.Scout = разведчике
+@TYPE:acc-m.Scout = некоего разведчика
+@TYPES.Scout = разведчики
+@TYPES:gen.Scout = разведчиков
+@TYPES:dat.Scout = разведчикам
+@TYPES:ins.Scout = разведчиками
+@GENDER.Siege Tower = f
+@TYPE.Siege Tower = осадная башня
+@TYPE:gen.Siege Tower = осадной башни
+@TYPE:dat.Siege Tower = осадной башне
+@TYPE:acc.Siege Tower = осадную башню
+@TYPE:ins.Siege Tower = осадной башней
+@TYPE:prep.Siege Tower = осадной башне
+@TYPES.Siege Tower = осадные башни
+@TYPES:gen.Siege Tower = осадных башен
+@TYPES:dat.Siege Tower = осадным башням
+@TYPES:ins.Siege Tower = осадными башнями
+@GENDER.Siege Tower Open = f
+@TYPE.Siege Tower Open = осадная башня
+@TYPE:gen.Siege Tower Open = осадной башни
+@TYPE:dat.Siege Tower Open = осадной башне
+@TYPE:acc.Siege Tower Open = осадную башню
+@TYPE:ins.Siege Tower Open = осадной башней
+@TYPE:prep.Siege Tower Open = осадной башне
+@TYPES.Siege Tower Open = осадные башни
+@TYPES:gen.Siege Tower Open = осадных башен
+@TYPES:dat.Siege Tower Open = осадным башням
+@TYPES:ins.Siege Tower Open = осадными башнями
+@GENDER.Spearman = m
+@TYPE.Spearman = копейщик
+@TYPE:gen.Spearman = копейщика
+@TYPE:dat.Spearman = копейщику
+@TYPE:acc.Spearman = копейщика
+@TYPE:ins.Spearman = копейщиком
+@TYPE:prep.Spearman = копейщике
+@TYPE:acc-m.Spearman = некоего копейщика
+@TYPES.Spearman = копейщики
+@TYPES:gen.Spearman = копейщиков
+@TYPES:dat.Spearman = копейщикам
+@TYPES:ins.Spearman = копейщиками
+@GENDER.Spy = m
+@TYPE.Spy = шпион
+@TYPE:gen.Spy = шпиона
+@TYPE:dat.Spy = шпиону
+@TYPE:acc.Spy = шпиона
+@TYPE:ins.Spy = шпионом
+@TYPE:prep.Spy = шпионе
+@TYPE:acc-m.Spy = некоего шпиона
+@TYPES.Spy = шпионы
+@TYPES:gen.Spy = шпионов
+@TYPES:dat.Spy = шпионам
+@TYPES:ins.Spy = шпионами
+@GENDER.Stone Elemental Large = m
+@TYPE.Stone Elemental Large = каменный элементаль
+@TYPE:gen.Stone Elemental Large = каменного элементаля
+@TYPE:dat.Stone Elemental Large = каменному элементалю
+@TYPE:acc.Stone Elemental Large = каменного элементаля
+@TYPE:ins.Stone Elemental Large = каменным элементалем
+@TYPE:prep.Stone Elemental Large = каменном элементале
+@TYPE:acc-m.Stone Elemental Large = некоего каменного элементаля
+@TYPES.Stone Elemental Large = каменные элементали
+@TYPES:gen.Stone Elemental Large = каменных элементалей
+@TYPES:dat.Stone Elemental Large = каменным элементалям
+@TYPES:ins.Stone Elemental Large = каменными элементалями
+@GENDER.Succubus = m
+@TYPE.Succubus = суккуб
+@TYPE:gen.Succubus = суккуба
+@TYPE:dat.Succubus = суккубу
+@TYPE:acc.Succubus = суккуба
+@TYPE:ins.Succubus = суккубом
+@TYPE:prep.Succubus = суккубе
+@TYPE:acc-m.Succubus = некоего суккуба
+@TYPES.Succubus = суккубы
+@TYPES:gen.Succubus = суккубов
+@TYPES:dat.Succubus = суккубам
+@TYPES:ins.Succubus = суккубами
+@GENDER.Supply Wagon = f
+@TYPE.Supply Wagon = обозная телега
+@TYPE:gen.Supply Wagon = обозной телеги
+@TYPE:dat.Supply Wagon = обозной телеге
+@TYPE:acc.Supply Wagon = обозную телегу
+@TYPE:ins.Supply Wagon = обозной телегой
+@TYPE:prep.Supply Wagon = обозной телеге
+@TYPES.Supply Wagon = обозные телеги
+@TYPES:gen.Supply Wagon = обозных телег
+@TYPES:dat.Supply Wagon = обозным телегам
+@TYPES:ins.Supply Wagon = обозными телегами
+@GENDER.Trebuchet = m
+@TYPE.Trebuchet = требушет
+@TYPE:gen.Trebuchet = требушета
+@TYPE:dat.Trebuchet = требушету
+@TYPE:ins.Trebuchet = требушетом
+@TYPE:prep.Trebuchet = требушете
+@TYPE:acc-m.Trebuchet = некий требушет
+@TYPES.Trebuchet = требушеты
+@TYPES:gen.Trebuchet = требушетов
+@TYPES:dat.Trebuchet = требушетам
+@TYPES:ins.Trebuchet = требушетами
+@GENDER.Trebuchet Limbered = m
+@TYPE.Trebuchet Limbered = требушет
+@TYPE:gen.Trebuchet Limbered = требушета
+@TYPE:dat.Trebuchet Limbered = требушету
+@TYPE:ins.Trebuchet Limbered = требушетом
+@TYPE:prep.Trebuchet Limbered = требушете
+@TYPE:acc-m.Trebuchet Limbered = некий требушет
+@TYPES.Trebuchet Limbered = требушеты
+@TYPES:gen.Trebuchet Limbered = требушетов
+@TYPES:dat.Trebuchet Limbered = требушетам
+@TYPES:ins.Trebuchet Limbered = требушетами
+@GENDER.Trebuchet Constructing = m
+@TYPE.Trebuchet Constructing = требушет
+@TYPE:gen.Trebuchet Constructing = требушета
+@TYPE:dat.Trebuchet Constructing = требушету
+@TYPE:ins.Trebuchet Constructing = требушетом
+@TYPE:prep.Trebuchet Constructing = требушете
+@TYPE:acc-m.Trebuchet Constructing = некий требушет
+@TYPES.Trebuchet Constructing = требушеты
+@TYPES:gen.Trebuchet Constructing = требушетов
+@TYPES:dat.Trebuchet Constructing = требушетам
+@TYPES:ins.Trebuchet Constructing = требушетами
+@GENDER.Rocket Launcher = f
+@TYPE.Rocket Launcher = ракетница
+@TYPE:gen.Rocket Launcher = ракетницы
+@TYPE:dat.Rocket Launcher = ракетнице
+@TYPE:acc.Rocket Launcher = ракетницу
+@TYPE:ins.Rocket Launcher = ракетницей
+@TYPE:prep.Rocket Launcher = ракетнице
+@TYPES.Rocket Launcher = ракетницы
+@TYPES:gen.Rocket Launcher = ракетниц
+@TYPES:dat.Rocket Launcher = ракетницам
+@TYPES:ins.Rocket Launcher = ракетницами
+@GENDER.Rocket Launcher Limbered = f
+@TYPE.Rocket Launcher Limbered = ракетница
+@TYPE:gen.Rocket Launcher Limbered = ракетницы
+@TYPE:dat.Rocket Launcher Limbered = ракетнице
+@TYPE:acc.Rocket Launcher Limbered = ракетницу
+@TYPE:ins.Rocket Launcher Limbered = ракетницей
+@TYPE:prep.Rocket Launcher Limbered = ракетнице
+@TYPES.Rocket Launcher Limbered = ракетницы
+@TYPES:gen.Rocket Launcher Limbered = ракетниц
+@TYPES:dat.Rocket Launcher Limbered = ракетницам
+@TYPES:ins.Rocket Launcher Limbered = ракетницами
+@GENDER.Undead Legion = m
+@TYPE.Undead Legion = легион нежити
+@TYPE:gen.Undead Legion = легиона нежити
+@TYPE:dat.Undead Legion = легиону нежити
+@TYPE:ins.Undead Legion = легионом нежити
+@TYPE:prep.Undead Legion = легионе нежити
+@TYPE:acc-m.Undead Legion = некий легион нежити
+@TYPES.Undead Legion = легионы нежити
+@TYPES:gen.Undead Legion = легионов нежити
+@TYPES:dat.Undead Legion = легионам нежити
+@TYPES:ins.Undead Legion = легионами нежити
+@GENDER.Risen Undead Legion = m
+@TYPE.Risen Undead Legion = легион нежити
+@TYPE:gen.Risen Undead Legion = легиона нежити
+@TYPE:dat.Risen Undead Legion = легиону нежити
+@TYPE:ins.Risen Undead Legion = легионом нежити
+@TYPE:prep.Risen Undead Legion = легионе нежити
+@TYPE:acc-m.Risen Undead Legion = некий легион нежити
+@TYPES.Risen Undead Legion = легионы нежити
+@TYPES:gen.Risen Undead Legion = легионов нежити
+@TYPES:dat.Risen Undead Legion = легионам нежити
+@TYPES:ins.Risen Undead Legion = легионами нежити
+@GENDER.Vandavar = m
+@TYPE.Vandavar = вандаварский варвар
+@TYPE:gen.Vandavar = вандаварского варвара
+@TYPE:dat.Vandavar = вандаварскому варвару
+@TYPE:acc.Vandavar = вандаварского варвара
+@TYPE:ins.Vandavar = вандаварским варваром
+@TYPE:prep.Vandavar = вандаварском варваре
+@TYPE:acc-m.Vandavar = некоего вандаварского варвара
+@TYPES.Vandavar = вандаварские варвары
+@TYPES:gen.Vandavar = вандаварских варваров
+@TYPES:dat.Vandavar = вандаварским варварам
+@TYPES:ins.Vandavar = вандаварскими варварами
+@GENDER.War Elephant = m
+@TYPE.War Elephant = имперский боевой слон
+@TYPE:gen.War Elephant = имперского боевого слона
+@TYPE:dat.War Elephant = имперскому боевому слону
+@TYPE:acc.War Elephant = имперского боевого слона
+@TYPE:ins.War Elephant = имперским боевым слоном
+@TYPE:prep.War Elephant = имперском боевом слоне
+@TYPE:acc-m.War Elephant = некоего имперского боевого слона
+@TYPES.War Elephant = имперские боевые слоны
+@TYPES:gen.War Elephant = имперских боевых слонов
+@TYPES:dat.War Elephant = имперским боевым слонам
+@TYPES:ins.War Elephant = имперскими боевыми слонами
+@GENDER.Wood Elemental = m
+@TYPE.Wood Elemental = древесный элементаль
+@TYPE:gen.Wood Elemental = древесного элементаля
+@TYPE:dat.Wood Elemental = древесному элементалю
+@TYPE:acc.Wood Elemental = древесного элементаля
+@TYPE:ins.Wood Elemental = древесным элементалем
+@TYPE:prep.Wood Elemental = древесном элементале
+@TYPE:acc-m.Wood Elemental = некоего древесного элементаля
+@TYPES.Wood Elemental = древесные элементали
+@TYPES:gen.Wood Elemental = древесных элементалей
+@TYPES:dat.Wood Elemental = древесным элементалям
+@TYPES:ins.Wood Elemental = древесными элементалями
+# постройки, только для сообщений
+@TYPE.Arcanum = арканум
+@TYPES.Arcanum = арканумы
+@TYPE.Armoury = оружейная
+@TYPES.Armoury = оружейные
+@TYPE.Bank = банк
+@TYPES.Bank = банки
+@TYPE.Barbarian Generator = стан варваров
+@TYPES.Barbarian Generator = станы варваров
+@TYPE.Barbarian Hut = хижина варваров
+@TYPES.Barbarian Hut = хижины варваров
+@TYPE.Barbarian Settlement = варварское поселение
+@TYPES.Barbarian Settlement = варварские поселения
+@TYPE.Barbarian Spawning Post = стан варваров
+@TYPES.Barbarian Spawning Post = станы варваров
+@TYPE.Barracks Stone = казарма
+@TYPES.Barracks Stone = казармы
+@TYPE.Barren Farm = засушливая ферма
+@TYPES.Barren Farm = засушливые фермы
+@TYPE.Blacksmith = кузница
+@TYPES.Blacksmith = кузницы
+@TYPE.Broken Supply Wagon = разбитая обозная телега
+@TYPES.Broken Supply Wagon = разбитые обозные телеги
+@TYPE.Cathedral Stone = собор
+@TYPES.Cathedral Stone = соборы
+@TYPE.Celestial Gatehouse Open = имперские ворота
+@TYPES.Celestial Gatehouse Open = имперские ворота
+@TYPE.Celestial Tower = имперская башня
+@TYPES.Celestial Tower = имперские башни
+@TYPE.Celestial Tower Corner In = имперская угловая башня
+@TYPES.Celestial Tower Corner In = имперские угловые башни
+@TYPE.Celestial Tower Corner Out = имперская угловая башня
+@TYPES.Celestial Tower Corner Out = имперские угловые башни
+@TYPE.Church Stone = церковь
+@TYPES.Church Stone = церкви
+@TYPE.City Houses = городские дома
+@TYPES.City Houses = городские дома
+@TYPE.Dock Wood = верфь
+@TYPES.Dock Wood = верфи
+@TYPE.Farm Wood = ферма
+@TYPES.Farm Wood = фермы
+@TYPE.Fertile Farm = плодородная ферма
+@TYPES.Fertile Farm = плодородные фермы
+@TYPE.Fortified Village = укреплённая деревня
+@TYPES.Fortified Village = укреплённые деревни
+@TYPE.Fountain = фонтан
+@TYPES.Fountain = фонтаны
+@TYPE.Guildhall Stone = дом гильдий
+@TYPES.Guildhall Stone = дома гильдий
+@TYPE.Hall Of Warriors = зал воинов
+@TYPES.Hall Of Warriors = залы воинов
+@TYPE.Hall of Warriors = зал воинов
+@TYPES.Hall of Warriors = залы воинов
+@TYPE.Henge Archblock = хендж
+@TYPES.Henge Archblock = хенджи
+@TYPE.Henge Destroyed = разрушенный хендж
+@TYPES.Henge Destroyed = разрушенные хенджи
+@TYPE.Market Stall1 = рыночный прилавок
+@TYPES.Market Stall1 = рыночные прилавки
+@TYPE.Market Stall2 = рыночный прилавок
+@TYPES.Market Stall2 = рыночные прилавки
+@TYPE.Market Stall3 = рыночный прилавок
+@TYPES.Market Stall3 = рыночные прилавки
+@TYPE.Maypole = майское дерево
+@TYPES.Maypole = майские деревья
+@TYPE.Michael Statue = статуя Архангела
+@TYPES.Michael Statue = статуи Архангела
+@TYPE.Monastery = монастырь
+@TYPES.Monastery = монастыри
+@TYPE.New City = новый город
+@TYPES.New City = новые города
+@TYPE.Observation Point = наблюдательный пункт
+@TYPES.Observation Point = наблюдательные пункты
+@TYPE.Observatory = обсерватория
+@TYPES.Observatory = обсерватории
+@TYPE.Ruins = развалины
+@TYPES.Ruins = развалины
+@TYPE.Rural Tavern = сельская таверна
+@TYPES.Rural Tavern = сельские таверны
+@TYPE.Sawmill = лесопилка
+@TYPES.Sawmill = лесопилки
+@TYPE.Scriptorium = скрипторий
+@TYPES.Scriptorium = скриптории
+@TYPE.Shop Stone = лавка
+@TYPES.Shop Stone = лавки
+@TYPE.Signpost = указатель
+@TYPES.Signpost = указатели
+@TYPE.Stables = конюшня
+@TYPES.Stables = конюшни
+@TYPE.Standard Farm = обычная ферма
+@TYPES.Standard Farm = обычные фермы
+@TYPE.Stockade Gatehouse = ворота частокола
+@TYPES.Stockade Gatehouse = ворота частокола
+@TYPE.Stockade Gatehouse Closed = ворота частокола
+@TYPES.Stockade Gatehouse Closed = ворота частокола
+@TYPE.Stone Blocks = каменные глыбы
+@TYPES.Stone Blocks = каменные глыбы
+@TYPE.Tavern Wood = таверна
+@TYPES.Tavern Wood = таверны
+@TYPE.Technological Gatehouse Closed = ворота Возрождения
+@TYPES.Technological Gatehouse Closed = ворота Возрождения
+@TYPE.Technological Gatehouse Open = ворота Возрождения
+@TYPES.Technological Gatehouse Open = ворота Возрождения
+@TYPE.Technological Tower Stone = башня Возрождения
+@TYPES.Technological Tower Stone = башни Возрождения
+@TYPE.Technological Tower Stone Corner In = угловая башня Возрождения
+@TYPES.Technological Tower Stone Corner In = угловые башни Возрождения
+@TYPE.Technological Tower Stone Corner Out = угловая башня Возрождения
+@TYPES.Technological Tower Stone Corner Out = угловые башни Возрождения
+@TYPE.Training Dummy = учебное чучело
+@TYPES.Training Dummy = учебные чучела
+@TYPE.Unaligned Gatehouse Closed = ворота
+@TYPES.Unaligned Gatehouse Closed = ворота
+@TYPE.Unaligned Gatehouse Open = ворота
+@TYPES.Unaligned Gatehouse Open = ворота
+@TYPE.Unaligned Tower Stone = башня
+@TYPES.Unaligned Tower Stone = башни
+@TYPE.Unaligned Tower Stone Corner In = угловая башня
+@TYPES.Unaligned Tower Stone Corner In = угловые башни
+@TYPE.Unaligned Tower Stone Corner Out = угловая башня
+@TYPES.Unaligned Tower Stone Corner Out = угловые башни
+@TYPE.University = университет
+@TYPES.University = университеты
+@TYPE.Warehouse Stone = склад
+@TYPES.Warehouse Stone = склады
+@TYPE.Watch Tower = сторожевая башня
+@TYPES.Watch Tower = сторожевые башни
+@TYPE.Wickerman = плетёный человек
+@TYPES.Wickerman = плетёные люди
+@TYPE.Windmill = мельница
+@TYPES.Windmill = мельницы
+
+# ---------------------------------------------------------------- прилагательные погоды: какой (день, полдень), каким (утром, днём), какой (ночью)
+@ЯСНЫЙ.hotnight = душный | знойный | удушливый | безветренный | жаркий
+@ЯСНЫМ.hotnight = душным | знойным | удушливым | безветренным | жарким
+@ЯСНОЙ.hotnight = душной | знойной | удушливой | безветренной | жаркой
+@ЯСНЫЙ.clearnight = ясный | звёздный | лунный | тихий | безоблачный
+@ЯСНЫМ.clearnight = ясным | звёздным | лунным | тихим | безоблачным
+@ЯСНОЙ.clearnight = ясной | звёздной | лунной | тихой | безоблачной
+@ЯСНЫЙ.clear = ясный | погожий | светлый | безоблачный | тихий
+@ЯСНЫМ.clear = ясным | погожим | светлым | безоблачным | тихим
+@ЯСНОЙ.clear = ясной | погожей | светлой | безоблачной | тихой
+@ЯСНЫЙ.cloudy = серый | пасмурный | хмурый | тусклый | сумрачный
+@ЯСНЫМ.cloudy = серым | пасмурным | хмурым | тусклым | сумрачным
+@ЯСНОЙ.cloudy = серой | пасмурной | хмурой | тусклой | сумрачной
+@ЯСНЫЙ.rain = дождливый | сырой | промозглый | ненастный | мокрый
+@ЯСНЫМ.rain = дождливым | сырым | промозглым | ненастным | мокрым
+@ЯСНОЙ.rain = дождливой | сырой | промозглой | ненастной | мокрой
+@ЯСНЫЙ.heavyrain = ненастный | непогожий | дождливый | слякотный
+@ЯСНЫМ.heavyrain = ненастным | непогожим | дождливым | слякотным
+@ЯСНОЙ.heavyrain = ненастной | непогожей | дождливой | слякотной
+@ЯСНЫЙ.storm = грозовой | бурный | ненастный | неистовый
+@ЯСНЫМ.storm = грозовым | бурным | ненастным | неистовым
+@ЯСНОЙ.storm = грозовой | бурной | ненастной | неистовой
+@ЯСНЫЙ.fog = туманный | мглистый | белёсый | непроглядный
+@ЯСНЫМ.fog = туманным | мглистым | белёсым | непроглядным
+@ЯСНОЙ.fog = туманной | мглистой | белёсой | непроглядной
+@ЯСНЫЙ.snow = снежный | морозный | белый | заснеженный
+@ЯСНЫМ.snow = снежным | морозным | белым | заснеженным
+@ЯСНОЙ.snow = снежной | морозной | белой | заснеженной
+@ЯСНЫЙ.blizzard = вьюжный | метельный | студёный | лютый
+@ЯСНЫМ.blizzard = вьюжным | метельным | студёным | лютым
+@ЯСНОЙ.blizzard = вьюжной | метельной | студёной | лютой
+@ЯСНЫЙ.heat = знойный | жаркий | душный | раскалённый
+@ЯСНЫМ.heat = знойным | жарким | душным | раскалённым
+@ЯСНОЙ.heat = знойной | жаркой | душной | раскалённой
+@ЯСНЫЙ.drought = засушливый | пыльный | знойный | сухой
+@ЯСНЫМ.drought = засушливым | пыльным | знойным | сухим
+@ЯСНОЙ.drought = засушливой | пыльной | знойной | сухой
+@ЯСНЫЙ = обычный | тихий | неприметный
+@ЯСНЫМ = обычным | тихим | неприметным
+@ЯСНОЙ = обычной | тихой | неприметной
+
+# (величина битвы; женский род: «закипела {БИТВА}», «сошлись в {БИТВЕ}»)
+@БИТВА.skirmish = короткая стычка | малая схватка | жаркая сшибка | кровавая стычка | быстрая схватка
+@БИТВЕ.skirmish = короткой стычке | малой схватке | жаркой сшибке | кровавой стычке | быстрой схватке
+@БИТВА.battle = упорная битва | жаркая схватка | жестокая сеча | кровавая битва | злая сеча
+@БИТВЕ.battle = упорной битве | жаркой схватке | жестокой сече | кровавой битве | злой сече
+@БИТВА.great = великая битва | страшная сеча | памятная битва | грозная битва | великая сеча
+@БИТВЕ.great = великой битве | страшной сече | памятной битве | грозной битве | великой сече
+@БИТВА.huge = величайшая битва тех лет | невиданная сеча | битва небывалой ярости | кровавейшая битва войны
+@БИТВЕ.huge = величайшей битве тех лет | невиданной сече | битве небывалой ярости | кровавейшей битве войны
+@БИТВА = битва
+@БИТВЕ = битве
+@УБИТЫМИ = убитыми | павшими
+
+# ---------------------------------------------------------------- календарь
+
+# (творительный: «ранней весной 1003 года»)
+@ВЕСНОЙ.spring = весной | ранней весной | поздней весной | в разгар весны
+@ВЕСНОЙ.summer = летом | в начале лета | на исходе лета | в разгар лета
+@ВЕСНОЙ.autumn = осенью | ранней осенью | поздней осенью | на исходе осени
+@ВЕСНОЙ.winter = зимой | в начале зимы | в разгар зимы | на исходе зимы
+@ВЕСНОЙ = в один из дней
+# (летом не «в лето 1003-е»: «в лето, летом» звучит нелепо)
+@В_ЛЕТО.summer = в год {YEAR}-й
+@В_ЛЕТО = в лето {YEAR}-е
+
+# (час и погода вместе: прилагательное согласовано с утром, полднем, ночью)
+@ЯСНЫМ_УТРОМ.dawn = {ЯСНЫМ} ранним утром | одним {ЯСНЫМ} ранним утром
+@ЯСНЫМ_УТРОМ.morning = {ЯСНЫМ} утром | одним {ЯСНЫМ} утром
+@ЯСНЫМ_УТРОМ.noon = в {ЯСНЫЙ} полдень | в один {ЯСНЫЙ} полдень
+@ЯСНЫМ_УТРОМ.afternoon = {ЯСНЫМ} днём | в {ЯСНЫЙ} послеполуденный час
+@ЯСНЫМ_УТРОМ.dusk = {ЯСНЫМ} вечером | одним {ЯСНЫМ} вечером
+@ЯСНЫМ_УТРОМ.night = {ЯСНОЙ} ночью | одной {ЯСНОЙ} ночью
+@ЯСНЫМ_УТРОМ = в {ЯСНЫЙ} день
+@ЯСНЫМ_ДНЁМ = {ЯСНЫМ} днём | в {ЯСНЫЙ} день | одним {ЯСНЫМ} днём
+@УТРОМ.dawn = на рассвете
+@УТРОМ.morning = утром
+@УТРОМ.noon = в полдень
+@УТРОМ.afternoon = после полудня
+@УТРОМ.dusk = вечером
+@УТРОМ.night = ночью
+@УТРОМ = в исходе
+
+@НА_РАССВЕТЕ.dawn = на рассвете | с первым светом | на заре | с первыми петухами | ещё до восхода солнца | в серый предутренний час
+@НА_РАССВЕТЕ.morning = утром | поутру | ещё до полудня | в утренний час | с самого утра
+@НА_РАССВЕТЕ.noon = в полдень | в полуденный час | около полудня | в самую середину дня | ровно в полдень
+@НА_РАССВЕТЕ.afternoon = после полудня | ближе к вечеру | на склоне дня | пополудни | в долгий послеполуденный час
+@НА_РАССВЕТЕ.dusk = вечером | в сумерках | на закате | на вечерней заре | с наступлением темноты | в час вечерни
+@НА_РАССВЕТЕ.night = ночью | глубокой ночью | под покровом темноты | в глухую ночную пору | под покровом ночи | в самую полночь
+@НА_РАССВЕТЕ = в тот день
+
+@ПОД_НЕБОМ.clearnight = под звёздами | под звёздным небом | при свете луны | при полной тишине в небесах | под безоблачным небом
+@ПОД_НЕБОМ.hotnight = в душной темноте | в ночном зное | в тяжёлом, знойном воздухе | без единого дуновения ветра | под жарким беззвёздным небом
+@ПОД_НЕБОМ.clear = под ясным небом | в ясную погоду | в добрую погоду | под безоблачным небом | в прозрачном воздухе
+@ПОД_НЕБОМ.cloudy = под серым небом | под тяжёлыми тучами | под свинцовым небом | в пасмурную погоду | под низкими облаками
+@ПОД_НЕБОМ.rain = под дождём | под холодной моросью | под плачущим небом | под мерным дождём | в сырую погоду
+@ПОД_НЕБОМ.heavyrain = под проливным дождём | в самый ливень | под хлещущим дождём | за сплошной стеной дождя | в потоках ливня
+@ПОД_НЕБОМ.storm = под раскаты грома | в самую бурю | под небом, расколотым молниями, | среди громов и молний | в разгар бури
+@ПОД_НЕБОМ.fog = в густом тумане | в белёсой мгле | в непроглядном тумане | под серым саваном тумана | в сыром тумане
+@ПОД_НЕБОМ.snow = под снегом | под падающим снегом | в снегопад | среди кружащих хлопьев | под белым небом
+@ПОД_НЕБОМ.blizzard = в воющую метель | в самый буран | в слепящей вьюге | под вой ветра и снега | в ледяную бурю
+@ПОД_НЕБОМ.heat = в палящий зной | под беспощадным солнцем | в удушливую жару | под раскалённым небом | в нестерпимый зной
+@ПОД_НЕБОМ.drought = на иссохшей земле | в пыли великой засухи | под безжалостным солнцем | на растрескавшейся, жаждущей земле | в сухой зной
+@ПОД_НЕБОМ = под равнодушным небом
+
+# (придаточные сами заканчиваются запятой)
+@НАЧАЛО_ВОЙНЫ.outset = в самом начале войны | в первые дни войны | когда война была ещё молода, | едва началась война, | в первые часы войны | когда обнажились первые клинки, | на заре войны | пока чернила под объявлением войны ещё не просохли, | с первым кличем войны | когда война только разгоралась,
+@НАЧАЛО_ВОЙНЫ.early = в ранние дни войны | вскоре после начала войны | пока война была ещё внове, | в первую пору раздора | когда война ещё не вошла в полную силу, | в начале этой распри | в юности войны | прежде чем война успела состариться, | когда ссора была ещё свежа, | пока мечи ещё не затупились,
+@НАЧАЛО_ВОЙНЫ.mid = в разгар войны | в срединные годы войны | когда распря затянулась, | в самой гуще войны | на полпути долгой войны | когда война ожесточила всех, | пока война бушевала, | в сердце войны | когда конца войне ещё не было видно, | в ходе войны
+@НАЧАЛО_ВОЙНЫ.late = на исходе долгой войны | в поздние дни войны | когда война уже состарилась, | когда все устали от войны, | под конец распри | в последние дни войны | когда война клонилась к концу, | после долгих лет войны | в сумерках войны | когда мечи уже иступились,
+
+# ---------------------------------------------------------------- бой
+
+# (только мужской род, единственное число и два слова: по ним книга находит их падежи, см. @PLAYER:gen.first-…)
+@UNKNOWN_SIDE = вольный народ | местный люд | лесной народ | горный народ | сельский люд | деревенский люд | простой люд | окрестный люд
+
+# (множественное число: с ними согласуются глаголы)
+@ВОИНЫ = воины | бойцы | ратники | ратные люди
+@ПОЛКИ = полки | дружины | рати | отряды
+@ПОЛКОВ = полков | дружин | ратей | отрядов
+@ВОИН = воин | боец | ратник
+@ВОИНА = воина | бойца | ратника
+@ВОИНОВ = воинов | бойцов | ратников
+@ВРАГ = враг | недруг | противник
+@ВРАГА = врага | недруга | противника
+@ВРАГОВ = врагов | недругов | противников
+@УБИТЫЙ = убитый | павший
+@УБИТОГО = убитого | павшего
+@УБИТЫХ = убитых | павших
+@СРАЗИЛИ = сразили | сокрушили | свалили | одолели
+@РАЗБИТЫ = разбиты | разгромлены | опрокинуты | отброшены | обращены в бегство
+@ПОБЕДИЛИ = победили | взяли верх | одержали победу | удержали поле
+@НЕЛЁГКАЯ = трудная | горькая | кровавая | дорогая | громкая | честная | гордая | суровая
+@ЖЕСТОКИЙ = жестокий | упорный | кровавый | яростный | беспощадный | отчаянный
+# (женский род: «завязалась {СХВАТКА}»)
+@СХВАТКА = схватка | битва | сеча
+@СХВАТКИ = схватки | битвы | сечи
+@ДОЛГО = долго | не один час | час за часом | без передышки | добрую часть дня | бесконечно долго
+@БЫСТРО = в мгновение ока | за несколько ударов сердца | быстрее, чем читают молитву | очень скоро | почти сразу | прежде, чем многие успели обнажить меч
+
+# (женский род: пол героя неизвестен, а легенда всегда «она»)
+@ЛЕГЕНДА = живая легенда | гроза врагов | слава этой войны
+@ЛЕГЕНДУ = живую легенду | грозу врагов | славу этой войны
+@ГОРДОСТЬ = гордость | слава | легенда | краса
+@ГОРДОСТЬ_КОГО = гордость | славу | легенду | красу
+
+# ---------------------------------------------------------------- поселения и набеги
+
+@НАЛЁТЧИКИ = налётчики | разбойники | грабители | мародёры | лихие люди
+@НАЛЁТЧИКОВ = налётчиков | разбойников | грабителей | мародёров | лихих людей
+@НАЛЁТЧИКАМ = налётчикам | разбойникам | грабителям | мародёрам | лихим людям
+@КРЕСТЬЯНЕ = крестьяне | селяне | пахари | землепашцы
+@КРЕСТЬЯН = крестьян | селян | пахарей | землепашцев
+@КРЕСТЬЯНАМ = крестьянам | селянам | пахарям | землепашцам
+@ПОСЕЛЕНЦЫ = поселенцы | переселенцы | строители | каменщики и плотники | зодчие
+@ВОЗВЕЛИ = возвели | поставили | заложили | построили | основали
+@СТЕНЫ = стены | укрепления | валы
+@СТЕН = стен | укреплений | валов
+@СТЕНАМ = стенам | укреплениям | валам
+
+# ---------------------------------------------------------------- мёртвые
+
+@ПЕСНИ = песни | барды | скальды | менестрели | сказители | старики | предания
+@СЛАВИЛИ = долго ещё славили | не забывали | помнили и годы спустя | хранили в памяти
+@ПРИШЛА_ВЕСТЬ = пришла весть | принёс гонец весть | разнеслась молва | привёз всадник недобрую весть
+
+# (после запятой, самостоятельным предложением: пол погибшего неизвестен)
+@CAUSE.cold = ибо мороз взял своё | и виной тому была лютая стужа | ибо стужа не знала жалости | и не меч тому причиной, а мороз | ибо зима сильнее любого меча | и до ближайшего костра оставалось совсем немного
+@CAUSE.heat = ибо воды не нашлось ни капли | и виной тому были зной и жажда | ибо солнце не щадило никого | и не меч тому причиной, а жажда | ибо колодцы давно пересохли | и последней была просьба о воде
+@CAUSE.drowned = ибо вода взяла своё | и виной тому была глубокая вода | ибо волны не возвращают добычи | и не меч тому причиной, а вода | и могилой стала пучина | ибо течение оказалось сильнее
+@CAUSE.ice = ибо лёд не выдержал | и виной тому был тонкий лёд | и чёрная вода сомкнулась | ибо лёд треснул в недобрый час | и не меч тому причиной, а лёд | и полынью скоро затянуло снова
+@CAUSE.fire = ибо огонь не знал пощады | и виной тому было пламя | и остался один лишь пепел | ибо от огня не нашлось спасения | и не меч тому причиной, а огонь | ибо ветер гнал пламя быстрее коня
+@CAUSE.lightning = ибо с неба ударила молния | и виной тому была молния | ибо небо само выбрало жертву | и не меч тому причиной, а молния | ибо гнев небес не знает промаха | и гром прокатился уже после
+@CAUSE.slain = и виной тому был удар {KILLER:gen} | ибо удар {KILLER:gen} пришёлся в цель | ибо не было спасения от ударов {KILLER:gen} | и последнее слово осталось за {KILLER:ins} | ибо сильнее оказались удары {KILLER:gen} | и записали эту смерть на счёт {KILLER:gen}
+@CAUSE.other = и случилось это {EXTRA} | и смерть пришла {EXTRA}
+
+# (причина словами сервера: в списках и в сообщениях, «Причина: мороз» и «гибель при …, от холода»)
+@EXTRA.fell = в бою
+@EXTRA.cold = от холода
+@EXTRA.heat = от жажды
+@EXTRA.drowned = в воде
+@EXTRA.ice = под проломленным льдом
+@EXTRA.fire = в огне
+@EXTRA.lightning = от удара молнии
+@EXTRA.slain = от удара {KILLER:gen}
+@EXTRA.drowned-under-the-ice = подо льдом
+@EXTRA.drowned-in-the-tide = в водах прилива
+@EXTRA.swept-away-by-the-river = в речном потоке
+@EXTRA.other = при неведомых обстоятельствах
+
+@ALL_OF_THEM = и всё то были {TYPES} | и были это сплошь {TYPES} | и все они были {TYPES:ins} | и все — {TYPES}
+@MOST_OF_THEM = и большинство из них — {TYPES} | и больше всего было среди них {TYPES:gen} | и почти все — {TYPES} | и чаще других гибли {TYPES} | и тяжелее всех пришлось {TYPES:dat}
+
+# ================================================================ предложения
+
+# ---- зачин ({DATE}): за ним сразу идёт предложение, без запятой; нужна запятая — она стоит в самом зачине
+
+[date.season.tod.weather]
+{ЯСНЫМ_УТРОМ} {ВЕСНОЙ} {YEAR} года
+{ВЕСНОЙ} {YEAR} года, {НА_РАССВЕТЕ}, {ПОД_НЕБОМ},
+{В_ЛЕТО}, {ВЕСНОЙ}, {НА_РАССВЕТЕ}, {ПОД_НЕБОМ},
+в {YEAR} году, {ВЕСНОЙ}, {ЯСНЫМ_УТРОМ},
+{НА_РАССВЕТЕ}, {ПОД_НЕБОМ}, {ВЕСНОЙ} {YEAR} года,
+{ЯСНЫМ_УТРОМ}, а было это {ВЕСНОЙ} {YEAR} года,
+{ВЕСНОЙ} {YEAR} года, {ЯСНЫМ_УТРОМ},
+{ПОД_НЕБОМ}, {НА_РАССВЕТЕ}, {ВЕСНОЙ} {YEAR} года,
+{ВЕСНОЙ} года {YEAR}-го, {НА_РАССВЕТЕ} и {ПОД_НЕБОМ},
+шёл {YEAR} год, и {ЯСНЫМ_УТРОМ}, {ВЕСНОЙ},
+{ВЕСНОЙ}, а год был {YEAR}-й, {НА_РАССВЕТЕ}, {ПОД_НЕБОМ},
+
+[date.season.tod]
+{ВЕСНОЙ} {YEAR} года, {НА_РАССВЕТЕ},
+{НА_РАССВЕТЕ}, {ВЕСНОЙ} {YEAR} года,
+{В_ЛЕТО}, {ВЕСНОЙ}, {НА_РАССВЕТЕ},
+в {YEAR} году, {ВЕСНОЙ}, {НА_РАССВЕТЕ},
+шёл {YEAR} год, и {ВЕСНОЙ}, {НА_РАССВЕТЕ},
+{НА_РАССВЕТЕ}, а было это {ВЕСНОЙ} {YEAR} года,
+{ВЕСНОЙ} года {YEAR}-го, {НА_РАССВЕТЕ},
+однажды {ВЕСНОЙ} {YEAR} года, {НА_РАССВЕТЕ},
+{ВЕСНОЙ}, а год был {YEAR}-й, {НА_РАССВЕТЕ},
+однажды {НА_РАССВЕТЕ}, {ВЕСНОЙ} {YEAR} года,
+
+[date.season.weather]
+{ВЕСНОЙ} {YEAR} года, {ПОД_НЕБОМ},
+{ЯСНЫМ_ДНЁМ}, {ВЕСНОЙ} {YEAR} года,
+{В_ЛЕТО}, {ВЕСНОЙ}, {ПОД_НЕБОМ},
+в {YEAR} году, {ВЕСНОЙ}, {ЯСНЫМ_ДНЁМ},
+{ПОД_НЕБОМ}, {ВЕСНОЙ} {YEAR} года,
+шёл {YEAR} год, и {ЯСНЫМ_ДНЁМ}, {ВЕСНОЙ},
+{ВЕСНОЙ} {YEAR} года, {ЯСНЫМ_ДНЁМ},
+{ВЕСНОЙ} года {YEAR}-го, {ПОД_НЕБОМ},
+{ЯСНЫМ_ДНЁМ}, а было это {ВЕСНОЙ} {YEAR} года,
+{ВЕСНОЙ}, а год был {YEAR}-й, {ПОД_НЕБОМ},
+
+[date.season]
+{ВЕСНОЙ} {YEAR} года
+{В_ЛЕТО}, {ВЕСНОЙ},
+в {YEAR} году, {ВЕСНОЙ},
+шёл {YEAR} год, и {ВЕСНОЙ}
+однажды {ВЕСНОЙ} {YEAR} года
+{ВЕСНОЙ} года {YEAR}-го
+{ВЕСНОЙ}, а год был {YEAR}-й,
+в один из дней {YEAR} года, {ВЕСНОЙ},
+было это {ВЕСНОЙ} {YEAR} года:
+{ВЕСНОЙ} того же {YEAR} года
+
+[date.day.tod.weather]
+на {DAY} день, {НА_РАССВЕТЕ}, {ПОД_НЕБОМ},
+на {DAY} день войны, {ЯСНЫМ_УТРОМ},
+{ЯСНЫМ_УТРОМ}, на {DAY} день войны,
+{НА_РАССВЕТЕ}, на {DAY} день, {ПОД_НЕБОМ},
+шёл {DAY} день войны, и {ЯСНЫМ_УТРОМ}
+{ПОД_НЕБОМ}, {НА_РАССВЕТЕ}, на {DAY} день войны,
+на {DAY} день, {ЯСНЫМ_УТРОМ},
+в день {DAY}, {НА_РАССВЕТЕ} и {ПОД_НЕБОМ},
+шёл {DAY} день войны, и {НА_РАССВЕТЕ}, {ПОД_НЕБОМ},
+{ЯСНЫМ_УТРОМ}, на {DAY} день этой распри,
+
+[date.day.tod]
+на {DAY} день, {НА_РАССВЕТЕ},
+{НА_РАССВЕТЕ}, на {DAY} день войны,
+шёл {DAY} день войны, и {НА_РАССВЕТЕ}
+на {DAY} день, по счёту летописцев, {НА_РАССВЕТЕ},
+в день {DAY}, {НА_РАССВЕТЕ},
+на {DAY} день войны, {НА_РАССВЕТЕ},
+{УТРОМ} {DAY:gen} дня войны
+на {DAY} день этой распри, {НА_РАССВЕТЕ},
+{НА_РАССВЕТЕ}, а шёл уже {DAY} день войны,
+{НА_РАССВЕТЕ}, на {DAY} день этой распри,
+
+[date.weather]
+{НАЧАЛО_ВОЙНЫ}, {ПОД_НЕБОМ},
+{НАЧАЛО_ВОЙНЫ}, {ЯСНЫМ_ДНЁМ},
+{ЯСНЫМ_ДНЁМ}, {НАЧАЛО_ВОЙНЫ},
+{ПОД_НЕБОМ}, {НАЧАЛО_ВОЙНЫ},
+{НАЧАЛО_ВОЙНЫ}, однажды {ПОД_НЕБОМ},
+{НАЧАЛО_ВОЙНЫ}, в день, как на грех {ЯСНЫЙ},
+{НАЧАЛО_ВОЙНЫ}, одним {ЯСНЫМ} днём, каких было немало,
+{НАЧАЛО_ВОЙНЫ}, вновь {ПОД_НЕБОМ},
+{НАЧАЛО_ВОЙНЫ}, а день выдался {ЯСНЫЙ},
+выдался {ЯСНЫЙ} день, и {НАЧАЛО_ВОЙНЫ}
+
+[date.war]
+{НАЧАЛО_ВОЙНЫ}
+
+# ---- битвы, осады, набеги (в siege.open сторон может быть и одна)
+
+[battle.open]
+{DATE} сошлись {PLACE:при} {ПОЛКИ} {SIDES:gen}, и закипела {БИТВА}.
+{DATE} {PLACE:при} скрестили мечи {ВОИНЫ} {SIDES:gen}.
+{DATE} зазвенела {PLACE:при} сталь: {ВОИНЫ} {SIDES:gen} бились насмерть.
+{DATE} разгорелась {PLACE:при} {БИТВА} между {SIDES:ins}.
+{DATE} {ПОЛКИ} {SIDES:gen} встретились {PLACE:при} в {БИТВЕ}.
+{DATE} докатилась война и до этих мест: {PLACE:при} сошлись {ПОЛКИ} {SIDES:gen}.
+{DATE} пролилась {PLACE:при} кровь, ибо не было мира между {SIDES:ins}.
+{DATE} искали друг друга {ПОЛКИ} {SIDES:gen} и нашли {PLACE:при}.
+{DATE} дрогнула {PLACE:при} земля под поступью {ПОЛКОВ} {SIDES:gen}.
+{DATE} давний спор между {SIDES:ins} решали {PLACE:при} мечом, а не словом.
+{DATE} поднялись {PLACE:при} знамёна {SIDES:gen}, и никто не повернул назад.
+{DATE} стало {PLACE:при} тесно от копий: {ПОЛКИ} {SIDES:gen} сошлись в {БИТВЕ}.
+
+[battle.open.one]
+{DATE} приняли {PLACE:при} бой {ПОЛКИ} {SIDES:gen}.
+{DATE} {ВОИНЫ} {SIDES:gen} обнажили {PLACE:при} мечи.
+{DATE} завязалась {PLACE:при} {БИТВА}, и в самой гуще были {ВОИНЫ} {SIDES:gen}.
+{DATE} столкнулись {PLACE:при} с врагом {ВОИНЫ} {SIDES:gen}.
+{DATE} разнёсся {PLACE:при} боевой клич {SIDES:gen}.
+{DATE} встретило {PLACE:при} упорный отпор войско {SIDES:gen}.
+{DATE} взялись {PLACE:при} за оружие {ВОИНЫ} {SIDES:gen}.
+{DATE} храбро бились {PLACE:при} {ПОЛКИ} {SIDES:gen}.
+{DATE} выпала {PLACE:при} на долю {SIDES:gen} {БИТВА}.
+{DATE} стоял {PLACE:при} шум сечи, и не последними были в ней {ВОИНЫ} {SIDES:gen}.
+
+[siege.open]
+{DATE} пошли {PLACE:при} на приступ, и под стенами бились {ВОИНЫ} {SIDES:gen}.
+{DATE} началась осада {PLACE:чего}, и {ВОИНЫ} {SIDES:gen} бились за каждый камень.
+{DATE} война подступила к {СТЕНАМ} {PLACE:чего}, и {ПОЛКИ} {SIDES:gen} стояли там насмерть.
+{DATE} вокруг {СТЕН} {PLACE:чего} закипел бой: рубились {ВОИНЫ} {SIDES:gen}.
+{DATE} {СТЕНЫ} {PLACE:чего} гудели от ударов, и не знали покоя {ВОИНЫ} {SIDES:gen}.
+{DATE} сомкнулось {PLACE:у} кольцо осады, и {ПОЛКИ} {SIDES:gen} не уступали ни шагу.
+{DATE} {СТЕНЫ} {PLACE:чего} не раз переходили из рук в руки, и щедро платили за них {ВОИНЫ} {SIDES:gen}.
+{DATE} улицы {PLACE:чего} стали полем брани для {SIDES:gen}.
+{DATE} приставили {PLACE:при} к стенам лестницы, и {ВОИНЫ} {SIDES:gen} бились за каждый зубец.
+{DATE} выпало {СТЕНАМ} {PLACE:чего} суровое испытание: у их подножия рубились {ВОИНЫ} {SIDES:gen}.
+{DATE} затаили дыхание жители {PLACE:чего}, пока {ВОИНЫ} {SIDES:gen} рубились меж домов.
+
+[raid.open]
+{DATE} обрушились {PLACE:при} {НАЛЁТЧИКИ} на поля и {КРЕСТЬЯН} {VICTIM:gen}.
+{DATE} случился {PLACE:при} набег, и расплатились за него {КРЕСТЬЯНЕ} {VICTIM:gen}.
+{DATE} нагрянули {PLACE:при} {НАЛЁТЧИКИ}, и {КРЕСТЬЯНЕ} {VICTIM:gen} бежали кто куда.
+{DATE} поля {VICTIM:gen} {PLACE:при} достались на поживу {НАЛЁТЧИКАМ}.
+{DATE} пришёл {PLACE:при} страх к {КРЕСТЬЯНАМ} {VICTIM:gen}, а принесли его {НАЛЁТЧИКИ}.
+{DATE} {НАЛЁТЧИКИ} застали {PLACE:при} врасплох {КРЕСТЬЯН} {VICTIM:gen}.
+{DATE} занялось {PLACE:при} зарево: {НАЛЁТЧИКИ} уносили добро {VICTIM:gen}.
+{DATE} не убереглись {PLACE:при} от набега владения {VICTIM:gen}.
+{DATE} пришли {PLACE:при} {НАЛЁТЧИКИ} за чужим хлебом, и платить пришлось {КРЕСТЬЯНАМ} {VICTIM:gen}.
+{DATE} взялись {PLACE:при} за вилы {КРЕСТЬЯНЕ} {VICTIM:gen}, да поздно: {НАЛЁТЧИКИ} были уже во дворах.
+
+[raid.open.plain]
+{DATE} нагрянули {PLACE:при} {НАЛЁТЧИКИ}.
+{DATE} случился {PLACE:при} набег.
+{DATE} хозяйничали {PLACE:при} {НАЛЁТЧИКИ}.
+{DATE} вытоптали {PLACE:при} поля {НАЛЁТЧИКИ}.
+{DATE} нарушили {PLACE:при} мир {НАЛЁТЧИКИ}.
+{DATE} видели {PLACE:при} {НАЛЁТЧИКОВ}.
+{DATE} узнали {PLACE:при}, каково встречать {НАЛЁТЧИКОВ}.
+{DATE} потянуло {PLACE:при} дымом: пришли {НАЛЁТЧИКИ}.
+{DATE} недосчитались {PLACE:при} после набега скота и хлеба.
+{DATE} застучали {PLACE:при} чужие копыта, и мирной жизни пришёл конец.
+
+# ---- велико ли было дело (не меньше трёх)
+
+[size.skirmish]
+То была лишь стычка: от силы {COUNT:воин}.
+Сошлось там не больше {COUNT:воин-gen}.
+Дело было малое: всего {COUNT:воин}.
+Немногие бились там — самое большее {COUNT}.
+На всё поле {COUNT:воин}, не больше.
+Летописцы насчитали там {COUNT:воин-acc}, не больше.
+Всем хватило бы одного костра: было их не больше {COUNT:gen}.
+Бойцов можно было счесть по пальцам: {COUNT}.
+Невелика была рать: {COUNT:воин} на всё поле.
+Большой славы там не искали: билось не более {COUNT:gen}.
+
+[size.battle]
+Вышло на поле около {COUNT:воин-gen}.
+Бой вобрал в себя {COUNT:воин-acc}.
+В самый разгар билось там около {COUNT:воин-gen}.
+Всего их было около {COUNT:gen}.
+Летописцы насчитали там {COUNT:воин-acc}.
+С оружием в руках стояло там около {COUNT:воин-gen}.
+{СХВАТКА} вышла жаркой: до {COUNT:воин-gen} в строю.
+Числом их было до {COUNT:воин-gen}.
+Кто считал, тот насчитал {COUNT:воин-acc}.
+Рубилось там, если верить летописцам, до {COUNT:воин-gen}.
+
+[size.great]
+То была великая битва: {COUNT:воин} в самый её разгар.
+В разгар боя сражалось там до {COUNT:воин-gen}.
+Большая рать собралась там: {COUNT:воин}.
+Тесно было полю: оно приняло {COUNT:воин-acc}.
+От края до края стояли на поле {ВОИНЫ}, числом до {COUNT:gen}.
+Дело было нешуточное: {COUNT:воин} в бою разом.
+Бой разрастался, пока не вобрал в себя {COUNT:воин-acc}.
+Немного было в те годы битв больше этой: {COUNT:воин} в строю.
+Летописец дважды сбился со счёта, но записал: {COUNT:воин}.
+Сила сошлась там немалая, до {COUNT:воин-gen}.
+
+[size.huge]
+Мало кто видел подобное: {COUNT:воин} в одной сече.
+Несметная сила сошлась там, до {COUNT:воин-gen}.
+Старики не помнили такого многолюдства: {COUNT:воин}.
+Не видала ещё та земля такой рати: {COUNT:воин}.
+В разгар сечи билось там до {COUNT:воин-gen}, и земля стонала под ними.
+Битва та достойна преданий: {COUNT:воин} на одном поле.
+Никогда прежде не сходилось там столько народу: {COUNT:воин}.
+Сеча поглотила {COUNT:воин-acc}.
+Величайшей битвой тех лет зовут её летописцы: {COUNT:воин} в строю.
+Воронам хватило бы и половины, а было там до {COUNT:воин-gen}.
+
+[strength]
+Перевес был у {MORE:gen}: {MORE_N} против {FEWER_N:gen}.
+За {MORE:acc} вышло на поле до {MORE_N:воин-gen}, за {FEWER:acc} — не больше {FEWER_N:gen}.
+{FEWER:dat} пришлось туго: {FEWER_N} против {MORE_N:gen}.
+У {MORE:gen} — {MORE_N:воин}, у {FEWER:gen} — лишь {FEWER_N}.
+Силы были неравны: {MORE_N:воин} у {MORE:gen} против {FEWER_N:gen} у {FEWER:gen}.
+Удача любит больших числом, а числом сильнее было войско {MORE:gen}: {MORE_N} против {FEWER_N:gen}.
+Войско {FEWER:gen} вывело в поле всего {FEWER_N:воин-acc}, войско {MORE:gen} — {MORE_N:acc}.
+Невелико было войско {FEWER:gen}: {FEWER_N} против {MORE_N:gen}.
+{MORE:dat} не было нужды считать копья: {MORE_N} против {FEWER_N:gen}.
+Тут призадумались бы и храбрецы: у {FEWER:gen} — {FEWER_N:воин}, у {MORE:gen} — {MORE_N}.
+
+# ---- погода в бою
+
+[weather.fight.clear]
+Солнце светило на побоище, будто ничего не случилось.
+Небо оставалось ясным и светлым над {УБИТЫМИ}.
+Для столь мрачного дела погода была слишком хороша.
+Солнце играло на шлемах и клинках.
+В чистом воздухе крики разносились далеко.
+Ни одно облако не скрыло той {СХВАТКИ} от ока небес.
+Света хватало, и ни один удар не пропал из-за темноты.
+При ясном свете виден был каждый жестокий удар.
+Хороший день, чтобы умереть, говорили старые вояки.
+День был прекрасен, а дело — нет.
+
+[weather.fight.clearnight]
+Звёзды безучастно смотрели вниз.
+В лунном свете клинки вспыхивали серебром и тут же темнели.
+Ночь была ясной, но в каждой тени мог таиться враг.
+Под звёздами крики разносились на всю округу.
+Луна освещала бледные лица {УБИТЫХ}.
+По факелам было видно, где рубились злее всего.
+Холодные звёзды были единственными свидетелями.
+Лунный свет лежал на шлемах и копьях.
+Ночь была бы тиха, если бы не гром битвы.
+Прекрасная выдалась ночь для столь безобразного дела.
+
+[weather.fight.hotnight]
+Даже ночь не принесла прохлады.
+Тёплая тьма пропахла пылью и кровью.
+Ночного ветра ждали напрасно.
+{ВОИНЫ} обливались потом, словно в полдень.
+Жажда мучила их до самого утра.
+Ночной воздух висел над полем, горячий и тяжёлый.
+Камни ещё хранили дневной жар.
+В душной темноте бойцы между ударами хватали ртом воздух.
+Ночь оказалась не милосерднее дня.
+Звёзды едва мерцали сквозь марево и пыль.
+
+[weather.fight.cloudy]
+Серое небо низко висело над полем.
+Тучи нависли, словно надели траур заранее.
+Под свинцовым небом и лица были мрачны.
+Тяжёлые тучи так и не разошлись.
+В сером свете трудно было отличить своих от чужих.
+Тучи давили на поле, как крышка сундука.
+Тусклый свет лежал на лицах {УБИТЫХ}.
+Небеса хранили серое молчание.
+Под низкими облаками шум боя казался ещё громче.
+Серый был день, и дело было серое.
+
+[weather.fight.rain]
+Дождь превратил поле в грязь.
+Вода стекала со шлемов и мешалась с кровью.
+Земля раскисла, и многие поскользнулись навстречу смерти.
+Тетивы намокли и ослабли.
+Дождь смывал кровь в борозды.
+Промокнув до нитки, они бились дальше.
+Грязь хватала за сапоги на каждом шагу.
+Дождь лил, пока бились, и не перестал, когда хоронили.
+Щиты отяжелели от воды.
+Дождь падал равно на живых и на мёртвых.
+
+[weather.fight.heavyrain]
+Ливень хлестал так, что бились почти вслепую.
+Потоки воды катились по полю.
+Под ливнем поле стало болотом.
+Шум дождя заглушал стоны раненых.
+Рубились по колено в грязи, а небо всё не пустело.
+В такой ливень ни одна нога не знала верной опоры.
+Вода стояла в каждом следе копыта и в каждой ране.
+Ручьи поднимались на глазах.
+Знамёна обвисли мокрым тряпьём.
+Ливень хлестал всех без разбору.
+
+[weather.fight.storm]
+Гром заглушал звон стали.
+Молнии освещали побоище светом белым, как кость.
+Буря ярилась, словно и на небесах шла война.
+Каждая вспышка молнии открывала новые ужасы.
+От грома кони обезумели.
+Дождь и гром обрушились на бойцов разом.
+Многие сочли бурю знамением, но никто не знал, к чему оно.
+Ветер рвал знамёна и плащи.
+Молния ударила совсем рядом, и на миг все замерли.
+Небо ревело громче людей.
+
+[weather.fight.fog]
+В тумане свои и чужие были на одно лицо.
+Тени выступали из мглы, били и исчезали.
+Туман глотал крики умирающих.
+Много ударов пришлось в пустую мглу.
+Лучники стреляли по теням.
+Мгла скрыла поле от всех, кто смотрел издали.
+Никто не видел той {СХВАТКИ} целиком.
+Затерянные в тумане горстки людей вели каждая свою войну.
+Туман ещё долго не отпускал поле.
+Из серой мглы приходил враг, и в серую мглу уходили мёртвые.
+
+[weather.fight.snow]
+Снег ложился на поле, и белое становилось красным.
+Дыхание клубилось в холодном воздухе.
+Снег глушил звон оружия.
+Следы и кровь исчертили белое поле.
+Снег укрывал {УБИТЫХ} прежде, чем они успевали остыть.
+{ВОИНЫ} рубились онемевшими руками.
+Хлопья мягко падали на жестокую картину.
+На снегу издалека было видно каждого, кто упал.
+Белое поле рассказало обо всём красными буквами.
+Мороз кусал не хуже стали.
+
+[weather.fight.blizzard]
+Метель слепила всех.
+Ветер выл громче людей.
+Снег бил в лицо, и мечи поднимали наугад.
+Иных {УБИТЫХ} замело прежде, чем стих бой.
+В белой круговерти никто не знал, чья берёт.
+Вьюга убивала не хуже врага.
+Окоченевшие руки едва держали копьё.
+Метель проглатывала целые ряды.
+С холодом бились не меньше, чем друг с другом.
+Безумием было сражаться в такую вьюгу, и всё же сражались.
+
+[weather.fight.heat]
+Жара стояла страшная, и многие падали без чувств прямо в доспехах.
+Солнце палило без всякой жалости.
+Пот заливал бойцам глаза.
+Жажда мучила всех без разбору.
+Над полем дрожал раскалённый воздух.
+До лат нельзя было дотронуться.
+Между ударами бойцы жадно ловили ртом воздух.
+Злейшим врагом в тот день было солнце.
+Живых душили пыль и зной.
+Ни единое дуновение не остудило поля.
+
+[weather.fight.drought]
+Пыль тучами поднималась с иссохшей земли.
+Земля под ногами была сухой и растрескавшейся.
+Пыль скрыла большую часть той {СХВАТКИ}.
+Для раненых не нашлось ни глотка воды.
+Сухая земля вмиг выпивала кровь.
+Засуха довела людей до отчаяния, и это было видно.
+Каждый шаг поднимал облако пыли.
+Поле было сухим, как старая кость, и пыль садилась на мёртвых.
+Жажда гнала вперёд не хуже ненависти.
+Иссохшая земля принимала мёртвых, как долгожданный дождь.
+
+[weather.fight.cold]
+От лютого холода немели руки.
+Дыхание висело в воздухе, как дым.
+Земля от мороза стала твёрже железа.
+Раненых быстро прибирала стужа.
+На мёрзлой земле всякое падение было жестоким.
+Бились не только ради победы, но и чтобы согреться.
+Стужа была не милосерднее клинка.
+Промёрзшая земля звенела под ногами.
+Лёд намерзал на бородах и шлемах.
+Мёртвые коченели быстро.
+
+[duration.short]
+Всё кончилось {БЫСТРО}.
+Дело решилось {БЫСТРО}.
+{СХВАТКА} отгремела {БЫСТРО}.
+Исход стал ясен {БЫСТРО}.
+Долго рассказывать не о чем.
+Вышло коротко и зло.
+Не успело начаться, как уже кончилось.
+Хватило нескольких ударов.
+Летописец едва успел обмакнуть перо.
+Бой погас, едва разгоревшись.
+
+[duration.long]
+Бились {ДОЛГО}.
+{СХВАТКА} бушевала {ДОЛГО}, пока не решился исход.
+Рубились {ДОЛГО}, и никто не просил пощады.
+Бой тянулся {ДОЛГО}.
+Никто не хотел уступать, и потому бились {ДОЛГО}.
+Бой длился {ДОЛГО} и вымотал всех.
+То был долгий и {ЖЕСТОКИЙ} бой.
+Удача {ДОЛГО} переходила из рук в руки.
+Сражались {ДОЛГО}, пока поле не покрылось телами.
+Чаши весов качались {ДОЛГО}, и никто не брался угадать исход.
+
+# ---- за кем осталось поле ({LOST_HI} не меньше одного)
+
+[outcome.win]
+Поле осталось за {WINNER:ins} ценой {LOST_LO:жизнь-gen}; у {LOSER:gen} {LOST_HI:полёг}{TYPE_CLAUSE}.
+День остался за {WINNER:ins}: у {LOSER:gen} {LOST_HI:полёг}{TYPE_CLAUSE}; своих хоронили меньше: {LOST_LO:acc}.
+Худо кончилось дело для {LOSER:gen}: {LOST_HI:убитый}{TYPE_CLAUSE}; у {WINNER:gen} — лишь {LOST_LO}.
+Победа досталась {WINNER:dat} ценой {LOST_LO:жизнь-gen}; {LOSER:dat} пришлось хоронить {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+{ВОИНЫ} {LOSER:gen} были {РАЗБИТЫ} и оставили на поле {LOST_HI:убитый-acc}{TYPE_CLAUSE}; в войске {WINNER:gen} недосчитались {LOST_LO:gen}.
+Верх взяли {ВОИНЫ} {WINNER:gen}. У {LOSER:gen} насчитали {LOST_HI:убитый-acc}{TYPE_CLAUSE}; у {WINNER:gen} — {LOST_LO:acc}.
+Когда всё стихло, у {LOSER:gen} не стало {LOST_HI:воин-gen}{TYPE_CLAUSE}; у {WINNER:gen} — {LOST_LO:gen}.
+{WINNER:dat} победа стоила {LOST_LO:жизнь-gen}, а поражение стоило {LOSER:dat} {LOST_HI:воин-gen}{TYPE_CLAUSE}.
+Отступили {ВОИНЫ} {LOSER:gen}, бросив на поле {LOST_HI:убитый-acc}{TYPE_CLAUSE}; войско {WINNER:gen} потеряло {LOST_LO:acc}.
+То была {НЕЛЁГКАЯ} победа {WINNER:gen}: {LOST_HI:убитый} у {LOSER:gen}{TYPE_CLAUSE}; своих — {LOST_LO}.
+
+[outcome.win.noloss]
+{ВОИНЫ} {WINNER:gen} {ПОБЕДИЛИ} без потерь; у {LOSER:gen} {LOST_HI:полёг}{TYPE_CLAUSE}.
+У {WINNER:gen} все остались живы, а у {LOSER:gen} {LOST_HI:полёг}{TYPE_CLAUSE}.
+В войске {WINNER:gen} не погиб никто; войско {LOSER:gen} потеряло {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+Чище победы не бывает: ни одного убитого у {WINNER:gen} и {LOST_HI:убитый} у {LOSER:gen}{TYPE_CLAUSE}.
+Войско {LOSER:gen} похоронило {LOST_HI:воин-acc}{TYPE_CLAUSE}; войску {WINNER:gen} хоронить было некого.
+{ПОЛКИ} {WINNER:gen} {ПОБЕДИЛИ} и вернулись все до единого; {LOSER:dat} пришлось оплакать {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+Не взяв ни одной вражеской жизни, {ВОИНЫ} {LOSER:gen} были {РАЗБИТЫ} и потеряли {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+Для {LOSER:gen} то был чёрный день: {LOST_HI:убитый}{TYPE_CLAUSE}; для {WINNER:gen} — не более чем прогулка.
+Без единой царапины вышло из боя войско {WINNER:gen}; войско {LOSER:gen} бежало, оставив на поле {LOST_HI:убитый-acc}{TYPE_CLAUSE}.
+Победа {WINNER:gen} не стоила ни капли своей крови. Хоронили только людей {LOSER:gen}: {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+
+[outcome.even]
+Поле не осталось ни за кем. Потери: {LOSSES}.
+Бой вышел {ЖЕСТОКИЙ} и равный. Счёт павшим: {LOSSES}.
+Победы не досталось никому, а могил хватило на всех: {LOSSES}.
+{СХВАТКА} окончилась без победителя. Убитых считали так: {LOSSES}.
+Крови пролилось почти поровну: {LOSSES}.
+Когда всё стихло, никто не решился назвать это победой: {LOSSES}.
+Весы судьбы не склонились, и заплатили все: {LOSSES}.
+Честь поделили, и могилы тоже: {LOSSES}.
+Никто не уступил, и своих хоронил каждый: {LOSSES}.
+Каждый звал победу своей, и каждый недосчитался своих: {LOSSES}.
+
+[outcome.none]
+Из людей заметных не погиб никто.
+Когда всё стихло, хоронить оказалось некого.
+Чудом никто не погиб.
+Разошлись, никого не потеряв.
+Шуму было много, а мёртвых не было вовсе.
+На сей раз обошлось без крови.
+{СХВАТКА} окончилась, не взяв ни одной жизни.
+Небо пощадило в тот день всех.
+Могильщики остались без работы.
+Кто вошёл в тот бой, тот из него и вышел.
+
+[outcome.single]
+Войско {SIDE:gen} потеряло там {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+После боя у {SIDE:gen} насчитали {LOST_HI:убитый-acc}{TYPE_CLAUSE}.
+Тот день стоил {SIDE:dat} {LOST_HI:жизнь-gen}.
+Домой не дождались {LOST_HI:воин-gen} из войска {SIDE:gen}.
+Потери {SIDE:gen}: {LOST_HI:убитый}{TYPE_CLAUSE}.
+У {SIDE:gen} {LOST_HI:полёг}{TYPE_CLAUSE}.
+В рядах {SIDE:gen} недосчитались {LOST_HI:воин-gen}{TYPE_CLAUSE}.
+{SIDE:dat} пришлось вырыть {LOST_HI:могила-acc}.
+Войско {SIDE:gen} заплатило за это {LOST_HI:жизнь-ins}.
+{SIDE:dat} пришлось оплакать {LOST_HI:воин-acc}{TYPE_CLAUSE}.
+
+# ---- подвиги ({KILLS} не меньше двух). «Удары», а не «рука»: врагов разят и требушеты, и корабли
+
+[top]
+Никто в войске {SIDE:gen} не превзошёл {UNIT:acc}: {KILLS:враг} на счету.
+От ударов {UNIT:gen} {KILLS:пал}, и никто в войске {SIDE:gen} не сделал больше.
+Больше всего врагов в войске {SIDE:gen} пришлось на долю {UNIT:gen}: {KILLS}.
+За {SIDE:acc} удары {UNIT:gen} {СРАЗИЛИ} {KILLS:враг-acc}, и это был лучший счёт дня.
+Грозой того поля были удары {UNIT:gen}: {KILLS:пал} во славу {SIDE:gen}.
+Вот счёт {UNIT:gen} в войске {SIDE:gen}: {KILLS:враг}, и никто не довёл своего до большего.
+{SIDE:dat} было кем гордиться: на счету {UNIT:gen} — {KILLS:враг}.
+Среди {ВОИНОВ} {SIDE:gen} всех затмили подвиги {UNIT:gen}: {KILLS:пал} под этими ударами.
+Страшную жатву собрали удары {UNIT:gen} во имя {SIDE:gen}: {KILLS:враг}.
+Враги надолго запомнили {UNIT:acc} из войска {SIDE:gen}: тот день стоил им {KILLS:жизнь-gen}.
+
+[top.one]
+В войске {SIDE:gen} лишь удар {UNIT:gen} сразил врага.
+Единственный враг, павший в бою с войском {SIDE:gen}, пал от удара {UNIT:gen}.
+{SIDE:dat} нечем было похвалиться, кроме одного врага, и тот пал от удара {UNIT:gen}.
+Только {UNIT:dat} из войска {SIDE:gen} удалось сразить врага, и то одного.
+Один враг пал перед войском {SIDE:gen}, и на счету он у {UNIT:gen}.
+На всё войско {SIDE:gen} пришёлся один сражённый враг, и тот на счету {UNIT:gen}.
+Одного врага записали на счёт {SIDE:gen}, и честь эта принадлежала {UNIT:dat}.
+Скупа была жатва {SIDE:gen}: один враг, и того сразил удар {UNIT:gen}.
+{UNIT:dat} досталась единственная победа во всём войске {SIDE:gen}.
+Единственную кровь во имя {SIDE:gen} пролил удар {UNIT:gen}.
+
+[hero.one]
+Была там и {ЛЕГЕНДА}: {UNIT}.
+Среди {ВОИНОВ} видели {UNIT:acc}, чьё имя уже звучало в песнях.
+Пришла на то поле и сама слава: {UNIT}.
+В самой гуще видели {UNIT:acc}, и враги расступались.
+Имя {UNIT:gen} было в тот день у всех на устах.
+Стояла в строю и {ЛЕГЕНДА}: {UNIT}.
+Не обошлось и без {UNIT:gen}, о чьих подвигах уже слагали песни.
+И {UNIT:acc} позвала туда труба, но смерть прошла стороной.
+Одно имя стоило там целого отряда: {UNIT}.
+Летописец отметил в строю {UNIT:acc}, {ЛЕГЕНДУ}.
+
+[hero.one.dead]
+Видели там и {UNIT:acc}; конца войны этим глазам увидеть было не суждено.
+Стояла там в строю и {ЛЕГЕНДА}: {UNIT}; смерть ждала в другом месте.
+Смерть прошла в тот день мимо {UNIT:gen}, но дорогу запомнила.
+Видели там и {UNIT:acc}, ещё в дни славы.
+Имя {UNIT:gen} ещё гремело над полем; вскоре ему предстояло остаться только в песнях.
+Среди живых числили в тот день и {UNIT:acc}.
+Видели там {UNIT:acc}, и никто не знал, как мало осталось до конца.
+{UNIT:dat} оставалось уже немного битв, но эта была не последней.
+Судьба ещё берегла {UNIT:acc}, но недолго.
+Звучало там и имя, которое вскоре высекут на камне: {UNIT}.
+
+[hero.many]
+Стояли в строю и люди прославленные: {HEROES}.
+Много славных имён встретилось там: {HEROES}.
+Песни помнят, кто там бился: {HEROES}.
+Не одна легенда вышла на то поле: {HEROES}.
+Видели там {HEROES:acc}, и о каждом уже слагали песни.
+{HEROES} — все эти имена прозвучали в тот день.
+Поле то собрало немало героев: {HEROES}.
+Летописец записал славнейших: {HEROES}.
+В самой гуще видели {HEROES:acc}.
+Слава не поскупилась в тот день на имена: {HEROES}.
+
+[fallen.here]
+Там оборвалась жизнь {UNIT:gen}{CAUSE_CLAUSE}.
+{SIDE:dat} пришлось оплакать {UNIT:acc} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+Среди {УБИТЫХ} нашли {UNIT:acc}{CAUSE_CLAUSE}.
+Не дождались из того боя {UNIT:gen}{CAUSE_CLAUSE}.
+Смерть забрала {UNIT:acc} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+Там сложила голову {ГОРДОСТЬ} войска {SIDE:gen}, {UNIT}{CAUSE_CLAUSE}.
+Войско {SIDE:gen} лишилось {UNIT:gen}{CAUSE_CLAUSE}.
+Поле это стало последним для {UNIT:gen} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+Дорого обошёлся тот день {SIDE:dat}: погибла {ГОРДОСТЬ} войска, {UNIT}{CAUSE_CLAUSE}.
+Имя {UNIT:gen} вычеркнули в тот день из списка живых{CAUSE_CLAUSE}.
+
+# ---- поселения (сказуемое берёт свой род у поселения: {SETTLEMENT:был}, {SETTLEMENT:пал})
+
+[founded]
+{DATE} {ПОСЕЛЕНЦЫ} {SIDE:gen} {ВОЗВЕЛИ} {PLACE:при} {A_SETTLEMENT:acc}.
+{DATE} {SETTLEMENT:был} {SETTLEMENT:основан} {PLACE:при} {A_SETTLEMENT} {SIDE:gen}.
+{DATE} поднялся {PLACE:при} дым первых очагов: {ПОСЕЛЕНЦЫ} {SIDE:gen} {ВОЗВЕЛИ} {A_SETTLEMENT:acc}.
+{DATE} осели {PLACE:при} {ПОСЕЛЕНЦЫ} {SIDE:gen} и {ВОЗВЕЛИ} {A_SETTLEMENT:acc}.
+{DATE} легли {PLACE:при} в землю первые камни {A_SETTLEMENT:gen} {SIDE:gen}.
+{DATE} застучали {PLACE:при} топоры: {ПОСЕЛЕНЦЫ} {SIDE:gen} строили {A_SETTLEMENT:acc}.
+{DATE} земля {PLACE:при} отошла под руку {SIDE:gen}, и вскоре {SETTLEMENT:стоял} там {A_SETTLEMENT}.
+{DATE} пустили {PLACE:при} корни люди {SIDE:gen}: {SETTLEMENT:был} {SETTLEMENT:основан} {A_SETTLEMENT}.
+{DATE} на голом месте {PLACE:при} {SETTLEMENT:вырос} {A_SETTLEMENT} {SIDE:gen}.
+{DATE} стало {PLACE:при} {SETTLEMENT:одним} больше: пришли {ПОСЕЛЕНЦЫ} {SIDE:gen}.
+
+[destroyed]
+{DATE} {SETTLEMENT:был} {SETTLEMENT:разорён} {PLACE:при} {SETTLEMENT} {OWNER:gen}.
+{DATE} {SETTLEMENT:пал} {PLACE:при} {SETTLEMENT} {OWNER:gen}.
+{DATE} поднялся {PLACE:при} дым: {SETTLEMENT:горел} {SETTLEMENT} {OWNER:gen}.
+{DATE} войску {OWNER:gen} не удалось отстоять {SETTLEMENT:acc} {PLACE:при}.
+{DATE} не стало {PLACE:при} {SETTLEMENT:gen} {OWNER:gen}.
+{DATE} от {SETTLEMENT:gen} {OWNER:gen} {PLACE:при} остались одни головни.
+{DATE} пришёл конец власти {OWNER:gen} {PLACE:при}: {SETTLEMENT:был} {SETTLEMENT:разорён} {SETTLEMENT}.
+{DATE} к великому горю {OWNER:gen} {SETTLEMENT:был} {SETTLEMENT:разорён} {PLACE:при} {SETTLEMENT}.
+{DATE} вороньё кружило {PLACE:при} над развалинами: там прежде {SETTLEMENT:стоял} {SETTLEMENT} {OWNER:gen}.
+{DATE} враги не оставили {PLACE:при} от {SETTLEMENT:gen} {OWNER:gen} камня на камне.
+
+[destroyed.by]
+{DATE} {SETTLEMENT:был} {SETTLEMENT:разорён} {PLACE:при} {SETTLEMENT} {OWNER:gen}, и виной тому {RAZERS}.
+{DATE} под ударами {RAZERS:gen} {SETTLEMENT:пал} {PLACE:при} {SETTLEMENT} {OWNER:gen}.
+{DATE} стены не спасли {PLACE:при} {SETTLEMENT:acc} {OWNER:gen} от {RAZERS:gen}.
+{DATE} поднялся {PLACE:при} дым: под ударами {RAZERS:gen} {SETTLEMENT:рушился} {SETTLEMENT} {OWNER:gen}.
+{DATE} не стало {PLACE:при} {SETTLEMENT:gen} {OWNER:gen}, и долго ещё там недобрым словом поминали {RAZERS:acc}.
+{DATE} {SETTLEMENT:был} {SETTLEMENT:разорён} {PLACE:при} {SETTLEMENT} {OWNER:gen}; молва указывала на {RAZERS:acc}.
+{DATE} пришёл конец власти {OWNER:gen} {PLACE:при}: {SETTLEMENT:acc} сокрушили удары {RAZERS:gen}.
+{DATE} не {SETTLEMENT:устоял} {PLACE:при} {SETTLEMENT} {OWNER:gen} перед {RAZERS:ins}.
+{DATE} войску {OWNER:gen} не удалось отстоять {PLACE:при} {SETTLEMENT:acc}: слишком тяжелы были удары {RAZERS:gen}.
+{DATE} {SETTLEMENT:acc} {OWNER:gen} {PLACE:при} стёрли с лица земли; рядом в летописи записано: {RAZERS}.
+
+[destroyed.fight]
+Без боя дело не обошлось.
+Вокруг пролилось немало крови.
+Защитники дорого продали каждый порог.
+Бились до последнего.
+Многие сражались там, и многие остались там навсегда.
+Далось это лишь после упорного боя.
+Перед концом рубились уже между домами.
+За это заплатили кровью.
+Бой был {ЖЕСТОКИЙ}.
+Концу предшествовал {ЖЕСТОКИЙ} бой.
+
+# ---- смерть вдали от битв
+
+[fallen.away]
+{DATE} вдали от битв смерть настигла {PLACE:при} {UNIT:acc}, {ГОРДОСТЬ_КОГО} войска {SIDE:gen}{CAUSE_CLAUSE}.
+{DATE} войско {SIDE:gen} лишилось {PLACE:при} {UNIT:gen} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{DATE} {ПРИШЛА_ВЕСТЬ}: {PLACE:при} оборвалась жизнь {UNIT:gen} из войска {SIDE:gen}{CAUSE_CLAUSE}.
+{DATE} оборвалась {PLACE:при} жизнь {UNIT:gen}{CAUSE_CLAUSE}.
+{DATE} нашла {PLACE:при} свой конец {ГОРДОСТЬ} войска {SIDE:gen}, {UNIT}{CAUSE_CLAUSE}.
+{DATE} оплакали {PLACE:при} {UNIT:acc} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{DATE} вдали от {ПОЛКОВ} {SIDE:gen} смерть встретила {PLACE:при} {UNIT:acc}{CAUSE_CLAUSE}.
+{DATE} вырыли {PLACE:при} могилу для {UNIT:gen} из войска {SIDE:gen}{CAUSE_CLAUSE}.
+{DATE} окончился {PLACE:при} путь {UNIT:gen} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{DATE} смолкло {PLACE:при} имя, которого боялись враги: {UNIT}{CAUSE_CLAUSE}.
+{DATE} дошла до {SIDE:gen} чёрная весть: {PLACE:при} не стало {UNIT:gen}{CAUSE_CLAUSE}.
+
+[fallen.songs]
+{ПЕСНИ} {СЛАВИЛИ} {UNIT:acc} и вели счёт сражённым врагам: {KILLS}.
+Счёт {UNIT:gen} закрыт: {KILLS:враг}.
+{ПЕСНИ} {СЛАВИЛИ} {UNIT:acc}.
+В войске {SIDE:gen} не забыли {UNIT:acc}.
+После {UNIT:gen} остались доброе имя и {KILLS:могила} во вражеской земле.
+На том свете {UNIT:acc} было кому встретить: {KILLS:враг}.
+Имя {UNIT:gen} ещё долго жило в войске {SIDE:gen}.
+У очагов ещё долго пели про {UNIT:acc}.
+Враги вздохнули свободнее: {UNIT:gen} они боялись не зря.
+На камне над могилой {UNIT:gen} высекли число: {KILLS}.
+
+[fallen.unknown]
+{DATE} погиб {PLACE:при} герой.
+{DATE} оборвалась {PLACE:при} жизнь героя.
+{DATE} смерть пришла {PLACE:при} за героем этой войны.
+{DATE} война взяла {PLACE:при} ещё одно славное имя.
+{DATE} погиб {PLACE:при} герой, чьего имени не сберегли.
+{DATE} {ПРИШЛА_ВЕСТЬ}: {PLACE:при} не стало героя.
+{DATE} вырыли {PLACE:при} могилу для героя.
+{DATE} угасла {PLACE:при} ещё одна жизнь, достойная песни.
+{DATE} окончился {PLACE:при} путь человека прославленного.
+{DATE} проводили {PLACE:при} в последний путь героя.
