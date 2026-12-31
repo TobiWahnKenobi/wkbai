@@ -58,6 +58,7 @@
 #include "../StampdownPlan.h"
 #include "../gfx/BitmapFont.h"
 #include "../LocalizationLua.h"
+#include "../gfx/LineBreak.h"
 #include "../HostText.h"
 #include "../gfx/TerrainSpriteContainer.h"
 #include "../gfx/TerrainSpriteRenderer.h"
@@ -3090,15 +3091,13 @@ void ClientInterface::drawChronicle()
 					bool lineStart = true;
 					int link = 0;
 					for (const ChronicleNarrator::Piece& piece : ChronicleNarrator::narrate(e, storyContext)) {
-						// the words of plain text (each with its space); a name is one piece
+						// the words of plain text (each with its space; Chinese: characters); a name is one piece
 						std::vector<std::string> tokens;
 						if (piece.mention >= 0 || piece.player)
 							tokens.push_back(piece.text);
 						else
 							for (size_t a = 0; a < piece.text.size();) {
-								size_t b = piece.text.find(' ', a);
-								b = b == std::string::npos ? piece.text.size() : piece.text.find_first_not_of(' ', b);
-								b = b == std::string::npos ? piece.text.size() : b;
+								const size_t b = LineBreak::PartEnd(piece.text, a);
 								tokens.push_back(piece.text.substr(a, b - a));
 								a = b;
 							}

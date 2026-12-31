@@ -91,6 +91,7 @@
 #include "BuildIdentity.h"
 #include "AgentInput.h"
 #include "Localization.h"
+#include "gfx/LineBreak.h"
 #include "interface/ChronicleNarrator.h"
 #include "interface/TimelineExport.h"
 #include "interface/FogOfWar.h"
@@ -16820,6 +16821,26 @@ void Test_Localization()
 		Loc::Init();
 		check("test runs aren't asked", Loc::CurrentLanguage() == "en" && !Loc::QuestionDue() && g_settings["language"] == "auto");
 		g_settings = kept;
+	}
+
+	// where a line may break: Chinese between characters, never before a closing mark
+	{
+		const std::vector<std::pair<std::string, std::vector<std::string>>> lines = {
+			{ "\xE4\xBD\xBF\xE7\x94\xA8\xE2\x80\x9C\xE4\xBF\x9D\xE5\xAD\x98\xE2\x80\x9D\xE6\x8C\x89\xE9\x92\xAE\xE3\x80\x82", { "\xE4\xBD\xBF", "\xE7\x94\xA8", "\xE2\x80\x9C\xE4\xBF\x9D", "\xE5\xAD\x98\xE2\x80\x9D", "\xE6\x8C\x89", "\xE9\x92\xAE\xE3\x80\x82" } },
+			{ "\xE7\x94\xA8 Vulkan \xE6\xB8\xB2\xE6\x9F\x93\xEF\xBC\x88\xE9\xBB\x98\xE8\xAE\xA4\xEF\xBC\x89", { "\xE7\x94\xA8 ", "Vulkan ", "\xE6\xB8\xB2", "\xE6\x9F\x93", "\xEF\xBC\x88\xE9\xBB\x98", "\xE8\xAE\xA4\xEF\xBC\x89" } },
+			{ "Vulkan\xE3\x80\x82\xE5\xA5\xBD", { "Vulkan\xE3\x80\x82", "\xE5\xA5\xBD" } },
+			{ "plain English text", { "plain ", "English ", "text" } } };
+		bool good = true;
+		for (const auto& [text, parts] : lines) {
+			std::vector<std::string> got;
+			for (size_t at = 0; at < text.size();) {
+				const size_t end = LineBreak::PartEnd(text, at);
+				got.push_back(text.substr(at, end - at));
+				at = end;
+			}
+			good = good && got == parts;
+		}
+		check("line breaks", good);
 	}
 
 	Loc::SetLanguage("en");

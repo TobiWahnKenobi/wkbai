@@ -566,8 +566,10 @@ std::vector<Hit> Library::search(const std::string& query) const
 		h.path = path;
 		h.score = score + (p.state == Page::ENGLISH ? 0 : 1);
 		if (first != std::string::npos) {
-			const size_t from = first > 50 ? first - 50 : 0;
-			h.snippet = p.plainText.substr(from, 140);
+			// (no letter cut in two)
+			auto whole = [&](size_t at) { while (at > 0 && at < p.plainText.size() && ((unsigned char)p.plainText[at] & 0xC0) == 0x80) at--; return at; };
+			const size_t from = whole(first > 50 ? first - 50 : 0);
+			h.snippet = p.plainText.substr(from, whole(from + 140) - from);
 			std::replace(h.snippet.begin(), h.snippet.end(), '\n', ' ');
 			for (size_t q; (q = h.snippet.find("  ")) != std::string::npos;)
 				h.snippet.erase(q, 1);

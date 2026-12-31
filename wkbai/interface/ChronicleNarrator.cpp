@@ -4,6 +4,7 @@
 #include "../Environment.h"
 #include "../file.h"
 #include "../Localization.h"
+#include "../gfx/LineBreak.h"
 #include "GeneralNames.h"
 #include <algorithm>
 #include <cmath>
@@ -153,12 +154,13 @@ void EnsureLoaded()
 		UseBook(code);
 }
 
-// the book's grammar has rules of the code's: "@RULES = english"
-bool EnglishRules()
+// the book's grammar has rules of the code's: "@RULES = english", "@RULES = chinese"
+bool HasRules(const char* name)
 {
 	auto it = g_book->words.find("RULES");
-	return it != g_book->words.end() && !it->second.empty() && it->second[0] == "english";
+	return it != g_book->words.end() && !it->second.empty() && it->second[0] == name;
 }
+bool EnglishRules() { return HasRules("english"); }
 
 uint32_t HashString(const std::string& s)
 {
@@ -232,7 +234,9 @@ void Tidy(std::string& s)
 	const bool english = EnglishRules();
 	for (const auto& [from, to] : english ? Pairs{ { "when, ", "when " }, { "that, ", "that " },
 		{ ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " on on ", " on " }, { " in in ", " in " }, { " at at ", " at " } }
-		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " :", ":" } }) {
+		: Pairs{ { ",, ", ", " }, { ",,", "," }, { " ,", "," }, { ",.", "." }, { "  ", " " }, { " :", ":" },
+			// (the Chinese comma twice, and before the full stop)
+			{ "\xEF\xBC\x8C\xEF\xBC\x8C", "\xEF\xBC\x8C" }, { "\xEF\xBC\x8C\xE3\x80\x82", "\xE3\x80\x82" } }) {
 		size_t at;
 		while ((at = s.find(from)) != std::string::npos)
 			s.replace(at, strlen(from), to);
@@ -242,6 +246,36 @@ void Tidy(std::string& s)
 	for (size_t i = 0; i + 2 < s.size(); i++)
 		if ((s[i] == 'a' || s[i] == 'A') && s[i + 1] == ' ' && (i == 0 || s[i - 1] == ' ') && VowelSound(s.c_str() + i + 2))
 			s.insert(i + 1, "n");
+}
+
+// Chinese has a space beside figures and Latin letters ("day 21", a place named Nen Hithoel). The
+// book leaves it out: the name put in may be Chinese as well.
+bool SpaceBetween(uint32_t a, uint32_t b)
+{
+	auto latin = [](uint32_t c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xC0 && c < 0x500); };
+	return (LineBreak::Ideograph(a) && latin(b)) || (latin(a) && LineBreak::Ideograph(b));
+}
+
+void SpaceChinese(Pieces& pieces)
+{
+	uint32_t before = 0;
+	for (size_t j = 0; j < pieces.size(); j++) {
+		const bool plain = pieces[j].player == 0 && pieces[j].mention < 0;
+		std::string s;
+		for (size_t at = 0; at < pieces[j].text.size();) {
+			const size_t from = at;
+			const uint32_t c = LineBreak::Next(pieces[j].text, at);
+			if (SpaceBetween(before, c) && (plain || from == 0)) {
+				if (from == 0 && !plain && j > 0)
+					pieces[j - 1].text += ' '; // (a link has no space in front)
+				else if (from > 0 || j > 0)
+					s += ' ';
+			}
+			s.append(pieces[j].text, from, at - from);
+			before = c;
+		}
+		pieces[j].text = std::move(s);
+	}
 }
 
 // ---- telling one event
@@ -411,6 +445,8 @@ struct Teller {
 				s = Capital(s);
 			}
 		}
+		if (HasRules("chinese"))
+			SpaceChinese(merged);
 		// a name that ends with a full stop ends the sentence too ("... von Kang dem Erbarmungslosen I.")
 		for (size_t j = 1; j < merged.size(); j++) {
 			const Piece& before = merged[j - 1];
@@ -438,7 +474,7 @@ void Append(Pieces& out, Pieces sentence)
 {
 	if (sentence.empty())
 		return;
-	if (!out.empty())
+	if (!out.empty() && !LineBreak::Wide(LineBreak::Last(out.back().text))) // (no space behind the Chinese full stop)
 		out.push_back({ " " });
 	out.insert(out.end(), sentence.begin(), sentence.end());
 }

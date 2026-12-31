@@ -18,6 +18,7 @@
 #include "../gameset/reaction.h"
 #include "../imgui/imgui.h"
 #include "../gfx/UiFonts.h"
+#include "../gfx/LineBreak.h"
 #include <md4c.h>
 #include <lunasvg/lunasvg.h>
 #include <algorithm>
@@ -649,12 +650,10 @@ float flow(Ctx& c, const std::vector<Span>& spans, float x0, float y0, float max
 		ImFont* f = spanFont(s.style, baseFont);
 		const float size = fontSize(f);
 		const ImU32 col = (s.style & S_CODE) ? IM_COL32(220, 210, 190, 255) : colour;
-		// words with the spaces after them
+		// words with the spaces after them (Chinese: characters)
 		size_t i = 0;
 		while (i < s.text.size()) {
-			size_t e = s.text.find(' ', i);
-			e = e == std::string::npos ? s.text.size() : s.text.find_first_not_of(' ', e);
-			if (e == std::string::npos) e = s.text.size();
+			const size_t e = LineBreak::PartEnd(s.text, i);
 			std::string word = s.text.substr(i, e - i);
 			i = e;
 			const std::string bare = word.substr(0, word.find_last_not_of(' ') + 1);
