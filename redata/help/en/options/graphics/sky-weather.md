@@ -40,7 +40,7 @@ How the clouds are made. Needs Cloud shadows.
 
 **Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
-**Cost:** the first three cost almost nothing (about 0.1 ms). Volumetric at Medium quality adds about 0.4 ms.
+**Cost:** the first three cost almost nothing (about 0.1 ms). What Volumetric costs depends on [Cloud quality](#cloud-quality).
 
 ## Cloud quality
 
@@ -53,7 +53,9 @@ Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 - **High:** at full size, more steps.
 - **Ultra:** at full size, the most steps and finer light.
 
-**Cost:** the heaviest graphics setting. Against Medium, Low saves a little; High and Ultra cost several times as much as Medium when much sky is in view. No time goes on sky hidden behind the land or below the horizon. Ultra costs about a third less than in earlier versions.
+High and Ultra work out a quarter of the clouds' pixels anew in each frame and carry the others over from the frames before, moved with the camera and the wind. That takes about a third of the time of working out all of them. On a very fast turn the soft edges of small clouds can show a faint pattern for a moment.
+
+**Cost:** one of the heaviest graphics settings. With much cloud in view, the sky and its clouds take about 1 ms a frame on Low, 3 ms on High and 4 ms on Ultra (up to 6.5 ms when the sky fills the view), measured at 1280 x 720 on a Radeon RX 6900 XT; Medium lies between Low and High. A larger picture costs more. No time goes on sky hidden behind the land or below the horizon.
 
 ## Cloud detail
 
@@ -67,7 +69,7 @@ Every level has billows that bulge the clouds' surface in and out, with darker c
 - **Very high:** also the billows shading each other, more steps through the cloud, and light reflected up from the ground below.
 - **Ultra:** also the light scattered many times inside the cloud, by how dense it is there: the thick middles of the clouds a little brighter and softer.
 
-**Cost:** small next to Cloud quality; the higher levels add a few texture reads per pixel of sky. Ultra costs no more than Very high to speak of.
+**Cost:** the higher levels add texture reads for each pixel of sky, and Very high and Ultra take a quarter more steps through the clouds. Ultra costs no more than Very high to speak of.
 
 From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
 

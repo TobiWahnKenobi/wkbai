@@ -303,13 +303,18 @@ struct RenderSettings {
 	// raymarched in the sky (lit through their depth, silver linings towards the sun)
 	int dynamicClouds = 3;
 	// the volumetric clouds' quality: 0 Low (a quarter of the size, 48 steps), 1 Medium (half,
-	// 64), 2 High (the full size, 96), 3 Ultra (the full size, 128, finer light)
+	// 64), 2 High (the full size, 96), 3 Ultra (the full size, 128, finer light); a quarter more
+	// steps from cloudDetail Very high on. The sky and clouds at 1280 x 720, much cloud in view
+	// (Radeon RX 6900 XT, 2026-12-30): Low 1.1 ms, High 2.8, Ultra 4.0 (up to 6.5 with the sky
+	// filling the view); without cloudReuse High 7.6, Ultra 11.2
 	int cloudQuality = 1;
 	// the volumetric clouds' detail (their shapes, beside the quality's resolution and steps): 0 Low
 	// (the layer's one density, as before 2026-11-09), 1 Medium (the density varying by region
 	// within the layer: thick and thin clouds, a deck with denser and thinner parts), 2 High (with
 	// finer billows on the tops, the sides bulging with the height, and the cumulonimbus as towers on
-	// a flat base under wide anvils); Medium and High round the tops (no spikes while clouds form)
+	// a flat base under wide anvils), 3 Very high (the billows shading each other, a third octave,
+	// a quarter more steps, the ground's light from below), 4 Ultra (with the light scattered many
+	// times by the density there); from Medium on the tops are round (no spikes while clouds form)
 	int cloudDetail = 1;
 	// High and Ultra cloud quality: a quarter of the clouds' pixels marched a frame, the others from the
 	// frames before, moved with the camera and the wind (off: every pixel every frame, as before 2026-12-30)

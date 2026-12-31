@@ -638,7 +638,8 @@ float HenyeyGreenstein(float mu, float g)
 }
 
 // The view ray through the cloud layer, 48 to 128 steps by the quality, 160 at Very high and Ultra detail (jittered per pixel; at most
-// 1800 units of it), each lit by the sun through 3 to 6 steps of cloud towards it over 108 units
+// 1800 units of it), each lit by the sun through 2 to 4 steps of cloud towards it over 108 units (more
+// the cloudier), from Very high detail on one more far beyond them
 // (Beer's law with the powder term away from the sun) and
 // a strong forward scattering lobe (the silver linings), plus the sky's light from above.
 // Returns the light scattered towards the camera and the sky's transmittance.
@@ -794,8 +795,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	const int q = (int)SkyFlags.w;
 	// the detail (Low 0 to Ultra 4): Very High and Ultra light their steps through the eroded shape
 	// (the billows shade each other: relief within a cloud, not only between clouds), with a far
-	// step for the shadows of the clouds around and the sky's light occluded from above (darker
-	// bases, lit tops), a quarter more view steps and a third octave; Ultra also the multiple
+	// step for the shadows of the clouds around, a quarter more view steps and a third octave; Ultra also the multiple
 	// scattering by the density (below; the play test of 2026-11-17: Very high is the former Ultra)
 	// (all six light steps eroded and half again as many view steps cost twice High's pass for little more)
 	const int dl = (int)SkyStarY.w;

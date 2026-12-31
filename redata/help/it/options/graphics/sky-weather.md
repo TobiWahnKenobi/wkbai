@@ -1,7 +1,7 @@
 ---
 title: Cielo e tempo
 order: 20
-translation-of: d793afb11c72
+translation-of: 32a1991ad7ee
 ---
 
 # Cielo e tempo <!-- #sky-and-weather -->
@@ -40,7 +40,7 @@ Come sono fatte le nuvole. Richiede Ombre delle nuvole.
 
 **Tramonto e alba:** con il [modello Fisico del cielo](#sky-model), quando il sole è pochi gradi sopra l'orizzonte o appena sotto, le creste delle nuvole e i fianchi rivolti verso il sole si accendono d'oro, poi d'arancio e di rosso man mano che scende, contro corpi grigio-violetti; le nuvole lontane dal sole prendono una sfumatura rosa, i veli alti brillano per ultimi e il cielo basso si fa arancione tutt'intorno. Sotto una tempesta, la pioggia o la neve, o con un cielo tutto coperto, l'effetto è scarso o nullo: il crepuscolo resta di un grigio-azzurro ardesia.
 
-**Costo:** i primi tre non costano quasi nulla (circa 0,1 ms). Volumetriche con qualità Medio aggiunge circa 0,4 ms.
+**Costo:** i primi tre non costano quasi nulla (circa 0,1 ms). Quanto costa Volumetriche dipende dalla [qualità delle nuvole](#cloud-quality).
 
 ## Qualità delle nuvole <!-- #cloud-quality -->
 
@@ -53,7 +53,9 @@ Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme,
 - **Alto:** a dimensione intera, con più passi.
 - **Ultra:** a dimensione intera, con il massimo dei passi e una luce più fine.
 
-**Costo:** è l'impostazione grafica più pesante. Rispetto a Medio, Basso fa risparmiare un poco; Alto e Ultra costano diverse volte tanto quando si vede molto cielo. Il cielo nascosto dietro il territorio o sotto l'orizzonte non costa nulla. Ultra costa circa un terzo in meno rispetto alle versioni precedenti.
+Alto e Ultra ricalcolano a ogni fotogramma un quarto dei pixel delle nuvole e riprendono gli altri dai fotogrammi precedenti, spostati con la telecamera e il vento. Così serve circa un terzo del tempo necessario a calcolarli tutti. In una rotazione molto rapida, i bordi morbidi delle nuvole piccole possono mostrare per un attimo un lieve motivo.
+
+**Costo:** è una delle impostazioni grafiche più pesanti. Con molte nuvole in vista, il cielo e le sue nuvole richiedono circa 1 ms per fotogramma su Basso, 3 ms su Alto e 4 ms su Ultra (fino a 6,5 ms quando il cielo riempie la vista), misurati a 1280 x 720 su una Radeon RX 6900 XT; Medio sta tra Basso e Alto. Un'immagine più grande costa di più. Il cielo nascosto dietro il territorio o sotto l'orizzonte non costa nulla.
 
 ## Dettaglio delle nuvole <!-- #cloud-detail -->
 
@@ -67,7 +69,7 @@ A ogni livello la superficie delle nuvole è increspata da sbuffi, con pieghe pi
 - **Molto alto:** anche gli sbuffi che si fanno ombra a vicenda, più passi attraverso la nuvola e la luce riflessa dal suolo sottostante.
 - **Ultra:** anche la luce diffusa molte volte dentro la nuvola, a seconda della densità in quel punto: il cuore spesso delle nuvole è un po' più luminoso e morbido.
 
-**Costo:** basso in confronto a Qualità delle nuvole; i livelli più alti aggiungono qualche lettura di texture per ogni pixel di cielo. Ultra non costa praticamente più di Molto alto.
+**Costo:** i livelli più alti aggiungono letture di texture per ogni pixel di cielo, e Molto alto e Ultra fanno un quarto di passi in più attraverso le nuvole. Ultra non costa praticamente più di Molto alto.
 
 Da Alto in su un cumulonembo ha un'alta parte centrale che digrada in spalle più basse, con cupole e sporgenze lungo i fianchi, e un'incudine di fibre pettinate dal vento con sacche che pendono al di sotto. Le sue torri vivono di vita propria: quando arriva il temporale, un ammasso basso schizza verso l'alto in circa 12 secondi, la testa si gonfia più del gambo e in cima si allarga un'incudine. Quando è passato, si sciolgono in circa 15 secondi: l'incudine si assottiglia, la torre si abbassa e si allarga, si aprono dei buchi e i bordi si sfilacciano. Le ombre a terra seguono.
 

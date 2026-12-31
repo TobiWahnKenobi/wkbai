@@ -29,7 +29,7 @@ Most of wkbai's own effects (volumetric clouds, the new water, grass, tessellati
 
 The frame times below were measured at 1920 x 1080 on a Radeon RX 6900 XT; a slower graphics card pays more, but in the same proportion.
 
-- **Cloud quality** High or Ultra: up to about 2.5 ms a frame more than Medium when much sky is in view. The biggest single cost.
+- **Cloud quality** High or Ultra: with much cloud in view, the sky and its clouds take about 3 ms a frame on High and 4 ms on Ultra, against 1 ms on Low (measured at 1280 x 720; a larger picture costs more). One of the biggest costs.
 - **Water** and **Waterfalls:** about 0.6 ms a frame at High and 0.9 ms at Ultra over Original, on a view with a big river and a waterfall.
 - **Anti-aliasing** AMD FSR 3.1 at full resolution: about 0.5 ms; with FSR 3.1 upscaling the frame gets faster instead.
 - **Ray-traced reflections:** about 0.3 to 0.4 ms. Ray-traced shadows cost about 5 to 6 ms more than the shadow map they replace, but less work for the processor ([Ray-traced shadows](shadows-light.md#ray-traced-shadows)).
