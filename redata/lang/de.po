@@ -9475,6 +9475,18 @@ msgstr "Wolken im Wasser"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster clouds"
+msgstr "Schnellere Wolken"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "Zeichnet in jedem Bild nur ein Viertel der Wolken neu und übernimmt den Rest aus den Bildern davor. Das ist viel schneller. Ausschalten, wenn Wolken verwischen oder flimmern. Nur für volumetrische Wolken mit Wolkenqualität Hoch oder Ultra."
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Wolkenschatten"

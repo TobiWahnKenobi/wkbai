@@ -117,6 +117,8 @@ option.rtReflections	Ray-traced water reflections
 option.cloudReflections	Clouds in the water
 option.cloudsFromAbove	Clouds from above
 option.cloudLevels	Two levels of cloud
+option.cloudReuse	Faster clouds
+option.cloudReuse.tip	Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality.
 option.terrainFresnel	Ground Fresnel (sky sheen)
 option.dynamicClouds	Clouds
 option.dynamicClouds=Original	Original

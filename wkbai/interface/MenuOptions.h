@@ -28,6 +28,7 @@ struct MenuOption {
 	std::function<std::string()> getText;     // TEXT
 	std::function<void(const std::string&)> setText;
 	std::string hint;                           // TEXT: shown while it is empty
+	std::string tip;                            // optional: a sentence or two at the mouse over its row
 	int maxLength = 64;                         // TEXT
 	bool secret = false;                        // TEXT: shown as stars (a key, a password)
 	std::function<bool()> enabled;             // optional: greyed out when false
@@ -43,11 +44,12 @@ struct MenuPage {
 };
 
 // Their texts in the player's language (Localization.h), by the page's, option's or key action's
-// id; a page's title and group, an option's label, hint and choices in these tables stay English
+// id; a page's title and group, an option's label, hint, tip and choices in these tables stay English
 std::string PageTitleText(const MenuPage& page);
 std::string PageGroupText(const MenuPage& page);
 std::string OptionLabelText(const MenuOption& option);
 std::string OptionHintText(const MenuOption& option);
+std::string OptionTipText(const MenuOption& option);
 std::vector<std::string> OptionChoiceTexts(const MenuOption& option);
 std::string KeyActionText(const std::string& id, const std::string& name);
 std::string KeyGroupText(const std::string& group);

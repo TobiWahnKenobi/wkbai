@@ -9489,6 +9489,18 @@ msgstr "Nuvole riflesse nell'acqua"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster clouds"
+msgstr "Nuvole più veloci"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "Ridisegna solo un quarto delle nuvole in ogni immagine e prende il resto dalle immagini precedenti. È molto più veloce. Disattivala se le nuvole lasciano scie o sfarfallano. Solo per le nuvole volumetriche con qualità delle nuvole Alto o Ultra."
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Ombre delle nuvole"

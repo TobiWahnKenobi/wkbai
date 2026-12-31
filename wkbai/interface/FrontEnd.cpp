@@ -1284,6 +1284,7 @@ struct FrontEnd::Impl {
 				t["label"] = OptionLabelText(o);
 				t["type"] = o.type == MenuOption::TOGGLE ? "toggle" : o.type == MenuOption::SLIDER ? "slider" : o.type == MenuOption::TEXT ? "text" : o.type == MenuOption::BUTTON ? "button" : "choice";
 				t["hint"] = OptionHintText(o);
+				t["tip"] = OptionTipText(o);
 				t["maxLength"] = o.maxLength;
 				t["secret"] = o.secret;
 				t["min"] = o.min;
