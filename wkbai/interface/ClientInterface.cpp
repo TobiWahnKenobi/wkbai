@@ -3539,7 +3539,7 @@ void ClientInterface::drawEnvironmentDebug()
 		cloudGrowth = (int)std::lround(g_environment.cloudGrowth * 100.0f);
 	}
 	ImGui::SetNextItemWidth(200);
-	ImGui::SliderInt(((es.weatherBase < 0 ? Tr("dev.cloud-base-air", "Cloud base (by the air)") : Tr("dev.cloud-base-held", "Cloud base (held)")) + "###base").c_str(), &cloudBase, 100, 400, "%d m");
+	ImGui::SliderInt(((es.weatherBase < 0 ? Tr("dev.cloud-base-air", "Cloud base (by the air)") : Tr("dev.cloud-base-held", "Cloud base (held)")) + "###base").c_str(), &cloudBase, 100, 400, Tr("unit.metres-whole", "%d m").c_str());
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		send("weatherBase", (float)cloudBase);
 	ImGui::SameLine();
@@ -3623,14 +3623,15 @@ void ClientInterface::drawEnvironmentDebug()
 		if (!ImGui::IsAnyItemActive() || range < 0.0f)
 			range = es.tideRange < 0.0f ? TIDE_OPEN_RANGE : es.tideRange;
 		ImGui::SetNextItemWidth(160);
-		ImGui::SliderFloat(TrId("dev.open-coasts-range", "Open coast's range").c_str(), &range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+		ImGui::SliderFloat(TrId("dev.open-coasts-range", "Open coast's range").c_str(), &range, 0.0f, TIDE_MOST_RANGE, Tr("unit.metres", "%.2f m").c_str());
 		if (ImGui::IsItemDeactivatedAfterEdit())
 			send("tideRange", range);
 		ImGui::EndDisabled();
 	}
 	int scale = es.tempScale;
 	ImGui::SetNextItemWidth(120);
-	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, "Celsius\0" "Fahrenheit\0" "Kelvin\0"))
+	const std::string scales = Tr("temperature.celsius", "Celsius") + '\0' + Tr("temperature.fahrenheit", "Fahrenheit") + '\0' + Tr("temperature.kelvin", "Kelvin") + '\0';
+	if (ImGui::Combo(TrId("dev.temperature", "Temperature").c_str(), &scale, scales.c_str()))
 		send("tempScale", (float)scale);
 	ImGui::TextDisabled("%s", Tr("dev.changes-are-recorded-and-replay-the-same", "Changes are recorded and replay the same.").c_str());
 	ImGui::PopTextWrapPos();

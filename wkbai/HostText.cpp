@@ -376,6 +376,18 @@ namespace {
 		TrLine("pass.water", "Water"),
 		TrLine("pass.waterfalls", "Waterfalls"),
 		TrLine("pass.wind", "Wind"),
+		// (the post-processing's parts: its shaders' names; Taa, Fxaa, Easu, Rcas and FSR stay as they are)
+		TrLine("pass.ao", "Ao"),
+		TrLine("pass.blur", "Blur"),
+		TrLine("pass.bright", "Bright"),
+		TrLine("pass.cloud-shadows", "Cloud shadows"),
+		TrLine("pass.composite", "Composite"),
+		TrLine("pass.contact", "Contact"),
+		TrLine("pass.copy", "Copy"),
+		TrLine("pass.lum", "Lum"),
+		TrLine("pass.motion", "Motion"),
+		TrLine("pass.reactive", "Reactive"),
+		TrLine("pass.shafts", "Shafts"),
 	};
 
 	// text by the pattern from p on: the places' values into args

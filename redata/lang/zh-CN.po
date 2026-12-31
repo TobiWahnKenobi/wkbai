@@ -11147,15 +11147,57 @@ msgstr "环境光遮蔽"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.ao"
+msgid "Ao"
+msgstr "AO"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.blur"
+msgid "Blur"
+msgstr "模糊"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.bright"
+msgid "Bright"
+msgstr "亮部提取"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.cloud-shadows"
+msgid "Cloud shadows"
+msgstr "云层阴影"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.clouds"
 msgid "Clouds"
 msgstr "云层"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.composite"
+msgid "Composite"
+msgstr "合成"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.contact"
+msgid "Contact"
+msgstr "接触阴影"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.contact-shadows"
 msgid "Contact shadows"
 msgstr "接触阴影"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.copy"
+msgid "Copy"
+msgstr "复制"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11231,6 +11273,12 @@ msgstr "实例"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.lum"
+msgid "Lum"
+msgstr "亮度"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.models"
 msgid "Models"
 msgstr "模型"
@@ -11240,6 +11288,12 @@ msgstr "模型"
 msgctxt "pass.models-depth"
 msgid "Models' depth"
 msgstr "模型深度"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.motion"
+msgid "Motion"
+msgstr "运动"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11273,6 +11327,12 @@ msgstr "后期处理"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.reactive"
+msgid "Reactive"
+msgstr "反应遮罩"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.rt-model-reflections"
 msgid "RT model reflections"
 msgstr "光追模型反射"
@@ -11300,6 +11360,12 @@ msgstr "场景"
 msgctxt "pass.shadow-map"
 msgid "Shadow map"
 msgstr "阴影贴图"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.shafts"
+msgid "Shafts"
+msgstr "光束"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11924,18 +11990,21 @@ msgid "The game stopped"
 msgstr "对局已中止"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.celsius"
 msgid "Celsius"
 msgstr "摄氏度"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.fahrenheit"
 msgid "Fahrenheit"
 msgstr "华氏度"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.kelvin"
 msgid "Kelvin"
@@ -12187,6 +12256,25 @@ msgstr "{player}的{unit}（{n}）"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "肥沃度 {percent}%"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.hours"
+msgid "%.1f h"
+msgstr "%.1f 时"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.metres"
+msgid "%.2f m"
+msgstr "%.2f 米"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "unit.metres-whole"
+msgid "%d m"
+msgstr "%d 米"
 
 #: redata/FrontEndUI.lua
 #, machine

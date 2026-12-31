@@ -1,10 +1,10 @@
 ---
-title: Commands
+title: 命令
 order: 53
 translation-of: f1c31c287ddf
 ---
 
-# Commands <!-- #commands -->
+# 命令 <!-- #commands -->
 
 这里列出单位和建筑的所有命令和按钮。有些命令有自己的按钮，另一些用鼠标下达，通常是右键点击目标（见[命令](../controls/orders.md)）。训练单位、建造建筑和购买研究也是按钮，见[单位](../units/index.md)、[建筑](../buildings/index.md)和[升级](../upgrades/index.md)各页。
 

@@ -3126,7 +3126,7 @@ msgstr "Псевдоним «{alias}» очищен"
 #, machine
 msgctxt "editor.alias-filter"
 msgid "Alias filter"
-msgstr "Фильтр псевдонимов"
+msgstr "Фильтр"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -11185,15 +11185,57 @@ msgstr "Затенение в углах (AO)"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.ao"
+msgid "Ao"
+msgstr "AO"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.blur"
+msgid "Blur"
+msgstr "Размытие"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.bright"
+msgid "Bright"
+msgstr "Яркие места"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.cloud-shadows"
+msgid "Cloud shadows"
+msgstr "Тени облаков"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.clouds"
 msgid "Clouds"
 msgstr "Облака"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.composite"
+msgid "Composite"
+msgstr "Сборка кадра"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.contact"
+msgid "Contact"
+msgstr "Контактные тени"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.contact-shadows"
 msgid "Contact shadows"
 msgstr "Контактные тени"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.copy"
+msgid "Copy"
+msgstr "Копирование"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11269,6 +11311,12 @@ msgstr "Экземпляры"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.lum"
+msgid "Lum"
+msgstr "Яркость"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.models"
 msgid "Models"
 msgstr "Модели"
@@ -11278,6 +11326,12 @@ msgstr "Модели"
 msgctxt "pass.models-depth"
 msgid "Models' depth"
 msgstr "Глубина моделей"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.motion"
+msgid "Motion"
+msgstr "Движение"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11311,6 +11365,12 @@ msgstr "Постобработка"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.reactive"
+msgid "Reactive"
+msgstr "Маска реактивности"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.rt-model-reflections"
 msgid "RT model reflections"
 msgstr "RT-отражения на моделях"
@@ -11338,6 +11398,12 @@ msgstr "Сцена"
 msgctxt "pass.shadow-map"
 msgid "Shadow map"
 msgstr "Карта теней"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.shafts"
+msgid "Shafts"
+msgstr "Лучи света"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11964,18 +12030,21 @@ msgid "The game stopped"
 msgstr "Игра остановлена"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.celsius"
 msgid "Celsius"
 msgstr "Цельсий"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.fahrenheit"
 msgid "Fahrenheit"
 msgstr "Фаренгейт"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.kelvin"
 msgid "Kelvin"
@@ -12233,6 +12302,25 @@ msgstr "{player}: {unit} ({n})"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "Плодородие {percent} %"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.hours"
+msgid "%.1f h"
+msgstr "%.1f ч"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.metres"
+msgid "%.2f m"
+msgstr "%.2f м"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "unit.metres-whole"
+msgid "%d m"
+msgstr "%d м"
 
 #: redata/FrontEndUI.lua
 #, machine
