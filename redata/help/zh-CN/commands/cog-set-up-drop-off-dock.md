@@ -1,7 +1,7 @@
 ---
 title: 运送资源（柯克船，目的码头）
 order: 10
-translation-of: ec4115199714
+translation-of: be452629660d
 ---
 
 # 运送资源（柯克船，目的码头）

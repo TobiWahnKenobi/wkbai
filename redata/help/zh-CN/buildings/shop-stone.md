@@ -1,7 +1,7 @@
 ---
 title: 商店
 order: 10
-translation-of: c15ae95f8e9a
+translation-of: a5531b0b04ec
 ---
 
 # 商店

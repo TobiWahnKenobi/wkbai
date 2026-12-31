@@ -1,6 +1,6 @@
 ---
 title: Sky and weather
-ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/wetSurfaces#wet-surfaces-in-rain, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
+ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/cloudLevels#two-levels-of-cloud, option/cloudsFromAbove#clouds-from-above, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/wetSurfaces#wet-surfaces-in-rain, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
 order: 20
 ---
 
@@ -40,6 +40,8 @@ How the clouds are made. Needs Cloud shadows.
 
 **By the weather, the hour and the wind:** with the game's seasons and weather on, heaps of cloud hang low on a damp morning and rise as the day warms. They are flattest before dawn and tallest in the middle of the afternoon, most of all in summer. The closed decks of rain and snow hardly follow this, a thunderstorm's cloud not at all. Showers bring tall heaps with dark bases and blue sky between them, sleet a low, wet deck darker than the snow's, and a gale low, torn cloud under high streaks. The low clouds lean with the wind, more the stronger it blows; the high wisps drift faster, and a little to the right of the wind below. This, too, is only the look.
 
+**Ahead of rain and after it:** in a game with a [climate](../../mechanics/climate.md), the sky shows what is coming. Over the last two and a half minutes before rain, sleet or snow, high wisps thicken over the sky; then a grey sheet closes below them and sinks lower, and the sun is only a pale disc through it. Before a gale or a thunderstorm only the wisps come. There is no such sign while it already rains, snows, storms or is foggy, nor with the classic weather. For about three minutes after rain, snow or a thunderstorm has given way to drier weather, the heaps of cloud stand taller. This, too, is only the look.
+
 **Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). What Volumetric costs depends on [Cloud quality](#cloud-quality).
@@ -78,6 +80,14 @@ Every level has billows that bulge the clouds' surface in and out, with darker c
 From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow. All of this goes by the game's time, so it stands still while the game is paused.
 
 > wkbai: before this version, Ultra was what Very high is now.
+
+## Two levels of cloud
+
+With Volumetric clouds. On: flocks of small clouds float higher than the flat undersides of the big heaps, so the low clouds stand at two heights. A closed cloud deck and a storm stay in one piece. Off: all low clouds have their undersides at one height. The [quality levels](quality.md) switch it on from Very high; you can change it without losing your level. **Cost:** about 0.1 to 0.3 ms.
+
+## Clouds from above
+
+With Volumetric clouds; off by default, and no quality level changes it. Off: the clouds fade away as the camera rises through them, and the land below stays clear to play on. On: with the camera above the clouds you see them from above, lying over the land, with hills standing in front of them. This is meant for screenshots and films, since the clouds hide the land and everything on it. **Cost:** about 5 to 8.5 ms a frame while the camera is above the clouds, nothing while it is below them.
 
 ## Weather and season effects
 

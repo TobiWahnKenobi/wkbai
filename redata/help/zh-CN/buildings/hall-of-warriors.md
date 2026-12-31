@@ -1,7 +1,7 @@
 ---
 title: 战士大厅
 order: 10
-translation-of: 0e8f0bcb3b1d
+translation-of: d8bf9687c1eb
 ---
 
 # 战士大厅

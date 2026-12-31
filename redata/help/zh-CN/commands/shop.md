@@ -1,7 +1,7 @@
 ---
 title: 在商店交易
 order: 10
-translation-of: 7fc8b2089f16
+translation-of: 2f8531ec2c43
 ---
 
 # 在商店交易

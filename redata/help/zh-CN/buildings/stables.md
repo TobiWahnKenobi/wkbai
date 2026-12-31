@@ -1,7 +1,7 @@
 ---
 title: 马厩
 order: 10
-translation-of: 8de367492525
+translation-of: 698153dbf60e
 ---
 
 # 马厩

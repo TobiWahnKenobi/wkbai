@@ -1,7 +1,7 @@
 ---
 title: 大天使，上帝之剑
 order: 10
-translation-of: 4659feb3125f
+translation-of: 66d31b41945f
 ---
 
 # 大天使，上帝之剑
@@ -9,12 +9,12 @@ translation-of: 4659feb3125f
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 500 食物、250 黄金 |
 | 生命值 | 1000 |
 | 护甲 | 100（正面 25、侧面 13、背面 13） |
 | 近战攻击 | 75，每 2 秒一次 |
@@ -60,7 +60,7 @@ blueprint: Michael
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: 重步兵：大马士革钢
 order: 10
-translation-of: 0a82df650587
+translation-of: dc7840ec3108
 ---
 
 # 重步兵：大马士革钢

@@ -1,7 +1,7 @@
 ---
 title: Ополченец
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # Ополченец
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Цена | 75 еды |
 | Здоровье | 80 |
 | Броня | 10 (спереди 7, с боков 2, сзади 0) |
 | Ближний бой | 20 каждые 2 с |
@@ -51,7 +51,7 @@ blueprint: Militia
 ## Что нужно <!-- #needs -->
 
 <!-- gen:needs -->
-- Ничего, кроме здания, где его обучают, и цены.
+- Больше ничего: ни одно здание его не обучает.
 <!-- /gen:needs -->
 
 ## Что даёт <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: 大教堂
 order: 10
-translation-of: 04233f82097e
+translation-of: f969fdbe079a
 ---
 
 # 大教堂
@@ -31,7 +31,7 @@ blueprint: Cathedral Stone
 
 ## 效果 <!-- #what-it-does -->
 
-- **虔诚。** 研究[十字军东征](../upgrades/crusade.md)后，每座大教堂都会积累虔诚：每 1.9 秒 1.4 点（每分钟约 44 点）。每座的上限在十字军东征前为 100，之后为 400，研究[猎巫](../upgrades/malleus-maleficarum.md)后为 1000，建成[大天使雕像](michael-statue.md)后为 1200。
+- **虔诚。** 研究[十字军东征](../upgrades/crusade.md)后，每座大教堂都会积累虔诚：每 1.9 秒 1.4 点（每分钟约 44 点）。十字军东征之前不会自行积累，但[祈祷](../commands/pray-for-righteousness.md)的神职人员可以把一座大教堂的虔诚积到 100。每座的上限在十字军东征后为 400，研究[猎巫](../upgrades/malleus-maleficarum.md)后为 1000，建成[大天使雕像](michael-statue.md)后为 1200。
 - **神迹。** [主教](../units/bishop.md)使用你所有大教堂的虔诚总和：[幻象](../commands/inflict-vision.md) 100，[降下瘟疫](../commands/inflict-plague.md) 300，[降下失明](../commands/inflict-blindness.md) 400，[降下地震](../commands/inflict-earthquake.md) 900（猎巫之后），[降下闪电](../commands/inflict-lightning.md) 700（需要雕像）。全部神迹见[主教页面](../units/bishop.md)。
 - **帝国城堡：** 建成后，你的城堡主楼升为帝国城堡。
 

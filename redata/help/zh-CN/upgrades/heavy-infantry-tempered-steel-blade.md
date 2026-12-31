@@ -1,7 +1,7 @@
 ---
 title: 重步兵：回火钢
 order: 10
-translation-of: ec4fac93e564
+translation-of: 13685d831484
 ---
 
 # 重步兵：回火钢

@@ -1,7 +1,7 @@
 ---
 title: Сторона и пять путей
 order: 60
-translation-of: d2c3b88f5d31
+translation-of: bbcd1e8fbca4
 ---
 
 # Сторона и пять путей <!-- #alignment-and-the-five-paths -->

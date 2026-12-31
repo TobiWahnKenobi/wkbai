@@ -1,7 +1,7 @@
 ---
 title: 命令
 order: 53
-translation-of: f1c31c287ddf
+translation-of: d22c9732bae9
 ---
 
 # 命令 <!-- #commands -->

@@ -1,7 +1,7 @@
 ---
 title: 木元素
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # 木元素
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 100 食物、50 黄金 |
 | 生命值 | 200 |
 | 护甲 | 20（正面 15、侧面 15、背面 15） |
 | 近战攻击 | 40，每 2 秒一次 |
@@ -55,7 +55,7 @@ blueprint: Wood Elemental
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: 阿托斯男爵
 order: 10
-translation-of: e590af529500
+translation-of: 2438159d72fc
 ---
 
 # 阿托斯男爵
@@ -9,12 +9,12 @@ translation-of: e590af529500
 <!-- gen:facts -->
 ```facts
 blueprint: Artos
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 75 食物、10 黄金 |
 | 食物消耗 | 2 |
 | 生命值 | 350 |
 | 护甲 | 17（正面 22、侧面 13、背面 7） |
@@ -37,7 +37,7 @@ blueprint: Artos
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: 重步兵：鳞甲
 order: 10
-translation-of: 8f0f8211b655
+translation-of: eabe2f26685b
 ---
 
 # 重步兵：鳞甲

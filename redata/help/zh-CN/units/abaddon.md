@@ -1,7 +1,7 @@
 ---
 title: 亚巴顿
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # 亚巴顿
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| 费用 | 500 食物、250 黄金 |
 | 食物消耗 | 20 |
 | 生命值 | 800 |
 | 护甲 | 50（正面 25、侧面 15、背面 15） |
@@ -38,7 +38,7 @@ blueprint: Abaddon
 ## 需要 <!-- #needs -->
 
 <!-- gen:needs -->
-- 除训练它的建筑和费用外，没有其他要求。
+- 无其他条件：没有建筑训练它。
 <!-- /gen:needs -->
 
 ## 后续 <!-- #leads-to -->

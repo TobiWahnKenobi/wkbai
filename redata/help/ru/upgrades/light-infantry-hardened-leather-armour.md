@@ -1,7 +1,7 @@
 ---
 title: Лёгкая пехота: дублёная кожа
 order: 10
-translation-of: 4ab49ec92de3
+translation-of: bd725ef4bad2
 ---
 
 # Лёгкая пехота: дублёная кожа

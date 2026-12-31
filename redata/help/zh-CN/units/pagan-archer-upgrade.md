@@ -1,7 +1,7 @@
 ---
 title: 太阳女猎手
 order: 10
-translation-of: 4a8c1d00626e
+translation-of: 0923d0132041
 ---
 
 # 太阳女猎手

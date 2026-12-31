@@ -1,7 +1,7 @@
 ---
 title: Le climat de la carte
 order: 141
-translation-of: 6cb4e5915a35
+translation-of: 479e6f8bd754
 ---
 
 # Le climat de la carte <!-- #the-maps-climate -->
@@ -66,7 +66,7 @@ Avec un climat, une période de temps dure autant qu'en Classique (10 à 35 % d
 
 Avec un climat, le temps à venir découle du temps présent. Les temps proches les uns des autres se suivent le plus souvent : les nuages précèdent et suivent presque tout, la pluie, la forte pluie et les averses s'enchaînent, une canicule cède la place à un orage ou à une sécheresse ; le brouillard tourne rarement à la tempête. Sur l'ensemble d'une saison, chaque temps revient tout de même aussi souvent que le climat le prévoit.
 
-De plus, le temps passe par **fronts** : ciel dégagé, nuages qui arrivent, pluie, averses, puis de nouveau ciel dégagé, plus souvent que dans l'ordre inverse. Une canicule éclate en orage, puis le ciel se dégage. La force avec laquelle le temps suit cet ordre dépend du climat (tableau ci-dessus) : maximale dans le subarctique maritime et au bord de l'océan, faible dans les déserts et sous les tropiques. Au passage d'un front, le [vent](seasons-weather.md#wind) tourne et souffle en rafales.
+De plus, le temps passe par **fronts** : ciel dégagé, nuages qui arrivent, pluie, averses, puis de nouveau ciel dégagé, plus souvent que dans l'ordre inverse. Une canicule éclate en orage, puis le ciel se dégage. La force avec laquelle le temps suit cet ordre dépend du climat (tableau ci-dessus) : maximale dans le subarctique maritime et au bord de l'océan, faible dans les déserts et sous les tropiques. Au passage d'un front, le [vent](seasons-weather.md#wind) tourne et souffle en rafales. La pluie et la neige s'annoncent dans le ciel quelques minutes à l'avance ([avant la pluie](../options/graphics/sky-weather.md#clouds)).
 
 ## La saison sèche et la saison des pluies <!-- #the-dry-and-the-wet-season -->
 

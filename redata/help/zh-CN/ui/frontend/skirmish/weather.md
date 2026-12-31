@@ -1,7 +1,7 @@
 ---
 title: 季节与天气标签页
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # 季节与天气标签页 <!-- #seasons--weather-tab -->
@@ -36,7 +36,7 @@ wkbai 自己的功能：昼夜更替，季节变换，天气真正影响战局�
 - 闪电会击中单位，也会引燃建筑。雨能浇灭着火的建筑，屋顶的积雪会减缓火势。
 - 河流春季上涨，冬季在零度以下结冰；洪水会损坏建筑，并淹死深水中的单位。
 
-规则见[季节与天气](help:mechanic/seasons-weather)。风有自己的标签页（[风](wind.md)）。
+规则见[季节与天气](help:mechanic/seasons-weather)。风有自己的标签页（[风与潮汐](wind.md)）。
 
 ## 季节（分） <!-- #season-min -->
 

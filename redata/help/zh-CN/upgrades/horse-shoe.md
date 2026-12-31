@@ -1,7 +1,7 @@
 ---
 title: 重骑兵：马蹄铁
 order: 10
-translation-of: d04b0dd61520
+translation-of: 483bcf43b762
 ---
 
 # 重骑兵：马蹄铁

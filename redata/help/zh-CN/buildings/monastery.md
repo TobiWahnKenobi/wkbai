@@ -1,7 +1,7 @@
 ---
 title: 修道院
 order: 10
-translation-of: f9a4b5e06b02
+translation-of: f0f6bccd711d
 ---
 
 # 修道院

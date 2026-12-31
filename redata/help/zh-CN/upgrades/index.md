@@ -1,7 +1,7 @@
 ---
 title: 升级与研究
 order: 52
-translation-of: 33528cce24e5
+translation-of: 7ba108298178
 ---
 
 # 升级与研究 <!-- #upgrades-and-research -->
@@ -19,6 +19,7 @@ translation-of: 33528cce24e5
 |---|---|---|
 | [轮作](crop-rotation.md) | 1000 木材、200 黄金 | [行会大厅](../buildings/guildhall-stone.md) |
 | [重犁](heavy-plough.md) | 300 食物、300 木材 | [行会大厅](../buildings/guildhall-stone.md) |
+| [马具](horse-harness.md) | 800 食物、800 木材 | [行会大厅](../buildings/guildhall-stone.md) |
 | [高级锯木厂](advanced-sawmill.md) | 200 木材、100 黄金 | [大学](../buildings/university.md) |
 | [高级风车磨坊](advanced-windmill.md) | 200 木材、100 黄金 | [大学](../buildings/university.md) |
 
@@ -55,7 +56,6 @@ translation-of: 33528cce24e5
 | [重骑兵：锁子马铠](heavy-cavalry-mail-barding.md) | 300 食物、350 木材、50 黄金 | [铁匠铺](../buildings/blacksmith.md) |
 | [重骑兵：马蹄铁](horse-shoe.md) | 200 食物、200 木材 | [铁匠铺](../buildings/blacksmith.md) |
 | [重骑兵：马镫](stirrup.md) | 400 食物、400 木材 | [铁匠铺](../buildings/blacksmith.md) |
-| [马具](horse-harness.md) | 800 食物、800 木材 | [行会大厅](../buildings/guildhall-stone.md) |
 | [骑士精神](chivalry.md) | 200 木材、50 黄金 | [修道院](../buildings/monastery.md)、[圣会堂](../buildings/holy-chapter.md) |
 
 ## 远程武器与火药

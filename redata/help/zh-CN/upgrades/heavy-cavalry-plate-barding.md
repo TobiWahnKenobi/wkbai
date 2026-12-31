@@ -1,7 +1,7 @@
 ---
 title: 重骑兵：板制马铠
 order: 10
-translation-of: 3e531ff5f787
+translation-of: 5bc0eaaa5574
 ---
 
 # 重骑兵：板制马铠

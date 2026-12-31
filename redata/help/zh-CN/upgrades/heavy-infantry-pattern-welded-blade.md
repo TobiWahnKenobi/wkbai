@@ -1,7 +1,7 @@
 ---
 title: 重步兵：花纹焊接钢
 order: 10
-translation-of: 8f9cc92b4e44
+translation-of: 18a14862839c
 ---
 
 # 重步兵：花纹焊接钢

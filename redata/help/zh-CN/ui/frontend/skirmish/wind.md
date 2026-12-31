@@ -1,14 +1,14 @@
 ---
 title: 风与潮汐标签页
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # 风与潮汐 <!-- #wind--tides -->
 
 wkbai 自己的功能：吹遍整张地图的风，以及大海的潮汐涨落，对所有玩家都一样。标签页的左半边设定风和潮汐，右半边列出风在对局中的作用。
 
-![开启风的风标签页](shot:frontend-skirmish-wind)
+![开启风的风与潮汐标签页](shot:frontend-skirmish-wind)
 
 ## 风 <!-- #wind -->
 

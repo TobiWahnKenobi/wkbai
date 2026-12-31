@@ -1,7 +1,7 @@
 ---
 title: 大女祭司
 order: 10
-translation-of: 777c3248eb31
+translation-of: efb143ebc49c
 ---
 
 # 大女祭司
@@ -77,7 +77,7 @@ blueprint: High Priestess
 
 ## 能力 <!-- #abilities -->
 
-她的法术消耗法力条，上限 60，开始时是空的，约每秒自行恢复 1 点，从空到满约需一分钟。补给车不能为它补充。法术射程 50 米。
+她的法术消耗法力条，上限 60，开始时是空的，约每秒自行恢复 1 点，从空到满约需一分钟。补给车不能为它补充。诅咒射程 50 米，变形术 60 米。
 
 - **[建造](../commands/build.md)：** 她能建造[巨石阵](../buildings/henge.md)。[修理（大女祭司）](../commands/high-priestess-repair.md)可帮忙完成在建的巨石阵，每秒 7.5 点；不能修理已建成的巨石阵。
 - **[变形术：呓语魔群](../commands/summon-gibbering-horde.md)：** 需要满格法力（60），射程 60 米。目标敌方单位当场死亡，原地出现一群归你所有的[呓语魔群](gibbering-horde.md)，目标每有 10 点生命值就出现一个。人口须有 3 个空位。对农民、弓箭手、长矛兵、甲士、骑士、侦察骑兵、民兵、修士和其他大多数普通士兵有效。
@@ -95,7 +95,7 @@ blueprint: High Priestess
 ## 惧怕 <!-- #weak-against -->
 
 - **火枪手和骑兵。** 子弹每发 15，骑士每击 24：她很快就会倒下。
-- **敌方神职人员。** 如果目标 50 米内有[教士](priest.md)、[主教](bishop.md)、国王棋子、教堂或神殿，她的法术就会失败，法力也白白浪费。[审判官](inquisitor.md)的圣焰对她伤害加倍，还能驱除她。
+- **敌方神职人员。** 如果目标 50 米内有[教士](priest.md)、[修士](monk.md)、[主教](bishop.md)、[审判官](inquisitor.md)、[圣战士](monastic-knight.md)、[大德鲁伊](arch-druid.md)或另一名大女祭司，或者有国王棋子、教堂、修道院、大教堂或神殿，她的法术就会失败，法力也白白浪费。[审判官](inquisitor.md)的圣焰对她伤害加倍，还能驱除她。
 
 ## 提示 <!-- #tips -->
 

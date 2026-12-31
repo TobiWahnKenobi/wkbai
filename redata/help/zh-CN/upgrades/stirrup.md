@@ -1,7 +1,7 @@
 ---
 title: 重骑兵：马镫
 order: 10
-translation-of: a22306f4efd4
+translation-of: 33a6f5933839
 ---
 
 # 重骑兵：马镫
