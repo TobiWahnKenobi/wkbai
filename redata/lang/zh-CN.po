@@ -1997,6 +1997,18 @@ msgstr "近（边缘外 64 个地块）"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.next-weather"
+msgid "Next weather"
+msgstr "下一种天气"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.next-weather-open"
+msgid "Not drawn yet"
+msgstr "尚未抽取"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.night-light-distance"
 msgid "Night light distance"
 msgstr "夜间灯光距离"
@@ -2845,6 +2857,18 @@ msgstr "瓦尔哈拉设置"
 msgctxt "dev.veers"
 msgid "Veers"
 msgstr "风向变化"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-held"
+msgid "Veils ahead (held)"
+msgstr "前方薄幕云（固定）"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-weather"
+msgid "Veils ahead (by the next weather)"
+msgstr "前方薄幕云（按下一种天气）"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -9401,6 +9425,12 @@ msgstr "非常高"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudLevels"
+msgid "Two levels of cloud"
+msgstr "两层高度的云"
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudQuality"
 msgid "Cloud quality"
 msgstr "云层质量"
@@ -9440,6 +9470,12 @@ msgstr "水中云影"
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "云层阴影"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudsFromAbove"
+msgid "Clouds from above"
+msgstr "从上方看云层"
 
 #: the options and keys
 #, machine
