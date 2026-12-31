@@ -4530,7 +4530,7 @@ msgstr "O conjunto de regras não tem tipos TERRAIN_ZONE."
 #, machine
 msgctxt "editor.the-open-sea-falls-and-rises-twice-a-game-day-with-the"
 msgid "The open sea falls and rises twice a game day (with the lobby's \"Ebb and tide\"): the map's sea level is the spring high water; at spring low the sea falls by the range, at neaps by 37 % of it."
-msgstr "O mar aberto desce e sobe duas vezes por dia de jogo (com “Fluxo e refluxo” na sala): o nível do mar do mapa é a preamar de sizígia; na baixa-mar de sizígia, o mar desce toda a amplitude; na maré de quadratura, 37% dela."
+msgstr "O mar aberto desce e sobe duas vezes por dia de jogo (com “Marés” na sala): o nível do mar do mapa é a preamar de sizígia; na baixa-mar de sizígia, o mar desce toda a amplitude; na maré de quadratura, 37% dela."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4731,7 +4731,7 @@ msgstr "Largura (quadrados de 5 m)"
 #, machine
 msgctxt "editor.winter-midwinter"
 msgid "Winter (midwinter)"
-msgstr "Inverno (pleno inverno)"
+msgstr "Inverno (auge do inverno)"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
