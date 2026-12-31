@@ -9003,7 +9003,7 @@ msgstr "Моды не найдены. Положите архивы .bcp в па
 #, machine
 msgctxt "mods.original-order"
 msgid "Original order: like Warrior Kings, each file is taken from whichever archive or folder has the newest version of it. Move a mod to set your own load order instead."
-msgstr "Порядок оригинала: как в Warrior Kings, каждый файл берётся из того архива или папки, где лежит его самая новая версия. Передвиньте мод, чтобы задать свой порядок загрузки."
+msgstr "Исходный порядок: как в Warrior Kings, каждый файл берётся из того архива или папки, где лежит его самая новая версия. Передвиньте мод, чтобы задать свой порядок загрузки."
 
 #: wkbai/interface/ModMenu.cpp
 #, machine
@@ -9015,7 +9015,7 @@ msgstr "Моды"
 #, machine
 msgctxt "mods.use-original-order"
 msgid "Use original order"
-msgstr "Вернуть порядок оригинала"
+msgstr "Исходный порядок"
 
 #: redata/FrontEndUI.lua
 #: wkbai/interface/EnvironmentView.cpp
@@ -10307,7 +10307,7 @@ msgstr "Записывать сетевые игры, в которые я вх�
 #, machine
 msgctxt "option.renderer"
 msgid "Renderer"
-msgstr "Рендерер"
+msgstr "Графический API"
 
 #: the options and keys
 #, machine
