@@ -21669,6 +21669,115 @@ void Test_PauseAllowance()
 	fflush(stdout);
 }
 
+// "Start paused" (Server::holdStart): 4 Peaks with two AI Generals, day and night and the seasons, a
+// skirmish, and a campaign province. Held at the start, nothing goes on however often the server
+// ticks (the state, the random numbers, the steps, the clock, the weather); the pause key's message
+// starts it, and it is then the same game as one started at once. Refused with a guest's player;
+// which games the setting is for. "STARTPAUSED ... ok/FAILED", "STARTPAUSED all ok" at the end.
+void Test_StartPaused()
+{
+	LoadBCP("data.bcp");
+	bool all = true;
+	auto check = [&](const std::string& what, bool ok) {
+		printf("STARTPAUSED %s: %s\n", what.c_str(), ok ? "ok" : "FAILED");
+		all &= ok;
+	};
+	auto start = [](Server& server, const std::string& level, bool campaign) {
+		server.loadSaveGame(("Save_Games\\" + level).c_str());
+		g_settings["simSeed"] = 99;
+		QuickSkirmishMenu skirmish;
+		skirmish.campaignProfile = campaign;
+		skirmish.forcedWindSeed = 5;
+		skirmish.changeSettingsForLevel(level);
+		std::vector<QuickSkirmishMenu::Slot> slots(2);
+		const char* generals[2] = { "Belisar The Hammer Kingmaker", "Lady Elinor Kingmaker" };
+		for (int i = 0; i < 2; i++) { slots[i].type = QuickSkirmishMenu::Slot::AI; slots[i].general = generals[i]; }
+		if (campaign)
+			slots[0].type = QuickSkirmishMenu::Slot::HUMAN;
+		skirmish.setSlots(slots);
+		for (const char* name : { "dayNight", "seasons", "wind", "tides" })
+			skirmish.setSetting(name, 1);
+		server.timeManager.stepMs = 20;
+		skirmish.applySettings(server);
+	};
+	auto pause = [](Server& server, bool on) {
+		NetPacketWriter msg(NETSRVMSG_PAUSE);
+		msg.writeUint8(on ? 1 : 0);
+		server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+	};
+	const int STEPS = 1500;
+	for (const bool campaign : { false, true }) {
+		const std::string level = campaign ? "CH2_Angland.lvl" : "2 Player 4 Peaks.lvl", name = campaign ? "campaign: " : "skirmish: ";
+		uint64_t atOnce = 0;
+		uint32_t timeAtOnce = 0;
+		{
+			Server server;
+			start(server, level, campaign);
+			server.timeManager.unpause();
+			StepServer(server, STEPS);
+			atOnce = server.stateHash();
+			timeAtOnce = server.timeManager.psCurrentTime;
+		}
+		Server server;
+		start(server, level, campaign);
+		if (!server.getLevel()) {
+			check(name + "the level loads", false);
+			continue;
+		}
+		server.waitForLoads();
+		check(name + "held", server.holdStart() && server.startHeld);
+		const uint64_t hash = server.stateHash(), steps = server.simStepIndex;
+		const uint32_t random = g_simRandom.state, time = server.timeManager.psCurrentTime;
+		const std::string weather = server.environment.saveText();
+		for (int i = 0; i < 300; i++) {
+			server.tick();
+			SDL_Delay(2);
+		}
+		check(name + "the loads are done, still paused", !server.waitingForLoads && server.timeManager.paused && server.startHeld);
+		check(name + "no step, no time", server.simStepIndex == steps && server.timeManager.psCurrentTime == time);
+		check(name + "nothing changed, no random number drawn", server.stateHash() == hash && g_simRandom.state == random);
+		check(name + "the weather stands", server.environment.saveText() == weather);
+		pause(server, false);
+		server.tick();
+		check(name + "unpaused", !server.timeManager.paused && !server.startHeld);
+		StepServer(server, STEPS - (int)(server.simStepIndex - steps));
+		printf("STARTPAUSED %shash %016llx at once, %016llx started paused\n", name.c_str(), (unsigned long long)atOnce, (unsigned long long)server.stateHash());
+		check(name + "then the same game as one started at once", server.stateHash() == atOnce && server.timeManager.psCurrentTime == timeAtOnce);
+		if (!campaign) {
+			check(name + "it went on", server.timeManager.psCurrentTime == time + STEPS * 20 && server.stateHash() != hash);
+			pause(server, true);
+			check(name + "a later pause is an ordinary one", server.timeManager.paused && !server.startHeld);
+			pause(server, false);
+			// a guest's player: a multiplayer game
+			ServerGameObject* host = server.findObject(1027);
+			ServerGameObject* guest = nullptr;
+			for (CommonGameObject* c : server.idArray)
+				if (c && c != host && c->blueprint->bpClass == Tags::GAMEOBJCLASS_PLAYER && c->blueprint->name != "Neutral Player") {
+					guest = (ServerGameObject*)c;
+					break;
+				}
+			server.clientPlayerObjects.clear();
+			server.clientPlayerObjects.emplace_back(host);
+			server.clientPlayerObjects.emplace_back(guest);
+			check("multiplayer: not held", guest && server.multiplayerGame() && !server.holdStart() && !server.startHeld && !server.timeManager.paused);
+		}
+	}
+	const nlohmann::json before = g_settings.value("startPaused", nlohmann::json());
+	g_settings.erase("startPaused");
+	check("off by default", !QuickSkirmishMenu::StartsPaused("2 Player 4 Peaks.lvl", true));
+	g_settings["startPaused"] = true;
+	check("on: a skirmish, a province, a wkbai map", QuickSkirmishMenu::StartsPaused("2 Player 4 Peaks.lvl", true)
+		&& QuickSkirmishMenu::StartsPaused("CH2_Angland.lvl", true) && QuickSkirmishMenu::StartsPaused("My Map.wkbai", true));
+	check("on: not in multiplayer, a save game, a tutorial", !QuickSkirmishMenu::StartsPaused("2 Player 4 Peaks.lvl", false)
+		&& !QuickSkirmishMenu::StartsPaused("mine.sav", true) && !QuickSkirmishMenu::StartsPaused("Basic Economy.lvl", true));
+	if (before.is_null())
+		g_settings.erase("startPaused");
+	else
+		g_settings["startPaused"] = before;
+	printf("STARTPAUSED %s\n", all ? "all ok" : "FAILED");
+	fflush(stdout);
+}
+
 void Test_MillBonus()
 {
 	LoadBCP("data.bcp");
@@ -22130,6 +22239,7 @@ const std::vector<std::pair<void(*)(), const char*> > testList = {
 {Test_FogKinds, "Kinds of fog: the sight's rule by place, nothing changed with it off, morning fog in the valleys, sea fog on the coasts, cloud on the hills, the save and the message, how often each comes by climate (WKB_FOG_YEARS: over many years)"},
 {Test_RangedHits, "What ranged units hit: scaled objects' hit boxes, archers, gunners, siege engines and boats at standing and walking men, blocks, buildings and a hilltop"},
 {Test_OwnTask, "The task a script ends as its own: archers near a knight retreat and shoot on (a save then too), a sapper out of wood waits, no room in a tower, training done, a siege tower climbed"},
+{Test_StartPaused, "Start paused: a skirmish and a province wait at their first step until the player unpauses, then go as if started at once; never in multiplayer"},
 };
 
 void LaunchTest()
@@ -22178,6 +22288,7 @@ void LaunchTest()
 		{ "GuestOrders", Test_GuestOrders },
 		{ "HostileGuestJson", Test_HostileGuestJson },
 		{ "PauseAllowance", Test_PauseAllowance },
+		{ "StartPaused", Test_StartPaused },
 		{ "MapFolderNew", Test_MapFolderNew },
 		{ "FireQuality", Test_FireQuality },
 		{ "RainFire", Test_RainFire },

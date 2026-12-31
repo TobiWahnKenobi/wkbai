@@ -6597,6 +6597,21 @@ void ClientInterface::iter()
 			fg->AddRectFilled(ImVec2(pos.x - 10, pos.y - 6), ImVec2(pos.x + size.x + 10, pos.y + size.y + 6), IM_COL32(0, 0, 0, 190), 4.0f);
 			fg->AddText(pos, IM_COL32(255, 230, 150, 255), text.c_str());
 		}
+	// a game started paused (Server::holdStart): how to begin; not over a menu or an intro's film
+	if (client->startHeld && client->getLevel() && client->gameInterfaceEnabled && client->cameraMode != 1 && !(frontEnd && frontEnd->isOpen())) {
+		std::string key;
+		for (int s = 0; s < KEY_SLOTS && key.empty(); s++)
+			key = GetKeyBinding(KeyAction::Pause, s).text();
+		const std::string text = key.empty() ? Tr("pause.start-no-key", "The game is paused. Set a pause key in the options to start.")
+			: Tr("pause.start", "The game is paused. Press {key} to start.", { { "key", key } });
+		ImDrawList* fg = HudLayer();
+		const ImVec2 display = ImGui::GetIO().DisplaySize;
+		const float size = std::max(18.0f, std::round(display.y / 36.0f));
+		const ImVec2 box = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str());
+		const ImVec2 pos(std::floor((display.x - box.x) * 0.5f), std::max(120.0f, std::floor(display.y * 0.2f)));
+		fg->AddRectFilled(ImVec2(pos.x - 16, pos.y - 10), ImVec2(pos.x + box.x + 16, pos.y + box.y + 10), IM_COL32(0, 0, 0, 190), 4.0f);
+		fg->AddText(ImGui::GetFont(), size, pos, IM_COL32(255, 230, 150, 255), text.c_str());
+	}
 	if (lockstepStopped && client->getLevel()) {
 		bool rejoinable = false;
 		std::string why = lockstepStopped(&rejoinable);

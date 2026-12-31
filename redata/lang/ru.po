@@ -5641,6 +5641,12 @@ msgstr "Час начала"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.start-paused"
+msgid "Start paused"
+msgstr "Начинать с паузы"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.strength"
 msgid "Strength"
 msgstr "Сила"
@@ -11572,6 +11578,18 @@ msgstr "Паузу могут ставить только игроки"
 msgctxt "pause.speed-fixed"
 msgid "The game speed can't be changed in a multiplayer game"
 msgstr "В сетевой игре скорость изменить нельзя"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start"
+msgid "The game is paused. Press {key} to start."
+msgstr "Игра на паузе. Нажмите {key}, чтобы начать."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start-no-key"
+msgid "The game is paused. Set a pause key in the options to start."
+msgstr "Игра на паузе. Чтобы начать, назначьте клавишу паузы в настройках."
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
