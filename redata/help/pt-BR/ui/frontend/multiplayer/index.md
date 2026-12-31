@@ -54,7 +54,7 @@ Busca partidas na hora, sem esperar a próxima atualização de cinco segundos.
 
 Seu nome para os outros jogadores, com até 24 caracteres. Fica guardado para a próxima vez. É preciso ter um para criar uma partida ou entrar em uma. O anfitrião guarda o nome de cada convidado sem quebras de linha nem outros caracteres de controle e sem espaços no começo ou no fim; um caractere que não é texto válido (de um programa com defeito ou alheio) aparece como “?”, tanto nos nomes quanto no bate-papo.
 
-## Endereço do anfitrião <!-- #host-address -->
+## Endereço <!-- #host-address -->
 
 O endereço do computador em que você quer entrar: um nome ou endereço IP, com `:port` quando o anfitrião não usa a porta habitual, 1234 (por exemplo, `192.168.1.20` ou `example.org:1240`). Os espaços são ignorados. Fica guardado para a próxima vez; Enter neste campo entra na partida.
 
