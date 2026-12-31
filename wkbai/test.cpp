@@ -21711,6 +21711,18 @@ void Test_StartPaused()
 		msg.writeUint8(on ? 1 : 0);
 		server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
 	};
+	// a province's opening: the time locked, the interface off, a camera's flight and a text window;
+	// its OK (the client's message) ends it
+	auto pressOk = [](Server& server) {
+		const auto shown = server.textWindowsShown.find(1027);
+		if (shown == server.textWindowsShown.end() || shown->second.empty())
+			return false;
+		NetPacketWriter msg(NETSRVMSG_GAME_TEXT_WINDOW_BUTTON_CLICKED);
+		msg.writeUint32((uint32_t)*shown->second.begin());
+		msg.writeUint32(0);
+		server.applyClientMessage(0, std::string((const char*)msg.data, msg.size()));
+		return true;
+	};
 	const int STEPS = 1500;
 	for (const bool campaign : { false, true }) {
 		const std::string level = campaign ? "CH2_Angland.lvl" : "2 Player 4 Peaks.lvl", name = campaign ? "campaign: " : "skirmish: ";
@@ -21720,6 +21732,8 @@ void Test_StartPaused()
 			Server server;
 			start(server, level, campaign, campaign);
 			server.timeManager.unpause();
+			if (campaign)
+				check(name + "at once: its opening's OK", pressOk(server));
 			StepServer(server, STEPS);
 			atOnce = server.stateHash();
 			timeAtOnce = server.timeManager.psCurrentTime;
@@ -21743,14 +21757,23 @@ void Test_StartPaused()
 		check(name + "no step, no time", server.simStepIndex == steps && server.timeManager.psCurrentTime == time);
 		check(name + "nothing changed, no random number drawn", server.stateHash() == hash && g_simRandom.state == random);
 		check(name + "the weather stands", server.environment.saveText() == weather);
+		if (campaign) {
+			// OK pressed in the hold: the interface comes back (the pause key with it), the game still waits
+			const bool off = server.interfaceDisabled.count(1027) != 0 && server.timeManager.scriptLocks > 0;
+			const bool pressed = pressOk(server);
+			for (int i = 0; i < 20; i++)
+				server.tick();
+			check(name + "its opening's OK in the hold: the interface is on, the game waits", off && pressed && !server.interfaceDisabled.count(1027)
+				&& !server.timeManager.scriptLocks && server.startHeld && server.simStepIndex == steps && server.timeManager.psCurrentTime == time);
+		}
 		pause(server, false);
 		server.tick();
 		check(name + "unpaused", !server.timeManager.paused && !server.startHeld);
 		StepServer(server, STEPS - (int)(server.simStepIndex - steps));
 		printf("STARTPAUSED %shash %016llx at once, %016llx started paused\n", name.c_str(), (unsigned long long)atOnce, (unsigned long long)server.stateHash());
 		check(name + "then the same game as one started at once", server.stateHash() == atOnce && server.timeManager.psCurrentTime == timeAtOnce);
+		check(name + "it went on", server.timeManager.psCurrentTime == time + STEPS * 20 && server.stateHash() != hash);
 		if (!campaign) {
-			check(name + "it went on", server.timeManager.psCurrentTime == time + STEPS * 20 && server.stateHash() != hash);
 			pause(server, true);
 			check(name + "a later pause is an ordinary one", server.timeManager.paused && !server.startHeld);
 			pause(server, false);
