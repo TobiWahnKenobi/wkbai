@@ -2275,7 +2275,7 @@ msgstr "Сбросить картинку"
 #, machine
 msgctxt "dev.resource-points"
 msgid "Resource Points"
-msgstr "Точки ресурсов"
+msgstr "Очки ресурсов"
 
 #: wkbai/interface/GameSetDebugger.cpp
 #, machine
@@ -2820,7 +2820,7 @@ msgstr "Ультра (загрузка дольше)"
 #, machine
 msgctxt "dev.unit-lives"
 msgid "Unit Lives"
-msgstr "Жизни войск"
+msgstr "Жизни бойцов"
 
 #: wkbai/interface/QuickSkirmishMenu.cpp
 #, machine
@@ -2838,7 +2838,7 @@ msgstr "Режим «Вальхалла»"
 #, machine
 msgctxt "dev.valhalla-mode-food"
 msgid "Valhalla Mode Food"
-msgstr "Еда в режиме «Вальхалла»"
+msgstr "Еда в Вальхалле"
 
 #: wkbai/interface/QuickSkirmishMenu.cpp
 #, machine
@@ -4185,7 +4185,7 @@ msgstr "Регионы"
 #, machine
 msgctxt "editor.regions-about"
 msgid "The timeline (F7) names its events after the region they happen in (\"Battle of Ergor\"). A region is cells of {n} x {n} tiles; paint cells into the chosen region, or pick one by clicking it. Saved regions are kept when the map is edited, as long as it keeps its size; Save map keeps them under the new name."
-msgstr "Хронология (F7) называет события по региону, где они произошли («Битва: Эргор»). Регион состоит из ячеек по {n} x {n} кл.; закрашивайте ячейки, чтобы добавить их в выбранный регион, или выберите регион щелчком. Сохранённые регионы не пропадут при правке карты, пока не изменится её размер; «Сохранить карту» перенесёт их под новое имя."
+msgstr "Хронология (F7) называет события по региону, где они произошли («Битва при Ergor»). Регион состоит из ячеек по {n} x {n} кл.; закрашивайте ячейки, чтобы добавить их в выбранный регион, или выберите регион щелчком. Сохранённые регионы не пропадут при правке карты, пока не изменится её размер; «Сохранить карту» перенесёт их под новое имя."
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -10403,7 +10403,7 @@ msgstr "Показывать имена героев"
 #, machine
 msgctxt "option.showUnitNamesOnHover"
 msgid "Show unit names on hover"
-msgstr "Имя отряда под курсором"
+msgstr "Имя воина под курсором"
 
 #: the options and keys
 #, machine

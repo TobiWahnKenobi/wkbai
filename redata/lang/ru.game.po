@@ -6732,7 +6732,7 @@ msgstr "Надменный"
 #, machine
 msgctxt "1efbfc3937d565bd"
 msgid "FRONT_END_GENERAL_CREATION_BACKGROUND"
-msgstr "Фон"
+msgstr "История"
 
 #, machine
 msgctxt "ce5dd2d4aefaab05"
