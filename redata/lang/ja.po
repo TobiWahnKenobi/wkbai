@@ -5613,6 +5613,12 @@ msgstr "開始時刻"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.start-paused"
+msgid "Start paused"
+msgstr "一時停止状態で開始"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.strength"
 msgid "Strength"
 msgstr "強さ"
@@ -11534,6 +11540,18 @@ msgstr "一時停止できるのはプレイヤーだけです"
 msgctxt "pause.speed-fixed"
 msgid "The game speed can't be changed in a multiplayer game"
 msgstr "マルチプレイではゲームの速度を変更できません"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start"
+msgid "The game is paused. Press {key} to start."
+msgstr "試合は一時停止中です。{key}を押すと始まります。"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start-no-key"
+msgid "The game is paused. Set a pause key in the options to start."
+msgstr "試合は一時停止中です。始めるには、オプションでポーズのキーを設定してください。"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

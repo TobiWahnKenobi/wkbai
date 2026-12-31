@@ -1,7 +1,7 @@
 ---
 title: チュートリアル
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # チュートリアル <!-- #tutorials -->
@@ -29,6 +29,10 @@ Warrior Kingsの遊び方を一歩ずつ学べる、五つの案内付きゲー�
 ## 軍事：上級 <!-- #advanced-military -->
 
 戦い方をさらに学びます。より大きな軍とその使い方です。
+
+## 一時停止状態で開始 <!-- #start-paused -->
+
+「戻る」の上のスイッチで、最初はオフです。オン：レッスンはロードが終わると、ポーズのキー（P）を押すまで待ちます。スカーミッシュのロビーにあるものと同じスイッチです。[一時停止状態で開始](skirmish/settings.md#start-paused)を参照してください。
 
 ## 戻る <!-- #back -->
 
