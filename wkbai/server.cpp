@@ -969,6 +969,21 @@ void Server::waitForLoads()
 	printf("Loading: the game starts when every player has loaded it\n");
 }
 
+bool Server::holdStart()
+{
+	if (replay || multiplayerGame() || clientLinks.size() > 1)
+		return false;
+	startHeld = true;
+	startShown = false;
+	if (waitingForLoads)
+		pauseAfterLoads = true;
+	else
+		timeManager.pause();
+	syncTime();
+	printf("Start paused: the game stands at game time %.2f until the player unpauses\n", (double)timeManager.currentTime);
+	return true;
+}
+
 bool Server::isLocalClient(int clientIndex) const
 {
 	// the host's own screen is client 0 (a single-player game's too), a lockstep guest's its local link
@@ -3799,7 +3814,8 @@ void Server::syncTime()
 	msg.writeUint32(timeManager.psCurrentTime);
 	// a replay's viewer paused: its clock stands still too
 	msg.writeUint8(timeManager.paused || (replay && replayPaused));
-	msg.writeUint8(timeManager.scriptLocks ? 1 : 0);
+	// (2: started paused, not begun yet; single player only)
+	msg.writeUint8((timeManager.scriptLocks ? 1 : 0) | (startHeld ? 2 : 0));
 	// the pause allowance (Client::PauseInfo): a multiplayer game's, the window's used times
 	const bool limited = !replay && getLevel() && multiplayerGame();
 	// (the used times of an earlier window: none; pauseWindowCheck clears them when next needed)
@@ -4842,6 +4858,7 @@ void Server::tick()
 	if (lockstep && timeManager.stepMs) {
 		timeManager.pendingMs = 0;
 		while (lockstepSteps > 0) {
+			startHeld = false; // (the agent's steps start it)
 			timeManager.pendingMs = timeManager.stepMs;
 			const bool wasPaused = timeManager.paused;
 			timeManager.paused = false;
@@ -4853,6 +4870,20 @@ void Server::tick()
 		}
 		network();
 		return;
+	}
+	// a game started paused: no step at all before the player unpauses (holdStart)
+	if (startHeld) {
+		if (waitingForLoads || timeManager.paused) {
+			if (!waitingForLoads && !startShown) {
+				startShown = true;
+				environment.sendStart(*this);
+			}
+			network();
+			return;
+		}
+		startHeld = false;
+		syncTime();
+		printf("Start paused: unpaused, the game starts at game time %.2f\n", (double)timeManager.currentTime);
 	}
 	// a multiplayer game paused: the time counts against the player who paused (the host's clock)
 	if (timeManager.paused && pauseState.owner) {

@@ -1,7 +1,7 @@
 ---
 title: Touches
 order: 70
-translation-of: 95f8787ff9d4
+translation-of: 3519353677ce
 ---
 
 # Touches <!-- #keys -->
@@ -72,7 +72,7 @@ Chaque numéro de groupe est une action à part (20 en tout). Voir [Groupes](sel
 | Menu du jeu | Échap | partout | Ouvre le menu du jeu ; met en pause une partie solo |
 | Options | F10 | partout | Ouvre les options par-dessus la partie ; Retour mène au menu du jeu. Met en pause une partie solo |
 | Discussion | Tab, Entrée | partout | Ouvre la ligne de discussion en multijoueur ([Discussion](../ui/hud/chat.md)) |
-| Pause | P | partie | Met en pause ou reprend. Dans une partie multijoueur, seulement s'il vous reste du [temps de pause](../ui/frontend/multiplayer/host.md#pause-time) |
+| Pause | P | partie | Met en pause ou reprend. Lance aussi une partie [commencée en pause](../ui/frontend/skirmish/settings.md#start-paused). Dans une partie multijoueur, seulement s'il vous reste du [temps de pause](../ui/frontend/multiplayer/host.md#pause-time) |
 | Accélérer le jeu | Pavé num. + | partie | Double la vitesse (pas dans une partie multijoueur) |
 | Ralentir le jeu | Pavé num. − | partie | Réduit la vitesse de moitié (pas dans une partie multijoueur) |
 | Objectifs de la mission | O | partie | Ouvre ou ferme la fenêtre des objectifs, dans les niveaux qui en ont une |
