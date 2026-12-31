@@ -1,7 +1,7 @@
 ---
 title: Aba Configurações
 order: 20
-translation-of: 45b08a32f763
+translation-of: 4de1e44b4c17
 ---
 
 # Aba Configurações <!-- #settings-tab -->
@@ -69,7 +69,7 @@ Com equipes escolhidas na aba Jogadores, os companheiros de equipe começam em p
 
 ## Começar em pausa <!-- #start-paused -->
 
-Do próprio wkbai, desligado de início, só para um jogador. Ligado: uma partida nova espera depois de carregar, e a tela mostra “A partida está em pausa. Pressione P para começar.” (com a sua própria [tecla de pausa](../../../controls/keys.md#game), se você a mudou). Até você pressionar a tecla, nada acontece: a IA, as unidades, os recursos, o tempo e o relógio ficam parados. Enquanto isso, você pode olhar em volta, e as ordens que der serão cumpridas assim que a partida começar.
+Do próprio wkbai, desligado de início, só para um jogador. Ligado: uma partida nova espera depois de carregar, e a tela mostra “A partida está em pausa. Pressione P para começar.” (com a sua própria [tecla de pausa](../../../controls/keys.md#game), se você a mudou). Até você pressionar a tecla, a IA, as unidades, o tempo e o relógio ficam parados. Enquanto isso, você pode olhar em volta e dar ordens; suas unidades partem assim que a partida começar.
 
 É uma única opção para as escaramuças e a [campanha](../campaign-map.md#start-paused); ela fica salva na hora para todas as partidas seguintes, e Reiniciar nível também volta a esperar. Jogos salvos, gravações e tutoriais começam como sempre.
 
