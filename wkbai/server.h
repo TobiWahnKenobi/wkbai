@@ -701,8 +701,9 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	bool isLocalClient(int clientIndex) const;
 	// A new single-player game that starts paused (the lobby's and the campaign map's "Start
 	// paused"): not one step is simulated until the player unpauses (the pause key). An ordinary
-	// pause only stops the clock, its steps go on at that time and the AI with them. The players'
-	// orders wait for the first step, so the game then goes as one that started at once. Refused
+	// pause only stops the clock, its steps go on at that time and the AI with them. An order
+	// given meanwhile is taken at once, and carried out from the first step on. Without one the game
+	// then goes as if it had started at once. Refused
 	// (false) in a multiplayer game and a replay
 	bool startHeld = false;
 	bool startShown = false; // the clients were sent the light of the start hour
