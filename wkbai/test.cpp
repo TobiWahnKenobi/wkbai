@@ -10110,7 +10110,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false, spanish = false, italian = false, chinese = false;
+	bool english = true, french = false, spanish = false, italian = false, portuguese = false, chinese = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10249,7 +10249,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos && !((french || spanish || italian) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
+				if (rest.find(word) != std::string::npos && !((french || spanish || italian || portuguese) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10272,7 +10272,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr", spanish = code == "es", italian = code == "it", chinese = code == "zh-CN";
+	french = code == "fr", spanish = code == "es", italian = code == "it", portuguese = code == "pt-BR", chinese = code == "zh-CN";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;

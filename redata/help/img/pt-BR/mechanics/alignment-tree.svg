@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <title>Os cinco caminhos: qual construção transforma o seu solar em torre de menagem, castelo e palácio</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4d4535"/>
+    </marker>
+    <style>
+      .imp { fill: #e8eef8; stroke: #5470a8; stroke-width: 1.5; }
+      .ren { fill: #f3efe2; stroke: #8f7b45; stroke-width: 1.5; }
+      .pag { fill: #eaf3e4; stroke: #5d8a44; stroke-width: 1.5; }
+      .mix { fill: #f4eaf3; stroke: #8a5a85; stroke-width: 1.5; }
+      .row { fill: #f7f5f0; stroke: none; }
+      .l { stroke: #4d4535; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .h { font-weight: bold; fill: #2b261c; }
+      .s { fill: #5f5747; font-size: 12px; }
+      .tier { font-weight: bold; fill: #5f5747; font-size: 13px; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="560" fill="#ffffff"/>
+
+  <!-- row bands and the headquarters ladder -->
+  <rect class="row" x="0" y="30" width="960" height="80"/>
+  <rect class="row" x="0" y="250" width="960" height="80"/>
+  <text class="tier" x="12" y="66">Solar</text>
+  <text class="s" x="12" y="84">(início)</text>
+  <text class="tier" x="12" y="176">Menagem</text>
+  <text class="tier" x="12" y="286">Castelo</text>
+  <text class="tier" x="12" y="406">Palácio</text>
+
+  <!-- column heads -->
+  <text class="h" x="175" y="20">Imperial</text>
+  <text class="h" x="480" y="20">Renascença</text>
+  <text class="h" x="790" y="20">Pagão</text>
+
+  <!-- tier 0: from the Village -->
+  <rect class="imp" x="140" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="67">Igreja</text>
+  <text class="s" x="155" y="85">requer: aldeia</text>
+  <rect class="ren" x="445" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="67" font-size="13">Casa das guildas</text>
+  <text class="s" x="460" y="85">requer: aldeia</text>
+  <rect class="pag" x="755" y="45" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="67">Mastro de maio</text>
+  <text class="s" x="770" y="85">requer: aldeia</text>
+
+  <!-- tier 1 -->
+  <rect class="imp" x="140" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="172">Mosteiro</text>
+  <text class="s" x="155" y="190">Solar → menagem</text>
+  <rect class="ren" x="445" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="172">Moinho/serraria</text>
+  <text class="s" x="460" y="190">Solar → menagem</text>
+  <rect class="pag" x="755" y="150" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="172">Bosque sagrado</text>
+  <text class="s" x="770" y="190">Solar → menagem</text>
+  <line class="l" x1="215" y1="95" x2="215" y2="148"/>
+  <line class="l" x1="520" y1="95" x2="520" y2="148"/>
+  <line class="l" x1="830" y1="95" x2="830" y2="148"/>
+
+  <!-- tier 2 -->
+  <rect class="imp" x="140" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="155" y="287">Catedral</text>
+  <text class="s" x="155" y="305">Menagem → castelo</text>
+  <rect class="ren" x="445" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="460" y="287">Observatório</text>
+  <text class="s" x="460" y="305">requer um dos dois</text>
+  <rect class="pag" x="755" y="265" width="150" height="50" rx="6"/>
+  <text class="h" x="770" y="287" font-size="13">Templo da Lua</text>
+  <text class="s" x="770" y="305">Menagem → castelo</text>
+  <line class="l" x1="215" y1="200" x2="215" y2="263"/>
+  <line class="l" x1="520" y1="200" x2="520" y2="263"/>
+  <line class="l" x1="830" y1="200" x2="830" y2="263"/>
+  <text class="s" x="600" y="330">Menagem → castelo</text>
+
+  <!-- tier 3 -->
+  <rect class="imp" x="90" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="104" y="407" font-size="13">Estátua do Arcanjo</text>
+  <text class="s" x="104" y="425">após pesquisar</text>
+  <text class="s" x="104" y="439">Cruzada</text>
+  <rect class="mix" x="265" y="385" width="160" height="58" rx="6"/>
+  <text class="h" x="279" y="407">Scriptorium</text>
+  <text class="s" x="279" y="425">Catedral e</text>
+  <text class="s" x="279" y="439">Observatório</text>
+  <rect class="ren" x="445" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="460" y="407">Universidade</text>
+  <text class="s" x="460" y="425">Observatório</text>
+  <rect class="mix" x="615" y="385" width="160" height="58" rx="6"/>
+  <text class="h" x="629" y="407">Arcanum</text>
+  <text class="s" x="629" y="425">Templo da Lua e</text>
+  <text class="s" x="629" y="439">Observatório</text>
+  <rect class="pag" x="795" y="385" width="150" height="58" rx="6"/>
+  <text class="h" x="809" y="407">Homem de Vime</text>
+  <text class="s" x="809" y="425">Templo da Lua</text>
+
+  <line class="l" x1="190" y1="315" x2="165" y2="383"/>
+  <line class="l" x1="250" y1="315" x2="320" y2="383"/>
+  <line class="l" x1="470" y1="315" x2="370" y2="383"/>
+  <line class="l" x1="520" y1="315" x2="520" y2="383"/>
+  <line class="l" x1="570" y1="315" x2="660" y2="383"/>
+  <line class="l" x1="790" y1="315" x2="720" y2="383"/>
+  <line class="l" x1="860" y1="315" x2="870" y2="383"/>
+
+  <!-- the five paths -->
+  <text class="h" x="104" y="475">Imperial</text>
+  <text class="h" x="279" y="475">Renascença</text>
+  <text class="h" x="279" y="492">imperial</text>
+  <text class="h" x="460" y="475">Renascença</text>
+  <text class="h" x="629" y="475">Renascença</text>
+  <text class="h" x="629" y="492">pagão</text>
+  <text class="h" x="809" y="475">Pagão</text>
+  <text class="s" x="12" y="530">A primeira construção concluída em cada etapa decide o tipo de menagem ou castelo. O tipo de palácio segue a construção da terceira etapa</text>
+  <text class="s" x="12" y="547">(scriptorium e arcanum: como o seu castelo, se coincidir; senão, Renascença). As etapas seguintes fecham de vez alguns dos outros caminhos.</text>
+</svg>
