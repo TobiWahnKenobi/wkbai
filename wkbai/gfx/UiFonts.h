@@ -2,6 +2,7 @@
 // Licensed under the GNU General Public License 3
 
 #pragma once
+#include <string>
 
 struct ImFont;
 struct ImFontAtlas;
@@ -17,4 +18,6 @@ namespace UiFonts {
 	// adds the letters of every script to the font added last
 	// (bigCharacters: the Chinese, Japanese and Korean ones that much larger)
 	void MergeAll(ImFontAtlas* atlas, float size, float bigCharacters = 1.0f);
+	// the font file of a Chinese, Japanese or Korean language; "" for another, or if it is missing
+	std::string ScriptFile(const std::string& language);
 }
