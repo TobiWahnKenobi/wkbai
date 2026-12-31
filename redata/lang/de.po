@@ -9757,6 +9757,12 @@ msgstr "Nebel endet (undurchsichtig)"
 
 #: the options and keys
 #, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Nebelbänke (Nebelarten)"
+
+#: the options and keys
+#, machine
 msgctxt "option.fogNear"
 msgid "Fog near"
 msgstr "Nebel beginnt"

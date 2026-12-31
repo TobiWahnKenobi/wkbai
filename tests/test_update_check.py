@@ -94,7 +94,7 @@ class UpdateCheck(unittest.TestCase):
             shutil.copy(self.dir / 'shot.bmp', Path(os.environ['WKB_SHOTS']) / (shot + '.bmp'))
         return log
 
-    # (points at 1280x720: 2/3 of FrontEndUI.lua's; found again by the pictures if a text's length moves them)
+    # (points at 1280x720 with the English texts, from the pictures: other texts can move them)
     def button(self, name):
         return tuple(int(v) for v in os.environ.get('WKB_UPDATE_' + name, POINTS[name]).split(','))
 
@@ -173,7 +173,7 @@ class UpdateCheck(unittest.TestCase):
         self.assertNotIn('updateLast', self.saved(), 'offline counts as read')
 
 
-POINTS = {'YES': '540,480', 'NO': '740,480', 'NEXUS': '873,350', 'GITHUB': '873,380', 'SKIP': '873,411'}
+POINTS = {'YES': '534,336', 'NO': '747,336', 'NEXUS': '887,382', 'GITHUB': '887,413', 'SKIP': '887,444'}
 
 if __name__ == '__main__':
     unittest.main()

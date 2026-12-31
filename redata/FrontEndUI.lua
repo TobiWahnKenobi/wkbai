@@ -579,11 +579,12 @@ function FE_Updates.frame()
 	if not FE_Updates.later and updateQuestion() then push("updates") return end
 	local news = updateNews()
 	if not news then return end
-	local w = L(400)
+	local w = L(440)
 	local x, y = X(960 + 150), Y(440)
 	local lh = fontHeight(FONT_TEXT, S)
 	local lines = wrapText(FONT_TEXT, tr("update.available", "wkbai {version} is available", { version = news.version }), w - L(50))
 	if news.otherNet then
+		lines[#lines + 1] = ""
 		for _, line in ipairs(wrapText(FONT_TEXT, tr("update.other-net", "It can't play online with older versions: everyone in a game needs it."), w - L(50))) do lines[#lines + 1] = line end
 	end
 	local buttons = {}

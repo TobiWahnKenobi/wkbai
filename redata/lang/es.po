@@ -9771,6 +9771,12 @@ msgstr "Final de niebla (opaca)"
 
 #: the options and keys
 #, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Bancos de niebla (tipos de niebla)"
+
+#: the options and keys
+#, machine
 msgctxt "option.fogNear"
 msgid "Fog near"
 msgstr "Inicio de niebla"

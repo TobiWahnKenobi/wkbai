@@ -9771,6 +9771,12 @@ msgstr "Brouillard : fin (opaque)"
 
 #: the options and keys
 #, machine
+msgctxt "option.fogMap"
+msgid "Fog banks (kinds of fog)"
+msgstr "Bancs de brouillard (types de brouillard)"
+
+#: the options and keys
+#, machine
 msgctxt "option.fogNear"
 msgid "Fog near"
 msgstr "Brouillard : début"

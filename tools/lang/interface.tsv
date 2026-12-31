@@ -111,6 +111,7 @@ option.dynamicGIStrength	Bounced light strength
 option.emissiveLightStrength	Window light strength (Ultra)
 option.nightLightDistance	Night light distance
 option.airFog	Weather haze (air fog)
+option.fogMap	Fog banks (kinds of fog)
 option.ssReflections	Screen-space water reflections
 option.rtReflections	Ray-traced water reflections
 option.cloudReflections	Clouds in the water
