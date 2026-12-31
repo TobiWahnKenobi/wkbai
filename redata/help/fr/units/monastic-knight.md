@@ -1,7 +1,7 @@
 ---
 title: Guerrier saint
 order: 10
-translation-of: 8a8197dd9685
+translation-of: 37a2c303dee1
 ---
 
 # Guerrier saint
@@ -42,7 +42,8 @@ Le guerrier saint est un chevalier de la foi formé au [saint chapitre](../build
 
 ## Fort contre <!-- #strong-against -->
 
-- **Les archers et les mousquetaires** : 35 par coup contre un [archer](archer.md) ; 32 contre un [mangonneau](mangonel.md).
+- **Les archers et les mousquetaires** : 35 par coup contre un [archer](archer.md).
+- **Les engins de siège** : 32 par coup contre un [mangonneau](mangonel.md).
 - **Les projectiles** : les flèches n'ont guère d'effet sur une armure de 16 (un [archer](archer.md) inflige 1, une [chasseresse de l'aube](pagan-archer.md) 4).
 - **Les lanceurs de sorts païens et les démons** comme la [succube](succubus.md), qu'il frappe durement et dont il bloque les sorts.
 

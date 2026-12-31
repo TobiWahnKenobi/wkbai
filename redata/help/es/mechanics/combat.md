@@ -1,7 +1,7 @@
 ---
 title: Combate
 order: 70
-translation-of: ec0c800786c7
+translation-of: a0609edd2625
 ---
 
 # Combate <!-- #combat -->
@@ -38,7 +38,7 @@ y nunca menos de 0.
 - **Las formaciones** vuelven a multiplicar ambos ([formaciones](formations.md#bonuses)).
 - **De tres en tres.** Como máximo, tres unidades luchan cuerpo a cuerpo contra un mismo enemigo; las demás buscan otra víctima cercana.
 - **Carga.** La caballería galopa hacia su objetivo, pero una carga no causa por sí misma más daño. Solo lo hace el primer golpe de una cuña (más abajo).
-- **El primer golpe de la cuña** causa el triple de daño ([formaciones](formations.md)). En una carga participan todos los jinetes, tanto en cuña como en línea, columna o círculo, no solo los de delante ([luchar en formación](formations.md#fighting)).
+- **El primer golpe de la cuña** causa el triple de daño ([formaciones](formations.md)). En una carga participan todos los jinetes, tanto en cuña como en línea o columna, no solo los de delante ([luchar en formación](formations.md#fighting)).
 - **Caballería contra picas.** La caballería pesada que golpea de frente a infantería pesada en formación se aparta tras el golpe y se aleja, salvo que ataque en cuña.
 
 ## Proyectiles <!-- #missiles -->

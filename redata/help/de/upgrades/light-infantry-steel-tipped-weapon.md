@@ -1,7 +1,7 @@
 ---
 title: Leichte Infanterie: Waffen mit Stahlspitze
 order: 10
-translation-of: e5712bac9b2c
+translation-of: 2844fd60995e
 ---
 
 # Leichte Infanterie: Waffen mit Stahlspitze

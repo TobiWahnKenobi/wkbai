@@ -38,6 +38,8 @@ How the clouds are made. Needs Cloud shadows.
 
 **Banks and gaps:** the last three kinds don't spread the clouds evenly out to the horizon. Fuller banks and more open gaps, a few kilometres across, drift with the clouds, and the shadows on the land follow them. How strong this is differs from one spell of weather to the next: one cloudy day is nearly even, the next broken into banks. Showers and gales are always broken. Rain, snow and sleet keep a closed sky, with at most faint gaps when the cloud is at its thinnest, fog its even sheet and a thunderstorm its own towers. This is only the look: it changes nothing in the weather itself.
 
+**By the weather, the hour and the wind:** with the game's seasons and weather on, heaps of cloud hang low on a damp morning and rise as the day warms. They are flattest before dawn and tallest in the middle of the afternoon, most of all in summer. The closed decks of rain and snow hardly follow this, a thunderstorm's cloud not at all. Showers bring tall heaps with dark bases and blue sky between them, sleet a low, wet deck darker than the snow's, and a gale low, torn cloud under high streaks. The low clouds lean with the wind, more the stronger it blows; the high wisps drift faster, and a little to the right of the wind below. This, too, is only the look.
+
 **Sunset and dawn:** with the [Physical sky model](#sky-model), while the sun is a few degrees over the horizon or just under it, the clouds' ridges and the flanks towards the sun burn gold, orange and then red as it sinks, against violet-grey bodies; the clouds away from the sun take a pink tinge, the high wisps glow last of all, and the low sky turns orange all round. Under a storm, rain or snow, or a closed overcast, there is little or none of it: the dusk stays a slate blue-grey.
 
 **Cost:** the first three cost almost nothing (about 0.1 ms). What Volumetric costs depends on [Cloud quality](#cloud-quality).
@@ -48,10 +50,12 @@ With Volumetric clouds: how finely the clouds are worked out.
 
 - **Low:** at a quarter of the screen's size, the fewest steps.
 - **Medium** (the default): at half size.
-
-Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 - **High:** at full size, more steps.
 - **Ultra:** at full size, the most steps and finer light.
+
+Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
+
+On High and Ultra a cloud's shadow on the land has the cloud's own shape. On Low and Medium it only follows how much cloud there is overhead.
 
 High and Ultra work out a quarter of the clouds' pixels anew in each frame and carry the others over from the frames before, moved with the camera and the wind. That takes about a third of the time of working out all of them. On a very fast turn the soft edges of small clouds can show a faint pattern for a moment.
 
@@ -71,7 +75,7 @@ Every level has billows that bulge the clouds' surface in and out, with darker c
 
 **Cost:** the higher levels add texture reads for each pixel of sky, and Very high and Ultra take a quarter more steps through the clouds. Ultra costs no more than Very high to speak of.
 
-From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow.
+From High up a thunderhead is built of a tall middle falling to lower shoulders, with domes and overhangs up its sides, and an anvil of fibres combed along the wind with pouches hanging under it. Its towering clouds live their own life: when the storm comes, a low heap shoots up within about 12 seconds, its head swelling wider than its stem and an anvil spreading at the top. When it has passed, they melt over about 15 seconds: the anvil thins, the tower sinks and spreads, holes open and its edges fray into wisps. Their shadows on the ground follow. All of this goes by the game's time, so it stands still while the game is paused.
 
 > wkbai: before this version, Ultra was what Very high is now.
 

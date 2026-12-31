@@ -1,7 +1,7 @@
 ---
 title: Milizia
 order: 10
-translation-of: 574bcabdf17f
+translation-of: b2cb2f98f759
 ---
 
 # Milizia
@@ -9,12 +9,12 @@ translation-of: 574bcabdf17f
 <!-- gen:facts -->
 ```facts
 blueprint: Militia
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 75 cibo |
 | Punti vita | 80 |
 | Armatura | 10 (fronte 7, fianchi 2, retro 0) |
 | Attacco corpo a corpo | 20 ogni 2 s |
@@ -51,7 +51,7 @@ La milizia è fatta di contadini armati. La ottieni [arruolando un contadino](..
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

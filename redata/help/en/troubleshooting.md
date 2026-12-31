@@ -11,7 +11,7 @@ What to do when wkbai doesn't start, looks wrong, runs slowly or crashes.
 ## wkbai doesn't start
 
 - **"Could not find the file data.bcp":** wkbai doesn't know where the game is. Set `gamePath` in `wkconfig.json` ([installing wkbai](install.md#when-wkbai-cant-find-the-game)).
-- **"wkconfig.json Parsing Error":** the settings file has a mistake, often a missing comma, quote or brace after you edited it. The message says where. Correct it, or delete `wkconfig.json`: wkbai then starts with its default settings and writes a new file. You lose your settings and keys, and wkbai looks for the game again.
+- **"The settings file wkconfig.json can't be read:"** the settings file has a mistake, often a missing comma, quote or brace after you edited it. The message says where. Correct it, or delete `wkconfig.json`: wkbai then starts with its default settings and writes a new file. You lose your settings and keys, and wkbai looks for the game again.
 - **It closes at once with no message:** look at the [log](#the-log) in its text window, and check `wkconfig.json` for mistakes as above.
 - **It starts on the wrong graphics card,** or doesn't start since you changed the [Renderer](options/system.md#renderer): open `wkconfig.json` and set `"diligentBackend": "d3d12"` (or `"vulkan"`) to choose the renderer, and `adapterIndex` to choose the card ([settings without a menu](options/config-file.md#adapterindex)).
 

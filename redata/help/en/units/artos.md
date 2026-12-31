@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Artos
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 75 food, 10 gold |
 | Food upkeep | 2 |
 | Hit points | 350 |
 | Armour | 17 (front 22, sides 13, rear 7) |
@@ -37,7 +37,7 @@ Baron Artos is a hero of the campaign: 350 hit points, armour 22 at the front, 1
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

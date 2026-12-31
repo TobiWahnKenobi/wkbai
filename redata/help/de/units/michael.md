@@ -1,7 +1,7 @@
 ---
 title: Der Erzengel, Schwert Gottes
 order: 10
-translation-of: 4659feb3125f
+translation-of: 66d31b41945f
 ---
 
 # Der Erzengel, Schwert Gottes
@@ -9,12 +9,12 @@ translation-of: 4659feb3125f
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 500 Nahrung, 250 Gold |
 | Trefferpunkte | 1000 |
 | Rüstung | 100 (vorn 25, Seiten 13, hinten 13) |
 | Nahkampfangriff | 75 alle 2 s |
@@ -60,7 +60,7 @@ Er hat 1000 Trefferpunkte, Rüstung 25 vorn und 13 an den übrigen Seiten und Sc
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

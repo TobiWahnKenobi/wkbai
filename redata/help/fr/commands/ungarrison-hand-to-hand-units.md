@@ -1,7 +1,7 @@
 ---
 title: Faire sortir les défenseurs au corps à corps
 order: 10
-translation-of: 40bd3a5d1e9f
+translation-of: 4a209cde88c3
 ---
 
 # Faire sortir les défenseurs au corps à corps

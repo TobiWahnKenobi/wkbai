@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better armour. This is the last of three steps; it is offered once your Manor has grown into a Castle, and needs the second step.
+A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [Imperial Archers](../units/celestial-archer.md), [Huntresses of the Dawn](../units/pagan-archer.md), [gunners](../units/gunner.md)) better armour. This is the last of three steps; it is offered once your Manor has grown into a Castle, and needs the second step.
 
 ## Researched at
 

@@ -1,7 +1,7 @@
 ---
 title: Infantería pesada: Acero templado
 order: 10
-translation-of: ec4fac93e564
+translation-of: 13685d831484
 ---
 
 # Infantería pesada: Acero templado

@@ -1,7 +1,7 @@
 ---
 title: Cavalleria pesante: Ferri di cavallo
 order: 10
-translation-of: d04b0dd61520
+translation-of: 483bcf43b762
 ---
 
 # Cavalleria pesante: Ferri di cavallo

@@ -1,7 +1,7 @@
 ---
 title: Belagerungsturm
 order: 10
-translation-of: 1217eb9dc5ba
+translation-of: cb16bbfa7590
 ---
 
 # Belagerungsturm
@@ -37,7 +37,7 @@ Der Belagerungsturm bringt Fußsoldaten über eine Mauer. Ein [Sappeur](sapper.m
 
 - **[Belagerungsturm an die Mauer stellen](../commands/siege-tower-dock-with-wall.md):** Klicke auf ein Stück Palisade oder Steinmauer. Der Turm fährt heran, öffnet sich und wendet sich der Mauer zu. Nutzt schon ein anderer Turm dieses Stück, nimmt er das nächste freie im Umkreis von 25 m.
 - **Geöffnet** kann er sich nicht bewegen, und seine Rüstung sinkt auf allen Seiten auf 5.
-- **[Belagerungsturm erklimmen](../commands/scale-siege-tower.md):** Deine Fußsoldaten steigen einer nach dem anderen auf den offenen Turm und kommen etwa 10 m dahinter wieder herunter, auf der anderen Seite der Mauer. Bogenschützen, Musketiere, Speerkämpfer, Pikeniere und Kriegerinnen, Söldner, Barbaren, Sappeure und Späher können hinaufsteigen, Reiter nicht. Nur die Truppen des Besitzers können den Turm benutzen.
+- **[Belagerungsturm erklimmen](../commands/scale-siege-tower.md):** Deine Fußsoldaten steigen einer nach dem anderen auf den offenen Turm und kommen etwa 10 m dahinter wieder herunter, auf der anderen Seite der Mauer. Bogenschützen, Jägerinnen, Musketiere, Speerkämpfer, Waffenknechte, Kriegerinnen, Söldner, Barbaren, Sappeure und auch Späher können hinaufsteigen, Reiter nicht. Nur die Truppen des Besitzers können den Turm benutzen.
 - **[Belagerungsturm schließen](../commands/close-siege-tower.md)** klappt ihn zu, damit er wieder fahren kann.
 
 ## Stark gegen <!-- #strong-against -->

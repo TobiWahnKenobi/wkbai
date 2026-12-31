@@ -1,7 +1,7 @@
 ---
 title: Tour de siège
 order: 10
-translation-of: 1217eb9dc5ba
+translation-of: cb16bbfa7590
 ---
 
 # Tour de siège
@@ -37,7 +37,7 @@ La tour de siège fait passer les fantassins par-dessus un mur. Un [sapeur](sapp
 
 - **[Placer la tour de siège contre le mur](../commands/siege-tower-dock-with-wall.md) :** désignez une section de palissade ou de mur en pierre. La tour s'en approche, s'ouvre et se tourne vers le mur. Si une autre tour occupe déjà cette section, elle choisit la section libre la plus proche à moins de 25 m.
 - **Tant qu'elle est ouverte**, elle ne peut pas bouger et son armure tombe à 5 sur toutes les faces.
-- **[Gravir la tour de siège](../commands/scale-siege-tower.md) :** vos fantassins gravissent la tour ouverte l'un après l'autre et redescendent environ 10 m plus loin, de l'autre côté du mur. Les archers, mousquetaires, lanciers, piquiers et guerrières, mercenaires, barbares, sapeurs et éclaireurs peuvent grimper ; pas les cavaliers. Seules les troupes du propriétaire de la tour peuvent s'en servir.
+- **[Gravir la tour de siège](../commands/scale-siege-tower.md) :** vos fantassins gravissent la tour ouverte l'un après l'autre et redescendent environ 10 m plus loin, de l'autre côté du mur. Les archers, chasseresses, mousquetaires, lanciers, hommes d'armes, guerrières, mercenaires, barbares, sapeurs et aussi les éclaireurs peuvent grimper ; pas les cavaliers. Seules les troupes du propriétaire de la tour peuvent s'en servir.
 - **[Fermer la tour de siège](../commands/close-siege-tower.md)** la referme pour qu'elle puisse de nouveau se déplacer.
 
 ## Fort contre <!-- #strong-against -->

@@ -1,7 +1,7 @@
 ---
 title: El Hombre de mimbre
 order: 10
-translation-of: 1bace0fb7ea4
+translation-of: f4f051f0717f
 ---
 
 # El Hombre de mimbre
@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## Función <!-- #role -->
 
-El Hombre de mimbre es la culminación de la senda pagana pura. Al construirlo se refuerzan tus jinetes de batalla y tus cazadoras del alba, obtienes acceso a los guerreros del sol y puedes [invocar a Abadón](../upgrades/sacrifice-for-abaddon.md), que trae al señor de los demonios.
+El Hombre de mimbre es la culminación de la senda pagana pura. Al construirlo, tus jinetes de batalla se convierten en jinetes de guerra y tus cazadoras del alba en cazadoras del sol, obtienes acceso a los guerreros del sol y puedes [invocar a Abadón](../upgrades/sacrifice-for-abaddon.md), que trae al señor de los demonios.
 
 ## Efecto <!-- #what-it-does -->
 
-- **Cuando está terminado:** los jinetes de batalla y las cazadoras del alba se hacen más fuertes y obtienes acceso a los guerreros del sol.
+- **Cuando está terminado:** los jinetes de batalla se convierten en jinetes de guerra, las cazadoras del alba en cazadoras del sol, y obtienes acceso a los guerreros del sol.
 - **Abadón:** [Invocar a Abadón](../upgrades/sacrifice-for-abaddon.md) (600 segundos) trae al señor de los demonios, [Abadón](../units/abaddon.md).
 - **Sacrificios:** mientras haya en curso uno de sus sacrificios, selecciona campesinos y haz clic derecho en el edificio ([Sacrificio al Hombre de mimbre](../commands/wickerman-sacrifice.md)). Cada campesino quemado resta 10 segundos.
 - **Palacio pagano:** al terminarlo, tu castillo se convierte en el palacio pagano.

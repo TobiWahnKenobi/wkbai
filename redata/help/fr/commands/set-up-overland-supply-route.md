@@ -1,7 +1,7 @@
 ---
 title: Établir une ligne de ravitaillement par terre
 order: 10
-translation-of: 5810d7ce037c
+translation-of: 6d51444f42b8
 ---
 
 # Établir une ligne de ravitaillement par terre

@@ -42,7 +42,8 @@ The Holy Warrior is a holy knight from the [Holy Chapter](../buildings/holy-chap
 
 ## Strong against
 
-- **Archers and gunners**: 35 a blow to an [Archer](archer.md); 32 to a [Mangonel](mangonel.md).
+- **Archers and gunners**: 35 a blow to an [Archer](archer.md).
+- **Siege engines**: 32 a blow to a [Mangonel](mangonel.md).
 - **Missiles**: arrows do little through armour 16 (an [Archer](archer.md) does 1, a [Huntress of the Dawn](pagan-archer.md) 4).
 - **Pagan casters and demons** such as the [Succubus](succubus.md), which it hits hard and whose spells it blocks.
 

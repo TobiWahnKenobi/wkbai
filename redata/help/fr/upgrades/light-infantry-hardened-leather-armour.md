@@ -1,7 +1,7 @@
 ---
 title: Infanterie légère : Armure de cuir bouilli
 order: 10
-translation-of: 4ab49ec92de3
+translation-of: bd725ef4bad2
 ---
 
 # Infanterie légère : Armure de cuir bouilli

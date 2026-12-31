@@ -32,7 +32,7 @@ The farm is where your food comes from. Peasants work its fields; every soldier 
 ## What it does
 
 - **One farmer.** Only one peasant works a farm at a time; a second goes to the nearest free farm.
-- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground a Barren Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
+- **The ground decides.** Placed on fertile ground it becomes a Fertile Farm (1.5 food a turn of the hoe), on barren ground an Arid Farm (0.5) ([farms and the ground](../mechanics/resources.md#farms-and-the-ground)).
 - **Food support.** Each working farmer feeds 4 of your army's upkeep, more after the farming research ([food support](../mechanics/population-and-food.md#the-food-support)).
 - **Mills.** A [Windmill](windmill.md) within 40 m of the farmer's way home doubles his load. Selecting a farm shows your windmills' reach.
 - **Arrows pass over it**: it doesn't stop missiles.

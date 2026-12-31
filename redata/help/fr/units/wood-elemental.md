@@ -1,7 +1,7 @@
 ---
 title: Élémentaire de bois
 order: 10
-translation-of: 1f9e03c6ea13
+translation-of: b8365eaed8f3
 ---
 
 # Élémentaire de bois
@@ -9,12 +9,12 @@ translation-of: 1f9e03c6ea13
 <!-- gen:facts -->
 ```facts
 blueprint: Wood Elemental
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 100 nourriture, 50 or |
 | Points de vie | 200 |
 | Armure | 20 (avant 15, côtés 15, arrière 15) |
 | Attaque au corps à corps | 40 toutes les 2 s |
@@ -55,7 +55,7 @@ L'élémentaire de bois est un arbre éveillé par un [archidruide](arch-druid.m
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

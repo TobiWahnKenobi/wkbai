@@ -1,7 +1,7 @@
 ---
 title: Steinelementar
 order: 10
-translation-of: e2a8ae3a8ee8
+translation-of: 891e3292511f
 ---
 
 # Steinelementar
@@ -9,6 +9,7 @@ translation-of: e2a8ae3a8ee8
 <!-- gen:facts -->
 ```facts
 blueprint: Stone Elemental Large
+cost: none
 ```
 
 <!-- facts:static -->
@@ -56,7 +57,7 @@ Der Steinelementar ist ein Riese aus Fels, den ein [Erzdruide](arch-druid.md) au
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Steinkreis
 order: 10
-translation-of: 9362dd3c3945
+translation-of: 9d148374e006
 ---
 
 # Steinkreis

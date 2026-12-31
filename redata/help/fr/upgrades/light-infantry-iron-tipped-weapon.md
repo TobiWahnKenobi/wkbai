@@ -1,7 +1,7 @@
 ---
 title: Infanterie légère : Armes à pointe de fer
 order: 10
-translation-of: 3c6165be40bf
+translation-of: 82cd3bf0073c
 ---
 
 # Infanterie légère : Armes à pointe de fer

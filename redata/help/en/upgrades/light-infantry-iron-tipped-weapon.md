@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [celestial archers](../units/celestial-archer.md), [Pagan archers](../units/pagan-archer.md), [gunners](../units/gunner.md)) better weapons. This is the first of three steps; it is offered from the start.
+A Blacksmith research that gives your light foot soldiers, the archers and gunners ([archers](../units/archer.md), [Imperial Archers](../units/celestial-archer.md), [Huntresses of the Dawn](../units/pagan-archer.md), [gunners](../units/gunner.md)) better weapons. This is the first of three steps; it is offered from the start.
 
 ## Researched at
 

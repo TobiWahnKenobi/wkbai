@@ -1,7 +1,7 @@
 ---
 title: Flèches enflammées
 order: 10
-translation-of: 3bfdc1a766cd
+translation-of: 91f9b116e4ac
 ---
 
 # Flèches enflammées
@@ -49,4 +49,4 @@ Une recherche de la maison des guildes qui donne à vos archers des flèches enf
 
 ## Conseils <!-- #tips -->
 
-- Les flèches enflammées sont efficaces contre les bâtiments en bois et les engins.
+- Contre les bâtiments, les navires, les [charrettes explosives](../units/explosive-cart.md) et les [élémentaires de bois](../units/wood-elemental.md), vos archers tirent d'eux-mêmes des flèches enflammées. Sur tout le reste, ils tirent des flèches ordinaires.

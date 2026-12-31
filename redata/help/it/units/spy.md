@@ -1,7 +1,7 @@
 ---
 title: Spia
 order: 10
-translation-of: f07182205d80
+translation-of: 878aab0f2c28
 ---
 
 # Spia

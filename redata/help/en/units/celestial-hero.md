@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 75 food, 10 gold |
 | Food upkeep | 2 |
 | Hit points | 400 |
 | Armour | 25 (front 24, sides 14, rear 4) |
@@ -37,7 +37,7 @@ Grand Duke Artos is the campaign's Imperial hero: 400 hit points, armour 24 at t
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

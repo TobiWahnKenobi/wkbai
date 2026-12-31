@@ -13,7 +13,7 @@ A formation is a block of soldiers that moves and turns as one. See [Formations]
 ## Making a formation
 
 1. Select **8 or more** soldiers.
-2. Click their **Formation** button.
+2. Click their **Form Up** button.
 
 They take their places, facing the way most of them faced. With fewer than 8, nothing happens.
 
@@ -40,19 +40,20 @@ With a formation selected, the [formation pad](../ui/hud/command-panel.md#format
 
 - **Right-click** the ground: the front row's middle ends on the point.
 - **Right-drag**: it also ends facing the way you dragged, wheeling round as it marches in ([Facing with a right-drag](orders.md#facing-with-a-right-drag)).
+- An **Orb** can't move: to march with it, change its shape first.
 - A formation marches at three quarters of its slowest member's pace. Rear rows follow where the front went, so it turns corners as a block.
 - Setting off in a very different direction, it first forms up facing the way, then marches.
 
 ## Fighting
 
-A member that gets into a fight leaves its place; the others close up round it. A plain move is stopped when the fighting starts. When nobody is out of place any more, everyone goes back to their places.
+A member that gets into a fight leaves its place; the others close up round it. A plain move is stopped when the fighting starts. When no member is away fighting any more, everyone returns to their place.
 
 ## Breaking up
 
 - **Halt (H)** on a formation: it forms up again where it stands.
 - A formation left with **fewer than 8** members breaks up.
 - Its **Disband** button breaks it up at once.
-- **Formation** with a formation and loose units selected: the formation's members join the new one.
+- **Form Up** with a formation and loose units selected: the formation's members join the new one.
 - **Training:** a formation or its members can't be sent to train at a [Training Dummy](../buildings/training-dummy.md). A soldier who is training stops when it joins a formation.
 
 > wkbai: the formations' places are the original's; the march along one shared track and the wheeling are wkbai's close copy of the original's behaviour.

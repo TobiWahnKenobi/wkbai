@@ -1,7 +1,7 @@
 ---
 title: Potenziamento: Santo capitolo
 order: 10
-translation-of: f523536497db
+translation-of: 7bcaf6471b3a
 ---
 
 # Potenziamento: Santo capitolo

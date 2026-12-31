@@ -1,7 +1,7 @@
 ---
 title: Unités
 order: 50
-translation-of: f654fdd3a917
+translation-of: 0660899c3c72
 ---
 
 # Unités <!-- #units -->
@@ -52,7 +52,7 @@ Toutes les unités que vous pouvez former, construire ou invoquer dans une parti
 | [Homme d'armes](pikeman.md) | 60 nourriture, 30 bois | [Caserne](../buildings/barracks-stone.md) |
 | [Lancier](spearman.md) | 60 nourriture | [Caserne](../buildings/barracks-stone.md) |
 | [Mercenaire](mercenary.md) | 20 or | [Taverne](../buildings/tavern-wood.md) |
-| [Milice](militia.md) | 75 nourriture | [Enrôler les paysans dans la milice](../commands/convert-to-militia.md) |
+| [Milice](militia.md) |  | [Enrôler les paysans dans la milice](../commands/convert-to-militia.md) |
 | [Mousquetaire à baïonnette](gunner-bayonet.md) | 100 nourriture, 15 or | [Caserne](../buildings/barracks-stone.md) |
 | [Piquier impérial](man-at-arms.md) | 60 nourriture, 30 bois | [Caserne](../buildings/barracks-stone.md) |
 
@@ -109,23 +109,23 @@ Toutes les unités que vous pouvez former, construire ou invoquer dans une parti
 
 | Nom | Coût | Formé à / construit par |
 |---|---|---|
-| [Abaddon](abaddon.md) | 500 nourriture, 250 or | construire : [L'Homme d'osier](../buildings/wickerman.md) |
+| [Abaddon](abaddon.md) |  | construire : [L'Homme d'osier](../buildings/wickerman.md) |
 | [Béhémoth](behemoth.md) | 1000 nourriture, 50 or | [Cercle de pierres](../buildings/henge.md) |
 | [Démon araignée](horde-spewer.md) | 300 nourriture, 25 or | [Cercle de pierres](../buildings/henge.md) |
 | [Horde hurlante](gibbering-horde.md) | 30 nourriture | [Cercle de pierres](../buildings/henge.md) |
-| [L'Archange, épée de Dieu](michael.md) | 500 nourriture, 250 or | construire : [Statue de l'Archange](../buildings/michael-statue.md) |
+| [L'Archange, épée de Dieu](michael.md) |  | construire : [Statue de l'Archange](../buildings/michael-statue.md) |
 | [Légion des morts-vivants](undead-legion.md) | 120 nourriture | [Salle des guerriers](../buildings/hall-of-warriors.md) |
 | [Élémentaire d'or](gold-elemental-large.md) |  | [Éveiller l'élémentaire d'or](../commands/awaken-gold-elemental.md) |
-| [Élémentaire de bois](wood-elemental.md) | 100 nourriture, 50 or | [Éveiller l'élémentaire de bois](../commands/awaken-wood-elemental.md) |
+| [Élémentaire de bois](wood-elemental.md) |  | [Éveiller l'élémentaire de bois](../commands/awaken-wood-elemental.md) |
 | [Élémentaire de pierre](stone-elemental-large.md) |  | [Éveiller l'élémentaire de pierre](../commands/awaken-stone-elemental.md) |
 
 ## Héros et chefs
 
 | Nom | Coût | Formé à / construit par |
 |---|---|---|
-| [Artos, le seigneur de guerre](hero-pagan.md) | 75 nourriture, 10 or | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
+| [Artos, le seigneur de guerre](hero-pagan.md) |  | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
 | [Barbare vandavar](vandavar.md) | 80 nourriture | [Comptoir](../buildings/trading-post.md) |
-| [Baron Artos](artos.md) | 75 nourriture, 10 or | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
-| [Grand-duc Artos](celestial-hero.md) | 75 nourriture, 10 or | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
-| [Roi Artos](hero-technological.md) | 75 nourriture, 10 or | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
+| [Baron Artos](artos.md) |  | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
+| [Grand-duc Artos](celestial-hero.md) |  | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
+| [Roi Artos](hero-technological.md) |  | Ne se forme pas dans une partie normale : l'unité vient avec le niveau ou la campagne. |
 <!-- /gen:index -->

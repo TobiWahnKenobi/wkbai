@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-An Arcanum research that lets the Henge bring forth the [infernal engine](../units/infernal-engine.md).
+An Arcanum research that lets the Henge bring forth the [DeathWyrm](../units/infernal-engine.md).
 
 ## Researched at
 

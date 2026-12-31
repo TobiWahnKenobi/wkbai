@@ -1,7 +1,7 @@
 ---
 title: In Schnatternde Horde verwandeln
 order: 10
-translation-of: e5b17946ad0f
+translation-of: ae02d1a90ae2
 ---
 
 # In Schnatternde Horde verwandeln
@@ -16,7 +16,7 @@ Die [Hohepriesterin](../units/high-priestess.md) verwandelt eine feindliche Einh
 
 ## So funktioniert es <!-- #how-it-works -->
 
-- **Ziel:** eine feindliche Einheit, die sich verwandeln lässt: Bauern, Miliz, Händler, Mönche, Spione, Späher, Sappeure, Söldner, Barbaren und die leichteren Soldaten der drei Wege (etwa Speerkämpfer, Bogenschütze, Ritter oder Kriegerin der Morgenröte). Der Mauszeiger ändert sich nur über diesen.
+- **Ziel:** eine feindliche Einheit, die sich verwandeln lässt: Bauern, Miliz, Händler, Mönche, Spione, Späher, Sappeure, Söldner, Barbaren und die leichteren Soldaten aller Wege (etwa Speerkämpfer, Bogenschütze, Ritter oder Kriegerin der Morgenröte). Der Mauszeiger ändert sich nur über diesen.
 - **Reichweite:** 60 m.
 - **Wirkung:** Das Ziel wird einen Moment festgehalten und stirbt dann. Für je 10 Trefferpunkte, die es noch hatte, erscheint eine Kreatur der Schnatternden Horde (8 aus einem gesunden Bauern), jede halbe Sekunde eine, rings um die Stelle.
 - **Kosten:** 60 Mana, der ganze Balken. Der Manabalken der Hohepriesterin fasst 60 und füllt sich alle 1,9 s um 2 (von leer bis voll etwa eine Minute). Vorratswagen füllen ihn nicht auf.

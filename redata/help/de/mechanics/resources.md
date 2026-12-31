@@ -1,7 +1,7 @@
 ---
 title: Rohstoffe
 order: 10
-translation-of: e5366e7c7d6c
+translation-of: 218611af4635
 ---
 
 # Rohstoffe <!-- #resources -->

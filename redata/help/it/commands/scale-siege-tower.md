@@ -1,7 +1,7 @@
 ---
 title: Salire dalla torre d'assedio
 order: 10
-translation-of: 2728c6d578e7
+translation-of: ac6a8bb95502
 ---
 
 # Salire dalla torre d'assedio
@@ -15,7 +15,7 @@ Fa salire i soldati a piedi su una [torre d'assedio](../units/siege-tower.md) ac
 - **Bersaglio:** una tua torre d'assedio aperta, accostata con [Accostare la torre d'assedio al muro](siege-tower-dock-with-wall.md). La torre di un alleato non si può usare.
 - **Effetto:** ogni soldato raggiunge la torre e sale. Poi scende a terra circa 10 m davanti alla torre, oltre il muro, nel punto libero più vicino. Non ci sono camminamenti: le truppe non restano in cima al muro.
 - **Non si può interrompere:** quando un soldato sta già salendo, un nuovo ordine aspetta che abbia finito.
-- **Chi:** soldati a piedi come arcieri, cacciatrici, moschettieri, lancieri, armigeri, picchieri imperiali, barbari, esploratori e zappatori (l'elenco completo è qui sotto).
+- **Chi:** soldati a piedi come arcieri, cacciatrici, moschettieri, lancieri, armigeri, picchieri imperiali, barbari e zappatori, e anche gli esploratori (l'elenco completo è qui sotto).
 - **Dopo:** il soldato prosegue con gli ordini che hai messo in coda dopo la salita.
 
 ## Disponibile in <!-- #offered-by -->

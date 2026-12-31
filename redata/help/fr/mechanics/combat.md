@@ -1,7 +1,7 @@
 ---
 title: Combat
 order: 70
-translation-of: ec0c800786c7
+translation-of: a0609edd2625
 ---
 
 # Combat <!-- #combat -->
@@ -38,7 +38,7 @@ et jamais moins de 0.
 - **Les formations** multiplient encore les deux ([formations](formations.md#bonuses)).
 - **Trois à la fois.** Trois unités au plus combattent un même ennemi au corps à corps ; les autres cherchent une autre victime à proximité.
 - **La charge.** La cavalerie galope vers sa cible, mais une charge n'inflige pas de dégâts supplémentaires par elle-même. Seul le premier coup d'un Coin en inflige (voir ci-dessous).
-- **Le premier coup du Coin** fait trois fois plus de dégâts ([formations](formations.md)). Tous les cavaliers participent à une charge, en Coin comme en Ligne, en Colonne ou en Cercle, et pas seulement ceux de devant ([combattre en formation](formations.md#fighting)).
+- **Le premier coup du Coin** fait trois fois plus de dégâts ([formations](formations.md)). Tous les cavaliers participent à une charge, en Coin comme en Ligne ou en Colonne, et pas seulement ceux de devant ([combattre en formation](formations.md#fighting)).
 - **La cavalerie contre les piques.** La cavalerie lourde qui frappe de front une infanterie lourde en formation rompt après son coup et s'éloigne, sauf si elle attaque en Coin.
 
 ## Projectiles <!-- #missiles -->

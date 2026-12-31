@@ -1,7 +1,7 @@
 ---
 title: Cattedrale
 order: 10
-translation-of: 04233f82097e
+translation-of: f969fdbe079a
 ---
 
 # Cattedrale
@@ -31,7 +31,7 @@ La cattedrale addestra vescovi e inquisitori e offre le ricerche [Scudo di Dio](
 
 ## Effetto <!-- #what-it-does -->
 
-- **Devozione.** Dopo la [Crociata](../upgrades/crusade.md) ogni cattedrale accumula devozione: 1,4 ogni 1,9 secondi (circa 44 al minuto). Ciascuna ne contiene fino a 100 prima della Crociata, 400 dopo, 1000 dopo la [Caccia alle streghe](../upgrades/malleus-maleficarum.md) e 1200 quando costruisci la [statua dell'Arcangelo](michael-statue.md).
+- **Devozione.** Dopo la [Crociata](../upgrades/crusade.md) ogni cattedrale accumula devozione: 1,4 ogni 1,9 secondi (circa 44 al minuto). Prima della Crociata non ne guadagna da sola, ma i religiosi che [pregano](../commands/pray-for-righteousness.md) possono riempirla fino a 100. Ne contiene 400 dopo la Crociata, 1000 dopo la [Caccia alle streghe](../upgrades/malleus-maleficarum.md) e 1200 quando costruisci la [statua dell'Arcangelo](michael-statue.md).
 - **Atti di Dio.** I [vescovi](../units/bishop.md) spendono la devozione di tutte le tue cattedrali messe insieme: [Visioni](../commands/inflict-vision.md) 100, [Infliggere la peste](../commands/inflict-plague.md) 300, [Infliggere cecità](../commands/inflict-blindness.md) 400, [Infliggere un terremoto](../commands/inflict-earthquake.md) 900 (dopo la Caccia alle streghe), [Infliggere un fulmine](../commands/inflict-lightning.md) 700 (con la statua). Li trovi tutti nella [pagina del vescovo](../units/bishop.md).
 - **Castello imperiale:** una volta terminata, trasforma il tuo mastio nel castello imperiale.
 

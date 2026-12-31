@@ -1,7 +1,7 @@
 ---
 title: Baron Artos
 order: 10
-translation-of: e590af529500
+translation-of: 2438159d72fc
 ---
 
 # Baron Artos
@@ -9,12 +9,12 @@ translation-of: e590af529500
 <!-- gen:facts -->
 ```facts
 blueprint: Artos
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 75 Nahrung, 10 Gold |
 | Nahrungsverbrauch | 2 |
 | Trefferpunkte | 350 |
 | Rüstung | 17 (vorn 22, Seiten 13, hinten 7) |
@@ -37,7 +37,7 @@ Baron Artos ist ein Held der Kampagne: 350 Trefferpunkte, Rüstung 22 vorn, 13 a
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

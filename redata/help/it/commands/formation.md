@@ -1,7 +1,7 @@
 ---
 title: Schierarsi
 order: 10
-translation-of: c00e22036701
+translation-of: d3e706e6c7ee
 ---
 
 # Schierarsi
@@ -18,7 +18,7 @@ Dispone i soldati selezionati in una formazione che si muove e combatte come un 
 
 - **Numero:** almeno 8 soldati. Una formazione che scende sotto gli 8 si scioglie.
 - **Chi:** quasi tutti i soldati, a piedi e a cavallo, che si possono anche mescolare in una stessa formazione.
-- **Ordini:** ogni formazione può muoversi, seguire, proteggere, fuggire e unirsi a un'altra formazione, chiunque ne faccia parte.
+- **Ordini:** ogni formazione può muoversi, seguire, proteggere, fuggire e unirsi a un'altra formazione, chiunque ne faccia parte. Solo il cerchio non può: resta dov'è e può soltanto fuggire, unirsi a un'altra formazione o sciogliersi.
 
 ## Disponibile in <!-- #offered-by -->
 

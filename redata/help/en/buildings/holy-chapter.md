@@ -21,11 +21,11 @@ blueprint: Holy Chapter
 
 ## Role
 
-The Holy Chapter is the Monastery after [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md). It trains monastic knights as well as monks.
+The Holy Chapter is the Monastery after [Holy Chapter Upgrade](../upgrades/upgrade-holy-chapter.md). It trains Holy Warriors as well as Monks.
 
 ## What it does
 
-- **Trains** monastic knights as well as monks.
+- **Trains** Holy Warriors as well as Monks.
 - Selected, it shows a 50 m healing ring, as the Monastery does.
 
 ## Defence
@@ -64,4 +64,4 @@ The Holy Chapter is the Monastery after [Holy Chapter Upgrade](../upgrades/upgra
 
 ## Tips
 
-- Monastic knights heal and fight: a strong core for an Imperial army.
+- Holy Warriors heal and fight: a strong core for an Imperial army.

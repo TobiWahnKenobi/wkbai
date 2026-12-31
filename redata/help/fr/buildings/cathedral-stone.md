@@ -1,7 +1,7 @@
 ---
 title: Cathédrale
 order: 10
-translation-of: 04233f82097e
+translation-of: f969fdbe079a
 ---
 
 # Cathédrale
@@ -31,7 +31,7 @@ La cathédrale forme évêques et inquisiteurs et permet de rechercher le [boucl
 
 ## Effet <!-- #what-it-does -->
 
-- **Piété.** Après la [croisade](../upgrades/crusade.md), chaque cathédrale accumule de la piété : 1,4 toutes les 1,9 secondes (environ 44 par minute). Chacune en contient jusqu'à 100 avant la croisade, 400 après, 1000 après la [chasse aux sorcières](../upgrades/malleus-maleficarum.md) et 1200 une fois la [statue de l'Archange](michael-statue.md) construite.
+- **Piété.** Après la [croisade](../upgrades/crusade.md), chaque cathédrale accumule de la piété : 1,4 toutes les 1,9 secondes (environ 44 par minute). Avant la croisade, elle n'en gagne pas d'elle-même, mais des religieux [en prière](../commands/pray-for-righteousness.md) peuvent la remplir jusqu'à 100. Elle en contient 400 après la croisade, 1000 après la [chasse aux sorcières](../upgrades/malleus-maleficarum.md) et 1200 une fois la [statue de l'Archange](michael-statue.md) construite.
 - **Actes de Dieu.** Les [évêques](../units/bishop.md) dépensent la piété de toutes vos cathédrales réunies : [Visions](../commands/inflict-vision.md) 100, [Répandre la peste](../commands/inflict-plague.md) 300, [Frapper de cécité](../commands/inflict-blindness.md) 400, [Déclencher un tremblement de terre](../commands/inflict-earthquake.md) 900 (après la chasse aux sorcières), [Lancer la foudre](../commands/inflict-lightning.md) 700 (avec la statue). La [page de l'évêque](../units/bishop.md) les présente tous.
 - **Château impérial :** une fois terminée, elle transforme votre donjon en château impérial.
 

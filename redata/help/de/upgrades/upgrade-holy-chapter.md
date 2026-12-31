@@ -1,7 +1,7 @@
 ---
 title: Ausbau zum Heiligen Kapitel
 order: 10
-translation-of: f523536497db
+translation-of: 7bcaf6471b3a
 ---
 
 # Ausbau zum Heiligen Kapitel

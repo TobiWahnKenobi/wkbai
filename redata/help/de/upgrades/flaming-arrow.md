@@ -1,7 +1,7 @@
 ---
 title: Brandpfeile
 order: 10
-translation-of: 3bfdc1a766cd
+translation-of: 91f9b116e4ac
 ---
 
 # Brandpfeile
@@ -49,4 +49,4 @@ Eine Forschung des Gildenhauses, die deinen Bogenschützen brennende Pfeile gibt
 
 ## Tipps <!-- #tips -->
 
-- Brennende Pfeile sind gut gegen Holzgebäude und Belagerungsgeräte.
+- Gegen Gebäude, Schiffe, [Sprengkarren](../units/explosive-cart.md) und [Holzelementare](../units/wood-elemental.md) nehmen deine Bogenschützen von selbst brennende Pfeile. Auf alles andere schießen sie gewöhnliche.

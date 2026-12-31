@@ -1,7 +1,7 @@
 ---
 title: Bauern und ihre Arbeit
 order: 20
-translation-of: 945875f645de
+translation-of: c2d60bfb41f4
 ---
 
 # Bauern und ihre Arbeit <!-- #peasants-and-their-work -->

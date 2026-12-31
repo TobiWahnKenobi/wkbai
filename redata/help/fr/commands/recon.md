@@ -1,7 +1,7 @@
 ---
 title: Partir en reconnaissance
 order: 10
-translation-of: bd007e8e63c3
+translation-of: 07505454e68c
 ---
 
 # Partir en reconnaissance

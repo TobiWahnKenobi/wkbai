@@ -1,7 +1,7 @@
 ---
 title: L'Archange, épée de Dieu
 order: 10
-translation-of: 4659feb3125f
+translation-of: 66d31b41945f
 ---
 
 # L'Archange, épée de Dieu
@@ -9,12 +9,12 @@ translation-of: 4659feb3125f
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coût | 500 nourriture, 250 or |
 | Points de vie | 1000 |
 | Armure | 100 (avant 25, côtés 13, arrière 13) |
 | Attaque au corps à corps | 75 toutes les 2 s |
@@ -60,7 +60,7 @@ Il a 1000 points de vie, une armure de 25 à l'avant et de 13 ailleurs, et des c
 ## Conditions <!-- #needs -->
 
 <!-- gen:needs -->
-- Rien d'autre que le bâtiment qui la forme et le coût.
+- Rien d'autre : aucun bâtiment ne la forme.
 <!-- /gen:needs -->
 
 ## Mène à <!-- #leads-to -->

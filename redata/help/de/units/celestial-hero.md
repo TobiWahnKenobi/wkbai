@@ -1,7 +1,7 @@
 ---
 title: Großherzog Artos
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # Großherzog Artos
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 75 Nahrung, 10 Gold |
 | Nahrungsverbrauch | 2 |
 | Trefferpunkte | 400 |
 | Rüstung | 25 (vorn 24, Seiten 14, hinten 4) |
@@ -37,7 +37,7 @@ Großherzog Artos ist der imperiale Held der Kampagne: 400 Trefferpunkte, Rüstu
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Caballería pesada: Barda de cuero
 order: 10
-translation-of: 1fe5c28ce735
+translation-of: f70018b8ef8b
 ---
 
 # Caballería pesada: Barda de cuero

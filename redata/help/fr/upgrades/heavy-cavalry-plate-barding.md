@@ -1,7 +1,7 @@
 ---
 title: Cavalerie lourde : Barde de plates
 order: 10
-translation-of: 3e531ff5f787
+translation-of: 5bc0eaaa5574
 ---
 
 # Cavalerie lourde : Barde de plates

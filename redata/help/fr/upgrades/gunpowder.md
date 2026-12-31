@@ -1,7 +1,7 @@
 ---
 title: Bombarde (recherche)
 order: 10
-translation-of: 553ed4f651e6
+translation-of: 596f8d4ab668
 ---
 
 # Bombarde (recherche)
@@ -49,4 +49,4 @@ La recherche de l'université sur la poudre à canon : elle débloque les [bomb
 
 ## Conseils <!-- #tips -->
 
-- N'est pas proposée sur les voies pures (statue de l'Archange ou Homme d'osier).
+- Inaccessible sur les voies pures : la statue de l'Archange et l'Homme d'osier excluent l'[université](../buildings/university.md).

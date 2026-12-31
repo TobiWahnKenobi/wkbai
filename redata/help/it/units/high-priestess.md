@@ -1,7 +1,7 @@
 ---
 title: Somma sacerdotessa
 order: 10
-translation-of: 777c3248eb31
+translation-of: efb143ebc49c
 ---
 
 # Somma sacerdotessa
@@ -77,7 +77,7 @@ La somma sacerdotessa è la religiosa pagana del [bosco sacro](../buildings/temp
 
 ## Abilità <!-- #abilities -->
 
-I suoi incantesimi usano una barra di carica da 60 che parte vuota e si riempie da sola di circa 1 punto al secondo: serve quindi circa un minuto per riempirla del tutto. I carri di rifornimenti non la riempiono. Gli incantesimi arrivano a 50 m.
+I suoi incantesimi usano una barra di carica da 60 che parte vuota e si riempie da sola di circa 1 punto al secondo: serve quindi circa un minuto per riempirla del tutto. I carri di rifornimenti non la riempiono. La maledizione arriva a 50 m, la metamorfosi a 60 m.
 
 - **[Costruire](../commands/build.md):** costruisce il [cerchio di pietre](../buildings/henge.md). [Riparare (somma sacerdotessa)](../commands/high-priestess-repair.md) aiuta a terminare un cerchio di pietre in costruzione, a 7,5 punti al secondo; non ripara un cerchio di pietre già finito.
 - **[Trasformare in Orda farneticante](../commands/summon-gibbering-horde.md):** la barra piena (60), 60 m. L'unità nemica bersaglio muore subito e al suo posto compare un branco di tue [orde farneticanti](gibbering-horde.md), una per ogni 10 punti vita che aveva. Servono 3 posti liberi nella tua popolazione. Funziona su contadini, arcieri, lancieri, picchieri, cavalieri, esploratori, miliziani, monaci e quasi tutti gli altri soldati comuni.
@@ -95,7 +95,7 @@ I suoi incantesimi usano una barra di carica da 60 che parte vuota e si riempie 
 ## Debole contro <!-- #weak-against -->
 
 - **Moschettieri e cavalleria.** Un proiettile le fa 15 danni, un cavaliere 24 a colpo: muore in fretta.
-- **Religiosi nemici.** Un [sacerdote](priest.md), un [vescovo](bishop.md), un pezzo del re, una chiesa o un tempio entro 50 m dal suo bersaglio fanno fallire i suoi incantesimi, e la carica va persa. Gli [inquisitori](inquisitor.md) la bruciano con danni doppi e possono esorcizzarla.
+- **Religiosi nemici.** Un [sacerdote](priest.md), un [monaco](monk.md), un [vescovo](bishop.md), un [inquisitore](inquisitor.md), un [guerriero santo](monastic-knight.md), un [arcidruido](arch-druid.md), un'altra somma sacerdotessa, un pezzo del re, una chiesa, un monastero, una cattedrale o un tempio entro 50 m dal suo bersaglio fanno fallire i suoi incantesimi, e la carica va persa. Gli [inquisitori](inquisitor.md) la bruciano con danni doppi e possono esorcizzarla.
 
 ## Consigli <!-- #tips -->
 

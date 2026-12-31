@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-A Blacksmith research that gives your light cavalry ([javelineers](../units/javelineer.md), [mounted bowwomen](../units/pagan-mounted-bowoman.md), [mounted hand gunners](../units/mounted-hand-gunner.md)) better weapons. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
+A Blacksmith research that gives your light cavalry ([javelineers](../units/javelineer.md), [Mounted Huntresses](../units/pagan-mounted-bowoman.md), [Dragoons](../units/mounted-hand-gunner.md)) better weapons. This is the second of three steps; it is offered once your Manor has grown into a Keep, and needs the first step.
 
 ## Researched at
 

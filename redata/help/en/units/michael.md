@@ -9,12 +9,12 @@ order: 10
 <!-- gen:facts -->
 ```facts
 blueprint: Michael
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Cost | 500 food, 250 gold |
 | Hit points | 1000 |
 | Armour | 100 (front 25, sides 13, rear 13) |
 | Melee attack | 75 every 2 s |
@@ -60,7 +60,7 @@ He has 1000 hit points, armour 25 at the front and 13 elsewhere, and 75-point bl
 ## Needs
 
 <!-- gen:needs -->
-- Nothing beyond the building that trains it and the cost.
+- Nothing else: no building trains it.
 <!-- /gen:needs -->
 
 ## Leads to

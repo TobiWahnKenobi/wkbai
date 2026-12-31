@@ -1,7 +1,7 @@
 ---
 title: Leichte Kavallerie: Waffen mit Stahlspitze
 order: 10
-translation-of: 19b97eaccb09
+translation-of: c8e95eae0af2
 ---
 
 # Leichte Kavallerie: Waffen mit Stahlspitze

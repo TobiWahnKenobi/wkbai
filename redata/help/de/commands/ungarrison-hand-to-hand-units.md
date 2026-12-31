@@ -1,7 +1,7 @@
 ---
 title: Nahkämpfer herausschicken
 order: 10
-translation-of: 40bd3a5d1e9f
+translation-of: 4a209cde88c3
 ---
 
 # Nahkämpfer herausschicken

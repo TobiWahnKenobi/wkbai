@@ -1,7 +1,7 @@
 ---
 title: Infanterie légère : Armure annelée
 order: 10
-translation-of: 8331afb2e262
+translation-of: 23d328a6bdb8
 ---
 
 # Infanterie légère : Armure annelée

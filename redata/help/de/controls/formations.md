@@ -1,7 +1,7 @@
 ---
 title: Formationen
 order: 50
-translation-of: 351a8abd5fb3
+translation-of: def62aa13419
 ---
 
 # Formationen <!-- #formations -->
@@ -40,12 +40,13 @@ Ist eine Formation ausgewählt, änderst du ihre Form mit dem [Formationsfeld](.
 
 - **Rechtsklick** auf den Boden: Die Mitte der vordersten Reihe endet auf dem Punkt.
 - **Rechts ziehen**: Sie blickt am Ende auch in die gezogene Richtung und schwenkt beim Einmarsch dorthin ([Blickrichtung durch Ziehen mit rechts](orders.md#facing-with-a-right-drag)).
+- Ein **Kreis** kann sich nicht bewegen: Ändere zuerst seine Form, wenn du mit ihm marschieren willst.
 - Eine Formation marschiert mit drei Vierteln des Tempos ihres langsamsten Mitglieds. Die hinteren Reihen folgen dem Weg der vorderen, deshalb biegt sie als Block um Ecken.
 - Geht es in eine ganz andere Richtung, stellt sie sich erst in Marschrichtung auf und marschiert dann los.
 
 ## Kämpfen <!-- #fighting -->
 
-Ein Mitglied, das in einen Kampf gerät, verlässt seinen Platz; die anderen schließen die Lücke. Eine einfache Bewegung endet, wenn der Kampf beginnt. Ist niemand mehr außerhalb seines Platzes, kehren alle auf ihre Plätze zurück.
+Ein Mitglied, das in einen Kampf gerät, verlässt seinen Platz; die anderen schließen die Lücke. Eine einfache Bewegung endet, wenn der Kampf beginnt. Ist kein Mitglied mehr im Kampf unterwegs, kehren alle auf ihre Plätze zurück.
 
 ## Auflösen <!-- #breaking-up -->
 

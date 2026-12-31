@@ -1,13 +1,13 @@
 ---
-title: Up Overseas Supply Line
+title: Set Up Overseas Supply Line
 ids: [command/Set Up Oversea Supply Route]
 order: 10
 ---
 
-# Up Overseas Supply Line
+# Set Up Overseas Supply Line
 
 <!-- gen:icon -->
-![Up Overseas Supply Line](game:interface/icons/SIC_Set_Up_Oversea_Supply_Route.tga)
+![Set Up Overseas Supply Line](game:interface/icons/SIC_Set_Up_Oversea_Supply_Route.tga)
 <!-- /gen:icon -->
 
 ## Role

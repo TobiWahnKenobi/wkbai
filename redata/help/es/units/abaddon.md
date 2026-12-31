@@ -1,7 +1,7 @@
 ---
 title: Abadón
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # Abadón
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 500 comida, 250 oro |
 | Consumo de comida | 20 |
 | Puntos de vida | 800 |
 | Armadura | 50 (frente 25, costados 15, retaguardia 15) |
@@ -38,7 +38,7 @@ Abadón es el señor de los demonios de la senda pagana pura, la réplica pagana
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

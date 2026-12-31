@@ -12,7 +12,7 @@ order: 10
 
 ## Role
 
-Ends a [Spy](../units/spy.md)'s [Start Mission](start-mission.md): he stops winning over enemy peasants.
+Ends a [Spy](../units/spy.md)'s [Holy Mission](start-mission.md): he stops winning over enemy peasants.
 
 ## How it works
 

@@ -1,7 +1,7 @@
 ---
 title: Mejora a santo capítulo
 order: 10
-translation-of: f523536497db
+translation-of: 7bcaf6471b3a
 ---
 
 # Mejora a santo capítulo

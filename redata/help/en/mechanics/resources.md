@@ -29,7 +29,7 @@ A farm takes its fertility from the ground it stands on, once, when it is placed
 |---|---|---|
 | fertile | Fertile Farm | 1.5 |
 | ordinary | Standard Farm | 1 |
-| barren | Barren Farm | 0.5 |
+| barren | Arid Farm | 0.5 |
 
 Only one peasant works a farm at a time. A farmer also raises your **food support** while he works, which matters more than the food itself: see [food, population and upkeep](population-and-food.md).
 
@@ -45,7 +45,7 @@ Only one peasant works a farm at a time. A farmer also raises your **food suppor
 ## Gold
 
 - **Mining** gives 1 gold a stroke from a gold outcrop.
-- **Shops.** A peasant keeping a shop turns materials into gold: each cycle takes 1 materials from your stock and makes 0.28 gold. With a [Bank](../buildings/bank.md) within 60 m on his way, the gold is worth 1.5 times as much. A shop stops when your materials run out.
+- **Shops.** A peasant keeping a shop turns materials into gold: each cycle takes 1 unit of materials from your stock and makes 0.28 gold. With a [Bank](../buildings/bank.md) within 60 m on his way, the gold is worth 1.5 times as much. A shop stops when your materials run out.
 - **Trade.** [Merchants](../units/merchant.md) carry goods between a [Trading Post](../buildings/trading-post.md) and your town. The further the post is from where they deliver, the more gold each trip brings.
 - **Tribute** from another player arrives at once ([diplomacy](diplomacy.md#tributes)).
 

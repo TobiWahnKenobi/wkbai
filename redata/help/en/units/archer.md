@@ -102,7 +102,7 @@ Damage numbers below are per blow or per shot, before research, experience, heig
 
 ## Tips
 
-- Put archers behind spearmen or pikemen and let them shoot over the line.
+- Put archers behind Spearmen or Men-at-Arms and let them shoot over the line.
 - Aim at flanks and rears; from the front, armoured troops barely notice arrows.
 - Keep a Supply Wagon near them in long fights; 6 arrows run out fast.
 - Use gunners or engines, not archers, against siege weapons.

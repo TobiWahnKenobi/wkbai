@@ -1,7 +1,7 @@
 ---
 title: Granduca Artos
 order: 10
-translation-of: 93c059c73f2d
+translation-of: 69144de66fc9
 ---
 
 # Granduca Artos
@@ -9,12 +9,12 @@ translation-of: 93c059c73f2d
 <!-- gen:facts -->
 ```facts
 blueprint: Celestial Hero
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 75 cibo, 10 oro |
 | Consumo di cibo | 2 |
 | Punti vita | 400 |
 | Armatura | 25 (fronte 24, fianchi 14, retro 4) |
@@ -37,7 +37,7 @@ Il granduca Artos è l'eroe imperiale della campagna: 400 punti vita, armatura 2
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

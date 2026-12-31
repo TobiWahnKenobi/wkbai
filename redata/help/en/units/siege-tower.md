@@ -37,7 +37,7 @@ The siege tower carries foot soldiers over a wall. A [Sapper](sapper.md) builds 
 
 - **[Siege Tower Dock With Wall](../commands/siege-tower-dock-with-wall.md):** point at a Stockade or stone wall section. The tower drives up to it, opens and faces the wall. If another tower already uses that section, it picks the nearest free one within 25 m.
 - **While open** it can't move and its armour drops to 5 on every side.
-- **[Scale Siege Tower](../commands/scale-siege-tower.md):** your foot soldiers climb the open tower one after another and come down about 10 m beyond it, on the far side of the wall. Archers, gunners, spearmen, pikemen and spearwomen, mercenaries, barbarians, sappers and scouts can climb; horsemen can't. Only the tower's owner's troops can use it.
+- **[Scale Siege Tower](../commands/scale-siege-tower.md):** your foot soldiers climb the open tower one after another and come down about 10 m beyond it, on the far side of the wall. Archers, Huntresses, Gunners, Spearmen, Men-at-Arms, Warrioresses, Mercenaries, Barbarians, Sappers and also Scouts can climb; horsemen can't. Only the tower's owner's troops can use it.
 - **[Close Siege Tower](../commands/close-siege-tower.md)** shuts it so it can move again.
 
 ## Strong against

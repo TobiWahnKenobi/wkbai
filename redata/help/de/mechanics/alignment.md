@@ -1,7 +1,7 @@
 ---
 title: Gesinnung und die fünf Wege
 order: 60
-translation-of: d2c3b88f5d31
+translation-of: bbcd1e8fbca4
 ---
 
 # Gesinnung und die fünf Wege <!-- #alignment-and-the-five-paths -->

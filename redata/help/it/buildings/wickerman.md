@@ -1,7 +1,7 @@
 ---
 title: L'Uomo di vimini
 order: 10
-translation-of: 1bace0fb7ea4
+translation-of: f4f051f0717f
 ---
 
 # L'Uomo di vimini
@@ -27,11 +27,11 @@ blueprint: Wickerman
 
 ## Ruolo <!-- #role -->
 
-L'Uomo di vimini è il coronamento della via pagana pura. Costruendolo rafforzi i tuoi cavalieri di battaglia e le tue cacciatrici dell'alba, sblocchi i guerrieri del sole e puoi compiere il sacrificio [Evocare Abaddon](../upgrades/sacrifice-for-abaddon.md), che chiama il signore dei demoni.
+L'Uomo di vimini è il coronamento della via pagana pura. Costruendolo trasformi i tuoi cavalieri di battaglia in cavalieri di guerra e le tue cacciatrici dell'alba in cacciatrici del sole, sblocchi i guerrieri del sole e puoi compiere il sacrificio [Evocare Abaddon](../upgrades/sacrifice-for-abaddon.md), che chiama il signore dei demoni.
 
 ## Effetto <!-- #what-it-does -->
 
-- **Quando è terminato:** i cavalieri di battaglia e le cacciatrici dell'alba diventano più forti e si sbloccano i guerrieri del sole.
+- **Quando è terminato:** i cavalieri di battaglia diventano cavalieri di guerra, le cacciatrici dell'alba cacciatrici del sole, e si sbloccano i guerrieri del sole.
 - **Abaddon:** [Evocare Abaddon](../upgrades/sacrifice-for-abaddon.md) (600 secondi) chiama il signore dei demoni, [Abaddon](../units/abaddon.md).
 - **Sacrifici:** mentre è in corso uno dei suoi sacrifici, seleziona dei contadini e fai clic destro sull'edificio ([Sacrificio all'Uomo di vimini](../commands/wickerman-sacrifice.md)). Ogni contadino bruciato accorcia l'attesa di 10 secondi.
 - **Palazzo pagano:** una volta terminato, trasforma il tuo castello nel palazzo pagano.

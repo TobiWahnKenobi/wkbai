@@ -1,7 +1,7 @@
 ---
 title: Schwere Infanterie: Schuppenpanzer
 order: 10
-translation-of: 8f0f8211b655
+translation-of: eabe2f26685b
 ---
 
 # Schwere Infanterie: Schuppenpanzer

@@ -21,7 +21,7 @@ order: 10
 
 ## Role
 
-The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [mounted hand gunners](../units/mounted-hand-gunner.md).
+The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunners](../units/gunner.md) and [Dragoons](../units/mounted-hand-gunner.md).
 
 ## Researched at
 
@@ -49,4 +49,4 @@ The Imperial way to gunpowder, researched at the Scriptorium: it unlocks [gunner
 
 ## Tips
 
-- Mounted hand gunners come only from this research.
+- Dragoons come only from this research.

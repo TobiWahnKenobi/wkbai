@@ -1,7 +1,7 @@
 ---
 title: Stabilire una linea di rifornimento via terra
 order: 10
-translation-of: 5810d7ce037c
+translation-of: 6d51444f42b8
 ---
 
 # Stabilire una linea di rifornimento via terra

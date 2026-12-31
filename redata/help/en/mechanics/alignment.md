@@ -60,7 +60,7 @@ Each step opens units, research and powers of its own; the building pages list t
 
 - The Monastery, Sacred Grove and Sawmill each open the second tier of armour and weapons; the University the third ([training and research](upgrades-and-research.md#armour-and-weapons)).
 - The Cathedral opens the Bishop and the Crusade; the Statue of the Archangel the Inquisitor.
-- The Sacred Grove opens heavy horsemen and mounted bowwomen; the Hall of Warriors Pagan spearwomen and archers.
+- The Sacred Grove opens Battle Riders and Mounted Huntresses; the Hall of Warriors opens Warrioresses and Huntresses of the Dawn.
 - The University opens Gunners; the Arcanum the elementals and the Dark Portal.
 
 ## In the campaign

@@ -1,7 +1,7 @@
 ---
 title: Abaddon
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # Abaddon
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Costo | 500 cibo, 250 oro |
 | Consumo di cibo | 20 |
 | Punti vita | 800 |
 | Armatura | 50 (fronte 25, fianchi 15, retro 15) |
@@ -38,7 +38,7 @@ Abaddon è il signore dei demoni della pura via pagana, la risposta pagana all'[
 ## Requisiti <!-- #needs -->
 
 <!-- gen:needs -->
-- Nient'altro che l'edificio che la addestra e il costo.
+- Nient'altro: nessun edificio la addestra.
 <!-- /gen:needs -->
 
 ## Porta a <!-- #leads-to -->

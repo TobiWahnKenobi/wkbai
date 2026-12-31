@@ -1,7 +1,7 @@
 ---
 title: Passage au saint chapitre
 order: 10
-translation-of: f523536497db
+translation-of: 7bcaf6471b3a
 ---
 
 # Passage au saint chapitre

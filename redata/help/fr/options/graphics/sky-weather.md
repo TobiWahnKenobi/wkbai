@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: 32a1991ad7ee
+translation-of: 6dd261e72325
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -38,6 +38,8 @@ Comment les nuages sont faits. Demande « Ombres des nuages ».
 
 **Bancs et trouées :** les trois dernières sortes ne répartissent pas les nuages également jusqu'à l'horizon. Des bancs plus fournis et des trouées plus ouvertes, larges de quelques kilomètres, dérivent avec les nuages, et les ombres au sol les suivent. L'effet est plus ou moins marqué d'un épisode de temps à l'autre : une journée nuageuse est presque uniforme, la suivante se morcelle en bancs. Par temps d'averses ou de tempête, le ciel est toujours morcelé. La pluie, la neige et la neige fondue gardent un ciel fermé, avec tout au plus de faibles trouées quand les nuages sont au plus mince, le brouillard garde sa nappe uniforme et l'orage ses propres tours. Ce n'est qu'une question d'aspect : le temps lui-même n'en est pas changé.
 
+**Selon le temps, l'heure et le vent :** quand les saisons et la météo de la partie sont activées, les amas de nuages sont bas par un matin humide et montent à mesure que la journée se réchauffe. Ils sont au plus plat avant l'aube et au plus haut au milieu de l'après-midi, surtout en été. Les couches fermées de la pluie et de la neige ne suivent guère ce rythme, les nuages d'orage pas du tout. Les averses amènent de hauts amas à la base sombre, avec du ciel bleu entre eux, la neige fondue une couche basse et humide, plus sombre que celle de la neige, et la tempête des nuages bas et déchirés sous de hautes traînées. Les nuages bas penchent avec le vent, d'autant plus qu'il est fort ; les voiles d'altitude dérivent plus vite, et un peu à droite du vent d'en bas. Là encore, ce n'est qu'une question d'aspect.
+
 **Au coucher du soleil et à l'aube :** avec le [modèle de ciel Physique](#sky-model), tant que le soleil est à quelques degrés au-dessus de l'horizon ou juste au-dessous, les crêtes des nuages et leurs flancs tournés vers lui s'embrasent d'or, d'orange puis de rouge à mesure qu'il descend, sur des corps gris violacé ; les nuages à l'opposé du soleil prennent une teinte rose, les voiles d'altitude rougeoient en dernier, et le bas du ciel devient orange tout autour. Sous l'orage, la pluie ou la neige, ou sous un ciel tout à fait couvert, il n'en reste que peu ou rien : le crépuscule garde un gris-bleu ardoise.
 
 **Coût :** les trois premiers ne coûtent presque rien (environ 0,1 ms). Ce que coûte Volumétriques dépend de la [qualité des nuages](#cloud-quality).
@@ -48,10 +50,12 @@ Avec les nuages volumétriques : la finesse avec laquelle les nuages sont calcu
 
 - **Bas :** au quart de la taille de l'écran, avec le moins de pas.
 - **Moyen** (par défaut) : à la moitié de la taille.
-
-Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en escalier.
 - **Élevé :** en pleine taille, avec plus de pas.
 - **Ultra :** en pleine taille, avec le plus de pas et une lumière plus fine.
+
+Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en escalier.
+
+Sur Élevé et Ultra, l'ombre d'un nuage au sol a la forme même du nuage. Sur Bas et Moyen, elle dépend seulement de la quantité de nuages au-dessus.
 
 Élevé et Ultra recalculent à chaque image un quart des pixels des nuages et reprennent les autres des images précédentes, déplacés avec la caméra et le vent. Cela prend environ un tiers du temps qu'il faudrait pour les calculer tous. Lors d'une rotation très rapide, les bords doux des petits nuages peuvent laisser voir un instant un léger motif.
 
@@ -71,7 +75,7 @@ Avec les nuages volumétriques : le détail des formes des nuages.
 
 **Coût :** les niveaux supérieurs ajoutent des lectures de texture pour chaque pixel de ciel, et Très élevé et Ultra font un quart de pas en plus à travers les nuages. Ultra ne coûte pour ainsi dire pas plus que Très élevé.
 
-À partir d'Élevé, un cumulonimbus se compose d'un haut corps central qui descend vers des épaules plus basses, avec des dômes et des surplombs le long de ses flancs, et d'une enclume de fibres peignées par le vent, d'où pendent des poches. Ses tours vivent leur propre vie : quand l'orage arrive, un amas bas jaillit en 12 secondes environ, sa tête s'enfle plus que sa tige, et une enclume s'étale au sommet. Quand il est passé, elles se dissipent en 15 secondes environ : l'enclume s'amincit, la tour s'affaisse et s'élargit, des trous s'ouvrent et ses bords s'effilochent en lambeaux. Leurs ombres au sol suivent.
+À partir d'Élevé, un cumulonimbus se compose d'un haut corps central qui descend vers des épaules plus basses, avec des dômes et des surplombs le long de ses flancs, et d'une enclume de fibres peignées par le vent, d'où pendent des poches. Ses tours vivent leur propre vie : quand l'orage arrive, un amas bas jaillit en 12 secondes environ, sa tête s'enfle plus que sa tige, et une enclume s'étale au sommet. Quand il est passé, elles se dissipent en 15 secondes environ : l'enclume s'amincit, la tour s'affaisse et s'élargit, des trous s'ouvrent et ses bords s'effilochent en lambeaux. Leurs ombres au sol suivent. Tout cela se déroule selon le temps du jeu et s'arrête donc quand la partie est en pause.
 
 > wkbai : avant cette version, Ultra était ce que Très élevé est aujourd'hui.
 

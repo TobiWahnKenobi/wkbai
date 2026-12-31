@@ -21,6 +21,7 @@ The weapon and armour lines at the [Blacksmith](../buildings/blacksmith.md) come
 | [Advanced Windmill](advanced-windmill.md) | 200 wood, 100 gold | [University](../buildings/university.md) |
 | [Crop Rotation](crop-rotation.md) | 1000 wood, 200 gold | [Guildhall](../buildings/guildhall-stone.md) |
 | [Heavy Plough](heavy-plough.md) | 300 food, 300 wood | [Guildhall](../buildings/guildhall-stone.md) |
+| [Horse Harness](horse-harness.md) | 800 food, 800 wood | [Guildhall](../buildings/guildhall-stone.md) |
 
 ## Foot soldiers
 
@@ -50,7 +51,6 @@ The weapon and armour lines at the [Blacksmith](../buildings/blacksmith.md) come
 | [Heavy Cavalry Plate Barding](heavy-cavalry-plate-barding.md) | 400 food, 450 wood, 50 gold | [Blacksmith](../buildings/blacksmith.md) |
 | [Heavy Cavalry Stirrups](stirrup.md) | 400 food, 400 wood | [Blacksmith](../buildings/blacksmith.md) |
 | [Heavy Cavalry Warhorse](warhorse.md) | 800 food, 150 gold | [Blacksmith](../buildings/blacksmith.md) |
-| [Horse Harness](horse-harness.md) | 800 food, 800 wood | [Guildhall](../buildings/guildhall-stone.md) |
 | [Light Cavalry Armour Piercing Weapon](light-cavalry-armour-piercing-weapon.md) | 350 food, 350 wood, 50 gold | [Blacksmith](../buildings/blacksmith.md) |
 | [Light Cavalry Iron-tipped Weapon](light-cavalry-iron-tipped-weapon.md) | 200 food, 200 wood | [Blacksmith](../buildings/blacksmith.md) |
 | [Light Cavalry Mail Barding](light-cavalry-mail-barding.md) | 200 food, 250 wood, 50 gold | [Blacksmith](../buildings/blacksmith.md) |

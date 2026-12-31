@@ -51,6 +51,6 @@ A boat is never slower than 35 % of its speed, nor faster than 160 %. The [wind 
 
 ## Supply routes
 
-A Cog can carry goods between docks ([Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md)), as carts do overland ([Up Overland Supply Line](../commands/set-up-overland-supply-route.md)). [Clear Supply Line](../commands/clear-supply-route.md) ends it.
+A Cog can carry goods between docks ([Set Up Overseas Supply Line](../commands/set-up-oversea-supply-route.md)), as carts do overland ([Set Up Overland Supply Line](../commands/set-up-overland-supply-route.md)). [Clear Supply Line](../commands/clear-supply-route.md) ends it.
 
-![A Cog loading pikemen at a dock](shot:mech-naval-cog)
+![A Cog loading Men-at-Arms at a dock](shot:mech-naval-cog)

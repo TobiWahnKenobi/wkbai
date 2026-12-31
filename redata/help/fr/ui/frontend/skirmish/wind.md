@@ -1,14 +1,14 @@
 ---
 title: Onglet « Vent et marées »
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # Vent et marées <!-- #wind--tides -->
 
 Propre à wkbai : un vent qui souffle sur toute la carte, et le flux et le reflux de la mer, les mêmes pour tous les joueurs. La moitié gauche de l'onglet règle le vent et les marées ; la moitié droite énumère ce que le vent fait dans la partie.
 
-![L'onglet du vent, le vent étant activé](shot:frontend-skirmish-wind)
+![L'onglet Vent et marées, le vent étant activé](shot:frontend-skirmish-wind)
 
 ## Vent <!-- #wind -->
 

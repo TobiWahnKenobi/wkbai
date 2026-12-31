@@ -97,6 +97,6 @@ The Huntress of the Dawn is the Pagan archer: a 20-point arrow every 4 seconds o
 
 ## Tips
 
-- Keep her behind a line of spearwomen or pikemen and let Skirmish pull her back.
+- Keep her behind a line of Warrioresses of the Dawn or Warriors of the Sun and let Skirmish pull her back.
 - Shoot from high ground: each metre above the target adds 5% damage.
 - Building [The Wickerman](../buildings/wickerman.md) turns all your Huntresses of the Dawn into the stronger [Huntress of the Sun](pagan-archer-upgrade.md).

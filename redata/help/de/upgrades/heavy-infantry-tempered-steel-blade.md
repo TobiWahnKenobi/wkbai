@@ -1,7 +1,7 @@
 ---
 title: Schwere Infanterie: Gehärteter Stahl
 order: 10
-translation-of: ec4fac93e564
+translation-of: 13685d831484
 ---
 
 # Schwere Infanterie: Gehärteter Stahl

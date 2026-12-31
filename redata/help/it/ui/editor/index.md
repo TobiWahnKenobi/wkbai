@@ -1,7 +1,7 @@
 ---
 title: L'editor di mappe
 order: 30
-translation-of: fb45b8d2c5ac
+translation-of: 9c2cbe50b3c4
 ---
 
 # L'editor di mappe <!-- #the-map-editor -->
@@ -90,7 +90,7 @@ Quando il mouse è sopra la finestra dell'editor, clic e pennelli non raggiungon
 
 ## Messaggi <!-- #messages -->
 
-Sotto i pulsanti l'editor dice che cosa ha fatto l'ultima azione: «Lago aggiunto», «Posizionato: Manor», «Salvato: My map.lvl (in Schermaglia)», oppure che cosa è andato storto («Nome non valido», «Prima seleziona degli oggetti»). I risultati di **Controlla** sono elencati sopra, in arancione. Vedi [Controlla](saving.md#check).
+Sotto i pulsanti l'editor dice che cosa ha fatto l'ultima azione: «Lago aggiunto», «Posizionato: Manor», «Salvato: Maps\My map.wkbai (in Schermaglia)», oppure che cosa è andato storto («Nome non valido», «Prima seleziona degli oggetti»). I risultati di **Controlla** sono elencati sopra, in arancione. Vedi [Controlla](saving.md#check).
 
 ## Limiti <!-- #limits -->
 

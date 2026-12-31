@@ -1,7 +1,7 @@
 ---
 title: Combattimento
 order: 70
-translation-of: ec0c800786c7
+translation-of: a0609edd2625
 ---
 
 # Combattimento <!-- #combat -->
@@ -38,7 +38,7 @@ e mai meno di 0.
 - **Le formazioni** moltiplicano ancora entrambi ([formazioni](formations.md#bonuses)).
 - **Tre alla volta.** Al massimo tre unità combattono corpo a corpo contro un nemico; le altre cercano un'altra vittima nei dintorni.
 - **Carica.** La cavalleria si lancia al galoppo sul bersaglio, ma la carica di per sé non infligge danni in più. Lo fa solo il primo colpo di un cuneo (sotto).
-- **Il primo colpo del cuneo** infligge il triplo dei danni ([formazioni](formations.md)). A una carica partecipano tutti i cavalieri, in un cuneo come in una linea, in una colonna o in un cerchio, non solo quelli davanti ([combattere in formazione](formations.md#fighting)).
+- **Il primo colpo del cuneo** infligge il triplo dei danni ([formazioni](formations.md)). A una carica partecipano tutti i cavalieri, in un cuneo come in una linea o in una colonna, non solo quelli davanti ([combattere in formazione](formations.md#fighting)).
 - **Cavalleria contro picche.** La cavalleria pesante che colpisce di fronte una fanteria pesante in formazione si stacca dopo il colpo e si allontana, a meno che non attacchi in cuneo.
 
 ## Proiettili <!-- #missiles -->

@@ -1,7 +1,7 @@
 ---
 title: König Artos
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # König Artos
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 75 Nahrung, 10 Gold |
 | Nahrungsverbrauch | 2 |
 | Trefferpunkte | 400 |
 | Rüstung | 22 (vorn 24, Seiten 14, hinten 4) |
@@ -37,7 +37,7 @@ König Artos ist der Renaissance-Held der Kampagne: 400 Trefferpunkte, Rüstung 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

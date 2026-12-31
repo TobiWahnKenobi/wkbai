@@ -1,7 +1,7 @@
 ---
 title: Cielo e tempo
 order: 20
-translation-of: 32a1991ad7ee
+translation-of: 6dd261e72325
 ---
 
 # Cielo e tempo <!-- #sky-and-weather -->
@@ -38,6 +38,8 @@ Come sono fatte le nuvole. Richiede Ombre delle nuvole.
 
 **Banchi e schiarite:** gli ultimi tre tipi non distribuiscono le nuvole in modo uniforme fino all'orizzonte. Banchi più fitti e zone più aperte, larghi qualche chilometro, si spostano con le nuvole, e le ombre a terra li seguono. L'effetto è più o meno marcato a seconda del periodo: una giornata nuvolosa è quasi uniforme, la successiva è spezzata in banchi. Con i rovesci e le burrasche il cielo è sempre spezzato. Con pioggia, neve e acquaneve resta chiuso, al massimo con qualche debole schiarita quando le nubi sono al minimo; la nebbia mantiene la sua coltre uniforme e il temporale le sue torri. È solo l'aspetto: il tempo in sé non cambia.
 
+**Secondo il tempo, l'ora e il vento:** con le stagioni e il tempo della partita attivi, i cumuli sono bassi in una mattina umida e salgono man mano che la giornata si scalda. Sono più piatti prima dell'alba e più alti a metà pomeriggio, soprattutto d'estate. Le coltri chiuse di pioggia e neve seguono appena questo ritmo, le nubi temporalesche per niente. I rovesci portano cumuli alti dalla base scura con il cielo azzurro in mezzo, l'acquaneve una coltre bassa e umida, più scura di quella della neve, e la burrasca nuvole basse e lacerate sotto strie alte. Le nuvole basse si inclinano con il vento, tanto più quanto più soffia forte; i veli alti si spostano più in fretta e un po' a destra del vento sottostante. Anche questo riguarda solo l'aspetto.
+
 **Tramonto e alba:** con il [modello Fisico del cielo](#sky-model), quando il sole è pochi gradi sopra l'orizzonte o appena sotto, le creste delle nuvole e i fianchi rivolti verso il sole si accendono d'oro, poi d'arancio e di rosso man mano che scende, contro corpi grigio-violetti; le nuvole lontane dal sole prendono una sfumatura rosa, i veli alti brillano per ultimi e il cielo basso si fa arancione tutt'intorno. Sotto una tempesta, la pioggia o la neve, o con un cielo tutto coperto, l'effetto è scarso o nullo: il crepuscolo resta di un grigio-azzurro ardesia.
 
 **Costo:** i primi tre non costano quasi nulla (circa 0,1 ms). Quanto costa Volumetriche dipende dalla [qualità delle nuvole](#cloud-quality).
@@ -48,10 +50,12 @@ Con Nuvole su Volumetriche: con quanta finezza vengono calcolate le nuvole.
 
 - **Basso:** a un quarto delle dimensioni dello schermo, con il minor numero di passi.
 - **Medio** (predefinito): a metà delle dimensioni.
-
-Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme, senza bordi squadrettati.
 - **Alto:** a dimensione intera, con più passi.
 - **Ultra:** a dimensione intera, con il massimo dei passi e una luce più fine.
+
+Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme, senza bordi squadrettati.
+
+Su Alto e Ultra l'ombra di una nuvola sul terreno ha la forma della nuvola stessa. Su Basso e Medio dipende solo da quante nuvole ci sono sopra.
 
 Alto e Ultra ricalcolano a ogni fotogramma un quarto dei pixel delle nuvole e riprendono gli altri dai fotogrammi precedenti, spostati con la telecamera e il vento. Così serve circa un terzo del tempo necessario a calcolarli tutti. In una rotazione molto rapida, i bordi morbidi delle nuvole piccole possono mostrare per un attimo un lieve motivo.
 
@@ -71,7 +75,7 @@ A ogni livello la superficie delle nuvole è increspata da sbuffi, con pieghe pi
 
 **Costo:** i livelli più alti aggiungono letture di texture per ogni pixel di cielo, e Molto alto e Ultra fanno un quarto di passi in più attraverso le nuvole. Ultra non costa praticamente più di Molto alto.
 
-Da Alto in su un cumulonembo ha un'alta parte centrale che digrada in spalle più basse, con cupole e sporgenze lungo i fianchi, e un'incudine di fibre pettinate dal vento con sacche che pendono al di sotto. Le sue torri vivono di vita propria: quando arriva il temporale, un ammasso basso schizza verso l'alto in circa 12 secondi, la testa si gonfia più del gambo e in cima si allarga un'incudine. Quando è passato, si sciolgono in circa 15 secondi: l'incudine si assottiglia, la torre si abbassa e si allarga, si aprono dei buchi e i bordi si sfilacciano. Le ombre a terra seguono.
+Da Alto in su un cumulonembo ha un'alta parte centrale che digrada in spalle più basse, con cupole e sporgenze lungo i fianchi, e un'incudine di fibre pettinate dal vento con sacche che pendono al di sotto. Le sue torri vivono di vita propria: quando arriva il temporale, un ammasso basso schizza verso l'alto in circa 12 secondi, la testa si gonfia più del gambo e in cima si allarga un'incudine. Quando è passato, si sciolgono in circa 15 secondi: l'incudine si assottiglia, la torre si abbassa e si allarga, si aprono dei buchi e i bordi si sfilacciano. Le ombre a terra seguono. Tutto questo va secondo il tempo di gioco e quindi si ferma quando la partita è in pausa.
 
 > wkbai: prima di questa versione, Ultra corrispondeva all'attuale Molto alto.
 

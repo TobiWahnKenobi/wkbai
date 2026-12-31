@@ -32,7 +32,7 @@ The shop is where trade turns goods into gold. Peasants and merchants go shoppin
 ## What it does
 
 - **One shopkeeper.** One peasant at a time trades there ([Trade at Shop](../commands/shop.md)); others sent there look for a free shop.
-- **Materials into gold.** Each round takes 1 materials from your stock and makes 0.28 gold ([gold](../mechanics/resources.md#gold)). A [Merchant](../units/merchant.md) as shopkeeper makes half as much again.
+- **Materials into gold.** Each round takes 1 unit of materials from your stock and makes 0.28 gold ([gold](../mechanics/resources.md#gold)). A [Merchant](../units/merchant.md) as shopkeeper makes half as much again.
 - **Bank.** With a [Bank](bank.md) within 60 m of the shopkeeper's way, the gold is worth 1.5 times as much. Selecting a shop shows your banks.
 - It stops when your materials run out.
 
@@ -70,6 +70,6 @@ The shop is where trade turns goods into gold. Peasants and merchants go shoppin
 
 ## Tips
 
-- [Pause trading at Shop](../commands/pause-shopping.md) and [Continue trading at Shop](../commands/continue-shopping.md) start and stop its trade, for when you need the materials.
+- [Pause trading at Shop](../commands/pause-shopping.md) and [Continue trading at Shop](../commands/continue-shopping.md) stop and start its trade, for when you need the materials.
 - Build several shops around one Bank.
 - A Shop unlocks the Tavern.

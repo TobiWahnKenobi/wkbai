@@ -1,7 +1,7 @@
 ---
 title: Catedral
 order: 10
-translation-of: 04233f82097e
+translation-of: f969fdbe079a
 ---
 
 # Catedral
@@ -31,7 +31,7 @@ La catedral entrena obispos e inquisidores e investiga el [Escudo de Dios](../up
 
 ## Efecto <!-- #what-it-does -->
 
-- **Devoción.** Tras la [cruzada](../upgrades/crusade.md), cada catedral acumula devoción: 1,4 cada 1,9 segundos (unos 44 por minuto). Cada una guarda hasta 100 antes de la cruzada, 400 después, 1000 tras la [caza de brujas](../upgrades/malleus-maleficarum.md) y 1200 una vez construida la [estatua del Arcángel](michael-statue.md).
+- **Devoción.** Tras la [cruzada](../upgrades/crusade.md), cada catedral acumula devoción: 1,4 cada 1,9 segundos (unos 44 por minuto). Antes de la cruzada no la gana por sí sola, pero los religiosos que [rezan](../commands/pray-for-righteousness.md) pueden llenarla hasta 100. Guarda 400 después de la cruzada, 1000 tras la [caza de brujas](../upgrades/malleus-maleficarum.md) y 1200 una vez construida la [estatua del Arcángel](michael-statue.md).
 - **Actos de Dios.** Los [obispos](../units/bishop.md) gastan la devoción de todas tus catedrales juntas: [Visiones](../commands/inflict-vision.md) 100, [Propagar la peste](../commands/inflict-plague.md) 300, [Infligir ceguera](../commands/inflict-blindness.md) 400, [Provocar terremoto](../commands/inflict-earthquake.md) 900 (tras la caza de brujas), [Lanzar rayo](../commands/inflict-lightning.md) 700 (con la estatua). En la [página del obispo](../units/bishop.md) están todos.
 - **Castillo imperial:** al terminarla, tu torreón se convierte en el castillo imperial.
 

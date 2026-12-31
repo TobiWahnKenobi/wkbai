@@ -1,7 +1,7 @@
 ---
 title: Ne plus convertir les paysans ennemis
 order: 10
-translation-of: e220ac18e071
+translation-of: afdb1ffbf8f5
 ---
 
 # Ne plus convertir les paysans ennemis

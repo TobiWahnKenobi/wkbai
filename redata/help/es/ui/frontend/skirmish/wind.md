@@ -1,14 +1,14 @@
 ---
 title: Pestaña Viento y mareas
 order: 35
-translation-of: ed839cf270c5
+translation-of: b91387bd8501
 ---
 
 # Viento y mareas <!-- #wind--tides -->
 
 Propio de wkbai: un viento que sopla sobre todo el mapa y el flujo y reflujo del mar, iguales para todos los jugadores. La mitad izquierda de la pestaña fija el viento y las mareas; la derecha enumera lo que hace el viento en la partida.
 
-![La pestaña Viento con el viento activado](shot:frontend-skirmish-wind)
+![La pestaña Viento y mareas con el viento activado](shot:frontend-skirmish-wind)
 
 ## Viento <!-- #wind -->
 

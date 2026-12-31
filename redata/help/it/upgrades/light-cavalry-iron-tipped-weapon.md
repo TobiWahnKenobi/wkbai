@@ -1,7 +1,7 @@
 ---
 title: Cavalleria leggera: Armi con punta di ferro
 order: 10
-translation-of: 39b36cf95074
+translation-of: 4aa4bd51bfd2
 ---
 
 # Cavalleria leggera: Armi con punta di ferro

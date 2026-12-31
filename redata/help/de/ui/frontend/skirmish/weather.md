@@ -1,7 +1,7 @@
 ---
 title: Reiter „Jahreszeiten & Wetter“
 order: 30
-translation-of: b89b8514ccc1
+translation-of: 80b6e5be6239
 ---
 
 # Reiter „Jahreszeiten & Wetter“ <!-- #seasons--weather-tab -->
@@ -36,7 +36,7 @@ An: Das Jahr geht durch Frühling, Sommer, Herbst und Winter, mit ihren Temperat
 - Blitze treffen Einheiten und setzen Gebäude in Brand. Regen löscht brennende Gebäude, und Schnee auf dem Dach bremst ein Feuer.
 - Flüsse steigen im Frühling und gefrieren im Winter unter null Grad; Fluten beschädigen Gebäude und ertränken Einheiten in tiefem Wasser.
 
-Die Regeln stehen unter [Jahreszeiten und Wetter](help:mechanic/seasons-weather). Der Wind hat einen eigenen Reiter ([Wind](wind.md)).
+Die Regeln stehen unter [Jahreszeiten und Wetter](help:mechanic/seasons-weather). Der Wind hat einen eigenen Reiter ([Wind & Gezeiten](wind.md)).
 
 ## Jahreszeit (Min.) <!-- #season-min -->
 

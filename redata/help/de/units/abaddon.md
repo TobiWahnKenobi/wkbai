@@ -1,7 +1,7 @@
 ---
 title: Abaddon
 order: 10
-translation-of: af20b6aa1322
+translation-of: f43e2c511d3a
 ---
 
 # Abaddon
@@ -9,12 +9,12 @@ translation-of: af20b6aa1322
 <!-- gen:facts -->
 ```facts
 blueprint: Abaddon
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 500 Nahrung, 250 Gold |
 | Nahrungsverbrauch | 20 |
 | Trefferpunkte | 800 |
 | Rüstung | 50 (vorn 25, Seiten 15, hinten 15) |
@@ -38,7 +38,7 @@ Abaddon ist der Dämonenfürst des reinen heidnischen Wegs, die heidnische Antwo
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

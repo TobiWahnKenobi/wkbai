@@ -1,7 +1,7 @@
 ---
 title: Infantería pesada: Acero forjado en capas
 order: 10
-translation-of: 8f9cc92b4e44
+translation-of: 18a14862839c
 ---
 
 # Infantería pesada: Acero forjado en capas

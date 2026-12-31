@@ -1,7 +1,7 @@
 ---
 title: Artos, el señor de la guerra
 order: 10
-translation-of: 60ea2cad1282
+translation-of: 87b7e4e755ba
 ---
 
 # Artos, el señor de la guerra
@@ -9,12 +9,12 @@ translation-of: 60ea2cad1282
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Pagan
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 75 comida, 10 oro |
 | Consumo de comida | 2 |
 | Puntos de vida | 400 |
 | Armadura | 22 (frente 24, costados 14, retaguardia 4) |
@@ -37,7 +37,7 @@ Artos, el señor de la guerra, es el héroe pagano de la campaña: 400 puntos de
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

@@ -1,7 +1,7 @@
 ---
 title: Artos, der Kriegsherr
 order: 10
-translation-of: 60ea2cad1282
+translation-of: 87b7e4e755ba
 ---
 
 # Artos, der Kriegsherr
@@ -9,12 +9,12 @@ translation-of: 60ea2cad1282
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Pagan
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Kosten | 75 Nahrung, 10 Gold |
 | Nahrungsverbrauch | 2 |
 | Trefferpunkte | 400 |
 | Rüstung | 22 (vorn 24, Seiten 14, hinten 4) |
@@ -37,7 +37,7 @@ Artos, der Kriegsherr, ist der heidnische Held der Kampagne: 400 Trefferpunkte, 
 ## Voraussetzungen <!-- #needs -->
 
 <!-- gen:needs -->
-- Nichts außer dem Ausbildungsgebäude und den Kosten.
+- Sonst nichts: Kein Gebäude bildet sie aus.
 <!-- /gen:needs -->
 
 ## Führt zu <!-- #leads-to -->

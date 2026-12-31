@@ -1,7 +1,7 @@
 ---
 title: Leichte Kavallerie: Panzerbrechende Waffen
 order: 10
-translation-of: b98994f4a249
+translation-of: 565a8b0c7c5e
 ---
 
 # Leichte Kavallerie: Panzerbrechende Waffen

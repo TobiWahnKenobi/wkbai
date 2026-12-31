@@ -49,6 +49,6 @@ Fire does steady damage too ([buildings and construction](buildings-and-construc
 - **Towers and forts** shoot when garrisoned ([garrisons](buildings-and-construction.md#garrisons)). A garrison is thrown out, unhurt, when its building falls below 10%.
 - **Repair** walls with peasants ([Repair Wall](../commands/repair-wall.md)), even under attack.
 
-![A trebuchet and mangonels shelling a stone wall while pikemen guard them](shot:mech-siege-trebuchet)
+![A trebuchet and mangonels shelling a stone wall while Men-at-Arms guard them](shot:mech-siege-trebuchet)
 
 > **wkbai.** Neither the original nor wkbai has walkable wall tops: the siege tower's troops land on the ground beyond the wall.

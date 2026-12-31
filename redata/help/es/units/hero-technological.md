@@ -1,7 +1,7 @@
 ---
 title: Rey Artos
 order: 10
-translation-of: c5a600de66d1
+translation-of: 5d61af836f16
 ---
 
 # Rey Artos
@@ -9,12 +9,12 @@ translation-of: c5a600de66d1
 <!-- gen:facts -->
 ```facts
 blueprint: Hero Technological
+cost: none
 ```
 
 <!-- facts:static -->
 | | |
 |---|---|
-| Coste | 75 comida, 10 oro |
 | Consumo de comida | 2 |
 | Puntos de vida | 400 |
 | Armadura | 22 (frente 24, costados 14, retaguardia 4) |
@@ -37,7 +37,7 @@ El rey Artos es el héroe renacentista de la campaña: 400 puntos de vida, armad
 ## Requisitos <!-- #needs -->
 
 <!-- gen:needs -->
-- Nada más que el edificio que la entrena y el coste.
+- Nada más: ningún edificio la entrena.
 <!-- /gen:needs -->
 
 ## Lleva a <!-- #leads-to -->

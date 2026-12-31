@@ -1,7 +1,7 @@
 ---
 title: Se mettre en formation
 order: 10
-translation-of: c00e22036701
+translation-of: d3e706e6c7ee
 ---
 
 # Se mettre en formation
@@ -18,7 +18,7 @@ Rassemble les soldats sélectionnés en une formation qui se déplace et combat 
 
 - **Taille :** au moins 8 soldats. Une formation qui tombe au-dessous de 8 se dissout.
 - **Qui :** presque tous les soldats, à pied comme à cheval, et ils peuvent être mêlés dans une même formation.
-- **Ordres :** toute formation peut se déplacer, suivre, garder, fuir et rejoindre une formation, quels que soient ses membres.
+- **Ordres :** toute formation peut se déplacer, suivre, garder, fuir et rejoindre une formation, quels que soient ses membres. Seul le Cercle fait exception : il reste où il est et ne peut que fuir, rejoindre une formation ou se dissoudre.
 
 ## Proposé par <!-- #offered-by -->
 

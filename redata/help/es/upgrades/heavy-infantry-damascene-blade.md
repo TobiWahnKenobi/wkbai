@@ -1,7 +1,7 @@
 ---
 title: Infantería pesada: Acero de Damasco
 order: 10
-translation-of: 0a82df650587
+translation-of: dc7840ec3108
 ---
 
 # Infantería pesada: Acero de Damasco

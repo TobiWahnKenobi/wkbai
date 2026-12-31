@@ -27,11 +27,11 @@ blueprint: Michael Statue
 
 ## Role
 
-The Statue of the Archangel is the crown of the pure Imperial path. Building it unlocks men at arms, celestial knights and archers and war elephants, turns your pikemen and knights into their elite forms, and lets you make the [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) that brings the archangel himself.
+The Statue of the Archangel is the crown of the pure Imperial path. Building it unlocks Imperial Pikemen, Imperial Knights, Imperial Archers and Imperial War Elephants, turns your Men-at-Arms and Knights into their elite forms, and lets you make the [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) that brings the archangel himself.
 
 ## What it does
 
-- **When it is finished:** pikemen and knights become Imperial Pikemen and Imperial Knights (those you have and those you train), Imperial archers and war elephants open up, the Inquisitor and the acts [Inflict Wormwood](../commands/inflict-wormwood.md) and [Inflict Lightning](../commands/inflict-lightning.md) become possible, and each Cathedral holds up to 1200 piety.
+- **When it is finished:** Men-at-Arms and Knights become Imperial Pikemen and Imperial Knights (those you have and those you train), Imperial Archers and Imperial War Elephants open up, the Inquisitor and the acts [Inflict Wormwood](../commands/inflict-wormwood.md) and [Inflict Lightning](../commands/inflict-lightning.md) become possible, and each Cathedral holds up to 1200 piety.
 - **The Archangel:** [Sacrifice for the Archangel](../upgrades/sacrifice-for-michael.md) (600 seconds) brings the [Archangel](../units/michael.md).
 - **Imperial Palace:** finishing it turns your Castle into the Imperial Palace.
 

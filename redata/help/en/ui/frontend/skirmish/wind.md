@@ -8,7 +8,7 @@ order: 35
 
 wkbai's own: a wind that blows over the whole map, and the sea's ebb and tide, the same for every player. The left half of the tab sets the wind and the tides; the right half lists what the wind does in the game.
 
-![The Wind tab with the wind on](shot:frontend-skirmish-wind)
+![The Wind & Tides tab with the wind on](shot:frontend-skirmish-wind)
 
 ## Wind
 
