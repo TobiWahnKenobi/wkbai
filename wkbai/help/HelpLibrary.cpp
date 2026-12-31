@@ -32,6 +32,31 @@ std::string lower(std::string s)
 	return s;
 }
 
+// for the search: also the accented Latin and the Cyrillic letters without their capitals, and the
+// Russian yo as ye, as many write it. Every letter keeps its length: places in it are the text's
+std::string folded(std::string s)
+{
+	s = lower(std::move(s));
+	for (size_t i = 0; i + 1 < s.size(); i++) {
+		const unsigned char a = (unsigned char)s[i], b = (unsigned char)s[i + 1];
+		if (a == 0xC3 && b >= 0x80 && b <= 0x9E && b != 0x97)
+			s[++i] = (char)(b + 0x20);
+		else if (a == 0xD0 && b >= 0x90 && b <= 0x9F)
+			s[++i] = (char)(b + 0x20);
+		else if (a == 0xD0 && b >= 0xA0 && b <= 0xAF) {
+			s[i] = (char)0xD1;
+			s[++i] = (char)(b - 0x20);
+		}
+		else if ((a == 0xD0 && b == 0x81) || (a == 0xD1 && b == 0x91)) {
+			s[i] = (char)0xD0;
+			s[++i] = (char)0xB5;
+		}
+		else if (a >= 0xC0)
+			i++;
+	}
+	return s;
+}
+
 std::string trim(const std::string& s)
 {
 	size_t a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
@@ -172,7 +197,7 @@ std::vector<std::string> headingAnchors(const std::string& body, std::string* he
 		}
 		out.push_back(anchor.empty() ? Slug(text) : anchor);
 		if (headingText)
-			*headingText += lower(text) + " ";
+			*headingText += folded(text) + " ";
 	}
 	return out;
 }
@@ -438,8 +463,8 @@ void Library::load(const std::string& language, const Language* game)
 		}
 		p.anchors = headingAnchors(p.body, &p.searchHeadings);
 		p.plainText = plainText(p.body);
-		p.searchText = lower(p.plainText);
-		p.searchTitle = lower(p.title);
+		p.searchText = folded(p.plainText);
+		p.searchTitle = folded(p.title);
 		s_pageIds[rel] = front.ids;
 		pages[rel] = std::move(p);
 	}
@@ -536,7 +561,7 @@ std::vector<Hit> Library::search(const std::string& query) const
 {
 	std::vector<std::string> words;
 	{
-		std::istringstream in(lower(query));
+		std::istringstream in(folded(query));
 		std::string w;
 		while (in >> w)
 			if (w.size() >= 2)
