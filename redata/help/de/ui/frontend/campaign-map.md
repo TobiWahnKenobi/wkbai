@@ -1,7 +1,7 @@
 ---
 title: Kampagnenkarte
 order: 45
-translation-of: 08dcd4922331
+translation-of: d4f9b96c63b4
 ---
 
 # Kampagnenkarte <!-- #campaign-map -->
@@ -22,6 +22,10 @@ Die Karte mit den 22 Provinzen der Kingmaker-Kampagne und daneben ein Feld mit A
 - **Fortschritt:** wie viele Provinzen der Kampagne dir gehören (in Kingmaker sind es 22) und wie viel Nahrung, Material und Gold du in die nächste Provinz mitnimmst.
 - **Die Provinz** unter der Maus oder die gewählte: ihr Name, ob du sie erobert hast, wie viele KI-Generäle sie verteidigen und welcher Stufe sie sind, was du für die Eroberung bekommst, und ihre Geschichte.
 - **Das Ende:** Führt in einer verzweigten Kampagne der Weg, auf dem du die letzte Provinz gewonnen hast, nicht mehr weiter, steht hier, dass die Kampagne zu Ende ist ([verzweigte Kampagnen](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+
+## Pausiert starten <!-- #start-paused -->
+
+Der Schalter über „Starten“, am Anfang aus. Ein: Die Provinz wartet nach dem Laden, bis du die Pausetaste (P) drückst; so kannst du dich in Ruhe umsehen und die ersten Befehle geben. Das kurze Filmlevel einer Provinz wird nicht angehalten. Es ist derselbe Schalter wie in der Gefechtslobby, siehe [Pausiert starten](skirmish/settings.md#start-paused).
 
 ## Starten <!-- #start -->
 

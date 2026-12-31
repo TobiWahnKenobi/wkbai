@@ -1,7 +1,7 @@
 ---
 title: Tutorial
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # Tutorial <!-- #tutorials -->
@@ -29,6 +29,10 @@ Addestrare soldati e guidarli in battaglia.
 ## Arte militare avanzata <!-- #advanced-military -->
 
 Altro sulla guerra: eserciti più grandi e come usarli.
+
+## Inizia in pausa <!-- #start-paused -->
+
+L'impostazione sopra «Indietro», disattivata all'inizio. Attivata: dopo il caricamento la lezione aspetta che tu prema il tasto di pausa (P). È la stessa impostazione della sala della schermaglia: vedi [Inizia in pausa](skirmish/settings.md#start-paused).
 
 ## Indietro <!-- #back -->
 
