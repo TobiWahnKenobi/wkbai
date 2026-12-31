@@ -69,7 +69,7 @@ With teams chosen on the Players tab, team-mates start at neighbouring positions
 
 ## Start paused
 
-wkbai's own, off at first, in single player only. On: a new game waits once it has loaded, and "The game is paused. Press P to start." stands on the screen (with your own [pause key](../../../controls/keys.md#game), if you changed it). Until you press the key nothing happens: the AI, the units, the resources, the weather and the clock all stand still. You can look around meanwhile, and orders you give are carried out as soon as the game starts.
+wkbai's own, off at first, in single player only. On: a new game waits once it has loaded, and "The game is paused. Press P to start." stands on the screen (with your own [pause key](../../../controls/keys.md#game), if you changed it). Until you press the key, the AI, the units, the weather and the clock stand still. You can look around meanwhile and give orders; your units set off as soon as the game starts.
 
 It is one switch for skirmishes and the [campaign](../campaign-map.md#start-paused), kept at once for every game after this one, and Restart Level waits again too. Saved games, replays and tutorials start as always.
 
