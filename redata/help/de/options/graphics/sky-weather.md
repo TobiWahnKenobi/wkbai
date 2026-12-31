@@ -1,7 +1,7 @@
 ---
 title: Himmel und Wetter
 order: 20
-translation-of: 65518d24f9d0
+translation-of: feccd08b7048
 ---
 
 # Himmel und Wetter <!-- #sky-and-weather -->
@@ -59,7 +59,7 @@ Niedrig und Mittel werden weich auf Bildschirmgröße vergrößert, ohne klotzig
 
 Auf Hoch und Ultra hat der Schatten einer Wolke auf dem Land die Form der Wolke selbst. Auf Niedrig und Mittel richtet er sich nur danach, wie viel Bewölkung darüber steht.
 
-Hoch und Ultra berechnen in jedem Bild ein Viertel der Wolkenpixel neu und übernehmen die übrigen aus den Bildern davor, mit der Kamera und dem Wind verschoben. Das braucht etwa ein Drittel der Zeit, die alle Pixel zusammen kosten würden. Bei einer sehr schnellen Drehung kann an den weichen Rändern kleiner Wolken kurz ein schwaches Muster zu sehen sein.
+Mit [Schnellere Wolken](#faster-clouds) berechnen Hoch und Ultra in jedem Bild ein Viertel der Wolkenpixel neu und übernehmen die übrigen aus den Bildern davor, mit der Kamera und dem Wind verschoben. Das braucht etwa ein Drittel der Zeit, die alle Pixel zusammen kosten würden. Bei einer sehr schnellen Drehung kann an den weichen Rändern kleiner Wolken kurz ein schwaches Muster zu sehen sein.
 
 **Kosten:** eine der aufwendigsten Grafikeinstellungen. Mit vielen Wolken im Blick brauchen der Himmel und seine Wolken etwa 1 ms pro Bild auf Niedrig, 3 ms auf Hoch und 4 ms auf Ultra (bis zu 6,5 ms, wenn der Himmel das Bild füllt), gemessen bei 1280 x 720 auf einer Radeon RX 6900 XT; Mittel liegt zwischen Niedrig und Hoch. Ein größeres Bild kostet mehr. Himmel hinter dem Land oder unter dem Horizont kostet keine Zeit.
 
@@ -84,6 +84,10 @@ Ab Hoch besteht eine Gewitterwolke aus einer hohen Mitte, die zu niedrigeren Sch
 ## Wolken in zwei Höhen <!-- #two-levels-of-cloud -->
 
 Mit volumetrischen Wolken. Ein: Scharen kleiner Wolken schweben höher als die flachen Unterseiten der großen Haufenwolken, sodass die tiefen Wolken in zwei Höhen stehen. Eine geschlossene Wolkendecke und ein Gewitter bleiben aus einem Stück. Aus: Alle tiefen Wolken haben ihre Unterseite auf einer Höhe. Die [Qualitätsstufen](quality.md) schalten es ab Sehr hoch ein; du kannst es ändern, ohne deine Stufe zu verlieren. **Kosten:** etwa 0,1 bis 0,3 ms.
+
+## Schnellere Wolken <!-- #faster-clouds -->
+
+Mit volumetrischen Wolken, der [Wolkenqualität](#cloud-quality) Hoch oder Ultra und eingeschalteten [Wolkenschatten](#cloud-shadows); sonst ausgegraut. Ein (Standard): Jedes Bild zeichnet ein Viertel der Wolkenpixel neu und übernimmt die übrigen aus den Bildern davor. Aus: Jedes Bild zeichnet alle neu. Schalte es aus, wenn Wolken verwischen oder flimmern, etwa bei sehr schnellen Drehungen. Keine Qualitätsstufe ändert es, und du kannst es ändern, ohne deine Stufe zu verlieren. **Kosten:** Mit vielen Wolken im Blick brauchen der Himmel und seine Wolken eingeschaltet etwa 3 ms pro Bild auf Hoch und 4 ms auf Ultra, ausgeschaltet etwa 7,6 und 11,2 ms (1280 x 720, Radeon RX 6900 XT).
 
 ## Wolken von oben <!-- #clouds-from-above -->
 

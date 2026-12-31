@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: 65518d24f9d0
+translation-of: feccd08b7048
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -59,7 +59,7 @@ Bajo y Medio se amplían con suavidad al tamaño de la pantalla, sin bordes pixe
 
 En Alto y Ultra, la sombra de una nube sobre el terreno tiene la forma de la propia nube. En Bajo y Medio solo depende de cuánta nube haya encima.
 
-Alto y Ultra calculan de nuevo en cada fotograma una cuarta parte de los píxeles de las nubes y toman los demás de los fotogramas anteriores, desplazados con la cámara y el viento. Así tardan alrededor de un tercio de lo que costaría calcularlos todos. En un giro muy rápido, los bordes suaves de las nubes pequeñas pueden mostrar por un momento un dibujo tenue.
+Con [Nubes más rápidas](#faster-clouds), Alto y Ultra calculan de nuevo en cada fotograma una cuarta parte de los píxeles de las nubes y toman los demás de los fotogramas anteriores, desplazados con la cámara y el viento. Así tardan alrededor de un tercio de lo que costaría calcularlos todos. En un giro muy rápido, los bordes suaves de las nubes pequeñas pueden mostrar por un momento un dibujo tenue.
 
 **Coste:** uno de los ajustes gráficos más pesados. Con muchas nubes a la vista, el cielo y sus nubes tardan alrededor de 1 ms por fotograma en Bajo, 3 ms en Alto y 4 ms en Ultra (hasta 6,5 ms cuando el cielo llena la imagen), medido a 1280 x 720 con una Radeon RX 6900 XT; Medio queda entre Bajo y Alto. Una imagen más grande cuesta más. El cielo oculto tras la tierra o por debajo del horizonte no cuesta tiempo.
 
@@ -84,6 +84,10 @@ A partir de Alto, una nube de tormenta tiene un centro alto que baja hacia hombr
 ## Nubes en dos niveles <!-- #two-levels-of-cloud -->
 
 Con las nubes volumétricas. Activado: bandadas de nubes pequeñas flotan más arriba que la base plana de los grandes cúmulos, de modo que las nubes bajas están a dos alturas. Una capa cerrada y una tormenta siguen siendo de una pieza. Desactivado: todas las nubes bajas tienen la base a la misma altura. Los [niveles de calidad](quality.md) lo activan a partir de Muy alto; puedes cambiarlo sin perder tu nivel. **Coste:** entre 0,1 y 0,3 ms, más o menos.
+
+## Nubes más rápidas <!-- #faster-clouds -->
+
+Con las nubes volumétricas, la [calidad de las nubes](#cloud-quality) en Alto o Ultra y las [sombras de las nubes](#cloud-shadows) activadas; en gris en los demás casos. Activado (predeterminado): cada fotograma dibuja de nuevo una cuarta parte de los píxeles de las nubes y toma los demás de los fotogramas anteriores. Desactivado: cada fotograma los dibuja todos de nuevo. Desactívalo si las nubes dejan rastros o parpadean, por ejemplo en giros muy rápidos. Ningún nivel de calidad lo cambia, y puedes cambiarlo sin perder tu nivel. **Coste:** con muchas nubes a la vista, el cielo y sus nubes tardan alrededor de 3 ms por fotograma en Alto y 4 ms en Ultra si está activado, y unos 7,6 y 11,2 ms si está desactivado (1280 x 720, Radeon RX 6900 XT).
 
 ## Nubes desde arriba <!-- #clouds-from-above -->
 
