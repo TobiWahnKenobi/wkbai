@@ -20299,7 +20299,10 @@ void Test_Climate()
 		for (int w : { WEATHER_SNOW, WEATHER_BLIZZARD })
 			snowy += a.weather[3][w];
 		check("subarctic weather", a.n[3] > 0 && snowy / a.n[3] > 0.3f, "winter snow or blizzard %.0f%% of the time", 100.0f * snowy / std::max(1, a.n[3]));
-		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 6, true);
+		// (60 years, not 6: a wet season holds under three of the monsoon's long spells, so six years
+		// gave shares from 42 to 79 % by the random numbers alone - ten seeds, 2026-12-31; over 60 years
+		// the mean shows, about 61 % wet and 8 % dry)
+		const Year m = play(server, "", 15.0f, CLIMATE_MONSOON, 60, true);
 		const ClimateProfile& q = server.environment.climate;
 		float wetDry = 0.0f, wetWet = 0.0f;
 		for (int w : { WEATHER_RAIN, WEATHER_HEAVY_RAIN, WEATHER_THUNDERSTORM, WEATHER_SHOWERS }) {
