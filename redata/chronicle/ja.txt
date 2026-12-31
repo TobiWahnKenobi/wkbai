@@ -1,0 +1,1564 @@
+# wkbai - タイムラインの年代記、日本語 (interface/ChronicleNarrator)。wkbaiのために書かれたもので、プロジェクトの他の部分と同じくGPL-3です。
+# 機械が書いたもので、まだ人の校閲を受けていません。訂正を歓迎します。
+# ゲームは起動時にこのファイルを読み込みます。書式の説明はenglish.txtの冒頭にあります。
+#
+# 文は一つずつ訳したものではなく、日本語で書き下ろしたものです。直す前に知っておくこと:
+# - @RULESはありません。日本語と英数字のあいだに空白は入れません。句点の後にもゲームは空白を入れません。
+#   ただし文を」で終えないこと。
+# - 文体は「だ・である」と「～た」。約物は全角、文末は。です。
+# - {DATE}は文頭の時の句で、後に必ず読点が続きます(「{DATE}、……」)。date.*のどの形も、どの文の前にも置けるように書き、
+#   末尾に句読点を付けません。
+# - 助詞は文の側に書きます({PLACE}で、{SIDE}は)。名のない場所の{PLACE}は「名もなき地」などになります。
+#   {PLACE:で}は場所が空のこともある告知(NEWS)だけ、{PLACE:題}{PLACE:海}は題名だけに使います。
+# - 数は十二まで漢数字、それより大きければ算用数字。助数詞は文の側に書きます({N}人)。
+# - 兵種だけがわかっている者の助数詞は@GENDER.<兵種>の印が決めます: mei 一名、nin 一人、dai 一台、mon 一門、ko 一個、
+#   seki 一隻、tou 一頭、tai 一体、dan 一団(@UNIT.unnamed-<印>)。{UNIT:裸}は助数詞なしです。
+# - {UNIT}は英雄(勇者Sigurd)のことも、軍船(海の鷹号)や兵器(一台のトレビュシェット)のこともあります。どれでも通る動詞を選び、
+#   「彼」「彼女」は使いません。
+# - 英雄の二つ名は名の前に直に付きます。名はラテン文字のまま、フランス語・スウェーデン語・デンマーク語の姓や二つ名もそのままです。
+# - 一方は将軍(アルトス王)、軍(速攻軍)、プレイヤー(Tobi)、土地の民のいずれでもあり得ます。{SIDES}は一方だけのことも、
+#   二つ以上のこともあります。「両軍」とは書きません。
+# - RAZED、WON、SLEW、FELLなどは「～た」の形で、文末にも名詞の前にも置けます。
+# - {TYPE_CLAUSE}は(……)で、人数のすぐ後に置きます。{CAUSE_CLAUSE}は。で始まる次の文です。文末の。の直前に置きます。
+#   どちらも空のことがあります。{KILLS_PHRASE}は、で終わる句、{KILLS_PHRASE:連}は名詞の前に置く形です。
+
+# ---------------------------------------------------------------- 文法
+
+@NUM.0 = 0
+@NUM.1 = 一
+@NUM.2 = 二
+@NUM.3 = 三
+@NUM.4 = 四
+@NUM.5 = 五
+@NUM.6 = 六
+@NUM.7 = 七
+@NUM.8 = 八
+@NUM.9 = 九
+@NUM.10 = 十
+@NUM.11 = 十一
+@NUM.12 = 十二
+
+# (開戦から三日目、21日目)
+@ORD.1 = 一
+@ORD.2 = 二
+@ORD.3 = 三
+@ORD.4 = 四
+@ORD.5 = 五
+@ORD.6 = 六
+@ORD.7 = 七
+@ORD.8 = 八
+@ORD.9 = 九
+@ORD.10 = 十
+@ORD.11 = 十一
+@ORD.12 = 十二
+@ORD = {IT}
+
+@LIST_MORE = {A}、{B}
+@LIST_LAST = {A}と{B}
+
+@PLAYER.none = 土地の民
+@PLAYER.settlers = 開拓者の一団
+@PLAYER.sides = 相争う諸勢力
+# (マップでは蛮族のプレイヤーをBaresark Playerと呼ぶ。空白は次の二行の印のため)
+@BARBARIANS = {NAME} 族
+@PLAYER.first-baresark-族 = ベアサーク族
+@PLAYER.first-vandavar-族 = ヴァンダヴァー族
+@NUMBERED_PLAYER = プレイヤー{N}
+
+@UNIT.late = 今は亡き{IT}
+@UNIT.lost = 名の伝わらぬ勇士
+@UNIT.unnamed-mei = 一名の{IT}
+@UNIT.unnamed-nin = 一人の{IT}
+@UNIT.unnamed-dai = 一台の{IT}
+@UNIT.unnamed-mon = 一門の{IT}
+@UNIT.unnamed-ko = 一個の{IT}
+@UNIT.unnamed-seki = 一隻の{IT}
+@UNIT.unnamed-tou = 一頭の{IT}
+@UNIT.unnamed-tai = 一体の{IT}
+@UNIT.unnamed-dan = 一団の{IT}
+@UNIT.unnamed = ある{IT}
+@UNIT:裸.unnamed = {IT}
+@RAZER = {SIDE}の{UNIT:裸}
+@KILLER.owned = {SIDE}の{UNIT:裸}
+@KILLER.type = {UNIT}
+@NAMED = {EPITHET}{GIVEN}
+@NAMED.nth = {EPITHET}{GIVEN} {N}
+
+# 英雄の二つ名 (redata/names)。f-は女性の場合。フランス語のものはそのまま
+@EPITHET.the-Valiant = 勇者
+@EPITHET.the-Bold = 豪胆なる
+@EPITHET.the-Brave = 勇敢なる
+@EPITHET.the-Steadfast = 揺るぎなき
+@EPITHET.the-Unbowed = 膝を屈せぬ
+@EPITHET.the-Fearless = 恐れを知らぬ
+@EPITHET.the-Stalwart = 剛直なる
+@EPITHET.the-Hardy = 頑健なる
+@EPITHET.the-Doughty = 剛勇の
+@EPITHET.the-Unyielding = 一歩も退かぬ
+@EPITHET.the-Dauntless = 不敵なる
+@EPITHET.the-Grim = 冷厳なる
+@EPITHET.the-Red = 赤き
+@EPITHET.the-Strong = 怪力の
+@EPITHET.the-Swift = 疾風の
+@EPITHET.the-Wise = 賢者
+@EPITHET.the-Just = 公正なる
+@EPITHET.the-Proud = 誇り高き
+@EPITHET.the-Iron-Handed = 鉄腕の
+@EPITHET.the-Victorious = 常勝の
+@EPITHET.the-Undaunted = 怯まぬ
+@EPITHET.the-Resolute = 果断なる
+@EPITHET.the-Stout = 豪傑
+@EPITHET.f-the-Stout = 女丈夫
+@EPITHET.the-Keen = 慧眼の
+@EPITHET.the-Stern = 厳格なる
+@EPITHET.the-Indomitable = 不屈の
+@EPITHET.the-Unshaken = 動じぬ
+@EPITHET.the-Tireless = 疲れを知らぬ
+@EPITHET.the-Hardened = 百戦錬磨の
+@EPITHET.the-Relentless = 執念の
+@EPITHET.the-Unbending = 曲がらぬ
+@EPITHET.the-Watchful = 眠らぬ番人
+@EPITHET.the-Iron = 鉄人
+@EPITHET.f-the-Iron = 鉄の女
+@EPITHET.the-Defiant = 反骨の
+@EPITHET.the-Undefeated = 無敗の
+@EPITHET.the-Unflinching = 眉一つ動かさぬ
+@EPITHET.the-Mighty = 強者
+@EPITHET.the-Unbroken = 折れぬ
+@EPITHET.the-Shieldbearer = 盾持ちの
+@EPITHET.the-Wolf = 狼の
+@EPITHET.f-the-Wolf = 雌狼の
+@EPITHET.the-Avenger = 復讐者
+@EPITHET.the-Berserk = 狂戦士
+@EPITHET.the-Hammer = 鉄槌の
+@EPITHET.the-Lion-of-the-North = 北の獅子
+@EPITHET.f-the-Lion-of-the-North = 北の雌獅子
+@EPITHET.Oakheart = 樫の心の
+@EPITHET.Oak-Heart = 樫の心の
+@EPITHET.Ironhand = 鉄の手の
+@EPITHET.Iron-Shield = 鉄の盾の
+@EPITHET.Frost-Heart = 霜の心の
+@EPITHET.Stone-Fist = 石の拳の
+@EPITHET.Bear-Slayer = 熊殺しの
+@EPITHET.Wolf-Bane = 狼狩りの
+@EPITHET.Pike-Wall = 槍ぶすまの
+@EPITHET.Storm-Shield = 嵐の盾の
+@EPITHET.Spear-Breaker = 槍折りの
+@EPITHET.Winter-Born = 冬の子
+@EPITHET.f-Winter-Born = 冬の娘
+@EPITHET.Snow-Wolf = 雪狼の
+@EPITHET.Battle-Wolf = 戦狼の
+@EPITHET.Shield-Breaker = 盾割りの
+@EPITHET.Sword-Storm = 剣の嵐の
+@EPITHET.Raven-Feeder = 鴉を肥やす
+@EPITHET.Bone-Crusher = 骨砕きの
+@EPITHET.Helm-Splitter = 兜割りの
+@EPITHET.Wolf-Heart = 狼の心の
+@EPITHET.Iron-Fist = 鉄拳の
+@EPITHET.Storm-Bringer = 嵐を呼ぶ
+@EPITHET.Bear-Hand = 熊の手の
+@EPITHET.Axe-Bearer = 斧持ちの
+@EPITHET.Byrnie-Breaker = 鎧砕きの
+@EPITHET.Doom-Bringer = 破滅を運ぶ
+@EPITHET.Oak-Shield = 樫の盾の
+@EPITHET.Steel-Heart = 鋼の心の
+@EPITHET.Spear-Storm = 槍の嵐の
+
+# 生まれつきの姓と二つ名 (redata/names)。スウェーデン語、デンマーク語、フランス語のものはそのまま
+@BYNAME.daughter-of = {REST}の娘
+@BYNAME.the-Icelander = アイスランド人
+@BYNAME.of-Mercia = マーシアの
+@BYNAME.of-Wessex = ウェセックスの
+@BYNAME.of-Kent = ケントの
+@BYNAME.of-York = ヨークの
+@BYNAME.of-Lincoln = リンカーンの
+@BYNAME.of-Winchester = ウィンチェスターの
+@BYNAME.of-Durham = ダラムの
+@BYNAME.of-Ely = イーリーの
+@BYNAME.of-Sussex = サセックスの
+@BYNAME.of-Northumbria = ノーサンブリアの
+@BYNAME.of-Chester = チェスターの
+@BYNAME.of-Wareham = ウェアラムの
+@BYNAME.of-Dorchester = ドーチェスターの
+@BYNAME.of-Hereford = ヘレフォードの
+@BYNAME.of-Bamburgh = バンバラの
+@BYNAME.atte-Wood = 森辺の
+@BYNAME.atte-Brook = 小川べりの
+@BYNAME.atte-Hill = 丘の上の
+@BYNAME.atte-Well = 井戸端の
+@BYNAME.atte-Ford = 渡し場の
+@BYNAME.Smith = 鍛冶屋の
+@BYNAME.Fletcher = 矢作りの
+@BYNAME.Bowyer = 弓作りの
+@BYNAME.Archer = 弓引きの
+@BYNAME.Ward = 番人の
+@BYNAME.Fowler = 鳥刺しの
+@BYNAME.Hunter = 狩人の
+@BYNAME.Mason = 石工の
+@BYNAME.Carter = 荷車引きの
+@BYNAME.Thatcher = 屋根葺きの
+@BYNAME.Reeve = 荘官の
+@BYNAME.Miller = 粉挽きの
+@BYNAME.Baker = パン屋の
+@BYNAME.Turner = ろくろ師の
+@BYNAME.Wainwright = 車大工の
+@BYNAME.Underwood = 森かげの
+@BYNAME.Blackwood = 黒森の
+@BYNAME.Strongarm = 剛腕の
+@BYNAME.Whitehead = 白髪頭の
+@BYNAME.Crookback = 曲がり背の
+@BYNAME.Grey = 灰色髪の
+@BYNAME.Brown = 茶色髪の
+@BYNAME.White = 色白の
+@BYNAME.Little = ちびの
+@BYNAME.Long = のっぽの
+@BYNAME.Strong = 力持ちの
+@BYNAME.Swift = 俊足の
+@BYNAME.Ironside = 鉄の脇腹の
+@BYNAME.Flatnose = 平鼻の
+@BYNAME.Broadshoulder = 広肩の
+@BYNAME.Longbeard = 長ひげの
+@BYNAME.f-Longbeard = 長い三つ編みの
+@BYNAME.Redbeard = 赤ひげの
+@BYNAME.f-Redbeard = 赤毛の
+@BYNAME.Silkbeard = 絹ひげの
+@BYNAME.f-Silkbeard = 絹の髪の
+@BYNAME.Crow-Bone = 鴉の骨の
+@BYNAME.Hawk-Eye = 鷹の目の
+@BYNAME.Wry-Neck = 曲がり首の
+@BYNAME.Woodcarver = 木彫り師の
+@BYNAME.Sea-Farer = 船乗りの
+@BYNAME.Stone-Arm = 石の腕の
+@BYNAME.Grey-Cloak = 灰色マントの
+@BYNAME.Fair-Cheek = 美しき頬の
+@BYNAME.of-Hladir = フラジルの
+@BYNAME.of-Jæren = イェーレンの
+@BYNAME.of-Hördaland = ホルダランの
+@BYNAME.of-Orkney = オークニーの
+@BYNAME.of-the-Faroes = フェローの
+@BYNAME.of-Borg = ボルグの
+@BYNAME.of-Vík = ヴィークの
+@BYNAME.of-Hedeby = ヘーゼビューの
+@BYNAME.of-Birka = ビルカの
+@BYNAME.of-Uppsala = ウプサラの
+@BYNAME.of-Nidaros = ニダロスの
+@BYNAME.of-Sogn = ソグンの
+@BYNAME.of-Halogaland = ハロガランの
+@BYNAME.of-Breidafjord = ブレイザフィヨルドの
+@BYNAME.of-Skåne = スコーネの
+@BYNAME.of-Uppland = ウップランドの
+@BYNAME.of-Gotland = ゴットランドの
+@BYNAME.of-Själland = シェラン島の
+@BYNAME.of-Fyn = フュン島の
+@BYNAME.of-Jylland = ユトランドの
+@BYNAME.of-Småland = スモーランドの
+@BYNAME.of-Värmland = ヴェルムランドの
+@BYNAME.of-Bergen = ベルゲンの
+@BYNAME.of-Ribe = リーベの
+@BYNAME.of-Roskilde = ロスキレの
+@BYNAME.of-Lund = ルンドの
+@BYNAME.of-Visby = ヴィスビューの
+@BYNAME.of-Turku = トゥルクの
+@BYNAME.of-Häme = ハメの
+@BYNAME.of-Karelia = カレリアの
+@BYNAME.of-Viborg = ヴィボーの
+@BYNAME.of-Kalmar = カルマルの
+@BYNAME.of-Oslo = オスロの
+
+# 船の名 (redata/names)。フランス語と北欧語のものはそのまま
+@NAMED.ship-nth = {NAME} {N}
+@SHIP.Sea-Hawk = 海の鷹号
+@SHIP.Wavecutter = 波切り号
+@SHIP.Gull = かもめ号
+@SHIP.Swan = 白鳥号
+@SHIP.Saint-Edmund = 聖エドマンド号
+@SHIP.Mary = メアリー号
+@SHIP.Saint-George = 聖ジョージ号
+@SHIP.Falcon = 隼号
+@SHIP.Swallow = 燕号
+@SHIP.Rose = 薔薇号
+@SHIP.Unicorn = 一角獣号
+@SHIP.Lion = 獅子号
+@SHIP.Lady-of-Kent = ケントの貴婦人号
+@SHIP.Merlin = コチョウゲンボウ号
+@SHIP.Kestrel = チョウゲンボウ号
+@SHIP.Seahorse = 海馬号
+@SHIP.Tern = アジサシ号
+@SHIP.Cormorant = 鵜号
+@SHIP.Heron = 青鷺号
+@SHIP.Saint-Cuthbert = 聖カスバート号
+@SHIP.Saint-Nicholas = 聖ニコラウス号
+@SHIP.Trinity = 三位一体号
+@SHIP.Good-Hope = 希望号
+@SHIP.Fortune = 幸運号
+@SHIP.Thunderer = 雷鳴号
+@SHIP.Godspeed = 神速号
+@SHIP.Seaflower = 海の花号
+@SHIP.Whitewing = 白い翼号
+@SHIP.Storm-Petrel = 海燕号
+@SHIP.Saint-Michael = 聖ミカエル号
+@SHIP.Long-Serpent = 長蛇号
+@SHIP.Sea-Stallion = 海の駿馬号
+@SHIP.Wave-Wolf = 波の狼号
+@SHIP.Raven = 大鴉号
+@SHIP.Crane = 鶴号
+@SHIP.Sea-Bear = 海の熊号
+@SHIP.Storm-Wing = 嵐の翼号
+@SHIP.Grey-Goose = 灰色雁号
+@SHIP.Surf-Strider = 波乗り号
+@SHIP.Fjord-Hart = フィヨルドの牡鹿号
+@SHIP.Whale-Road = 鯨の道号
+@SHIP.Gold-Mane = 金のたてがみ号
+@SHIP.Iron-Beard = 鉄ひげ号
+@SHIP.Sea-Eagle = 海鷲号
+@SHIP.Ice-Wolf = 氷の狼号
+@SHIP.Mist-Rider = 霧の騎手号
+@SHIP.Foam-Biter = 泡噛み号
+@SHIP.Wind-Steed = 風の駒号
+@SHIP.Elk = 大鹿号
+@SHIP.Black-Swan = 黒鳥号
+@SHIP.Sea-Snake = 海蛇号
+@SHIP.Red-Serpent = 赤い大蛇号
+@SHIP.Spray-Hawk = しぶきの鷹号
+@SHIP.Oar-Lord = 櫂の王号
+@SHIP.Skerry-Wolf = 岩礁の狼号
+@SHIP.Tide-Hound = 潮の猟犬号
+
+@PLACE.none = 名もなき地 | 人里離れた荒野 | 地図にない荒れ地
+@PLACE:で = {IT}で
+@PLACE:で.none = 荒野で
+@PLACE:題 = {IT}
+@PLACE:題.none = 荒野
+@PLACE:海 = {IT}沖
+@PLACE:海.none = 沖合
+@DATE.none = ある日
+
+@KILLS_PHRASE.0 = 敵を一人も討てぬまま、 | 初めての武勲を立てる間もなく、
+@KILLS_PHRASE.1 = 敵を一人討ち取ったのを最後に、 | 敵一人を道連れにして、
+@KILLS_PHRASE = 敵を{IT}人討ち取った末に、 | 生涯に{IT}人の敵を倒し、 | {IT}人の敵を先に送って、
+@KILLS_PHRASE:連.0 = まだ武勲のなかった | 一人の敵も討たなかった
+@KILLS_PHRASE:連.1 = 敵を一人討ち取った | 一人の敵を倒した
+@KILLS_PHRASE:連 = 敵を{IT}人討ち取った | {IT}人の敵を倒した | {IT}人の敵を葬った
+@N_FOES = {FOE_WORD}{IT}人
+@FOE = 敵 | 敵兵
+@FOES = 敵 | 敵兵
+@CAUSE_CLAUSE = 。{IT}
+@CAUSE_CLAUSE:報 = （{IT}）
+@TYPE_CLAUSE = （{IT}）
+@LOSS = {SIDE}側が{N}人
+
+# 画面の告知とリプレイの出来事の記録、一行ずつ。一つの形でよいが、すべて必要
+@NEWS.fight = {TITLE}
+@NEWS.fight-sides = {TITLE}：{SIDES}{SIZE}
+@NEWS.over = {TITLE}が終結。{LOSSES}
+@NEWS.founded = {SIDE}が{PLACE:で}{A_SETTLEMENT}を建設
+@NEWS.settlement-lost = {SIDE}が{PLACE:で}{A_SETTLEMENT}を喪失
+@NEWS.built = {SIDE}が{PLACE:で}建設：{THINGS}
+@NEWS.lost = {SIDE}が{PLACE:で}喪失：{THINGS}
+@NEWS.captured = {SIDE}が{PLACE:で}{OTHER}の{THING}を占領
+@NEWS.trained = {SIDE}が訓練を完了：{THINGS}
+@NEWS.trained-more = {SIDE}が訓練を完了：{THINGS}ほか
+@NEWS.defeated = {SIDE}が敗北
+@NEWS.hero = {UNIT}が{N}人の敵を討ち取り、{NEW_NAME}と呼ばれるようになった
+@NEWS.fallen = {UNIT}{KILLS}が{PLACE:で}戦死{CAUSE_CLAUSE:報}
+@NEWS_SIZE = （{N}人が参戦）
+@NEWS_LOSS = {SIDE}の損失{N}人
+@NEWS_KILLS = （撃破{N}）
+@THING.one = {TYPE}
+@THING = {TYPES}×{N}
+
+@TITLE.battle = {PLACE:題}の戦い
+@TITLE.seabattle = {PLACE:海}の海戦
+@TITLE.siege = {PLACE:題}攻囲戦
+@TITLE.raid = {PLACE:題}襲撃
+@TITLE.founded = {PLACE:題}に{WHAT}を建設
+@TITLE.destroyed = {PLACE:題}の{WHAT}陥落
+@TITLE.fallen = {WHAT}、{PLACE:題}に死す
+@DATELINE.season-tod = {YEAR}年{SEASON}、{TOD}
+@DATELINE.season = {YEAR}年{SEASON}
+@DATELINE.day-tod = {DAY}日目、{TOD}
+@CAL_SEASON.spring = 春
+@CAL_SEASON.summer = 夏
+@CAL_SEASON.autumn = 秋
+@CAL_SEASON.winter = 冬
+@CAL_TOD.dawn = 夜明け
+@CAL_TOD.morning = 午前
+@CAL_TOD.noon = 正午
+@CAL_TOD.afternoon = 午後
+@CAL_TOD.dusk = 夕暮れ
+@CAL_TOD.night = 夜
+
+# ---------------------------------------------------------------- 集落
+
+@SETTLEMENT.village = 村
+@A_SETTLEMENT.village = 村
+@WHAT.village = 村
+@SETTLEMENT.fortified village = 要塞村
+@A_SETTLEMENT.fortified village = 要塞村
+@WHAT.fortified village = 要塞村
+@SETTLEMENT.manor = 荘園
+@A_SETTLEMENT.manor = 荘園
+@WHAT.manor = 荘園
+@SETTLEMENT.keep = 天守
+@A_SETTLEMENT.keep = 天守
+@WHAT.keep = 天守
+@SETTLEMENT.castle = 城
+@A_SETTLEMENT.castle = 城
+@WHAT.castle = 城
+@SETTLEMENT.palace = 宮殿
+@A_SETTLEMENT.palace = 宮殿
+@WHAT.palace = 宮殿
+@SETTLEMENT.abbey = 修道院
+@A_SETTLEMENT.abbey = 修道院
+@WHAT.abbey = 修道院
+@SETTLEMENT.settlement = 集落
+@A_SETTLEMENT.settlement = 集落
+@WHAT.settlement = 集落
+@SETTLEMENT.barbarian settlement = 蛮族の集落
+@A_SETTLEMENT.barbarian settlement = 蛮族の集落
+@WHAT.barbarian settlement = 蛮族の集落
+@SETTLEMENT.new city = 新しい町
+@A_SETTLEMENT.new city = 新しい町
+@WHAT.new city = 新しい町
+# (この本にないもの)
+@SETTLEMENT = 集落「{IT}」
+@A_SETTLEMENT = 集落「{IT}」
+
+# ---------------------------------------------------------------- 兵種: 助数詞と名 (TYPESはTYPEと同じだが、どちらも必要)
+
+@TYPE.none = 戦士
+@GENDER.Arch Druid = mei
+@TYPE.Arch Druid = 大ドルイド
+@TYPES.Arch Druid = 大ドルイド
+@GENDER.Archer = mei
+@TYPE.Archer = 弓兵
+@TYPES.Archer = 弓兵
+@GENDER.Arrow Boat = seki
+@TYPE.Arrow Boat = コルセア船
+@TYPES.Arrow Boat = コルセア船
+@GENDER.Barbarian = mei
+@TYPE.Barbarian = 蛮族
+@TYPES.Barbarian = 蛮族
+@GENDER.Battering Ram = dai
+@TYPE.Battering Ram = 破城槌
+@TYPES.Battering Ram = 破城槌
+@GENDER.Behemoth = tai
+@TYPE.Behemoth = ベヒモス
+@TYPES.Behemoth = ベヒモス
+@GENDER.Bishop = mei
+@TYPE.Bishop = 司教
+@TYPES.Bishop = 司教
+@GENDER.Bombard = mon
+@TYPE.Bombard = 射石砲
+@TYPES.Bombard = 射石砲
+@GENDER.Bombard Boat = seki
+@TYPE.Bombard Boat = ガレアス船
+@TYPES.Bombard Boat = ガレアス船
+@GENDER.Captive = mei
+@TYPE.Captive = 捕虜
+@TYPES.Captive = 捕虜
+@GENDER.Cart = dai
+@TYPE.Cart = 荷車
+@TYPES.Cart = 荷車
+@GENDER.Cart sans Rider = dai
+@TYPE.Cart sans Rider = 荷車
+@TYPES.Cart sans Rider = 荷車
+@GENDER.Celestial Archer = mei
+@TYPE.Celestial Archer = 帝国弓兵
+@TYPES.Celestial Archer = 帝国弓兵
+@GENDER.Celestial Hero = nin
+@TYPE.Celestial Hero = 帝国の英雄
+@TYPES.Celestial Hero = 帝国の英雄
+@GENDER.Celestial Knight = mei
+@TYPE.Celestial Knight = 帝国騎士
+@TYPES.Celestial Knight = 帝国騎士
+@GENDER.Cog = seki
+@TYPE.Cog = コグ船
+@TYPES.Cog = コグ船
+@GENDER.Explosive Cart = dai
+@TYPE.Explosive Cart = 爆薬荷車
+@TYPES.Explosive Cart = 爆薬荷車
+@GENDER.Explosive Mine = ko
+@TYPE.Explosive Mine = 爆薬地雷
+@TYPES.Explosive Mine = 爆薬地雷
+@GENDER.Fire Boat = seki
+@TYPE.Fire Boat = 火船
+@TYPES.Fire Boat = 火船
+@GENDER.Gibbering Horde = dan
+@TYPE.Gibbering Horde = うめく群れ
+@TYPES.Gibbering Horde = うめく群れ
+@GENDER.Gold Elemental Large = tai
+@TYPE.Gold Elemental Large = 金の精霊
+@TYPES.Gold Elemental Large = 金の精霊
+@GENDER.Gunner = mei
+@TYPE.Gunner = 銃兵
+@TYPES.Gunner = 銃兵
+@GENDER.Gunner Bayonet = mei
+@TYPE.Gunner Bayonet = 銃剣兵
+@TYPES.Gunner Bayonet = 銃剣兵
+@GENDER.Gunner Bayonet Without Bayonet = mei
+@TYPE.Gunner Bayonet Without Bayonet = 銃兵
+@TYPES.Gunner Bayonet Without Bayonet = 銃兵
+@GENDER.Heavy Horseman = mei
+@TYPE.Heavy Horseman = バトルライダー
+@TYPES.Heavy Horseman = バトルライダー
+@GENDER.Heavy Horseman Upgrade = mei
+@TYPE.Heavy Horseman Upgrade = ウォーライダー
+@TYPES.Heavy Horseman Upgrade = ウォーライダー
+@GENDER.Hero Pagan = nin
+@TYPE.Hero Pagan = 異教の英雄
+@TYPES.Hero Pagan = 異教の英雄
+@GENDER.Hero Technological = nin
+@TYPE.Hero Technological = ルネサンスの英雄
+@TYPES.Hero Technological = ルネサンスの英雄
+@GENDER.High Priestess = mei
+@TYPE.High Priestess = 女大祭司
+@TYPES.High Priestess = 女大祭司
+@GENDER.Horde Spewer = tai
+@TYPE.Horde Spewer = 蜘蛛の悪魔
+@TYPES.Horde Spewer = 蜘蛛の悪魔
+@GENDER.Infernal Engine = tai
+@TYPE.Infernal Engine = デスワーム
+@TYPES.Infernal Engine = デスワーム
+@GENDER.Inquisitor = mei
+@TYPE.Inquisitor = 異端審問官
+@TYPES.Inquisitor = 異端審問官
+@GENDER.Javelineer = mei
+@TYPE.Javelineer = 投槍兵
+@TYPES.Javelineer = 投槍兵
+@GENDER.Knight = mei
+@TYPE.Knight = 騎士
+@TYPES.Knight = 騎士
+@GENDER.Man at Arms = mei
+@TYPE.Man at Arms = 帝国パイク兵
+@TYPES.Man at Arms = 帝国パイク兵
+@GENDER.Mangonel = dai
+@TYPE.Mangonel = マンゴネル
+@TYPES.Mangonel = マンゴネル
+@GENDER.Mangonel Boat = seki
+@TYPE.Mangonel Boat = キャラック船
+@TYPES.Mangonel Boat = キャラック船
+@GENDER.Mercenary = mei
+@TYPE.Mercenary = 傭兵
+@TYPES.Mercenary = 傭兵
+@GENDER.Merchant = mei
+@TYPE.Merchant = 商人
+@TYPES.Merchant = 商人
+@GENDER.Militia = mei
+@TYPE.Militia = 民兵
+@TYPES.Militia = 民兵
+@GENDER.Monastic Knight = mei
+@TYPE.Monastic Knight = 聖戦士
+@TYPES.Monastic Knight = 聖戦士
+@GENDER.Monk = mei
+@TYPE.Monk = 修道士
+@TYPES.Monk = 修道士
+@GENDER.Mounted Hand Gunner = mei
+@TYPE.Mounted Hand Gunner = 竜騎兵
+@TYPES.Mounted Hand Gunner = 竜騎兵
+@GENDER.Mounted Spearman = mei
+@TYPE.Mounted Spearman = 従騎士
+@TYPES.Mounted Spearman = 従騎士
+@GENDER.Multiplayer Trebuchet = dai
+@TYPE.Multiplayer Trebuchet = トレビュシェット
+@TYPES.Multiplayer Trebuchet = トレビュシェット
+@GENDER.Pagan Archer = mei
+@TYPE.Pagan Archer = 暁の女狩人
+@TYPES.Pagan Archer = 暁の女狩人
+@GENDER.Pagan Archer Upgrade = mei
+@TYPE.Pagan Archer Upgrade = 太陽の女狩人
+@TYPES.Pagan Archer Upgrade = 太陽の女狩人
+@GENDER.Pagan Mounted Bowoman = mei
+@TYPE.Pagan Mounted Bowoman = 騎乗の女狩人
+@TYPES.Pagan Mounted Bowoman = 騎乗の女狩人
+@GENDER.Pagan Pikeman = mei
+@TYPE.Pagan Pikeman = 太陽の戦士
+@TYPES.Pagan Pikeman = 太陽の戦士
+@GENDER.Pagan Spearwoman = mei
+@TYPE.Pagan Spearwoman = 暁の女戦士
+@TYPES.Pagan Spearwoman = 暁の女戦士
+@GENDER.Peasant = mei
+@TYPE.Peasant = 農民
+@TYPES.Peasant = 農民
+@GENDER.Peasant Farmer = mei
+@TYPE.Peasant Farmer = 農民
+@TYPES.Peasant Farmer = 農民
+@GENDER.Pikeman = mei
+@TYPE.Pikeman = 重装兵
+@TYPES.Pikeman = 重装兵
+@GENDER.Pos Peasant = mei
+@TYPE.Pos Peasant = 憑依された農民
+@TYPES.Pos Peasant = 憑依された農民
+@GENDER.Possessed Peasant = mei
+@TYPE.Possessed Peasant = 憑依された農民
+@TYPES.Possessed Peasant = 憑依された農民
+@GENDER.Priest = mei
+@TYPE.Priest = 司祭
+@TYPES.Priest = 司祭
+@GENDER.Resource Wagon = dai
+@TYPE.Resource Wagon = 資源馬車
+@TYPES.Resource Wagon = 資源馬車
+@GENDER.Rock Thrower = tai
+@TYPE.Rock Thrower = フォモールの怪物
+@TYPES.Rock Thrower = フォモールの怪物
+@GENDER.Sapper = mei
+@TYPE.Sapper = 工兵
+@TYPES.Sapper = 工兵
+@GENDER.Scout = mei
+@TYPE.Scout = 斥候
+@TYPES.Scout = 斥候
+@GENDER.Siege Tower = dai
+@TYPE.Siege Tower = 攻城塔
+@TYPES.Siege Tower = 攻城塔
+@GENDER.Siege Tower Open = dai
+@TYPE.Siege Tower Open = 攻城塔
+@TYPES.Siege Tower Open = 攻城塔
+@GENDER.Spearman = mei
+@TYPE.Spearman = 槍兵
+@TYPES.Spearman = 槍兵
+@GENDER.Spy = mei
+@TYPE.Spy = 密偵
+@TYPES.Spy = 密偵
+@GENDER.Stone Elemental Large = tai
+@TYPE.Stone Elemental Large = 石の精霊
+@TYPES.Stone Elemental Large = 石の精霊
+@GENDER.Succubus = tai
+@TYPE.Succubus = サキュバス
+@TYPES.Succubus = サキュバス
+@GENDER.Supply Wagon = dai
+@TYPE.Supply Wagon = 補給馬車
+@TYPES.Supply Wagon = 補給馬車
+@GENDER.Trebuchet = dai
+@TYPE.Trebuchet = トレビュシェット
+@TYPES.Trebuchet = トレビュシェット
+@GENDER.Trebuchet Limbered = dai
+@TYPE.Trebuchet Limbered = トレビュシェット
+@TYPES.Trebuchet Limbered = トレビュシェット
+@GENDER.Trebuchet Constructing = dai
+@TYPE.Trebuchet Constructing = トレビュシェット
+@TYPES.Trebuchet Constructing = トレビュシェット
+@GENDER.Rocket Launcher = dai
+@TYPE.Rocket Launcher = ロケット発射台
+@TYPES.Rocket Launcher = ロケット発射台
+@GENDER.Rocket Launcher Limbered = dai
+@TYPE.Rocket Launcher Limbered = ロケット発射台
+@TYPES.Rocket Launcher Limbered = ロケット発射台
+@GENDER.Undead Legion = dan
+@TYPE.Undead Legion = アンデッド軍団
+@TYPES.Undead Legion = アンデッド軍団
+@GENDER.Risen Undead Legion = dan
+@TYPE.Risen Undead Legion = アンデッド軍団
+@TYPES.Risen Undead Legion = アンデッド軍団
+@GENDER.Vandavar = mei
+@TYPE.Vandavar = ヴァンダヴァー蛮族
+@TYPES.Vandavar = ヴァンダヴァー蛮族
+@GENDER.War Elephant = tou
+@TYPE.War Elephant = 帝国戦象
+@TYPES.War Elephant = 帝国戦象
+@GENDER.Wood Elemental = tai
+@TYPE.Wood Elemental = 木の精霊
+@TYPES.Wood Elemental = 木の精霊
+@TYPE.Arcanum = 秘術院
+@TYPES.Arcanum = 秘術院
+@TYPE.Armoury = 武器庫
+@TYPES.Armoury = 武器庫
+@TYPE.Bank = 銀行
+@TYPES.Bank = 銀行
+@TYPE.Barbarian Generator = 蛮族の野営地
+@TYPES.Barbarian Generator = 蛮族の野営地
+@TYPE.Barbarian Hut = 蛮族の小屋
+@TYPES.Barbarian Hut = 蛮族の小屋
+@TYPE.Barbarian Settlement = 蛮族の集落
+@TYPES.Barbarian Settlement = 蛮族の集落
+@TYPE.Barbarian Spawning Post = 蛮族の野営地
+@TYPES.Barbarian Spawning Post = 蛮族の野営地
+@TYPE.Barracks Stone = 兵舎
+@TYPES.Barracks Stone = 兵舎
+@TYPE.Barren Farm = やせた農場
+@TYPES.Barren Farm = やせた農場
+@TYPE.Blacksmith = 鍛冶屋
+@TYPES.Blacksmith = 鍛冶屋
+@TYPE.Broken Supply Wagon = 壊れた補給馬車
+@TYPES.Broken Supply Wagon = 壊れた補給馬車
+@TYPE.Cathedral Stone = 大聖堂
+@TYPES.Cathedral Stone = 大聖堂
+@TYPE.Celestial Gatehouse Open = 城塁の門
+@TYPES.Celestial Gatehouse Open = 城塁の門
+@TYPE.Celestial Tower = 城塁の塔
+@TYPES.Celestial Tower = 城塁の塔
+@TYPE.Celestial Tower Corner In = 城塁の隅塔
+@TYPES.Celestial Tower Corner In = 城塁の隅塔
+@TYPE.Celestial Tower Corner Out = 城塁の隅塔
+@TYPES.Celestial Tower Corner Out = 城塁の隅塔
+@TYPE.Church Stone = 教会
+@TYPES.Church Stone = 教会
+@TYPE.City Houses = 町の家々
+@TYPES.City Houses = 町の家々
+@TYPE.Dock Wood = 港
+@TYPES.Dock Wood = 港
+@TYPE.Farm Wood = 農場
+@TYPES.Farm Wood = 農場
+@TYPE.Fertile Farm = 肥沃な農場
+@TYPES.Fertile Farm = 肥沃な農場
+@TYPE.Fortified Village = 要塞村
+@TYPES.Fortified Village = 要塞村
+@TYPE.Fountain = 泉
+@TYPES.Fountain = 泉
+@TYPE.Guildhall Stone = ギルド会館
+@TYPES.Guildhall Stone = ギルド会館
+@TYPE.Hall Of Warriors = 戦士の館
+@TYPES.Hall Of Warriors = 戦士の館
+@TYPE.Hall of Warriors = 戦士の館
+@TYPES.Hall of Warriors = 戦士の館
+@TYPE.Henge Archblock = 環状列石
+@TYPES.Henge Archblock = 環状列石
+@TYPE.Henge Destroyed = 壊れた環状列石
+@TYPES.Henge Destroyed = 壊れた環状列石
+@TYPE.Market Stall1 = 市の屋台
+@TYPES.Market Stall1 = 市の屋台
+@TYPE.Market Stall2 = 市の屋台
+@TYPES.Market Stall2 = 市の屋台
+@TYPE.Market Stall3 = 市の屋台
+@TYPES.Market Stall3 = 市の屋台
+@TYPE.Maypole = メイポール
+@TYPES.Maypole = メイポール
+@TYPE.Michael Statue = 大天使像
+@TYPES.Michael Statue = 大天使像
+@TYPE.Monastery = 修道院
+@TYPES.Monastery = 修道院
+@TYPE.New City = 新しい町
+@TYPES.New City = 新しい町
+@TYPE.Observation Point = 見張り場
+@TYPES.Observation Point = 見張り場
+@TYPE.Observatory = 天文台
+@TYPES.Observatory = 天文台
+@TYPE.Ruins = 廃墟
+@TYPES.Ruins = 廃墟
+@TYPE.Rural Tavern = 田舎の酒場
+@TYPES.Rural Tavern = 田舎の酒場
+@TYPE.Sawmill = 製材所
+@TYPES.Sawmill = 製材所
+@TYPE.Scriptorium = 写字室
+@TYPES.Scriptorium = 写字室
+@TYPE.Shop Stone = 商店
+@TYPES.Shop Stone = 商店
+@TYPE.Signpost = 道標
+@TYPES.Signpost = 道標
+@TYPE.Stables = 厩舎
+@TYPES.Stables = 厩舎
+@TYPE.Standard Farm = 普通の農場
+@TYPES.Standard Farm = 普通の農場
+@TYPE.Stockade Gatehouse = 木柵の門
+@TYPES.Stockade Gatehouse = 木柵の門
+@TYPE.Stockade Gatehouse Closed = 木柵の門
+@TYPES.Stockade Gatehouse Closed = 木柵の門
+@TYPE.Stone Blocks = 石材の山
+@TYPES.Stone Blocks = 石材の山
+@TYPE.Tavern Wood = 酒場
+@TYPES.Tavern Wood = 酒場
+@TYPE.Technological Gatehouse Closed = 胸壁の門
+@TYPES.Technological Gatehouse Closed = 胸壁の門
+@TYPE.Technological Gatehouse Open = 胸壁の門
+@TYPES.Technological Gatehouse Open = 胸壁の門
+@TYPE.Technological Tower Stone = 胸壁の塔
+@TYPES.Technological Tower Stone = 胸壁の塔
+@TYPE.Technological Tower Stone Corner In = 胸壁の隅塔
+@TYPES.Technological Tower Stone Corner In = 胸壁の隅塔
+@TYPE.Technological Tower Stone Corner Out = 胸壁の隅塔
+@TYPES.Technological Tower Stone Corner Out = 胸壁の隅塔
+@TYPE.Training Dummy = 訓練用の人形
+@TYPES.Training Dummy = 訓練用の人形
+@TYPE.Unaligned Gatehouse Closed = 強化城門
+@TYPES.Unaligned Gatehouse Closed = 強化城門
+@TYPE.Unaligned Gatehouse Open = 強化城門
+@TYPES.Unaligned Gatehouse Open = 強化城門
+@TYPE.Unaligned Tower Stone = 強化塔
+@TYPES.Unaligned Tower Stone = 強化塔
+@TYPE.Unaligned Tower Stone Corner In = 強化隅塔
+@TYPES.Unaligned Tower Stone Corner In = 強化隅塔
+@TYPE.Unaligned Tower Stone Corner Out = 強化隅塔
+@TYPES.Unaligned Tower Stone Corner Out = 強化隅塔
+@TYPE.University = 大学
+@TYPES.University = 大学
+@TYPE.Warehouse Stone = 倉庫
+@TYPES.Warehouse Stone = 倉庫
+@TYPE.Watch Tower = 監視塔
+@TYPES.Watch Tower = 監視塔
+@TYPE.Wickerman = ウィッカーマン
+@TYPES.Wickerman = ウィッカーマン
+@TYPE.Windmill = 風車
+@TYPES.Windmill = 風車
+
+# ---------------------------------------------------------------- 暦
+
+# (「1001年の」の後)
+@SEASON.spring = 春 | 早春 | 春たけなわ | 春の終わり
+@SEASON.summer = 夏 | 初夏 | 夏の盛り | 夏の終わり
+@SEASON.autumn = 秋 | 初秋 | 晩秋 | 刈り入れの頃
+@SEASON.winter = 冬 | 初冬 | 真冬 | 冬の終わり
+@SEASON = ある頃
+@SEASON_DAY.spring = 春の日
+@SEASON_DAY.summer = 夏の日
+@SEASON_DAY.autumn = 秋の日
+@SEASON_DAY.winter = 冬の日
+@SEASON_DAY = 日
+@SEASON_OF.spring = 春の
+@SEASON_OF.summer = 夏の
+@SEASON_OF.autumn = 秋の
+@SEASON_OF.winter = 冬の
+
+# (ある……朝)
+@TOD_NOUN.dawn = 夜明け | 明け方 | 早朝
+@TOD_NOUN.morning = 朝 | 昼前
+@TOD_NOUN.noon = 昼 | 真昼
+@TOD_NOUN.afternoon = 午後 | 昼下がり
+@TOD_NOUN.dusk = 夕暮れ | 夕べ
+@TOD_NOUN.night = 夜 | 夜更け
+@TOD_NOUN = 日
+
+@TOD_WHEN.dawn = 夜が明けそめる頃 | 一番鶏の鳴く頃 | 日の出を待たずに | 東の空が白む頃 | 朝の祈りの鐘が鳴り終わる頃
+@TOD_WHEN.morning = 朝のうちに | 日が昇りきらぬうちに | 朝餉の片づいた頃 | 朝露の乾かぬうちに | 昼にはまだ間のある頃
+@TOD_WHEN.noon = 正午に | 日が真上にかかる頃 | 正午の鐘が鳴る頃 | 昼餉の時分に | 真昼に
+@TOD_WHEN.afternoon = 昼下がりに | 日が傾きはじめた頃 | 影が伸びはじめた頃 | 午後もなかばを過ぎて | けだるい午後に
+@TOD_WHEN.dusk = 日暮れ時に | 日の沈む頃 | 夕闇の迫る頃 | 晩鐘の鳴る頃 | 残照の消えゆく頃 | 灯をともす時分に
+@TOD_WHEN.night = 夜更けに | 人の寝静まった頃 | 夜陰に紛れて | 真夜中を過ぎて | 鼻をつままれてもわからぬ闇の中で | 真夜中に
+@TOD_WHEN.clearnight = 夜更けに | 人の寝静まった頃 | 夜陰に紛れて | 真夜中を過ぎて | 真夜中に
+@TOD_WHEN = この日
+
+# (「朝」「日」の前に直に付く)
+@WEATHER_ADJ.hotnight = 蒸し暑い | 寝苦しい | 風ひとつない | 息の詰まるような
+@WEATHER_ADJ.clearnight = 澄みわたった | 星の降るような | 月の明るい | 静かな
+@WEATHER_ADJ.clear = よく晴れた | 雲ひとつない | うららかな | 空の澄んだ | 穏やかな
+@WEATHER_ADJ.cloudy = どんよりした | 曇りがちの | 雲の低く垂れた | 薄暗い | 陰鬱な
+@WEATHER_ADJ.showers = 降ったりやんだりの | にわか雨の多い | 空模様の定まらぬ | 通り雨の過ぎた
+@WEATHER_ADJ.sleet = みぞれの降る | 底冷えのする | 雪まじりの雨の降る | ぬかるみの凍る
+@WEATHER_ADJ.rain = 雨の降る | 雨にけぶる | しとしとと雨の降る | 湿っぽい | 雨の降りやまぬ
+@WEATHER_ADJ.heavyrain = どしゃ降りの | 篠突く雨の | 滝のような雨の降る | 誰もがずぶ濡れの
+@WEATHER_ADJ.gale = 大風の吹き荒れる | 木々も折れんばかりの | 風のうなる | 砂塵の舞う
+@WEATHER_ADJ.storm = 嵐の | 雷鳴のとどろく | 稲妻の走る | 荒れ狂う嵐の | 天の怒れる
+@WEATHER_ADJ.fog = 霧深い | 霧の立ちこめる | 十歩先も見えぬ | 白く霞んだ | 亡霊でも出そうな
+@WEATHER_ADJ.snow = 雪の降る | 雪の降りしきる | 雪化粧した | 凍てつく | 一面銀世界の
+@WEATHER_ADJ.blizzard = 吹雪の | 猛吹雪の | 狼さえ外へ出ぬ | 荒れ狂う雪の | 骨まで凍る
+@WEATHER_ADJ.heat = うだるような | 焼けつくような | 炎熱の | 茹だるように暑い | 目もくらむ暑さの
+@WEATHER_ADJ.drought = 日照り続きの | 土埃の舞う | 乾ききった | 雨を忘れた | からからに渇いた
+@WEATHER_ADJ = 何の変哲もない | これといって記すことのない
+
+# (読点の後に続く句)
+@UNDER.clearnight = 満天の星の下 | 月明かりの下 | 冴えた月が照らすなか | 星々の見守るなか | 澄んだ夜空の下
+@UNDER.hotnight = 夜になっても暑さの引かぬなか | 風ひとつなく | 重くよどんだ空気のなか | 月さえ熱に霞むなか | 昼の熱気がこもるなか
+@UNDER.clear = 晴れわたった空の下 | 雲ひとつない空の下 | まばゆい日差しの下 | またとない好天のもと | 澄んだ空の下
+@UNDER.cloudy = 灰色の空の下 | 低く垂れた雲の下 | 厚い雲に覆われた空の下 | どんよりとした空の下 | 鉛色の空の下
+@UNDER.showers = 降ったりやんだりの空の下 | 通り雨のあいまに | 晴れ間とにわか雨が入れ替わるなか | ひとしきり降った後に
+@UNDER.sleet = みぞれの降るなか | 雪まじりの冷たい雨のなか | 道が泥と氷に覆われるなか | 湿った雪が顔を打つなか
+@UNDER.rain = 降り続く雨のなか | 小雨のそぼ降るなか | 雨に煙る野で | 道もぬかるむ雨のなか | しとしとと降る雨のなか
+@UNDER.heavyrain = どしゃ降りの雨のなか | 滝のような雨のなか | 天の底が抜けたような雨のなか | 水が足首を洗うなか
+@UNDER.gale = 大風の吹きすさぶなか | 風が人の声をかき消すなか | 木々が風にしなるなか | 吹き荒れる風のなか
+@UNDER.storm = 雷鳴のとどろくなか | 稲妻が空を裂くなか | 荒れ狂う嵐のなか | 風雨と雷のただなかで | 嵐の吹き荒れるなか
+@UNDER.fog = 深い霧のなか | 霧が野を閉ざすなか | 剣で切れそうなほど濃い霧のなか | 白い霧に包まれて | 数歩先も見えぬ霧のなか
+@UNDER.snow = 雪の舞うなか | 音もなく雪の降り積もるなか | 天も地も白く染まるなか | 足首まで埋まる雪のなか | 牡丹雪の降りしきるなか
+@UNDER.blizzard = 吹雪の吠えるなか | 目も開けられぬ吹雪のなか | 風が雪を叩きつけるなか | 身を切る風のなか | 石も割れるほどの寒さのなか
+@UNDER.heat = うだるような暑さのなか | 空気も燃えるような暑さのなか | かまどのような熱気のなか | 焼けつく日差しの下 | 陽炎の立つなか
+@UNDER.drought = 大地がひび割れるなか | 土埃の舞うなか | 畑という畑が枯れるなか | 長い日照りのなか | 川も干上がるなか
+@UNDER = 良くも悪くもない天気のもと | いつもと変わらぬ空の下
+
+@WAR_STAGE.outset = 戦が始まったばかりの頃 | 開戦まもない頃 | 宣戦の墨も乾かぬうちに | 開戦から幾日も経たぬうちに | 最初の剣が抜かれたばかりの頃 | 戦はすぐに終わると誰もが言っていた頃 | 戦がまだ産声を上げたばかりの頃 | 角笛の余韻も消えぬうちに
+@WAR_STAGE.early = 戦の初めの頃 | 開戦からほどなくして | 諍いの火種がまだ新しかった頃 | 緒戦のさなか | 戦がまだ若かった頃 | 蔵にまだ麦の残っていた頃 | 戦火が広がりはじめた頃 | 勝敗の行方がまるで見えなかった頃
+@WAR_STAGE.mid = 戦もたけなわの頃 | 戦の半ばに | 戦がいつ終わるとも知れなくなった頃 | 戦火の最も激しかった頃 | 恨みが恨みを呼んでいた頃 | 人々が戦に疲れはじめた頃 | 国中に狼煙の上がっていた頃 | 何のための戦か、もう誰にもわからなくなった頃
+@WAR_STAGE.late = 戦の終わり近く | 長い戦も終盤に入った頃 | 戦が老いた頃 | 誰もが戦に飽いていた頃 | 幾年もの戦の果てに | 戦火が消えかかっていた頃 | 戦の黄昏に | 最後の戦役のさなか | 新兵のほうが戦よりも若くなった頃
+
+# ---------------------------------------------------------------- 戦い
+
+# (名のない一方。一つの話のなかでは同じ呼び名を通す)
+@UNKNOWN_SIDE = 土地の民 | 山の民 | 川辺の民 | 森の民 | 沼地の民 | 谷の民 | 荒野の民 | 近在の民
+
+@TROOPS = 軍勢 | 兵 | 手勢 | 部隊
+@WARRIORS = 戦士 | 兵士 | つわもの | 兵
+@FIGHT = 戦い | 合戦 | 戦闘
+@FIERCE = 激しい | 凄惨な | 血なまぐさい | 容赦のない | 一歩も譲らぬ | 熾烈な
+@CLASHED = 激突した | 刃を交えた | ぶつかり合った | 死闘を繰り広げた | 相まみえた | 剣を抜いた
+@SLEW = 討ち取った | 倒した | 葬った | 打ち倒した | 仕留めた
+@WON = 勝利を収めた | 戦場を制した | 勝ち鬨を上げた | 勝利をつかんだ | 最後まで立っていた
+@YIELDED = 退却した | 敗走した | 陣を捨てて逃げ去った | 兵を引いた | 背を向けた
+@SUFFERED = 手痛い敗北を喫した | 惨敗した | 持ちこたえられなかった | 大敗を喫した | 屈した
+@LONG = 長いあいだ | 何時間も | 幾時間も | 半日近くも | いつ果てるともなく
+@SOON = またたく間に | あっという間に | 祈りを一つ唱えるほどの間に | 息を継ぐ間もなく | 誰も我に返らぬうちに
+@VICTORY = 輝かしい | 苦い | 血に染まった | 鮮やかな | 薄氷を踏む | 決定的な | 高くついた
+
+@LEGEND = 英雄 | 勇士 | 豪傑 | 歴戦の古強者
+@KNOWN = 名高い | 敵を震え上がらせた | 吟遊詩人が競って歌う | 国中に知られた
+@FELL = 倒れた | 命を落とした | 最期を遂げた | 果てた | 散った
+
+# ---------------------------------------------------------------- 集落と略奪
+
+@RAIDERS = 略奪者 | 賊 | 盗賊 | 野盗 | ならず者
+@PEASANTS = 農民 | 村人 | 領民 | 里人
+@SETTLERS = 開拓者 | 移住者 | 職人 | 石工と大工
+@RAISED = 築いた | 建てた | 興した | 打ち立てた
+@WALLS = 城壁 | 防壁 | 守り
+# (受け身。文末にも名詞の前にも)
+@RAZED = 焼き払われた | 灰にされた | 瓦礫の山に変えられた | 跡形もなく壊された | 打ち壊された | 石一つ残さず崩された
+
+# ---------------------------------------------------------------- 死者
+
+@SONGS = 歌 | 吟遊詩人 | 語り部 | 古い物語 | 年代記 | 武勲詩
+@REMEMBER = 今も語り継いでいる | 今なお忘れていない | 今日まで伝えている | 折にふれて語っている
+@NEWS_CAME = 知らせが届いた | 使者が悲報をもたらした | 巡礼者が噂を運んできた | 一人の騎手が凶報を携えてきた
+
+# (「。」の後に続く文。文末の。は付けない)
+@CAUSE.cold = 命を奪ったのは寒さであった | 霜が経帷子となった | どれほど厚い外套も、あの寒さは防げなかった | 冬が手を下したのである | 道の途中で凍えたのである
+@CAUSE.heat = 渇きに命を奪われたのである | 手を下したのは頭上の太陽であった | 最後の水袋はとうに空だった | 最後の望みは一口の水であった | あの暑さには勝てなかった
+@CAUSE.drowned = 溺れたのである | 流れが墓となった | 激流にさらわれたのである | 鎧は水の中では泳いでくれない | 水がその命を引き取ったのである
+@CAUSE.ice = 氷が割れたのである | 氷は見た目より薄かった | 氷の下の黒い水にのまれたのである | 信じてはならぬ氷を信じてしまった | 氷の穴が墓となった
+@CAUSE.fire = 炎にのまれたのである | 火がそのまま弔いの薪となった | 火の手から逃れられなかった | 見渡すかぎりの草が燃えていた | 命を奪ったのは炎であった
+@CAUSE.lightning = 雷に打たれたのである | 天の火が降ったのである | 天が自ら手を下した | 一筋の稲妻がすべてを終わらせた | 稲妻の行く先に立っていたのが不運であった
+@CAUSE.slain = 討ったのは{KILLER}である | とどめを刺したのは{KILLER}であった | 最後の相手は{KILLER}であった | {KILLER}には及ばなかった | 命を奪ったのは{KILLER}であった
+@CAUSE.other = 死因は{EXTRA}であった
+
+# (死因の短い言い方。一覧と告知に)
+@EXTRA.fell = 討ち死に
+@EXTRA.cold = 凍死
+@EXTRA.heat = 渇死
+@EXTRA.drowned = 溺死
+@EXTRA.ice = 氷が割れて溺死
+@EXTRA.fire = 焼死
+@EXTRA.lightning = 落雷
+@EXTRA.slain = {KILLER}に討たれた
+@EXTRA.drowned-under-the-ice = 氷の下での溺死
+@EXTRA.drowned-in-the-tide = 潮にのまれての溺死
+@EXTRA.swept-away-by-the-river = 川に流されての溺死
+@EXTRA.other = 不明
+
+@ALL_OF_THEM = 全員が{TYPES} | 一人残らず{TYPES} | すべて{TYPES}
+@MOST_OF_THEM = 大半は{TYPES} | 多くは{TYPES} | ほとんどが{TYPES} | 主に{TYPES}
+
+# ================================================================ 文
+
+# ---- 文頭の時の句 ({DATE})。後に読点が続く
+
+[date.season.tod.weather]
+{YEAR}年の{SEASON}、ある{WEATHER_ADJ}{TOD_NOUN}
+{YEAR}年の{SEASON}、{TOD_WHEN}、{UNDER}
+{YEAR}年、ある{WEATHER_ADJ}{SEASON_OF}{TOD_NOUN}
+主の年{YEAR}年の{SEASON}、{UNDER}、{TOD_WHEN}
+{YEAR}年の{SEASON}、{UNDER}、{TOD_WHEN}
+{YEAR}年のある{SEASON_DAY}、{TOD_WHEN}、{UNDER}
+時は{YEAR}年の{SEASON}、ある{WEATHER_ADJ}{TOD_NOUN}のこと
+主の年{YEAR}年、ある{WEATHER_ADJ}{SEASON_OF}{TOD_NOUN}
+ある{WEATHER_ADJ}{TOD_NOUN}、{YEAR}年の{SEASON}のこと
+年代記によれば{YEAR}年の{SEASON}、{UNDER}、{TOD_WHEN}
+
+[date.season.tod]
+{YEAR}年の{SEASON}、{TOD_WHEN}
+{YEAR}年の{SEASON}、ある日の{TOD_NOUN}
+{YEAR}年、ある{SEASON_DAY}の{TOD_NOUN}
+主の年{YEAR}年の{SEASON}、{TOD_WHEN}
+時は{YEAR}年の{SEASON}、{TOD_WHEN}
+{YEAR}年のある{SEASON_DAY}、{TOD_WHEN}
+主の年{YEAR}年、ある{SEASON_DAY}の{TOD_NOUN}
+年代記によれば{YEAR}年の{SEASON}、{TOD_WHEN}
+{YEAR}年の{SEASON}のある日、{TOD_WHEN}
+ある{SEASON_DAY}の{TOD_NOUN}、{YEAR}年のこと
+
+[date.season.weather]
+{YEAR}年の{SEASON}、{UNDER}
+{YEAR}年の{SEASON}、ある{WEATHER_ADJ}日
+{YEAR}年、ある{WEATHER_ADJ}{SEASON_DAY}
+主の年{YEAR}年の{SEASON}、{UNDER}
+{YEAR}年の{SEASON}のある日、{UNDER}
+時は{YEAR}年の{SEASON}、ある{WEATHER_ADJ}日のこと
+{YEAR}年のある{SEASON_DAY}、{UNDER}
+ある{WEATHER_ADJ}{SEASON_DAY}、{YEAR}年のこと
+主の年{YEAR}年、ある{WEATHER_ADJ}{SEASON_DAY}
+年代記によれば{YEAR}年の{SEASON}、{UNDER}
+
+[date.season]
+{YEAR}年の{SEASON}
+{YEAR}年の{SEASON}のある日
+主の年{YEAR}年の{SEASON}
+{YEAR}年のある{SEASON_DAY}
+時は{YEAR}年の{SEASON}
+主の年{YEAR}年、ある{SEASON_DAY}
+年代記によれば{YEAR}年の{SEASON}
+ある{SEASON_DAY}、{YEAR}年のこと
+{YEAR}年、{SEASON}のこと
+{YEAR}年の{SEASON}、日付までは伝わっていないが
+
+[date.day.tod.weather]
+開戦から{DAY}日目、{TOD_WHEN}、{UNDER}
+開戦から{DAY}日目の、ある{WEATHER_ADJ}{TOD_NOUN}
+戦の{DAY}日目、{UNDER}、{TOD_WHEN}
+{DAY}日目を迎えて、{TOD_WHEN}、{UNDER}
+ある{WEATHER_ADJ}{TOD_NOUN}、開戦から{DAY}日目のこと
+戦も{DAY}日目となり、{TOD_WHEN}、{UNDER}
+年代記によれば戦の{DAY}日目、{WEATHER_ADJ}{TOD_NOUN}のこと
+戦が{DAY}日目に入り、{UNDER}、{TOD_WHEN}
+戦の{DAY}日目、{WEATHER_ADJ}{TOD_NOUN}
+{DAY}日目、{UNDER}、{TOD_WHEN}
+
+[date.day.tod]
+開戦から{DAY}日目、{TOD_WHEN}
+戦の{DAY}日目、{TOD_WHEN}
+{DAY}日目を迎えて、{TOD_WHEN}
+戦も{DAY}日目となり、{TOD_WHEN}
+年代記によれば開戦から{DAY}日目、{TOD_WHEN}
+戦が{DAY}日目に入り、{TOD_WHEN}
+開戦から{DAY}日目の{TOD_NOUN}
+{DAY}日目、{TOD_WHEN}
+書記の数えるところでは戦の{DAY}日目、{TOD_WHEN}
+戦の{DAY}日目の{TOD_NOUN}
+
+[date.weather]
+{WAR_STAGE}、{UNDER}
+{WAR_STAGE}、ある{WEATHER_ADJ}日
+ある{WEATHER_ADJ}日、{WAR_STAGE}
+{WAR_STAGE}、ある日のこと、{UNDER}
+{WAR_STAGE}、またしても{WEATHER_ADJ}日
+{UNDER}、{WAR_STAGE}
+{WAR_STAGE}、とある{WEATHER_ADJ}日のこと
+年代記によれば{WAR_STAGE}、{UNDER}
+それは{WEATHER_ADJ}日のことで、{WAR_STAGE}
+{WAR_STAGE}、忘れもしない{WEATHER_ADJ}日
+
+[date.war]
+{WAR_STAGE}
+
+# ---- 戦い、攻囲、略奪
+
+# (名詞の句)
+@A_BATTLE.skirmish = 小競り合い | 束の間の乱闘 | 小さな遭遇戦 | 前哨戦 | 小さいながらも血の流れる争い
+@A_BATTLE.battle = 激戦 | 苦しい戦い | 本格的な合戦 | 血みどろの戦い | 命懸けの戦い
+@A_BATTLE.great = 大合戦 | 世に聞こえた大会戦 | 忘れがたい大戦 | 恐るべき死闘 | 剣と槍の大宴会
+@A_BATTLE.huge = 世にもまれな大会戦 | 武勲詩に残る大合戦 | 前代未聞の大戦 | かつてない凄惨な死闘 | 大地を揺るがす大激戦
+@A_BATTLE = 戦い
+
+[battle.open]
+{DATE}、{SIDES}の{TROOPS}が{PLACE}で出会い、たちまち{A_BATTLE}となった。
+{DATE}、{SIDES}が{PLACE}で{CLASHED}。
+{DATE}、{PLACE}に剣の音が響いた。{SIDES}の{TROOPS}が{CLASHED}のである。
+{DATE}、{A_BATTLE}が{SIDES}を{PLACE}に引き寄せた。
+{DATE}、{SIDES}は{PLACE}で{A_BATTLE}を演じた。
+{DATE}、{PLACE}は戦場となり、{SIDES}の{TROOPS}がそこで{CLASHED}。
+{DATE}、運命は{SIDES}を{PLACE}で鉢合わせさせた。道を譲る者はいなかった。
+{DATE}、互いを捜し求めていた{SIDES}の{TROOPS}が、ついに{PLACE}で相手を見つけた。
+{DATE}、{SIDES}の{TROOPS}の足音が大地を震わせ、{PLACE}はほどなく{A_BATTLE}の舞台となった。
+{DATE}、{SIDES}は積年の恨みを{PLACE}で剣によって清算した。
+{DATE}、{SIDES}の旗が{PLACE}で向かい合い、先に背を向けた旗は一つもなかった。
+{DATE}、{PLACE}での{SIDES}の話し合いは決裂し、かくして{A_BATTLE}となった。
+
+[battle.open.one]
+{DATE}、{SIDES}は{PLACE}で{A_BATTLE}を戦った。
+{DATE}、{SIDES}の{TROOPS}が{PLACE}で戦端を開いた。
+{DATE}、{SIDES}は{PLACE}で{A_BATTLE}に巻き込まれた。
+{DATE}、{SIDES}の{WARRIORS}たちが{PLACE}で剣を抜いた。
+{DATE}、{PLACE}に戦の匂いが漂い、{SIDES}の{WARRIORS}たちが遅れをとるはずもなかった。
+{DATE}、{PLACE}に{SIDES}の{WARRIORS}たちの雄叫びがこだました。
+{DATE}、{SIDES}は{PLACE}で手ごわい相手に行き当たった。
+{DATE}、{SIDES}の{TROOPS}は{PLACE}で勇敢に戦った。
+{DATE}、{SIDES}の{TROOPS}が{PLACE}で敵と出くわし、{A_BATTLE}となった。
+{DATE}、{SIDES}は{PLACE}で武器を取った。
+
+[siege.open]
+{DATE}、{PLACE}は包囲され、{SIDES}の{TROOPS}が{WALLS}をめぐって死力を尽くした。
+{DATE}、{PLACE}の攻囲が始まり、{SIDES}の{TROOPS}が{WALLS}を奪い合った。
+{DATE}、戦火は{PLACE}の{WALLS}に達し、{SIDES}の{WARRIORS}たちがそこで雌雄を争った。
+{DATE}、{PLACE}の{WALLS}に、{SIDES}の剣の音がこだました。
+{DATE}、{PLACE}に梯子が掛けられ、{SIDES}の{WARRIORS}たちは石の一つ一つを争った。
+{DATE}、{SIDES}の{TROOPS}が{PLACE}で寄せては返し、{WALLS}は幾度も主を変えた。
+{DATE}、{PLACE}の路地という路地が戦場となり、{SIDES}の{TROOPS}が一軒ごとに争った。
+{DATE}、鉄の輪が{PLACE}を締めつけ、{SIDES}の{TROOPS}は一歩も譲らなかった。
+{DATE}、{PLACE}の{WALLS}は厳しい試練にさらされた。{SIDES}の{WARRIORS}たちに手加減はなかった。
+{DATE}、{PLACE}は息をひそめた。門の外では{SIDES}の{TROOPS}が戦っていた。
+{DATE}、攻城の角笛が{PLACE}に響き、{SIDES}の{WARRIORS}たちが{WALLS}の下で次々に倒れた。
+
+[raid.open]
+{DATE}、{RAIDERS}の一団が{PLACE}を襲い、{VICTIM}の畑と{PEASANTS}が災難に遭った。
+{DATE}、{PLACE}が襲撃を受け、その代償を払ったのは{VICTIM}の{PEASANTS}であった。
+{DATE}、{RAIDERS}の一団が{PLACE}で{VICTIM}の{PEASANTS}に襲いかかった。
+{DATE}、{RAIDERS}の一団が{PLACE}で{VICTIM}の領地を荒らし回った。
+{DATE}、{PLACE}に{RAIDERS}の一団が現れ、{VICTIM}の{PEASANTS}は散り散りに逃げた。
+{DATE}、恐怖が{PLACE}を襲った。{RAIDERS}の一団が{VICTIM}の{PEASANTS}に目をつけたのである。
+{DATE}、{PLACE}で{VICTIM}の{PEASANTS}が仕事に精を出していると、不意に{RAIDERS}の一団が現れた。
+{DATE}、{PLACE}に火の手が上がり、{RAIDERS}の一団が{VICTIM}の財産を我が物とした。
+{DATE}、{VICTIM}は{PLACE}で略奪に遭った。
+{DATE}、{RAIDERS}の一団が{PLACE}で、{VICTIM}の{PEASANTS}の荷をずいぶん軽くしてやった。
+
+[raid.open.plain]
+{DATE}、{RAIDERS}の一団が{PLACE}を襲った。
+{DATE}、略奪の災いが{PLACE}に降りかかった。
+{DATE}、{PLACE}が略奪に遭った。
+{DATE}、{PLACE}で{RAIDERS}の一団が目撃された。
+{DATE}、{RAIDERS}の一団が{PLACE}で畑を踏み荒らした。
+{DATE}、{RAIDERS}の一団が{PLACE}をうろついていた。市に来たのでないことは明らかであった。
+{DATE}、{RAIDERS}の一団が{PLACE}の平穏を破った。
+{DATE}、{PLACE}の{PEASANTS}は{RAIDERS}の一団を見るなり、道具を放り出して逃げた。
+{DATE}、{PLACE}に招かれざる客が訪れ、来たときより多くの荷を抱えて去った。
+{DATE}、{RAIDERS}の一団が{PLACE}を震え上がらせた。
+
+# ---- 規模 (三人以上)
+
+[size.skirmish]
+ほんの小競り合いで、加わった{WARRIORS}は{COUNT}人ほどであった。
+戦った{WARRIORS}は{COUNT}人ばかりにすぎない。
+規模は小さく、{WARRIORS}は全部で{COUNT}人であった。
+戦った者は少なく、せいぜい{COUNT}人の{WARRIORS}であった。
+すべて合わせても、{WARRIORS}は{COUNT}人を超えなかった。
+武器を交えた{WARRIORS}はおよそ{COUNT}人、それきりであった。
+ささやかな{FIGHT}で、{COUNT}人の{WARRIORS}は指を折って数えられた。
+書記が何度数え直しても、{WARRIORS}は{COUNT}人しかいなかった。
+居合わせたのはわずか{COUNT}人ほどであった。
+数人の揉め事のようなもので、{WARRIORS}は{COUNT}人いたかどうかである。
+
+[size.battle]
+およそ{COUNT}人の{WARRIORS}が戦場に立った。
+{COUNT}人近い{WARRIORS}がこの{FIGHT}に巻き込まれた。
+最も激しいときには、{COUNT}人の{WARRIORS}が戦っていた。
+この{FIGHT}は{COUNT}人ほどの{WARRIORS}を引き寄せた。
+およそ{COUNT}人の{WARRIORS}が、そこで命を懸けた。
+{FIERCE}{FIGHT}で、加わった{WARRIORS}はおよそ{COUNT}人であった。
+陣を敷いた{WARRIORS}は{COUNT}人ほどである。
+すべて合わせて、{COUNT}人ほどが戦った。
+書記の数えたところでは、戦った{WARRIORS}は{COUNT}人であった。
+前後{COUNT}人ほどの{WARRIORS}が戦いに加わった。
+
+[size.great]
+大きな{FIGHT}であった。たけなわには{COUNT}人の{WARRIORS}が戦場にいた。
+山場には{COUNT}人の{WARRIORS}が同時に戦っていた。
+この{FIGHT}の規模は大きく、{COUNT}人の{WARRIORS}が一斉に武器を取った。
+そこに集まったのは大軍で、{WARRIORS}は{COUNT}人を数えた。
+戦場は人で埋まった。その数、{COUNT}人である。
+{COUNT}人の{WARRIORS}が、戦場を端から端まで覆った。
+些細な事ではない。{COUNT}人の{WARRIORS}が一度に剣を抜いたのである。
+{FIGHT}は膨れ上がり、ついには{COUNT}人の{WARRIORS}をのみ込んだ。
+最も凄惨なときには、{COUNT}人の{WARRIORS}が数えられた。
+当時、これより大きな{FIGHT}は多くない。{WARRIORS}は{COUNT}人であった。
+
+[size.huge]
+これほどの光景を見た者はほとんどいない。{COUNT}人の{WARRIORS}が一度に組み合ったのである。
+この{FIGHT}の大きさは途方もなく、{COUNT}人の{WARRIORS}がともに戦った。
+{COUNT}人の{WARRIORS}がそこで戦った。これほどの数を覚えている者はいなかった。
+この地がこれほどの大軍を支えたことは、めったにない。{WARRIORS}は{COUNT}人であった。
+たけなわには、{COUNT}人の{WARRIORS}が{FIGHT}のなかで押し合っていた。
+伝説に語られるような大戦で、戦場には{COUNT}人の{WARRIORS}がいた。
+{COUNT}人の{WARRIORS}が野を踏みしめ、大地も震えた。
+これほど大勢が殺し合うために集まったことは、かつてなかった。{WARRIORS}は{COUNT}人である。
+この{FIGHT}は{COUNT}人の{WARRIORS}をのみ込んだ。
+当代随一の{FIGHT}で、{WARRIORS}は{COUNT}人、鴉さえ窮屈そうにしていた。
+
+[strength]
+数で勝るのは{MORE}で、{MORE_N}人対{FEWER_N}人であった。
+{MORE}は{MORE_N}人を送り出し、{FEWER}には{FEWER_N}人しかいなかった。
+{FEWER}は{FEWER_N}人で{MORE_N}人を相手にせねばならなかった。
+{MORE}には数の利があった。{MORE_N}人対{FEWER_N}人である。
+{FEWER}はわずか{FEWER_N}人で、{MORE}の{MORE_N}人を迎え撃った。
+分は{MORE}にあった。{MORE_N}人に対して{FEWER_N}人である。
+{MORE}は{MORE_N}人を率いてきたが、{FEWER}が出せたのは{FEWER_N}人だけであった。
+{FEWER}の{TROOPS}は心細いほど少なく、{FEWER_N}人で{MORE_N}人に立ち向かった。
+{MORE}が{MORE_N}人で押し寄せたとき、{FEWER}の手元には{FEWER_N}人しかいなかった。
+頭数では{MORE}が{FEWER}をはるかに上回っていた。{MORE_N}人対{FEWER_N}人である。
+
+# ---- そのときの天気
+
+[weather.fight.clear]
+太陽は何事もないかのように、この{FIGHT}を明るく照らしていた。
+死者の上の空は、最後まで青く澄んでいた。
+こんな所業に使うには惜しいほどの上天気であった。
+兜と剣が日の光にきらめいた。
+空気は澄み、叫び声は遠くまで届いた。
+この殺戮を隠してやろうという雲は、一つもなかった。
+光は申し分なく、見えなかったせいで外れた一撃など一つもなかった。
+明るい空の下では、どの一撃もはっきりと見えた。むごさもまた、はっきりと見えた。
+死ぬにはいい日だ、と古参兵たちは言った。
+空は美しく、{FIGHT}は醜かった。
+
+[weather.fight.clearnight]
+満天の星がこの{FIGHT}を見下ろしていた。
+月の光のなかで、刃ははじめ銀色に輝き、やがて黒く曇った。
+夜は澄みわたり、どの影にも敵が潜んでいるように見えた。
+星空の下、叫び声は野の果てまで届いた。
+月は死者を照らし、どの顔も恐ろしいほど白かった。
+松明の集まるところが、最も激しい戦いの場所であった。
+冷たい星々だけが証人であった。
+月の光が、兜と槍の上に静かに落ちていた。
+剣の音さえなければ、安らかな夜であった。
+これほど美しい夜に、これほど醜い仕事がなされた。
+
+[weather.fight.hotnight]
+夜になっても、暑さは誰一人容赦しなかった。
+生ぬるい闇は、土埃と血の匂いに満ちていた。
+夜は少しの涼しさも運んでこなかった。
+{WARRIORS}たちは闇のなかで、真昼と変わらぬ汗を流した。
+渇きは一晩中、誰をも苦しめた。
+熱く重い夜気が、戦場にのしかかっていた。
+石はまだ昼の熱を抱いていた。
+蒸し暑い闇のなか、誰もが一太刀ごとにあえいだ。
+その夜は、昼に劣らず無慈悲であった。
+星は熱気と土埃の向こうで、眠たげにまたたいていた。
+
+[weather.fight.cloudy]
+灰色の空が戦場に重くのしかかっていた。
+低く垂れた雲は、早くも喪に服しているかのようであった。
+鉛色の空の下で、{FIGHT}はいっそう陰惨に見えた。
+厚い雲は、最後まで一筋の切れ目も見せなかった。
+あたりは薄暗く、敵と味方の見分けもつきかねた。
+雲は初めから終わりまで、野の上を動かなかった。
+青ざめた光が死者の上に落ちた。
+空は灰色のまま、一言も発しなかった。
+雲が低く、鬨の声はことさら大きく響いた。
+空は灰色で、その日の仕事もまた灰色であった。
+
+[weather.fight.rain]
+雨が足元の土を泥に変えた。
+雨は兜を伝い、血と混じり合った。
+地面は滑り、多くの者がまず足を、次に命を失った。
+弓の弦は雨を吸って緩んだ。
+雨が畝のあいだの血を洗い流した。
+誰もが骨まで濡れたが、だからといって戦いは止まなかった。
+一歩ごとに、泥が長靴をつかんで放さなかった。
+戦いが続くあいだ、雨もまた降り続いた。
+盾は水を吸い、二倍も重くなった。
+雨は生者にも死者にも、分け隔てなく降った。
+
+[weather.fight.heavyrain]
+雨があまりに激しく、ほとんど手探りの戦いとなった。
+雨の幕が次々と野を渡っていった。
+どしゃ降りの下で、戦場は沼となった。
+雨音が負傷者の叫びをかき消した。
+天が桶をひっくり返すなか、兵たちは膝まで泥につかって戦った。
+この豪雨では、一歩一歩が命取りであった。
+蹄の跡にも傷口にも、水がたまった。
+戦いの終わらぬうちに、小川はもうあふれていた。
+旗は雨のなかで、雑巾のように垂れていた。
+豪雨は誰の肩も持たず、すべての者を打ちすえた。
+
+[weather.fight.storm]
+雷鳴が剣の音をかき消した。
+稲妻が走るたび、戦場は骨のように白く浮かんだ。
+嵐は、天もまた戦っているかのように吠えた。
+稲光の一つ一つが、新たな惨状を照らし出した。
+馬は雷に怯えて暴れ狂った。
+風と雨と雷が、いちどきに{WARRIORS}たちの上に降りかかった。
+嵐は前触れだと言う者もいたが、何の前触れかについては意見が分かれた。
+突風が旗と外套をさらっていった。
+すぐ近くに雷が落ち、しばし誰もが動きを止めた。
+空は{FIGHT}の上でうなり続けた。
+
+[weather.fight.fog]
+霧のなかでは、敵と味方の見分けがほとんどつかなかった。
+霧から人影が現れては、物も言わずに斬りかかった。
+濃い霧が、死にゆく者の声を包み込んだ。
+多くの剣が、ただ霧だけを斬った。
+弓兵たちは影に向かって矢を放つしかなかった。
+霧が戦場を隠し、見物に来た者は何も見られなかった。
+この霧のなかで、戦いの全貌を見た者は一人もいない。
+小さな群れが霧のなかではぐれ、それぞれに自分の戦いを戦った。
+すべてが済んだ後も、霧はいつまでも野を去らなかった。
+敵は灰色のなかから現れ、死者は灰色のなかへ去った。
+
+[weather.fight.snow]
+雪は戦場に降り続け、白い野は少しずつ赤く染まった。
+冷たい風のなか、吐く息が白く流れた。
+積もった雪が、剣の音さえ和らげた。
+真っ白な野は、足跡と血の跡で埋まった。
+死者が冷たくなるより先に、雪がその上を覆った。
+{WARRIORS}たちの手はかじかみ、武器を握るのもやっとであった。
+雪は、下で何が起きているかも知らぬげに舞っていた。
+雪の上では、倒れた者の姿が遠くからでも見えた。
+白い野は、この出来事を赤い字で書き留めた。
+寒さは鋼に劣らず、深く噛みついた。
+
+[weather.fight.blizzard]
+吹雪が誰の目をもふさいだ。
+風のうなりは{WARRIORS}たちの声よりも大きかった。
+雪が顔を打っても、戦いは続いた。
+{FIGHT}が終わらぬうちに、もう雪に埋もれた死者もいた。
+白い混乱のなかで、どちらが優勢か誰にもわからなかった。
+吹雪は敵に劣らず、確実に人を殺した。
+凍えた手は、槍を握ることもままならなかった。
+吹雪は隊列をまるごとのみ込んだ。
+力の半分は敵に、残る半分は寒さに費やされた。
+この天気に戦うなど正気の沙汰ではない。それでも戦いは行われた。
+
+[weather.fight.heat]
+暑さはすさまじく、鎧のなかで気を失う者が続出した。
+空は情け容赦なく燃えていた。
+汗が目に入り、{WARRIORS}たちは相手の姿さえろくに見えなかった。
+渇きが誰をも苦しめた。
+野の上で空気が揺らめいていた。
+鎧は触れられぬほど熱く焼けた。
+剣を一振りするたびに、息を整えねばならなかった。
+どの敵よりも手ごわいのは暑さであった。
+土埃と熱気が、生きている者の喉を締めつけた。
+戦場には、涼しい風の一吹きもなかった。
+
+[weather.fight.drought]
+ひび割れた地面から、土埃がもうもうと舞い上がった。
+足元の土は乾ききって裂けていた。
+土埃が、この{FIGHT}の大半を隠した。
+傷ついた者は水を求めたが、水はどこにもなかった。
+渇いた大地は、流れた血をたちまち飲み干した。
+日照りはすでに人々を追いつめており、それは戦いぶりにも表れた。
+一歩ごとに土埃が立った。
+骨のように乾いた戦場で、土埃が死者の上に降り積もった。
+剣を取らせたのは、半ばは憎しみ、半ばは渇きであった。
+焼けた大地は、死者を待ちかねていたかのようであった。
+
+[weather.fight.cold]
+刺すような寒さが手をかじかませた。
+吐く息が、煙のように凍てつく空気に浮かんだ。
+霜が地面を鉄のように固くしていた。
+この寒さのなか、傷ついた者は長くはもたなかった。
+地面は固く凍り、転ぶだけでもひどくこたえた。
+人々は勝つために、そして温まるために戦った。
+その日の寒さは、剣に劣らず容赦がなかった。
+凍った大地が、足の下で太鼓のように鳴った。
+ひげにも兜にも、白い霜が降りた。
+あまりの寒さに、死者はほどなく固くなった。
+
+[duration.short]
+{SOON}すべては終わった。
+この{FIGHT}は{SOON}幕を閉じた。
+{SOON}事は決した。
+{SOON}勝敗がついた。
+戦いは長くは続かなかった。
+素早く始まり、激しく戦い、素早く終わった。
+この{FIGHT}は、始まったかと思うともう終わっていた。
+いくらも打ち合わぬうちに、結果は明らかとなった。
+倒れるべき者は、{SOON}倒れていた。
+この{FIGHT}は干し草の火のように、たちまち燃え、たちまち消えた。
+
+[duration.long]
+この{FIGHT}は{LONG}続いた。
+{FIGHT}は{LONG}続き、ようやく形勢が見えてきた。
+剣の音は{LONG}鳴りやまなかった。
+人々は{LONG}戦い、それからやっと手を止めることを思い出した。
+誰も引こうとせず、戦いは{LONG}続いた。
+この{FIGHT}は{LONG}長引き、ついには誰もが疲れ果てた。
+長く{FIERCE}{FIGHT}であった。
+勝利の女神は{LONG}、誰に微笑むか決めかねていた。
+戦いが{LONG}続いた後、地面は死者で覆われていた。
+戦いは{LONG}続き、最後の最後まで結果は誰にも読めなかった。
+
+# ---- 勝敗
+
+[outcome.win]
+{WINNER}が{WON}。{LOSER}は{LOST_HI}人{TYPE_CLAUSE}を失い、勝った側の損失は{LOST_LO}人にとどまった。
+この日は{WINNER}のものであった。{LOSER}は{LOST_HI}人{TYPE_CLAUSE}を失い、勝者が失ったのは{LOST_LO}人だけである。
+{LOSER}の末路は哀れであった。死者は{LOST_HI}人{TYPE_CLAUSE}、対する{WINNER}側は{LOST_LO}人である。
+{WINNER}は{LOST_LO}人の命と引き換えに{WON}。{LOSER}が払ったのは{LOST_HI}人の命{TYPE_CLAUSE}である。
+{LOSER}は{SUFFERED}。死者は{LOST_HI}人{TYPE_CLAUSE}、{WINNER}が葬ったのは{LOST_LO}人である。
+勝利は{WINNER}に微笑んだ。{LOSER}側は{LOST_HI}人の亡骸{TYPE_CLAUSE}を運び、勝った側は{LOST_LO}人を運んだ。
+土埃が収まると、{LOSER}からは{LOST_HI}人{TYPE_CLAUSE}が、{WINNER}からは{LOST_LO}人だけが欠けていた。
+{WINNER}は{LOST_LO}人の命で勝利を買った。{LOSER}の{LOST_HI}人{TYPE_CLAUSE}は、何も買えずに死んだ。
+{LOSER}は{YIELDED}。後には{LOST_HI}人の死者{TYPE_CLAUSE}が残された。{WINNER}の死者は{LOST_LO}人である。
+{WINNER}にとっては{VICTORY}勝利であった。{LOSER}の死者は{LOST_HI}人{TYPE_CLAUSE}、自らの死者は{LOST_LO}人である。
+
+[outcome.win.noloss]
+{WINNER}は一人も失わずに{WON}。{LOSER}が戦場に残した死者は{LOST_HI}人{TYPE_CLAUSE}である。
+{WINNER}は無傷で、{LOSER}は{LOST_HI}人{TYPE_CLAUSE}を失った。
+{WINNER}側に倒れた者はなく、{LOSER}側では{LOST_HI}人{TYPE_CLAUSE}が死んだ。
+{WINNER}にとっては非の打ちどころのない勝利であった。{LOSER}の死者は{LOST_HI}人{TYPE_CLAUSE}、自らは一人も失わなかった。
+{LOSER}はここで{LOST_HI}人{TYPE_CLAUSE}を失い、{WINNER}は一人として失わなかった。
+{WINNER}は{WON}。墓掘りの出番はなかった。{LOSER}のほうには、葬るべき者が{LOST_HI}人{TYPE_CLAUSE}いた。
+{LOSER}は{SUFFERED}。{LOST_HI}人{TYPE_CLAUSE}が死に、敵の命は一つも奪えなかった。
+{LOSER}にとっては災厄であった。{LOST_HI}人{TYPE_CLAUSE}が死に、{WINNER}はかすり傷一つ負わなかった。
+{WINNER}は一人も欠けずに引き揚げた。{LOSER}は{YIELDED}。残された死者は{LOST_HI}人{TYPE_CLAUSE}である。
+死者はすべて{LOSER}の者であった。その数、{LOST_HI}人{TYPE_CLAUSE}。
+
+[outcome.even]
+勝者を名乗れる者はなく、残るは死者を数えることだけであった。{LOSSES}である。
+この{FIERCE}{FIGHT}に勝者はいなかった。死者は{LOSSES}である。
+誰も勝たず、誰もが代償を払った。{LOSSES}である。
+{FIGHT}が終わったとき勝者はなく、死者ばかりが残った。{LOSSES}である。
+流された血の量に、さしたる違いはなかった。倒れたのは{LOSSES}である。
+土埃が収まり、死者を前にして、勝利を口にする者はいなかった。{LOSSES}である。
+この日の勝負はつかず、勘定は血で払われた。{LOSSES}である。
+栄誉は等しく分けられ、墓もまた等しく分けられた。{LOSSES}である。
+誰も退かず、それぞれが自らの死者を葬った。{LOSSES}である。
+誰もが勝ったと言い張り、誰もが死者を悼んだ。{LOSSES}である。
+
+[outcome.none]
+命を落とした者は一人もいなかった。
+後で数えてみると、驚いたことに死者は一人もいなかった。
+どの聖人のおかげか、死んだ者はいなかった。
+それぞれに引き揚げたが、欠けた者は一人もいなかった。
+これほどの騒ぎにもかかわらず、倒れた者はなかった。
+珍しいことに、この戦いは一つの命も求めなかった。
+この{FIGHT}が終わったとき、墓掘りは手ぶらで帰った。
+その日、天は誰に対しても慈悲深かった。
+掘るべき墓はなく、司祭は弔いの言葉を節約できた。
+この{FIGHT}に足を踏み入れた者は、皆生きて出てきた。
+
+[outcome.single]
+{SIDE}はここで{LOST_HI}人{TYPE_CLAUSE}を失った。
+{SIDE}が後で数えると、死者は{LOST_HI}人{TYPE_CLAUSE}であった。
+この戦いで{SIDE}は{LOST_HI}人の命{TYPE_CLAUSE}を失った。
+点呼のとき、{SIDE}側では{LOST_HI}人{TYPE_CLAUSE}の返事がなかった。
+{SIDE}は{LOST_HI}人{TYPE_CLAUSE}を葬った。
+{SIDE}はそのために{LOST_HI}人の命{TYPE_CLAUSE}を払った。
+{SIDE}の損失は死者{LOST_HI}人{TYPE_CLAUSE}である。
+{SIDE}側では{LOST_HI}人{TYPE_CLAUSE}が二度と家に帰らなかった。
+{SIDE}は{LOST_HI}人の死者{TYPE_CLAUSE}を悼んだ。
+{SIDE}は{LOST_HI}人分の墓を掘らねばならなかった。
+
+# ---- 武勲 ({KILLS}は二以上)
+
+[top]
+{SIDE}側で{UNIT}に勝る者はなく、その前に倒れた敵は{KILLS}人を数えた。
+{UNIT}は{KILLS}人の敵を{SLEW}。{SIDE}側では随一の働きである。
+{SIDE}の{WARRIORS}たちの先頭に立ったのは{UNIT}で、{KILLS}人の敵を{SLEW}。
+{UNIT}は{SIDE}のために{KILLS}人の敵を{SLEW}。その日、これを上回る者はいなかった。
+{SIDE}の{WARRIORS}のうち、{UNIT}に並ぶ者はなかった。倒した敵は、きっかり{KILLS}人である。
+その日の一番手柄は誰かと問われれば、{SIDE}側では{UNIT}である。倒した敵は{KILLS}人にのぼる。
+{SIDE}の{TROOPS}のなかで最も目覚ましかったのは{UNIT}で、{KILLS}人の敵を{SLEW}。
+{KILLS}人の敵が{UNIT}の前に倒れ、その手柄は{SIDE}のものとなった。
+{SIDE}側では{UNIT}が真っ先に敵中へ斬り込み、{KILLS}人を{SLEW}。
+{UNIT}は戦場の悪夢となり、{SIDE}のために{KILLS}人の敵を{SLEW}。
+
+[top.one]
+{SIDE}が祝える手柄はただ一つ、{UNIT}のものであった。
+{UNIT}が{SIDE}のために敵を一人{SLEW}。それがすべてである。
+{SIDE}が自慢できる敵の首は一つきり、{UNIT}の手柄である。
+{SIDE}の手にかかって倒れた敵は一人だけで、{UNIT}の仕事であった。
+その日{SIDE}が奪った命は一つ、手を下したのは{UNIT}である。
+{SIDE}のためにただ一度、とどめの一撃を決めたのは{UNIT}であった。
+{SIDE}のただ一つの戦果には、{UNIT}の名が記されている。
+{UNIT}は敵を一人{SLEW}。{SIDE}側にそれ以上の働きをした者はいなかった。
+一人の敵が{UNIT}の前に倒れ、{SIDE}のその日の収穫はそれで終わった。
+{UNIT}が相手を一人{SLEW}ほかには、{SIDE}に祝うべきことは何もなかった。
+
+[hero.one]
+{UNIT}もそこで戦っていた。{KNOWN}{LEGEND}である。
+{UNIT}もこの戦いに加わっていた。その頃すでに{LEGEND}と呼ばれていた。
+栄光もまたその場に居合わせた。{UNIT}がそこにいたのである。
+{WARRIORS}たちのなかに、{KNOWN}{LEGEND}、{UNIT}の姿があった。
+{KNOWN}{LEGEND}、{UNIT}も、その日は陣中にあった。
+最も激しい乱戦のなかに、人々は{UNIT}の姿を見た。{KNOWN}{LEGEND}である。
+{UNIT}もその場にいた。その名は、もう歌に歌われていた。
+{UNIT}もこの戦いを戦い、生き延びて次の戦いへと向かった。
+そこで{UNIT}を見た者がいる。その名を国中に知られた{LEGEND}である。
+ある{LEGEND}も力を貸した。{UNIT}である。
+
+[hero.one.dead]
+{UNIT}もそこで戦ったが、戦の終わりを見ることはなかった。
+{UNIT}もこの戦いを戦った。死神は別の場所で待っていた。
+戦った者のなかに{UNIT}がいた。死神が訪ねてくるのは、まだ先のことである。
+{UNIT}もそこにいた。この{LEGEND}も、ついに戦を生き延びることはなかった。
+{UNIT}はそこで戦っていた。残された日々が少ないことも知らずに。
+人々はそこで{UNIT}の姿も見た。その時はまだ来ていなかった。
+{UNIT}もこの戦いに加わっていた。今は土の下に眠っている。
+{UNIT}もそこで戦った。まだ意気盛んな頃のことである。
+{UNIT}も陣中にあった。この{LEGEND}の最期は、もう遠くなかった。
+{UNIT}は{WARRIORS}たちと肩を並べて戦った。戦はこのときばかりは、その命を見逃した。
+
+[hero.many]
+陣中には{HEROES}の姿があった。いずれ劣らぬ{LEGEND}である。
+名だたる者がそろった。{HEROES}である。
+栄光もまたその場に居合わせた。人々はそこに{HEROES}を見た。
+{WARRIORS}たちのなかに{HEROES}の姿があった。いずれも国中に知られた{LEGEND}である。
+そこでの{HEROES}の働きを、吟遊詩人は今も歌っている。
+戦場は{HEROES}の腕前を目の当たりにした。いずれも当代の{LEGEND}である。
+最も激しい乱戦のなかに、人々は{HEROES}の姿を見た。
+{HEROES}の名は戦場に響き、やがて歌となった。
+その日、{LEGEND}には事欠かなかった。年代記は{HEROES}の名を挙げている。
+そこで戦った{LEGEND}は一人ではない。{HEROES}の姿が認められている。
+
+[fallen.here]
+{UNIT}は{KILLS_PHRASE}ここで{FELL}{CAUSE_CLAUSE}。
+{SIDE}はここで、{KILLS_PHRASE:連}{LEGEND}、{UNIT}を失った{CAUSE_CLAUSE}。
+死者のなかには、{KILLS_PHRASE:連}{LEGEND}、{UNIT}がいた{CAUSE_CLAUSE}。
+{UNIT}がそこから戻ることは二度となかった{CAUSE_CLAUSE}。
+{UNIT}はこの日{FELL}{CAUSE_CLAUSE}。
+ここで{SIDE}のために一人の{LEGEND}が{FELL}。{UNIT}である{CAUSE_CLAUSE}。
+{SIDE}は{UNIT}を悼んだ。{KILLS_PHRASE:連}{LEGEND}であった{CAUSE_CLAUSE}。
+{KNOWN}{LEGEND}、{UNIT}はこの{FIGHT}で{FELL}{CAUSE_CLAUSE}。
+この{FIGHT}は{UNIT}の命を奪い、{SIDE}は{LEGEND}を一人失った{CAUSE_CLAUSE}。
+{UNIT}が生きて戦場を離れることはなかった{CAUSE_CLAUSE}。
+
+# ---- 集落
+
+[founded]
+{DATE}、{SIDE}は{PLACE}に{A_SETTLEMENT}を{RAISED}。
+{DATE}、{SIDE}に仕える{SETTLERS}たちが{PLACE}に{A_SETTLEMENT}を{RAISED}。
+{DATE}、{PLACE}に忽然と{A_SETTLEMENT}が現れた。主は{SIDE}である。
+{DATE}、{SIDE}に仕える{SETTLERS}たちが{PLACE}にやって来て、ほどなく{A_SETTLEMENT}を{RAISED}。
+{DATE}、{SIDE}は{PLACE}に土地を囲い、{A_SETTLEMENT}を{RAISED}。
+{DATE}、{SIDE}に仕える{SETTLERS}たちが{PLACE}に腰を据え、{A_SETTLEMENT}を{RAISED}。
+{DATE}、{SIDE}は{PLACE}に、{A_SETTLEMENT}の最初の礎石を据えた。
+{DATE}、{SIDE}は{PLACE}に根を下ろし、{A_SETTLEMENT}を{RAISED}。
+{DATE}、{SIDE}の名のもとに{SETTLERS}たちが訪れ、{PLACE}に{A_SETTLEMENT}を{RAISED}。
+{DATE}、{PLACE}に初めてかまどの煙が上がった。{SIDE}が{A_SETTLEMENT}を{RAISED}のである。
+
+[destroyed]
+{DATE}、{PLACE}にあった{OWNER}の{SETTLEMENT}が{RAZED}。
+{DATE}、{OWNER}の{SETTLEMENT}は{PLACE}で敵の手に落ちて滅びた。
+{DATE}、{OWNER}は{PLACE}で{SETTLEMENT}を失い、運べる物はことごとく運び去られた。
+{DATE}、{PLACE}に黒煙が上がった。{OWNER}の{SETTLEMENT}が{RAZED}のである。
+{DATE}、{PLACE}に終わりの日が訪れ、{OWNER}の{SETTLEMENT}は地上から消えた。
+{DATE}、{PLACE}の{SETTLEMENT}が{RAZED}。{OWNER}の嘆きは深かった。
+{DATE}、炎が{PLACE}で{OWNER}の{SETTLEMENT}をのみ込んだ。
+{DATE}、{PLACE}での{OWNER}の良き日々は終わった。{SETTLEMENT}が{RAZED}のである。
+{DATE}、{PLACE}にあった{OWNER}の{SETTLEMENT}は、廃墟を残すのみとなった。
+{DATE}、{OWNER}は{PLACE}で{SETTLEMENT}が崩れ落ちるのを見た。長年の苦労は水の泡となった。
+
+[destroyed.by]
+{DATE}、{PLACE}にあった{OWNER}の{SETTLEMENT}が、{RAZERS}によって{RAZED}。
+{DATE}、{OWNER}は{PLACE}で{SETTLEMENT}を失った。{RAZERS}によって{RAZED}のである。
+{DATE}、{PLACE}に黒煙が上がった。{OWNER}の{SETTLEMENT}が{RAZERS}によって{RAZED}のである。
+{DATE}、{PLACE}の{SETTLEMENT}が{RAZERS}によって{RAZED}。{OWNER}の嘆きは深かった。
+{DATE}、{PLACE}での{OWNER}の良き日々は終わった。{SETTLEMENT}が{RAZERS}によって{RAZED}のである。
+{DATE}、{PLACE}に火の手が上がり、{OWNER}の{SETTLEMENT}は{RAZERS}によって{RAZED}。
+{DATE}、{OWNER}の{SETTLEMENT}は{PLACE}から姿を消した。{RAZERS}によって{RAZED}のである。
+{DATE}、{PLACE}にあった{OWNER}の{SETTLEMENT}は廃墟と化した。{RAZERS}の仕業である。
+{DATE}、{OWNER}の目の前で、{PLACE}の{SETTLEMENT}が{RAZERS}によって{RAZED}。
+{DATE}、災いが{PLACE}で{OWNER}を見舞った。{SETTLEMENT}が{RAZERS}によって{RAZED}のである。
+
+[destroyed.fight]
+むろん、その前にはひと戦あった。
+周りでは少なからぬ血が流れた。
+守る者たちは、命を安売りしなかった。
+戦いは最後の息が尽きるまで続いた。
+多くの者がその周りで戦い、その周りで死んだ。
+そのために{FIERCE}{FIGHT}が行われた。
+終わりが来るまでに、路地という路地が戦場となった。
+この陥落は、血で贖われたものであった。
+それは実に{FIERCE}{FIGHT}であった。
+{FIERCE}{FIGHT}の果ての結末である。
+
+# ---- 戦場の外での英雄の死
+
+[fallen.away]
+{DATE}、死神は戦場から遠く離れた{PLACE}で{UNIT}を見つけ、{SIDE}は{LEGEND}を一人失った{CAUSE_CLAUSE}。
+{DATE}、{SIDE}は{PLACE}で、{KILLS_PHRASE:連}{LEGEND}、{UNIT}を失った{CAUSE_CLAUSE}。
+{DATE}、{NEWS_CAME}。{UNIT}はもうこの世にいない、と{CAUSE_CLAUSE}。
+{DATE}、{SIDE}の{LEGEND}、{UNIT}が{PLACE}で{FELL}{CAUSE_CLAUSE}。
+{DATE}、{UNIT}が{PLACE}で{FELL}{CAUSE_CLAUSE}。
+{DATE}、{SIDE}は{PLACE}で、{KNOWN}{LEGEND}、{UNIT}に別れを告げた{CAUSE_CLAUSE}。
+{DATE}、{UNIT}は{PLACE}で、{SIDE}の兵が一人もそばにいないまま{FELL}{CAUSE_CLAUSE}。
+{DATE}、{SIDE}は半旗を掲げた。{UNIT}がこの世を去ったのである{CAUSE_CLAUSE}。
+{DATE}、一人の{LEGEND}が{PLACE}で{FELL}。{UNIT}である{CAUSE_CLAUSE}。
+{DATE}、死神が{PLACE}で{UNIT}を連れ去った。太鼓も角笛もなく、見届けた者もいなかった{CAUSE_CLAUSE}。
+{DATE}、{NEWS_CAME}。{SIDE}は聞いて言葉を失った。{UNIT}が{PLACE}で{FELL}のである{CAUSE_CLAUSE}。
+
+[fallen.songs]
+{SONGS}は、{KILLS_PHRASE:連}{LEGEND}、{UNIT}のことを{REMEMBER}。
+{UNIT}は、{KILLS_PHRASE:連}{LEGEND}として後の世に記憶された。
+{SONGS}は{UNIT}の名を{REMEMBER}。
+{SIDE}が{UNIT}を忘れることはないだろう。
+{UNIT}は地上に名を残し、地下に{N_FOES}を残した。
+{UNIT}は倒れる前に、{N_FOES}を打ち負かしていた。
+{UNIT}は一足先に、{N_FOES}を闇の彼方へ送り出していた。
+人々は長いあいだ、炉端で{UNIT}の武勲を語り合った。
+{UNIT}の名は、{SIDE}のもとで長く語り継がれた。
+戦から幾年を経ても、{SONGS}は{UNIT}のことを{REMEMBER}。
+
+[fallen.unknown]
+{DATE}、一人の{LEGEND}が{PLACE}で{FELL}。
+{DATE}、この世は{PLACE}で一人の{LEGEND}を失った。
+{DATE}、ある{LEGEND}の命の灯が{PLACE}で消えた。
+{DATE}、死神が{PLACE}を訪れ、一人の{LEGEND}を連れ去った。
+{DATE}、{KNOWN}{LEGEND}が{PLACE}で{FELL}。
+{DATE}、ある{LEGEND}が{PLACE}で最後の息を引き取った。
+{DATE}、{NEWS_CAME}。ある{LEGEND}がこの世を去った、と。
+{DATE}、人々は{PLACE}で一人の{LEGEND}を葬った。
+{DATE}、運命は{PLACE}で一人の{LEGEND}を召し上げた。
+{DATE}、ある{LEGEND}が{PLACE}に自らの墓を見つけた。
