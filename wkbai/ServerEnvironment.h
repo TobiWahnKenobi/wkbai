@@ -413,6 +413,13 @@ private:
 	// yet, drawn when this one ends, as the classic weather is). The clients are sent it, for the high
 	// veils that come ahead of rain (the user, 2026-12-30: "that's ok"). Saved ("nextweather").
 	int nextWeather = -1;
+	// the season it was drawn for (saved with it): when the season turns before the spell ends, it is
+	// drawn again from the new season's chain, or a season's first spell would still be the old season's
+	// (the monsoon's wet season began dry, 2026-12-31)
+	int nextWeatherSeason = -1;
+	// the climate's weights and chain for a season (the lobby's weather types, the severity, the kinds
+	// of fog); returns the weights' sum
+	float climateChain(int season, float weights[WEATHER_COUNT], float P[WEATHER_COUNT][WEATHER_COUNT]) const;
 	int resolvedYear = -1;
 	// the climate's weights for a season (classic: the game's own table)
 	const float* weightsFor(int season) const;
