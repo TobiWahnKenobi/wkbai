@@ -1,7 +1,7 @@
 ---
 title: Mapa da campanha
 order: 45
-translation-of: 08dcd4922331
+translation-of: d4f9b96c63b4
 ---
 
 # Mapa da campanha <!-- #campaign-map -->
@@ -22,6 +22,10 @@ O mapa das 22 províncias da campanha Fazedor de reis, com um painel ao lado. Es
 - **O progresso:** quantas províncias da campanha você tem (são 22 na Fazedor de reis) e a comida, os materiais e o ouro que leva para a próxima província.
 - **A província** sob o mouse, ou a escolhida: o nome, se você já a conquistou, quantos generais da IA a defendem e de quais níveis, o que você recebe se a conquistar e a história dela.
 - **O fim:** em uma campanha ramificada, quando a forma como você venceu a última província não leva a mais nenhum lugar, o painel diz que a campanha chegou ao fim ([campanhas ramificadas](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+
+## Começar em pausa <!-- #start-paused -->
+
+A opção acima de Iniciar, desligada de início. Ligada: a província espera depois de carregar até você pressionar a tecla de pausa (P); assim, você pode olhar em volta e dar as primeiras ordens com calma. O curto nível cinematográfico de uma província não fica em pausa. É a mesma opção da sala de escaramuça; veja [Começar em pausa](skirmish/settings.md#start-paused).
 
 ## Iniciar <!-- #start -->
 

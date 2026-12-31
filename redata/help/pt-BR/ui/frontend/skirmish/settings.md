@@ -1,7 +1,7 @@
 ---
 title: Aba Configurações
 order: 20
-translation-of: a39cbfdce336
+translation-of: 45b08a32f763
 ---
 
 # Aba Configurações <!-- #settings-tab -->
@@ -66,6 +66,12 @@ Só no Valhalla: quantas bandeiras são colocadas no mapa para serem disputadas.
 ## Equipes juntas <!-- #team-placement -->
 
 Com equipes escolhidas na aba Jogadores, os companheiros de equipe começam em posições vizinhas ao redor do mapa, e não onde a lista os colocou. Cada jogador mantém a sua cor. Desligado de início.
+
+## Começar em pausa <!-- #start-paused -->
+
+Do próprio wkbai, desligado de início, só para um jogador. Ligado: uma partida nova espera depois de carregar, e a tela mostra “A partida está em pausa. Pressione P para começar.” (com a sua própria [tecla de pausa](../../../controls/keys.md#game), se você a mudou). Até você pressionar a tecla, nada acontece: a IA, as unidades, os recursos, o tempo e o relógio ficam parados. Enquanto isso, você pode olhar em volta, e as ordens que der serão cumpridas assim que a partida começar.
+
+É uma única opção para as escaramuças e a [campanha](../campaign-map.md#start-paused); ela fica salva na hora para todas as partidas seguintes, e Reiniciar nível também volta a esperar. Jogos salvos, gravações e tutoriais começam como sempre.
 
 ## Peça do rei <!-- #king-piece -->
 
