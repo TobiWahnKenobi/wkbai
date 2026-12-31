@@ -8811,13 +8811,13 @@ msgstr "проект в water.json рассчитан на {w} x {h} клето�
 #, machine
 msgctxt "mapc.waterway"
 msgid "water: waterway {way}"
-msgstr "вода: водоток {way}"
+msgstr "вода: русло {way}"
 
 #: wkbai/HostText.cpp
 #, machine
 msgctxt "mapc.waterway-by"
 msgid "water: waterway {way} ({name})"
-msgstr "вода: водоток {way} ({name})"
+msgstr "вода: русло {way} ({name})"
 
 #: wkbai/HostText.cpp
 #, machine
