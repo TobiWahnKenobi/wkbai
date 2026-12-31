@@ -373,9 +373,9 @@ static bool IsNewLevel(std::string_view levelName)
 		|| StrCICompare(levelName.substr(dotPosition + 1), "wkbai") == 0);
 }
 
-bool QuickSkirmishMenu::StartsPaused(std::string_view levelName, bool singlePlayer)
+bool QuickSkirmishMenu::StartsPaused(bool singlePlayer)
 {
-	return singlePlayer && IsNewLevel(levelName) && !IsTutorial(levelName) && g_settings.value("startPaused", false);
+	return singlePlayer && g_settings.value("startPaused", false);
 }
 
 bool QuickSkirmishMenu::IsTutorial(std::string_view levelName)

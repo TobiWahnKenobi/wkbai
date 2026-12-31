@@ -1,7 +1,7 @@
 ---
 title: 录像控制
 order: 100
-translation-of: 6096666dc6a9
+translation-of: 457ac40b6cd2
 ---
 
 # 录像控制 <!-- #replay-controls -->
@@ -14,7 +14,7 @@ translation-of: 6096666dc6a9
 
 从左到右：
 
-- **播放 / 暂停**（**P**）。
+- **播放 / 暂停**（**P**）。也用来开始[开局暂停](../frontend/load.md#start-paused)的录像。
 - **速度** 0.5x、1x、2x、4x、8x 和 16x；当前速度会亮起。用**小键盘 +** 和**小键盘 −** 逐级调整。
 - **“>> 1:00”** 向前跳一分钟。
 - **日志**打开[事件日志](#the-event-log)（**L**）。

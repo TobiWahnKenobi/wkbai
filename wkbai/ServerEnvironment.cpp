@@ -1251,10 +1251,13 @@ void ServerEnvironment::sendTideOff(Server& server)
 
 void ServerEnvironment::sendStart(Server& server)
 {
-	if (started || !enabled()) {
-		send(server);
+	// a save game: its own day, weather, wind and tide
+	if (started)
+		sendPending(server);
+	if (!enabled())
+		send(server); // (the game's sky)
+	if (started || !enabled())
 		return;
-	}
 	const EnvironmentSettings settingsBefore = settings;
 	const EnvironmentState stateBefore = state;
 	const float now = server.timeManager.currentTime;

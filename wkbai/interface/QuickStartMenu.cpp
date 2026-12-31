@@ -1234,10 +1234,11 @@ void QuickStartMenu::launchGame()
 				server->waitForLoads();
 			else if (!server->lockNet)
 				server->localLoadPending = false;
-			// "Start paused": a new skirmish or mission waits for the player (not a campaign's
-			// cinematic level, which plays by itself; test runs: with the benchmark's "startPaused")
-			if (replay.empty() && !editLevel && !campaignCinematic && !BenchmarkPaused() && !PlayerBenchmark::Active()
-				&& QuickSkirmishMenu::StartsPaused(savegames.at(savselected), modeChosen == MODE_SINGLEPLAYER)
+			// "Start paused": every single-player game waits for the player, a save game and a replay
+			// too (not a campaign's cinematic level, which plays by itself, nor the map editor;
+			// test runs: with the benchmark's "startPaused")
+			if (!editLevel && !campaignCinematic && !BenchmarkPaused() && !PlayerBenchmark::Active()
+				&& QuickSkirmishMenu::StartsPaused(modeChosen == MODE_SINGLEPLAYER)
 				&& (!BenchmarkEnabled() || g_settings.value("benchmark", nlohmann::json::object()).value("startPaused", false)))
 				server->holdStart();
 			// a save game doesn't start its level (startLevel), which puts the cameras: put each

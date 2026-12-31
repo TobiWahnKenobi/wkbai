@@ -675,6 +675,7 @@ Screens.tutorial = {
 		title(T("FRONT_END_TUTORIAL_TITLE"))
 		-- the original's places (of 640 x 480): the buttons from 130 to 290, Back at 370
 		buttonColumn(TutorialItems, Y(292), Y(652))
+		FE_StartPausedSwitch(X(960 - 101.5), Y(735), L(44))
 		if button(T("FRONT_END_BUTTON_BACK"), X(960 - 101.5), Y(832), L(203), L(38)) then pop() end
 	end,
 }
@@ -926,6 +927,7 @@ Screens.load = {
 			end)
 		end
 		if button(T("FRONT_END_BUTTON_BACK"), X(1045), Y(1022), L(141), L(24)) then pop() end
+		FE_StartPausedSwitch(X(1240), Y(1014), L(40))
 		mouse.blocked = blocked
 
 		-- the rename dialog: the recording's own name (its folder stays as it is)
@@ -1555,8 +1557,9 @@ local function roundButton(x, y, size, on, enabled, help, label)
 	return hot and mouse.released
 end
 
--- "Start paused", in the skirmish lobby and on the campaign map: a new game waits, once loaded,
--- until the player unpauses it. Single player only (global: this file is at Lua's 200 locals)
+-- "Start paused", in the skirmish lobby, on the campaign map, the Tutorial and the Load Game
+-- screen: one switch for every single-player game, a save game and a replay too. The game waits,
+-- once loaded, until the player unpauses it (global: this file is at Lua's 200 locals)
 function FE_StartPausedSwitch(x, y, size)
 	local on, label = getStartPaused(), tr("fe.start-paused", "Start paused")
 	if roundButton(x, y, size, on, true, FE_Help.idsFor(nil, "startPaused"), label) then setStartPaused(not on) end
