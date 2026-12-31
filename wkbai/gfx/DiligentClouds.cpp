@@ -86,6 +86,16 @@ cbuffer CloudBuffer
 	// 25 degrees to the right of the low one and faster; how far a low cloud leans downwind (zw,
 	// units a unit of height over its base)
 	float4 CloudAloft;
+	// the clouds' layers (the user, 2026-12-26: all clouds at one height): x how far the kinds of cloud
+	// with low tops, the flocks, are lifted off the common base (a share of the layer's thickness:
+	// CloudDensity, a second level of cloud inside the layer); y the middle layer's height (the
+	// altocumulus': 800, lower as a sheet closes ahead of rain); z the grey middle sheet ahead of rain
+	// (altostratus, 0-1: HighClouds); w: 1 the clouds are drawn for a camera above them too
+	// (RenderSettings::cloudsFromAbove)
+	float4 CloudLayers;
+	// the scene's depth to a distance (PS_CloudsOver: where the land ends the clouds' march): the
+	// projection's m33 and m43
+	float4 CloudView;
 };
 // how far the low clouds have drifted (world units, x and z): (6, 2) a second without the lobby's
 // wind (Wind.h), else along it by its mean speed (UpdateCloudBuffer)
@@ -918,7 +928,7 @@ void CreateCloudResources(DiligentGfx* gfx)
 
 	BufferDesc cb;
 	cb.Name = "Clouds";
-	cb.Size = 448;
+	cb.Size = 480;
 	cb.BindFlags = BIND_UNIFORM_BUFFER;
 	cb.Usage = USAGE_DEFAULT; // written with UpdateBuffer, kept between frames (the sky draws first)
 	const std::vector<float> zeros(cb.Size / 4, 0.0f); // off until the scene renderer writes it
@@ -1060,6 +1070,10 @@ const CloudPreset g_cloudPresets[CLOUD_WEATHER_COUNT] = {
 };
 
 static float s_cloudBanks = 1.0f; // the cover's unevenness now (LightRegion.w)
+static float s_veils = 0.0f; // the veils ahead of the next weather now (EnvironmentView::veils, eased)
+// the air behind a rain or a snow (the weather's course, its end): 1 as the dry weather's front sets
+// out, gone over three minutes of the game; the cumulus that follow stand taller for it
+static float s_afterRain = 0.0f;
 static bool stormTestAnywhere = false; // (WKBAI_STORM_LIFE's growing 2)
 // the way a weather front comes: the wind's (Wind.h) as it was when the front set out (a veering
 // wind doesn't swing a front already on its way)
@@ -1164,6 +1178,13 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			}
 		}
 		else if (kind != env.cloudKindNow) { // a new weather: a front
+			{
+				const auto fell = [](int k) { return k == WEATHER_RAIN || k == WEATHER_HEAVY_RAIN || k == WEATHER_SNOW || k == WEATHER_BLIZZARD || k == WEATHER_SLEET || k == WEATHER_THUNDERSTORM; };
+				if (fell(env.cloudKindNow) && !fell(kind) && !CloudOld(19))
+					s_afterRain = 1.0f;
+				else if (fell(kind))
+					s_afterRain = 0.0f;
+			}
 			memcpy(from, at, sizeof(CloudPreset));
 			memcpy(to, tgt, sizeof(CloudPreset));
 			env.cloudKindNow = kind;
@@ -1180,6 +1201,12 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		{
 			const float banks = env.cloudWeatherKind >= 0 ? g_environment.weatherBanks : 1.0f;
 			s_cloudBanks = firstWeather ? banks : s_cloudBanks + (banks - s_cloudBanks) * (1.0f - std::exp(-dt / 15.0f));
+			// and the veils ahead of the next weather: they come over minutes by themselves; eased for
+			// the debug panel's value and for their end (the weather they came ahead of arrives as a
+			// front below them: gone at once, the sky cleared for a moment before the rain's deck closed)
+			s_afterRain = std::max(0.0f, s_afterRain - gameDt / 180.0f);
+			const float veils = env.cloudWeatherKind >= 0 && !CloudOld(19) ? g_environment.veils : 0.0f;
+			s_veils = firstWeather ? veils : s_veils + (veils - s_veils) * (1.0f - std::exp(-dt / 12.0f));
 		}
 		float tCam = 1;
 		if (env.frontActive) {
@@ -1283,6 +1310,9 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 			if (p->storm < 0.5f) {
 				p->thickness *= 1.0f + 0.8f * hs;
 				p->thickness *= 1.0f + (g_environment.cloudGrowth - 1.0f) * byHour;
+				// (behind a rain the heaps tall and broken in the unstable air: the new weather's only)
+				if (p == &preset)
+					p->thickness *= 1.0f + 0.35f * s_afterRain * heaps;
 			}
 			p->base -= 80.0f * hs;
 			p->base += (g_environment.cloudBase - p->base) * byAir;
@@ -1439,8 +1469,23 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.cloudMapCentre[0] = camera.position.x + camera.direction.normal().x * 400.0f + sun.x * reach - (float)s_cloudDrift[0];
 		env.cloudMapCentre[1] = camera.position.z + camera.direction.normal().z * 400.0f + sun.z * reach - (float)s_cloudDrift[1];
 	}
+	// The weather's course in the high clouds (a warm front's: the cirrus thickens, then a middle sheet
+	// closes under it and lowers, then the rain's deck comes as the front): the first half of the veils
+	// brings the cirrus whatever the sky's own was, the second the altocumulus as a closed sheet, lower,
+	// and the grey altostratus over it
+	const auto ramp = [](float a, float b, float x) { const float t = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+	const float veilCirrus = 0.95f * ramp(0.0f, 0.5f, s_veils), veilSheet = ramp(0.45f, 1.0f, s_veils);
+	float high[2][3];
+	{
+		const DiligentGfx::ShadowEnvironment::CloudPresetState* both[2] = { &preset, &old };
+		for (int i = 0; i < 2; i++) {
+			high[i][0] = std::max(std::min(both[i]->cirrus * highCirrus, 1.0f), veilCirrus);
+			high[i][1] = std::max(std::min(both[i]->alto * highAlto, 1.0f), veilSheet);
+			high[i][2] = both[i]->altoSheet + (1.0f - both[i]->altoSheet) * veilSheet;
+		}
+	}
 	const float cloudMapOn = CloudOld(7) ? 0.0f : env.cloudsNone ? -1.0f : env.cloudMapWhole && gfx->FrameIndex() <= env.cloudMapFrame + 1 ? 1.0f : 0.0f;
-	const float data[112] = {
+	const float data[120] = {
 		cloudUV[0], cloudUV[1], cloudUV[2], cloudUV[3],
 		std::clamp(preset.cover, 0.0f, 1.0f), 0.22f, preset.base, preset.thickness,
 		sun.x, sun.y, sun.z, rs.cloudShadows ? (float)rs.dynamicClouds : 0.0f,
@@ -1453,10 +1498,10 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		(float)env.terrainGrid[0], (float)env.terrainGrid[1], (float)env.terrainGrid[2], DiligentGfx::ShadowEnvironment::SKY_OCC_TOP,
 		preset.stratus, preset.storm, preset.density, preset.light,
 		env.cloudFlash[0], env.cloudFlash[1], env.cloudFlash[2], env.cloudFlash[3],
-		std::min(preset.cirrus * highCirrus, 1.0f), std::min(preset.alto * highAlto, 1.0f), preset.altoSheet, highStyle,
+		high[0][0], high[0][1], high[0][2], highStyle,
 		std::clamp(old.cover, 0.0f, 1.0f), old.base, old.thickness, old.shadow,
 		old.stratus, old.storm, old.density, old.light,
-		std::min(old.cirrus * highCirrus, 1.0f), std::min(old.alto * highAlto, 1.0f), old.altoSheet, highStyle,
+		high[1][0], high[1][1], high[1][2], highStyle,
 		s_frontDir.x, s_frontDir.z, env.frontPos, env.frontHalfWidth,
 		env.giMapOrigin[0], env.giMapOrigin[1], 1.0f / DiligentGfx::ShadowEnvironment::GI_EXTENT, (float)env.giMode,
 		std::clamp(rs.dynamicGIStrength, 0.0f, 3.0f), (float)s_cloudDrift[0], (float)s_cloudDrift[1], s_streetAngle,
@@ -1469,8 +1514,10 @@ void UpdateCloudBuffer(DiligentGfx* gfx, const Camera& camera, const Vector3& su
 		env.lightFade[0], env.lightFade[1], env.lightFade[2], env.lightFade[3],
 		env.cloudMapCentre[0], env.cloudMapCentre[1], cloudMapOn, rs.cloudQuality >= 2 ? 1.0f : 0.0f,
 		(float)s_aloftDrift[0], (float)s_aloftDrift[1], windWay.x * lean, windWay.z * lean,
+		CloudOld(18) || !rs.cloudLevels ? 0.0f : 0.42f, 800.0f - 260.0f * veilSheet, ramp(0.6f, 1.0f, s_veils), rs.cloudsAbove() ? 1.0f : 0.0f,
+		camera.projMatrix._33, camera.projMatrix._43, 0.0f, 0.0f,
 	};
-	static_assert(sizeof(data) <= 448, "the cloud buffer's size (CreateCloudResources)");
+	static_assert(sizeof(data) <= 480, "the cloud buffer's size (CreateCloudResources)");
 	gfx->ctx->UpdateBuffer(env.cloudBuffer, 0, sizeof(data), data, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	env.skyOccOn = skyOn;
 }

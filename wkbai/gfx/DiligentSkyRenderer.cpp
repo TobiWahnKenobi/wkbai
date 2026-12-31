@@ -432,6 +432,7 @@ float2 CloudWarp(float2 xz, float h, float lod)
 }
 
 static float cCoverAt = 0; // the cover at the view's step (MarchClouds)
+static float cLift = 0; // and how far the cloud there is lifted off the layer's base (a share of the layer; CloudDensity)
 static bool cLight = false; // (a light's step asks)
 // (CloudAt first, once at the view's step: its light's and flash's samples take the same weather. The
 // front is 700 units wide and the light reaches a few hundred; two samples for each of them while one passed)
@@ -461,8 +462,17 @@ float CloudDensity(float3 p, float lod, float footprint, bool detail)
 		xz += cWarp * (lerp(110, 260, storm) * smoothstep(0.05, 0.9, h));
 	float cover = CloudCover(xz, lod + 1);
 	const float top0 = cTop;
-	if (!cLight)
+	// Two levels of cloud in the layer (the user, 2026-12-26: every cloud at one height): the kinds with
+	// low tops, the flocks of small puffs (a quarter to half the layer), stand lifted off the common base
+	// by CloudLayers.x of the layer, over the cumulus' flat bases and under the heaps' tops; h from here on
+	// is the height over the cloud's own base. Not in a sheet or a storm, which are one deck. The layer is
+	// no taller for it: no more sky to march through.
+	const float lift = CloudLayers.x * smoothstep(0.52, 0.34, top0) * (1 - saturate(stratus * 3)) * (1 - saturate(storm * 2));
+	h -= lift;
+	if (!cLight) {
 		cCoverAt = cover;
+		cLift = lift;
+	}
 	// a sheet closes up: a stratus deck is one layer of varying thickness, not broken cloud
 	cover = lerp(cover, saturate(cover * 1.3 + 0.12), stratus * smoothstep(0.5, 0.8, cShape.x));
 	float stormCore = 0, deck = 0, towers = 0, towerBase = 0, dissolve = 0;
@@ -708,7 +718,7 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 	float3 sun = normalize(CloudLightDir.xyz);
 	float2 h = rd.xz, sh = sun.xz;
 	float toward = dot(h, h) > 1e-8 && dot(sh, sh) > 1e-8 ? saturate(dot(normalize(h), normalize(sh)) * 0.5 + 0.5) : 0.5;
-	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
+	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3) * (1 - 0.5 * CloudLayers.z); // (under the altostratus ahead of rain: a watery sun)
 	const float glow = AfterglowAt(sun.y);
 	if (glow > 0)
 		sunLight = lerp(sunLight, max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b)) * 0.6 * AfterglowColour(sun.y, 1 - toward), glow * (1 - cWeather.y));
@@ -751,6 +761,13 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 // colour under that cover, which the conversion to linear light raised to the power 2.2, a wide peach
 // halo with a hard edge round every gap in a cloudy dusk sky)
 static float3 cRim = 0;
+// Clouds from above (CloudLayers.w, RenderSettings::cloudsFromAbove; the user, 2026-12-26: "Mostly during
+// play you do not want to see them but for screenshots or cinematics it could be important"): with it
+// the clouds at the camera's height and below it are kept, and a second pass after the scene
+// (PS_CloudsOver, cOver) marches the layer below the horizon, over the land, as far as the land is
+// off (cMaxT). Off, or with the camera under the clouds' base: nothing of this runs.
+static bool cOver = false;
+static float cMaxT = 1e9;
 static float cAway = 9000; // how far off the cloud along the view is, by what is seen of it (PS_CloudsQuarter)
 float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 {
@@ -776,21 +793,43 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// at one point the clouds suddenly vanish completely"), the sky clear and the sun blazing
 	// over the falling rain (at 09:22 in heavy rain, its base 195 units up: "Extremely bright
 	// sun here"). The clouds are drawn into the sky's pixels alone (tClouds): never over the map
-	const bool inside = ro.y > base;
-	const float above = inside ? saturate((top - ro.y) / max(top - base, 1)) : 1;
+	const bool fromAbove = CloudLayers.w > 0;
+	const bool inside = ro.y > base && !fromAbove;
+	// (from above: the horizon's haze of far cloud while the camera is in the layer, none over its top,
+	// where the clouds lie below the horizon)
+	const float above = ro.y > base ? (fromAbove ? saturate((top - ro.y) / 40) : saturate((top - ro.y) / max(top - base, 1))) : 1;
 	// beyond the march (at the horizon): the haze the far clouds fade into, as much as the sky is
 	// cloudy (a storm as an overcast), so the clouds blend into the horizon without a line
 	const float hazeCover = saturate(max(cShape.x, cWeather.y * 0.85) * 1.15) * above;
 	// (well under the horizon the sky takes nothing from here, PS: no work for the ground's pixels)
-	if (rd.y < -0.03)
-		return float4(0, 0, 0, 1);
-	if (rd.y <= 0.002 || above <= 0)
-		return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
+	if (cOver) {
+		if (ro.y <= base || rd.y >= 0.002)
+			return float4(0, 0, 0, 1);
+	}
+	else {
+		if (rd.y < -0.03)
+			return float4(0, 0, 0, 1);
+		if (rd.y <= 0.002 || above <= 0)
+			return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
+	}
 	// at most 1800 units of the ray in the layer; a storm's 6000, so that the cumulonimbus'
 	// towers show to their anvils towards the horizon
-	float t0 = max((base - ro.y) / rd.y, 0), t1 = min((top - ro.y) / rd.y, t0 + lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0))));
-	if (t1 <= t0 || t0 > 9000)
-		return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
+	const float reach = lerp(1800, 6000, max(cWeather.y, CloudStorm.x * StormRegion(0)));
+	float t0, t1;
+	if (cOver) {
+		// (downwards: in at the top, or from the camera in the layer, out at the base or at the land)
+		const float down = min(rd.y, -1e-4);
+		t0 = max((top - ro.y) / down, 0);
+		t1 = min(min((base - ro.y) / down, t0 + reach), cMaxT);
+		if (t1 <= t0 || t0 > 9000)
+			return float4(0, 0, 0, 1);
+	}
+	else {
+		t0 = max((base - ro.y) / rd.y, 0);
+		t1 = min((top - ro.y) / rd.y, t0 + reach);
+		if (t1 <= t0 || t0 > 9000)
+			return FarClouds(ro, rd, LocalFogTint(FogTintDir(rd), rd * 1e5), hazeCover);
+	}
 	// Low: a quarter of the size, Medium: half, High and Ultra: the full size
 	const int q = (int)SkyFlags.w;
 	// the detail (Low 0 to Ultra 4): Very High and Ultra light their steps through the eroded shape
@@ -855,7 +894,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		phase3 = lerp(lerp(HenyeyGreenstein(mu, -0.05), HenyeyGreenstein(mu, 0.15), 0.25) * 12.566371, 1, 0.75 * sheetiness);
 	}
 	float towardSun = saturate(mu * 0.5 + 0.5);
-	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012); // (at dawn and dusk)
+	// (under the altostratus ahead of rain the low clouds get half the sun: sunlit white heaps with pale
+	// outlines stood under a grey sheet, round B-2's first pictures)
+	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012) * (1 - 0.5 * CloudLayers.z); // (at dawn and dusk)
 	// at dawn and dusk the sky's light is weak beside the sun's on the clouds: their lit sides glow,
 	// their shaded ones are blue-grey
 	const float duskK = smoothstep(0.55, 0.05, sun.y) * smoothstep(-0.08, -0.01, sun.y);
@@ -1045,7 +1086,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// orange, as the photos: now it dies twice as fast there)
 		const float towardK = duskK * smoothstep(0.35, 0.9, towardSun);
 		const float msFade = lerp(lerp(0.2, 0.45, duskK * towardSun), 0.9, towardK);
-		float h = saturate((p.y - cShape.z) / cShape.w);
+		float h = saturate((p.y - cShape.z) / cShape.w - cLift); // (over the cloud's own base: a lifted flock's)
 		float3 ambient = CloudSkyUp.rgb * (0.45 + 0.55 * h) + CloudSkyHorizon.rgb * 0.15;
 		// light scattered many times inside the cloud (the light that a single scattering misses
 		// in thick clouds: an overcast sheet is grey, not black), less absorbed and isotropic
@@ -1276,7 +1317,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	// the clouds to the haze took a fraction of a degree, a line along the horizon
 	// (over the lowest 6 degrees now that the far clouds go on beyond, FarClouds; 9 into the flat haze)
 	// (in clear air over the lowest 2 degrees only: the clouds reach nearer to the horizon)
-	fade = min(fade, smoothstep(0.004, lerp(0.04, 0.1, wetAir), rd.y));
+	// (from above with the camera in the layer: the clouds at its own height reach to the horizon from
+	// both sides of it, this pass above and PS_CloudsOver below; over the land no horizon to fade at)
+	if (!cOver)
+		fade = min(fade, lerp(smoothstep(0.004, lerp(0.04, 0.1, wetAir), rd.y), 1, fromAbove ? saturate((ro.y - base) / 40) : 0));
 	fade = lerp(fade, sqrt(fade), glow * (1 - away));
 	// a soft shoulder: the light above 0.5 rolled off towards 0.82 (the brightest parts keep
 	// their relief instead of clipping to one white after the grade and the bloom)
@@ -1300,7 +1344,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	}
 	haze = LocalFogTint(haze, rd * 1e5); // (behind a fog bank: its colour)
 	// (into the far clouds, FarClouds, as the clouds beyond the march are drawn)
-	float4 farC = FarClouds(ro, rd, haze, hazeCover);
+	float4 farC = cOver ? float4(0, 0, 0, 1) : FarClouds(ro, rd, haze, hazeCover); // (over the land: no far clouds behind)
 	float far = (1 - fade) * (1 - farC.a);
 	float3 farRgb = farC.rgb / max(1 - farC.a, 1e-4);
 	float3 rgb = light * fade + farRgb * far;
@@ -1316,7 +1360,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// flat grey; the gaps veiled at least 85% by falling rain or snow overhead too: at half the
 		// clear blue had still shown through a harsh winter's thin snow cloud)
 		const float airT = max(exp(-AirDepth(ro, ro + rd * t0, t0)), 0.25);
-		const float gap = max(1 - airT, 0.85) * AirInfo.z;
+		const float gap = cOver ? 0 : max(1 - airT, 0.85) * AirInfo.z; // (the land's own air is in its picture)
 		const float cov = 1 - trans;
 		rgb = rgb * airT + haze * ((1 - airT) * cov + gap * (1 - cov));
 		cRim *= airT;
@@ -1338,7 +1382,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 //   bands (spissatus): broad, denser bands along the wind with feathered edges;
 //   ripples (cirrocumulus, undulatus, billows): waves across the wind broken into small cells
 //   along their crests.
-// - Altocumulus at 800: rounded cells (the shape noise's Worley) with soft edges, smaller and
+// - Altocumulus at 800 (CloudLayers.y; lower as it closes ahead of rain): rounded cells (the shape noise's Worley) with soft edges, smaller and
 //   thinner towards the region's edge, shaded by their own thickness; the sheet (stratiformis)
 //   closes them into rows across the wind, the patches (floccus) leave them apart. Lenticular
 //   clouds now and then: smooth stacked lenses lying across the wind, standing still (they stand
@@ -1662,7 +1706,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 		}
 	}
 	{
-		float t = (800 - ro.y) / rd.y;
+		float t = (CloudLayers.y - ro.y) / rd.y;
 		CloudAt(ro.xz + rd.xz * t);
 		float2 still = ro.xz + rd.xz * t; // (where the lenticulars stand)
 		float2 p = still - aloft8;
@@ -1699,6 +1743,16 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			float3 shadowed = lerp(ambient, dot(ambient, float3(0.3, 0.59, 0.11)).xxx, 0.5) * 1.05;
 			float3 sunlit = Unlin(Lin(sunLight * (0.62 + 0.4 * (1 - d) * forward)) + Lin(ambient * 0.45));
 			float3 c = lerp(Lin(shadowed), Lin(sunlit), lit);
+			colour = lerp(colour, c, a);
+		}
+		// Altostratus ahead of rain (CloudLayers.z, the weather's course: UpdateCloudBuffer): a grey sheet
+		// without cells over the middle layer, in broad streaks along the wind, thicker upwind first (it
+		// comes from there); thin, the sun is a pale disc through it, then it closes. Two samples.
+		if (CloudLayers.z > 0.001) {
+			float coming = saturate(CloudLayers.z * 1.8 - 0.4 - dot(rd.xz * t, wind) / 14000) * saturate(CloudLayers.z * 4);
+			float n = HighNoise(float2(dot(p, wind) * 0.35, dot(p, across)), 7000, fp) * 0.6 + HighNoise(p + 3100, 2100, fp) * 0.4;
+			float a = saturate(coming * (0.5 + 0.9 * n) * edgeOn) * 0.9 * exp(-t / 14000);
+			float3 c = Lin(sunLight * (0.46 + 0.22 * min(forward, 3) * (1 - a))) + Lin(ambient * 0.8); // (lighter than the heaps' bases under it)
 			colour = lerp(colour, c, a);
 		}
 	}
@@ -2378,6 +2432,36 @@ float4 CloudsAlong(float2 at_, float2 ndc)
 	c.rgb += Lin(cRim + 0.3) - Lin(0.3.xxx);
 	return c;
 }
+
+// Clouds from above: the clouds below the horizon, laid over the finished land (DiligentSkyRenderer::
+// drawOver, after the terrain and before the particles; the blend keeps the land by the clouds'
+// transmittance). Only run while the camera is above the clouds' base with the setting on. At the
+// scene's own size: a shot's or a cinematic's cost, not the game's.
+float4 PS_CloudsOver(VS_OUTPUT input) : SV_Target
+{
+	float3 d = CamForward.xyz + input.Ndc.x * CamForward.w * CamRight.xyz + input.Ndc.y * CamRight.w * CamUp.xyz;
+	float3 rd = normalize(d);
+	// as far as the land is off (the depth pre-pass's, where there is one of the scene's size: a
+	// hill reaching into the clouds stands before them); else to the layer's base
+	cMaxT = 1e9;
+	uint beforeW, beforeH;
+	tBefore.GetDimensions(beforeW, beforeH);
+	if (beforeW > 16) {
+		const float depth = tBefore.Load(int3(input.Pos.xy, 0));
+		if (depth < 1)
+			cMaxT = CloudView.y / (depth - CloudView.x) * length(d); // (d: 1 along the view)
+	}
+	cOver = true;
+	float4 c = MarchClouds(FogCamera.xyz, rd, input.Pos.xy, 0);
+	cOver = false;
+	const float cover = 1 - c.a;
+	if (cover <= 1e-4)
+		discard;
+	// (the land's picture holds graded display values: the clouds' colour graded as the sky's, laid
+	// over by their cover)
+	return float4(GradeColour(NoGreen(c.rgb + cRim) / cover) * cover, c.a);
+}
+
 float4 PS_Clouds(VS_OUTPUT input) : SV_Target
 {
 	return CloudsAlong(input.Pos.xy, input.Ndc);
@@ -2857,7 +2941,8 @@ struct DiligentSkyRenderer::Impl {
 	RefCntAutoPtr<IBuffer> skyBuffer;
 	// the dynamic clouds at a quarter of the scene's size (RenderSettings::dynamicClouds 3)
 	RefCntAutoPtr<IPipelineResourceSignature> cloudSignature;
-	RefCntAutoPtr<IPipelineState> cloudPipeline, cloudShadowPipeline;
+	RefCntAutoPtr<IPipelineState> cloudPipeline, cloudShadowPipeline, cloudOverPipeline;
+	bool cloudsDrawn = false; // (draw marched the clouds this frame: drawOver may)
 	ITexture* boundGround = nullptr; // (ShadowEnvironment::giAlbedo and cloudWater, as bound)
 	ITexture* boundWater = nullptr;
 	RefCntAutoPtr<IShaderResourceBinding> cloudSrb;
@@ -3162,6 +3247,23 @@ DiligentSkyRenderer::DiligentSkyRenderer(IRenderer* gfx, const Terrain* terrain,
 		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->cloudShadowPipeline);
 		if (!_impl->cloudShadowPipeline)
 			ferr("Diligent: could not create the cloud shadows' pipeline.");
+		// the clouds over the land (PS_CloudsOver): into the scene's picture, the land kept by their transmittance
+		RefCntAutoPtr<IShader> ops = createShader(SHADER_TYPE_PIXEL, "PS_CloudsOver");
+		cci.PSODesc.Name = "Clouds over the land";
+		cgp.NumRenderTargets = 1;
+		cgp.RTVFormats[0] = _impl->dgfx->sceneFormat;
+		cgp.RTVFormats[1] = TEX_FORMAT_UNKNOWN;
+		cgp.DSVFormat = _impl->dgfx->swapChain->GetDesc().DepthBufferFormat;
+		auto& ob = cgp.BlendDesc.RenderTargets[0];
+		ob.BlendEnable = True;
+		ob.SrcBlend = BLEND_FACTOR_ONE;
+		ob.DestBlend = BLEND_FACTOR_SRC_ALPHA;
+		ob.SrcBlendAlpha = BLEND_FACTOR_ZERO;
+		ob.DestBlendAlpha = BLEND_FACTOR_ONE;
+		cci.pPS = ops;
+		ShaderCache::CreateGraphicsPipeline(device, cci, &_impl->cloudOverPipeline);
+		if (!_impl->cloudOverPipeline)
+			ferr("Diligent: could not create the pipeline of the clouds over the land.");
 		_impl->cloudSignature->CreateShaderResourceBinding(&_impl->cloudSrb, true);
 	}
 
@@ -3859,6 +3961,7 @@ void DiligentSkyRenderer::draw()
 	auto& env = _impl->dgfx->shadows;
 	const bool clouds = _impl->cloudsOn;
 	const Uint32 cloudDivisor = _impl->cloudDivisor;
+	_impl->cloudsDrawn = false;
 	if (clouds) {
 		const TextureDesc scene = _impl->dgfx->CurrentColorTarget()->GetTexture()->GetDesc();
 		{
@@ -3964,6 +4067,7 @@ void DiligentSkyRenderer::draw()
 			_impl->cloudTargetClear = noClouds;
 			_impl->dgfx->RestoreRenderTargets();
 		}
+		_impl->cloudsDrawn = !noClouds;
 	}
 	else if (!_impl->cloudTarget && !_impl->whole[0]) {
 		// a 1 x 1 target bound while the clouds are off
@@ -3984,5 +4088,29 @@ void DiligentSkyRenderer::draw()
 	PROFILE_SCOPE("Sky");
 	ctx->SetPipelineState(_impl->pipeline);
 	ctx->CommitShaderResources(_impl->srb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
+	ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
+}
+
+// Clouds from above (RenderSettings::cloudsFromAbove, or a script's hold): the clouds below the
+// horizon over the finished land, while the camera is above the lowest cloud base. After draw(), into
+// the scene's picture as it is bound.
+void DiligentSkyRenderer::drawOver()
+{
+	if (!_impl->cloudsDrawn || !_impl->cloudOverPipeline || !g_renderSettings.cloudsAbove())
+		return;
+	const auto& env = _impl->dgfx->shadows;
+	float base = env.cloudTo.base;
+	if (env.frontActive)
+		base = std::min(base, env.cloudFrom.base);
+	if (env.stormLife > 0.0f)
+		base = std::min(base, env.stormBase);
+	// (the bases as the weather's presets have them; the air moves them by up to 150 units, UpdateCloudBuffer:
+	// the shader finds none where the camera is under the true base)
+	if (_impl->camera->position.y < base - 160.0f)
+		return;
+	PROFILE_SCOPE("Clouds over the land");
+	IDeviceContext* ctx = _impl->dgfx->ctx;
+	ctx->SetPipelineState(_impl->cloudOverPipeline);
+	ctx->CommitShaderResources(_impl->cloudSrb, RESOURCE_STATE_TRANSITION_MODE_TRANSITION);
 	ctx->Draw(DrawAttribs{ 3, DRAW_FLAG_VERIFY_ALL });
 }

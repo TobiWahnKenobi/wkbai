@@ -1997,6 +1997,18 @@ msgstr "Vicino (64 caselle oltre il bordo)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
+msgctxt "dev.next-weather"
+msgid "Next weather"
+msgstr "Tempo successivo"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.next-weather-open"
+msgid "Not drawn yet"
+msgstr "Non ancora estratto"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
 msgctxt "dev.night-light-distance"
 msgid "Night light distance"
 msgstr "Distanza delle luci notturne"
@@ -2851,6 +2863,18 @@ msgstr "Impostazioni Valhalla"
 msgctxt "dev.veers"
 msgid "Veers"
 msgstr "Gira"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-held"
+msgid "Veils ahead (held)"
+msgstr "Veli in anticipo (fissati)"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.veils-weather"
+msgid "Veils ahead (by the next weather)"
+msgstr "Veli in anticipo (secondo il tempo successivo)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -9468,6 +9492,18 @@ msgstr "Nuvole riflesse nell'acqua"
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Ombre delle nuvole"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudsFromAbove"
+msgid "Clouds from above"
+msgstr "Nuvole dall'alto"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudLevels"
+msgid "Two levels of cloud"
+msgstr "Nubi su due livelli"
 
 #: the options and keys
 #, machine

@@ -66,6 +66,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	static const int clouds[] =            { 0, 1, 3, 3, 3, 3 }; // Original, moving shadows, volumetric
 	static const int cloudQuality[] =      { 0, 0, 0, 1, 2, 3 };
 	static const int cloudDetail[] =       { 0, 0, 1, 2, 3, 4 };
+	static const bool cloudLevels[] =      { false, false, false, false, true, true }; // (not a tier's field: a tier with it changed is still that tier)
 	static const bool skyGI[] =            { false, false, true, true, true, true };
 	static const int dynamicGI[] =         { 0, 0, 0, 1, 2, 3 };
 	static const bool skyLight[] =         { false, true, true, true, true, true };
@@ -124,6 +125,7 @@ void ApplyGraphicsPreset(RenderSettings& rs, int preset, bool rayTracing)
 	rs.dynamicClouds = clouds[t];
 	rs.cloudQuality = cloudQuality[t];
 	rs.cloudDetail = cloudDetail[t];
+	rs.cloudLevels = cloudLevels[t];
 	rs.skyGI = skyGI[t];
 	rs.dynamicGI = dynamicGI[t];
 	rs.skyLight = skyLight[t];

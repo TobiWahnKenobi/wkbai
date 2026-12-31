@@ -19,6 +19,8 @@ struct DiligentSkyRenderer {
 	// and drawn, before the scene: the clouds left out where the depth pre-pass has something
 	// before them (DiligentGfx's shadows.lightingDepth, when there is one)
 	void draw();
+	// the clouds over the land for a camera above them ("Clouds from above"): after the terrain
+	void drawOver();
 private:
 	struct Impl;
 	Impl* _impl;

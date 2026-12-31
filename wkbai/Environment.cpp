@@ -94,6 +94,10 @@ std::string EnvironmentSettings::text() const
 		snprintf(buf, sizeof(buf), "weatherGrowth=%d\n", weatherGrowth);
 		out += buf;
 	}
+	if (weatherVeils >= 0) {
+		snprintf(buf, sizeof(buf), "weatherVeils=%d\n", weatherVeils);
+		out += buf;
+	}
 	// (only off 47: the text of a game without a latitude stays as it was)
 	if (latitude != 47.0f) {
 		snprintf(buf, sizeof(buf), "latitude=%.9g\n", latitude);
@@ -188,6 +192,19 @@ float WeatherCoverFor(int weather, float spellSeed, float* centre)
 	return range[weather][0] + (range[weather][1] - range[weather][0]) * r;
 }
 
+float WeatherVeilsFor(int next, int now)
+{
+	auto low = [](int w) {
+		return w == WEATHER_RAIN || w == WEATHER_HEAVY_RAIN || w == WEATHER_SNOW || w == WEATHER_BLIZZARD || w == WEATHER_SLEET
+			|| w == WEATHER_FOG || w == WEATHER_THUNDERSTORM;
+	};
+	if (next < 0 || next == now || low(now))
+		return 0.0f;
+	if (next == WEATHER_RAIN || next == WEATHER_HEAVY_RAIN || next == WEATHER_SNOW || next == WEATHER_BLIZZARD || next == WEATHER_SLEET)
+		return 1.0f;
+	return next == WEATHER_GALE || next == WEATHER_THUNDERSTORM ? 0.5f : 0.0f;
+}
+
 float WeatherBanksFor(int weather, float spellSeed)
 {
 	// (the user, 2026-12-29: "can we have it variable? Sometimes as it is now, sometimes weaker,
@@ -253,6 +270,7 @@ bool EnvironmentSettings::apply(const std::string& name, float v)
 	else if (name == "weatherBanks") weatherBanks = v < 0.0f ? -1 : std::clamp(i, 0, 200);
 	else if (name == "weatherBase") weatherBase = v < 0.0f ? -1 : std::clamp(i, 100, 400);
 	else if (name == "weatherGrowth") weatherGrowth = v < 0.0f ? -1 : std::clamp(i, 25, 200);
+	else if (name == "weatherVeils") weatherVeils = v < 0.0f ? -1 : std::clamp(i, 0, 100);
 	else if (name == "weatherStability") weatherStability = std::clamp(i, 0, 4);
 	else if (name == "weatherMinChange") weatherMinChange = std::clamp(i, 1, 120);
 	else if (name == "weatherMaxChange") weatherMaxChange = std::clamp(i, 1, 120);

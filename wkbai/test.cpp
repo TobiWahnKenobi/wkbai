@@ -20537,6 +20537,7 @@ void Test_ClimateWeather()
 		int changes = 0, turnsByTemperature = 0;
 		std::string order;
 		float temp[4] = {}; int n[4] = {};
+		int foreseen = 0, foreseenRight = 0; // spells whose weather was known a spell ahead, and came
 	};
 	auto play = [&](float latitude, int cls, bool legacy, int years, float seasonMin) {
 		Log log;
@@ -20556,7 +20557,7 @@ void Test_ClimateWeather()
 			env.settings.severity[s] = 1;
 		env.update(server);
 		float lastEnds = -1.0f;
-		int lastWeather = -1, orderCount = 0;
+		int lastWeather = -1, orderCount = 0, nextWas = -1;
 		const int steps = (int)(years * 4.0f * env.settings.seasonLengthS());
 		for (int i = 0; i < steps; i++) {
 			server.timeManager.currentTime += 1.0f;
@@ -20570,6 +20571,10 @@ void Test_ClimateWeather()
 			log.n[s]++;
 			if (lastEnds != -1.0f && env.weatherEndsAt() != lastEnds) {
 				log.spells[s]++;
+				if (nextWas >= 0) {
+					log.foreseen++;
+					log.foreseenRight += ClimateChainState(w) == nextWas;
+				}
 				if (orderCount < 40) {
 					log.order += std::string(orderCount ? " > " : "") + WeatherName(w);
 					orderCount++;
@@ -20579,6 +20584,7 @@ void Test_ClimateWeather()
 				log.turnsByTemperature++;
 			lastEnds = env.weatherEndsAt();
 			lastWeather = w;
+			nextWas = env.weatherNext();
 			float b = std::atan2(-env.wind.dirX, -env.wind.dirZ) * 180.0f / 3.14159265f;
 			if (b < 0.0f)
 				b += 360.0f;
@@ -20669,8 +20675,13 @@ void Test_ClimateWeather()
 	// ---- the scripts: a weather, a wind, a climate's number, a setting; saved; classic unchanged
 	{
 		ServerEnvironment& env = server.environment;
-		play(53.0f, CLIMATE_OCEANIC, false, 1, 6);
+		const Log before = play(53.0f, CLIMATE_OCEANIC, false, 1, 6);
+		// the weather after a spell is drawn when the spell begins (the clients' veils ahead of rain):
+		// what comes is what was foreseen, but for a season's turn that no longer has it
+		check("weather foreseen", before.foreseen >= 10 && before.foreseenRight * 10 >= before.foreseen * 9, "%d of %d spells came as foreseen a spell ahead",
+			before.foreseenRight, before.foreseen);
 		const float t0 = server.timeManager.currentTime;
+		const int nextAtSave = env.weatherNext();
 		env.scriptWeather(server, WEATHER_HEAVY_RAIN, 120.0f);
 		bool held = true;
 		for (int i = 0; i < 110; i++) {
@@ -20681,6 +20692,18 @@ void Test_ClimateWeather()
 		const std::string saved = env.saveText();
 		ServerEnvironment loaded;
 		loaded.loadText(saved);
+		check("next weather saved", nextAtSave >= 0 && loaded.weatherNext() == nextAtSave, "foreseen %s, loaded %s", nextAtSave >= 0 ? WeatherName(nextAtSave) : "-",
+			loaded.weatherNext() >= 0 ? WeatherName(loaded.weatherNext()) : "-");
+		// (and the scripts' clouds from above: held for its time, saved, back to the clients' own)
+		{
+			ServerEnvironment view;
+			view.loadText(saved);
+			view.scriptCloudsFromAbove(server, 1, 50.0f);
+			ServerEnvironment again;
+			again.loadText(view.saveText());
+			check("script clouds from above", view.saveText().find("\nscriptedview 1 ") != std::string::npos && again.saveText() == view.saveText(), "saved %d, loaded the same %d",
+				(int)(view.saveText().find("\nscriptedview 1 ") != std::string::npos), (int)(again.saveText() == view.saveText()));
+		}
 		for (int i = 0; i < 20; i++) {
 			server.timeManager.currentTime += 1.0f;
 			env.update(server);
