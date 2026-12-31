@@ -9490,8 +9490,8 @@ msgstr "Nuvole riflesse nell'acqua"
 #: the options and keys
 #, machine
 msgctxt "option.cloudReuse"
-msgid "Faster clouds"
-msgstr "Nuvole più veloci"
+msgid "Faster cloud drawing"
+msgstr "Disegno più veloce delle nuvole"
 
 #: the options and keys
 #, machine

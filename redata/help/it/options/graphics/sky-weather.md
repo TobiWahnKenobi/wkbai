@@ -1,7 +1,7 @@
 ---
 title: Cielo e tempo
 order: 20
-translation-of: feccd08b7048
+translation-of: 033994b517e1
 ---
 
 # Cielo e tempo <!-- #sky-and-weather -->
@@ -59,7 +59,7 @@ Basso e Medio vengono ingranditi alle dimensioni dello schermo in modo uniforme,
 
 Su Alto e Ultra l'ombra di una nuvola sul terreno ha la forma della nuvola stessa. Su Basso e Medio dipende solo da quante nuvole ci sono sopra.
 
-Con [Nuvole più veloci](#faster-clouds), Alto e Ultra ricalcolano a ogni fotogramma un quarto dei pixel delle nuvole e riprendono gli altri dai fotogrammi precedenti, spostati con la telecamera e il vento. Così serve circa un terzo del tempo necessario a calcolarli tutti. In una rotazione molto rapida, i bordi morbidi delle nuvole piccole possono mostrare per un attimo un lieve motivo.
+Con il [Disegno più veloce delle nuvole](#faster-cloud-drawing), Alto e Ultra ricalcolano a ogni fotogramma un quarto dei pixel delle nuvole e riprendono gli altri dai fotogrammi precedenti, spostati con la telecamera e il vento. Così serve circa un terzo del tempo necessario a calcolarli tutti. In una rotazione molto rapida, i bordi morbidi delle nuvole piccole possono mostrare per un attimo un lieve motivo.
 
 **Costo:** è una delle impostazioni grafiche più pesanti. Con molte nuvole in vista, il cielo e le sue nuvole richiedono circa 1 ms per fotogramma su Basso, 3 ms su Alto e 4 ms su Ultra (fino a 6,5 ms quando il cielo riempie la vista), misurati a 1280 x 720 su una Radeon RX 6900 XT; Medio sta tra Basso e Alto. Un'immagine più grande costa di più. Il cielo nascosto dietro il territorio o sotto l'orizzonte non costa nulla.
 
@@ -85,7 +85,7 @@ Da Alto in su un cumulonembo ha un'alta parte centrale che digrada in spalle pi�
 
 Con Nuvole su Volumetriche. Attivo: gruppi di piccole nuvole stanno più in alto della base piatta dei grandi cumuli, così le nuvole basse si trovano a due altezze. Una coltre chiusa e un temporale restano di un solo pezzo. Disattivato: tutte le nuvole basse hanno la base alla stessa altezza. I [livelli di qualità](quality.md) lo attivano da Molto alto in su; puoi cambiarlo senza perdere il tuo livello. **Costo:** circa 0,1-0,3 ms.
 
-## Nuvole più veloci <!-- #faster-clouds -->
+## Disegno più veloce delle nuvole <!-- #faster-cloud-drawing -->
 
 Con Nuvole su Volumetriche, la [qualità delle nuvole](#cloud-quality) su Alto o Ultra e le [ombre delle nuvole](#cloud-shadows) attivate; altrimenti non è disponibile. Attivo (predefinito): ogni fotogramma ridisegna un quarto dei pixel delle nuvole e riprende gli altri dai fotogrammi precedenti. Disattivato: ogni fotogramma li ridisegna tutti. Disattivalo se le nuvole lasciano scie o sfarfallano, per esempio nelle rotazioni molto rapide. Nessun livello di qualità lo cambia, e puoi cambiarlo senza perdere il tuo livello. **Costo:** con molte nuvole in vista, il cielo e le sue nuvole richiedono circa 3 ms per fotogramma su Alto e 4 ms su Ultra se è attivo, circa 7,6 e 11,2 ms se è disattivato (1280 x 720, Radeon RX 6900 XT).
 

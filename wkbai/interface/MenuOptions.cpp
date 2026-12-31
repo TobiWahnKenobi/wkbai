@@ -283,7 +283,7 @@ namespace {
 		list.push_back(withEnabled(toggle("cloudLevels", "sky", "Two levels of cloud", rs.cloudLevels), [&rs]() { return rs.dynamicClouds >= 3; }));
 		// the clouds' reuse between frames; usable where it can act (DiligentSkyRenderer: the volumetric
 		// clouds drawn, at High or Ultra). No quality level sets it or minds it (GraphicsPresets)
-		list.push_back(withEnabled(withTip(toggle("cloudReuse", "sky", "Faster clouds", rs.cloudReuse),
+		list.push_back(withEnabled(withTip(toggle("cloudReuse", "sky", "Faster cloud drawing", rs.cloudReuse),
 			"Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."),
 			[&rs]() { return rs.cloudShadows && rs.dynamicClouds >= 3 && rs.cloudQuality >= 2; }));
 		list.push_back(slider("terrainFresnel", "terrain", "Ground Fresnel (sky sheen)", rs.terrainFresnel, 0.0f, 1.0f));

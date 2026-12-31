@@ -9476,8 +9476,8 @@ msgstr "Wolken im Wasser"
 #: the options and keys
 #, machine
 msgctxt "option.cloudReuse"
-msgid "Faster clouds"
-msgstr "Schnellere Wolken"
+msgid "Faster cloud drawing"
+msgstr "Wolken schneller zeichnen"
 
 #: the options and keys
 #, machine

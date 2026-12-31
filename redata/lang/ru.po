@@ -9496,8 +9496,8 @@ msgstr "Облака в воде"
 #: the options and keys
 #, machine
 msgctxt "option.cloudReuse"
-msgid "Faster clouds"
-msgstr "Быстрые облака"
+msgid "Faster cloud drawing"
+msgstr "Ускоренная отрисовка облаков"
 
 #: the options and keys
 #, machine

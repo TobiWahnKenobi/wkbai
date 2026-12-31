@@ -9468,8 +9468,8 @@ msgstr "水中云影"
 #: the options and keys
 #, machine
 msgctxt "option.cloudReuse"
-msgid "Faster clouds"
-msgstr "快速云层"
+msgid "Faster cloud drawing"
+msgstr "云层加速绘制"
 
 #: the options and keys
 #, machine
