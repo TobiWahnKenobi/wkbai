@@ -1,7 +1,7 @@
 ---
 title: Cielo e tempo
 order: 20
-translation-of: 6dd261e72325
+translation-of: 65518d24f9d0
 ---
 
 # Cielo e tempo <!-- #sky-and-weather -->
@@ -39,6 +39,8 @@ Come sono fatte le nuvole. Richiede Ombre delle nuvole.
 **Banchi e schiarite:** gli ultimi tre tipi non distribuiscono le nuvole in modo uniforme fino all'orizzonte. Banchi più fitti e zone più aperte, larghi qualche chilometro, si spostano con le nuvole, e le ombre a terra li seguono. L'effetto è più o meno marcato a seconda del periodo: una giornata nuvolosa è quasi uniforme, la successiva è spezzata in banchi. Con i rovesci e le burrasche il cielo è sempre spezzato. Con pioggia, neve e acquaneve resta chiuso, al massimo con qualche debole schiarita quando le nubi sono al minimo; la nebbia mantiene la sua coltre uniforme e il temporale le sue torri. È solo l'aspetto: il tempo in sé non cambia.
 
 **Secondo il tempo, l'ora e il vento:** con le stagioni e il tempo della partita attivi, i cumuli sono bassi in una mattina umida e salgono man mano che la giornata si scalda. Sono più piatti prima dell'alba e più alti a metà pomeriggio, soprattutto d'estate. Le coltri chiuse di pioggia e neve seguono appena questo ritmo, le nubi temporalesche per niente. I rovesci portano cumuli alti dalla base scura con il cielo azzurro in mezzo, l'acquaneve una coltre bassa e umida, più scura di quella della neve, e la burrasca nuvole basse e lacerate sotto strie alte. Le nuvole basse si inclinano con il vento, tanto più quanto più soffia forte; i veli alti si spostano più in fretta e un po' a destra del vento sottostante. Anche questo riguarda solo l'aspetto.
+
+**Prima della pioggia e dopo:** in una partita con un [clima](../../mechanics/climate.md) il cielo mostra che cosa sta arrivando. Negli ultimi due minuti e mezzo prima di pioggia, acquaneve o neve, dei veli alti si infittiscono nel cielo; poi sotto di essi si chiude una coltre grigia che si abbassa, e il sole è solo un disco pallido che traspare. Prima di una burrasca o di un temporale arrivano solo i veli. Questo segno manca finché già piove, nevica, c'è un temporale o c'è nebbia, e anche con il tempo classico. Per circa tre minuti dopo che la pioggia, la neve o un temporale hanno lasciato il posto a un tempo più asciutto, i cumuli sono più alti. Anche questo riguarda solo l'aspetto.
 
 **Tramonto e alba:** con il [modello Fisico del cielo](#sky-model), quando il sole è pochi gradi sopra l'orizzonte o appena sotto, le creste delle nuvole e i fianchi rivolti verso il sole si accendono d'oro, poi d'arancio e di rosso man mano che scende, contro corpi grigio-violetti; le nuvole lontane dal sole prendono una sfumatura rosa, i veli alti brillano per ultimi e il cielo basso si fa arancione tutt'intorno. Sotto una tempesta, la pioggia o la neve, o con un cielo tutto coperto, l'effetto è scarso o nullo: il crepuscolo resta di un grigio-azzurro ardesia.
 
@@ -78,6 +80,14 @@ A ogni livello la superficie delle nuvole è increspata da sbuffi, con pieghe pi
 Da Alto in su un cumulonembo ha un'alta parte centrale che digrada in spalle più basse, con cupole e sporgenze lungo i fianchi, e un'incudine di fibre pettinate dal vento con sacche che pendono al di sotto. Le sue torri vivono di vita propria: quando arriva il temporale, un ammasso basso schizza verso l'alto in circa 12 secondi, la testa si gonfia più del gambo e in cima si allarga un'incudine. Quando è passato, si sciolgono in circa 15 secondi: l'incudine si assottiglia, la torre si abbassa e si allarga, si aprono dei buchi e i bordi si sfilacciano. Le ombre a terra seguono. Tutto questo va secondo il tempo di gioco e quindi si ferma quando la partita è in pausa.
 
 > wkbai: prima di questa versione, Ultra corrispondeva all'attuale Molto alto.
+
+## Nubi su due livelli <!-- #two-levels-of-cloud -->
+
+Con Nuvole su Volumetriche. Attivo: gruppi di piccole nuvole stanno più in alto della base piatta dei grandi cumuli, così le nuvole basse si trovano a due altezze. Una coltre chiusa e un temporale restano di un solo pezzo. Disattivato: tutte le nuvole basse hanno la base alla stessa altezza. I [livelli di qualità](quality.md) lo attivano da Molto alto in su; puoi cambiarlo senza perdere il tuo livello. **Costo:** circa 0,1-0,3 ms.
+
+## Nuvole dall'alto <!-- #clouds-from-above -->
+
+Con Nuvole su Volumetriche; disattivato per impostazione predefinita, e nessun livello di qualità lo cambia. Disattivato: le nuvole svaniscono quando la telecamera sale attraverso di esse, e il terreno sottostante resta libero per giocare. Attivo: con la telecamera sopra le nuvole le vedi dall'alto, distese sul terreno, con le colline davanti a loro. È pensato per schermate e filmati, perché le nuvole nascondono il terreno e tutto ciò che vi si trova. **Costo:** circa 5-8,5 ms per fotogramma finché la telecamera è sopra le nuvole, niente finché è sotto.
 
 ## Effetti del tempo e delle stagioni <!-- #weather-and-season-effects -->
 

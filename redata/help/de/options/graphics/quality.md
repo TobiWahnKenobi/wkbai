@@ -1,7 +1,7 @@
 ---
 title: Qualität
 order: 5
-translation-of: 7bdd60d4c161
+translation-of: 0b266d7eb5c8
 ---
 
 # Qualität <!-- #quality -->
@@ -24,6 +24,7 @@ Sechs Stufen. Jede stimmt die Einstellungen der anderen Grafikseiten aufeinander
 | [Wasserfälle](water.md) | Aus | Niedrig | Mittel | Hoch | Hoch | Ultra |
 | [Wolken](sky-weather.md) | Original | Ziehende Schatten | Volumetrisch | Volumetrisch | Volumetrisch | Volumetrisch |
 | Wolkenqualität / Wolkendetails | - | - | Niedrig / Mittel | Mittel / Hoch | Hoch / Sehr hoch | Ultra / Ultra |
+| [Wolken in zwei Höhen](sky-weather.md#two-levels-of-cloud) | - | - | Aus | Aus | Ein | Ein |
 | Feuer | Original | Niedrig | Niedrig | Hoch | Hoch | Hoch |
 | Wetter- und Jahreszeiteneffekte | Niedrig | Niedrig | Mittel | Hoch | Hoch | Ultra |
 | Schnee- / Eisqualität | Niedrig / Niedrig | Niedrig / Niedrig | Mittel / Mittel | Mittel / Mittel | Hoch / Hoch | Ultra / Hoch |

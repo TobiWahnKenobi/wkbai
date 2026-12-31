@@ -1,7 +1,7 @@
 ---
 title: Cielo y tiempo
 order: 20
-translation-of: 6dd261e72325
+translation-of: 65518d24f9d0
 ---
 
 # Cielo y tiempo <!-- #sky-and-weather -->
@@ -39,6 +39,8 @@ Cómo están hechas las nubes. Necesita «Sombras de las nubes».
 **Bancos y claros:** los tres últimos tipos no reparten las nubes por igual hasta el horizonte. Bancos más densos y claros más abiertos, de unos kilómetros de ancho, se desplazan con las nubes, y las sombras sobre el terreno los siguen. La intensidad del efecto cambia de un periodo de tiempo a otro: un día nublado es casi uniforme y el siguiente se rompe en bancos. Con chubascos y vendavales el cielo siempre está roto. La lluvia, la nieve y el aguanieve mantienen el cielo cerrado, con claros tenues como mucho cuando las nubes son más finas; la niebla conserva su capa uniforme, y la tormenta, sus propias torres. Es solo el aspecto: no cambia nada del tiempo en sí.
 
 **Según el tiempo, la hora y el viento:** con las estaciones y el tiempo de la partida activados, los cúmulos están bajos en una mañana húmeda y suben a medida que el día se calienta. Son más planos antes del amanecer y más altos a media tarde, sobre todo en verano. Las capas cerradas de la lluvia y la nieve apenas siguen este ritmo, y las nubes de tormenta, nada. Los chubascos traen cúmulos altos de base oscura con cielo azul entre ellos; el aguanieve, una capa baja y húmeda, más oscura que la de la nieve; y el vendaval, nubes bajas y desgarradas bajo estrías altas. Las nubes bajas se inclinan con el viento, más cuanto más fuerte sopla; los velos altos se desplazan más deprisa y un poco a la derecha del viento de abajo. También esto es solo el aspecto.
+
+**Antes de la lluvia y después:** en una partida con un [clima](../../mechanics/climate.md), el cielo muestra lo que viene. Durante los últimos dos minutos y medio antes de la lluvia, el aguanieve o la nieve, unos velos altos se espesan en el cielo; después se cierra debajo una capa gris que va bajando, y el sol es solo un disco pálido a través de ella. Antes de un vendaval o de una tormenta solo llegan los velos. Esta señal no aparece mientras ya llueve, nieva, hay tormenta o niebla, ni con el tiempo clásico. Durante unos tres minutos después de que la lluvia, la nieve o una tormenta den paso a un tiempo más seco, los cúmulos son más altos. También esto es solo el aspecto.
 
 **Atardecer y amanecer:** con el [modelo del cielo Físico](#sky-model), mientras el sol está unos grados por encima del horizonte o justo por debajo, las crestas de las nubes y los flancos que miran al sol se encienden en dorado, naranja y después rojo a medida que baja, sobre cuerpos de un gris violeta; las nubes alejadas del sol toman un matiz rosado, los velos altos son los últimos en encenderse y la parte baja del cielo se vuelve naranja en todo el horizonte. Con tormenta, lluvia o nieve, o con el cielo cubierto del todo, hay poco o nada de esto: el anochecer se queda en un gris azulado de pizarra.
 
@@ -78,6 +80,14 @@ En todos los niveles, la superficie de las nubes se abomba y se hunde, con plieg
 A partir de Alto, una nube de tormenta tiene un centro alto que baja hacia hombros más bajos, con cúpulas y salientes en los costados, y un yunque de fibras peinadas por el viento con bolsas que cuelgan debajo. Sus nubes en torre tienen vida propia: cuando llega la tormenta, una nube baja se dispara hacia arriba en unos 12 segundos, su cabeza se hincha más que el tallo y en lo alto se extiende un yunque. Cuando ha pasado, se deshacen en unos 15 segundos: el yunque se aclara, la torre se hunde y se ensancha, se abren huecos y los bordes se deshilachan en jirones. Sus sombras en el suelo las siguen. Todo esto va con el tiempo del juego, así que se detiene mientras la partida está en pausa.
 
 > wkbai: antes de esta versión, Ultra era lo que ahora es Muy alto.
+
+## Nubes en dos niveles <!-- #two-levels-of-cloud -->
+
+Con las nubes volumétricas. Activado: bandadas de nubes pequeñas flotan más arriba que la base plana de los grandes cúmulos, de modo que las nubes bajas están a dos alturas. Una capa cerrada y una tormenta siguen siendo de una pieza. Desactivado: todas las nubes bajas tienen la base a la misma altura. Los [niveles de calidad](quality.md) lo activan a partir de Muy alto; puedes cambiarlo sin perder tu nivel. **Coste:** entre 0,1 y 0,3 ms, más o menos.
+
+## Nubes desde arriba <!-- #clouds-from-above -->
+
+Con las nubes volumétricas; desactivado de forma predeterminada, y ningún nivel de calidad lo cambia. Desactivado: las nubes se desvanecen cuando la cámara sube a través de ellas, y el terreno queda despejado para jugar. Activado: con la cámara por encima de las nubes, las ves desde arriba, extendidas sobre el terreno, con las colinas delante de ellas. Está pensado para capturas de pantalla y películas, porque las nubes tapan el terreno y todo lo que hay en él. **Coste:** entre 5 y 8,5 ms por fotograma, más o menos, mientras la cámara está por encima de las nubes, y nada mientras está por debajo.
 
 ## Efectos del tiempo y las estaciones <!-- #weather-and-season-effects -->
 
