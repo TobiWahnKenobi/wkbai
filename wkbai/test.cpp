@@ -10102,7 +10102,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false, spanish = false, italian = false;
+	bool english = true, french = false, spanish = false, italian = false, chinese = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10218,7 +10218,11 @@ void Test_ChronicleSweep()
 		if (text.find('{') != std::string::npos || text.find('}') != std::string::npos) why += " template";
 		if (text.find("  ") != std::string::npos) why += " double-space";
 		if (text.find(",,") != std::string::npos || text.find(" ,") != std::string::npos || text.find(",.") != std::string::npos || text.find("..") != std::string::npos) why += " punctuation";
-		if (text.empty() || (text.back() != '.' && text.back() != '!')) why += " no-full-stop";
+		const bool wideStop = text.size() >= 3 && (text.compare(text.size() - 3, 3, "\xE3\x80\x82") == 0 || text.compare(text.size() - 3, 3, "\xEF\xBC\x81") == 0);
+		if (text.empty() || (text.back() != '.' && text.back() != '!' && !wideStop)) why += " no-full-stop";
+		if (chinese)
+			for (const char* wrong : { "\xEF\xBC\x8C\xEF\xBC\x8C", "\xEF\xBC\x8C\xE3\x80\x82", "\xE3\x80\x82\xE3\x80\x82", "\xE3\x80\x81\xE3\x80\x82", "\xEF\xBC\x8C ", " \xEF\xBC\x8C", "\xE3\x80\x82 ", " \xE3\x80\x82", "\xE7\x9A\x84\xE7\x9A\x84" })
+				if (text.find(wrong) != std::string::npos) why += " punctuation";
 		if (!text.empty() && std::islower((unsigned char)text[0])) why += " lower-start";
 		for (size_t at = text.find(". "); at != std::string::npos; at = text.find(". ", at + 1))
 			if (at + 2 < text.size() && std::islower((unsigned char)text[at + 2]))
@@ -10255,7 +10259,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr", spanish = code == "es", italian = code == "it";
+	french = code == "fr", spanish = code == "es", italian = code == "it", chinese = code == "zh-CN";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;
@@ -16933,6 +16937,15 @@ void Test_Localization()
 	check("italian lines", HostChatText("Ann joined the game") == "Ann entra in partita" && WeatherText(4) == "Temporale"
 		&& HostReasonText("the host's map lacks its compiled files") == "alla mappa dell'ospitante mancano i file compilati"
 		&& MapCompilerText("reading the map") == "lettura della mappa" && PassText("Depth pre-pass") == "Prepassata di profondit\xC3\xA0"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("zh-CN");
+	check("chinese", Loc::CurrentLanguage() == "zh-CN" && Tr("menu.help", "Help") == "\xE5\xB8\xAE\xE5\x8A\xA9" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "\xE5\x8F\x96\xE6\xB6\x88"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "\xE5\xB7\xB2\xE8\xBF\x9E\xE6\x8E\xA5\xEF\xBC\x8C\xE5\x90\x8D\xE7\xA7\xB0\xEF\xBC\x9A" "Ann");
+	check("chinese plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "\xE5\x89\xA9\xE4\xBD\x99 1 \xE4\xB8\xAA\xE8\xA7\x82\xE6\x88\x98\xE5\xB8\xAD"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "\xE5\x89\xA9\xE4\xBD\x99 3 \xE4\xB8\xAA\xE8\xA7\x82\xE6\x88\x98\xE5\xB8\xAD");
+	check("chinese lines", HostChatText("Ann joined the game") == "Ann\xE5\x8A\xA0\xE5\x85\xA5\xE4\xBA\x86\xE6\xB8\xB8\xE6\x88\x8F" && WeatherText(4) == "\xE9\x9B\xB7\xE6\x9A\xB4"
+		&& HostReasonText("the host's map lacks its compiled files") == "\xE6\x88\xBF\xE4\xB8\xBB\xE7\x9A\x84\xE5\x9C\xB0\xE5\x9B\xBE\xE7\xBC\xBA\xE5\xB0\x91\xE7\xBC\x96\xE8\xAF\x91\xE5\x90\x8E\xE7\x9A\x84\xE6\x96\x87\xE4\xBB\xB6"
+		&& MapCompilerText("reading the map") == "\xE6\xAD\xA3\xE5\x9C\xA8\xE8\xAF\xBB\xE5\x8F\x96\xE5\x9C\xB0\xE5\x9B\xBE" && PassText("Depth pre-pass") == "\xE6\xB7\xB1\xE5\xBA\xA6\xE9\xA2\x84\xE6\xB8\xB2\xE6\x9F\x93"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("x-check");
 	const std::string marked = Tr("menu.help", "Connected as {name}");
