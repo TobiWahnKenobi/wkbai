@@ -2367,7 +2367,7 @@ static void EditorTides(ClientInterface& ci)
 	changed |= ImGui::Checkbox(TrId("editor.automatic-range", "Automatic range").c_str(), &e.autoRange);
 	ImGui::BeginDisabled(e.autoRange);
 	ImGui::SetNextItemWidth(140);
-	ImGui::SliderFloat(TrId("editor.open-coasts-spring-range", "Open coast's spring range").c_str(), &e.range, 0.0f, TIDE_MOST_RANGE, "%.2f m");
+	ImGui::SliderFloat(TrId("editor.open-coasts-spring-range", "Open coast's spring range").c_str(), &e.range, 0.0f, TIDE_MOST_RANGE, Tr("unit.metres", "%.2f m").c_str());
 	changed |= ImGui::IsItemDeactivatedAfterEdit();
 	ImGui::EndDisabled();
 	ImGui::SetNextItemWidth(140);
@@ -2392,7 +2392,7 @@ static void EditorTides(ClientInterface& ci)
 			if (e.regionOn[r]) {
 				ImGui::SameLine();
 				ImGui::SetNextItemWidth(120);
-				ImGui::SliderFloat("##range", &e.regionRange[r], 0.0f, TIDE_MOST_RANGE, "%.2f m");
+				ImGui::SliderFloat("##range", &e.regionRange[r], 0.0f, TIDE_MOST_RANGE, Tr("unit.metres", "%.2f m").c_str());
 				changed |= ImGui::IsItemDeactivatedAfterEdit();
 			}
 			ImGui::PopID();
@@ -2580,7 +2580,7 @@ void ClientInterface::editorLatitude()
 		const char* const seasonNames[4] = { seasonTexts[0].c_str(), seasonTexts[1].c_str(), seasonTexts[2].c_str(), seasonTexts[3].c_str() };
 		if (ImGui::Combo(TrId("editor.season", "Season").c_str(), &ed.previewSeason, seasonNames, 4))
 			setOnServer("season", ed.previewSeason + 0.5f);
-		if (ImGui::SliderFloat(TrId("editor.hour", "Hour").c_str(), &ed.previewHour, 0.0f, 24.0f, "%.1f h"))
+		if (ImGui::SliderFloat(TrId("editor.hour", "Hour").c_str(), &ed.previewHour, 0.0f, 24.0f, Tr("unit.hours", "%.1f h").c_str()))
 			setOnServer("hour", ed.previewHour);
 		HintText(Tr("editor.the-clock-runs-on-from-here-the-map-is-saved-without-the", "The clock runs on from here; the map is saved without the preview."));
 	}

@@ -18,6 +18,7 @@
 #include "../gameset/reaction.h"
 #include "../imgui/imgui.h"
 #include "../gfx/UiFonts.h"
+#include "../gfx/LineBreak.h"
 #include <md4c.h>
 #include <lunasvg/lunasvg.h>
 #include <algorithm>
@@ -649,12 +650,10 @@ float flow(Ctx& c, const std::vector<Span>& spans, float x0, float y0, float max
 		ImFont* f = spanFont(s.style, baseFont);
 		const float size = fontSize(f);
 		const ImU32 col = (s.style & S_CODE) ? IM_COL32(220, 210, 190, 255) : colour;
-		// words with the spaces after them
+		// words with the spaces after them (Chinese: characters)
 		size_t i = 0;
 		while (i < s.text.size()) {
-			size_t e = s.text.find(' ', i);
-			e = e == std::string::npos ? s.text.size() : s.text.find_first_not_of(' ', e);
-			if (e == std::string::npos) e = s.text.size();
+			const size_t e = LineBreak::PartEnd(s.text, i);
 			std::string word = s.text.substr(i, e - i);
 			i = e;
 			const std::string bare = word.substr(0, word.find_last_not_of(' ') + 1);
@@ -742,12 +741,12 @@ std::vector<std::pair<std::string, std::string>> liveFacts(const GameSet* gs, co
 		// (Fire Arrow.cpp's "Sight Range in Metres"; "Maximum Missile Range" is read only by the AI)
 		if (const float sight = item(bp, "Sight Range"); sight && character) {
 			const float k = item(bp, "My Missile Sight Range Modifier");
-			a += ", " + L.ui("factRange", number(std::round(sight * (k > 0 ? k : 5.0f))) + " m");
+			a += ", " + L.ui("factRange", L.ui("factMetres", number(std::round(sight * (k > 0 ? k : 5.0f)))));
 		}
 		rows.push_back({ L.ui("factMissile"), a });
 	}
 	if (const float v = item(bp, "Base Movement Speed")) rows.push_back({ L.ui("factSpeed"), number(v) });
-	if (const float v = item(bp, "Sight Range")) rows.push_back({ L.ui("factSight"), number(v) + " (" + number(std::round(v * 5)) + " m)" });
+	if (const float v = item(bp, "Sight Range")) rows.push_back({ L.ui("factSight"), number(v) + " (" + L.ui("factMetres", number(std::round(v * 5))) + ")" });
 	return rows;
 }
 

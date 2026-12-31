@@ -15,5 +15,6 @@ namespace UiFonts {
 	// for a menu title or button (serif) or a list; never null after Add
 	ImFont* Get(bool serif);
 	// adds the letters of every script to the font added last
-	void MergeAll(ImFontAtlas* atlas, float size);
+	// (bigCharacters: the Chinese, Japanese and Korean ones that much larger)
+	void MergeAll(ImFontAtlas* atlas, float size, float bigCharacters = 1.0f);
 }

@@ -40,6 +40,7 @@
   "factMissile": "Missile attack",
   "factEvery": "every {0} s",
   "factRange": "range {0}",
+  "factMetres": "{0} m",
   "factSpeed": "Speed",
   "factSight": "Sight",
   "resFood": "food",

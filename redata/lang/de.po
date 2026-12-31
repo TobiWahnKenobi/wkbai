@@ -1033,12 +1033,6 @@ msgstr "Wolkenwuchs (festgehalten)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
-msgctxt "dev.cloud-reuse"
-msgid "Reuse clouds between frames (High, Ultra)"
-msgstr "Wolken zwischen Bildern wiederverwenden (Hoch, Ultra)"
-
-#: wkbai/interface/ClientInterface.cpp
-#, machine
 msgctxt "dev.cloud-growth-hour"
 msgid "Cloud growth (by the hour)"
 msgstr "Wolkenwuchs (Tageszeit)"
@@ -1048,6 +1042,12 @@ msgstr "Wolkenwuchs (Tageszeit)"
 msgctxt "dev.cloud-on-the-hills"
 msgid "Cloud on the hills"
 msgstr "Wolken an den Hügeln"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "dev.cloud-reuse"
+msgid "Reuse clouds between frames (High, Ultra)"
+msgstr "Wolken zwischen Bildern wiederverwenden (Hoch, Ultra)"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine
@@ -11166,15 +11166,57 @@ msgstr "Umgebungsverdeckung"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.ao"
+msgid "Ao"
+msgstr "AO"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.blur"
+msgid "Blur"
+msgstr "Weichzeichnen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.bright"
+msgid "Bright"
+msgstr "Helle Stellen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.cloud-shadows"
+msgid "Cloud shadows"
+msgstr "Wolkenschatten"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.clouds"
 msgid "Clouds"
 msgstr "Wolken"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.composite"
+msgid "Composite"
+msgstr "Zusammensetzen"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.contact"
+msgid "Contact"
+msgstr "Kontaktschatten"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.contact-shadows"
 msgid "Contact shadows"
 msgstr "Kontaktschatten"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.copy"
+msgid "Copy"
+msgstr "Kopieren"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11250,6 +11292,12 @@ msgstr "Instanzen"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.lum"
+msgid "Lum"
+msgstr "Helligkeit"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.models"
 msgid "Models"
 msgstr "Modelle"
@@ -11259,6 +11307,12 @@ msgstr "Modelle"
 msgctxt "pass.models-depth"
 msgid "Models' depth"
 msgstr "Tiefe der Modelle"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.motion"
+msgid "Motion"
+msgstr "Bewegung"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11292,6 +11346,12 @@ msgstr "Nachbearbeitung"
 
 #: wkbai/HostText.cpp
 #, machine
+msgctxt "pass.reactive"
+msgid "Reactive"
+msgstr "Reaktive Maske"
+
+#: wkbai/HostText.cpp
+#, machine
 msgctxt "pass.rt-model-reflections"
 msgid "RT model reflections"
 msgstr "RT-Spiegelungen der Modelle"
@@ -11319,6 +11379,12 @@ msgstr "Szene"
 msgctxt "pass.shadow-map"
 msgid "Shadow map"
 msgstr "Shadow-Map"
+
+#: wkbai/HostText.cpp
+#, machine
+msgctxt "pass.shafts"
+msgid "Shafts"
+msgstr "Lichtstrahlen"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -11944,18 +12010,21 @@ msgid "The game stopped"
 msgstr "Das Spiel wurde beendet"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.celsius"
 msgid "Celsius"
 msgstr "Celsius"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.fahrenheit"
 msgid "Fahrenheit"
 msgstr "Fahrenheit"
 
 #: redata/FrontEndUI.lua
+#: wkbai/interface/ClientInterface.cpp
 #, machine
 msgctxt "temperature.kelvin"
 msgid "Kelvin"
@@ -12210,6 +12279,25 @@ msgstr "{player}: {unit} ({n})"
 msgctxt "tooltip.fertility"
 msgid "Fertility {percent}%"
 msgstr "Fruchtbarkeit {percent} %"
+
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.hours"
+msgid "%.1f h"
+msgstr "%.1f h"
+
+#: wkbai/interface/ClientInterface.cpp
+#: wkbai/interface/MapEditor.cpp
+#, machine
+msgctxt "unit.metres"
+msgid "%.2f m"
+msgstr "%.2f m"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "unit.metres-whole"
+msgid "%d m"
+msgstr "%d m"
 
 #: redata/FrontEndUI.lua
 #, machine

@@ -40,6 +40,7 @@
   "factMissile": "Fernkampfangriff",
   "factEvery": "alle {0} s",
   "factRange": "Reichweite {0}",
+  "factMetres": "{0} m",
   "factSpeed": "Tempo",
   "factSight": "Sichtweite",
   "resFood": "Nahrung",

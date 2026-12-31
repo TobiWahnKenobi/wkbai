@@ -1393,6 +1393,8 @@ def _translate_text(text, table):
         text = re.sub(r"(?<=\d)\.(?=\d)", LANG["decimal"], text)
     # (the one page the notes link to that is no page of ours: its title is a phrase)
     links = [re.sub(r"^\[Orders\]", lambda m: "[" + table.get("Orders", "Orders") + "]", link) for link in links]
+    for rx, new in LANG.get("fixes", []):         # the language's own marks and spaces ({0} is a link)
+        text = re.sub(rx, new, text)
     it = iter(links)
     return re.sub(r"\{0\}", lambda m: next(it, "{0}"), text)
 
@@ -1722,6 +1724,7 @@ def main():
             LANG["decimal"] = strings.get("decimal", ".") or "."
             LANG["titles"] = strings.get("titles", {})
             LANG["title-drop"] = strings.get("title-drop", "")
+            LANG["fixes"] = strings.get("fixes", [])
     gs = GameSet(a.gameset)
     data = Data(gs)
     cat = Catalogue(data)
@@ -1746,6 +1749,7 @@ def main():
                     p.title, p.game_title = titles[p.path], True
                 elif drop and p.folder == "upgrades":
                     p.title = re.sub(drop, "", p.title)
+                    p.title = p.title[:1].upper() + p.title[1:]
         cat._fill()   # the generated sections link by title: fill them again with the new ones
         print(f"{sum(len(v) for v in renamed.values())} titles taken from the game's names")
         if a.renames:
