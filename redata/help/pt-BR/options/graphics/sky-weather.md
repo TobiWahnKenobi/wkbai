@@ -1,7 +1,7 @@
 ---
 title: Céu e tempo
 order: 20
-translation-of: 6dd261e72325
+translation-of: 65518d24f9d0
 ---
 
 # Céu e tempo <!-- #sky-and-weather -->
@@ -39,6 +39,8 @@ Como as nuvens são feitas. Precisa das Sombras das nuvens.
 **Bancos e aberturas:** os três últimos tipos não espalham as nuvens por igual até o horizonte. Bancos mais cheios e aberturas maiores, com alguns quilômetros de largura, são levados com as nuvens, e as sombras na terra os acompanham. A força desse efeito varia de um período de tempo para outro: um dia nublado é quase uniforme, o seguinte se parte em bancos. Pancadas de chuva e vendavais são sempre irregulares. Chuva, neve e chuva com neve mantêm o céu fechado, no máximo com leves aberturas quando a nuvem está mais fina; a neblina mantém seu manto uniforme, e a trovoada, suas próprias torres. Isto é só aparência: não muda nada no tempo em si.
 
 **Conforme o tempo, a hora e o vento:** com as estações e o tempo da partida ligados, os montes de nuvens ficam baixos em uma manhã úmida e sobem à medida que o dia esquenta. São mais achatados antes do amanhecer e mais altos no meio da tarde, sobretudo no verão. As camadas fechadas de chuva e neve quase não seguem esse ritmo, e a nuvem da trovoada não o segue de modo algum. As pancadas de chuva trazem montes altos de base escura com céu azul entre eles; a chuva com neve, uma camada baixa e úmida, mais escura que a da neve; e o vendaval, nuvens baixas e rasgadas sob riscos altos. As nuvens baixas se inclinam com o vento, mais quanto mais forte ele sopra; os fiapos altos correm mais rápido e um pouco à direita do vento de baixo. Isto também é só aparência.
+
+**Antes e depois da chuva:** em uma partida com [clima](../../mechanics/climate.md), o céu mostra o que vem por aí. Nos últimos dois minutos e meio antes de chuva, neve ou neve com chuva, fiapos altos se adensam no céu; depois, um lençol cinzento se fecha abaixo deles e desce cada vez mais, e o sol vira só um disco pálido por trás dele. Antes de uma ventania ou trovoada, vêm só os fiapos. Não há esse sinal quando já chove, neva, troveja, venta forte ou há neblina, nem com o tempo clássico. Por cerca de três minutos depois que a chuva, a neve ou a trovoada dá lugar a um tempo mais seco, os montes de nuvens ficam mais altos. Isto também é só aparência.
 
 **Pôr do sol e amanhecer:** com o [modelo de céu Físico](#sky-model), enquanto o sol está poucos graus acima do horizonte ou logo abaixo dele, as cristas das nuvens e os lados voltados para o sol ardem em dourado, laranja e depois vermelho à medida que ele desce, contra corpos cinza-violeta; as nuvens do lado oposto ao sol ganham um tom rosado, os fiapos altos são os últimos a brilhar, e o céu baixo fica alaranjado em toda a volta. Com tempestade, chuva, neve ou céu todo fechado, há pouco ou nada disso: o anoitecer continua cinza-azulado como ardósia.
 
@@ -78,6 +80,14 @@ Todos os níveis têm volutas que fazem a superfície das nuvens ondular para de
 Do Alto para cima, uma nuvem de trovoada tem um centro alto que desce para ombros mais baixos, com cúpulas e saliências nas laterais e uma bigorna de fibras penteadas pelo vento, com bolsas penduradas embaixo. Suas torres têm vida própria: quando a tempestade chega, um monte baixo dispara para cima em cerca de 12 segundos, a cabeça incha até ficar mais larga que o tronco, e uma bigorna se abre no topo. Quando ela passa, as torres se desfazem em cerca de 15 segundos: a bigorna rareia, a torre afunda e se espalha, abrem-se buracos e as bordas se desfiam em fiapos. As sombras no solo acompanham tudo. Isso segue o tempo da partida e, por isso, fica parado enquanto o jogo está em pausa.
 
 > wkbai: antes desta versão, o Ultra era o que hoje é o Muito alto.
+
+## Nuvens em duas camadas <!-- #two-levels-of-cloud -->
+
+Para as nuvens volumétricas. Ligado: bandos de nuvenzinhas flutuam acima da base plana dos grandes montes, de modo que as nuvens baixas ficam em duas alturas. Um céu todo encoberto e uma trovoada continuam inteiros. Desligado: todas as nuvens baixas têm a base na mesma altura. Os [níveis de qualidade](quality.md) ligam a opção a partir de Muito alto; você pode mudá-la sem perder o seu nível. **Custo:** cerca de 0,1 a 0,3 ms.
+
+## Nuvens vistas de cima <!-- #clouds-from-above -->
+
+Para as nuvens volumétricas; desligado por padrão, e nenhum nível de qualidade muda isso. Desligado: as nuvens somem aos poucos quando a câmera sobe através delas, e o terreno abaixo continua visível para jogar. Ligado: com a câmera acima das nuvens, você as vê de cima, estendidas sobre a terra, com as colinas à frente delas. Serve para capturas de tela e vídeos, já que as nuvens escondem o terreno e tudo o que está nele. **Custo:** cerca de 5 a 8,5 ms por quadro enquanto a câmera está acima das nuvens, nada enquanto está abaixo delas.
 
 ## Efeitos do tempo e das estações <!-- #weather-and-season-effects -->
 

@@ -25,6 +25,7 @@ translation-of: 9b8a5f1dd505
 ## 虔诚 <!-- #piety -->
 
 神迹（主教的[幻象](inflict-vision.md)、[失明](inflict-blindness.md)、[瘟疫](inflict-plague.md)、[芬布尔之冬](inflict-fimblewinter.md)、[地震](inflict-earthquake.md)、[闪电](inflict-lightning.md)、[天堂之怒](inflict-firestorm.md)和[苦艾之星](inflict-wormwood.md)）由你和盟友所有大教堂的虔诚共同支付。每座大教堂按自己的存量比例分担费用。
+
 - **自行积累：** 研究[十字军东征](../upgrades/crusade.md)之前，大教堂不会自行积累虔诚。之后每座每 1.9 秒增加 1.4（约每分钟 44）。
 - **上限：** 起初 100，十字军东征后 400，[猎巫](../upgrades/malleus-maleficarum.md)后 1000，建成[大天使雕像](../buildings/michael-statue.md)后 1200。
 - **祈祷：** 圣职者会额外增加虔诚，在十字军东征之前也能为大教堂积攒，最多到起初的 100。

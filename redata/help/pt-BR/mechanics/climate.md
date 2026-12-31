@@ -1,7 +1,7 @@
 ---
 title: O clima do mapa
 order: 141
-translation-of: 6cb4e5915a35
+translation-of: 479e6f8bd754
 ---
 
 # O clima do mapa <!-- #the-maps-climate -->
@@ -66,7 +66,7 @@ Com um clima, um período de tempo dura o mesmo que um clássico (de 10 a 35% de
 
 Com um clima, o próximo tempo decorre do atual. Os tipos parecidos se sucedem com mais frequência: as nuvens vêm antes e depois de quase tudo; chuva, chuva forte e pancadas se alternam; uma onda de calor dá lugar a uma trovoada ou a uma seca; a neblina raramente vira vendaval. Ao longo de uma estação, cada tipo ainda aparece com a frequência prevista pelo clima.
 
-Além disso, o tempo corre em **frentes**: céu limpo, nuvens chegando, chuva, pancadas, céu limpo de novo, mais vezes nessa ordem do que na inversa. Uma onda de calor termina em trovoada, e depois o céu abre. O quanto o tempo obedece a isso depende do clima (a tabela acima): mais no subártico marítimo e perto do oceano, pouco nos desertos e nos trópicos. Quando uma frente passa, o [vento](seasons-weather.md#wind) muda de direção e vem em rajadas.
+Além disso, o tempo corre em **frentes**: céu limpo, nuvens chegando, chuva, pancadas, céu limpo de novo, mais vezes nessa ordem do que na inversa. Uma onda de calor termina em trovoada, e depois o céu abre. O quanto o tempo obedece a isso depende do clima (a tabela acima): mais no subártico marítimo e perto do oceano, pouco nos desertos e nos trópicos. Quando uma frente passa, o [vento](seasons-weather.md#wind) muda de direção e vem em rajadas. A chuva e a neve se anunciam no céu alguns minutos antes ([antes da chuva](../options/graphics/sky-weather.md#clouds)).
 
 ## A estação seca e a chuvosa <!-- #the-dry-and-the-wet-season -->
 
