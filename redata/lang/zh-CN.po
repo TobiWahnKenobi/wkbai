@@ -4236,7 +4236,7 @@ msgstr "保存地图"
 #, machine
 msgctxt "editor.save-regions"
 msgid "Save regions"
-msgstr "保存地区"
+msgstr "保存区域"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4392,7 +4392,7 @@ msgstr "对象属性"
 #, machine
 msgctxt "editor.step.region"
 msgid "a region change"
-msgstr "地区改动"
+msgstr "区域改动"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4452,7 +4452,7 @@ msgstr "太阳与纬度"
 #, machine
 msgctxt "editor.surface"
 msgid "Surface"
-msgstr "地表"
+msgstr "水面"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4494,7 +4494,7 @@ msgstr "外海每个游戏日涨落两次（需在大厅开启“潮汐涨落”
 #, machine
 msgctxt "editor.the-regions-are-worked-out-once-the-level-is-loaded"
 msgid "The regions are worked out once the level is loaded."
-msgstr "关卡载入后才会划分地区。"
+msgstr "关卡载入后才会划分区域。"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4683,13 +4683,13 @@ msgstr "宽度（地块，每块 5 米）"
 #, machine
 msgctxt "editor.winter-midwinter"
 msgid "Winter (midwinter)"
-msgstr "冬季（隆冬）"
+msgstr "冬季（仲冬）"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
 msgctxt "editor.zone-deleted"
 msgid "Zone deleted"
-msgstr "区域已删除"
+msgstr "地带已删除"
 
 #: wkbai/interface/MapEditor.cpp
 #, machine
@@ -4702,7 +4702,7 @@ msgstr[0] "{name} - {type}，{n} 个地块"
 #, machine
 msgctxt "editor.zones"
 msgid "Zones"
-msgstr "区域"
+msgstr "地带"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -5332,7 +5332,7 @@ msgstr "没有空位。"
 #, machine
 msgctxt "fe.no-spectator-relay-set-options-online"
 msgid "No spectator relay set (Options > Online)"
-msgstr "未设置观战中继服务器（选项 > 在线）"
+msgstr "未设置观战中继服务器（选项 > 联机）"
 
 #: redata/FrontEndUI.lua
 #, machine
@@ -6677,7 +6677,7 @@ msgstr "对局已发布到观战中继服务器 {address}，名称为“{game}�
 #, machine
 msgctxt "host.relay-own-network"
 msgid "{address} is an address in your own network: spectators elsewhere can't watch with it (Options > Online)"
-msgstr "{address} 是你的局域网地址：其他网络的观战者无法用它观战（选项 > 在线）"
+msgstr "{address} 是你的局域网地址：其他网络的观战者无法用它观战（选项 > 联机）"
 
 #: wkbai/HostText.cpp
 #, machine
@@ -6731,7 +6731,7 @@ msgstr "观战中继服务器太久没有回应"
 #, machine
 msgctxt "host.relay-this-computer"
 msgid "{address} is the relay's address on this computer only: spectators elsewhere can't watch with it (Options > Online)"
-msgstr "{address} 只是中继服务器在本机上的地址：其他地方的观战者无法用它观战（选项 > 在线）"
+msgstr "{address} 只是中继服务器在本机上的地址：其他地方的观战者无法用它观战（选项 > 联机）"
 
 #: wkbai/HostText.cpp
 #, machine
