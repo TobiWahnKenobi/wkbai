@@ -14,7 +14,7 @@ A recorded game plays back in the normal game screen, with a bar of controls und
 
 From left to right:
 
-- **Play / pause** (**P**).
+- **Play / pause** (**P**). It also starts a replay that [started paused](../frontend/load.md#start-paused).
 - **The speeds** 0.5x, 1x, 2x, 4x, 8x and 16x; the one in use is lit. **Keypad +** and **Keypad −** step through them.
 - **">> 1:00"** jumps a minute ahead.
 - **Log** opens the [event log](#the-event-log) (**L**).
