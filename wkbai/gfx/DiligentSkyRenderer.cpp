@@ -704,7 +704,7 @@ float4 FarClouds(float3 ro, float3 rd, float3 haze, float hazeCover)
 	float3 sun = normalize(CloudLightDir.xyz);
 	float2 h = rd.xz, sh = sun.xz;
 	float toward = dot(h, h) > 1e-8 && dot(sh, sh) > 1e-8 ? saturate(dot(normalize(h), normalize(sh)) * 0.5 + 0.5) : 0.5;
-	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3);
+	float3 sunLight = CloudLightColour.rgb * DuskTint(sun, 0.012) * saturate(sun.y * 6 + 0.3) * (1 - 0.5 * CloudLayers.z); // (under the altostratus ahead of rain: a watery sun)
 	const float glow = AfterglowAt(sun.y);
 	if (glow > 0)
 		sunLight = lerp(sunLight, max(CloudLightColour.r, max(CloudLightColour.g, CloudLightColour.b)) * 0.6 * AfterglowColour(sun.y, 1 - toward), glow * (1 - cWeather.y));
@@ -879,7 +879,9 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		phase3 = lerp(lerp(HenyeyGreenstein(mu, -0.05), HenyeyGreenstein(mu, 0.15), 0.25) * 12.566371, 1, 0.75 * sheetiness);
 	}
 	float towardSun = saturate(mu * 0.5 + 0.5);
-	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012); // (at dawn and dusk)
+	// (under the altostratus ahead of rain the low clouds get half the sun: sunlit white heaps with pale
+	// outlines stood under a grey sheet, round B-2's first pictures)
+	const float3 sunTint = CloudLightColour.rgb * DuskTint(sun, 0.012) * (1 - 0.5 * CloudLayers.z); // (at dawn and dusk)
 	// at dawn and dusk the sky's light is weak beside the sun's on the clouds: their lit sides glow,
 	// their shaded ones are blue-grey
 	const float duskK = smoothstep(0.55, 0.05, sun.y) * smoothstep(-0.08, -0.01, sun.y);
@@ -1732,7 +1734,7 @@ float3 HighClouds(float3 ro, float3 rd, float3 colour)
 			float coming = saturate(CloudLayers.z * 1.8 - 0.4 - dot(rd.xz * t, wind) / 14000) * saturate(CloudLayers.z * 4);
 			float n = HighNoise(float2(dot(p, wind) * 0.35, dot(p, across)), 7000, fp) * 0.6 + HighNoise(p + 3100, 2100, fp) * 0.4;
 			float a = saturate(coming * (0.5 + 0.9 * n) * edgeOn) * 0.9 * exp(-t / 14000);
-			float3 c = Lin(sunLight * (0.3 + 0.22 * min(forward, 3) * (1 - a))) + Lin(ambient * 0.62);
+			float3 c = Lin(sunLight * (0.46 + 0.22 * min(forward, 3) * (1 - a))) + Lin(ambient * 0.8); // (lighter than the heaps' bases under it)
 			colour = lerp(colour, c, a);
 		}
 	}
