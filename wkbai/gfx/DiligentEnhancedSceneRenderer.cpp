@@ -1789,7 +1789,7 @@ static std::vector<uint32_t> BakeAnimBind(StaticModel* staticModel)
 	staticModel->prepare();
 	const Mesh& mesh = staticModel->mesh;
 	const ReplacementBinding* rb = staticModel->getReplacementBinding();
-	auto inverse = [](const DynArray<uint16_t>& remap, size_t count) {
+	auto inverse = [](const DynArray<uint32_t>& remap, size_t count) {
 		std::vector<uint32_t> inv(count, 0xFFFF);
 		for (size_t i = 0; i < remap.size(); i++)
 			if (remap[i] < count && i < 0xFFFF)

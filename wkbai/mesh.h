@@ -80,35 +80,39 @@ struct DripEmitter
 	float colour[3] = { 0.42f, 0.02f, 0.025f }; // dark red (linear 0..1)
 };
 
+// 32 bits: a glTF model can have more than 65535 vertices (a Mesh3 can't)
 struct IndexTuple
 {
-	uint16_t vertex, normal, uv;
+	uint32_t vertex, normal, uv;
 };
 
+// the triangles' indices count within their group (groupIndices), at most 65535 vertices of it: the
+// renderers draw each group with 16-bit indices from its first vertex
 struct PolyListGroup {
 	DynArray<std::array<uint16_t, 3>> tupleIndex;
 };
 
 struct PolygonList
 {
-	uint16_t numVerts, numNorms, numUvs;
+	uint32_t numVerts, numNorms, numUvs;
 	float distance;
 	DynArray<PolyListGroup> groups;
 };
 
 struct Mesh
 {
-	uint16_t numVertices, numNormals, numUvs, numAttachPoints;
+	uint32_t numVertices, numNormals, numUvs;
+	uint16_t numAttachPoints;
 	DynArray<AttachmentPoint> attachPoints;
 	DynArray<float> vertices;
 	Vector3 sphereCenter; float sphereRadius;
-	DynArray<uint16_t> vertexRemapper;
+	DynArray<uint32_t> vertexRemapper;
 	DynArray<Material> materials;
 	DynArray<DynArray<float>> uvLists;
 	DynArray<DynArray<IndexTuple>> groupIndices;
 	DynArray<PolygonList> polyLists;
 	DynArray<uint8_t> normals;
-	DynArray<uint16_t> normalRemapper;
+	DynArray<uint32_t> normalRemapper;
 	// a glTF model's own normals, indexed like "normals"; empty for a Mesh3. The renderers and
 	// decodeNormals use them instead of the 256-entry table, so smooth and bevelled surfaces of
 	// a new model shade as made (the ids in "normals" stay for code that only knows those)
@@ -133,7 +137,8 @@ struct Mesh
 	// the Mesh3 file itself, without looking for a glTF override
 	void loadMesh3(const char* filename);
 	// a mesh made in code (gltf.cpp): positions (x y z each), their normals and UVs, and per
-	// material its triangles (vertex indices, the front where (b - a) x (c - a) points)
+	// material its triangles (vertex indices, the front where (b - a) x (c - a) points); at most
+	// 65535 vertices used per material
 	struct BuildGroup { Material mat; std::vector<uint32_t> triangles; };
 	void build(const std::vector<float>& positions, const std::vector<Vector3>& normals, const std::vector<float>& uvs, const std::vector<BuildGroup>& groups);
 	// the nearest of s_normalTable's

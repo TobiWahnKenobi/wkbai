@@ -248,6 +248,9 @@ void Mesh::loadGltf(const char* filename)
 		int comps;
 		const std::vector<float> pos = accessorFloats(prim["attributes"]["POSITION"], comps);
 		const size_t count = pos.size() / 3;
+		// each primitive is a group of its own, drawn with 16-bit indices; the whole model may have more
+		if (count > 65535)
+			ferr("glTF model %s has a primitive of %zu vertices; at most 65535 are supported in each.", filename, count);
 		std::vector<float> nrm;
 		std::vector<std::vector<float>> uv(numSets);
 		if (prim["attributes"].contains("NORMAL")) nrm = accessorFloats(prim["attributes"]["NORMAL"], comps);
@@ -397,8 +400,6 @@ void Mesh::loadGltf(const char* filename)
 		for (const auto& prim : doc["meshes"][0]["primitives"])
 			addPrimitive(prim, Mat4());
 
-	if (positions.size() / 3 > 65535)
-		ferr("glTF model %s has %zu vertices; at most 65535 are supported.", filename, positions.size() / 3);
 	buildIds(*this, positions, normalIds, uvSets, groups);
 	exact.resize(numNormals);
 	exactNormals = std::move(exact);
@@ -439,9 +440,9 @@ static void buildIds(Mesh& m, const std::vector<float>& positions, const std::ve
 	auto& attachPoints = m.attachPoints; auto& vertices = m.vertices; auto& vertexRemapper = m.vertexRemapper; auto& normalRemapper = m.normalRemapper;
 	auto& normals = m.normals; auto& uvLists = m.uvLists; auto& materials = m.materials; auto& groupIndices = m.groupIndices; auto& polyLists = m.polyLists;
 	auto& aabbLow = m.aabbLow; auto& aabbHigh = m.aabbHigh; auto& sphereCenter = m.sphereCenter; auto& sphereRadius = m.sphereRadius;
-	const size_t numV = std::min<size_t>(positions.size() / 3, 65535);
+	const size_t numV = positions.size() / 3;
 
-	numVertices = numNormals = numUvs = (uint16_t)numV;
+	numVertices = numNormals = numUvs = (uint32_t)numV;
 	numAttachPoints = 0;
 	attachPoints.resize(0);
 	vertices.resize(positions.size());
@@ -450,7 +451,7 @@ static void buildIds(Mesh& m, const std::vector<float>& positions, const std::ve
 	normalRemapper.resize(numV);
 	normals.resize(numV);
 	for (size_t i = 0; i < numV; i++) {
-		vertexRemapper[i] = normalRemapper[i] = (uint16_t)i;
+		vertexRemapper[i] = normalRemapper[i] = (uint32_t)i;
 		normals[i] = normalIds[i];
 	}
 	uvLists.resize(uvSets.size());
@@ -461,7 +462,7 @@ static void buildIds(Mesh& m, const std::vector<float>& positions, const std::ve
 	materials.resize(groups.size());
 	groupIndices.resize(groups.size());
 	polyLists.resize(1);
-	polyLists[0].numVerts = polyLists[0].numNorms = polyLists[0].numUvs = (uint16_t)numV;
+	polyLists[0].numVerts = polyLists[0].numNorms = polyLists[0].numUvs = (uint32_t)numV;
 	polyLists[0].distance = 0;
 	polyLists[0].groups.resize(groups.size());
 	for (size_t g = 0; g < groups.size(); g++) {
@@ -476,7 +477,7 @@ static void buildIds(Mesh& m, const std::vector<float>& positions, const std::ve
 				const uint32_t v = groups[g].triangles[t + k];
 				if (tupleOf[v] < 0) {
 					tupleOf[v] = (int)tuples.size();
-					tuples.push_back({ (uint16_t)v, (uint16_t)v, (uint16_t)v });
+					tuples.push_back({ v, v, v });
 				}
 				tri[k] = (uint16_t)tupleOf[v];
 			}
