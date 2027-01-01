@@ -2892,6 +2892,8 @@ void ServerEnvironment::update(Server& server)
 	// the season turned before the spell ended: the weather after it drawn again, from the new season's
 	// chain (else a season's first spell is the old season's; with the monsoon's long spells that was
 	// half the wet season dry)
+	if (nextWeatherSeason == -2)
+		nextWeatherSeason = state.season;
 	if (started && settings.seasons && climate.active() && !legacyWeather && nextWeather >= 0 && nextWeatherSeason != state.season) {
 		float weights[WEATHER_COUNT];
 		float P[WEATHER_COUNT][WEATHER_COUNT];
@@ -3403,9 +3405,11 @@ void ServerEnvironment::loadText(const std::string& text)
 		else if (tag == "nextweather") {
 			if (!(l >> nextWeather) || nextWeather >= WEATHER_COUNT)
 				nextWeather = -1;
-			// (the season it was drawn for; a save without it: drawn again at the first update)
+			// (the season it was drawn for; a save without it, from before 2026-12-31: taken as drawn
+			// for the season the game is loaded in, -2 until the first update knows that one, so the
+			// loaded game draws no number the saved one would not have drawn)
 			if (!(l >> nextWeatherSeason))
-				nextWeatherSeason = -1;
+				nextWeatherSeason = -2;
 		}
 		else if (tag == "wind")
 			l >> wind.dirX >> wind.dirZ >> wind.speed >> wind.gustiness >> nextWindUpdate;

@@ -18,6 +18,8 @@ the ways round them) must be there from a loaded game's first step.
     test_classic      two Lua Generals, seasons without a climate, king piece, shared sight
     test_gap          a save between the environment's update and the AI's look at the weather (WKB_TEST=SaveGap)
     test_noticed      the subarctic game with those states spoiled in the 20 saves: it must fail
+    test_old_nextweather  the monsoon game, the 20 saves' "nextweather" line without its season (as saves
+                      from before 2026-12-31 have it): they load and play the same game
 
 The tests don't depend on each other: they can run at the same time.
 Run: python tests/test_environment_saves.py [-v]   (WKBRE2_EXE overrides wkbai.exe, WKB_GAME_DATA the game folder)
@@ -68,6 +70,7 @@ class EnvironmentSavesTest(unittest.TestCase):
         if climate_name:
             self.assertRegex(text, 'ENVIRONMENT climate: ' + climate_name, root)
         shutil.rmtree(root, ignore_errors=True)
+        return save, said
 
     def test_subarctic(self):
         self.play('humans', 'Subarctic', climate=SUBARCTIC, latitude=62, startSeason=2)
@@ -89,6 +92,12 @@ class EnvironmentSavesTest(unittest.TestCase):
     def test_noticed(self):
         self.play('humans', 'Subarctic', more={'oftenWithout': ['onterrain ', 'F '], 'replay': False, 'chain': False},
                   fails=True, climate=SUBARCTIC, latitude=62, startSeason=2)
+
+    def test_old_nextweather(self):
+        save, said = self.play('humans', 'Monsoon', more={'oftenCut': ['nextweather ']}, climate=MONSOON, latitude=15)
+        # (the line has its season now, and the 20 saves lost it: else this tests nothing)
+        self.assertTrue(any(len(line.split()) == 3 for line in save if line.startswith('nextweather ')), save[:5])
+        self.assertRegex(said, r'often: [1-9]\d* lines cut after "nextweather "', said)
 
     def test_gap(self):
         root = Path(tempfile.mkdtemp(prefix='wkbai_envsave_'))

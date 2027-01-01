@@ -19360,6 +19360,24 @@ void Test_LockstepSnapshot()
 					text[k + 1] = '#';
 				std::ofstream(PathFromUtf8(fileOf(from)), std::ios::binary) << text;
 			}
+		// "oftenCut": lines that start so keep only their first value in those saves (a save from before
+		// a value was added to its line: it must load, and play the same game)
+		for (const auto& cut : cfg.value("oftenCut", nlohmann::json::array())) {
+			int lines = 0;
+			for (int from : saves) {
+				std::ifstream in(PathFromUtf8(fileOf(from)), std::ios::binary);
+				std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				in.close();
+				const std::string line = "\n" + cut.get<std::string>();
+				for (size_t k = text.find(line); k != std::string::npos; k = text.find(line, k + 1)) {
+					const size_t value = k + line.size(), end = text.find_first_of("\r\n", value), space = text.find(' ', value);
+					if (space != std::string::npos && end != std::string::npos && space < end)
+						text.erase(space, end - space), lines++;
+				}
+				std::ofstream(PathFromUtf8(fileOf(from)), std::ios::binary) << text;
+			}
+			printf("SNAPSHOT often: %d lines cut after \"%s\"\n", lines, cut.get<std::string>().c_str());
+		}
 		for (int from : saves) {
 			int differs = -1;
 			for (int pass = 0; pass < 2 && (pass == 0 || differs >= 0); pass++) {
