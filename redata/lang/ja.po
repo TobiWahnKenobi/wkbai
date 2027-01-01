@@ -9473,6 +9473,18 @@ msgstr "水面に映る雲"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster cloud drawing"
+msgstr "雲の高速描画"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "毎フレーム、雲の4分の1だけを新しく描き、残りは前のフレームから使います。描画がずっと速くなります。雲がにじんだりちらついたりする場合は、オフにしてください。雲の品質が「高」か「ウルトラ」の、ボリューメトリックな雲だけに働きます。"
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "雲の影"
