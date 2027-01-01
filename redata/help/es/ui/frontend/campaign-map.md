@@ -1,7 +1,7 @@
 ---
 title: Mapa de campaña
 order: 45
-translation-of: d4f9b96c63b4
+translation-of: 2c1678b4b7a9
 ---
 
 # Mapa de campaña <!-- #campaign-map -->
@@ -25,7 +25,7 @@ El mapa de las 22 provincias de la campaña Kingmaker, con un panel al lado. Eli
 
 ## Empezar en pausa <!-- #start-paused -->
 
-El ajuste encima de Empezar, desactivado al principio. Activado: la provincia espera después de cargarse hasta que pulses la tecla de pausa (P), así que puedes mirar a tu alrededor y dar las primeras órdenes con calma. El breve nivel cinemático de una provincia no se detiene. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
+El ajuste encima de Empezar, desactivado al principio. Activado: la provincia espera después de cargarse hasta que pulses la tecla de pausa (P), así que puedes mirar a tu alrededor y dar las primeras órdenes con calma. Si la provincia se abre con una ventana de texto, haz clic primero en su botón OK: hasta entonces, P no hace nada. El breve nivel cinemático de una provincia no se detiene. Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
 
 ## Empezar <!-- #start -->
 
