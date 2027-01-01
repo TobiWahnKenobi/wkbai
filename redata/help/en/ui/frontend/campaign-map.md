@@ -1,6 +1,6 @@
 ---
 title: Campaign map
-ids: [ui/frontend/campaignmap, ui/frontend/campaignmap/map#the-map, ui/frontend/campaignmap/panel#the-panel, ui/frontend/campaignmap/start#start, ui/frontend/campaignmap/back#back]
+ids: [ui/frontend/campaignmap, ui/frontend/campaignmap/map#the-map, ui/frontend/campaignmap/panel#the-panel, ui/frontend/campaignmap/startPaused#start-paused, ui/frontend/campaignmap/start#start, ui/frontend/campaignmap/back#back]
 order: 45
 ---
 
@@ -22,6 +22,10 @@ The map of the Kingmaker campaign's 22 provinces, with a panel beside it. Choose
 - **Progress:** how many of the campaign's provinces you hold (22 in Kingmaker), and the food, materials and gold you carry into the next province.
 - **The province** under the mouse, or the chosen one: its name, whether you have conquered it, how many AI Generals defend it and of which tiers, what you receive if you conquer it, and its story.
 - **The end:** in a branching campaign, once the way you won the last province leads nowhere further, the panel says the campaign has come to its end ([branching campaigns](../../mechanics/campaigns-and-missions.md#branching-campaigns)).
+
+## Start paused
+
+The switch above Start, off at first. On: the province waits after loading until you press the pause key (P), so you can look round and give your first orders in peace. A province's short cinematic level isn't held. It is the same switch as in the skirmish lobby: see [Start paused](skirmish/settings.md#start-paused).
 
 ## Start
 

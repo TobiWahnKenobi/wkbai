@@ -1,7 +1,7 @@
 ---
 title: Steuerung der Aufzeichnung
 order: 100
-translation-of: 6096666dc6a9
+translation-of: 457ac40b6cd2
 ---
 
 # Steuerung der Aufzeichnung <!-- #replay-controls -->
@@ -14,7 +14,7 @@ Ein aufgezeichnetes Spiel läuft im normalen Spielbildschirm ab, mit einer Steue
 
 Von links nach rechts:
 
-- **Abspielen / Pause** (**P**).
+- **Abspielen / Pause** (**P**). Startet auch eine Aufzeichnung, die [pausiert begonnen](../frontend/load.md#start-paused) hat.
 - **Die Tempostufen** 0,5x, 1x, 2x, 4x, 8x und 16x; die aktuelle leuchtet. **Ziffernblock +** und **Ziffernblock −** schalten sie durch.
 - **„>> 1:00“** springt eine Minute vor.
 - **Protokoll** öffnet das [Ereignisprotokoll](#the-event-log) (**L**).

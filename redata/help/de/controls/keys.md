@@ -1,7 +1,7 @@
 ---
 title: Tasten
 order: 70
-translation-of: 95f8787ff9d4
+translation-of: 3519353677ce
 ---
 
 # Tasten <!-- #keys -->
@@ -72,7 +72,7 @@ Jede Gruppennummer ist eine eigene Aktion (insgesamt 20). Siehe [Gruppen](select
 | Spielmenü | Esc | immer | Öffnet das Spielmenü; hält eine Einzelspielerpartie an |
 | Optionen | F10 | immer | Öffnet die Optionen über dem Spiel; „Zurück“ führt zum Spielmenü. Hält eine Einzelspielerpartie an |
 | Chat | Tab, Eingabe | immer | Öffnet im Mehrspieler die Chatzeile ([Chat](../ui/hud/chat.md)) |
-| Pause | P | Spiel | Hält an oder spielt weiter. In einer Mehrspielerpartie nur, solange du noch [Pausenzeit](../ui/frontend/multiplayer/host.md#pause-time) hast |
+| Pause | P | Spiel | Hält an oder spielt weiter. Startet auch ein Spiel, das [pausiert begonnen](../ui/frontend/skirmish/settings.md#start-paused) hat. In einer Mehrspielerpartie nur, solange du noch [Pausenzeit](../ui/frontend/multiplayer/host.md#pause-time) hast |
 | Spiel schneller | Ziffernblock + | Spiel | Verdoppelt das Tempo (nicht in einer Mehrspielerpartie) |
 | Spiel langsamer | Ziffernblock − | Spiel | Halbiert das Tempo (nicht in einer Mehrspielerpartie) |
 | Missionsziele | O | Spiel | Öffnet oder schließt das Fenster mit den Zielen, in Leveln, die welche haben |

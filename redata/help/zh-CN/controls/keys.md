@@ -1,7 +1,7 @@
 ---
 title: 按键
 order: 70
-translation-of: 95f8787ff9d4
+translation-of: 3519353677ce
 ---
 
 # 按键 <!-- #keys -->
@@ -72,7 +72,7 @@ translation-of: 95f8787ff9d4
 | 游戏菜单 | Esc | 始终 | 打开游戏菜单；单人游戏会暂停 |
 | 选项 | F10 | 始终 | 在游戏上方打开选项；“返回”会回到游戏菜单。单人游戏会暂停 |
 | 聊天 | Tab、Enter | 始终 | 在多人游戏中打开聊天输入栏（[聊天](../ui/hud/chat.md)） |
-| 暂停 | P | 游戏 | 暂停或继续。多人游戏中，只有你还剩[暂停时间](../ui/frontend/multiplayer/host.md#pause-time)时才行 |
+| 暂停 | P | 游戏 | 暂停或继续。也用来开始[开局暂停](../ui/frontend/skirmish/settings.md#start-paused)的对局。多人游戏中，只有你还剩[暂停时间](../ui/frontend/multiplayer/host.md#pause-time)时才行 |
 | 加快游戏 | 小键盘 + | 游戏 | 速度加倍（多人游戏除外） |
 | 减慢游戏 | 小键盘 − | 游戏 | 速度减半（多人游戏除外） |
 | 任务目标 | O | 游戏 | 在有任务目标的关卡中打开或关闭目标窗口 |

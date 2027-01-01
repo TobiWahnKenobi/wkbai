@@ -5613,6 +5613,12 @@ msgstr "开始时刻"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.start-paused"
+msgid "Start paused"
+msgstr "开局暂停"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.strength"
 msgid "Strength"
 msgstr "强度"
@@ -11546,6 +11552,18 @@ msgstr "只有玩家可以暂停游戏"
 msgctxt "pause.speed-fixed"
 msgid "The game speed can't be changed in a multiplayer game"
 msgstr "多人游戏中无法更改游戏速度"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start"
+msgid "The game is paused. Press {key} to start."
+msgstr "游戏已暂停。按 {key} 开始。"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start-no-key"
+msgid "The game is paused. Set a pause key in the options to start."
+msgstr "游戏已暂停。请先在选项中设置暂停键，然后开始。"
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

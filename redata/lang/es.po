@@ -5641,6 +5641,12 @@ msgstr "Hora de inicio"
 
 #: redata/FrontEndUI.lua
 #, machine
+msgctxt "fe.start-paused"
+msgid "Start paused"
+msgstr "Empezar en pausa"
+
+#: redata/FrontEndUI.lua
+#, machine
 msgctxt "fe.strength"
 msgid "Strength"
 msgstr "Intensidad"
@@ -9453,6 +9459,12 @@ msgstr "Muy alto"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudLevels"
+msgid "Two levels of cloud"
+msgstr "Nubes en dos niveles"
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudQuality"
 msgid "Cloud quality"
 msgstr "Calidad de las nubes"
@@ -9510,12 +9522,6 @@ msgstr "Sombras de las nubes"
 msgctxt "option.cloudsFromAbove"
 msgid "Clouds from above"
 msgstr "Nubes desde arriba"
-
-#: the options and keys
-#, machine
-msgctxt "option.cloudLevels"
-msgid "Two levels of cloud"
-msgstr "Nubes en dos niveles"
 
 #: the options and keys
 #, machine
@@ -11584,6 +11590,18 @@ msgstr "Solo los jugadores pueden pausar la partida"
 msgctxt "pause.speed-fixed"
 msgid "The game speed can't be changed in a multiplayer game"
 msgstr "La velocidad del juego no se puede cambiar en una partida multijugador"
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start"
+msgid "The game is paused. Press {key} to start."
+msgstr "La partida está en pausa. Pulsa {key} para empezar."
+
+#: wkbai/interface/ClientInterface.cpp
+#, machine
+msgctxt "pause.start-no-key"
+msgid "The game is paused. Set a pause key in the options to start."
+msgstr "La partida está en pausa. Asigna una tecla de pausa en las opciones para empezar."
 
 #: wkbai/interface/ClientInterface.cpp
 #, machine

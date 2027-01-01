@@ -365,17 +365,21 @@ void QuickSkirmishMenu::setSetting(const std::string& name, int value)
 	else if (name == "capturableFlags") capturableFlags = value;
 }
 
-void QuickSkirmishMenu::changeSettingsForLevel(std::string_view levelName)
+// A level (.lvl, or a wkbai map folder's .wkbai), not a save game
+static bool IsNewLevel(std::string_view levelName)
 {
-	// If it is not a LVL (such as SAV), then always use DevMode (to not restart the level).
 	const auto dotPosition = levelName.rfind('.');
-	if (dotPosition == levelName.npos || (StrCICompare(levelName.substr(dotPosition + 1), "lvl") != 0
-		&& StrCICompare(levelName.substr(dotPosition + 1), "wkbai") != 0)) {
-		mode = DevMode;
-		return;
-	}
+	return dotPosition != levelName.npos && (StrCICompare(levelName.substr(dotPosition + 1), "lvl") == 0
+		|| StrCICompare(levelName.substr(dotPosition + 1), "wkbai") == 0);
+}
 
-	// Tutorial
+bool QuickSkirmishMenu::StartsPaused(bool singlePlayer)
+{
+	return singlePlayer && g_settings.value("startPaused", false);
+}
+
+bool QuickSkirmishMenu::IsTutorial(std::string_view levelName)
+{
 	const char* tutorialNames[] = {
 		"Advanced Economy.lvl",
 		"Advanced Military.lvl",
@@ -383,11 +387,24 @@ void QuickSkirmishMenu::changeSettingsForLevel(std::string_view levelName)
 		"Basic Military.lvl",
 		"Interactive Tutorial.lvl"
 	};
-	for (const auto& tutoName : tutorialNames) {
-		if (StrCICompare(levelName, tutoName) == 0) {
-			mode = CampaignMode;
-			return;
-		}
+	for (const auto& tutoName : tutorialNames)
+		if (StrCICompare(levelName, tutoName) == 0)
+			return true;
+	return false;
+}
+
+void QuickSkirmishMenu::changeSettingsForLevel(std::string_view levelName)
+{
+	// If it is not a LVL (such as SAV), then always use DevMode (to not restart the level).
+	if (!IsNewLevel(levelName)) {
+		mode = DevMode;
+		return;
+	}
+
+	// Tutorial
+	if (IsTutorial(levelName)) {
+		mode = CampaignMode;
+		return;
 	}
 
 	// Original Campaign level

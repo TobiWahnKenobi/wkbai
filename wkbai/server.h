@@ -699,6 +699,14 @@ struct Server : SpecificGameState<ServerGameObject, ProgramType::SERVER>
 	bool pauseAfterLoads = false; // a pause asked for while the game waited for the loads
 	uint64_t localLoadedAt = 0;   // (SDL ticks: localLoadPending cleared; the guests' time-out counts from then)
 	bool isLocalClient(int clientIndex) const;
+	// A single-player game that starts paused (the menus' "Start paused": a skirmish, a mission, a
+	// tutorial, a save game; a replay, with its viewer's pause): not one step is simulated until the player unpauses (the pause key). An ordinary
+	// pause only stops the clock, its steps go on at that time and the AI with them. An order
+	// given meanwhile is taken at once, and carried out from the first step on. Without one the game
+	// then goes as if it had started at once. Refused (false) in a multiplayer game
+	bool startHeld = false;
+	bool startShown = false; // the clients were sent the light it starts in
+	bool holdStart();
 	// Diplomacy as WKB.exe's players have it (ServerDiplomacy.cpp, docs/engine/diplomacy.md).
 	// A status change is symmetric; it drops the offers it makes pointless, sets the items
 	// "Diplomatic Status Player ID/Old/New" on both and sends them "On Diplomatic Status Changed"

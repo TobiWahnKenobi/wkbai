@@ -1,7 +1,7 @@
 ---
 title: Scheda Impostazioni
 order: 20
-translation-of: a39cbfdce336
+translation-of: cb2c864ecf49
 ---
 
 # Scheda Impostazioni <!-- #settings-tab -->
@@ -66,6 +66,12 @@ Solo Valhalla: quante bandiere da contendersi vengono piazzate sulla mappa. Da 0
 ## Squadre vicine <!-- #team-placement -->
 
 Se nella scheda Giocatori sono scelte delle squadre, i compagni partono da posizioni vicine sulla mappa invece che da quelle dell'elenco. Ogni giocatore mantiene il suo colore. Disattivato all'inizio.
+
+## Inizia in pausa <!-- #start-paused -->
+
+Propria di wkbai, disattivata all'inizio, solo in giocatore singolo. Attivata: la partita aspetta appena caricata, e sullo schermo compare «La partita è in pausa. Premi P per iniziare.» (con il tuo [tasto di pausa](../../../controls/keys.md#game), se l'hai cambiato). Finché non premi il tasto, IA, unità, tempo atmosferico e orologio restano fermi. Intanto puoi guardarti intorno e dare ordini; le tue unità si mettono in marcia appena la partita comincia.
+
+È un'unica impostazione per tutte le partite in giocatore singolo: le schermaglie, la [campagna](../campaign-map.md#start-paused), i [tutorial](../tutorial.md#start-paused), i [salvataggi e le registrazioni](../load.md#start-paused) e un livello ricominciato. Si trova in ognuna di queste schermate e viene salvata subito per tutte le partite successive. Le partite multigiocatore, i brevi livelli cinematici di una campagna e l'editor di mappe non aspettano mai.
 
 ## Pezzo del re <!-- #king-piece -->
 

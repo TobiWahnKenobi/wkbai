@@ -1,7 +1,7 @@
 ---
 title: Tutoriales
 order: 60
-translation-of: f4464bd81b9e
+translation-of: 632e0c374bb8
 ---
 
 # Tutoriales <!-- #tutorials -->
@@ -29,6 +29,10 @@ Entrenar soldados y llevarlos al combate.
 ## Combate avanzado <!-- #advanced-military -->
 
 Más sobre el arte de la guerra: ejércitos más grandes y cómo usarlos.
+
+## Empezar en pausa <!-- #start-paused -->
+
+El ajuste encima de Atrás, desactivado al principio. Activado: la lección espera después de cargarse hasta que pulses la tecla de pausa (P). Es el mismo ajuste que en la sala de escaramuza: consulta [Empezar en pausa](skirmish/settings.md#start-paused).
 
 ## Atrás <!-- #back -->
 
