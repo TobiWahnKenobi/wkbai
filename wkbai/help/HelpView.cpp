@@ -27,6 +27,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <set>
 #include <sstream>
 
 namespace Help::detail {
@@ -496,6 +497,20 @@ Picture& picture(IRenderer* gfx, const Page& page, const std::string& url, float
 				for (const char* fam : { "Segoe UI", "Arial", "sans-serif", "" }) {
 					lunasvg_add_font_face_from_file(fam, false, false, (fonts + "segoeui.ttf").c_str());
 					lunasvg_add_font_face_from_file(fam, true, false, (fonts + "segoeuib.ttf").c_str());
+				}
+			}
+			// Segoe UI lacks the Chinese, Japanese and Korean characters, and lunasvg takes a whole
+			// text from one font: their pictures are written in the game's font for the language
+			if (const std::string file = UiFonts::ScriptFile(page.lang); !file.empty()) {
+				static std::set<std::string> added;
+				const std::string family = "wkbai " + page.lang;
+				if (added.insert(page.lang).second)
+					for (bool bold : { false, true }) // (only the regular one is there)
+						lunasvg_add_font_face_from_file(family.c_str(), bold, false, file.c_str());
+				const std::string before = "font-family=\"";
+				for (size_t at = 0; (at = data.find(before, at)) != std::string::npos;) {
+					at += before.size();
+					data.insert(at, family + ", ");
 				}
 			}
 			auto svg = lunasvg::Document::loadFromData(data.data(), data.size());

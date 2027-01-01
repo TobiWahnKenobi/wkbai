@@ -43,16 +43,23 @@ namespace {
 		return atlas->AddFontFromMemoryTTF(data.data(), (int)data.size(), size * bigger, &cfg);
 	}
 
+	// The font of a language in Chinese characters or Korean letters; null for another
+	const char* scriptFont(std::string_view language)
+	{
+		return language == "zh-CN" ? "NotoSansSC-Regular.otf" : language == "ja" ? "NotoSansJP-Regular.otf"
+			: language == "ko" ? "NotoSansKR-Regular.otf" : language == "zh-TW" ? "NotoSansTC-Regular.otf" : nullptr;
+	}
+
 	// The Chinese, Japanese and Korean fonts draw the same characters differently: the current
 	// language's comes first
 	std::vector<const char*> scriptFonts()
 	{
 		std::vector<const char*> list = { "NotoSansSC-Regular.otf", "NotoSansJP-Regular.otf", "NotoSansKR-Regular.otf", "NotoSansTC-Regular.otf" };
-		const std::string language = Loc::CurrentLanguage();
-		const char* first = language == "ja" ? list[1] : language == "ko" ? list[2] : language == "zh-TW" ? list[3] : list[0];
+		const char* own = scriptFont(Loc::CurrentLanguage());
+		const char* first = own ? own : list[0];
 		std::vector<const char*> ordered = { "NotoSans-Regular.ttf", first };
 		for (const char* f : list)
-			if (f != first)
+			if (std::string_view(f) != first)
 				ordered.push_back(f);
 		ordered.push_back("NotoSansThai-Regular.ttf");
 		return ordered;
@@ -82,6 +89,12 @@ void UiFonts::Add(ImFontAtlas* atlas)
 		s_serif = add(atlas, "Forum-Regular.ttf", 20.0f, false);
 		MergeAll(atlas, 20.0f, 1.25f);
 	}
+}
+
+std::string UiFonts::ScriptFile(const std::string& language)
+{
+	const char* file = scriptFont(language);
+	return file && std::ifstream(path(file)).good() ? path(file) : std::string();
 }
 
 ImFont* UiFonts::Get(bool serif) { return serif ? s_serif : s_sans; }
