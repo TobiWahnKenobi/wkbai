@@ -5257,6 +5257,42 @@ void Test_TeamColours()
 		std::filesystem::remove(g2);
 		std::filesystem::remove(b2);
 	}
+	{
+		// more than 65535 vertices in all, two materials of 40000 each: through .glb and back
+		std::vector<float> pos, uv;
+		std::vector<Vector3> nrm;
+		std::vector<Mesh::BuildGroup> groups(2);
+		for (uint32_t i = 0; i < 80000; i++) {
+			pos.insert(pos.end(), { (float)i, (float)(i % 7), (float)(i % 11) });
+			uv.insert(uv.end(), { i / 80000.0f, (i % 13) / 13.0f });
+			nrm.push_back(Vector3(0, 1, 0));
+		}
+		for (uint32_t g = 0; g < 2; g++) {
+			groups[g].mat.alphaTest = false;
+			groups[g].mat.textureFilename = g ? "BigTestB.tga" : "BigTestA.tga";
+			for (uint32_t i = 0; i + 2 < 40000; i++)
+				groups[g].triangles.insert(groups[g].triangles.end(), { g * 40000 + i, g * 40000 + i + 1, g * 40000 + i + 2 });
+		}
+		Mesh big, bigBack;
+		big.build(pos, nrm, uv, groups);
+		const std::filesystem::path b3 = dir / "wkbai-team-test3.glb";
+		bool same = big.numVertices == 80000 && big.saveGltf(b3.string().c_str());
+		if (same)
+			bigBack.loadGltf(b3.string().c_str());
+		same = same && bigBack.numVertices == 80000 && bigBack.groupIndices.size() == 2;
+		for (uint32_t g = 0; same && g < 2; g++) {
+			const auto& tris = bigBack.polyLists[0].groups[g].tupleIndex;
+			same = tris.size() * 3 == groups[g].triangles.size();
+			for (size_t t = 0; same && t < tris.size(); t++)
+				for (int k = 0; same && k < 3; k++) {
+					const uint32_t want = groups[g].triangles[t * 3 + k];
+					const IndexTuple& got = bigBack.groupIndices[g][tris[t][k]];
+					same = bigBack.vertices[got.vertex * 3] == pos[want * 3] && bigBack.uvLists[0][got.uv * 2] == uv[want * 2];
+				}
+		}
+		check("80000 vertices", same);
+		std::filesystem::remove(b3);
+	}
 	std::filesystem::remove(gltf);
 	std::filesystem::remove(glb);
 
