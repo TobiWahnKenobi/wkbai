@@ -957,7 +957,7 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 	float T = 1;
 	const float SIGMA = 0.045;
 	float thickAt = 0.75, coverAt = 0.5;
-	float prevOd = -1, prevOcc = 1; // (the last lit step's light, below)
+	float prevOd = -1; // (the last lit step's light, below)
 	float rimThrough = 0; // (the dawn and dusk rims, after the march)
 	float awaySum = 0;
 	float flashLit = 0; // (how much of the light a lightning flash's is)
@@ -1031,11 +1031,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// samples over half of it, the play test of 2026-11-30: the same picture (screenshots of the
 		// same still scene, rain, heavy rain, storm, fog and snow, differ no more than two of the
 		// shader as it was), about 0.6 of 6.3 ms of a rain's low view at Ultra)
-		float od = prevOd, skyOcc = prevOcc;
+		float od = prevOd;
 		// (and the same where the step itself holds too little cloud to show: the fringes, 2026-12-22)
 		if ((T >= 0.05 && T * (1 - exp(-SIGMA * dens * litDt)) > 0.035) || prevOd < 0) {
 		od = 0;
-		skyOcc = 1;
 		cLight = true;
 		thickAt = cTop * lerp(1, 0.85 / max(cTop, 0.1), cWeather.x);
 		coverAt = cCoverAt;
@@ -1057,7 +1056,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		}
 		cLight = false;
 		prevOd = od;
-		prevOcc = skyOcc;
 		}
 		// (the light's way through a fair-weather cumulus at most of its old density: its denser
 		// puff, for the crisp edge, had greyed its inside; the user: "the parts that are more dense
@@ -1072,11 +1070,10 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// (the powder term darkens the faces lit from behind the eye; at dawn and dusk the low sun's lit
 		// faces away from it are the brightest of the sky: mostly kept there)
 		const float powderK = lerp(powder * 1.6, 1, max(towardSun, 0.7 * duskK));
-		float energy = toSun * powderK * lerp(1, 0.5, sheetiness);
 		// (Ultra: the octaves, energy 1, 0.5, 0.25 for the extinction 1, 0.5, 0.25, normalised to
 		// the first's at the edge (od 0: their sum is the single scattering's there), each with its
 		// own phase: below the phase is applied as phase * energy, so they come in as their ratio)
-			energy = powderK * lerp(1, 0.5, sheetiness)
+		float energy = powderK * lerp(1, 0.5, sheetiness)
 				* (toSun + 0.5 * exp(-SIGMA * 0.5 * odL) * phase2 / phase + 0.25 * exp(-SIGMA * 0.25 * odL) * phase3 / phase) / 1.75;
 		// (at dawn and dusk the light scattered many times inside dies faster towards the sun: a
 		// backlit cloud's core dark, only its thin edges glowing; by day as it was)
@@ -1123,7 +1120,6 @@ float4 MarchClouds(float3 ro, float3 rd, float2 pixel, float3 skyThere)
 		// belt low and its blue higher up, at the ambient's brightness; their bases darker, their
 		// tops lit: relief instead of one grey)
 		ambient = lerp(ambient, awaySky * dot(ambient, float3(0.3, 0.59, 0.11)) * lerp(0.6, 1.25, h), away);
-		ambient *= skyOcc;
 		// (towards the low sun the clouds' shaded sides face the darker sky away from it: a deep
 		// blue-grey, so their lit rims and undersides stand out against them; by day as it was)
 		const float toward = duskK * smoothstep(0.55, 0.95, towardSun);
