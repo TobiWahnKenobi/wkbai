@@ -23,7 +23,7 @@ Utilities / Tools (an engine replacement that starts beside the game, not a data
 
 ## Version
 
-0.9.2 (prerelease)
+0.9.3 (prerelease)
 
 ## Short description (summary, at most 255 characters)
 
@@ -65,6 +65,7 @@ setting of its own:
 - Multiplayer over the network: every computer runs the game (lockstep), with joining running games, spectators and recordings
 - Recordings and a replay viewer, statistics, a timeline and a chronicle of each unit's life
 - In-game help (F1), rebindable keys, mods with a Mods menu
+- In English, German and French
 
 **Performance**
 - 10,000-unit battles, fast path finding, quick start-up with a shader cache
@@ -80,7 +81,7 @@ setting of its own:
 
 ### Installing
 
-1. Download `wkbai-0.9.2-prerelease-setup-x64.exe` from the Files tab.
+1. Download `wkbai-0.9.3-prerelease-setup-x64.exe` from the Files tab.
 2. Run it. Windows SmartScreen may say *"Windows protected your PC"*, because the installer isn't
    code-signed: choose **More info > Run anyway**.
 3. The setup installs for your Windows user only (no administrator rights), by default into
@@ -90,6 +91,9 @@ setting of its own:
 5. Start **wkbai** from the Start menu. **F10** in a game opens the Options, **F1** the help (also in the Start menu, as web pages: **wkbai help**).
 
 Settings are in `wkconfig.json` in wkbai's folder; saves, mods and caches in `%APPDATA%\wkbai`.
+
+**Updating from 0.9.0, 0.9.1 or 0.9.2:** the small `wkbai-0.9.3-prerelease-update-x64.exe` is enough, if you
+used the installer before. Your settings, saves and mods stay. The full setup works too.
 
 **Without the installer:** download the zip instead, unpack it to a folder of its own that you can
 write to (not the game's folder, not Program Files) and start `wkbai.exe`. Its *START HERE.txt* says
@@ -119,12 +123,12 @@ settings, saves and mods stay unless you tick *"Also remove my settings, saves a
 
 Use the Bugs tab here, or GitHub issues: <https://github.com/TobiWahnKenobi/wkbai/issues>. Please
 say what you did, attach the crash report (`%APPDATA%\wkbai\crashes`) and wkbai's version (the
-Windows file properties of wkbai.exe say 0.9.2).
+Windows file properties of wkbai.exe say 0.9.3).
 
 ### Source code and licence
 
 wkbai is free software under the **GNU General Public License, version 3**. The source of this
-release is `wkbai-0.9.2-prerelease-source.zip` in the Files tab, and on
+release is `wkbai-0.9.3-prerelease-source.zip` in the Files tab, and on
 <https://github.com/TobiWahnKenobi/wkbai>. The installer carries the licence,
 the third-party notices and every library's licence (`LICENSE`, `THIRD-PARTY-NOTICES.md`,
 `licenses\`) and `SOURCE.txt`, which names the exact commit.
@@ -147,10 +151,55 @@ program, which is never shipped.
 
 ## Changelog (Nexus "Changelogs" field)
 
-**0.9.3 (prerelease)** - not released yet; the list of changes is still to be written.
+**0.9.3 (prerelease)** - German and French, arrows that hit again, new weather and clouds.
+
+Fixed:
+- Arrows, bullets and balls hit units again. In 0.9.2 nearly all units' hit boxes were about 3.4
+  times too small, so most shots flew through. Shots pass through your own and allied units, as in
+  the original.
+- Archers that step back from a near enemy keep shooting. The same fault cancelled other orders too:
+  wall repair without wood, garrisoning a full building, scaling a wall with a siege tower.
+- Saves keep who shelters from cold and heat, the farmers indoors, and the time of day and year.
+  Older saves still load.
+- No flood water shows through dry ground beside streams, and rivers keep an unbroken trickle in a
+  dry spell.
+- A mod whose mouse pointer picture is missing no longer stops the start.
+
+New:
+- German and French: menus, game texts, map editor, help and chronicle. Choose the language at the
+  first start or in the Options. No person has checked these translations yet, so please report
+  mistakes.
+- Start paused: a switch for every single-player game, so you can look around first.
+- Kinds of fog, a lobby option for games with seasons (off by default): mist to dense fog, morning fog
+  in valleys, sea fog on coasts, cloud on hilltops. Each shortens sight where it lies, for the AI too.
+- The ministry AI builds up to ten farms after its first Barracks. It won 173 of 288 test games with
+  this, and 136 before. It also no longer chases a target that has vanished.
+- A small update installer for those who have wkbai already. It keeps settings, saves and mods.
+- Only in the download from GitHub: wkbai can look for a new version once a day. It asks before it
+  ever does, and it never downloads or installs anything by itself.
+
+Graphics:
+- New graphics presets. Ultra shows the whole map, with only the weather's haze. Saved Ultra settings
+  are changed once, with a note.
+- Clouds: uneven cover with banks and gaps, deeper billows, veils ahead of rain, two levels of low
+  cloud (an option, on from Very high), clouds seen from above, and a gold rim beside the low sun.
+  Dusk and dawn light them from the sun itself. They also cost less to draw: "Faster cloud drawing"
+  is on by default.
+- Fog at dawn and dusk is grey-blue, with an orange glow around a low sun.
+- Linear lighting is always on, so the settings "HDR pipeline" and "Linear lighting" are gone. Steep
+  rocky hills look slightly lighter.
+- Maps without forest need less processor time at low settings.
+
+For mods:
+- glTF models may have 65,535 vertices per material, instead of per model.
+- DDS and KTX2 textures stay compressed in memory, which saves a lot of it with HD models. A
+  terrain or menu texture in these formats that is changed while the game runs shows after a restart.
+
+Please note:
 - Everyone in an online game needs the same version: please update together. 0.9.3 does not play
   with 0.9.2.
-- Recordings of games with AI players from 0.9.2 or earlier may play differently.
+- Recordings from 0.9.2 or earlier may play differently.
+- HDR output has not been tested on an HDR screen.
 
 **0.9.2 (prerelease)** - fixes for online games, and for a crash.
 - Players whose "Improved mixed formations" option differed could go out of sync in the same game.
@@ -229,7 +278,7 @@ These steps need the owner and their account; Claude does none of them.
    asks.
 3. **Choose the game** Warrior Kings: Battles (<https://www.nexusmods.com/games/warriorkingsbattles>) on the upload page.
 4. **Create the mod page** and approve each **upload** of the installer: publishing is your call.
-5. **Upload the source zip too** (`wkbai-0.9.2-prerelease-source.zip`, as a Miscellaneous file): the
+5. **Upload the source zip too** (`wkbai-0.9.3-prerelease-source.zip`, as a Miscellaneous file): the
    GPL asks for the source beside the program. No GitHub release or tag is needed; the installer and
    SOURCE.txt also link the exact commit, which works once that commit is pushed.
    **From 0.9.3 on, upload each file as a new version of the one that is there** (the script's
