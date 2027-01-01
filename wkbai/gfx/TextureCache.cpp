@@ -14,7 +14,9 @@ texture TextureCache::loadTexture(const char * fn, int mipmaps)
 {
 	Bitmap bm;
 	if (FileExists(fn))
-		bm = Bitmap::loadBitmap(fn);
+		// (a .dds or .ktx2 stays block-compressed, with its own mip levels: loadBitmap decodes it to
+		// RGBA, four times the memory)
+		bm = Bitmap::loadBitmapExact(Bitmap::replacementFile(fn, true).c_str());
 	else
 		return nullptr; //bm = LoadBitmap("netexfb.tga");
 	texture t = lazy ? gfx->CreateTextureLazy(bm, mipmaps) : gfx->CreateTexture(bm, mipmaps);
@@ -52,7 +54,7 @@ int TextureCache::ReloadChangedTextures()
 			auto it = cache->loadedTextures.find(name);
 			if (it == cache->loadedTextures.end() || !it->second)
 				continue;
-			Bitmap bm = Bitmap::loadBitmap(from.first.c_str());
+			Bitmap bm = Bitmap::loadBitmapExact(from.first.c_str());
 			cache->gfx->UpdateTexture(it->second, bm);
 			printf("Hot reload: texture %s\n", from.first.c_str());
 			reloaded++;

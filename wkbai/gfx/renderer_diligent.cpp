@@ -2732,7 +2732,11 @@ struct DiligentRenderer : DiligentGfx
 	{
 		const int bc = bm.bcKind();
 		const Uint64 blockBytes = (bc == 1 || bc == 4) ? 8 : 16;
-		const size_t count = mipmaps == 1 ? 1 : bm.levels.size();
+		// (the levels MakeMipChain would make: none of 8 x 8 or below, where the terrain atlases' tiles
+		// run into each other, and whose number the terrain shader counts on)
+		size_t count = mipmaps == 1 ? 1 : bm.levels.size();
+		while (count > 2 && ((bm.width >> (count - 1)) <= 8 || (bm.height >> (count - 1)) <= 8))
+			count--;
 		std::vector<TextureSubResData> sub(count);
 		for (size_t i = 0; i < count; i++) {
 			sub[i].pData = bm.pixels.data() + bm.levels[i];
@@ -2789,8 +2793,10 @@ struct DiligentRenderer : DiligentGfx
 				dt->cpu = bmp;
 				dt->levels.clear();
 			}
-			else
+			else {
 				dt->levels = MakeMipChain(bmp, dt->mipmaps);
+				dt->cpu = Bitmap(); // (a block-compressed one before it)
+			}
 			dt->prep = 2;
 			if (dt->tex)
 				evictTexture(dt);
