@@ -1,0 +1,2147 @@
+# wkbai - a crônica em português do Brasil (interface/ChronicleNarrator). Escrita para o wkbai, sob a
+# GPL-3 como o resto do projeto. Escrita por uma máquina, ainda não revista por uma pessoa: correções
+# são bem-vindas. O jogo lê este arquivo ao iniciar; o formato está explicado no começo de english.txt.
+#
+# Frases próprias, não uma tradução linha a linha. O que convém saber antes de mudá-las:
+# - {DATE} abre a frase e vem seguida de vírgula ("{DATE}, ..."). Cada abertura (date.*) é, portanto,
+#   um complemento de tempo sem vírgula no fim.
+# - Um jogador: {SIDE:o} sujeito, objeto ou depois de preposição que não se contrai ("o povo do campo",
+#   "o Rei Karchas", "Tobi"), {SIDE:de} ("do povo do campo", "de Tobi"), {SIDE:a} ("ao povo do campo",
+#   "a Tobi"), {SIDE:por} ("pelo povo do campo", "por Tobi"). Nunca "de {SIDE:o}", "a {SIDE:o}" ou
+#   "por {SIDE:o}": a contração está nas palavras @PLAYER:de, @PLAYER:a e @PLAYER:por.
+# - Um jogador fica no singular. {SIDES} são um ou vários: o verbo concorda com outra palavra ("as
+#   tropas {SIDES:de}"), nunca com {SIDES}, salvo em battle.open.one.
+# - Um herói: {UNIT:o} ("Sigurd o Valente", "um trabuco", "o navio Cisne"), {UNIT:de}, {UNIT:a} e
+#   {UNIT:por} ("do navio Cisne"). O objeto direto não leva "a". O mesmo vale para {KILLER} e {HEROES}.
+# - O epíteto não leva vírgula: "Ragnar o Implacável".
+# - Não se sabe o gênero de um jogador, de um lugar ou de um herói: nada de particípio ou adjetivo que
+#   concorde com eles, nem "ele" ou "ela"; melhor "uma lenda", "vítima do frio", "sofreu uma derrota".
+# - Um número com o seu nome: {LOST_HI:mortos} "um morto", "três mortos"; {N:m} diante de masculino
+#   ("dois guerreiros"), {N:f} diante de feminino ("duas vitórias"), {N} sozinho ("contra um").
+# - {SETTLEMENT:arrasada} é o particípio concordado: "a aldeia foi {SETTLEMENT:arrasada}".
+
+# ---------------------------------------------------------------- gramática
+
+@NUM.0 = nenhum
+@NUM:f.0 = nenhuma
+@NUM.1 = um
+@NUM:m.1 = um
+@NUM:f.1 = uma
+@NUM.2 = dois
+@NUM:f.2 = duas
+@NUM.3 = três
+@NUM.4 = quatro
+@NUM.5 = cinco
+@NUM.6 = seis
+@NUM.7 = sete
+@NUM.8 = oito
+@NUM.9 = nove
+@NUM.10 = dez
+@NUM.11 = onze
+@NUM.12 = doze
+@NUM.13 = treze
+@NUM.14 = catorze
+@NUM.15 = quinze
+@NUM.16 = dezesseis
+@NUM.17 = dezessete
+@NUM.18 = dezoito
+@NUM.19 = dezenove
+@NUM.20 = vinte
+@NUM.21 = vinte e um
+@NUM:f.21 = vinte e uma
+@NUM.22 = vinte e dois
+@NUM:f.22 = vinte e duas
+@NUM.23 = vinte e três
+@NUM.24 = vinte e quatro
+@NUM.25 = vinte e cinco
+@NUM.26 = vinte e seis
+@NUM.27 = vinte e sete
+@NUM.28 = vinte e oito
+@NUM.29 = vinte e nove
+@NUM.30 = trinta
+@NUM.31 = trinta e um
+@NUM:f.31 = trinta e uma
+@NUM.32 = trinta e dois
+@NUM:f.32 = trinta e duas
+@NUM.33 = trinta e três
+@NUM.34 = trinta e quatro
+@NUM.35 = trinta e cinco
+@NUM.36 = trinta e seis
+@NUM.37 = trinta e sete
+@NUM.38 = trinta e oito
+@NUM.39 = trinta e nove
+@NUM.40 = quarenta
+@NUM.41 = quarenta e um
+@NUM:f.41 = quarenta e uma
+@NUM.42 = quarenta e dois
+@NUM:f.42 = quarenta e duas
+@NUM.43 = quarenta e três
+@NUM.44 = quarenta e quatro
+@NUM.45 = quarenta e cinco
+@NUM.46 = quarenta e seis
+@NUM.47 = quarenta e sete
+@NUM.48 = quarenta e oito
+@NUM.49 = quarenta e nove
+@NUM.50 = cinquenta
+@NUM.51 = cinquenta e um
+@NUM:f.51 = cinquenta e uma
+@NUM.52 = cinquenta e dois
+@NUM:f.52 = cinquenta e duas
+@NUM.53 = cinquenta e três
+@NUM.54 = cinquenta e quatro
+@NUM.55 = cinquenta e cinco
+@NUM.56 = cinquenta e seis
+@NUM.57 = cinquenta e sete
+@NUM.58 = cinquenta e oito
+@NUM.59 = cinquenta e nove
+@NUM.60 = sessenta
+@NUM.61 = sessenta e um
+@NUM:f.61 = sessenta e uma
+@NUM.62 = sessenta e dois
+@NUM:f.62 = sessenta e duas
+@NUM.63 = sessenta e três
+@NUM.64 = sessenta e quatro
+@NUM.65 = sessenta e cinco
+@NUM.66 = sessenta e seis
+@NUM.67 = sessenta e sete
+@NUM.68 = sessenta e oito
+@NUM.69 = sessenta e nove
+@NUM.70 = setenta
+@NUM.71 = setenta e um
+@NUM:f.71 = setenta e uma
+@NUM.72 = setenta e dois
+@NUM:f.72 = setenta e duas
+@NUM.73 = setenta e três
+@NUM.74 = setenta e quatro
+@NUM.75 = setenta e cinco
+@NUM.76 = setenta e seis
+@NUM.77 = setenta e sete
+@NUM.78 = setenta e oito
+@NUM.79 = setenta e nove
+@NUM.80 = oitenta
+@NUM.81 = oitenta e um
+@NUM:f.81 = oitenta e uma
+@NUM.82 = oitenta e dois
+@NUM:f.82 = oitenta e duas
+@NUM.83 = oitenta e três
+@NUM.84 = oitenta e quatro
+@NUM.85 = oitenta e cinco
+@NUM.86 = oitenta e seis
+@NUM.87 = oitenta e sete
+@NUM.88 = oitenta e oito
+@NUM.89 = oitenta e nove
+@NUM.90 = noventa
+@NUM.91 = noventa e um
+@NUM:f.91 = noventa e uma
+@NUM.92 = noventa e dois
+@NUM:f.92 = noventa e duas
+@NUM.93 = noventa e três
+@NUM.94 = noventa e quatro
+@NUM.95 = noventa e cinco
+@NUM.96 = noventa e seis
+@NUM.97 = noventa e sete
+@NUM.98 = noventa e oito
+@NUM.99 = noventa e nove
+@NUM.100 = cem
+@NUM.200 = duzentos
+@NUM:f.200 = duzentas
+@NUM.300 = trezentos
+@NUM:f.300 = trezentas
+@NUM:guerreiros.0 = nenhum guerreiro
+@NUM:guerreiros.1 = um guerreiro
+@NUM:guerreiros = {N:m} {GUERREIROS}
+@NUM:mortos.0 = nenhum morto
+@NUM:mortos.1 = um morto
+@NUM:mortos = {N:m} mortos
+@NUM:vidas.1 = uma vida
+@NUM:vidas = {N:f} vidas
+@NUM:seus = {N:m} dos seus
+@NUM:covas.1 = uma cova
+@NUM:covas = {N:f} covas
+
+# (no terceiro dia, no 32º dia)
+@ORD.1 = primeiro
+@ORD.2 = segundo
+@ORD.3 = terceiro
+@ORD.4 = quarto
+@ORD.5 = quinto
+@ORD.6 = sexto
+@ORD.7 = sétimo
+@ORD.8 = oitavo
+@ORD.9 = nono
+@ORD.10 = décimo
+@ORD.11 = décimo primeiro
+@ORD.12 = décimo segundo
+@ORD.13 = décimo terceiro
+@ORD.14 = décimo quarto
+@ORD.15 = décimo quinto
+@ORD.16 = décimo sexto
+@ORD.17 = décimo sétimo
+@ORD.18 = décimo oitavo
+@ORD.19 = décimo nono
+@ORD.20 = vigésimo
+@ORD.21 = vigésimo primeiro
+@ORD.22 = vigésimo segundo
+@ORD.23 = vigésimo terceiro
+@ORD.24 = vigésimo quarto
+@ORD.25 = vigésimo quinto
+@ORD.26 = vigésimo sexto
+@ORD.27 = vigésimo sétimo
+@ORD.28 = vigésimo oitavo
+@ORD.29 = vigésimo nono
+@ORD.30 = trigésimo
+@ORD.31 = trigésimo primeiro
+@ORD = {IT}º
+
+@LIST_MORE = {A}, {B}
+@LIST_LAST = {A} e {B}
+
+@PLAYER.none = o povo do lugar
+@PLAYER:de.none = do povo do lugar
+@PLAYER:a.none = ao povo do lugar
+@PLAYER:por.none = pelo povo do lugar
+@PLAYER.settlers = uma caravana de pioneiros
+@PLAYER:de.settlers = de uma caravana de pioneiros
+@PLAYER:a.settlers = a uma caravana de pioneiros
+@PLAYER:por.settlers = por uma caravana de pioneiros
+@PLAYER.sides = um lado e outro
+@PLAYER:de.sides = de um lado e de outro
+@PLAYER:a.sides = a um lado e a outro
+@PLAYER:por.sides = por um lado e por outro
+# (um nome que já traz o artigo: "O Duque dos Mortos", "A Condessa Wendlyna", "a tribo dos ...")
+@PLAYER.first-o = o {REST}
+@PLAYER:de.first-o = do {REST}
+@PLAYER:a.first-o = ao {REST}
+@PLAYER:por.first-o = pelo {REST}
+@PLAYER.first-a = a {REST}
+@PLAYER:de.first-a = da {REST}
+@PLAYER:a.first-a = à {REST}
+@PLAYER:por.first-a = pela {REST}
+@PLAYER.first-os = os {REST}
+@PLAYER:de.first-os = dos {REST}
+@PLAYER:a.first-os = aos {REST}
+@PLAYER:por.first-os = pelos {REST}
+@PLAYER.first-as = as {REST}
+@PLAYER:de.first-as = das {REST}
+@PLAYER:a.first-as = às {REST}
+@PLAYER:por.first-as = pelas {REST}
+@PLAYER:de = de {IT}
+@PLAYER:a = a {IT}
+@PLAYER:por = por {IT}
+# os generais da IA cujo nome leva vírgula no original: na frase, o epíteto segue sem ela
+@PLAYER.general = {SELF}
+@PLAYER:de.general = de {SELF}
+@PLAYER:a.general = a {SELF}
+@PLAYER:por.general = por {SELF}
+@GENERAL.GRAYHAME = Grayhame o Príncipe das Tortas
+@GENERAL.GREGORIA_THE_JUGGERNAUT = Gregoria a Avalanche da Perdição
+@GENERAL.MAJORIA_WAR_QUEEN_OF_THE_DAWN = Marjoria a Rainha Guerreira da Aurora
+@GENERAL.MAZARON_THE_BLACK_CARDINAL = Mazaron o Cardeal Negro
+@GENERAL.IGNIS_THE_LORD_PROTECTOR = Duque Ignis Hagens o Lorde Protetor
+@PLAYER:o.IGNIS_THE_LORD_PROTECTOR = o {SELF}
+@PLAYER:de.IGNIS_THE_LORD_PROTECTOR = do {SELF}
+@PLAYER:a.IGNIS_THE_LORD_PROTECTOR = ao {SELF}
+@PLAYER:por.IGNIS_THE_LORD_PROTECTOR = pelo {SELF}
+@BARBARIANS = a tribo dos {NAME}
+@NUMBERED_PLAYER = jogador {N}
+# (na frase, um título pede artigo; fora dela, o nome fica como nos menus. Santa, Dom, Sir, Lady e
+# Lorde não levam artigo: "de Santa Jane")
+@PLAYER:o.first-grande-duque = o {IT}
+@PLAYER:de.first-grande-duque = do {IT}
+@PLAYER:a.first-grande-duque = ao {IT}
+@PLAYER:por.first-grande-duque = pelo {IT}
+@PLAYER:o.first-grande-rei = o {IT}
+@PLAYER:de.first-grande-rei = do {IT}
+@PLAYER:a.first-grande-rei = ao {IT}
+@PLAYER:por.first-grande-rei = pelo {IT}
+@PLAYER:o.first-grande-mestre = o {IT}
+@PLAYER:de.first-grande-mestre = do {IT}
+@PLAYER:a.first-grande-mestre = ao {IT}
+@PLAYER:por.first-grande-mestre = pelo {IT}
+@PLAYER:o.first-grande-inquisidor = o {IT}
+@PLAYER:de.first-grande-inquisidor = do {IT}
+@PLAYER:a.first-grande-inquisidor = ao {IT}
+@PLAYER:por.first-grande-inquisidor = pelo {IT}
+@PLAYER:o.first-grande-caçador = o {IT}
+@PLAYER:de.first-grande-caçador = do {IT}
+@PLAYER:a.first-grande-caçador = ao {IT}
+@PLAYER:por.first-grande-caçador = pelo {IT}
+@PLAYER:o.first-grande-príncipe = o {IT}
+@PLAYER:de.first-grande-príncipe = do {IT}
+@PLAYER:a.first-grande-príncipe = ao {IT}
+@PLAYER:por.first-grande-príncipe = pelo {IT}
+@PLAYER:o.first-alto-chanceler = o {IT}
+@PLAYER:de.first-alto-chanceler = do {IT}
+@PLAYER:a.first-alto-chanceler = ao {IT}
+@PLAYER:por.first-alto-chanceler = pelo {IT}
+@PLAYER:o.first-alto-sacerdote = o {IT}
+@PLAYER:de.first-alto-sacerdote = do {IT}
+@PLAYER:a.first-alto-sacerdote = ao {IT}
+@PLAYER:por.first-alto-sacerdote = pelo {IT}
+@PLAYER:o.first-sumo-sacerdote = o {IT}
+@PLAYER:de.first-sumo-sacerdote = do {IT}
+@PLAYER:a.first-sumo-sacerdote = ao {IT}
+@PLAYER:por.first-sumo-sacerdote = pelo {IT}
+@PLAYER:o.first-grande-duquesa = a {IT}
+@PLAYER:de.first-grande-duquesa = da {IT}
+@PLAYER:a.first-grande-duquesa = à {IT}
+@PLAYER:por.first-grande-duquesa = pela {IT}
+@PLAYER:o.first-grande-rainha = a {IT}
+@PLAYER:de.first-grande-rainha = da {IT}
+@PLAYER:a.first-grande-rainha = à {IT}
+@PLAYER:por.first-grande-rainha = pela {IT}
+@PLAYER:o.first-grande-mestra = a {IT}
+@PLAYER:de.first-grande-mestra = da {IT}
+@PLAYER:a.first-grande-mestra = à {IT}
+@PLAYER:por.first-grande-mestra = pela {IT}
+@PLAYER:o.first-alta-rainha = a {IT}
+@PLAYER:de.first-alta-rainha = da {IT}
+@PLAYER:a.first-alta-rainha = à {IT}
+@PLAYER:por.first-alta-rainha = pela {IT}
+@PLAYER:o.first-alta-sacerdotisa = a {IT}
+@PLAYER:de.first-alta-sacerdotisa = da {IT}
+@PLAYER:a.first-alta-sacerdotisa = à {IT}
+@PLAYER:por.first-alta-sacerdotisa = pela {IT}
+@PLAYER:o.first-suma-sacerdotisa = a {IT}
+@PLAYER:de.first-suma-sacerdotisa = da {IT}
+@PLAYER:a.first-suma-sacerdotisa = à {IT}
+@PLAYER:por.first-suma-sacerdotisa = pela {IT}
+@PLAYER:o.first-jogador = o jogador {REST}
+@PLAYER:de.first-jogador = do jogador {REST}
+@PLAYER:a.first-jogador = ao jogador {REST}
+@PLAYER:por.first-jogador = pelo jogador {REST}
+@PLAYER:o.first-exército = o exército {REST}
+@PLAYER:de.first-exército = do exército {REST}
+@PLAYER:a.first-exército = ao exército {REST}
+@PLAYER:por.first-exército = pelo exército {REST}
+@PLAYER:o.first-barão = o {IT}
+@PLAYER:de.first-barão = do {IT}
+@PLAYER:a.first-barão = ao {IT}
+@PLAYER:por.first-barão = pelo {IT}
+@PLAYER:o.first-chanceler = o {IT}
+@PLAYER:de.first-chanceler = do {IT}
+@PLAYER:a.first-chanceler = ao {IT}
+@PLAYER:por.first-chanceler = pelo {IT}
+@PLAYER:o.first-duque = o {IT}
+@PLAYER:de.first-duque = do {IT}
+@PLAYER:a.first-duque = ao {IT}
+@PLAYER:por.first-duque = pelo {IT}
+@PLAYER:o.first-grão-duque = o {IT}
+@PLAYER:de.first-grão-duque = do {IT}
+@PLAYER:a.first-grão-duque = ao {IT}
+@PLAYER:por.first-grão-duque = pelo {IT}
+@PLAYER:o.first-grão-mestre = o {IT}
+@PLAYER:de.first-grão-mestre = do {IT}
+@PLAYER:a.first-grão-mestre = ao {IT}
+@PLAYER:por.first-grão-mestre = pelo {IT}
+@PLAYER:o.first-rei = o {IT}
+@PLAYER:de.first-rei = do {IT}
+@PLAYER:a.first-rei = ao {IT}
+@PLAYER:por.first-rei = pelo {IT}
+@PLAYER:o.first-general = o {IT}
+@PLAYER:de.first-general = do {IT}
+@PLAYER:a.first-general = ao {IT}
+@PLAYER:por.first-general = pelo {IT}
+@PLAYER:o.first-capitão = o {IT}
+@PLAYER:de.first-capitão = do {IT}
+@PLAYER:a.first-capitão = ao {IT}
+@PLAYER:por.first-capitão = pelo {IT}
+@PLAYER:o.first-capitão-general = o {IT}
+@PLAYER:de.first-capitão-general = do {IT}
+@PLAYER:a.first-capitão-general = ao {IT}
+@PLAYER:por.first-capitão-general = pelo {IT}
+@PLAYER:o.first-comandante = o {IT}
+@PLAYER:de.first-comandante = do {IT}
+@PLAYER:a.first-comandante = ao {IT}
+@PLAYER:por.first-comandante = pelo {IT}
+@PLAYER:o.first-conde = o {IT}
+@PLAYER:de.first-conde = do {IT}
+@PLAYER:a.first-conde = ao {IT}
+@PLAYER:por.first-conde = pelo {IT}
+@PLAYER:o.first-príncipe = o {IT}
+@PLAYER:de.first-príncipe = do {IT}
+@PLAYER:a.first-príncipe = ao {IT}
+@PLAYER:por.first-príncipe = pelo {IT}
+@PLAYER:o.first-senhor = o {IT}
+@PLAYER:de.first-senhor = do {IT}
+@PLAYER:a.first-senhor = ao {IT}
+@PLAYER:por.first-senhor = pelo {IT}
+@PLAYER:o.first-mestre = o {IT}
+@PLAYER:de.first-mestre = do {IT}
+@PLAYER:a.first-mestre = ao {IT}
+@PLAYER:por.first-mestre = pelo {IT}
+@PLAYER:o.first-cardeal = o {IT}
+@PLAYER:de.first-cardeal = do {IT}
+@PLAYER:a.first-cardeal = ao {IT}
+@PLAYER:por.first-cardeal = pelo {IT}
+@PLAYER:o.first-bispo = o {IT}
+@PLAYER:de.first-bispo = do {IT}
+@PLAYER:a.first-bispo = ao {IT}
+@PLAYER:por.first-bispo = pelo {IT}
+@PLAYER:o.first-arcebispo = o {IT}
+@PLAYER:de.first-arcebispo = do {IT}
+@PLAYER:a.first-arcebispo = ao {IT}
+@PLAYER:por.first-arcebispo = pelo {IT}
+@PLAYER:o.first-cavaleiro = o {IT}
+@PLAYER:de.first-cavaleiro = do {IT}
+@PLAYER:a.first-cavaleiro = ao {IT}
+@PLAYER:por.first-cavaleiro = pelo {IT}
+@PLAYER:o.first-marquês = o {IT}
+@PLAYER:de.first-marquês = do {IT}
+@PLAYER:a.first-marquês = ao {IT}
+@PLAYER:por.first-marquês = pelo {IT}
+@PLAYER:o.first-visconde = o {IT}
+@PLAYER:de.first-visconde = do {IT}
+@PLAYER:a.first-visconde = ao {IT}
+@PLAYER:por.first-visconde = pelo {IT}
+@PLAYER:o.first-imperador = o {IT}
+@PLAYER:de.first-imperador = do {IT}
+@PLAYER:a.first-imperador = ao {IT}
+@PLAYER:por.first-imperador = pelo {IT}
+@PLAYER:o.first-arquiduque = o {IT}
+@PLAYER:de.first-arquiduque = do {IT}
+@PLAYER:a.first-arquiduque = ao {IT}
+@PLAYER:por.first-arquiduque = pelo {IT}
+@PLAYER:o.first-abade = o {IT}
+@PLAYER:de.first-abade = do {IT}
+@PLAYER:a.first-abade = ao {IT}
+@PLAYER:por.first-abade = pelo {IT}
+@PLAYER:o.first-patriarca = o {IT}
+@PLAYER:de.first-patriarca = do {IT}
+@PLAYER:a.first-patriarca = ao {IT}
+@PLAYER:por.first-patriarca = pelo {IT}
+@PLAYER:o.first-lictor = o {IT}
+@PLAYER:de.first-lictor = do {IT}
+@PLAYER:a.first-lictor = ao {IT}
+@PLAYER:por.first-lictor = pelo {IT}
+@PLAYER:o.first-coronel = o {IT}
+@PLAYER:de.first-coronel = do {IT}
+@PLAYER:a.first-coronel = ao {IT}
+@PLAYER:por.first-coronel = pelo {IT}
+@PLAYER:o.first-sultão = o {IT}
+@PLAYER:de.first-sultão = do {IT}
+@PLAYER:a.first-sultão = ao {IT}
+@PLAYER:por.first-sultão = pelo {IT}
+@PLAYER:o.first-califa = o {IT}
+@PLAYER:de.first-califa = do {IT}
+@PLAYER:a.first-califa = ao {IT}
+@PLAYER:por.first-califa = pelo {IT}
+@PLAYER:o.first-padre = o {IT}
+@PLAYER:de.first-padre = do {IT}
+@PLAYER:a.first-padre = ao {IT}
+@PLAYER:por.first-padre = pelo {IT}
+@PLAYER:o.first-irmão = o {IT}
+@PLAYER:de.first-irmão = do {IT}
+@PLAYER:a.first-irmão = ao {IT}
+@PLAYER:por.first-irmão = pelo {IT}
+@PLAYER:o.first-inquisidor = o {IT}
+@PLAYER:de.first-inquisidor = do {IT}
+@PLAYER:a.first-inquisidor = ao {IT}
+@PLAYER:por.first-inquisidor = pelo {IT}
+@PLAYER:o.first-rainha = a {IT}
+@PLAYER:de.first-rainha = da {IT}
+@PLAYER:a.first-rainha = à {IT}
+@PLAYER:por.first-rainha = pela {IT}
+@PLAYER:o.first-princesa = a {IT}
+@PLAYER:de.first-princesa = da {IT}
+@PLAYER:a.first-princesa = à {IT}
+@PLAYER:por.first-princesa = pela {IT}
+@PLAYER:o.first-condessa = a {IT}
+@PLAYER:de.first-condessa = da {IT}
+@PLAYER:a.first-condessa = à {IT}
+@PLAYER:por.first-condessa = pela {IT}
+@PLAYER:o.first-duquesa = a {IT}
+@PLAYER:de.first-duquesa = da {IT}
+@PLAYER:a.first-duquesa = à {IT}
+@PLAYER:por.first-duquesa = pela {IT}
+@PLAYER:o.first-grã-duquesa = a {IT}
+@PLAYER:de.first-grã-duquesa = da {IT}
+@PLAYER:a.first-grã-duquesa = à {IT}
+@PLAYER:por.first-grã-duquesa = pela {IT}
+@PLAYER:o.first-baronesa = a {IT}
+@PLAYER:de.first-baronesa = da {IT}
+@PLAYER:a.first-baronesa = à {IT}
+@PLAYER:por.first-baronesa = pela {IT}
+@PLAYER:o.first-marquesa = a {IT}
+@PLAYER:de.first-marquesa = da {IT}
+@PLAYER:a.first-marquesa = à {IT}
+@PLAYER:por.first-marquesa = pela {IT}
+@PLAYER:o.first-viscondessa = a {IT}
+@PLAYER:de.first-viscondessa = da {IT}
+@PLAYER:a.first-viscondessa = à {IT}
+@PLAYER:por.first-viscondessa = pela {IT}
+@PLAYER:o.first-imperatriz = a {IT}
+@PLAYER:de.first-imperatriz = da {IT}
+@PLAYER:a.first-imperatriz = à {IT}
+@PLAYER:por.first-imperatriz = pela {IT}
+@PLAYER:o.first-senhora = a {IT}
+@PLAYER:de.first-senhora = da {IT}
+@PLAYER:a.first-senhora = à {IT}
+@PLAYER:por.first-senhora = pela {IT}
+@PLAYER:o.first-dama = a {IT}
+@PLAYER:de.first-dama = da {IT}
+@PLAYER:a.first-dama = à {IT}
+@PLAYER:por.first-dama = pela {IT}
+@PLAYER:o.first-arquiduquesa = a {IT}
+@PLAYER:de.first-arquiduquesa = da {IT}
+@PLAYER:a.first-arquiduquesa = à {IT}
+@PLAYER:por.first-arquiduquesa = pela {IT}
+@PLAYER:o.first-abadessa = a {IT}
+@PLAYER:de.first-abadessa = da {IT}
+@PLAYER:a.first-abadessa = à {IT}
+@PLAYER:por.first-abadessa = pela {IT}
+@PLAYER:o.first-prioresa = a {IT}
+@PLAYER:de.first-prioresa = da {IT}
+@PLAYER:a.first-prioresa = à {IT}
+@PLAYER:por.first-prioresa = pela {IT}
+@PLAYER:o.first-madre = a {IT}
+@PLAYER:de.first-madre = da {IT}
+@PLAYER:a.first-madre = à {IT}
+@PLAYER:por.first-madre = pela {IT}
+@PLAYER:o.first-irmã = a {IT}
+@PLAYER:de.first-irmã = da {IT}
+@PLAYER:a.first-irmã = à {IT}
+@PLAYER:por.first-irmã = pela {IT}
+@UNIT.late = {IT} (que descanse em paz)
+@UNIT:o.late = {IT:o} (que descanse em paz)
+@UNIT:de.late = de {IT} (que descanse em paz)
+@UNIT:a.late = a {IT} (que descanse em paz)
+@UNIT:por.late = por {IT} (que descanse em paz)
+@UNIT.lost = alguém de nome esquecido
+@UNIT:de.lost = de alguém de nome esquecido
+@UNIT:a.lost = a alguém de nome esquecido
+@UNIT:por.lost = por alguém de nome esquecido
+@UNIT.unnamed-m = um {IT}
+@UNIT:de.unnamed-m = de um {IT}
+@UNIT:a.unnamed-m = a um {IT}
+@UNIT:por.unnamed-m = por um {IT}
+@UNIT.unnamed-f = uma {IT}
+@UNIT:de.unnamed-f = de uma {IT}
+@UNIT:a.unnamed-f = a uma {IT}
+@UNIT:por.unnamed-f = por uma {IT}
+@UNIT.unnamed = uma unidade “{IT}”
+@UNIT:de.unnamed = de uma unidade “{IT}”
+@UNIT:a.unnamed = a uma unidade “{IT}”
+@UNIT:por.unnamed = por uma unidade “{IT}”
+@UNIT:de = de {IT}
+@UNIT:a = a {IT}
+@UNIT:por = por {IT}
+# (repetido numa lista: "por um aríete ... e por Sigurd ...")
+@RAZER = {UNIT:por} a serviço {SIDE:de}
+@KILLER.owned = {UNIT:o} {SIDE:de}
+@KILLER.type = {UNIT:o}
+@KILLER:de.owned = {UNIT:de} {SIDE:de}
+@KILLER:de.type = {UNIT:de}
+@KILLER:de = de {IT}
+@KILLER:por.owned = {UNIT:por} {SIDE:de}
+@KILLER:por.type = {UNIT:por}
+@KILLER:por = por {IT}
+@NAMED = {GIVEN} {EPITHET}
+@NAMED.nth = {GIVEN} {EPITHET} {N}
+@NAMED:de = de {GIVEN} {EPITHET}
+@NAMED:de.nth = de {GIVEN} {EPITHET} {N}
+@NAMED:a = a {GIVEN} {EPITHET}
+@NAMED:a.nth = a {GIVEN} {EPITHET} {N}
+@NAMED:por = por {GIVEN} {EPITHET}
+@NAMED:por.nth = por {GIVEN} {EPITHET} {N}
+
+# os epítetos dos heróis (redata/names); f-: os de uma mulher. Os franceses ficam como estão
+@EPITHET.the-Valiant = o Valente
+@EPITHET.f-the-Valiant = a Valente
+@EPITHET.the-Bold = o Audaz
+@EPITHET.f-the-Bold = a Audaz
+@EPITHET.the-Brave = o Bravo
+@EPITHET.f-the-Brave = a Brava
+@EPITHET.the-Steadfast = o Constante
+@EPITHET.f-the-Steadfast = a Constante
+@EPITHET.the-Unbowed = o Altivo
+@EPITHET.f-the-Unbowed = a Altiva
+@EPITHET.the-Fearless = Sem Medo
+@EPITHET.the-Stalwart = o Leal
+@EPITHET.f-the-Stalwart = a Leal
+@EPITHET.the-Hardy = o Rijo
+@EPITHET.f-the-Hardy = a Rija
+@EPITHET.the-Doughty = o Denodado
+@EPITHET.f-the-Doughty = a Denodada
+@EPITHET.the-Unyielding = o Inflexível
+@EPITHET.f-the-Unyielding = a Inflexível
+@EPITHET.the-Dauntless = o Intrépido
+@EPITHET.f-the-Dauntless = a Intrépida
+@EPITHET.the-Grim = o Sombrio
+@EPITHET.f-the-Grim = a Sombria
+@EPITHET.the-Red = o Vermelho
+@EPITHET.f-the-Red = a Vermelha
+@EPITHET.the-Strong = o Forte
+@EPITHET.f-the-Strong = a Forte
+@EPITHET.the-Swift = o Veloz
+@EPITHET.f-the-Swift = a Veloz
+@EPITHET.the-Wise = o Sábio
+@EPITHET.f-the-Wise = a Sábia
+@EPITHET.the-Just = o Justo
+@EPITHET.f-the-Just = a Justa
+@EPITHET.the-Proud = o Orgulhoso
+@EPITHET.f-the-Proud = a Orgulhosa
+@EPITHET.the-Iron-Handed = Punho de Ferro
+@EPITHET.the-Victorious = o Vitorioso
+@EPITHET.f-the-Victorious = a Vitoriosa
+@EPITHET.the-Undaunted = o Destemido
+@EPITHET.f-the-Undaunted = a Destemida
+@EPITHET.the-Resolute = o Resoluto
+@EPITHET.f-the-Resolute = a Resoluta
+@EPITHET.the-Stout = o Robusto
+@EPITHET.f-the-Stout = a Robusta
+@EPITHET.the-Keen = o Sagaz
+@EPITHET.f-the-Keen = a Sagaz
+@EPITHET.the-Stern = o Severo
+@EPITHET.f-the-Stern = a Severa
+@EPITHET.the-Indomitable = o Indomável
+@EPITHET.f-the-Indomitable = a Indomável
+@EPITHET.the-Unshaken = o Imperturbável
+@EPITHET.f-the-Unshaken = a Imperturbável
+@EPITHET.the-Tireless = o Incansável
+@EPITHET.f-the-Tireless = a Incansável
+@EPITHET.the-Hardened = o Calejado
+@EPITHET.f-the-Hardened = a Calejada
+@EPITHET.the-Relentless = o Implacável
+@EPITHET.f-the-Relentless = a Implacável
+@EPITHET.the-Unbending = o Inquebrantável
+@EPITHET.f-the-Unbending = a Inquebrantável
+@EPITHET.the-Watchful = o Vigilante
+@EPITHET.f-the-Watchful = a Vigilante
+@EPITHET.the-Iron = de Ferro
+@EPITHET.the-Defiant = o Rebelde
+@EPITHET.f-the-Defiant = a Rebelde
+@EPITHET.the-Undefeated = o Invicto
+@EPITHET.f-the-Undefeated = a Invicta
+@EPITHET.the-Unflinching = o Impassível
+@EPITHET.f-the-Unflinching = a Impassível
+@EPITHET.the-Mighty = o Poderoso
+@EPITHET.f-the-Mighty = a Poderosa
+@EPITHET.the-Unbroken = o Indômito
+@EPITHET.f-the-Unbroken = a Indômita
+@EPITHET.the-Shieldbearer = Porta-Escudo
+@EPITHET.the-Wolf = o Lobo
+@EPITHET.f-the-Wolf = a Loba
+@EPITHET.the-Avenger = o Vingador
+@EPITHET.f-the-Avenger = a Vingadora
+@EPITHET.the-Berserk = o Berserker
+@EPITHET.f-the-Berserk = a Berserker
+@EPITHET.the-Hammer = o Martelo
+@EPITHET.the-Lion-of-the-North = o Leão do Norte
+@EPITHET.f-the-Lion-of-the-North = a Leoa do Norte
+@EPITHET.Oakheart = Coração de Carvalho
+@EPITHET.Oak-Heart = Coração de Carvalho
+@EPITHET.Ironhand = Mão de Ferro
+@EPITHET.Iron-Shield = Escudo de Ferro
+@EPITHET.Frost-Heart = Coração de Gelo
+@EPITHET.Stone-Fist = Punho de Pedra
+@EPITHET.Bear-Slayer = Mata-Ursos
+@EPITHET.Wolf-Bane = Flagelo dos Lobos
+@EPITHET.Pike-Wall = Muro de Piques
+@EPITHET.Storm-Shield = Escudo da Tormenta
+@EPITHET.Spear-Breaker = Quebra-Lanças
+@EPITHET.Winter-Born = Filho do Inverno
+@EPITHET.f-Winter-Born = Filha do Inverno
+@EPITHET.Snow-Wolf = Lobo das Neves
+@EPITHET.f-Snow-Wolf = Loba das Neves
+@EPITHET.Battle-Wolf = Lobo de Guerra
+@EPITHET.f-Battle-Wolf = Loba de Guerra
+@EPITHET.Shield-Breaker = Racha-Escudos
+@EPITHET.Sword-Storm = Tormenta de Espadas
+@EPITHET.Raven-Feeder = Ceva-Corvos
+@EPITHET.Bone-Crusher = Mói-Ossos
+@EPITHET.Helm-Splitter = Racha-Elmos
+@EPITHET.Wolf-Heart = Coração de Lobo
+@EPITHET.Iron-Fist = Punho de Ferro
+@EPITHET.Storm-Bringer = Traz-Tormentas
+@EPITHET.Bear-Hand = Pata de Urso
+@EPITHET.Axe-Bearer = Porta-Machado
+@EPITHET.Byrnie-Breaker = Rasga-Malhas
+@EPITHET.Doom-Bringer = Arauto da Perdição
+@EPITHET.Oak-Shield = Escudo de Carvalho
+@EPITHET.Steel-Heart = Coração de Aço
+@EPITHET.Spear-Storm = Tormenta de Lanças
+
+# os nomes de nascimento (redata/names); os suecos, os dinamarqueses e os franceses ficam como estão
+@BYNAME.daughter-of = filha de {REST}
+@BYNAME.the-Icelander = o Islandês
+@BYNAME.f-the-Icelander = a Islandesa
+@BYNAME.of-Mercia = da Mércia
+@BYNAME.of-Wessex = de Wessex
+@BYNAME.of-Kent = de Kent
+@BYNAME.of-York = de York
+@BYNAME.of-Lincoln = de Lincoln
+@BYNAME.of-Winchester = de Winchester
+@BYNAME.of-Durham = de Durham
+@BYNAME.of-Ely = de Ely
+@BYNAME.of-Sussex = de Sussex
+@BYNAME.of-Northumbria = da Nortúmbria
+@BYNAME.of-Chester = de Chester
+@BYNAME.of-Wareham = de Wareham
+@BYNAME.of-Dorchester = de Dorchester
+@BYNAME.of-Hereford = de Hereford
+@BYNAME.of-Bamburgh = de Bamburgh
+@BYNAME.atte-Wood = do Bosque
+@BYNAME.atte-Brook = do Riacho
+@BYNAME.atte-Hill = da Colina
+@BYNAME.atte-Well = do Poço
+@BYNAME.atte-Ford = do Vau
+@BYNAME.Smith = Ferreiro
+@BYNAME.f-Smith = Ferreira
+@BYNAME.Fletcher = Flecheiro
+@BYNAME.f-Fletcher = Flecheira
+@BYNAME.Bowyer = do Arco
+@BYNAME.Archer = Arqueiro
+@BYNAME.f-Archer = Arqueira
+@BYNAME.Ward = Guarda
+@BYNAME.Fowler = Passarinheiro
+@BYNAME.f-Fowler = Passarinheira
+@BYNAME.Hunter = Caçador
+@BYNAME.f-Hunter = Caçadora
+@BYNAME.Mason = Pedreiro
+@BYNAME.f-Mason = Pedreira
+@BYNAME.Carter = Carroceiro
+@BYNAME.f-Carter = Carroceira
+@BYNAME.Thatcher = do Colmo
+@BYNAME.Reeve = Bailio
+@BYNAME.Miller = Moleiro
+@BYNAME.f-Miller = Moleira
+@BYNAME.Baker = Padeiro
+@BYNAME.f-Baker = Padeira
+@BYNAME.Turner = Torneiro
+@BYNAME.f-Turner = Torneira
+@BYNAME.Wainwright = Carreteiro
+@BYNAME.f-Wainwright = Carreteira
+@BYNAME.Underwood = da Mata
+@BYNAME.Blackwood = Matanegra
+@BYNAME.Strongarm = Braço Forte
+@BYNAME.Whitehead = Cabeça Branca
+@BYNAME.Crookback = Costas Tortas
+@BYNAME.Grey = Grisalho
+@BYNAME.f-Grey = Grisalha
+@BYNAME.Brown = Pardo
+@BYNAME.f-Brown = Parda
+@BYNAME.White = Branco
+@BYNAME.f-White = Branca
+@BYNAME.Little = Pequeno
+@BYNAME.f-Little = Pequena
+@BYNAME.Long = Comprido
+@BYNAME.f-Long = Comprida
+@BYNAME.Strong = Forte
+@BYNAME.Swift = Ligeiro
+@BYNAME.f-Swift = Ligeira
+@BYNAME.Ironside = Flanco de Ferro
+@BYNAME.Flatnose = Nariz Chato
+@BYNAME.Broadshoulder = Ombros Largos
+@BYNAME.Longbeard = Barba Longa
+@BYNAME.f-Longbeard = Trança Longa
+@BYNAME.Redbeard = Barba-Ruiva
+@BYNAME.f-Redbeard = a Ruiva
+@BYNAME.Silkbeard = Barba de Seda
+@BYNAME.f-Silkbeard = Cabelos de Seda
+@BYNAME.Crow-Bone = Osso de Gralha
+@BYNAME.Hawk-Eye = Olho de Falcão
+@BYNAME.Wry-Neck = Pescoço Torto
+@BYNAME.Woodcarver = Entalhador
+@BYNAME.f-Woodcarver = Entalhadora
+@BYNAME.Sea-Farer = Singra-Mares
+@BYNAME.Stone-Arm = Braço de Pedra
+@BYNAME.Grey-Cloak = Capa Cinzenta
+@BYNAME.Fair-Cheek = Belo Rosto
+@BYNAME.of-Hladir = de Hladir
+@BYNAME.of-Jæren = de Jæren
+@BYNAME.of-Hördaland = de Hördaland
+@BYNAME.of-Orkney = das Órcades
+@BYNAME.of-the-Faroes = das Ilhas Faroé
+@BYNAME.of-Borg = de Borg
+@BYNAME.of-Vík = de Vík
+@BYNAME.of-Hedeby = de Hedeby
+@BYNAME.of-Birka = de Birka
+@BYNAME.of-Uppsala = de Uppsala
+@BYNAME.of-Nidaros = de Nidaros
+@BYNAME.of-Sogn = de Sogn
+@BYNAME.of-Halogaland = de Halogaland
+@BYNAME.of-Breidafjord = de Breidafjord
+@BYNAME.of-Skåne = da Escânia
+@BYNAME.of-Uppland = de Uppland
+@BYNAME.of-Gotland = da Gotlândia
+@BYNAME.of-Själland = da Zelândia
+@BYNAME.of-Fyn = da Fiônia
+@BYNAME.of-Jylland = da Jutlândia
+@BYNAME.of-Småland = de Småland
+@BYNAME.of-Värmland = de Värmland
+@BYNAME.of-Bergen = de Bergen
+@BYNAME.of-Ribe = de Ribe
+@BYNAME.of-Roskilde = de Roskilde
+@BYNAME.of-Lund = de Lund
+@BYNAME.of-Visby = de Visby
+@BYNAME.of-Turku = de Turku
+@BYNAME.of-Häme = de Häme
+@BYNAME.of-Karelia = da Carélia
+@BYNAME.of-Viborg = de Viborg
+@BYNAME.of-Kalmar = de Kalmar
+@BYNAME.of-Oslo = de Oslo
+# os nomes dos navios (redata/names); os franceses e os escandinavos ficam como estão.
+# {UNIT:o} diz "o navio Falcão": o nome sozinho não diz que se trata de um navio
+@SHIP:o = o navio {NAME}
+@SHIP:de = do navio {NAME}
+@SHIP:a = ao navio {NAME}
+@SHIP:por = pelo navio {NAME}
+@NAMED.ship-nth = {NAME} {N}
+@NAMED:o.ship-nth = o navio {NAME} {N}
+@NAMED:de.ship-nth = do navio {NAME} {N}
+@NAMED:a.ship-nth = ao navio {NAME} {N}
+@NAMED:por.ship-nth = pelo navio {NAME} {N}
+@SHIP.Sea-Hawk = Gavião do Mar
+@SHIP.Wavecutter = Corta-Ondas
+@SHIP.Gull = Gaivota
+@SHIP.Swan = Cisne
+@SHIP.Saint-Edmund = Santo Edmundo
+@SHIP.Mary = Maria
+@SHIP.Saint-George = São Jorge
+@SHIP.Falcon = Falcão
+@SHIP.Swallow = Andorinha
+@SHIP.Rose = Rosa
+@SHIP.Unicorn = Unicórnio
+@SHIP.Lion = Leão
+@SHIP.Lady-of-Kent = Dama de Kent
+@SHIP.Merlin = Esmerilhão
+@SHIP.Kestrel = Peneireiro
+@SHIP.Seahorse = Cavalo-Marinho
+@SHIP.Tern = Trinta-Réis
+@SHIP.Cormorant = Cormorão
+@SHIP.Heron = Garça
+@SHIP.Saint-Cuthbert = São Cutberto
+@SHIP.Saint-Nicholas = São Nicolau
+@SHIP.Trinity = Trindade
+@SHIP.Good-Hope = Boa Esperança
+@SHIP.Fortune = Fortuna
+@SHIP.Thunderer = Trovejante
+@SHIP.Godspeed = Boa Viagem
+@SHIP.Seaflower = Flor do Mar
+@SHIP.Whitewing = Asa Branca
+@SHIP.Storm-Petrel = Petrel
+@SHIP.Saint-Michael = São Miguel
+@SHIP.Long-Serpent = Longa Serpente
+@SHIP.Sea-Stallion = Garanhão do Mar
+@SHIP.Wave-Wolf = Lobo das Ondas
+@SHIP.Raven = Corvo
+@SHIP.Crane = Grou
+@SHIP.Sea-Bear = Urso do Mar
+@SHIP.Storm-Wing = Asa da Tormenta
+@SHIP.Grey-Goose = Ganso Cinzento
+@SHIP.Surf-Strider = Pisa-Espumas
+@SHIP.Fjord-Hart = Cervo do Fiorde
+@SHIP.Whale-Road = Caminho das Baleias
+@SHIP.Gold-Mane = Crina de Ouro
+@SHIP.Iron-Beard = Barba de Ferro
+@SHIP.Sea-Eagle = Águia-Marinha
+@SHIP.Ice-Wolf = Lobo do Gelo
+@SHIP.Mist-Rider = Ginete da Bruma
+@SHIP.Foam-Biter = Morde-Espumas
+@SHIP.Wind-Steed = Corcel do Vento
+@SHIP.Elk = Alce
+@SHIP.Black-Swan = Cisne Negro
+@SHIP.Sea-Snake = Serpente do Mar
+@SHIP.Red-Serpent = Serpente Vermelha
+@SHIP.Spray-Hawk = Gavião das Espumas
+@SHIP.Oar-Lord = Senhor dos Remos
+@SHIP.Skerry-Wolf = Lobo dos Recifes
+@SHIP.Tide-Hound = Sabujo das Marés
+@PLACE.none = um lugar sem nome
+@PLACE:em = em {IT}
+@PLACE:em.none = num lugar sem nome
+@PLACE:de = de {IT}
+@PLACE:de.none = de um lugar sem nome
+@PLACE:a = a {IT}
+@PLACE:a.none = a um lugar sem nome
+@PLACE:sobre = sobre {IT}
+@PLACE:sobre.none = sobre um lugar sem nome
+@PLACE:titulo = de {IT}
+@PLACE:titulo.none = em terras ermas
+@PLACE:mar = ao largo de {IT}
+@PLACE:mar.none = ao largo da costa
+@PLACE:paren = ({IT})
+@DATE.none = certo dia
+
+@KILLS_PHRASE.0 = sem vitória alguma na conta
+@KILLS_PHRASE.1 = com uma única vitória na conta
+@KILLS_PHRASE = com {IT:f} vitórias na conta | com {IT:f} vitórias nas costas
+@N_FOES.1 = um {FOE_WORD}
+@N_FOES = {IT:m} {FOE_WORD}
+@FOE = inimigo | adversário
+@FOES = inimigos | adversários
+@CAUSE_CLAUSE = , {IT}
+@TYPE_CLAUSE = , {IT}
+# (depois de "os mortos:" ou algo assim: "três de Artos e um do povo do campo")
+@LOSS = {N} {SIDE:de}
+
+# Os avisos na tela e no registro de eventos. O que se construiu ou perdeu vem depois dos dois-pontos,
+# e o lugar entre parênteses: nenhuma construção precisa do seu artigo.
+@NEWS.fight = {TITLE}
+@NEWS.fight-sides = {TITLE}: tropas {SIDES:de} {SIZE}
+@NEWS.over = {TITLE}: o combate terminou. Baixas: {LOSSES}
+@NEWS.founded = {SIDE:o} fundou {A_SETTLEMENT} {PLACE:em}
+@NEWS.settlement-lost = {SIDE:o} perdeu {A_SETTLEMENT} {PLACE:em}
+@NEWS.built = {SIDE:o} construiu: {THINGS} {PLACE:paren}
+@NEWS.lost = {SIDE:o} perdeu: {THINGS} {PLACE:paren}
+@NEWS.captured = {SIDE:o} capturou uma construção {OTHER:de}: {THING} {PLACE:paren}
+@NEWS.trained = {SIDE:o} treinou: {THINGS}
+@NEWS.trained-more = {SIDE:o} treinou: {THINGS} e mais
+@NEWS.defeated = {SIDE:o} perdeu a partida
+@NEWS.hero = {UNIT} abateu {N} inimigos e agora se chama {NEW_NAME}
+@NEWS.fallen = {UNIT} {KILLS} tombou {PLACE:em}{CAUSE_CLAUSE}
+@NEWS_SIZE = (combatentes: {N})
+@NEWS_LOSS = {SIDE} {N}
+@NEWS_KILLS.1 = ({N} inimigo abatido)
+@NEWS_KILLS = ({N} inimigos abatidos)
+@THING.one = {TYPE}
+@THING = {N} {TYPES}
+
+@TITLE.battle = Batalha {PLACE:titulo}
+@TITLE.seabattle = Batalha naval {PLACE:mar}
+@TITLE.siege = Cerco {PLACE:titulo}
+@TITLE.raid = Incursão {PLACE:em}
+@TITLE.founded = Fundação {WHAT:de} {PLACE:em}
+@TITLE.destroyed = Destruição {WHAT:de} {PLACE:em}
+@TITLE.fallen = {WHAT} tomba {PLACE:em}
+@DATELINE.season-tod = {SEASON} do ano {YEAR}, {TOD}
+@DATELINE.season = {SEASON} do ano {YEAR}
+@DATELINE.day-tod = Dia {DAY}, {TOD}
+@CAL_SEASON.spring = Primavera
+@CAL_SEASON.summer = Verão
+@CAL_SEASON.autumn = Outono
+@CAL_SEASON.winter = Inverno
+@CAL_TOD.dawn = amanhecer
+@CAL_TOD.morning = manhã
+@CAL_TOD.noon = meio-dia
+@CAL_TOD.afternoon = tarde
+@CAL_TOD.dusk = anoitecer
+@CAL_TOD.night = noite
+
+# ---------------------------------------------------------------- os povoados
+
+@SETTLEMENT.village = a aldeia
+@SETTLEMENT:de.village = da aldeia
+@SETTLEMENT:arrasada.village = arrasada | queimada | destruída | reduzida a cinzas | entregue às chamas | posta abaixo | incendiada | devastada
+@A_SETTLEMENT.village = uma aldeia
+@A_SETTLEMENT:de.village = de uma aldeia
+@WHAT:de.village = de uma aldeia
+@SETTLEMENT.fortified village = a aldeia fortificada
+@SETTLEMENT:de.fortified village = da aldeia fortificada
+@SETTLEMENT:arrasada.fortified village = arrasada | queimada | destruída | reduzida a cinzas | entregue às chamas | posta abaixo | incendiada | devastada
+@A_SETTLEMENT.fortified village = uma aldeia fortificada
+@A_SETTLEMENT:de.fortified village = de uma aldeia fortificada
+@WHAT:de.fortified village = de uma aldeia fortificada
+@SETTLEMENT.manor = o solar
+@SETTLEMENT:de.manor = do solar
+@SETTLEMENT:arrasada.manor = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT.manor = um solar
+@A_SETTLEMENT:de.manor = de um solar
+@WHAT:de.manor = de um solar
+@SETTLEMENT.keep = a torre de menagem
+@SETTLEMENT:de.keep = da torre de menagem
+@SETTLEMENT:arrasada.keep = arrasada | queimada | destruída | reduzida a cinzas | entregue às chamas | posta abaixo | incendiada | devastada
+@A_SETTLEMENT.keep = uma torre de menagem
+@A_SETTLEMENT:de.keep = de uma torre de menagem
+@WHAT:de.keep = de uma torre de menagem
+@SETTLEMENT.castle = o castelo
+@SETTLEMENT:de.castle = do castelo
+@SETTLEMENT:arrasada.castle = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT.castle = um castelo
+@A_SETTLEMENT:de.castle = de um castelo
+@WHAT:de.castle = de um castelo
+@SETTLEMENT.palace = o palácio
+@SETTLEMENT:de.palace = do palácio
+@SETTLEMENT:arrasada.palace = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT.palace = um palácio
+@A_SETTLEMENT:de.palace = de um palácio
+@WHAT:de.palace = de um palácio
+@SETTLEMENT.abbey = a abadia
+@SETTLEMENT:de.abbey = da abadia
+@SETTLEMENT:arrasada.abbey = arrasada | queimada | destruída | reduzida a cinzas | entregue às chamas | posta abaixo | incendiada | devastada
+@A_SETTLEMENT.abbey = uma abadia
+@A_SETTLEMENT:de.abbey = de uma abadia
+@WHAT:de.abbey = de uma abadia
+@SETTLEMENT.settlement = o povoado
+@SETTLEMENT:de.settlement = do povoado
+@SETTLEMENT:arrasada.settlement = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT.settlement = um povoado
+@A_SETTLEMENT:de.settlement = de um povoado
+@WHAT:de.settlement = de um povoado
+@SETTLEMENT.barbarian settlement = o povoado bárbaro
+@SETTLEMENT:de.barbarian settlement = do povoado bárbaro
+@SETTLEMENT:arrasada.barbarian settlement = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT.barbarian settlement = um povoado bárbaro
+@A_SETTLEMENT:de.barbarian settlement = de um povoado bárbaro
+@WHAT:de.barbarian settlement = de um povoado bárbaro
+@SETTLEMENT.new city = a cidade nova
+@SETTLEMENT:de.new city = da cidade nova
+@SETTLEMENT:arrasada.new city = arrasada | queimada | destruída | reduzida a cinzas | entregue às chamas | posta abaixo | incendiada | devastada
+@A_SETTLEMENT.new city = uma cidade nova
+@A_SETTLEMENT:de.new city = de uma cidade nova
+@WHAT:de.new city = de uma cidade nova
+# (um que o livro não conhece)
+@SETTLEMENT = o povoado “{IT}”
+@SETTLEMENT:de = do povoado “{IT}”
+@SETTLEMENT:arrasada = arrasado | queimado | destruído | reduzido a cinzas | entregue às chamas | posto abaixo | incendiado | devastado
+@A_SETTLEMENT = um povoado “{IT}”
+@A_SETTLEMENT:de = de um povoado “{IT}”
+@WHAT:de = de um povoado “{IT}”
+
+# ---------------------------------------------------------------- as unidades: gênero, singular, plural
+
+@TYPE.none = guerreiro
+@GENDER.Arch Druid = m
+@TYPE.Arch Druid = arquidruida
+@TYPES.Arch Druid = arquidruidas
+@GENDER.Archer = m
+@TYPE.Archer = arqueiro
+@TYPES.Archer = arqueiros
+@GENDER.Arrow Boat = m
+@TYPE.Arrow Boat = corsário
+@TYPES.Arrow Boat = corsários
+@GENDER.Barbarian = m
+@TYPE.Barbarian = bárbaro
+@TYPES.Barbarian = bárbaros
+@GENDER.Battering Ram = m
+@TYPE.Battering Ram = aríete
+@TYPES.Battering Ram = aríetes
+@GENDER.Behemoth = m
+@TYPE.Behemoth = beemote
+@TYPES.Behemoth = beemotes
+@GENDER.Bishop = m
+@TYPE.Bishop = bispo
+@TYPES.Bishop = bispos
+@GENDER.Bombard = f
+@TYPE.Bombard = bombarda
+@TYPES.Bombard = bombardas
+@GENDER.Bombard Boat = f
+@TYPE.Bombard Boat = galeaça
+@TYPES.Bombard Boat = galeaças
+@GENDER.Captive = m
+@TYPE.Captive = cativo
+@TYPES.Captive = cativos
+@GENDER.Cart = f
+@TYPE.Cart = carroça
+@TYPES.Cart = carroças
+@GENDER.Cart sans Rider = f
+@TYPE.Cart sans Rider = carroça
+@TYPES.Cart sans Rider = carroças
+@GENDER.Celestial Archer = m
+@TYPE.Celestial Archer = arqueiro imperial
+@TYPES.Celestial Archer = arqueiros imperiais
+@GENDER.Celestial Hero = m
+@TYPE.Celestial Hero = herói imperial
+@TYPES.Celestial Hero = heróis imperiais
+@GENDER.Celestial Knight = m
+@TYPE.Celestial Knight = cavaleiro imperial
+@TYPES.Celestial Knight = cavaleiros imperiais
+@GENDER.Cog = f
+@TYPE.Cog = coca
+@TYPES.Cog = cocas
+@GENDER.Explosive Cart = f
+@TYPE.Explosive Cart = carroça explosiva
+@TYPES.Explosive Cart = carroças explosivas
+@GENDER.Explosive Mine = f
+@TYPE.Explosive Mine = mina explosiva
+@TYPES.Explosive Mine = minas explosivas
+@GENDER.Fire Boat = m
+@TYPE.Fire Boat = brulote
+@TYPES.Fire Boat = brulotes
+@GENDER.Gibbering Horde = f
+@TYPE.Gibbering Horde = horda balbuciante
+@TYPES.Gibbering Horde = hordas balbuciantes
+@GENDER.Gold Elemental Large = m
+@TYPE.Gold Elemental Large = elemental de ouro
+@TYPES.Gold Elemental Large = elementais de ouro
+@GENDER.Gunner = m
+@TYPE.Gunner = mosqueteiro
+@TYPES.Gunner = mosqueteiros
+@GENDER.Gunner Bayonet = m
+@TYPE.Gunner Bayonet = mosqueteiro com baioneta
+@TYPES.Gunner Bayonet = mosqueteiros com baioneta
+@GENDER.Gunner Bayonet Without Bayonet = m
+@TYPE.Gunner Bayonet Without Bayonet = mosqueteiro
+@TYPES.Gunner Bayonet Without Bayonet = mosqueteiros
+@GENDER.Heavy Horseman = m
+@TYPE.Heavy Horseman = ginete de batalha
+@TYPES.Heavy Horseman = ginetes de batalha
+@GENDER.Heavy Horseman Upgrade = m
+@TYPE.Heavy Horseman Upgrade = ginete de guerra
+@TYPES.Heavy Horseman Upgrade = ginetes de guerra
+@GENDER.Hero Pagan = m
+@TYPE.Hero Pagan = herói pagão
+@TYPES.Hero Pagan = heróis pagãos
+@GENDER.Hero Technological = m
+@TYPE.Hero Technological = herói renascentista
+@TYPES.Hero Technological = heróis renascentistas
+@GENDER.High Priestess = f
+@TYPE.High Priestess = suma sacerdotisa
+@TYPES.High Priestess = sumas sacerdotisas
+@GENDER.Horde Spewer = m
+@TYPE.Horde Spewer = demônio-aranha
+@TYPES.Horde Spewer = demônios-aranha
+@GENDER.Infernal Engine = f
+@TYPE.Infernal Engine = serpe da morte
+@TYPES.Infernal Engine = serpes da morte
+@GENDER.Inquisitor = m
+@TYPE.Inquisitor = inquisidor
+@TYPES.Inquisitor = inquisidores
+@GENDER.Javelineer = m
+@TYPE.Javelineer = lançador de dardos
+@TYPES.Javelineer = lançadores de dardos
+@GENDER.Knight = m
+@TYPE.Knight = cavaleiro
+@TYPES.Knight = cavaleiros
+@GENDER.Man at Arms = m
+@TYPE.Man at Arms = piqueiro imperial
+@TYPES.Man at Arms = piqueiros imperiais
+@GENDER.Mangonel = f
+@TYPE.Mangonel = manganela
+@TYPES.Mangonel = manganelas
+@GENDER.Mangonel Boat = f
+@TYPE.Mangonel Boat = nau
+@TYPES.Mangonel Boat = naus
+@GENDER.Mercenary = m
+@TYPE.Mercenary = mercenário
+@TYPES.Mercenary = mercenários
+@GENDER.Merchant = m
+@TYPE.Merchant = mercador
+@TYPES.Merchant = mercadores
+@GENDER.Militia = m
+@TYPE.Militia = miliciano
+@TYPES.Militia = milicianos
+@GENDER.Monastic Knight = m
+@TYPE.Monastic Knight = guerreiro santo
+@TYPES.Monastic Knight = guerreiros santos
+@GENDER.Monk = m
+@TYPE.Monk = monge
+@TYPES.Monk = monges
+@GENDER.Mounted Hand Gunner = m
+@TYPE.Mounted Hand Gunner = dragão a cavalo
+@TYPES.Mounted Hand Gunner = dragões a cavalo
+@GENDER.Mounted Spearman = m
+@TYPE.Mounted Spearman = escudeiro
+@TYPES.Mounted Spearman = escudeiros
+@GENDER.Multiplayer Trebuchet = m
+@TYPE.Multiplayer Trebuchet = trabuco
+@TYPES.Multiplayer Trebuchet = trabucos
+@GENDER.Pagan Archer = f
+@TYPE.Pagan Archer = caçadora da aurora
+@TYPES.Pagan Archer = caçadoras da aurora
+@GENDER.Pagan Archer Upgrade = f
+@TYPE.Pagan Archer Upgrade = caçadora do sol
+@TYPES.Pagan Archer Upgrade = caçadoras do sol
+@GENDER.Pagan Mounted Bowoman = f
+@TYPE.Pagan Mounted Bowoman = caçadora montada
+@TYPES.Pagan Mounted Bowoman = caçadoras montadas
+@GENDER.Pagan Pikeman = m
+@TYPE.Pagan Pikeman = guerreiro do sol
+@TYPES.Pagan Pikeman = guerreiros do sol
+@GENDER.Pagan Spearwoman = f
+@TYPE.Pagan Spearwoman = guerreira da aurora
+@TYPES.Pagan Spearwoman = guerreiras da aurora
+@GENDER.Peasant = m
+@TYPE.Peasant = camponês
+@TYPES.Peasant = camponeses
+@GENDER.Peasant Farmer = m
+@TYPE.Peasant Farmer = camponês
+@TYPES.Peasant Farmer = camponeses
+@GENDER.Pikeman = m
+@TYPE.Pikeman = homem de armas
+@TYPES.Pikeman = homens de armas
+@GENDER.Pos Peasant = m
+@TYPE.Pos Peasant = camponês possuído
+@TYPES.Pos Peasant = camponeses possuídos
+@GENDER.Possessed Peasant = m
+@TYPE.Possessed Peasant = camponês possuído
+@TYPES.Possessed Peasant = camponeses possuídos
+@GENDER.Priest = m
+@TYPE.Priest = sacerdote
+@TYPES.Priest = sacerdotes
+@GENDER.Resource Wagon = m
+@TYPE.Resource Wagon = carroção de recursos
+@TYPES.Resource Wagon = carroções de recursos
+@GENDER.Rock Thrower = f
+@TYPE.Rock Thrower = fera fomoriana
+@TYPES.Rock Thrower = feras fomorianas
+@GENDER.Sapper = m
+@TYPE.Sapper = sapador
+@TYPES.Sapper = sapadores
+@GENDER.Scout = m
+@TYPE.Scout = batedor
+@TYPES.Scout = batedores
+@GENDER.Siege Tower = f
+@TYPE.Siege Tower = torre de cerco
+@TYPES.Siege Tower = torres de cerco
+@GENDER.Siege Tower Open = f
+@TYPE.Siege Tower Open = torre de cerco
+@TYPES.Siege Tower Open = torres de cerco
+@GENDER.Spearman = m
+@TYPE.Spearman = lanceiro
+@TYPES.Spearman = lanceiros
+@GENDER.Spy = m
+@TYPE.Spy = espião
+@TYPES.Spy = espiões
+@GENDER.Stone Elemental Large = m
+@TYPE.Stone Elemental Large = elemental de pedra
+@TYPES.Stone Elemental Large = elementais de pedra
+@GENDER.Succubus = m
+@TYPE.Succubus = súcubo
+@TYPES.Succubus = súcubos
+@GENDER.Supply Wagon = m
+@TYPE.Supply Wagon = carroção de suprimentos
+@TYPES.Supply Wagon = carroções de suprimentos
+@GENDER.Trebuchet = m
+@TYPE.Trebuchet = trabuco
+@TYPES.Trebuchet = trabucos
+@GENDER.Trebuchet Limbered = m
+@TYPE.Trebuchet Limbered = trabuco
+@TYPES.Trebuchet Limbered = trabucos
+@GENDER.Trebuchet Constructing = m
+@TYPE.Trebuchet Constructing = trabuco
+@TYPES.Trebuchet Constructing = trabucos
+@GENDER.Rocket Launcher = m
+@TYPE.Rocket Launcher = lança-foguetes
+@TYPES.Rocket Launcher = lança-foguetes
+@GENDER.Rocket Launcher Limbered = m
+@TYPE.Rocket Launcher Limbered = lança-foguetes
+@TYPES.Rocket Launcher Limbered = lança-foguetes
+@GENDER.Undead Legion = f
+@TYPE.Undead Legion = legião de mortos-vivos
+@TYPES.Undead Legion = legiões de mortos-vivos
+@GENDER.Risen Undead Legion = f
+@TYPE.Risen Undead Legion = legião de mortos-vivos
+@TYPES.Risen Undead Legion = legiões de mortos-vivos
+@GENDER.Vandavar = m
+@TYPE.Vandavar = bárbaro vandavar
+@TYPES.Vandavar = bárbaros vandavares
+@GENDER.War Elephant = m
+@TYPE.War Elephant = elefante de guerra imperial
+@TYPES.War Elephant = elefantes de guerra imperiais
+@GENDER.Wood Elemental = m
+@TYPE.Wood Elemental = elemental de madeira
+@TYPES.Wood Elemental = elementais de madeira
+# (as construções, só para os avisos)
+@TYPE.Arcanum = arcanum
+@TYPES.Arcanum = arcanum
+@TYPE.Armoury = arsenal
+@TYPES.Armoury = arsenais
+@TYPE.Bank = banco
+@TYPES.Bank = bancos
+@TYPE.Barbarian Generator = acampamento bárbaro
+@TYPES.Barbarian Generator = acampamentos bárbaros
+@TYPE.Barbarian Hut = cabana bárbara
+@TYPES.Barbarian Hut = cabanas bárbaras
+@TYPE.Barbarian Settlement = povoado bárbaro
+@TYPES.Barbarian Settlement = povoados bárbaros
+@TYPE.Barbarian Spawning Post = acampamento bárbaro
+@TYPES.Barbarian Spawning Post = acampamentos bárbaros
+@TYPE.Barracks Stone = quartel
+@TYPES.Barracks Stone = quartéis
+@TYPE.Barren Farm = fazenda árida
+@TYPES.Barren Farm = fazendas áridas
+@TYPE.Blacksmith = ferraria
+@TYPES.Blacksmith = ferrarias
+@TYPE.Broken Supply Wagon = carroção de suprimentos quebrado
+@TYPES.Broken Supply Wagon = carroções de suprimentos quebrados
+@TYPE.Cathedral Stone = catedral
+@TYPES.Cathedral Stone = catedrais
+@TYPE.Celestial Gatehouse Open = portão da muralha
+@TYPES.Celestial Gatehouse Open = portões da muralha
+@TYPE.Celestial Tower = torre da muralha
+@TYPES.Celestial Tower = torres da muralha
+@TYPE.Celestial Tower Corner In = torre de canto da muralha
+@TYPES.Celestial Tower Corner In = torres de canto da muralha
+@TYPE.Celestial Tower Corner Out = torre de canto da muralha
+@TYPES.Celestial Tower Corner Out = torres de canto da muralha
+@TYPE.Church Stone = igreja
+@TYPES.Church Stone = igrejas
+@TYPE.City Houses = casas da cidade
+@TYPES.City Houses = casas da cidade
+@TYPE.Dock Wood = porto
+@TYPES.Dock Wood = portos
+@TYPE.Farm Wood = fazenda
+@TYPES.Farm Wood = fazendas
+@TYPE.Fertile Farm = fazenda fértil
+@TYPES.Fertile Farm = fazendas férteis
+@TYPE.Fortified Village = aldeia fortificada
+@TYPES.Fortified Village = aldeias fortificadas
+@TYPE.Fountain = fonte
+@TYPES.Fountain = fontes
+@TYPE.Guildhall Stone = casa das guildas
+@TYPES.Guildhall Stone = casas das guildas
+@TYPE.Hall Of Warriors = salão dos guerreiros
+@TYPES.Hall Of Warriors = salões dos guerreiros
+@TYPE.Hall of Warriors = salão dos guerreiros
+@TYPES.Hall of Warriors = salões dos guerreiros
+@TYPE.Henge Archblock = círculo de pedras
+@TYPES.Henge Archblock = círculos de pedras
+@TYPE.Henge Destroyed = círculo de pedras destruído
+@TYPES.Henge Destroyed = círculos de pedras destruídos
+@TYPE.Market Stall1 = barraca do mercado
+@TYPES.Market Stall1 = barracas do mercado
+@TYPE.Market Stall2 = barraca do mercado
+@TYPES.Market Stall2 = barracas do mercado
+@TYPE.Market Stall3 = barraca do mercado
+@TYPES.Market Stall3 = barracas do mercado
+@TYPE.Maypole = mastro de maio
+@TYPES.Maypole = mastros de maio
+@TYPE.Michael Statue = estátua do Arcanjo
+@TYPES.Michael Statue = estátuas do Arcanjo
+@TYPE.Monastery = mosteiro
+@TYPES.Monastery = mosteiros
+@TYPE.New City = cidade nova
+@TYPES.New City = cidades novas
+@TYPE.Observation Point = posto de observação
+@TYPES.Observation Point = postos de observação
+@TYPE.Observatory = observatório
+@TYPES.Observatory = observatórios
+@TYPE.Ruins = ruínas
+@TYPES.Ruins = ruínas
+@TYPE.Rural Tavern = taverna local
+@TYPES.Rural Tavern = tavernas locais
+@TYPE.Sawmill = serraria
+@TYPES.Sawmill = serrarias
+@TYPE.Scriptorium = scriptorium
+@TYPES.Scriptorium = scriptorium
+@TYPE.Shop Stone = loja
+@TYPES.Shop Stone = lojas
+@TYPE.Signpost = placa de estrada
+@TYPES.Signpost = placas de estrada
+@TYPE.Stables = estábulo
+@TYPES.Stables = estábulos
+@TYPE.Standard Farm = fazenda comum
+@TYPES.Standard Farm = fazendas comuns
+@TYPE.Stockade Gatehouse = portão da paliçada
+@TYPES.Stockade Gatehouse = portões da paliçada
+@TYPE.Stockade Gatehouse Closed = portão da paliçada
+@TYPES.Stockade Gatehouse Closed = portões da paliçada
+@TYPE.Stone Blocks = blocos de pedra
+@TYPES.Stone Blocks = blocos de pedra
+@TYPE.Tavern Wood = taverna
+@TYPES.Tavern Wood = tavernas
+@TYPE.Technological Gatehouse Closed = portão do muro ameado
+@TYPES.Technological Gatehouse Closed = portões do muro ameado
+@TYPE.Technological Gatehouse Open = portão do muro ameado
+@TYPES.Technological Gatehouse Open = portões do muro ameado
+@TYPE.Technological Tower Stone = torre do muro ameado
+@TYPES.Technological Tower Stone = torres do muro ameado
+@TYPE.Technological Tower Stone Corner In = torre de canto do muro ameado
+@TYPES.Technological Tower Stone Corner In = torres de canto do muro ameado
+@TYPE.Technological Tower Stone Corner Out = torre de canto do muro ameado
+@TYPES.Technological Tower Stone Corner Out = torres de canto do muro ameado
+@TYPE.Training Dummy = boneco de treino
+@TYPES.Training Dummy = bonecos de treino
+@TYPE.Unaligned Gatehouse Closed = portão do muro fortificado
+@TYPES.Unaligned Gatehouse Closed = portões do muro fortificado
+@TYPE.Unaligned Gatehouse Open = portão do muro fortificado
+@TYPES.Unaligned Gatehouse Open = portões do muro fortificado
+@TYPE.Unaligned Tower Stone = torre fortificada
+@TYPES.Unaligned Tower Stone = torres fortificadas
+@TYPE.Unaligned Tower Stone Corner In = torre fortificada de canto
+@TYPES.Unaligned Tower Stone Corner In = torres fortificadas de canto
+@TYPE.Unaligned Tower Stone Corner Out = torre fortificada de canto
+@TYPES.Unaligned Tower Stone Corner Out = torres fortificadas de canto
+@TYPE.University = universidade
+@TYPES.University = universidades
+@TYPE.Warehouse Stone = armazém
+@TYPES.Warehouse Stone = armazéns
+@TYPE.Watch Tower = torre de vigia
+@TYPES.Watch Tower = torres de vigia
+@TYPE.Wickerman = Homem de Vime
+@TYPES.Wickerman = Homens de Vime
+@TYPE.Windmill = moinho de vento
+@TYPES.Windmill = moinhos de vento
+
+# ---------------------------------------------------------------- o calendário
+
+# (... do ano 1000)
+@SEASON.spring = na primavera | em plena primavera | no começo da primavera | no fim da primavera
+@SEASON.summer = no verão | em pleno verão | no começo do verão | no fim do verão
+@SEASON.autumn = no outono | em pleno outono | no tempo da colheita | no fim do outono
+@SEASON.winter = no inverno | em pleno inverno | no mais rude do inverno | no fim do inverno
+@SEASON = no decorrer
+@DE_ESTACAO.spring = de primavera
+@DE_ESTACAO.summer = de verão
+@DE_ESTACAO.autumn = de outono
+@DE_ESTACAO.winter = de inverno
+
+# (o gênero da hora escolhe o do adjetivo)
+@NUM_TEMPO.dawn = num amanhecer {ADJ_M} | numa madrugada {ADJ_F}
+@NUM_TEMPO.morning = numa manhã {ADJ_F}
+@NUM_TEMPO.noon = num meio-dia {ADJ_M}
+@NUM_TEMPO.afternoon = numa tarde {ADJ_F} | numa longa tarde {ADJ_F}
+@NUM_TEMPO.dusk = num anoitecer {ADJ_M} | num entardecer {ADJ_M}
+@NUM_TEMPO.night = numa noite {ADJ_F}
+@NUM_TEMPO = num dia {ADJ_M}
+@NUM_MOMENTO.dawn = num amanhecer | numa madrugada
+@NUM_MOMENTO.morning = numa manhã
+@NUM_MOMENTO.noon = num meio-dia
+@NUM_MOMENTO.afternoon = numa tarde | numa longa tarde
+@NUM_MOMENTO.dusk = num anoitecer | num entardecer
+@NUM_MOMENTO.night = numa noite
+@NUM_MOMENTO = num dia
+
+@QUANDO.dawn = ao raiar do dia | ao romper da aurora | ao nascer do sol | com a primeira luz | ao cantar do galo | de madrugada
+@QUANDO.morning = pela manhã | no meio da manhã | nas primeiras horas da manhã | com a manhã já alta | bem antes do meio-dia
+@QUANDO.noon = ao meio-dia | por volta do meio-dia | à hora do ângelus | com o dia ao meio | à hora sexta
+@QUANDO.afternoon = à tarde | no meio da tarde | nas longas horas da tarde | quando as sombras se alongavam | com a tarde já avançada
+@QUANDO.dusk = ao anoitecer | ao cair da tarde | ao pôr do sol | no lusco-fusco | com a última luz | à hora das vésperas
+@QUANDO.night = à noite | em plena noite | na calada da noite | no mais fundo da noite | passada a meia-noite | a altas horas da noite
+@QUANDO = naquele dia
+
+@ADJ_M.hotnight = sufocante | abafado | pesado | tórrido
+@ADJ_M.clearnight = claro | estrelado | tranquilo | sereno
+@ADJ_M.clear = claro | radiante | sereno | límpido | luminoso
+@ADJ_M.cloudy = cinzento | nublado | plúmbeo | sombrio | carrancudo
+@ADJ_M.rain = chuvoso | úmido | choroso | molhado | de chuva miúda
+@ADJ_M.heavyrain = de chuva grossa | de aguaceiro | encharcado | açoitado pela chuva
+@ADJ_M.storm = tempestuoso | de tormenta | rasgado por relâmpagos | furioso | de trovoada
+@ADJ_M.fog = brumoso | nevoento | envolto em neblina | velado pela bruma | fantasmagórico
+@ADJ_M.snow = nevado | de neve mansa | gélido | branco e calado
+@ADJ_M.blizzard = glacial | inclemente | açoitado pela neve | cruel | de nevasca
+@ADJ_M.heat = abrasador | tórrido | sufocante | escaldante | de calor bravo
+@ADJ_M.drought = árido | poeirento | ressequido | abrasador | sedento
+@ADJ_M = comum | tranquilo
+@ADJ_F.hotnight = sufocante | abafada | pesada | tórrida
+@ADJ_F.clearnight = clara | estrelada | tranquila | banhada de luar | serena
+@ADJ_F.clear = clara | radiante | serena | límpida | luminosa
+@ADJ_F.cloudy = cinzenta | nublada | plúmbea | sombria | carrancuda
+@ADJ_F.rain = chuvosa | úmida | chorosa | molhada | de chuva miúda
+@ADJ_F.heavyrain = de chuva grossa | de aguaceiro | encharcada | açoitada pela chuva
+@ADJ_F.storm = tempestuosa | de tormenta | rasgada por relâmpagos | furiosa | de trovoada
+@ADJ_F.fog = brumosa | nevoenta | envolta em neblina | velada pela bruma | fantasmagórica
+@ADJ_F.snow = nevada | de neve mansa | gélida | branca e calada
+@ADJ_F.blizzard = glacial | inclemente | açoitada pela neve | cruel | de nevasca
+@ADJ_F.heat = abrasadora | tórrida | sufocante | escaldante | de calor bravo
+@ADJ_F.drought = árida | poeirenta | ressequida | abrasadora | sedenta
+@ADJ_F = comum | tranquila
+
+@SOB.clearnight = sob as estrelas | sob um céu coalhado de estrelas | à luz do luar | sob uma lua resplandecente | no ar limpo e frio
+@SOB.hotnight = no ar denso e quente | sob um céu pesado e sem estrelas | num calor que não dava trégua | num mormaço sufocante | sem um sopro de vento
+@SOB.clear = sob um céu sem nuvens | com um tempo esplêndido | com tempo bom | no ar límpido | sob um céu sereno
+@SOB.cloudy = sob um céu cinzento | sob nuvens pesadas | sob um céu de chumbo | com o céu fechado | sob nuvens baixas
+@SOB.rain = debaixo de chuva | sob uma garoa fina | com tempo chuvoso | sob uma chuva teimosa | enquanto o céu chorava
+@SOB.heavyrain = debaixo de um aguaceiro | sob uma cortina de água | em pleno dilúvio | sob uma chuva torrencial | enquanto chovia a cântaros
+@SOB.storm = sob um céu rasgado por raios | em plena tormenta | em meio ao ribombar dos trovões | no auge da tempestade | entre raios e trovões
+@SOB.fog = em densa neblina | em meio à bruma | sob uma mortalha de névoa | numa neblina de se cortar com a espada | através da bruma
+@SOB.snow = sob a neve | sob flocos vagarosos | num rodopio de flocos | enquanto nevava | sob um céu branco
+@SOB.blizzard = em plena nevasca | entre os uivos da nevasca | sob uma neve que cegava | numa fúria de vento e neve | num frio de rachar pedra
+@SOB.heat = num calor de fornalha | no ar parado e ardente | sob um céu em chamas | sob um sol impiedoso | num calor de derreter elmos
+@SOB.drought = sobre a terra rachada | em meio à poeira da seca | sobre um chão sedento | num calor seco | sob um céu sem piedade
+@SOB = sob um céu indiferente
+
+@WAR_STAGE.outset = nos primeiros dias da guerra | mal começada a guerra | logo ao estourar a guerra | nas primeiras horas da guerra | quando a guerra ainda engatinhava | quando as primeiras espadas saíram da bainha | no alvorecer da guerra | com a guerra recém-declarada | antes que a guerra tomasse fôlego | quando a guerra ainda cheirava a nova
+@WAR_STAGE.early = no começo da guerra | na juventude da guerra | quando a guerra ainda não criara barba | nos primeiros tempos da guerra | pouco depois de rompida a paz | na primeira campanha daquela guerra | no início da contenda | quando a rixa ainda estava fresca | quando a guerra ainda procurava o seu rumo | quando ainda se falava em guerra curta
+@WAR_STAGE.mid = no decorrer da guerra | na metade da guerra | quando a guerra já se fazia longa | no auge da guerra | no coração da guerra | enquanto a guerra corria solta | a meio caminho da longa contenda | quando a guerra já azedara os ânimos | em plena guerra | nos anos sombrios da guerra
+@WAR_STAGE.late = já tarde naquela longa guerra | nos últimos tempos da guerra | quando a guerra já estava velha | quando a longa guerra ainda se arrastava | no trecho final da contenda | nas últimas semanas da guerra | quando a guerra chegava ao fim | depois de tanta guerra | quando todos já estavam fartos de guerra | no ocaso da guerra
+
+# ---------------------------------------------------------------- o combate
+
+# (sempre no singular e com "o" ou "a": @PLAYER:de.first-o faz "do")
+@UNKNOWN_SIDE = o povo simples | o povo das colinas | a gente da ribeira | o povo da floresta | a gente dos brejos | o povo da terra | a gente dos vales | o povo do campo
+
+# (femininos plurais)
+@TROPAS = tropas | hostes | forças | companhias | fileiras
+# (masculinos plurais)
+@GUERREIROS = guerreiros | combatentes | soldados | valentes
+# (masculinos: o ..., um ...)
+@COMBATE = combate | confronto | embate
+# (femininos: a ...)
+@REFREGA = refrega | batalha | luta | peleja
+@RENHIDO = encarniçado | sangrento | feroz | sem quartel | furioso | renhido
+@RENHIDA = encarniçada | sangrenta | feroz | sem quartel | furiosa | renhida
+@LUTARAM = cruzaram espadas | se enfrentaram | se bateram com fúria | chegaram às vias de fato | se engalfinharam | travaram combate
+@ABATEU = abateu | matou | derrubou | deu cabo de
+@VENCEU = levou a vitória | triunfou | ganhou o dia | levou a melhor | ficou com o terreno | saiu com a vitória
+@CEDEU = cedeu o campo | bateu em retirada | deu meia-volta | fugiu às pressas | recuou
+@SOFREU = sofreu uma dura derrota | conheceu a derrota | amargou um cruel revés | mordeu o pó | não aguentou o tranco
+@LONGO_TEMPO = por longas horas | durante horas | hora após hora | sem descanso | por muito tempo
+@DEPRESSA = num piscar de olhos | em poucos instantes | no tempo de um padre-nosso | num suspiro | mais depressa do que se conta | antes que a poeira baixasse
+
+# (femininos: uma ..., esta ...)
+@LENDA = lenda | grande figura | figura ilustre | glória das armas
+@LENDAS = lendas | grandes figuras | figuras ilustres | glórias das armas
+@DE_FAMA = de alto renome | de fama temida | que os menestréis já cantavam | de quem o país inteiro falava
+@TOMBOU = tombou | pereceu | encontrou a morte | perdeu a vida | teve o seu fim
+
+# ---------------------------------------------------------------- povoados e incursões
+
+@SAQUEADORES = saqueadores | salteadores | bandidos | pilhadores | bandoleiros
+# (masculinos plurais)
+@LAVRADORES = lavradores | camponeses | aldeões | roceiros
+@COLONOS = colonos | construtores | povoadores | lavradores | pedreiros
+@ERGUEU = ergueu | fundou | levantou | estabeleceu
+@ERGUERAM = ergueram | fundaram | levantaram | estabeleceram
+# (femininos plurais)
+@MURALHAS = muralhas | defesas | ameias
+
+# ---------------------------------------------------------------- os mortos
+
+@CANCOES = as canções | os bardos | os menestréis | os trovadores | as velhas histórias | as crônicas | os contadores de histórias
+@RECORDAM = ainda recordam | ainda celebram | não esqueceram | guardam na memória
+@CHEGOU_A_NOVA = chegou a notícia | um mensageiro trouxe a notícia | um peregrino trouxe a nova | um mascate trouxe a triste nova
+
+# (sem concordância: não se sabe o gênero do herói)
+@CAUSE.cold = vítima do frio | vítima da geada | com o gelo por carrasco | presa de um frio sem piedade | com a neve por mortalha | vítima do inverno
+@CAUSE.heat = vítima da sede | vítima do calor | com o sol por carrasco | presa da sede e do mormaço | vítima da seca | sem uma gota de água
+@CAUSE.drowned = vítima das águas | presa da correnteza | vítima da cheia | com as águas por túmulo | vítima da correnteza | com a água por mortalha
+@CAUSE.ice = vítima do gelo que se partiu | vítima do gelo traiçoeiro | presa das águas negras sob o gelo | com o gelo por túmulo | vítima do gelo fino demais | presa da água gelada
+@CAUSE.fire = vítima das chamas | presa do fogo | vítima do incêndio | com as chamas por pira | presa do capim em chamas | vítima do fogaréu
+@CAUSE.lightning = vítima do raio | por obra de um raio | vítima do fogo do céu | presa da cólera do céu | vítima de uma faísca do céu | com o céu por carrasco
+@CAUSE.slain = vítima de um golpe {KILLER:de} | vítima das armas {KILLER:de} | vítima de um ferimento causado {KILLER:por} | com {KILLER} por carrasco | vítima de um ataque {KILLER:de} | vítima de um duelo perdido contra {KILLER}
+@CAUSE.other = {EXTRA}
+
+# (a causa como a diz o servidor: nas listas, "Sigurd (3 vitórias), vítima do frio")
+@EXTRA.fell = em combate
+@EXTRA.cold = vítima do frio
+@EXTRA.heat = vítima da sede
+@EXTRA.drowned = vítima das águas
+@EXTRA.ice = vítima do gelo que se partiu
+@EXTRA.fire = vítima das chamas
+@EXTRA.lightning = vítima de um raio
+@EXTRA.slain = vítima {KILLER:de}
+@EXTRA.drowned-under-the-ice = com as águas geladas por túmulo
+@EXTRA.drowned-in-the-tide = vítima da maré
+@EXTRA.swept-away-by-the-river = vítima da correnteza do rio
+@EXTRA.other = de morte desconhecida
+
+@ALL_OF_THEM = {TYPES} sem exceção | só {TYPES} | nada além de {TYPES} | {TYPES} e mais ninguém
+@MOST_OF_THEM = {TYPES} em sua maioria | sobretudo {TYPES} | {TYPES} na maior parte | principalmente {TYPES} | quase só {TYPES}
+
+# ================================================================ as frases
+
+# ---- a abertura ({DATE}): um complemento de tempo; na frase, vem uma vírgula depois
+
+[date.season.tod.weather]
+{NUM_TEMPO} {DE_ESTACAO}, no ano de {YEAR}
+{SEASON} do ano de {YEAR}, {QUANDO}, {SOB}
+{QUANDO}, {SOB}, {SEASON} do ano de {YEAR}
+no ano de {YEAR}, {NUM_TEMPO} {DE_ESTACAO}
+{SEASON} do ano de {YEAR}, {NUM_TEMPO}
+{SOB}, {QUANDO}, {SEASON} do ano de {YEAR}
+no ano da graça de {YEAR}, {NUM_TEMPO} {DE_ESTACAO}
+{NUM_TEMPO}, {SEASON} do ano de {YEAR}
+corria o ano de {YEAR} quando, {NUM_TEMPO} {DE_ESTACAO}
+{SEASON} do ano da graça de {YEAR}, {QUANDO}, {SOB}
+no ano de {YEAR}, {SEASON}, {QUANDO} e {SOB}
+
+[date.season.tod]
+{SEASON} do ano de {YEAR}, {QUANDO}
+{QUANDO}, {SEASON} do ano de {YEAR}
+{NUM_MOMENTO} {DE_ESTACAO}, no ano de {YEAR}
+no ano de {YEAR}, {NUM_MOMENTO} {DE_ESTACAO}
+no ano da graça de {YEAR}, {SEASON}, {QUANDO}
+{SEASON} do ano da graça de {YEAR}, {QUANDO}
+corria o ano de {YEAR} quando, {NUM_MOMENTO} {DE_ESTACAO}
+{NUM_MOMENTO} {DE_ESTACAO} do ano de {YEAR}
+certo dia, {SEASON} do ano de {YEAR}, {QUANDO}
+no ano de {YEAR}, {SEASON}, {QUANDO}
+
+[date.season.weather]
+{SEASON} do ano de {YEAR}, {SOB}
+num dia {ADJ_M}, {SEASON} do ano de {YEAR}
+no ano de {YEAR}, num dia {ADJ_M}, {SEASON}
+{SOB}, {SEASON} do ano de {YEAR}
+numa jornada {ADJ_F}, {SEASON} do ano de {YEAR}
+{SEASON} do ano de {YEAR}, num dia {ADJ_M}
+no ano da graça de {YEAR}, {SEASON}, {SOB}
+no ano de {YEAR}, num dia {ADJ_M} {DE_ESTACAO}
+corria o ano de {YEAR} quando, num dia {ADJ_M} {DE_ESTACAO}
+certo dia, {SEASON} do ano de {YEAR}, {SOB}
+
+[date.season]
+{SEASON} do ano de {YEAR}
+no ano de {YEAR}, {SEASON}
+no ano da graça de {YEAR}, {SEASON}
+um dia, {SEASON} do ano de {YEAR}
+num dia {DE_ESTACAO} do ano de {YEAR}
+{SEASON} do ano da graça de {YEAR}
+corria o ano de {YEAR} quando, {SEASON}
+no ano de {YEAR}, num dia {DE_ESTACAO}
+certo dia, {SEASON} do ano de {YEAR}
+um belo dia, {SEASON} do ano de {YEAR}
+
+[date.day.tod.weather]
+no {DAY} dia da guerra, {QUANDO}, {SOB}
+{NUM_TEMPO}, no {DAY} dia da guerra
+no {DAY} dia, {QUANDO}, {SOB}
+{SOB}, {QUANDO}, no {DAY} dia
+no {DAY} dia da contenda, {NUM_TEMPO}
+{QUANDO}, no {DAY} dia, {SOB}
+no {DAY} dia dos combates, {QUANDO} e {SOB}
+{NUM_TEMPO}, no {DAY} dia das hostilidades
+{QUANDO}, {SOB}, no {DAY} dia da guerra
+{SOB}, no {DAY} dia da guerra, {QUANDO}
+
+[date.day.tod]
+no {DAY} dia, {QUANDO}
+{QUANDO}, no {DAY} dia da guerra
+no {DAY} dia da guerra, {QUANDO}
+{QUANDO}, no {DAY} dia dos combates
+no {DAY} dia daquela guerra, {QUANDO}
+{QUANDO}, no {DAY} dia
+no {DAY} dia, pelas contas dos cronistas, {QUANDO}
+com a guerra no {DAY} dia, {QUANDO}
+{QUANDO}, no {DAY} dia da contenda
+no {DAY} dia das hostilidades, {QUANDO}
+
+[date.weather]
+{WAR_STAGE}, {SOB}
+{WAR_STAGE}, num dia {ADJ_M}
+numa jornada {ADJ_F}, {WAR_STAGE}
+{SOB}, {WAR_STAGE}
+{WAR_STAGE}, certo dia, {SOB}
+{WAR_STAGE}, em certa ocasião, {SOB}
+num dia {ADJ_M}, {WAR_STAGE}
+{WAR_STAGE}, num dia {ADJ_M} como tantos outros
+{WAR_STAGE}, mais uma vez {SOB}
+certa vez, {WAR_STAGE}, {SOB}
+
+[date.war]
+{WAR_STAGE}
+
+# ---- batalhas, cercos, incursões
+
+# (sempre com "um" ou "uma")
+@BATALHA.skirmish = uma escaramuça | uma breve refrega | um pequeno entrevero | um bate-boca com espadas | um embate curto e sangrento
+@BATALHA.battle = uma dura batalha | um combate terrível | uma batalha campal | uma peleja cruenta | um combate de vida ou morte
+@BATALHA.great = uma grande batalha | uma batalha formidável | um formidável choque de armas | uma batalha memorável | uma peleja medonha
+@BATALHA.huge = uma das maiores batalhas do século | uma batalha de lenda | uma batalha das que se contam aos netos | uma peleja sem igual | uma das batalhas mais sangrentas da guerra
+@BATALHA = uma batalha
+
+[battle.open]
+{DATE}, as {TROPAS} {SIDES:de} se encontraram {PLACE:em}, e houve {BATALHA}.
+{DATE}, {PLACE:em}, as {TROPAS} {SIDES:de} {LUTARAM}.
+{DATE}, o aço cantou {PLACE:em}, onde os {GUERREIROS} {SIDES:de} {LUTARAM}.
+{DATE}, {BATALHA} pôs frente a frente, {PLACE:em}, os {GUERREIROS} {SIDES:de}.
+{DATE}, as {TROPAS} {SIDES:de} travaram {BATALHA} {PLACE:em}.
+{DATE}, a paz acabou {PLACE:em}: os {GUERREIROS} {SIDES:de} {LUTARAM}.
+{DATE}, correu sangue {PLACE:em}, pois as {TROPAS} {SIDES:de} não souberam resolver a questão com palavras.
+{DATE}, as {TROPAS} {SIDES:de} tanto se procuraram que se acharam {PLACE:em}, e houve {BATALHA}.
+{DATE}, a terra tremeu {PLACE:em} sob os passos dos {GUERREIROS} {SIDES:de}, e logo houve {BATALHA}.
+{DATE}, a velha rixa {SIDES:de} foi acertada {PLACE:em}, de armas na mão.
+{DATE}, os estandartes {SIDES:de} se ergueram frente a frente {PLACE:em}, e ninguém arredou o pé.
+{DATE}, {PLACE:em}, cruzaram-se os caminhos {SIDES:de}, e houve {BATALHA}.
+
+[battle.open.one]
+{DATE}, {SIDES:o} travou {BATALHA} {PLACE:em}.
+{DATE}, as {TROPAS} {SIDES:de} entraram em combate {PLACE:em}.
+{DATE}, {PLACE:em}, {SIDES:o} se viu no meio de {BATALHA}.
+{DATE}, os {GUERREIROS} {SIDES:de} desembainharam a espada {PLACE:em}.
+{DATE}, lutou-se {PLACE:em}, e os {GUERREIROS} {SIDES:de} não faltaram ao encontro.
+{DATE}, os brados dos {GUERREIROS} {SIDES:de} ecoaram {PLACE:em}.
+{DATE}, {SIDES:o} topou {PLACE:em} com uma resistência teimosa.
+{DATE}, {PLACE:em}, as {TROPAS} {SIDES:de} lutaram com bravura.
+{DATE}, os {GUERREIROS} {SIDES:de} deram de cara com o inimigo {PLACE:em}, e houve {BATALHA}.
+{DATE}, {SIDES:o} pegou em armas {PLACE:em}.
+
+[siege.open]
+{DATE}, a luta veio bater às portas {PLACE:de}, e os {GUERREIROS} {SIDES:de} lutaram ao pé das {MURALHAS}.
+{DATE}, começou o cerco {PLACE:de}, com as {TROPAS} {SIDES:de} em luta pelas {MURALHAS}.
+{DATE}, a luta chegou às {MURALHAS} {PLACE:de}, onde os {GUERREIROS} {SIDES:de} mediram forças.
+{DATE}, as {MURALHAS} {PLACE:de} devolveram o eco das armas {SIDES:de}.
+{DATE}, subiram as escadas de assalto {PLACE:em}, e os {GUERREIROS} {SIDES:de} lutaram por cada pedra.
+{DATE}, {PLACE:em}, os {GUERREIROS} {SIDES:de} lutaram pelas {MURALHAS} como quem disputa herança.
+{DATE}, as casas {PLACE:de} viraram campo de batalha para as {TROPAS} {SIDES:de}.
+{DATE}, um cerco de ferro se fechou {PLACE:sobre}, e as {TROPAS} {SIDES:de} não cederam um palmo.
+{DATE}, as {MURALHAS} {PLACE:de} foram postas à prova, pois os {GUERREIROS} {SIDES:de} lutaram com gana.
+{DATE}, {PLACE:em}, prendeu-se a respiração enquanto os {GUERREIROS} {SIDES:de} lutavam entre as casas.
+{DATE}, soou o sinal de assalto {PLACE:em}, e as {MURALHAS} viram morrer {GUERREIROS} {SIDES:de}.
+
+[raid.open]
+{DATE}, {SAQUEADORES} caíram {PLACE:sobre} e não pouparam nem os campos nem os {LAVRADORES} {VICTIM:de}.
+{DATE}, uma incursão se abateu {PLACE:sobre}, e quem pagou a conta foram os {LAVRADORES} {VICTIM:de}.
+{DATE}, {SAQUEADORES} atacaram {PLACE:em} os {LAVRADORES} {VICTIM:de}.
+{DATE}, {PLACE:em}, {SAQUEADORES} devastaram os campos {VICTIM:de}.
+{DATE}, {SAQUEADORES} surgiram {PLACE:em}, e os {LAVRADORES} {VICTIM:de} largaram a enxada e correram.
+{DATE}, o terror chegou {PLACE:a}, onde {SAQUEADORES} investiram contra os {LAVRADORES} {VICTIM:de}.
+{DATE}, {SAQUEADORES} surpreenderam {PLACE:em} os {LAVRADORES} {VICTIM:de} em plena lida.
+{DATE}, o fogo correu {PLACE:em}, e {SAQUEADORES} se serviram à vontade dos bens {VICTIM:de}.
+{DATE}, {VICTIM:o} sofreu um saque {PLACE:em}.
+{DATE}, {PLACE:em}, {SAQUEADORES} deixaram os {LAVRADORES} {VICTIM:de} com a roupa do corpo.
+
+[raid.open.plain]
+{DATE}, {SAQUEADORES} atacaram {PLACE:em}.
+{DATE}, uma incursão se abateu {PLACE:sobre}.
+{DATE}, houve pilhagem {PLACE:em}.
+{DATE}, {SAQUEADORES} deram as caras {PLACE:em}.
+{DATE}, {PLACE:em}, {SAQUEADORES} devastaram os campos.
+{DATE}, viram-se {SAQUEADORES} rondando {PLACE:em}.
+{DATE}, {SAQUEADORES} perturbaram a paz {PLACE:de}.
+{DATE}, {PLACE:em}, os {LAVRADORES} da região fugiram de uns {SAQUEADORES}.
+{DATE}, houve uma incursão {PLACE:em}.
+{DATE}, {SAQUEADORES} espalharam o medo {PLACE:em}.
+
+# ---- o tamanho do combate (três combatentes, no mínimo)
+
+[size.skirmish]
+Não passou de uma escaramuça: uns {COUNT:m} {GUERREIROS}.
+Apenas {COUNT:m} {GUERREIROS} tomaram parte na luta.
+Foi coisa pouca: {COUNT:m} {GUERREIROS} ao todo.
+Pouca gente lutou ali, {COUNT:m} {GUERREIROS} quando muito.
+Não havia ali mais que {COUNT:m} {GUERREIROS}.
+Uns {COUNT:m} {GUERREIROS} cruzaram o aço, e só.
+Foi um {COMBATE} miúdo: {COUNT:m} {GUERREIROS}, um punhado.
+Os cronistas não contam mais que {COUNT:m} {GUERREIROS}.
+Um punhado de gente se juntou ali, {COUNT:m} {GUERREIROS} talvez.
+Para {COUNT:m} {GUERREIROS}, até que fizeram bastante barulho.
+
+[size.battle]
+Uns {COUNT:m} {GUERREIROS} entraram na liça.
+Cerca de {COUNT:m} {GUERREIROS} foram arrastados para a {REFREGA}.
+No auge, lutavam ali uns {COUNT:m} {GUERREIROS}.
+A {REFREGA} atraiu uns {COUNT:m} {GUERREIROS}.
+Uns {COUNT:m} {GUERREIROS} lutaram ali.
+Foi um {COMBATE} {RENHIDO}, com uns {COUNT:m} {GUERREIROS} em campo.
+Havia uns {COUNT:m} {GUERREIROS} nas fileiras.
+Eram, ao todo, uns {COUNT:m} {GUERREIROS}.
+Pelas contas dos cronistas, lutaram ali {COUNT:m} {GUERREIROS}.
+Por volta de {COUNT:m} {GUERREIROS} tomaram parte.
+
+[size.great]
+Foi uma grande batalha: {COUNT:m} {GUERREIROS} no auge da ação.
+{COUNT:m} {GUERREIROS} lutavam ali na hora mais dura.
+O {COMBATE} foi imenso: {COUNT:m} {GUERREIROS} se batiam ao mesmo tempo.
+Um grande exército se juntara ali: {COUNT:m} {GUERREIROS}.
+O campo fervilhava de gente: {COUNT:m} {GUERREIROS}.
+{COUNT:m} {GUERREIROS} cobriam o campo de ponta a ponta.
+Não foi coisa pequena: {COUNT:m} {GUERREIROS} lutavam de uma só vez.
+A {REFREGA} cresceu até somar {COUNT:m} {GUERREIROS}.
+No pior da {REFREGA}, contavam-se {COUNT:m} {GUERREIROS}.
+Poucas batalhas daquele tempo foram maiores: {COUNT:m} {GUERREIROS}.
+
+[size.huge]
+Poucos tinham visto coisa igual: {COUNT:m} {GUERREIROS} em luta ao mesmo tempo.
+Foi um {COMBATE} gigantesco: {COUNT:m} {GUERREIROS} de uma só vez.
+{COUNT:m} {GUERREIROS} lutaram ali, e ninguém se lembrava de ter visto tantos.
+Raras vezes aquela terra aguentara o peso de tamanho exército: {COUNT:m} {GUERREIROS}.
+No auge da {REFREGA}, {COUNT:m} {GUERREIROS} se atracavam.
+Foi uma batalha de lenda: {COUNT:m} {GUERREIROS} em campo.
+{COUNT:m} {GUERREIROS} lutaram ali, e a terra gemeu debaixo de tantas botas.
+Nunca tanta gente se enfrentara: {COUNT:m} {GUERREIROS}.
+A {REFREGA} engoliu {COUNT:m} {GUERREIROS}.
+Foi o maior {COMBATE} daquele tempo: {COUNT:m} {GUERREIROS}.
+
+[strength]
+{MORE:o} veio com força de sobra: {MORE_N:guerreiros} contra {FEWER_N}.
+{MORE:o} pôs em campo {MORE_N:guerreiros}; {FEWER:o}, apenas {FEWER_N}.
+{FEWER:o} lutou com {FEWER_N:guerreiros} contra {MORE_N}.
+{MORE:o} tinha a vantagem do número: {MORE_N:guerreiros} contra {FEWER_N}.
+Com {FEWER_N:guerreiros}, {FEWER:o} fez frente aos {MORE_N} {MORE:de}.
+Quem apostasse, apostaria nas {TROPAS} {MORE:de}: {MORE_N:guerreiros} contra {FEWER_N}.
+Aos {MORE_N:m} {GUERREIROS} {MORE:de}, {FEWER:o} só pôde opor {FEWER_N}.
+Eram bem magras as {TROPAS} {FEWER:de}: {FEWER_N:guerreiros} contra {MORE_N}.
+{MORE:o} avançou com {MORE_N:guerreiros}; {FEWER:o} contava com {FEWER_N}.
+As {TROPAS} {MORE:de} eram muito mais numerosas que as {FEWER:de}: {MORE_N:guerreiros} contra {FEWER_N}.
+
+# ---- o tempo que fazia
+
+[weather.fight.clear]
+O sol brilhava sobre a {REFREGA} como se não fosse com ele.
+O céu continuou claro e limpo por cima dos mortos.
+Era tempo bom demais para serviço tão ruim.
+O sol faiscava nos elmos e nas espadas.
+No ar límpido, os gritos iam longe.
+Nem uma nuvem escondeu a carnificina dos olhos do Céu.
+A luz era boa, e nenhum golpe se perdeu por falta dela.
+A claridade mostrou cada golpe em toda a sua crueldade.
+Belo dia para morrer, diziam os soldados velhos.
+Era bonito o dia, e feia a {REFREGA}.
+
+[weather.fight.clearnight]
+As estrelas assistiram à {REFREGA} sem tomar partido.
+Ao luar, as espadas brilhavam como prata e logo escureciam.
+A noite era clara, e cada sombra podia esconder um inimigo.
+Sob as estrelas, os gritos corriam longe pelos campos.
+A lua mostrava os mortos, muito pálidos no chão.
+Na noite clara, as tochas marcavam onde a luta era mais dura.
+As estrelas frias foram as únicas testemunhas.
+O luar dormia sobre os elmos e as lanças.
+Teria sido uma noite sossegada, não fosse o estrondo das armas.
+Bela noite para um serviço tão feio.
+
+[weather.fight.hotnight]
+Nem de noite o calor deu trégua.
+A escuridão morna cheirava a poeira e a sangue.
+A noite não trouxe nem um sopro de frescor.
+Os {GUERREIROS} suavam no escuro como em pleno meio-dia.
+A sede atormentou a todos a noite inteira.
+O ar da noite pesava, denso e quente, sobre o campo de batalha.
+As pedras ainda guardavam o calor do dia.
+No mormaço da escuridão, cada um buscava fôlego entre um golpe e outro.
+A noite foi tão cruel quanto o dia tinha sido.
+As estrelas brilhavam por trás de um véu de calor e poeira.
+
+[weather.fight.cloudy]
+Um céu cinzento pesava sobre a {REFREGA}.
+As nuvens pendiam pesadas, como quem já veste luto de véspera.
+Sob o céu de chumbo, a {REFREGA} pareceu ainda mais lúgubre.
+As nuvens pesadas não se abriram nem por um momento.
+Naquela luz cinzenta, era difícil distinguir amigo de inimigo.
+As nuvens oprimiram o campo o tempo todo.
+Uma luz baça cobria os mortos.
+O céu continuou cinzento e não disse nada.
+Sob as nuvens baixas, o estrondo parecia ainda maior.
+Cinzento era o céu, e cinzento foi o serviço.
+
+[weather.fight.rain]
+A chuva fez do chão um lamaçal.
+A chuva escorria dos elmos e se misturava ao sangue.
+O chão ficou escorregadio, e muitos ali perderam o pé e depois a vida.
+As cordas dos arcos afrouxaram com a chuva.
+A chuva levou o sangue pelos sulcos do arado.
+Com água até os ossos, continuaram lutando.
+A lama agarrava cada passo.
+A chuva não parou enquanto durou a {REFREGA}.
+Encharcados, os escudos pesavam o dobro.
+A chuva caiu por igual sobre os vivos e sobre os mortos.
+
+[weather.fight.heavyrain]
+Chovia tanto que se lutava quase às cegas.
+Cortinas de água varriam o campo.
+Com o dilúvio, o campo de batalha virou brejo.
+A chuva abafava os gritos dos feridos.
+Lutou-se com lama até os joelhos enquanto o céu se esvaziava.
+O aguaceiro fazia de cada passo uma armadilha.
+A água enchia cada marca de casco e cada ferida.
+Os riachos subiam enquanto se lutava.
+Naquele dilúvio, os estandartes pendiam feito trapos.
+A chuva açoitava uns e outros sem preferência.
+
+[weather.fight.storm]
+O trovão calava o estrondo do aço.
+Os relâmpagos davam à {REFREGA} uma luz de osso.
+A tormenta rugia como se o próprio Céu estivesse em guerra.
+Cada relâmpago descobria novos horrores.
+Os trovões enlouqueciam os cavalos de medo.
+Chuva e trovão desabavam sobre os {GUERREIROS}.
+Houve quem visse na tormenta um presságio; de quê, ninguém soube dizer.
+O vento arrancava estandartes e capas.
+Um raio caiu perto, e por um instante todos hesitaram.
+O céu bramia sobre a {REFREGA}.
+
+[weather.fight.fog]
+Na neblina, mal se distinguia amigo de inimigo.
+Vultos saíam da bruma e golpeavam.
+A neblina abafava os gritos dos moribundos.
+Muitos golpes se perderam no cinza.
+Os arqueiros atiravam em sombras.
+A bruma escondeu o campo de quem o observava.
+Com aquela neblina, ninguém pôde ver a batalha inteira.
+Perdidos na bruma, pequenos bandos travavam cada um a sua própria guerra.
+Muito tempo depois, a neblina ainda se agarrava ao campo.
+Do cinza saía o inimigo, e ao cinza voltavam os mortos.
+
+[weather.fight.snow]
+A neve caía sobre a {REFREGA}, e o chão branco ficou vermelho.
+O hálito fumegava no ar frio.
+A neve abafava o choque das armas.
+Pegadas e sangue marcavam o campo branco.
+A neve cobriu os mortos antes que esfriassem.
+Os {GUERREIROS} lutavam com as mãos dormentes.
+Os flocos caíam mansos sobre aquela cena cruel.
+Na neve, cada corpo caído se via de longe.
+O campo branco contava a história em vermelho.
+O frio mordia tão fundo quanto o aço.
+
+[weather.fight.blizzard]
+A nevasca cegava uns e outros.
+O vento uivava mais alto que os {GUERREIROS}.
+A neve açoitava os rostos de quem lutava.
+A neve enterrou alguns mortos antes que o {COMBATE} acabasse, e poupou trabalho aos coveiros.
+Naquela fúria branca, ninguém sabia quem estava ganhando.
+A tempestade matava com tanta certeza quanto o inimigo.
+As mãos geladas mal seguravam a lança.
+A nevasca engoliu fileiras inteiras.
+Lutava-se contra o frio tanto quanto contra o inimigo.
+Era loucura lutar com aquele tempo, e mesmo assim lutaram.
+
+[weather.fight.heat]
+O calor era terrível, e muitos desfaleceram dentro da armadura.
+O céu ardia sem piedade.
+O suor cegava os {GUERREIROS}.
+A sede atormentava uns e outros.
+O ar tremia sobre o campo.
+As armaduras queimavam ao toque.
+Faltava fôlego entre um golpe e outro.
+De todos os inimigos, o calor foi o mais cruel.
+Poeira e calor sufocavam os vivos.
+Nem um sopro de vento refrescou o campo.
+
+[weather.fight.drought]
+A poeira subia em nuvens do chão ressequido.
+A terra estava seca e rachada sob os pés.
+A poeira escondeu boa parte da {REFREGA}.
+Não havia água para os feridos.
+A terra sedenta bebeu o sangue num instante.
+A seca levara todos ao desespero, e isso se notou.
+Cada passo levantava um poeirão.
+O campo estava seco como um osso, e a poeira assentou sobre os mortos.
+A sede empurrava os {GUERREIROS} tanto quanto o ódio.
+A terra ressequida parecia esperar pelos mortos.
+
+[weather.fight.cold]
+O frio cortante entorpecia as mãos.
+O hálito pairava como fumaça no ar gelado.
+A geada deixara o chão duro como ferro.
+O frio levou depressa os feridos.
+Na terra congelada, cada queda doía em dobro.
+Lutava-se para vencer, e também para se aquecer.
+O frio foi tão cruel quanto qualquer espada.
+O chão gelado ressoava sob os passos.
+A geada embranquecia barbas e elmos.
+Com aquele frio, os mortos logo endureciam.
+
+[duration.short]
+Tudo acabou {DEPRESSA}.
+O {COMBATE} terminou {DEPRESSA}.
+A questão ficou resolvida {DEPRESSA}.
+Tudo se decidiu {DEPRESSA}.
+Durou bem pouco.
+Foi curto e grosso.
+Mal começou, o {COMBATE} já tinha acabado.
+Bastaram uns poucos golpes.
+A sorte das armas se decidiu {DEPRESSA}.
+O {COMBATE} se apagou tão depressa quanto se acendera.
+
+[duration.long]
+A {REFREGA} se arrastou {LONGO_TEMPO}.
+O {COMBATE} rugiu {LONGO_TEMPO} antes que a sorte se decidisse.
+Lutou-se {LONGO_TEMPO}.
+O {COMBATE} prosseguiu {LONGO_TEMPO}.
+Ninguém quis ceder, e lutou-se {LONGO_TEMPO}.
+A {REFREGA} continuou {LONGO_TEMPO}, até esgotar a todos.
+Foi um {COMBATE} longo e {RENHIDO}.
+A vitória andou {LONGO_TEMPO} de um lado para o outro, sem se decidir.
+Lutou-se {LONGO_TEMPO}, sobre um chão cada vez mais coberto de mortos.
+Lutou-se {LONGO_TEMPO}, e o desfecho foi incerto até o fim.
+
+# ---- quem ficou com o campo
+
+[outcome.win]
+{WINNER:o} {VENCEU}; {LOSER:o} deixou {LOST_HI:mortos} no campo{TYPE_CLAUSE}.
+O dia foi {WINNER:de}: {LOSER:o} perdeu {LOST_HI:guerreiros}{TYPE_CLAUSE}, contra apenas {LOST_LO} do outro lado.
+A coisa acabou mal para {LOSER:o}: {LOST_HI:mortos}{TYPE_CLAUSE}, contra {LOST_LO} nas fileiras {WINNER:de}.
+{WINNER:o} {VENCEU} ao custo de {LOST_LO:vidas}; {LOSER:o} perdeu {LOST_HI:guerreiros}{TYPE_CLAUSE}.
+{LOSER:o} {SOFREU} e contou {LOST_HI:mortos}{TYPE_CLAUSE}; {WINNER:o} chorou {LOST_LO}.
+A vitória sorriu {WINNER:a}. Recolheram-se {LOST_HI:mortos} nas fileiras {LOSER:de}{TYPE_CLAUSE}, e apenas {LOST_LO} do outro lado.
+No fim das contas, {LOSER:o} tinha perdido {LOST_HI:guerreiros}{TYPE_CLAUSE}; {WINNER:o}, só {LOST_LO}.
+{WINNER:o} pagou a vitória com {LOST_LO:vidas}; {LOSER:o} perdeu em vão {LOST_HI:guerreiros}{TYPE_CLAUSE}.
+{LOSER:o} {CEDEU} e deixou para trás {LOST_HI:mortos}{TYPE_CLAUSE}; {WINNER:o} contou {LOST_LO}.
+Foi uma vitória {VITORIA} para {WINNER:o}: {LOST_HI:mortos} nas fileiras {LOSER:de}{TYPE_CLAUSE}, contra {LOST_LO} nas suas.
+
+@VITORIA = retumbante | suada | sangrenta | incontestável | decisiva | disputada palmo a palmo | gloriosa | amarga
+
+[outcome.win.noloss]
+{WINNER:o} {VENCEU} sem uma única baixa; {LOSER:o} deixou {LOST_HI:mortos} no campo{TYPE_CLAUSE}.
+{WINNER:o} não perdeu ninguém; {LOSER:o} perdeu {LOST_HI:guerreiros}{TYPE_CLAUSE}.
+Ninguém tombou nas fileiras {WINNER:de}; {LOSER:o} perdeu {LOST_HI:guerreiros}{TYPE_CLAUSE}.
+Foi uma vitória perfeita para {WINNER:o}: {LOST_HI:mortos} nas fileiras {LOSER:de}{TYPE_CLAUSE}; nas suas, nenhum.
+{LOSER:o} perdeu ali {LOST_HI:guerreiros}{TYPE_CLAUSE}; {WINNER:o}, nem um sequer.
+{WINNER:o} {VENCEU} e não teve quem enterrar; {LOSER:o} chorou {LOST_HI:seus}{TYPE_CLAUSE}.
+{LOSER:o} {SOFREU} e perdeu {LOST_HI:guerreiros}{TYPE_CLAUSE}, sem cobrar uma só vida em troca.
+Para {LOSER:o}, foi um desastre: {LOST_HI:mortos}{TYPE_CLAUSE}, e nem um arranhão do outro lado.
+{WINNER:o} saiu da {REFREGA} sem perdas; {LOSER:o} {CEDEU} e deixou para trás {LOST_HI:mortos}{TYPE_CLAUSE}.
+Só houve baixas nas fileiras {LOSER:de}: {LOST_HI:mortos}{TYPE_CLAUSE}.
+
+[outcome.even]
+Nenhum lado pôde cantar vitória, e contaram-se os mortos: {LOSSES}.
+Foi um {COMBATE} {RENHIDO} e sem vencedor. As baixas: {LOSSES}.
+Ninguém venceu, e todos pagaram caro: {LOSSES}.
+O {COMBATE} acabou sem vencedor, mas não sem mortos: {LOSSES}.
+Todos os lados sangraram. Os mortos: {LOSSES}.
+Quando tudo acabou, ninguém ousou falar em vitória diante dos mortos: {LOSSES}.
+O dia terminou empatado, e o empate custou sangue: {LOSSES}.
+Dividiram-se as honras, e também as covas: {LOSSES}.
+Ninguém cedeu, e cada um enterrou os seus mortos: {LOSSES}.
+Todos se disseram vencedores, e todos tinham mortos a chorar: {LOSSES}.
+
+[outcome.none]
+Não houve baixas a lamentar.
+Quando tudo acabou, não se contou um só morto.
+Por algum milagre, ninguém morreu.
+Cada um foi para o seu lado, sem um único morto.
+Tanto barulho, e não tombou ninguém.
+Por uma vez, não custou vida alguma.
+O {COMBATE} acabou sem mortos.
+Naquele dia, o Céu teve pena de todos.
+Não houve covas a cavar, e o coveiro voltou para casa.
+Todos os que entraram na {REFREGA} saíram dela com vida.
+
+[outcome.single]
+{SIDE:o} perdeu ali {LOST_HI:guerreiros}{TYPE_CLAUSE}.
+{SIDE:o} contou depois {LOST_HI:mortos}{TYPE_CLAUSE}.
+Aquilo custou {LOST_HI:vidas} {SIDE:a}.
+Na volta, deu-se por falta de {LOST_HI:guerreiros} nas fileiras {SIDE:de}{TYPE_CLAUSE}.
+{SIDE:o} deu sepultura a {LOST_HI:seus}{TYPE_CLAUSE}.
+{SIDE:o} pagou por isso com {LOST_HI:vidas}.
+As baixas {SIDE:de}: {LOST_HI:mortos}{TYPE_CLAUSE}.
+Nas fileiras {SIDE:de}, contou-se o preço: {LOST_HI:mortos}{TYPE_CLAUSE}.
+{SIDE:o} chorou {LOST_HI:seus}{TYPE_CLAUSE}.
+{SIDE:o} teve de cavar {LOST_HI:covas}.
+
+# ---- os feitos ({KILLS}: pelo menos dois)
+
+[top]
+Nas fileiras {SIDE:de}, ninguém superou {UNIT:o}: {KILLS:m} inimigos abatidos.
+{UNIT:o} {ABATEU} {KILLS:m} inimigos, mais que qualquer outro nas fileiras {SIDE:de}.
+À frente dos {GUERREIROS} {SIDE:de} lutava {UNIT:o}, com {KILLS:m} inimigos na conta.
+Em nome {SIDE:de}, {UNIT:o} {ABATEU} {KILLS:m} inimigos, a colheita mais farta do dia.
+Entre os {GUERREIROS} {SIDE:de}, ninguém chegou aos pés {UNIT:de}: {KILLS:f} vitórias.
+Naquele dia, a palma da matança nas fileiras {SIDE:de} foi para {UNIT:o}, com {KILLS:m} inimigos abatidos.
+Entre os {GUERREIROS} {SIDE:de}, um nome se destacou, o {UNIT:de}: {KILLS:m} inimigos abatidos.
+{KILLS_CAP:m} inimigos tombaram diante {UNIT:de}, que lutava {SIDE:por}.
+Nas fileiras {SIDE:de}, {UNIT:o} puxou a matança: {KILLS:m} inimigos abatidos.
+{UNIT:o} foi o terror do campo de batalha e {ABATEU} {KILLS:m} inimigos em nome {SIDE:de}.
+
+[top.one]
+{SIDE:o} só teve uma vitória a celebrar, a {UNIT:de}.
+Em nome {SIDE:de}, {UNIT:o} {ABATEU} um inimigo, e foi só.
+{SIDE:o} só pôde se gabar de um inimigo abatido, obra {UNIT:de}.
+Um único inimigo tombou diante dos {GUERREIROS} {SIDE:de}, e a façanha foi {UNIT:de}.
+Uma única vida se tirou naquele dia em nome {SIDE:de}, e foi obra {UNIT:de}.
+O único golpe mortal em favor {SIDE:de} foi desferido {UNIT:por}.
+A única vitória {SIDE:de} levou a assinatura {UNIT:de}.
+{UNIT:o} {ABATEU} um inimigo; ninguém fez mais nas fileiras {SIDE:de}.
+Um inimigo tombou diante {UNIT:de}, o único do dia para {SIDE:o}.
+{UNIT:o} {ABATEU} um adversário; {SIDE:o} não teve mais o que festejar.
+
+[hero.one]
+{UNIT:o} também lutou ali, uma {LENDA} {DE_FAMA}.
+{UNIT:o}, já então uma {LENDA}, tomou parte na luta.
+A glória também compareceu: ali estava {UNIT:o}.
+Entre os {GUERREIROS} se achava {UNIT:o}, uma {LENDA} {DE_FAMA}.
+{UNIT:o}, uma {LENDA} {DE_FAMA}, lutou naquele dia nas fileiras.
+No mais aceso da {REFREGA}, avistou-se {UNIT:o}, uma {LENDA} {DE_FAMA}.
+{UNIT:o} estava ali, um nome que as canções já conheciam.
+{UNIT:o} também lutou ali, e viveu para lutar de novo.
+Ali se viu também {UNIT:o}, uma {LENDA} conhecida no país inteiro.
+Uma {LENDA} emprestou o braço ao {COMBATE}: {UNIT:o}.
+
+[hero.one.dead]
+{UNIT:o} também lutou ali, mas não chegaria a ver o fim da guerra.
+{UNIT:o} também lutou ali; a morte esperava em outra parte.
+Entre os presentes estava {UNIT:o}, com quem a morte tinha encontro marcado para outro dia.
+{UNIT:o} estava ali, uma {LENDA} que não sobreviveria à guerra.
+{UNIT:o} lutou ali sem saber o pouco tempo que lhe restava.
+Ali se viu também {UNIT:o}, cuja hora chegaria mais tarde.
+{UNIT:o}, que hoje descansa debaixo da terra, tomou parte na luta.
+{UNIT:o} lutou ali, nos seus dias de glória.
+Nas fileiras se achava {UNIT:o}, uma {LENDA} cujo fim se aproximava.
+{UNIT:o}, a quem a guerra ainda concedia um adiamento, lutou entre os {GUERREIROS}.
+
+[hero.many]
+Nas fileiras se viram grandes nomes: {HEROES:o}, {LENDAS} sem exceção.
+Grandes nomes lutaram ali: {HEROES:o}.
+A glória também compareceu, e em boa companhia: {HEROES:o}.
+Entre os {GUERREIROS} havia {LENDAS} conhecidas no país inteiro: {HEROES:o}.
+Os menestréis ainda cantam o que ali fizeram as armas {HEROES:de}.
+Aquele campo viu lutar {LENDAS} do seu tempo: {HEROES:o}.
+No mais aceso da {REFREGA}, avistaram-se {HEROES:o}.
+Ali ecoaram os nomes {HEROES:de}, que as canções guardam.
+Não faltaram {LENDAS}: as crônicas mencionam {HEROES:o}.
+Mais de uma {LENDA} lutou ali: houve quem reconhecesse {HEROES:o}.
+
+[fallen.here]
+Ali {TOMBOU} {UNIT:o}, uma {LENDA} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{SIDE:o} chorou ali a morte {UNIT:de}, uma {LENDA} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+Entre os mortos se achava {UNIT:o}, uma {LENDA} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{UNIT:o} não voltou dali{CAUSE_CLAUSE}.
+{UNIT:o} {TOMBOU} naquele dia{CAUSE_CLAUSE}.
+Ali morreu {SIDE:por} uma {LENDA}: {UNIT:o}{CAUSE_CLAUSE}.
+{SIDE:o} perdeu ali {UNIT:o}, uma {LENDA} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{UNIT:o}, uma {LENDA} {KILLS_PHRASE}, {TOMBOU} naquela {REFREGA}{CAUSE_CLAUSE}.
+O {COMBATE} custou a vida {UNIT:de}, uma {LENDA} nas fileiras {SIDE:de}{CAUSE_CLAUSE}.
+{UNIT:o} não saiu com vida daquele campo{CAUSE_CLAUSE}.
+
+# ---- os povoados
+
+[founded]
+{DATE}, {SIDE:o} {ERGUEU} {A_SETTLEMENT} {PLACE:em}.
+{DATE}, {COLONOS} {SIDE:de} {ERGUERAM} {A_SETTLEMENT} {PLACE:em}.
+{DATE}, {A_SETTLEMENT} {SIDE:de} brotou da terra {PLACE:em}.
+{DATE}, viram-se {PLACE:em} {COLONOS} {SIDE:de} erguendo {A_SETTLEMENT}.
+{DATE}, {SIDE:o} tomou posse de umas terras {PLACE:em} e ali {ERGUEU} {A_SETTLEMENT}.
+{DATE}, {COLONOS} {SIDE:de} se instalaram {PLACE:em} e ali {ERGUERAM} {A_SETTLEMENT}.
+{DATE}, assentaram-se {PLACE:em} as primeiras pedras {A_SETTLEMENT:de} para {SIDE:o}.
+{DATE}, {SIDE:o} lançou raízes {PLACE:em} e ali {ERGUEU} {A_SETTLEMENT}.
+{DATE}, {COLONOS} vindos em nome {SIDE:de} {ERGUERAM} {A_SETTLEMENT} {PLACE:em}.
+{DATE}, a fumaça dos fogões subiu pela primeira vez {PLACE:em}: ali {SIDE:o} acabava de erguer {A_SETTLEMENT}.
+
+[destroyed]
+{DATE}, {PLACE:em}, {SETTLEMENT} {OWNER:de} foi {SETTLEMENT:arrasada}.
+{DATE}, {SETTLEMENT} {OWNER:de} caiu {PLACE:em} sob os golpes do inimigo.
+{DATE}, {OWNER:o} perdeu {SETTLEMENT} {PLACE:em}, e os saqueadores não deixaram nem os pregos.
+{DATE}, subiu fumaça {PLACE:em}, onde {SETTLEMENT} {OWNER:de} acabava de ser {SETTLEMENT:arrasada}.
+{DATE}, chegou o fim {PLACE:em}: {SETTLEMENT} {OWNER:de} deixou de existir.
+{DATE}, {PLACE:em}, {SETTLEMENT} foi {SETTLEMENT:arrasada}, para grande desgosto {OWNER:de}.
+{DATE}, o fogo devorou {PLACE:em} {SETTLEMENT} {OWNER:de}.
+{DATE}, o domínio {OWNER:de} chegou ao fim {PLACE:em}: {SETTLEMENT} foi {SETTLEMENT:arrasada}.
+{DATE}, {PLACE:em}, {SETTLEMENT:de} {OWNER:de} só restaram ruínas.
+{DATE}, {OWNER:o} viu vir abaixo {PLACE:em} {SETTLEMENT}, fruto de tanto suor.
+
+[destroyed.by]
+{DATE}, {PLACE:em}, {SETTLEMENT} {OWNER:de} foi {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, {OWNER:o} perdeu {SETTLEMENT} {PLACE:em}, {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, subiu fumaça {PLACE:em}: {SETTLEMENT} {OWNER:de} acabava de ser {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, {PLACE:em}, {SETTLEMENT} foi {SETTLEMENT:arrasada} {RAZERS}, para grande desgosto {OWNER:de}.
+{DATE}, o domínio {OWNER:de} chegou ao fim {PLACE:em}: {SETTLEMENT} foi {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, a ruína chegou {PLACE:a}, e {SETTLEMENT} {OWNER:de} foi {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, {SETTLEMENT} {OWNER:de} sumiu do mapa {PLACE:em}, {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, {PLACE:em}, {SETTLEMENT} {OWNER:de} virou ruína, {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, {OWNER:o} viu {PLACE:em} {SETTLEMENT} ser {SETTLEMENT:arrasada} {RAZERS}.
+{DATE}, a desgraça bateu à porta {OWNER:de} {PLACE:em}: {SETTLEMENT} foi {SETTLEMENT:arrasada} {RAZERS}.
+
+[destroyed.fight]
+Não aconteceu sem luta.
+Correu sangue pelos arredores.
+Os defensores venderam caro a vida.
+Lutou-se até o último suspiro.
+Muitos lutaram e morreram em volta.
+Foi preciso um {COMBATE} {RENHIDO}.
+Lutou-se de beco em beco antes do fim.
+Aquela queda foi paga com sangue.
+A {REFREGA} foi {RENHIDA}.
+O fim só chegou depois de uma {REFREGA} {RENHIDA}.
+
+# ---- a morte de um herói, longe de qualquer batalha
+
+[fallen.away]
+{DATE}, {PLACE:em}, longe de qualquer batalha, a morte encontrou {UNIT:o}, uma {LENDA} a serviço {SIDE:de}{CAUSE_CLAUSE}.
+{DATE}, {PLACE:em}, {SIDE:o} perdeu {UNIT:o}, uma {LENDA} {KILLS_PHRASE}{CAUSE_CLAUSE}.
+{DATE}, {CHEGOU_A_NOVA}: {UNIT:o} já não estava entre os vivos{CAUSE_CLAUSE}.
+{DATE}, {UNIT:o}, uma {LENDA} nas fileiras {SIDE:de}, {TOMBOU} {PLACE:em}{CAUSE_CLAUSE}.
+{DATE}, {UNIT:o} {TOMBOU} {PLACE:em}{CAUSE_CLAUSE}.
+{DATE}, {PLACE:em}, {SIDE:o} disse adeus a uma {LENDA} {DE_FAMA}: {UNIT:o}{CAUSE_CLAUSE}.
+{DATE}, {UNIT:o} {TOMBOU} {PLACE:em}, longe das {TROPAS} {SIDE:de}{CAUSE_CLAUSE}.
+{DATE}, {SIDE:o} vestiu luto: {UNIT:o} já não estava entre os vivos{CAUSE_CLAUSE}.
+{DATE}, uma {LENDA} {KILLS_PHRASE} se apagou {PLACE:em}: {UNIT:o}{CAUSE_CLAUSE}.
+{DATE}, {PLACE:em}, a morte levou {UNIT:o}, sem alarde nem testemunhas{CAUSE_CLAUSE}.
+{DATE}, {CHEGOU_A_NOVA} às fileiras {SIDE:de}: {UNIT:o} tinha perecido {PLACE:em}{CAUSE_CLAUSE}.
+
+[fallen.songs]
+{CANCOES} {RECORDAM} {UNIT:o}, uma {LENDA} {KILLS_PHRASE}.
+{UNIT:o} ficou na memória como uma {LENDA} {KILLS_PHRASE}.
+{CANCOES} {RECORDAM} {UNIT:o}.
+{SIDE:o} não haveria de esquecer {UNIT:o}.
+{UNIT:o} deixou um nome na memória e {N_FOES} debaixo da terra.
+{UNIT:o} tinha vencido {N_FOES} antes de tombar.
+{UNIT:o} tinha mandado {N_FOES} na frente, para as trevas.
+Por muito tempo se falou, ao pé do fogo, das façanhas {UNIT:de}.
+O nome {UNIT:de} viveu por muito tempo nas fileiras {SIDE:de}.
+{CANCOES} {RECORDAM} {UNIT:o}, muito depois da guerra.
+
+[fallen.unknown]
+{DATE}, uma {LENDA} {TOMBOU} {PLACE:em}.
+{DATE}, o mundo perdeu {PLACE:em} uma {LENDA}.
+{DATE}, {PLACE:em}, apagou-se uma {LENDA}.
+{DATE}, a morte veio {PLACE:a} em busca de uma {LENDA}.
+{DATE}, uma {LENDA} {DE_FAMA} {TOMBOU} {PLACE:em}.
+{DATE}, {PLACE:em}, uma {LENDA} deu o último suspiro.
+{DATE}, {CHEGOU_A_NOVA}: uma {LENDA} se apagara.
+{DATE}, deu-se sepultura {PLACE:em} a uma {LENDA}.
+{DATE}, o destino levou {PLACE:em} uma {LENDA}.
+{DATE}, uma {LENDA} achou o seu túmulo {PLACE:em}.

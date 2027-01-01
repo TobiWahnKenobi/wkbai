@@ -10086,11 +10086,21 @@ void Test_ChronicleStory()
 		check(ChronicleNarrator::title(events[0]) == "Batalla de Nen Hithoel", "Spanish: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceros", "Spanish: " + ChronicleNarrator::typeName("Spearman", 3));
 	}
+	if (ChronicleNarrator::load("pt-BR")) {
+		check(ChronicleNarrator::title(events[0]) == "Batalha de Nen Hithoel", "Portuguese: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "lanceiros", "Portuguese: " + ChronicleNarrator::typeName("Spearman", 3));
+	}
 	if (ChronicleNarrator::load("zh-CN")) {
 		check(ChronicleNarrator::title(events[0]) == "Nen Hithoel \xE4\xB9\x8B\xE6\x88\x98", "Chinese: " + ChronicleNarrator::title(events[0]));
 		check(ChronicleNarrator::typeName("Spearman", 3) == "\xE9\x95\xBF\xE7\x9F\x9B\xE5\x85\xB5", "Chinese: " + ChronicleNarrator::typeName("Spearman", 3));
 		check(ChronicleNarrator::causeName("drowned in the tide") == "\xE8\xA2\xAB\xE6\xBD\xAE\xE6\xB0\xB4\xE6\xB7\xB9\xE6\xAD\xBB", "Chinese: " + ChronicleNarrator::causeName("drowned in the tide"));
 		check(ChronicleNarrator::dateLine(1900.0f, ctx).rfind("1000 \xE5\xB9\xB4\xE5\x86\xAC", 0) == 0, "Chinese: " + ChronicleNarrator::dateLine(1900.0f, ctx));
+	}
+	if (ChronicleNarrator::load("ja")) {
+		check(ChronicleNarrator::title(events[0]) == "Nen Hithoel\xE3\x81\xAE\xE6\x88\xA6\xE3\x81\x84", "Japanese: " + ChronicleNarrator::title(events[0]));
+		check(ChronicleNarrator::typeName("Spearman", 3) == "\xE6\xA7\x8D\xE5\x85\xB5", "Japanese: " + ChronicleNarrator::typeName("Spearman", 3));
+		check(ChronicleNarrator::causeName("drowned in the tide") == "\xE6\xBD\xAE\xE3\x81\xAB\xE3\x81\xAE\xE3\x81\xBE\xE3\x82\x8C\xE3\x81\xA6\xE3\x81\xAE\xE6\xBA\xBA\xE6\xAD\xBB", "Japanese: " + ChronicleNarrator::causeName("drowned in the tide"));
+		check(ChronicleNarrator::dateLine(1900.0f, ctx).rfind("1000\xE5\xB9\xB4\xE5\x86\xAC", 0) == 0, "Japanese: " + ChronicleNarrator::dateLine(1900.0f, ctx));
 	}
 	ChronicleNarrator::load(); // (the game's language again)
 	printf(failures ? "UNITTEST FAILED (%d)\n" : "UNITTEST PASSED\n", failures);
@@ -10110,7 +10120,7 @@ void Test_ChronicleSweep()
 		fflush(stdout);
 	};
 	using GC = GameChronicle;
-	bool english = true, french = false, spanish = false, italian = false, chinese = false;
+	bool english = true, french = false, spanish = false, italian = false, portuguese = false, chinese = false, japanese = false;
 	std::string storyLabel = "STORY"; // ("STORY-de" for the other languages)
 	auto mention = [](int kind, uint32_t unit, uint32_t player, int kills, bool dead, const std::string& name, const std::string& extra = std::string()) {
 		GC::Mention m;
@@ -10231,6 +10241,9 @@ void Test_ChronicleSweep()
 		if (chinese)
 			for (const char* wrong : { "\xEF\xBC\x8C\xEF\xBC\x8C", "\xEF\xBC\x8C\xE3\x80\x82", "\xE3\x80\x82\xE3\x80\x82", "\xE3\x80\x81\xE3\x80\x82", "\xEF\xBC\x8C ", " \xEF\xBC\x8C", "\xE3\x80\x82 ", " \xE3\x80\x82", "\xE7\x9A\x84\xE7\x9A\x84" })
 				if (text.find(wrong) != std::string::npos) why += " punctuation";
+		if (japanese)
+			for (const char* wrong : { "\xE3\x80\x81\xE3\x80\x81", "\xE3\x80\x81\xE3\x80\x82", "\xE3\x80\x82\xE3\x80\x82", "\xE3\x80\x82\xE3\x80\x81", "\xE3\x80\x81 ", " \xE3\x80\x81", "\xE3\x80\x82 ", " \xE3\x80\x82", "\xEF\xBC\x88\xEF\xBC\x89", "\xE3\x81\xAE\xE3\x81\xAE", "\xE3\x80\x8D\xE3\x80\x82" })
+				if (text.find(wrong) != std::string::npos) why += " punctuation";
 		// (a small letter: Latin, or Russian as two bytes)
 		auto small = [&](size_t at) {
 			const unsigned char a = text[at], b = at + 1 < text.size() ? text[at + 1] : 0;
@@ -10249,7 +10262,7 @@ void Test_ChronicleSweep()
 					rest.replace(at, strlen(name), "#");
 			for (const char* word : { " the ", "The ", " and ", " of ", " by ", " a ", "Spearm", "Archer", "Militia", "Peasant", "Knight", "Trebuchet", "Gibbering",
 				" Player", "illage", "manor", "Manor", "abbey", "Abbey", "drowned", "froze", "slain", "struck", "swept" })
-				if (rest.find(word) != std::string::npos && !((french || spanish || italian) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
+				if (rest.find(word) != std::string::npos && !((french || spanish || italian || portuguese) && !strcmp(word, " a ")) && !(french && !strcmp(word, "illage"))) // (its own words)
 					why += std::string(" English:") + word;
 			return;
 		}
@@ -10272,7 +10285,7 @@ void Test_ChronicleSweep()
 	for (const std::string& code : ChronicleBooks()) {
 	check(ChronicleNarrator::load(code), code + ": the book read");
 	english = code == "en";
-	french = code == "fr", spanish = code == "es", italian = code == "it", chinese = code == "zh-CN";
+	french = code == "fr", spanish = code == "es", italian = code == "it", portuguese = code == "pt-BR", chinese = code == "zh-CN", japanese = code == "ja";
 	storyLabel = english ? "STORY" : "STORY-" + code;
 	nextId = 1;
 	bad = total = 0;
@@ -16846,6 +16859,9 @@ void Test_Localization()
 		const std::vector<std::pair<std::string, std::vector<std::string>>> lines = {
 			{ "\xE4\xBD\xBF\xE7\x94\xA8\xE2\x80\x9C\xE4\xBF\x9D\xE5\xAD\x98\xE2\x80\x9D\xE6\x8C\x89\xE9\x92\xAE\xE3\x80\x82", { "\xE4\xBD\xBF", "\xE7\x94\xA8", "\xE2\x80\x9C\xE4\xBF\x9D", "\xE5\xAD\x98\xE2\x80\x9D", "\xE6\x8C\x89", "\xE9\x92\xAE\xE3\x80\x82" } },
 			{ "\xE7\x94\xA8 Vulkan \xE6\xB8\xB2\xE6\x9F\x93\xEF\xBC\x88\xE9\xBB\x98\xE8\xAE\xA4\xEF\xBC\x89", { "\xE7\x94\xA8 ", "Vulkan ", "\xE6\xB8\xB2", "\xE6\x9F\x93", "\xEF\xBC\x88\xE9\xBB\x98", "\xE8\xAE\xA4\xEF\xBC\x89" } },
+			// Japanese: no line begins with a small kana, the long vowel's mark or the sign of repetition
+			{ "\xE3\x80\x8C\xE3\x82\xBB\xE3\x83\xBC\xE3\x83\x96\xE3\x80\x8D\xE3\x82\x92\xE5\xBE\x85\xE3\x81\xA3\xE3\x81\xA6\xE3\x80\x81\xE4\xBA\xBA\xE3\x80\x85\xE3\x81\xAF", { "\xE3\x80\x8C\xE3\x82\xBB\xE3\x83\xBC", "\xE3\x83\x96\xE3\x80\x8D", "\xE3\x82\x92", "\xE5\xBE\x85\xE3\x81\xA3", "\xE3\x81\xA6\xE3\x80\x81", "\xE4\xBA\xBA\xE3\x80\x85", "\xE3\x81\xAF" } },
+			{ "\xE3\x82\xB7\xE3\x83\xA7\xE3\x83\x83\xE3\x83\x97\xE3\x80\x9C\xE3\x82\xB8\xE3\x83\xA3\xE3\x82\xBA", { "\xE3\x82\xB7\xE3\x83\xA7\xE3\x83\x83", "\xE3\x83\x97\xE3\x80\x9C", "\xE3\x82\xB8\xE3\x83\xA3", "\xE3\x82\xBA" } },
 			{ "Vulkan\xE3\x80\x82\xE5\xA5\xBD", { "Vulkan\xE3\x80\x82", "\xE5\xA5\xBD" } },
 			{ "plain English text", { "plain ", "English ", "text" } } };
 		bool good = true;
@@ -16952,6 +16968,17 @@ void Test_Localization()
 		&& HostReasonText("the host's map lacks its compiled files") == "alla mappa dell'ospitante mancano i file compilati"
 		&& MapCompilerText("reading the map") == "lettura della mappa" && PassText("Depth pre-pass") == "Prepassata di profondit\xC3\xA0"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("pt-BR");
+	check("portuguese", Loc::CurrentLanguage() == "pt-BR" && Tr("menu.help", "Help") == "Ajuda" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "Cancelar"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Voc\xC3\xAA entrou como Ann");
+	check("portuguese plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 0) == "0 lugar de espectador livre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "1 lugar de espectador livre"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "3 lugares de espectador livres"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1000000) == "1000000 de lugares de espectador livres");
+	check("portuguese lines", HostChatText("Ann joined the game") == "Ann entrou na partida" && WeatherText(4) == "Trovoada"
+		&& HostReasonText("the host's map lacks its compiled files") == "faltam os arquivos compilados do mapa do anfitri\xC3\xA3o"
+		&& MapCompilerText("reading the map") == "lendo o mapa" && PassText("Depth pre-pass") == "Pr\xC3\xA9-passe de profundidade"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("zh-CN");
 	check("chinese", Loc::CurrentLanguage() == "zh-CN" && Tr("menu.help", "Help") == "\xE5\xB8\xAE\xE5\x8A\xA9" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "\xE5\x8F\x96\xE6\xB6\x88"
 		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "\xE5\xB7\xB2\xE8\xBF\x9E\xE6\x8E\xA5\xEF\xBC\x8C\xE5\x90\x8D\xE7\xA7\xB0\xEF\xBC\x9A" "Ann");
@@ -16960,6 +16987,15 @@ void Test_Localization()
 	check("chinese lines", HostChatText("Ann joined the game") == "Ann\xE5\x8A\xA0\xE5\x85\xA5\xE4\xBA\x86\xE6\xB8\xB8\xE6\x88\x8F" && WeatherText(4) == "\xE9\x9B\xB7\xE6\x9A\xB4"
 		&& HostReasonText("the host's map lacks its compiled files") == "\xE6\x88\xBF\xE4\xB8\xBB\xE7\x9A\x84\xE5\x9C\xB0\xE5\x9B\xBE\xE7\xBC\xBA\xE5\xB0\x91\xE7\xBC\x96\xE8\xAF\x91\xE5\x90\x8E\xE7\x9A\x84\xE6\x96\x87\xE4\xBB\xB6"
 		&& MapCompilerText("reading the map") == "\xE6\xAD\xA3\xE5\x9C\xA8\xE8\xAF\xBB\xE5\x8F\x96\xE5\x9C\xB0\xE5\x9B\xBE" && PassText("Depth pre-pass") == "\xE6\xB7\xB1\xE5\xBA\xA6\xE9\xA2\x84\xE6\xB8\xB2\xE6\x9F\x93"
+		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
+	Loc::SetLanguage("ja");
+	check("japanese", Loc::CurrentLanguage() == "ja" && Tr("menu.help", "Help") == "\xE3\x83\x98\xE3\x83\xAB\xE3\x83\x97" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "\xE3\x82\xAD\xE3\x83\xA3\xE3\x83\xB3\xE3\x82\xBB\xE3\x83\xAB"
+		&& Tr("fe.connected-as-name", "Connected as {name}", { { "name", "Ann" } }) == "Ann\xE3\x81\xA8\xE3\x81\x97\xE3\x81\xA6\xE6\x8E\xA5\xE7\xB6\x9A\xE4\xB8\xAD");
+	check("japanese plural", TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 1) == "\xE8\xA6\xB3\xE6\x88\xA6\xE6\x9E\xA0\xE3\x81\xAE\xE7\xA9\xBA\xE3\x81\x8D\xEF\xBC\x9A" "1\xE4\xBA\xBA"
+		&& TrN("fe.spectator-places-free", "{n} spectator place free", "{n} spectator places free", 3) == "\xE8\xA6\xB3\xE6\x88\xA6\xE6\x9E\xA0\xE3\x81\xAE\xE7\xA9\xBA\xE3\x81\x8D\xEF\xBC\x9A" "3\xE4\xBA\xBA");
+	check("japanese lines", HostChatText("Ann joined the game") == "Ann\xE3\x81\x8C\xE5\x8F\x82\xE5\x8A\xA0\xE3\x81\x97\xE3\x81\xBE\xE3\x81\x97\xE3\x81\x9F" && WeatherText(4) == "\xE9\x9B\xB7\xE9\x9B\xA8"
+		&& HostReasonText("the host's map lacks its compiled files") == "\xE3\x83\x9B\xE3\x82\xB9\xE3\x83\x88\xE3\x81\xAE\xE3\x83\x9E\xE3\x83\x83\xE3\x83\x97\xE3\x81\xAB\xE3\x82\xB3\xE3\x83\xB3\xE3\x83\x91\xE3\x82\xA4\xE3\x83\xAB\xE6\xB8\x88\xE3\x81\xBF\xE3\x81\xAE\xE3\x83\x95\xE3\x82\xA1\xE3\x82\xA4\xE3\x83\xAB\xE3\x81\x8C\xE3\x81\x82\xE3\x82\x8A\xE3\x81\xBE\xE3\x81\x9B\xE3\x82\x93"
+		&& MapCompilerText("reading the map") == "\xE3\x83\x9E\xE3\x83\x83\xE3\x83\x97\xE3\x81\xAE\xE8\xAA\xAD\xE3\x81\xBF\xE8\xBE\xBC\xE3\x81\xBF" && PassText("Depth pre-pass") == "\xE6\xB7\xB1\xE5\xBA\xA6\xE3\x83\x97\xE3\x83\xAA\xE3\x83\x91\xE3\x82\xB9"
 		&& HostChatText("Ann: Bob joined the game") == "Ann: Bob joined the game");
 	Loc::SetLanguage("ru");
 	check("russian", Loc::CurrentLanguage() == "ru" && Tr("menu.help", "Help") == "\xD0\xA1\xD0\xBF\xD1\x80\xD0\xB0\xD0\xB2\xD0\xBA\xD0\xB0" && Loc::TrGame("BUTTON_CANCEL", "Cancel") == "\xD0\x9E\xD1\x82\xD0\xBC\xD0\xB5\xD0\xBD\xD0\xB0"

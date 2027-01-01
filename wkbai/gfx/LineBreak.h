@@ -24,6 +24,7 @@ namespace LineBreak {
 	}
 
 	// ) ] } , . : ; ! ? % and their wide forms, closing quotes and brackets, the ellipsis and the dash
+	// and, in Japanese, the small kana, the long vowel's mark, the signs of repetition and the wave dash
 	inline bool NotAtStart(uint32_t c)
 	{
 		switch (c) {
@@ -31,6 +32,9 @@ namespace LineBreak {
 		case 0xB0: case 0xB7: case 0x2014: case 0x2019: case 0x201D: case 0x2026:
 		case 0x3001: case 0x3002: case 0x3009: case 0x300B: case 0x300D: case 0x300F: case 0x3011: case 0x30FB: case 0x30FC:
 		case 0xFF01: case 0xFF05: case 0xFF09: case 0xFF0C: case 0xFF0E: case 0xFF1A: case 0xFF1B: case 0xFF1F: case 0xFF3D: case 0xFF5D:
+		case 0x3041: case 0x3043: case 0x3045: case 0x3047: case 0x3049: case 0x3063: case 0x3083: case 0x3085: case 0x3087: case 0x308E: case 0x3095: case 0x3096:
+		case 0x30A1: case 0x30A3: case 0x30A5: case 0x30A7: case 0x30A9: case 0x30C3: case 0x30E3: case 0x30E5: case 0x30E7: case 0x30EE: case 0x30F5: case 0x30F6:
+		case 0x3005: case 0x309D: case 0x309E: case 0x30FD: case 0x30FE: case 0x301C: case 0xFF5E:
 			return true;
 		}
 		return false;
