@@ -9501,6 +9501,18 @@ msgstr "Облака в воде"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster cloud drawing"
+msgstr "Ускоренная отрисовка облаков"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "В каждом кадре заново рисуется только четверть облаков, остальное берётся из предыдущих кадров. Это намного быстрее. Выключите, если облака смазываются или мерцают. Только для объёмных облаков при качестве облаков «Высокое» или «Ультра»."
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Тени облаков"

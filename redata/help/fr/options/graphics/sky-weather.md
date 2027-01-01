@@ -1,7 +1,7 @@
 ---
 title: Ciel et météo
 order: 20
-translation-of: 65518d24f9d0
+translation-of: 033994b517e1
 ---
 
 # Ciel et météo <!-- #sky-and-weather -->
@@ -59,7 +59,7 @@ Bas et Moyen sont agrandis en douceur à la taille de l'écran, sans bords en es
 
 Sur Élevé et Ultra, l'ombre d'un nuage au sol a la forme même du nuage. Sur Bas et Moyen, elle dépend seulement de la quantité de nuages au-dessus.
 
-Élevé et Ultra recalculent à chaque image un quart des pixels des nuages et reprennent les autres des images précédentes, déplacés avec la caméra et le vent. Cela prend environ un tiers du temps qu'il faudrait pour les calculer tous. Lors d'une rotation très rapide, les bords doux des petits nuages peuvent laisser voir un instant un léger motif.
+Avec le [Dessin accéléré des nuages](#faster-cloud-drawing), Élevé et Ultra recalculent à chaque image un quart des pixels des nuages et reprennent les autres des images précédentes, déplacés avec la caméra et le vent. Cela prend environ un tiers du temps qu'il faudrait pour les calculer tous. Lors d'une rotation très rapide, les bords doux des petits nuages peuvent laisser voir un instant un léger motif.
 
 **Coût :** l'un des paramètres graphiques les plus lourds. Avec beaucoup de nuages en vue, le ciel et ses nuages prennent environ 1 ms par image sur Bas, 3 ms sur Élevé et 4 ms sur Ultra (jusqu'à 6,5 ms quand le ciel remplit la vue), mesurés en 1280 x 720 sur une Radeon RX 6900 XT ; Moyen se situe entre Bas et Élevé. Une image plus grande coûte plus. Le ciel caché derrière le relief ou sous l'horizon ne prend pas de temps.
 
@@ -84,6 +84,10 @@ Avec les nuages volumétriques : le détail des formes des nuages.
 ## Nuages sur deux étages <!-- #two-levels-of-cloud -->
 
 Avec les nuages volumétriques. Activé : des troupeaux de petits nuages flottent plus haut que la base plate des grands amas, si bien que les nuages bas se tiennent à deux hauteurs. Une couche fermée et un orage restent d'un seul tenant. Désactivé : tous les nuages bas ont leur base à la même hauteur. Les [niveaux de qualité](quality.md) l'activent à partir de Très élevé ; vous pouvez le changer sans perdre votre niveau. **Coût :** environ 0,1 à 0,3 ms.
+
+## Dessin accéléré des nuages <!-- #faster-cloud-drawing -->
+
+Avec les nuages volumétriques, la [qualité des nuages](#cloud-quality) sur Élevé ou Ultra et les [ombres des nuages](#cloud-shadows) activées ; grisé sinon. Activé (par défaut) : chaque image redessine un quart des pixels des nuages et reprend les autres des images précédentes. Désactivé : chaque image les redessine tous. Désactivez-le si les nuages bavent ou scintillent, par exemple lors de rotations très rapides. Aucun niveau de qualité ne le change, et vous pouvez le changer sans perdre votre niveau. **Coût :** avec beaucoup de nuages en vue, le ciel et ses nuages prennent environ 3 ms par image sur Élevé et 4 ms sur Ultra quand il est activé, environ 7,6 et 11,2 ms quand il est désactivé (1280 x 720, Radeon RX 6900 XT).
 
 ## Nuages vus d'en haut <!-- #clouds-from-above -->
 

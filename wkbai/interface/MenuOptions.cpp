@@ -79,6 +79,12 @@ namespace {
 		return o;
 	}
 
+	MenuOption withTip(MenuOption o, std::string tip)
+	{
+		o.tip = std::move(tip);
+		return o;
+	}
+
 	MenuOption withEnabled(MenuOption o, std::function<bool()> enabled)
 	{
 		o.enabled = std::move(enabled);
@@ -275,6 +281,11 @@ namespace {
 		list.push_back(withEnabled(toggle("cloudsFromAbove", "sky", "Clouds from above", rs.cloudsFromAbove), [&rs]() { return rs.dynamicClouds >= 3; }));
 		// the low clouds on two levels: small cumulus in flocks over the heaps' bases (off: one level)
 		list.push_back(withEnabled(toggle("cloudLevels", "sky", "Two levels of cloud", rs.cloudLevels), [&rs]() { return rs.dynamicClouds >= 3; }));
+		// the clouds' reuse between frames; usable where it can act (DiligentSkyRenderer: the volumetric
+		// clouds drawn, at High or Ultra). No quality level sets it or minds it (GraphicsPresets)
+		list.push_back(withEnabled(withTip(toggle("cloudReuse", "sky", "Faster cloud drawing", rs.cloudReuse),
+			"Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."),
+			[&rs]() { return rs.cloudShadows && rs.dynamicClouds >= 3 && rs.cloudQuality >= 2; }));
 		list.push_back(slider("terrainFresnel", "terrain", "Ground Fresnel (sky sheen)", rs.terrainFresnel, 0.0f, 1.0f));
 		{
 			MenuOption o;
@@ -1048,6 +1059,7 @@ std::string PageTitleText(const MenuPage& page) { return Tr("page." + page.id, p
 std::string PageGroupText(const MenuPage& page) { return page.group.empty() ? std::string() : Tr("pagegroup." + page.group, page.group); }
 std::string OptionLabelText(const MenuOption& option) { return Tr("option." + option.id, option.label); }
 std::string OptionHintText(const MenuOption& option) { return option.hint.empty() ? std::string() : Tr("option." + option.id + ".hint", option.hint); }
+std::string OptionTipText(const MenuOption& option) { return option.tip.empty() ? std::string() : Tr("option." + option.id + ".tip", option.tip); }
 std::string KeyActionText(const std::string& id, const std::string& name) { return Tr("key." + id, name); }
 std::string KeyGroupText(const std::string& group) { return Tr("keygroup." + group, group); }
 
@@ -1100,6 +1112,8 @@ int WriteInterfaceTexts(const char* path)
 		line("option." + o.id, o.label);
 		if (!o.hint.empty() && hasWords(o.hint))
 			line("option." + o.id + ".hint", o.hint);
+		if (!o.tip.empty())
+			line("option." + o.id + ".tip", o.tip);
 		if (!o.getChoices)
 			for (const std::string& c : o.choices)
 				if (hasWords(c))

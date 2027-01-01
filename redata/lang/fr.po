@@ -9501,6 +9501,18 @@ msgstr "Reflets des nuages dans l'eau"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster cloud drawing"
+msgstr "Dessin accéléré des nuages"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "Ne redessine qu'un quart des nuages à chaque image et reprend le reste des images précédentes. C'est beaucoup plus rapide. À désactiver si les nuages bavent ou scintillent. Seulement pour les nuages volumétriques en qualité Élevé ou Ultra."
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Ombres des nuages"

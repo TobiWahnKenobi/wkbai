@@ -351,6 +351,20 @@ local function wrapText(font, text, width)
 	return lines
 end
 
+-- An option's hover text (MenuOption::tip) in a box at the mouse, in lines, kept on the screen
+function FE_Help.drawTip(text)
+	local lines, tw = wrapText(FONT_LIST, text, L(560)), 0
+	for _, line in ipairs(lines) do tw = math.max(tw, textWidth(FONT_LIST, line, S)) end
+	local lh = fontHeight(FONT_LIST, S) + L(2)
+	local th = #lines * lh
+	local x = math.max(L(12), math.min(mouse.x + L(16), W - tw - L(12)))
+	local y = mouse.y + L(24)
+	if y + th > H - L(8) then y = mouse.y - th - L(12) end
+	drawRect(x - L(8), y - L(6), tw + L(16), th + L(12), 0xF0101010)
+	drawFrame(x - L(8), y - L(6), tw + L(16), th + L(12), 0xFF5A7A8C, 1)
+	for k, line in ipairs(lines) do drawText(FONT_LIST, x, y + (k - 1) * lh, line, 0xFF9CE6F0, S) end
+end
+
 -- A one-line text entry; state = { text = "" }. The field clicked last gets the typing (the
 -- first one drawn until then). Typed characters in `refused` are ignored. Returns whether Enter
 -- was pressed in it.
@@ -4067,6 +4081,7 @@ Screens.options = {
 		if hovered(px, py, pw, ph) and mouse.wheel ~= 0 then optionsState.scroll = optionsState.scroll - mouse.wheel end
 		optionsState.scroll = math.max(0, math.min(optionsState.scroll, math.max(0, #options - rows)))
 		local restart = false
+		local tip
 		for r = 1, rows do
 			local o = options[optionsState.scroll + r]
 			if not o then break end
@@ -4086,6 +4101,7 @@ Screens.options = {
 			-- the help: the whole row, and every control in it, is this setting's
 			FE_Help.context = "option/" .. o.id
 			helpZone(FE_Help.context, px, ry, pw, rowH)
+			if o.tip ~= "" and hovered(px, ry, pw - L(40), rowH) then tip = o.tip end
 			local labelColour = enabled and WHITE or GREY
 			-- the label right-aligned before the centre, the control after it
 			local lw = textWidth(FONT_BUTTON, o.label, S)
@@ -4178,6 +4194,7 @@ Screens.options = {
 			resetOptionsPage(page.id)
 			optionsState.texts = {}
 		end
+		if tip and not dialog then FE_Help.drawTip(tip) end
 		end
 		if dialog then
 			-- (Esc closes the question, not the Options screen)

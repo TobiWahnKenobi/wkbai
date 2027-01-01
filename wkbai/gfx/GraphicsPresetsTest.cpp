@@ -112,6 +112,36 @@ void Test_GraphicsPresets()
 			"the built-in defaults (a player's file without graphics settings, the test runs): Custom, none of the tiers");
 		check(GraphicsPresetFields().size() >= 40 && std::string(GraphicsPresetName(PRESET_CUSTOM)) == "Custom", "the fields and names");
 	}
+	// "Faster cloud drawing" (cloudReuse) is the player's: on from the start, no tier's setting, never changed
+	// by choosing one; usable with volumetric clouds at High or Ultra cloud quality only
+	{
+		const RenderSettings keep = g_renderSettings;
+		check(RenderSettings().cloudReuse, "Faster cloud drawing: on by default");
+		bool stays = true;
+		for (int t = 0; t < PRESET_COUNT; t++)
+			for (const bool on : { true, false }) {
+				RenderSettings rs;
+				rs.cloudReuse = on;
+				ApplyGraphicsPreset(rs, t, false);
+				stays = stays && rs.cloudReuse == on && DetectGraphicsPreset(rs, false) == t && OwnPresetChoices(rs, t, false) == 0;
+			}
+		check(stays, "Faster cloud drawing on or off: every tier chosen leaves it so and is still that tier");
+		const MenuOption* o = FindMenuOption("cloudReuse");
+		check(o && o->type == MenuOption::TOGGLE && o->page == "sky" && !o->tip.empty() && o->enabled, "the option Faster cloud drawing on the sky page, with a hover text");
+		if (o && o->enabled) {
+			auto usable = [&](bool shadows, int clouds, int quality) {
+				g_renderSettings.cloudShadows = shadows; g_renderSettings.dynamicClouds = clouds; g_renderSettings.cloudQuality = quality;
+				return o->enabled();
+			};
+			check(usable(true, 3, 2) && usable(true, 3, 3) && !usable(true, 3, 1) && !usable(true, 3, 0) && !usable(true, 2, 3) && !usable(false, 3, 3),
+				"Faster cloud drawing: usable with volumetric clouds at High and Ultra, greyed out else");
+			o->set(0.0f);
+			const bool off = !g_renderSettings.cloudReuse && o->get() == 0.0f;
+			o->set(1.0f);
+			check(off && g_renderSettings.cloudReuse && o->get() == 1.0f, "Faster cloud drawing: the option switches the setting");
+		}
+		g_renderSettings = keep;
+	}
 	// a tier's settings survive wkconfig.json: saved and loaded again (the test's own folder's file,
 	// put back after)
 	{
@@ -126,6 +156,15 @@ void Test_GraphicsPresets()
 				&& g_settings.value("graphicsPresetVersion", 0) == PRESET_VERSION,
 				std::string(GraphicsPresetName(t)) + ": saved and loaded, found again");
 		}
+		// Faster cloud drawing: off is kept in the file; a file from before it has it on
+		g_renderSettings.cloudReuse = false;
+		g_renderSettings.save();
+		g_renderSettings = RenderSettings();
+		g_renderSettings.load();
+		const bool reuseOff = !g_renderSettings.cloudReuse;
+		g_settings.erase("cloudReuse");
+		g_renderSettings.load();
+		check(reuseOff && g_renderSettings.cloudReuse, "Faster cloud drawing: off saved and loaded; a file without it: on");
 		// a file of the tiers' first version (PRESET_VERSION 1): Ultra without ray tracing and High as
 		// wkbai saved them until 2026-12-26, written out here so that a change of the tables shows
 		const GpuInfo card = g_gpuInfo;

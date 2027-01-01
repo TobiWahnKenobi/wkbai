@@ -1,6 +1,6 @@
 ---
 title: Sky and weather
-ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/cloudLevels#two-levels-of-cloud, option/cloudsFromAbove#clouds-from-above, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/wetSurfaces#wet-surfaces-in-rain, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
+ids: [ui/frontend/options/sky, option/sky#sky, option/skyModel#sky-model, option/cloudShadows#cloud-shadows, option/dynamicClouds#clouds, option/cloudQuality#cloud-quality, option/cloudDetail#cloud-detail, option/cloudLevels#two-levels-of-cloud, option/cloudReuse#faster-cloud-drawing, option/cloudsFromAbove#clouds-from-above, option/weatherEffects#weather-and-season-effects, option/snowQuality#snow-quality, option/iceQuality#ice-quality, option/wetSurfaces#wet-surfaces-in-rain, option/rainbows#rainbows, option/heatShimmer#heat-shimmer-in-a-heatwave]
 order: 20
 ---
 
@@ -59,7 +59,7 @@ Low and Medium are drawn up to the screen's size smoothly, without blocky edges.
 
 On High and Ultra a cloud's shadow on the land has the cloud's own shape. On Low and Medium it only follows how much cloud there is overhead.
 
-High and Ultra work out a quarter of the clouds' pixels anew in each frame and carry the others over from the frames before, moved with the camera and the wind. That takes about a third of the time of working out all of them. On a very fast turn the soft edges of small clouds can show a faint pattern for a moment.
+With [Faster cloud drawing](#faster-cloud-drawing) on, High and Ultra work out a quarter of the clouds' pixels anew in each frame and carry the others over from the frames before, moved with the camera and the wind. That takes about a third of the time of working out all of them. On a very fast turn the soft edges of small clouds can show a faint pattern for a moment.
 
 **Cost:** one of the heaviest graphics settings. With much cloud in view, the sky and its clouds take about 1 ms a frame on Low, 3 ms on High and 4 ms on Ultra (up to 6.5 ms when the sky fills the view), measured at 1280 x 720 on a Radeon RX 6900 XT; Medium lies between Low and High. A larger picture costs more. No time goes on sky hidden behind the land or below the horizon.
 
@@ -84,6 +84,10 @@ From High up a thunderhead is built of a tall middle falling to lower shoulders,
 ## Two levels of cloud
 
 With Volumetric clouds. On: flocks of small clouds float higher than the flat undersides of the big heaps, so the low clouds stand at two heights. A closed cloud deck and a storm stay in one piece. Off: all low clouds have their undersides at one height. The [quality levels](quality.md) switch it on from Very high; you can change it without losing your level. **Cost:** about 0.1 to 0.3 ms.
+
+## Faster cloud drawing
+
+With Volumetric clouds at High or Ultra [cloud quality](#cloud-quality) and [Cloud shadows](#cloud-shadows) on; greyed out otherwise. On (the default): each frame draws a quarter of the clouds' pixels anew and takes the others from the frames before. Off: every frame draws all of them anew. Turn it off if you see clouds smear or flicker, for example on very fast turns. No quality level changes it, and you can change it without losing your level. **Cost:** with much cloud in view, the sky and its clouds take about 3 ms a frame on High and 4 ms on Ultra with it on, and about 7.6 and 11.2 ms with it off (1280 x 720, Radeon RX 6900 XT).
 
 ## Clouds from above
 

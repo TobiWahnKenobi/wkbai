@@ -9473,6 +9473,18 @@ msgstr "水中云影"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster cloud drawing"
+msgstr "云层加速绘制"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "每帧只重新绘制四分之一的云，其余部分沿用之前的画面，速度快得多。如果云层出现拖影或闪烁，请关闭此项。仅适用于云层质量为“高”或“极高”的体积云。"
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "云层阴影"
