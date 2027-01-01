@@ -9501,6 +9501,18 @@ msgstr "Nuvens na água"
 
 #: the options and keys
 #, machine
+msgctxt "option.cloudReuse"
+msgid "Faster cloud drawing"
+msgstr "Desenho mais rápido das nuvens"
+
+#: the options and keys
+#, machine
+msgctxt "option.cloudReuse.tip"
+msgid "Draws only a quarter of the clouds anew in each picture and takes the rest from the pictures before. This is much faster. Turn it off if clouds smear or flicker. Only for volumetric clouds at High or Ultra cloud quality."
+msgstr "Redesenha só um quarto das nuvens em cada quadro e aproveita o resto dos quadros anteriores. É muito mais rápido. Desligue se as nuvens borrarem ou piscarem. Só para nuvens volumétricas com a qualidade das nuvens em Alto ou Ultra."
+
+#: the options and keys
+#, machine
 msgctxt "option.cloudShadows"
 msgid "Cloud shadows"
 msgstr "Sombras das nuvens"

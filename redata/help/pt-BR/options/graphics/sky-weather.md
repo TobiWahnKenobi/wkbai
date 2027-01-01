@@ -1,7 +1,7 @@
 ---
 title: Céu e tempo
 order: 20
-translation-of: 65518d24f9d0
+translation-of: 033994b517e1
 ---
 
 # Céu e tempo <!-- #sky-and-weather -->
@@ -59,7 +59,7 @@ O Baixo e o Médio são ampliados até o tamanho da tela com suavidade, sem bord
 
 No Alto e no Ultra, a sombra de uma nuvem na terra tem a forma da própria nuvem. No Baixo e no Médio, ela só segue a quantidade de nuvens no alto.
 
-O Alto e o Ultra recalculam a cada quadro um quarto dos pixels das nuvens e aproveitam os outros dos quadros anteriores, deslocados com a câmera e o vento. Isso leva cerca de um terço do tempo de calcular todos. Em um giro muito rápido, as bordas macias das nuvens pequenas podem mostrar por um momento um leve padrão.
+Com o [Desenho mais rápido das nuvens](#faster-cloud-drawing) ligado, o Alto e o Ultra recalculam a cada quadro um quarto dos pixels das nuvens e aproveitam os outros dos quadros anteriores, deslocados com a câmera e o vento. Isso leva cerca de um terço do tempo de calcular todos. Em um giro muito rápido, as bordas macias das nuvens pequenas podem mostrar por um momento um leve padrão.
 
 **Custo:** uma das configurações gráficas mais pesadas. Com muitas nuvens à vista, o céu e as nuvens levam cerca de 1 ms por quadro no Baixo, 3 ms no Alto e 4 ms no Ultra (até 6,5 ms quando o céu enche a vista), medidos em 1280 x 720 com uma Radeon RX 6900 XT; o Médio fica entre o Baixo e o Alto. Uma imagem maior custa mais. O céu escondido atrás da terra ou abaixo do horizonte não gasta tempo algum.
 
@@ -84,6 +84,10 @@ Do Alto para cima, uma nuvem de trovoada tem um centro alto que desce para ombro
 ## Nuvens em duas camadas <!-- #two-levels-of-cloud -->
 
 Para as nuvens volumétricas. Ligado: bandos de nuvenzinhas flutuam acima da base plana dos grandes montes, de modo que as nuvens baixas ficam em duas alturas. Um céu todo encoberto e uma trovoada continuam inteiros. Desligado: todas as nuvens baixas têm a base na mesma altura. Os [níveis de qualidade](quality.md) ligam a opção a partir de Muito alto; você pode mudá-la sem perder o seu nível. **Custo:** cerca de 0,1 a 0,3 ms.
+
+## Desenho mais rápido das nuvens <!-- #faster-cloud-drawing -->
+
+Para as nuvens volumétricas com a [qualidade das nuvens](#cloud-quality) em Alto ou Ultra e as [Sombras das nuvens](#cloud-shadows) ligadas; caso contrário, a opção fica cinza. Ligado (o padrão): cada quadro redesenha um quarto dos pixels das nuvens e aproveita os outros dos quadros anteriores. Desligado: cada quadro redesenha todos. Desligue se as nuvens borrarem ou piscarem, por exemplo em giros muito rápidos. Nenhum nível de qualidade muda a opção, e você pode mudá-la sem perder o seu nível. **Custo:** com muitas nuvens à vista, o céu e as nuvens levam cerca de 3 ms por quadro no Alto e 4 ms no Ultra com a opção ligada, e cerca de 7,6 e 11,2 ms com ela desligada (1280 x 720, Radeon RX 6900 XT).
 
 ## Nuvens vistas de cima <!-- #clouds-from-above -->
 
