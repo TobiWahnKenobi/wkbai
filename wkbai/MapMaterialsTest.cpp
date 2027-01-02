@@ -324,6 +324,20 @@ void Test_MapMaterials()
 		g_settings["simSeed"] = 7u;
 		server.startLevel();
 		server.timeManager.unpause();
+		// a generated transition has a terrain, as the original's pairs have, so it can be built on
+		{
+			const GameSet& gs = *server.gameSet;
+			auto name = [&](const char* group) { const GSTerrain* t = gs.terrainOfTileGroup(group); return t ? gs.terrains.getString(t) : std::string("none"); };
+			const std::string got = name("GRASS1-GRASS3-GRASS4") + ", " + name("GRASS1-ROCK1") + ", " + name("GRASS1-SAND1_GEN") + ", " + name("CLIFF1-ROCK1-SAND1") + ", " + name("NOT-KNOWN");
+			check((mm.name + " terrain of generated transitions").c_str(), got == "Grass, Rock, Sand, Rock, none", got);
+			std::map<std::string, int> unnamed;
+			const Terrain& t = *server.terrain;
+			for (int i = 0; i < t.width * t.height; i++)
+				if (t.tiles[i].texture && t.tiles[i].texture->grp && !gs.terrainOfTileGroup(t.tiles[i].texture->grp->name)) unnamed[t.tiles[i].texture->grp->name]++;
+			std::string list;
+			for (const auto& [g, n] : unnamed) list += g + " " + std::to_string(n) + "; ";
+			check((mm.name + " every transition has a terrain").c_str(), std::none_of(unnamed.begin(), unnamed.end(), [](const auto& u) { return u.first.find('-') != std::string::npos; }), list.empty() ? "no group without one" : list);
+		}
 		Step(server, 3000);
 		int manors = 0;
 		auto count = [&](CommonGameObject* obj, auto& self) -> void {

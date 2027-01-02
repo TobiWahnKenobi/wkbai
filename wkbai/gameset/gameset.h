@@ -128,6 +128,9 @@ struct GameSet
 	int defaultDiplomaticStatus = 0;
 	std::map<int, std::vector<GameObjBlueprint::SoundRef>> globalSoundMap;
 	std::map<std::string, GSTerrain*> associatedTileTexGroups;
+	// The terrain of a tile texture group, the generated transitions' ("GRASS1-GRASS3-GRASS4",
+	// TransitionGen) too; nullptr: no terrain names it
+	const GSTerrain* terrainOfTileGroup(const std::string& group) const;
 	// PASSABILITY_FIELDS "<name>": per terrain (index in terrains), whether a unit using the
 	// fields (USE_PASSABILITY_FIELDS) can stand on it. The game set's "Land Unit" leaves out water,
 	// river beds, coastline and mountains.

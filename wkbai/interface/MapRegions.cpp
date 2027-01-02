@@ -141,9 +141,8 @@ bool MapRegions::build(Terrain* trn, const GameSet& gs, CommonGameObject* level)
 			const TerrainTile* tile = trn->getPlayableTile(x, z);
 			Kind k = Plains;
 			if (tile && tile->texture && tile->texture->grp) {
-				auto it = gs.associatedTileTexGroups.find(tile->texture->grp->name);
-				if (it != gs.associatedTileTexGroups.end())
-					k = KindOfTerrain(gs.terrains.getString(it->second));
+				if (const GSTerrain* ground = gs.terrainOfTileGroup(tile->texture->grp->name))
+					k = KindOfTerrain(gs.terrains.getString(ground));
 				h = Fnv(tile->texture->grp->name.data(), tile->texture->grp->name.size(), h);
 			}
 			if (tile && tile->fullOfWater)

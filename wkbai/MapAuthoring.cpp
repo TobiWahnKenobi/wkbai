@@ -702,8 +702,8 @@ bool Describe(const std::string& map, const std::string& png, json& out, std::st
 			const TerrainTexture* tex = t->tiles[z * W + x].texture;
 			const std::string g = tex && tex->grp ? tex->grp->name : "-";
 			byGroup[g]++;
-			auto it = gs.associatedTileTexGroups.find(g);
-			byTerrain[it == gs.associatedTileTexGroups.end() ? "none" : gs.terrains.getString(it->second)]++;
+			const GSTerrain* ground = gs.terrainOfTileGroup(g);
+			byTerrain[ground ? gs.terrains.getString(ground) : "none"]++;
 		}
 	auto shares = [&](const std::map<std::string, int>& m) {
 		std::vector<std::pair<std::string, int>> v(m.begin(), m.end());

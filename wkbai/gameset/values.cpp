@@ -733,10 +733,8 @@ struct ValueTileItem : ValueDeterminer {
 		if (auto* obj = finder->getFirst(ctx)) {
 			int tx = (int)(obj->position.x / 5.0f), tz = (int)(obj->position.z / 5.0f);
 			if (auto* tile = ctx->gameState->terrain->getPlayableTile(tx, tz)) {
-				auto& attg = ctx->gameState->gameSet->associatedTileTexGroups;
-				auto it = attg.find(tile->texture->grp->name);
-				if (it != attg.end()) {
-					auto& vals = it->second->itemValues;
+				if (const GSTerrain* ground = ctx->gameState->gameSet->terrainOfTileGroup(tile->texture->grp->name)) {
+					auto& vals = ground->itemValues;
 					auto vt = vals.find(item);
 					if (vt != vals.end())
 						return vt->second;

@@ -460,10 +460,9 @@ bool MovementController::isTerrainBlocked(const GameObjBlueprint* blueprint, int
 			auto& tile = server->tiles[tz * trnsize.first + tx];
 			if (tile.terrainType == -2) {
 				tile.terrainType = -1;
-				const auto& groups = server->gameSet->associatedTileTexGroups;
-				auto it = trnTile->texture && trnTile->texture->grp ? groups.find(trnTile->texture->grp->name) : groups.end();
-				if (it != groups.end())
-					tile.terrainType = (short)(it->second - &server->gameSet->terrains[0]);
+				const GSTerrain* ground = trnTile->texture && trnTile->texture->grp ? server->gameSet->terrainOfTileGroup(trnTile->texture->grp->name) : nullptr;
+				if (ground)
+					tile.terrainType = (short)(ground - &server->gameSet->terrains[0]);
 			}
 			int terrain = tile.terrainType;
 			// a boat goes by WKB.exe's water overlay ("Shallow Water", "Water"; WaterOverlay.h), not

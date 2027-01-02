@@ -957,6 +957,41 @@ void GameSet::load(const char * fn)
 	}
 }
 
+// The game set names no generated transition: no building could be placed on one, on any map with them
+// (a stockade on GRASS1-GRASS3-GRASS4, the Lake District map, 2027-01-01). Chosen: the slowest of its
+// grounds (TERRAIN_COST is a speed: it never runs against the grounds' "Movement Bonus"), the first named
+// of equals; one no land unit may cross only where all of them are so (the tiles had been open to units).
+// The original has no one rule for its own pairs: this names 49 of its 74 (GRASS1-SAND1 "Sand",
+// MIDHILL1-ROCK1 "Rock"; but EARTH1-ROCK1 is "Earth 'n' Rock", CLIFF1-GRASS1 "Coastline", which is closed)
+const GSTerrain* GameSet::terrainOfTileGroup(const std::string& group) const
+{
+	const auto find = [&](const std::string& g) -> const GSTerrain* {
+		const auto it = associatedTileTexGroups.find(g);
+		return it == associatedTileTexGroups.end() ? nullptr : it->second;
+	};
+	if (const GSTerrain* t = find(group)) return t;
+	std::string name = group;
+	if (name.size() > 4 && name.compare(name.size() - 4, 4, "_GEN") == 0) {
+		name.resize(name.size() - 4);
+		if (const GSTerrain* t = find(name)) return t;
+	}
+	if (name.find('-') == std::string::npos) return nullptr;
+	const auto fields = passabilityFields.find("Land Unit");
+	const auto open = [&](const GSTerrain* t) {
+		const int i = terrains.getIndex(t);
+		return fields == passabilityFields.end() || (i >= 0 && i < (int)fields->second.size() && fields->second[i]);
+	};
+	const GSTerrain* best = nullptr;
+	for (size_t at = 0; at <= name.size();) {
+		const size_t end = std::min(name.find('-', at), name.size());
+		const GSTerrain* t = find(name.substr(at, end - at));
+		at = end + 1;
+		if (!t) continue;
+		if (!best || (open(t) && !open(best)) || (open(t) == open(best) && t->terrainCost < best->terrainCost)) best = t;
+	}
+	return best;
+}
+
 const GameObjBlueprint* GameSet::readObjBlueprintPtr(GSFileParser& gsf) const
 {
 	int bpclass = Tags::GAMEOBJCLASS_tagDict.getTagID(gsf.nextString().c_str());

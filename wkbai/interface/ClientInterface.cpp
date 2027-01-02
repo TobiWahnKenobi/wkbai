@@ -8099,9 +8099,8 @@ void ClientInterface::iter()
 					}
 					if (const auto* tile = client->terrain->getPlayableTile((int)(peapos.x / 5.0f), (int)(peapos.z / 5.0f)); tile && fertilityItem >= 0) {
 						float fertility = 0.0f;
-						auto& groups = client->gameSet->associatedTileTexGroups;
-						if (auto it = groups.find(tile->texture->grp->name); it != groups.end())
-							if (auto vt = it->second->itemValues.find(fertilityItem); vt != it->second->itemValues.end())
+						if (const GSTerrain* ground = client->gameSet->terrainOfTileGroup(tile->texture->grp->name))
+							if (auto vt = ground->itemValues.find(fertilityItem); vt != ground->itemValues.end())
 								fertility = vt->second;
 						const char* key = fertility <= 0.5f ? "TOOLTIP_ARID_FARM" : fertility >= 1.5f ? "TOOLTIP_FERTILE_FARM" : "TOOLTIP_FARM";
 						ImGui::SetTooltip("%s\n%s", lang.getText(key).c_str(), Tr("tooltip.fertility", "Fertility {percent}%", { { "percent", std::to_string(std::lround(fertility * 100.0f)) } }).c_str());

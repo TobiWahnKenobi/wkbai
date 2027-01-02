@@ -187,11 +187,10 @@ bool StampdownPlan::tileTerrainAllowed(const CommonGameState* gameState, const F
 	const auto* tile = gameState->terrain->getPlayableTile(tx, tz);
 	if (!tile || !tile->texture || !tile->texture->grp)
 		return false;
-	const auto& groups = gameState->gameSet->associatedTileTexGroups;
-	const auto it = groups.find(tile->texture->grp->name);
-	if (it == groups.end())
+	const GSTerrain* ground = gameState->gameSet->terrainOfTileGroup(tile->texture->grp->name);
+	if (!ground)
 		return false;
-	const int index = gameState->gameSet->terrains.getIndex(it->second);
+	const int index = gameState->gameSet->terrains.getIndex(ground);
 	return index >= 0 && index < (int)to.terrains->size() && (*to.terrains)[index];
 }
 

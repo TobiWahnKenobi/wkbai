@@ -163,6 +163,8 @@ Fixed:
   Older saves still load.
 - No flood water shows through dry ground beside streams, and rivers keep an unbroken trickle in a
   dry spell.
+- On maps made with the map generator or the map tools, units no longer crawl where the ground blends
+  from one kind to another, and buildings can stand there, unless there is rock in the blend.
 - A mod whose mouse pointer picture is missing no longer stops the start.
 
 New:
